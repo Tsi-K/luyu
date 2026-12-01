@@ -1,0 +1,285 @@
+# 旅语 Luyu — 职业中文学习 App（框架版）
+
+> 面向马来西亚文旅一线从业者（导游 / 领队、酒店前台与客房、民宿、景点讲解、餐饮、免税零售）的**职业中文**学习应用。
+> 本仓库是**可运行的产品框架**：设计系统、页面骨架、假数据与路由全部就位，真素材与真实后端留待后续替换。
+
+<p align="center">
+  <em>旅语 · Luyu · Bahasa Cina untuk industri pelancongan</em>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/desktop-frame.png" alt="旅语 App 预览（桌面端自动收进手机框）" width="860">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/home.png" width="228" alt="首页">
+  <img src="docs/screenshots/courses.png" width="228" alt="场景课">
+  <img src="docs/screenshots/lesson.png" width="228" alt="情景对话">
+</p>
+
+---
+
+## 1. 它现在能做什么
+
+| 能力 | 状态 | 说明 |
+| --- | --- | --- |
+| 引导页（价值说明 + 岗位/等级/目标） | ✅ | 3 页价值卡 + 1 页设置，选完直接进主框架 |
+| 首页（今日任务 + 场景推荐 + 续学） | ✅ | 任务可勾选，进度实时联动 |
+| 场景课程列表 | ✅ | 主题（讲解 / 餐饮 / 行程 / 礼仪 / 服务）× 等级（A0/A1/A2）双维筛选 + 搜索 |
+| 场景对话学习 | ✅ | 角色气泡、拼音、中英马三语译文、重点句、生词、笔记 |
+| 生词卡 | ✅ | 翻牌记忆、收藏、复习队列、完成态 |
+| 小测 | ✅ | 单题单屏、即时判定 + 解析、成绩页、最高分保留 |
+| 学习进度 | ✅ | 指标卡、四项能力条、一周柱图、场景完成列表 |
+| 我的 / 设置 | ✅ | 语言（中/英/马）、主题（跟随系统 / 浅色 / 深色）、重置记录 |
+| 明暗双主题 | ✅ | 全部颜色与阴影来自 tokens，逐组件手工适配 |
+| 桌面响应式外壳 | ✅ | 视口 ≥600 时整个应用（含弹层）收进 420 宽手机框，<600 全屏 |
+| 三语混排 | ✅ | 中文为主轴，英文/马来文为辅助释义，字号与行高按非母语阅读调校 |
+| 持久化 | ⛔️ 未接入 | 首版仅内存态，重启即清空（见路线图） |
+| 音频 / 语音识别 | ⛔️ 未接入 | 对齐接口已预留字段（见 `MATERIALS.md`） |
+
+---
+
+## 2. 运行与构建
+
+> 本工程是**手写**的（未使用 `flutter create`），`web/` 与 `android/` 文本配置齐全，`ios/` 缺 Xcode 工程文件（见下方说明）。
+
+```bash
+# 0. 环境：Flutter 3.19+ / Dart 3.3+（stable）
+flutter --version
+
+# 1. 取依赖（本工程零第三方运行时依赖）
+flutter pub get
+
+# 2. 跑起来
+flutter run -d chrome        # Web（最快看效果，支持鼠标拖拽滚动）
+flutter run -d android       # 真机/模拟器
+flutter run -d ios           # 需先执行下一步
+
+# 3. iOS：首次需要生成 Xcode 工程（Flutter 官方也建议如此初始化）
+flutter create --platforms=ios --project-name luyu .
+#    该命令只补 ios/Runner.xcodeproj 与资源目录，不会覆盖 lib/ 与 pubspec.yaml
+flutter run -d ios
+
+# 4. 检查与构建
+flutter analyze
+flutter build web --release
+flutter build apk --release
+```
+
+### GitHub Actions
+
+`.github/workflows/flutter.yml` 在每次 push / PR 时执行 `flutter analyze` + `flutter build web`，
+并把构建产物作为 artifact 上传（见文件内注释）。
+
+---
+
+## 3. 依赖策略（为什么这么少）
+
+```yaml
+dependencies:
+  flutter: { sdk: flutter }
+dev_dependencies:
+  flutter_test: { sdk: flutter }
+```
+
+- **零第三方运行时依赖**。状态管理用 Flutter 自带的 `InheritedNotifier` + `ChangeNotifier`，
+  路由用 Navigator 1.0 + 集中式工厂方法，图标用 Material Icons，字体用系统字体栈。
+- 理由：① 面向东南亚中低端 Android 机型，包体与冷启动直接影响留存；② 首版是框架，
+  依赖越少越不容易在半年后因版本漂移而编译不过；③ 没有网络层，也就不需要 dio/http；
+  ④ 不引入 `flutter_lints`，用 `analysis_options.yaml` 内联严格规则，少一个 pub 依赖。
+- **什么时候该加依赖**：需要本地持久化时加 `shared_preferences`；需要音频时加 `just_audio`（或
+  `audioplayers`）；需要真实账号时加 `firebase_auth`。这些都在路线图里排好了。
+
+### 状态管理的选择
+
+| 方案 | 结论 |
+| --- | --- |
+| Provider / Riverpod | 成熟，但首版要额外依赖 + 心智成本 |
+| Bloc | 对这个体量过重（9 个页面、2 个控制器） |
+| **InheritedNotifier + ChangeNotifier（本工程）** | ✅ 零依赖、可测试、`context.settings` / `context.learning` 读起来像全局工具，替换成 Riverpod 时只需改 `AppScope` 一处 |
+
+两个控制器职责明确、互不依赖：
+
+- `SettingsController`：语言、主题模式（`ThemeMode`），变更即通知 `MaterialApp` 重建。
+- `LearningController`：任务 / 场景 / 生词 / 小测结果，全部以 `Set` 与 `Map` 持有，派生值（今日进度、
+  周时长、连续天数、掌握度）都是 getter，不存冗余状态。
+
+---
+
+## 4. 目录结构
+
+```
+app-dev/
+├── analysis_options.yaml        # 严格但可落地的 lint（未引 flutter_lints）
+├── pubspec.yaml                 # 只有 flutter + flutter_test
+├── LICENSE                      # MIT
+├── MATERIALS.md                 # 待补素材清单（插画 / 音频 / 头像 / 字体授权）
+├── docs/
+│   ├── DESIGN.md                # 设计规范：色彩 / 字体 / 间距 / 圆角 / 动效的取值与理由
+│   ├── ASSETS.md                # 素材接入：目录、命名规范、替换步骤、验收清单
+│   └── screenshots/             # 页面截图（待补）
+├── README.md
+├── .github/workflows/flutter.yml
+├── android/                     # Gradle 配置 + 矢量占位图标 + 启动底色
+├── ios/                         # AppDelegate / Info.plist / Podfile（.xcodeproj 需 flutter create 生成）
+├── web/                         # index.html（含首屏骨架）+ manifest.json
+└── lib/
+    ├── main.dart                # runApp(LuyuApp())
+    ├── app.dart                 # MaterialApp + 主题 + AppScope 注入
+    ├── core/                    # 与 UI 无关的内核层
+    │   ├── app_scope.dart       # InheritedNotifier + 两个 Controller + context 扩展
+    │   ├── app_language.dart    # zh / en / ms
+    │   ├── strings.dart         # 三语文案表（中文为主轴）
+    │   ├── router.dart          # 集中式路由（Navigator 1.0）
+    │   └── glyphs.dart          # 语义 → 图标的唯一映射
+    ├── data/                    # 后续替换真实内容只改这里
+    │   ├── models.dart          # Role / Scene / Vocab / QuizQuestion / TaskItem / QuizResult
+    │   └── mock_data.dart       # 全部假数据（11 场景 / 33 词 / 20 题 / 今日任务）
+    ├── design/                  # 设计系统
+    │   ├── tokens.dart          # 色彩 / 间距 / 圆角 / 字阶 / 阴影 / 动效 + AppTheme
+    │   └── widgets/             # 13 个基础组件（见下）
+    └── features/                # 页面（每个功能一个目录）
+        ├── onboarding/  shell/  home/  courses/
+        ├── lesson/  vocab/  quiz/  progress/
+        └── profile/  settings/
+```
+
+### 设计系统组件清单（`lib/design/widgets/`）
+
+`app_button.dart`（AppButton 5 变体 2 尺寸 / AppIconButton）· `app_card.dart`（AppCard 三色阶 + 阴影分级 / AppRule）·
+`app_tag.dart`（AppTag 6 色调 / AppChoiceChip）· `app_progress.dart`（AppProgressBar / AppProgressRing）·
+`app_list_tile.dart`（AppListTile / AppTileGlyph）· `app_dialog.dart`（AppDialog + showAppToast）·
+`app_empty_state.dart` · `app_loading.dart`（AppSpinner / AppSkeleton / AppSkeletonList）·
+`app_chrome.dart`（AppTopBar / AppBottomNav）· `section_header.dart`（+ MetricBlock）·
+`placeholders.dart`（BrandMark / SceneCover / AvatarMark：全部代码绘制，无位图）·
+`app_frame.dart`（ContentFrame / AppScrollView）· `app_device_frame.dart`（桌面端手机框外壳）。
+
+---
+
+## 5. 设计决策
+
+> 完整的取值表（每个色值、字号、行高、时长、对比度实测）与取舍理由见
+> [docs/DESIGN.md](docs/DESIGN.md)；本节只讲「为什么是这个方向」。
+
+### 5.1 色彩：绿松石（terturquoise）+ 暖砂，而不是「热带插画绿」
+
+| Token | 浅色 | 深色 | 用途 |
+| --- | --- | --- | --- |
+| `primary` | `#0F6F6B` | `#4FBDB2` | 品牌主色：海风绿松石，压饱和度，避免廉价荧光 |
+| `primarySoft` | `#E4F1EE` | `#16302D` | 选中态、标签底 |
+| `accent` | `#D97D4E` | `#E59A6E` | 强调：蜡染里的赭红，只用于「连续天数 / 待办」等少量点 |
+| `clay` | `#A85B3C` | `#C97C5C` | 次级强调，用于引语与笔记竖线 |
+| `canvas` | `#FBF7F0` | `#101614` | 暖白纸感 / 近黑墨绿，不是纯白纯黑 |
+| `surface` | `#FFFFFF` | `#18201D` | 卡片 |
+| `ink` | `#1F2A28` | `#EAF0EC` | 正文（对比度 ≥ 12:1） |
+
+- **不用纯白与纯黑**：纸感暖白 + 墨绿黑，长时间阅读更不刺眼，也更接近「旅行手册」的材质。
+- **单一强调色**：赭红只出现在「需要你注意」的地方（连续天数、未完成、危险操作），不做装饰。
+- **语义色克制**：`success #2F7D5D`、`warning #B4762A`、`danger #B24A3A` 都压过饱和度，深色下提亮一档。
+- 明暗两套是**分别手调**的，不是简单反相：深色下主色提亮到 `#4FBDB2` 并用 `#16302D` 做 soft 底，避免大面积高饱和。
+
+### 5.2 排版：为非母语读者调的四个数字
+
+| 场景 | 字号 | 行高 | 说明 |
+| --- | --- | --- | --- |
+| 正文 / 对话 | 16.5–19 px | **1.75** | 中英马混排时，拉丁字母与汉字基线差异大，行高窄了会「挤」 |
+| 卡片标题 | 17–20 px | 1.45 | |
+| 小标题 / 标签 | 12–13 px | 1.3 + `letterSpacing 0.6–1.4` | 小字号配字间距，中文也不糊 |
+| 展示数字（成绩/指标） | 32–44 px | 1.0 | 用 w600，不用 w700（重了显廉价） |
+
+- 字族：系统栈（iOS 的 SF/PingFang、Android 的 Roboto/Noto Sans SC）。**首版不引字体文件**，
+  因为中文字体动辄 4–8 MB；正式版计划只嵌一个可变字重子集（见 `MATERIALS.md`）。
+- 汉字不加字间距，拉丁字母在 ≤13px 时加 0.4–1.4 的字间距 —— 这是三语混排最容易忽略的一致性细节。
+
+### 5.3 间距与形状：8pt 栅格 + 两层圆角
+
+- 间距 scale：`2 4 8 12 16 20 24 32 40 56 72`，页面左右 `page = 20`，区块之间 `section = 28`。
+- 圆角：**卡片类 14–20，控件类 6–10，胶囊 999**。大卡片用大圆角，避免「什么都是 12」的工具感。
+- 阴影：两档（`soft` / `raised`），深色下自动换成低透明度 + 大扩散，因为黑色阴影在深底上不可见。
+- 动效：`instant 90ms` / `fast 140ms` / `base 220ms` / `slow 340ms` / `page 380ms`，
+  曲线 `easeOutCubic`（进场）、`easeInOutCubic`（状态）、`easeOutBack`（翻牌/弹层）。
+  **不进场的元素不加动画**，避免「到处在动」的廉价感。
+
+### 5.4 视觉母题：蜡染纹样做「分母」，不做「贴图」
+
+页面里没有外链图片。封面、品牌标记、头像全部是 `CustomPainter` 画的：
+同心弧线（蜡染的 cap 纹）、斜向细纹（编织）、半透明色块。它们只做**底纹**，
+不抢文字的层级；换真实插画时替换 `SceneCover` 的 builder 即可（见第 7 节）。
+
+---
+
+## 6. 页面清单与截图
+
+| # | 页面 | 文件 | 截图 |
+| --- | --- | --- | --- |
+| 1 | 启动引导 | `lib/features/onboarding/onboarding_page.dart` | `docs/screenshots/onboarding.png` |
+| 2 | 首页 | `lib/features/home/home_page.dart` | `docs/screenshots/home.png` |
+| 3 | 场景课程列表 | `lib/features/courses/courses_page.dart` | `docs/screenshots/courses.png` |
+| 4 | 场景对话学习 | `lib/features/lesson/lesson_page.dart` | `docs/screenshots/lesson.png` |
+| 5 | 生词卡 | `lib/features/vocab/vocab_page.dart` | `docs/screenshots/vocab.png` |
+| 6 | 小测 | `lib/features/quiz/quiz_page.dart` | `docs/screenshots/quiz.png` |
+| 7 | 学习进度 | `lib/features/progress/progress_page.dart` | `docs/screenshots/progress.png` |
+| 8 | 我的 | `lib/features/profile/profile_page.dart` | `docs/screenshots/profile.png` |
+| 9 | 设置 | `lib/features/settings/settings_page.dart` | `docs/screenshots/settings.png` |
+
+截图取自真实构建（`flutter build web --release` 后在 1280×800 视口实点 9 个页面截取，
+深色主题）：框内是 420 × 752 的手机屏，框外是品牌底色。视口窄于 600 时不出现手机框、
+整屏铺满 —— 这一档由 `test/layout_test.dart` 的 414×896 用例守着（连同两档都不能有
+`RenderFlex overflow`）。
+
+![首页（1280×800，桌面端手机框）](docs/screenshots/home.png)
+
+---
+
+## 7. 素材替换指南
+
+| 想替换 | 改哪里 | 怎么改 |
+| --- | --- | --- |
+| 场景封面插画 | `lib/design/widgets/placeholders.dart` 的 `SceneCover` | 用 `Image.asset` 包一层，`tone` 保留作为无图时的兜底 |
+| 品牌标记 | 同上，`BrandMark` | 换成 SVG/PNG，注意 44×44 视觉重心 |
+| 头像 | 同上，`AvatarMark` | 接真实头像 URL 时用 `CircleAvatar` + `NetworkImage`（届时放开 `pubspec` 的 http 缓存策略） |
+| 文案 | `lib/core/strings.dart` | 键值表 `key: [中文, English, BM]`，三语齐了才算完成 |
+| 课程内容 | `lib/data/mock_data.dart`（结构见 `models.dart`） | 保持 id 稳定，`Scene.vocabIds` 指向 `MockData.vocab` |
+| 配色 | `lib/design/tokens.dart` 的 `_light` / `_dark` 两个 `AppPalette` | 改一处，全应用生效；改完记得看深色对比度 |
+| 图标 | `lib/core/glyphs.dart` | 语义 → IconData 的单点映射，页面里不直接写 `Icons.*` |
+
+---
+
+## 8. 路线图
+
+**v0.2 — 让它有声音**
+- [ ] 接入 `just_audio` + 真实配音（每个对话行一条），逐句跟读
+- [ ] 生词卡接入 TTS（先离线 Android TTS，再考虑云合成）
+- [ ] `shared_preferences` 持久化学习记录与设置
+
+**v0.3 — 让它有内容**
+- [ ] 内容后台化：`MockData` 换成 JSON 资源 + 版本号（`assets/content/v1/`）
+- [ ] HSK 1–2 词表对齐，生词卡按间隔重复（SRS）排期
+- [ ] 每个岗位 3 个真实工作场景（导游接机、前台入住、餐厅点单）
+
+**v0.4 — 让它有反馈**
+- [ ] 语音识别评分（本地 whisper.cpp 或云 ASR，按机型降级）
+- [ ] 周报：本周场景完成、易错词、连续天数
+- [ ] 离线包下载（按岗位/城市）
+
+**工程向**
+- [ ] `flutter_lints` + 更严格的 CI（`flutter test`、格式检查）
+- [ ] 快照测试（golden）覆盖 9 个页面 × 明暗主题
+- [ ] 国际化改用 `flutter_localizations` + ARB（当前 `Strings` 表可平滑迁移）
+
+---
+
+## 9. 已知限制
+
+- **iOS 缺 `Runner.xcodeproj`**：二进制/工程文件无法手写，需执行一次 `flutter create --platforms=ios .`（README 第 2 节）。
+- **Android 缺 `gradle-wrapper.jar`**：同理，`flutter build apk` 前由 Gradle 自动补齐，或执行一次 `flutter create --platforms=android .`。
+- **无持久化**：杀进程即清零，仅用于演示流程。
+- **无音频**：对话与生词目前只有文字与拼音。
+- **未做无障碍与动态字号测试**：已按大字号设计，但尚未跑 `MediaQuery.textScaler` 极端值。
+
+---
+
+## 10. 许可
+
+MIT © 2026 Luyu Project Contributors。详见 [LICENSE](LICENSE)。
+素材（字体、插画、配音）授权情况见 [MATERIALS.md](MATERIALS.md)。

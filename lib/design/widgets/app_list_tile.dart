@@ -1,0 +1,117 @@
+import 'package:flutter/material.dart';
+
+import '../tokens.dart';
+
+/// 通用列表项：左侧可放图标/封面缩略，中间标题 + 副标题，右侧尾部组件。
+class AppListTile extends StatelessWidget {
+  const AppListTile({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.padding = const EdgeInsets.symmetric(
+      horizontal: AppSpace.lg,
+      vertical: AppSpace.md,
+    ),
+    this.showDivider = false,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget? leading;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry padding;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+
+    final Widget row = Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: <Widget>[
+        if (leading != null) ...<Widget>[
+          leading!,
+          const SizedBox(width: AppSpace.md),
+        ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                title,
+                style: context.tt.titleSmall?.copyWith(color: p.ink),
+              ),
+              if (subtitle != null) ...<Widget>[
+                const SizedBox(height: 2),
+                Text(subtitle!, style: context.tt.bodySmall),
+              ],
+            ],
+          ),
+        ),
+        if (trailing != null) ...<Widget>[
+          const SizedBox(width: AppSpace.md),
+          trailing!,
+        ],
+      ],
+    );
+
+    final Widget content = onTap == null
+        ? Padding(padding: padding, child: row)
+        : Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onTap,
+              splashColor: fade(p.primary, 0.05),
+              child: Padding(padding: padding, child: row),
+            ),
+          );
+
+    if (!showDivider) {
+      return content;
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        content,
+        Padding(
+          padding: const EdgeInsets.only(left: AppSpace.xl),
+          child: Container(height: AppStroke.hair, color: p.lineSoft),
+        ),
+      ],
+    );
+  }
+}
+
+/// 左侧图标底座：让列表项在视觉上有一列稳定的「锚点」。
+class AppTileGlyph extends StatelessWidget {
+  const AppTileGlyph({
+    super.key,
+    required this.icon,
+    this.color,
+    this.size = 40,
+  });
+
+  final IconData icon;
+  final Color? color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final Color c = color ?? p.primary;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: fade(c, 0.10),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+      child: Icon(icon, size: size * 0.48, color: c),
+    );
+  }
+}

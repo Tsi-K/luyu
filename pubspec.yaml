@@ -1,0 +1,42 @@
+name: luyu
+description: "旅语 Lǚyǔ — 面向马来西亚文旅从业者的职业中文学习 App（Flutter 框架首版，含完整设计系统与页面骨架）。"
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.19.0"
+
+# 依赖策略：只保留 Flutter SDK 自带能力。
+# 状态管理使用 ChangeNotifier + InheritedWidget（零第三方包），
+# 主题/路由/动画全部使用框架稳定接口。详见 README「关键技术决策」。
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+
+  # ---------------------------------------------------------------------------
+  # 素材接入说明（当前首版不含真实二进制素材，全部使用代码绘制占位）
+  # 后续把文件放进 assets/ 下对应目录后，取消下面注释即可被 Flutter 打包。
+  # 详细命名规范见 docs/ASSETS.md。
+  # ---------------------------------------------------------------------------
+  # assets:
+  #   - assets/images/covers/
+  #   - assets/images/illustrations/
+  #   - assets/audio/dialogue/
+  #   - assets/audio/vocab/
+  #
+  # fonts:
+  #   - family: LuyuSans
+  #     fonts:
+  #       - asset: assets/fonts/LuyuSans-Regular.ttf
+  #       - asset: assets/fonts/LuyuSans-Medium.ttf
+  #         weight: 500
+  #       - asset: assets/fonts/LuyuSans-SemiBold.ttf
+  #         weight: 600

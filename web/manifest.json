@@ -1,0 +1,13 @@
+{
+  "name": "旅语 Luyu — 职业中文学习",
+  "short_name": "旅语 Luyu",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FBF7F0",
+  "theme_color": "#0F6F6B",
+  "description": "面向马来西亚文旅一线从业者的职业中文学习应用：场景对话、生词卡、小测与进度追踪。",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "lang": "zh-Hans",
+  "categories": ["education", "productivity"]
+}

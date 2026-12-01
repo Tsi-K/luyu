@@ -1,0 +1,223 @@
+import 'app_language.dart';
+
+/// 三语文本容器。内容层（课程、生词、对话译文）都带三种语言，
+/// 界面层按当前 [AppLanguage] 取用；中文永远作为主语言。
+class L10nText {
+  const L10nText({required this.zh, required this.en, required this.ms});
+
+  final String zh;
+  final String en;
+  final String ms;
+
+  String of(AppLanguage language) {
+    switch (language) {
+      case AppLanguage.zh:
+        return zh;
+      case AppLanguage.en:
+        return en;
+      case AppLanguage.ms:
+        return ms;
+    }
+  }
+
+  /// 除中文外的辅助译文（用于「中文 + 一行译文」的对照排版）
+  String get aux {
+    return en;
+  }
+}
+
+/// 界面文案表。key 为语义化路径，值为 [中文, English, Bahasa Melayu]。
+///
+/// 说明：当前首版界面以中文为主，英/马文作为「已就绪的结构」提供，
+/// 后续接入专业译者时只需替换本表，不影响任何页面代码。
+const Map<String, List<String>> kStrings = <String, List<String>>{
+  // 应用
+  'app.name': <String>['旅语', 'Luyu', 'Luyu'],
+  'app.tagline': <String>[
+    '为马来西亚文旅从业者准备的中文',
+    'Chinese for Malaysian tourism professionals',
+    'Bahasa Cina untuk profesional pelancongan Malaysia',
+  ],
+  'app.subtitle': <String>[
+    '导游 · 酒店 · 民宿 · 餐饮 · 零售',
+    'Guides · Hotels · Homestays · F&B · Retail',
+    'Pemandu · Hotel · Homestay · F&B · Runcit',
+  ],
+
+  // 通用
+  'common.next': <String>['下一步', 'Next', 'Seterusnya'],
+  'common.back': <String>['上一步', 'Back', 'Kembali'],
+  'common.skip': <String>['暂时跳过', 'Skip for now', 'Langkau buat masa ini'],
+  'common.start': <String>['开始学习', 'Start learning', 'Mula belajar'],
+  'common.continue': <String>['继续', 'Continue', 'Teruskan'],
+  'common.done': <String>['完成', 'Done', 'Selesai'],
+  'common.cancel': <String>['取消', 'Cancel', 'Batal'],
+  'common.confirm': <String>['确认', 'Confirm', 'Sahkan'],
+  'common.all': <String>['全部', 'All', 'Semua'],
+  'common.retry': <String>['重试', 'Retry', 'Cuba lagi'],
+  'common.minutes': <String>['分钟', 'min', 'minit'],
+  'common.words': <String>['词', 'words', 'perkataan'],
+  'common.viewAll': <String>['查看全部', 'View all', 'Lihat semua'],
+  'common.learned': <String>['已掌握', 'Learned', 'Dikuasai'],
+  'common.today': <String>['今天', 'Today', 'Hari ini'],
+  'common.week': <String>['本周', 'This week', 'Minggu ini'],
+  'common.level': <String>['难度', 'Level', 'Tahap'],
+  'common.pending': <String>['待接入', 'Pending', 'Belum tersedia'],
+
+  // 导航
+  'nav.home': <String>['首页', 'Home', 'Utama'],
+  'nav.courses': <String>['场景课', 'Scenes', 'Senario'],
+  'nav.progress': <String>['进度', 'Progress', 'Kemajuan'],
+  'nav.profile': <String>['我的', 'Me', 'Saya'],
+
+  // 引导
+  'onboard.title1': <String>[
+    '把中文，\n用在真实的服务现场。',
+    'Chinese that works\non the ground.',
+    'Bahasa Cina yang\nboleh terus dipakai.',
+  ],
+  'onboard.body1': <String>[
+    '从景点讲解到前台接待，每一课都对应一个真实工作场景。',
+    'From site narration to front-desk check-in, every lesson maps to a real task.',
+    'Daripada penerangan tempat menarik hingga daftar masuk hotel, setiap pelajaran berdasarkan tugasan sebenar.',
+  ],
+  'onboard.title2': <String>[
+    '先选你的岗位，\n再选你的场景。',
+    'Pick your role,\nthen your scene.',
+    'Pilih peranan anda,\nkemudian senario anda.',
+  ],
+  'onboard.body2': <String>[
+    '导游、前台、客房、民宿、餐饮、免税零售——内容按岗位组织。',
+    'Guide, front desk, housekeeping, homestay, F&B or retail — organised by role.',
+    'Pemandu, kaunter hadapan, housekeeping, homestay, F&B atau runcit — disusun mengikut peranan.',
+  ],
+  'onboard.title3': <String>[
+    '零基础也能开口，\n每天十分钟。',
+    'Start from zero,\nten minutes a day.',
+    'Mula dari sifar,\nsepuluh minit sehari.',
+  ],
+  'onboard.body3': <String>[
+    '词汇、对话、跟读、小测，一条线走完；进度自动记录。',
+    'Vocabulary, dialogue, shadowing and quizzes in one line; progress is tracked.',
+    'Kosa kata, dialog, ulangan dan kuiz dalam satu aliran; kemajuan direkodkan.',
+  ],
+  'onboard.pickRole': <String>['你是哪一种岗位？', 'Which role are you in?', 'Apakah peranan anda?'],
+  'onboard.pickLevel': <String>['目前的中文水平', 'Your current Chinese level', 'Tahap Bahasa Cina anda'],
+  'onboard.goal': <String>['每天的学习目标', 'Daily goal', 'Sasaran harian'],
+  'onboard.enter': <String>['进入首页', 'Enter app', 'Masuk'],
+
+  // 首页
+  'home.greeting': <String>['今天也一起练习', 'Let’s practise today', 'Mari berlatih hari ini'],
+  'home.todayTask': <String>['今日任务', 'Today’s tasks', 'Tugasan hari ini'],
+  'home.todayProgress': <String>['今日完成度', 'Today', 'Hari ini'],
+  'home.resume': <String>['继续上次的课', 'Continue where you left', 'Sambung pelajaran'],
+  'home.recommend': <String>['为你推荐', 'Recommended', 'Disyorkan'],
+  'home.weekGoal': <String>['本周目标', 'Weekly goal', 'Sasaran mingguan'],
+  'home.streak': <String>['连续学习', 'Streak', 'Berturut-turut'],
+  'home.days': <String>['天', 'days', 'hari'],
+  'home.allDone': <String>['今天的任务已经全部完成', 'All done for today', 'Semua tugasan hari ini selesai'],
+
+  // 课程
+  'course.title': <String>['场景课', 'Scene lessons', 'Pelajaran senario'],
+  'course.subtitle': <String>['按岗位与主题筛选', 'Filter by role and theme', 'Tapis mengikut peranan dan tema'],
+  'course.searchHint': <String>['搜索场景、关键词', 'Search scenes', 'Cari senario'],
+  'course.empty': <String>['没有找到相关场景', 'No scenes found', 'Tiada senario ditemui'],
+  'course.emptyHint': <String>[
+    '换一个关键词，或把筛选清空试试。',
+    'Try another keyword, or clear the filters.',
+    'Cuba kata kunci lain atau kosongkan penapis.',
+  ],
+
+  // 情景课
+  'lesson.objectives': <String>['本课目标', 'Objectives', 'Objektif'],
+  'lesson.dialogue': <String>['情景对话', 'Dialogue', 'Dialog'],
+  'lesson.phrases': <String>['常用表达', 'Key phrases', 'Frasa penting'],
+  'lesson.pinyin': <String>['拼音', 'Pinyin', 'Pinyin'],
+  'lesson.audioPending': <String>['音频素材待接入', 'Audio pending', 'Audio belum tersedia'],
+  'lesson.practice': <String>['跟读练习', 'Shadowing', 'Latihan ulang'],
+  'lesson.vocab': <String>['本课生词', 'Vocabulary', 'Kosa kata'],
+  'lesson.quiz': <String>['做一个小测', 'Take a quiz', 'Ambil kuiz'],
+
+  // 生词
+  'vocab.title': <String>['生词卡', 'Word cards', 'Kad perkataan'],
+  'vocab.tap': <String>['点击卡片查看释义', 'Tap the card to reveal', 'Ketik kad untuk makna'],
+  'vocab.known': <String>['认识了', 'Got it', 'Faham'],
+  'vocab.review': <String>['再练一次', 'Review again', 'Ulang lagi'],
+  'vocab.example': <String>['例句', 'Example', 'Contoh'],
+  'vocab.progress': <String>['进度', 'Progress', 'Kemajuan'],
+
+  // 小测
+  'quiz.title': <String>['小测', 'Quiz', 'Kuiz'],
+  'quiz.question': <String>['第 {n} 题', 'Question {n}', 'Soalan {n}'],
+  'quiz.check': <String>['确认答案', 'Check answer', 'Semak jawapan'],
+  'quiz.next': <String>['下一题', 'Next question', 'Soalan seterusnya'],
+  'quiz.correct': <String>['回答正确', 'Correct', 'Betul'],
+  'quiz.wrong': <String>['再想一想', 'Not quite', 'Belum tepat'],
+  'quiz.finish': <String>['查看结果', 'See result', 'Lihat keputusan'],
+  'quiz.result': <String>['本次成绩', 'Result', 'Keputusan'],
+  'quiz.again': <String>['再测一次', 'Try again', 'Cuba lagi'],
+  'quiz.backHome': <String>['返回场景', 'Back to scene', 'Kembali ke senario'],
+
+  // 进度
+  'progress.title': <String>['学习进度', 'Progress', 'Kemajuan'],
+  'progress.totalTime': <String>['累计学习', 'Total time', 'Jumlah masa'],
+  'progress.scenesDone': <String>['完成场景', 'Scenes done', 'Senario selesai'],
+  'progress.wordsLearned': <String>['掌握词汇', 'Words learned', 'Perkataan dikuasai'],
+  'progress.skills': <String>['四项能力', 'Four skills', 'Empat kemahiran'],
+  'progress.weekly': <String>['近七日学习时长', 'Last 7 days', '7 hari lepas'],
+  'progress.sceneList': <String>['场景完成情况', 'Scene completion', 'Penyiapan senario'],
+  'progress.empty': <String>['还没有学习记录', 'No records yet', 'Belum ada rekod'],
+
+  // 我的
+  'profile.title': <String>['我的', 'Me', 'Saya'],
+  'profile.role': <String>['岗位', 'Role', 'Peranan'],
+  'profile.language': <String>['界面与译文语言', 'Language', 'Bahasa'],
+  'profile.languageHint': <String>[
+    '中文始终是学习目标语，这里切换的是辅助译文。',
+    'Chinese stays the learning language; this switches the helper translation.',
+    'Bahasa Cina kekal bahasa sasaran; ini menukar terjemahan bantuan.',
+  ],
+  'profile.theme': <String>['外观', 'Appearance', 'Penampilan'],
+  'profile.themeSystem': <String>['跟随系统', 'System', 'Ikut sistem'],
+  'profile.themeLight': <String>['浅色', 'Light', 'Cerah'],
+  'profile.themeDark': <String>['深色', 'Dark', 'Gelap'],
+  'profile.textSize': <String>['正文字号', 'Text size', 'Saiz teks'],
+  'profile.about': <String>['关于旅语', 'About Luyu', 'Tentang Luyu'],
+  'profile.aboutBody': <String>[
+    '旅语是一个职业中文学习框架：内容按岗位与场景组织，首版为演示数据，后续接入正式教材与录音。',
+    'Luyu is a framework for vocational Chinese. Content is organised by role and scene; this build ships demo data.',
+    'Luyu ialah rangka kerja Bahasa Cina vokasional. Kandungan disusun mengikut peranan dan senario; versi ini menggunakan data demo.',
+  ],
+  'profile.reset': <String>['重置学习记录', 'Reset progress', 'Set semula kemajuan'],
+  'profile.resetBody': <String>[
+    '将清除本机的课程进度、生词与测验记录（演示版本仅存在内存中）。',
+    'Clears local progress, saved words and quiz records (in-memory in this build).',
+    'Memadam kemajuan, perkataan dan rekod kuiz setempat (dalam memori bagi versi ini).',
+  ],
+  'profile.resetDone': <String>['学习记录已重置', 'Progress reset', 'Kemajuan telah diset semula'],
+  'profile.version': <String>['版本', 'Version', 'Versi'],
+};
+
+/// 轻量文案查找器（不引入 intl / flutter_localizations，保持零依赖）。
+class Strings {
+  const Strings(this.language);
+
+  final AppLanguage language;
+
+  String t(String key) {
+    final List<String>? row = kStrings[key];
+    if (row == null || row.length < 3) {
+      return key;
+    }
+    return row[language.index];
+  }
+
+  /// 带占位符的文案，例如 `quiz.question` = '第 {n} 题'
+  String tn(String key, Map<String, String> values) {
+    String result = t(key);
+    values.forEach((String k, String v) {
+      result = result.replaceAll('{$k}', v);
+    });
+    return result;
+  }
+}

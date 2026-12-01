@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 与 lib/design/tokens.dart 的浅色 canvas 保持一致 -->
+    <color name="splash_background">#FBF7F0</color>
+    <color name="splash_background_night">#101614</color>
+    <color name="brand_teal">#0F6F6B</color>
+</resources>

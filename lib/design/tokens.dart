@@ -1,0 +1,590 @@
+import 'package:flutter/material.dart';
+
+/// ============================================================================
+/// 旅语 · Design Tokens
+/// ============================================================================
+/// 全应用唯一的视觉常量来源。任何页面 / 组件都不得硬编码颜色、间距、圆角、
+/// 字号或时长，一律从这里取值，保证「一处修改，全局生效」。
+///
+/// 设计意图（详见 docs/DESIGN.md）：
+/// - 色彩取自马来西亚海岸与蜡染：绿松石（Straits Teal）+ 暖砂（Warm Sand）
+///   + 赤陶（Terracotta），底色是带一点暖调的纸白，而非纯白或冷灰。
+/// - 所有颜色以「色板实例」的形式成对提供（light / dark），组件只引用语义名
+///   （canvas / surface / ink / primary…），不直接引用十六进制。
+/// - 间距为 4pt 基线栅格；字号偏大、行高 1.6~1.8，照顾非母语读者。
+/// ============================================================================
+
+/// 以 alpha 0~1 覆盖颜色。用 [Color.withAlpha] 而不是 `withOpacity`，
+/// 后者在新版 Flutter 已被弃用；`withAlpha` 在所有 3.x 版本都可用。
+Color fade(Color color, double opacity) =>
+    color.withAlpha((opacity * 255).round().clamp(0, 255).toInt());
+
+// ---------------------------------------------------------------------------
+// 1. 色板
+// ---------------------------------------------------------------------------
+
+/// 一套完整的语义色板。应用只提供 [light] 与 [dark] 两个实例。
+@immutable
+class AppPalette {
+  const AppPalette({
+    required this.name,
+    required this.brightness,
+    required this.canvas,
+    required this.surface,
+    required this.surfaceMuted,
+    required this.surfaceRaised,
+    required this.line,
+    required this.lineSoft,
+    required this.ink,
+    required this.inkSecondary,
+    required this.inkMuted,
+    required this.inkInverse,
+    required this.primary,
+    required this.primaryPressed,
+    required this.primarySoft,
+    required this.onPrimary,
+    required this.accent,
+    required this.accentSoft,
+    required this.onAccent,
+    required this.clay,
+    required this.success,
+    required this.warning,
+    required this.danger,
+    required this.shadow,
+  });
+
+  final String name;
+  final Brightness brightness;
+
+  /// 页面底色（暖纸白 / 深墨绿黑）
+  final Color canvas;
+
+  /// 卡片、面板底色
+  final Color surface;
+
+  /// 次级面板、输入框、未选中底
+  final Color surfaceMuted;
+
+  /// 浮起层（弹层、底部导航）底色
+  final Color surfaceRaised;
+
+  /// 分隔线 / 描边
+  final Color line;
+  final Color lineSoft;
+
+  /// 主文本
+  final Color ink;
+  /// 次级文本（说明、副标题）
+  final Color inkSecondary;
+  /// 弱文本（拼音、计数、占位）
+  final Color inkMuted;
+  /// 深色块上的反白文本
+  final Color inkInverse;
+
+  /// 品牌主色：绿松石
+  final Color primary;
+  final Color primaryPressed;
+  /// 主色浅底（标签、选中态背景）
+  final Color primarySoft;
+  final Color onPrimary;
+
+  /// 辅助色：暖砂金
+  final Color accent;
+  final Color accentSoft;
+  final Color onAccent;
+
+  /// 强调色：赤陶（蜡染里的赭红）
+  final Color clay;
+
+  final Color success;
+  final Color warning;
+  final Color danger;
+
+  /// 阴影基色
+  final Color shadow;
+
+  static const AppPalette light = AppPalette(
+    name: 'santai-light',
+    brightness: Brightness.light,
+    canvas: Color(0xFFF6F2EA),
+    surface: Color(0xFFFFFDF8),
+    surfaceMuted: Color(0xFFEFE9DE),
+    surfaceRaised: Color(0xFFFFFEFA),
+    line: Color(0xFFE0D8C9),
+    lineSoft: Color(0xFFEDE7DB),
+    ink: Color(0xFF1B2422),
+    inkSecondary: Color(0xFF4A5755),
+    inkMuted: Color(0xFF6B7876),
+    inkInverse: Color(0xFFF7F4EC),
+    primary: Color(0xFF0E6B66),
+    primaryPressed: Color(0xFF0A524E),
+    primarySoft: Color(0xFFDCEAE6),
+    onPrimary: Color(0xFFFFFFFF),
+    accent: Color(0xFFC39A5F),
+    accentSoft: Color(0xFFF3E7D2),
+    onAccent: Color(0xFF2A1F10),
+    clay: Color(0xFFB4593C),
+    success: Color(0xFF2E7D5B),
+    warning: Color(0xFFB0771C),
+    danger: Color(0xFFB4472F),
+    shadow: Color(0xFF1B2422),
+  );
+
+  static const AppPalette dark = AppPalette(
+    name: 'malam-dark',
+    brightness: Brightness.dark,
+    canvas: Color(0xFF0E1413),
+    surface: Color(0xFF161D1C),
+    surfaceMuted: Color(0xFF1D2524),
+    surfaceRaised: Color(0xFF212A28),
+    line: Color(0xFF2C3735),
+    lineSoft: Color(0xFF232D2B),
+    ink: Color(0xFFF1EEE6),
+    inkSecondary: Color(0xFFB9C3C0),
+    inkMuted: Color(0xFF8B9894),
+    inkInverse: Color(0xFF12201E),
+    primary: Color(0xFF4FC0B4),
+    primaryPressed: Color(0xFF72D3C8),
+    primarySoft: Color(0xFF1B3432),
+    onPrimary: Color(0xFF06201D),
+    accent: Color(0xFFE0C08A),
+    accentSoft: Color(0xFF2C2419),
+    onAccent: Color(0xFF20180C),
+    clay: Color(0xFFD98A6B),
+    success: Color(0xFF67C79A),
+    warning: Color(0xFFE0B45F),
+    danger: Color(0xFFE08A73),
+    shadow: Color(0xFF000000),
+  );
+
+  /// 只在实际 build 中调用（依赖 [Theme]）。
+  static AppPalette of(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? dark : light;
+
+  bool get isDark => brightness == Brightness.dark;
+}
+
+// ---------------------------------------------------------------------------
+// 2. 场景插画色阶（代码绘制占位图时使用，不参与语义配色）
+// ---------------------------------------------------------------------------
+
+/// 一组用于生成「占位封面 / 插画」的成对色。每门课程从中取一组，
+/// 让列表像一本印刷考究的地方志，而不是一堆彩色卡片。
+@immutable
+class CoverTone {
+  const CoverTone({
+    required this.base,
+    required this.deep,
+    required this.wash,
+  });
+
+  final Color base;
+  final Color deep;
+  final Color wash;
+}
+
+/// 固定顺序，索引稳定（mock 数据里用 [CoverPalette.indexOf] 取色）。
+class CoverPalette {
+  CoverPalette._();
+
+  static const CoverTone teal = CoverTone(
+    base: Color(0xFF12786F),
+    deep: Color(0xFF07514C),
+    wash: Color(0xFFD9E9E4),
+  );
+  static const CoverTone sand = CoverTone(
+    base: Color(0xFFC08A45),
+    deep: Color(0xFF8A5C24),
+    wash: Color(0xFFF3E4CC),
+  );
+  static const CoverTone clay = CoverTone(
+    base: Color(0xFFB25B3E),
+    deep: Color(0xFF7E3A25),
+    wash: Color(0xFFF2DBD1),
+  );
+  static const CoverTone indigo = CoverTone(
+    base: Color(0xFF3F5B8A),
+    deep: Color(0xFF26385C),
+    wash: Color(0xFFDEE4F0),
+  );
+  static const CoverTone moss = CoverTone(
+    base: Color(0xFF5A7550),
+    deep: Color(0xFF37492F),
+    wash: Color(0xFFE2EADB),
+  );
+  static const CoverTone dusk = CoverTone(
+    base: Color(0xFF6C5B7B),
+    deep: Color(0xFF453852),
+    wash: Color(0xFFE7E0EC),
+  );
+
+  static const List<CoverTone> all = <CoverTone>[
+    teal,
+    sand,
+    clay,
+    indigo,
+    moss,
+    dusk,
+  ];
+
+  static CoverTone byIndex(int index) => all[index % all.length];
+}
+
+// ---------------------------------------------------------------------------
+// 3. 间距 / 圆角 / 描边
+// ---------------------------------------------------------------------------
+
+/// 4pt 基线栅格。命名用 t 恤码更贴近设计沟通习惯。
+class AppSpace {
+  AppSpace._();
+
+  static const double xxs = 2;
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 20;
+  static const double x2l = 24;
+  static const double x3l = 32;
+  static const double x4l = 40;
+  static const double x5l = 56;
+  static const double x6l = 72;
+
+  /// 页面左右安全边距（手机 20，宽屏由 ContentFrame 再收敛）
+  static const double page = 20;
+
+  /// 相邻区块之间的呼吸距离
+  static const double section = 28;
+}
+
+/// 设备外壳尺寸。
+///
+/// 这是一个手机 App：桌面浏览器（视口 ≥ [frameBreakpoint]）下，整个应用会被
+/// 收进一台居中、圆角、带投影的手机框里，框外只留品牌底色。因此「正文列」
+/// 永远等于「手机屏宽度」，页头、正文、底栏共用同一套 [pagePadding]，
+/// 不会再出现「正文居中、页头贴边」的错位。
+class AppLayout {
+  AppLayout._();
+
+  /// 手机框宽度（逻辑像素）。
+  static const double frameWidth = 420;
+
+  /// 出现手机框的视口宽度断点；窄于它时保持全屏。
+  static const double frameBreakpoint = 600;
+
+  /// 手机框圆角。
+  static const double frameRadius = AppRadius.xl;
+
+  /// 手机框与视口上下左右的最小留白。
+  static const double frameInset = 24;
+
+  /// 正文兜底最大宽度：手机框内永远用不到，只在极窄桌面窗口里兜底。
+  static const double contentMaxWidth = 600;
+
+  /// 页面左右内边距——页头、列表、底栏、弹层统一用它。
+  static const double pagePadding = AppSpace.page;
+}
+
+class AppRadius {
+  AppRadius._();
+
+  static const double xs = 6;
+  static const double sm = 10;
+  static const double md = 14;
+  static const double lg = 20;
+  static const double xl = 28;
+  static const double pill = 999;
+
+  static const BorderRadius rXs = BorderRadius.all(Radius.circular(xs));
+  static const BorderRadius rSm = BorderRadius.all(Radius.circular(sm));
+  static const BorderRadius rMd = BorderRadius.all(Radius.circular(md));
+  static const BorderRadius rLg = BorderRadius.all(Radius.circular(lg));
+  static const BorderRadius rXl = BorderRadius.all(Radius.circular(xl));
+  static const BorderRadius rPill = BorderRadius.all(Radius.circular(pill));
+
+  static BorderRadius topLg = const BorderRadius.only(
+    topLeft: Radius.circular(xl),
+    topRight: Radius.circular(xl),
+  );
+}
+
+class AppStroke {
+  AppStroke._();
+
+  static const double hair = 1;
+  static const double thick = 1.5;
+  static const double ring = 2;
+}
+
+// ---------------------------------------------------------------------------
+// 4. 阴影
+// ---------------------------------------------------------------------------
+
+class AppShadow {
+  AppShadow._();
+
+  /// 浅色主题的阴影刻意低对比、大扩散：靠「环境光」而不是「黑边」塑造层次。
+  /// 深色主题几乎不用投影，改用描边区分层级（更接近原生深色界面）。
+  static List<BoxShadow> of(BuildContext context, {int level = 1}) {
+    final AppPalette p = AppPalette.of(context);
+    if (p.isDark) {
+      return level == 0
+          ? const <BoxShadow>[]
+          : <BoxShadow>[
+              BoxShadow(
+                color: fade(Colors.black, 0.45),
+                blurRadius: 24.0 * level,
+                offset: Offset(0, 8.0 * level),
+              ),
+            ];
+    }
+    switch (level) {
+      case 0:
+        return const <BoxShadow>[];
+      case 2:
+        return <BoxShadow>[
+          BoxShadow(
+            color: fade(p.shadow, 0.10),
+            blurRadius: 32,
+            offset: const Offset(0, 14),
+          ),
+          BoxShadow(
+            color: fade(p.shadow, 0.05),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ];
+      default:
+        return <BoxShadow>[
+          BoxShadow(
+            color: fade(p.shadow, 0.06),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+          BoxShadow(
+            color: fade(p.shadow, 0.04),
+            blurRadius: 3,
+            offset: const Offset(0, 1),
+          ),
+        ];
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 5. 动效
+// ---------------------------------------------------------------------------
+
+class AppMotion {
+  AppMotion._();
+
+  static const Duration instant = Duration(milliseconds: 90);
+  static const Duration fast = Duration(milliseconds: 140);
+  static const Duration base = Duration(milliseconds: 220);
+  static const Duration slow = Duration(milliseconds: 340);
+  static const Duration page = Duration(milliseconds: 380);
+
+  static const Curve enter = Curves.easeOutCubic;
+  static const Curve exit = Curves.easeInCubic;
+  static const Curve emphasized = Curves.easeInOutCubic;
+  static const Curve spring = Curves.easeOutBack;
+}
+
+// ---------------------------------------------------------------------------
+// 6. 字阶
+// ---------------------------------------------------------------------------
+
+class AppType {
+  AppType._();
+
+  /// 品牌字体族。留空 = 跟随系统（iOS 用苹方，Android 用思源黑体，Web 用
+  /// 系统无衬线），这是当前最稳的中英马三语混排方案。
+  /// 引入自托管字体后，把这里改成 'LuyuSans' 并在 pubspec 声明即可。
+  static const String? family = null;
+
+  /// 展示型标题可选衬线族（例如思源宋体 / Noto Serif SC），默认关闭。
+  static const String? displayFamily = null;
+
+  static TextStyle _style({
+    required double size,
+    required FontWeight weight,
+    required Color color,
+    required double height,
+    double letterSpacing = 0.2,
+    String? fontFamily,
+  }) {
+    return TextStyle(
+      fontSize: size,
+      fontWeight: weight,
+      color: color,
+      height: height,
+      letterSpacing: letterSpacing,
+      fontFamily: fontFamily,
+    );
+  }
+
+  /// 完整字阶。字号比常见中文 App 大一档，正文行高 1.75。
+  static TextTheme textTheme(AppPalette p) {
+    return TextTheme(
+      displayLarge: _style(
+        size: 34,
+        weight: FontWeight.w600,
+        color: p.ink,
+        height: 1.24,
+        letterSpacing: 0.4,
+        fontFamily: displayFamily,
+      ),
+      displayMedium: _style(
+        size: 28,
+        weight: FontWeight.w600,
+        color: p.ink,
+        height: 1.28,
+        letterSpacing: 0.4,
+        fontFamily: displayFamily,
+      ),
+      displaySmall: _style(
+        size: 24,
+        weight: FontWeight.w600,
+        color: p.ink,
+        height: 1.32,
+        letterSpacing: 0.3,
+        fontFamily: displayFamily,
+      ),
+      headlineLarge: _style(
+        size: 22,
+        weight: FontWeight.w600,
+        color: p.ink,
+        height: 1.36,
+      ),
+      headlineMedium: _style(
+        size: 20,
+        weight: FontWeight.w600,
+        color: p.ink,
+        height: 1.4,
+      ),
+      headlineSmall: _style(
+        size: 18,
+        weight: FontWeight.w600,
+        color: p.ink,
+        height: 1.44,
+      ),
+      titleLarge: _style(
+        size: 17,
+        weight: FontWeight.w600,
+        color: p.ink,
+        height: 1.5,
+      ),
+      titleMedium: _style(
+        size: 16,
+        weight: FontWeight.w600,
+        color: p.ink,
+        height: 1.5,
+      ),
+      titleSmall: _style(
+        size: 14.5,
+        weight: FontWeight.w600,
+        color: p.ink,
+        height: 1.5,
+      ),
+      bodyLarge: _style(
+        size: 17,
+        weight: FontWeight.w400,
+        color: p.ink,
+        height: 1.78,
+        letterSpacing: 0.3,
+      ),
+      bodyMedium: _style(
+        size: 15.5,
+        weight: FontWeight.w400,
+        color: p.inkSecondary,
+        height: 1.75,
+        letterSpacing: 0.3,
+      ),
+      bodySmall: _style(
+        size: 13.5,
+        weight: FontWeight.w400,
+        color: p.inkMuted,
+        height: 1.66,
+        letterSpacing: 0.25,
+      ),
+      labelLarge: _style(
+        size: 15,
+        weight: FontWeight.w600,
+        color: p.ink,
+        height: 1.4,
+        letterSpacing: 0.4,
+      ),
+      labelMedium: _style(
+        size: 13,
+        weight: FontWeight.w500,
+        color: p.inkSecondary,
+        height: 1.4,
+        letterSpacing: 0.6,
+      ),
+      labelSmall: _style(
+        size: 11.5,
+        weight: FontWeight.w500,
+        color: p.inkMuted,
+        height: 1.4,
+        letterSpacing: 0.8,
+      ),
+    );
+  }
+
+  /// 拼音样式：字距略宽、颜色更弱，和汉字形成「注音」的视觉从属关系。
+  static TextStyle pinyin(AppPalette p, {double size = 13}) {
+    return _style(
+      size: size,
+      weight: FontWeight.w400,
+      color: p.inkMuted,
+      height: 1.45,
+      letterSpacing: 0.7,
+    );
+  }
+
+  /// 汉字大字（生词卡 / 对话主句）
+  static TextStyle hanzi(
+    AppPalette p, {
+    double size = 26,
+    FontWeight weight = FontWeight.w500,
+  }) {
+    return _style(
+      size: size,
+      weight: weight,
+      color: p.ink,
+      height: 1.45,
+      letterSpacing: 1.2,
+    );
+  }
+
+  /// 全大写小标签（英文/马来文 eyebrow）
+  static TextStyle eyebrow(AppPalette p) {
+    return _style(
+      size: 11,
+      weight: FontWeight.w600,
+      color: p.inkMuted,
+      height: 1.3,
+      letterSpacing: 1.6,
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 7. 便捷扩展
+// ---------------------------------------------------------------------------
+
+extension AppBuildContextX on BuildContext {
+  /// 当前语义色板
+  AppPalette get palette => AppPalette.of(this);
+
+  /// 当前字阶
+  TextTheme get tt => Theme.of(this).textTheme;
+
+  bool get isDark => palette.isDark;
+
+  /// 宽度断点：是否宽屏（Web / 平板）
+  bool get isWide => MediaQuery.of(this).size.width >= 760;
+
+  /// 底部安全区（配合自定义底栏使用）
+  double get safeBottom => MediaQuery.of(this).padding.bottom;
+}

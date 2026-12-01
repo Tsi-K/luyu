@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="旅语 Luyu — 面向马来西亚文旅从业者的职业中文学习 App">
+
+  <meta name="theme-color" content="#0F6F6B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="旅语 Luyu">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F6F6B'/%3E%3Cpath d='M18 42c6-14 10-20 14-20s8 6 14 20' fill='none' stroke='%23F6EFE3' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='20' r='4' fill='%23E0A458'/%3E%3C/svg%3E">
+
+  <title>旅语 Luyu</title>
+
+  <!--
+    首屏骨架：Flutter 引擎加载完成前先给出一块符合设计语言的底色，
+    避免白屏闪烁。真正的首屏由 Flutter 渲染，这里只是过渡。
+  -->
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #FBF7F0;
+      color: #1F2A28;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC",
+        "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      html, body { background: #101614; color: #EAF0EC; }
+    }
+    #splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      transition: opacity 240ms ease;
+    }
+    #splash .mark {
+      width: 56px; height: 56px; border-radius: 14px;
+      background: #0F6F6B;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #splash .mark::after {
+      content: "";
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 3px solid #F6EFE3;
+      border-top-color: #E0A458;
+      animation: spin 900ms linear infinite;
+    }
+    #splash h1 {
+      font-size: 17px; font-weight: 600; letter-spacing: 0.12em;
+      margin: 0; opacity: 0.86;
+    }
+    #splash p {
+      font-size: 12.5px; letter-spacing: 0.08em; margin: 0; opacity: 0.55;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hidden { opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <div class="mark"></div>
+    <h1>旅语 LUYU</h1>
+    <p>职业中文 · 随时随地</p>
+  </div>
+
+  <script src="flutter_bootstrap.js" defer></script>
+  <script>
+    // 引擎就绪后淡出骨架屏。flutter_bootstrap.js 不存在时（旧版 SDK），
+    // 退回到 flutter.js + loadEntrypoint。
+    window.addEventListener('flutter-first-frame', function () {
+      var splash = document.getElementById('splash');
+      if (!splash) return;
+      splash.classList.add('hidden');
+      setTimeout(function () {
+        if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+      }, 260);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,360 @@
+import 'package:flutter/material.dart';
+
+import '../../core/app_scope.dart';
+import '../../core/router.dart';
+import '../../data/mock_data.dart';
+import '../../data/models.dart';
+import '../../design/tokens.dart';
+import '../../design/widgets/app_button.dart';
+import '../../design/widgets/app_card.dart';
+import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/placeholders.dart';
+
+/// 启动引导：3 页价值说明 + 1 页初始设置（岗位 / 水平 / 每日目标）。
+///
+/// 设计意图：
+///   - 不放大标题海报，用「场景封面 + 一句主张 + 三个标签」保持克制；
+///   - 第 4 页把设置收进来，避免让用户在首页面对空状态；
+///   - 所有选择只存在内存里（首版无持久化），跳过后用默认值进入首页。
+class OnboardingPage extends StatefulWidget {
+  const OnboardingPage({super.key});
+
+  @override
+  State<OnboardingPage> createState() => _OnboardingPageState();
+}
+
+class _OnboardingPageState extends State<OnboardingPage> {
+  static const int _pageCount = 4;
+
+  final PageController _controller = PageController();
+  int _index = 0;
+  String _roleId = 'guide';
+  Level _level = Level.starter;
+  int _goalMinutes = 10;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _goNext() {
+    if (_index >= _pageCount - 1) {
+      Routes.enterApp(context);
+      return;
+    }
+    _controller.nextPage(
+      duration: AppMotion.page,
+      curve: AppMotion.emphasized,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final bool isLast = _index == _pageCount - 1;
+
+    return Scaffold(
+      backgroundColor: p.canvas,
+      body: SafeArea(
+        child: Column(
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.page,
+                AppSpace.md,
+                AppSpace.sm,
+                0,
+              ),
+              child: Row(
+                children: <Widget>[
+                  const BrandMark(size: 34),
+                  const SizedBox(width: AppSpace.sm + 2),
+                  Text(
+                    context.t('app.name'),
+                    style: context.tt.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 1.4,
+                    ),
+                  ),
+                  const Spacer(),
+                  if (!isLast)
+                    TextButton(
+                      onPressed: () => Routes.enterApp(context),
+                      child: Text(context.t('common.skip')),
+                    )
+                  else
+                    const SizedBox(height: 40),
+                ],
+              ),
+            ),
+            Expanded(
+              child: PageView(
+                controller: _controller,
+                onPageChanged: (int value) => setState(() => _index = value),
+                children: <Widget>[
+                  _IntroSlide(
+                    title: context.t('onboard.title1'),
+                    body: context.t('onboard.body1'),
+                    toneIndex: 0,
+                    variant: 3,
+                    icon: Icons.account_balance_outlined,
+                    tags: <String>['景点讲解', '前台接待', '餐饮推荐'],
+                  ),
+                  _IntroSlide(
+                    title: context.t('onboard.title2'),
+                    body: context.t('onboard.body2'),
+                    toneIndex: 1,
+                    variant: 2,
+                    icon: Icons.public_rounded,
+                    tags: <String>['11 个场景', '7 类岗位', '3 个难度'],
+                  ),
+                  _IntroSlide(
+                    title: context.t('onboard.title3'),
+                    body: context.t('onboard.body3'),
+                    toneIndex: 3,
+                    variant: 0,
+                    icon: Icons.trending_up_rounded,
+                    tags: <String>['拼音对照', '跟读练习', '小测反馈'],
+                  ),
+                  _SetupSlide(
+                    roleId: _roleId,
+                    level: _level,
+                    goalMinutes: _goalMinutes,
+                    onRole: (String id) => setState(() => _roleId = id),
+                    onLevel: (Level value) => setState(() => _level = value),
+                    onGoal: (int value) => setState(() => _goalMinutes = value),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.page,
+                AppSpace.sm,
+                AppSpace.page,
+                AppSpace.lg,
+              ),
+              child: Column(
+                children: <Widget>[
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List<Widget>.generate(
+                      _pageCount,
+                      (int i) => AnimatedContainer(
+                        duration: AppMotion.base,
+                        curve: AppMotion.emphasized,
+                        width: i == _index ? 22 : 7,
+                        height: 7,
+                        margin: const EdgeInsets.only(right: 6),
+                        decoration: BoxDecoration(
+                          color: i == _index ? p.primary : p.line,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.lg),
+                  AppButton(
+                    label: isLast
+                        ? context.t('onboard.enter')
+                        : context.t('common.next'),
+                    trailingIcon: isLast
+                        ? Icons.check_rounded
+                        : Icons.arrow_forward_rounded,
+                    expand: true,
+                    onPressed: _goNext,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _IntroSlide extends StatelessWidget {
+  const _IntroSlide({
+    required this.title,
+    required this.body,
+    required this.toneIndex,
+    required this.variant,
+    required this.icon,
+    required this.tags,
+  });
+
+  final String title;
+  final String body;
+  final int toneIndex;
+  final int variant;
+  final IconData icon;
+  final List<String> tags;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.page,
+        AppSpace.lg,
+        AppSpace.page,
+        AppSpace.md,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SceneCover(
+            tone: CoverPalette.byIndex(toneIndex),
+            variant: variant,
+            height: 232,
+            width: double.infinity,
+            radius: AppRadius.lg,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpace.xl),
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: fade(Colors.white, 0.2),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    border: Border.all(color: fade(Colors.white, 0.28)),
+                  ),
+                  child: Icon(icon, color: Colors.white, size: 22),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpace.x3l),
+          Text(
+            title,
+            style: context.tt.displaySmall?.copyWith(height: 1.42),
+          ),
+          const SizedBox(height: AppSpace.md),
+          Text(
+            body,
+            style: context.tt.bodyLarge?.copyWith(color: p.inkSecondary),
+          ),
+          const SizedBox(height: AppSpace.xl),
+          Wrap(
+            spacing: AppSpace.sm,
+            runSpacing: AppSpace.sm,
+            children: tags
+                .map<Widget>(
+                  (String label) => AppTag(label: label, dense: true),
+                )
+                .toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SetupSlide extends StatelessWidget {
+  const _SetupSlide({
+    required this.roleId,
+    required this.level,
+    required this.goalMinutes,
+    required this.onRole,
+    required this.onLevel,
+    required this.onGoal,
+  });
+
+  final String roleId;
+  final Level level;
+  final int goalMinutes;
+  final ValueChanged<String> onRole;
+  final ValueChanged<Level> onLevel;
+  final ValueChanged<int> onGoal;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.page,
+        AppSpace.lg,
+        AppSpace.page,
+        AppSpace.md,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            context.t('onboard.pickRole'),
+            style: context.tt.headlineSmall,
+          ),
+          const SizedBox(height: AppSpace.md),
+          Wrap(
+            spacing: AppSpace.sm,
+            runSpacing: AppSpace.sm,
+            children: MockData.roles.map<Widget>((Role role) {
+              return AppChoiceChip(
+                label: role.name.of(context.language),
+                selected: role.id == roleId,
+                onTap: () => onRole(role.id),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: AppSpace.section),
+          Text(
+            context.t('onboard.pickLevel'),
+            style: context.tt.headlineSmall,
+          ),
+          const SizedBox(height: AppSpace.md),
+          Wrap(
+            spacing: AppSpace.sm,
+            runSpacing: AppSpace.sm,
+            children: Level.values.map<Widget>((Level value) {
+              return AppChoiceChip(
+                label: '${value.label} · ${value.code}',
+                selected: value == level,
+                onTap: () => onLevel(value),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: AppSpace.section),
+          Text(
+            context.t('onboard.goal'),
+            style: context.tt.headlineSmall,
+          ),
+          const SizedBox(height: AppSpace.md),
+          Wrap(
+            spacing: AppSpace.sm,
+            runSpacing: AppSpace.sm,
+            children: <int>[10, 20, 30].map<Widget>((int minutes) {
+              return AppChoiceChip(
+                label: '$minutes ${context.t('common.minutes')}',
+                selected: minutes == goalMinutes,
+                onTap: () => onGoal(minutes),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: AppSpace.section),
+          AppCard(
+            tone: AppCardTone.muted,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Icon(Icons.info_outline_rounded, size: 18, color: p.inkMuted),
+                const SizedBox(width: AppSpace.sm),
+                Expanded(
+                  child: Text(
+                    context.t('profile.languageHint'),
+                    style: context.tt.bodySmall?.copyWith(
+                      color: p.inkSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,144 @@
+import 'package:flutter/material.dart';
+
+import '../tokens.dart';
+
+/// 区块标题：小写眉标 + 主标题 + 右侧「查看全部」。
+/// 统一使用它，可以保证每个页面的节奏一致。
+class SectionHeader extends StatelessWidget {
+  const SectionHeader({
+    super.key,
+    required this.title,
+    this.kicker,
+    this.actionLabel,
+    this.onAction,
+    this.subtitle,
+  });
+
+  final String title;
+  final String? kicker;
+  final String? subtitle;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (kicker != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpace.sm),
+                    child:
+                        Text(kicker!.toUpperCase(), style: AppType.eyebrow(p)),
+                  ),
+                Text(title, style: context.tt.headlineMedium),
+                if (subtitle != null) ...<Widget>[
+                  const SizedBox(height: 2),
+                  Text(subtitle!, style: context.tt.bodySmall),
+                ],
+              ],
+            ),
+          ),
+          if (actionLabel != null && onAction != null)
+            Padding(
+              padding: const EdgeInsets.only(left: AppSpace.md, bottom: 2),
+              child: InkWell(
+                onTap: onAction,
+                borderRadius: BorderRadius.circular(AppRadius.xs),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.xs,
+                    vertical: AppSpace.xs,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        actionLabel!,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.3,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: 0.3,
+                          color: p.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 17,
+                        color: p.primary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 小型数据块（进度页/首页指标用）：大数字 + 单位 + 说明。
+class MetricBlock extends StatelessWidget {
+  const MetricBlock({
+    super.key,
+    required this.value,
+    required this.unit,
+    required this.label,
+    this.color,
+  });
+
+  final String value;
+  final String unit;
+  final String label;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: <Widget>[
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 26,
+                height: 1.1,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.2,
+                color: color ?? p.ink,
+              ),
+            ),
+            const SizedBox(width: 3),
+            Text(
+              unit,
+              style: TextStyle(
+                fontSize: 12,
+                height: 1.4,
+                fontWeight: FontWeight.w500,
+                color: color ?? p.inkMuted,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(label, style: context.tt.bodySmall),
+      ],
+    );
+  }
+}

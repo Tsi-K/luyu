@@ -1,0 +1,246 @@
+import 'package:flutter/material.dart';
+
+import '../data/mock_data.dart';
+import '../data/models.dart';
+import 'app_language.dart';
+import 'strings.dart';
+
+/// ============================================================================
+/// 应用状态（轻量方案：ChangeNotifier + InheritedNotifier）
+/// ============================================================================
+/// 为什么不用 Riverpod / Bloc / Provider：
+///   1. 首版状态只有「设置」和「学习进度」两块，全部是本地内存态，没有任何异步 IO；
+///   2. 引进第三方状态库会让 pubspec 多出依赖、版本约束和迁移成本，
+///      而本项目要求「依赖压到最少、只用稳定接口」；
+///   3. InheritedNotifier 是 Flutter 框架自带能力，既能做到「状态变化 → 依赖组件重建」，
+///      又不需要任何代码生成或 Provider 作用域仪式。
+/// 后续接入后端 / 本地持久化时，只需在 Controller 里换成 repository 调用，
+/// 组件层与页面层完全不用改。
+/// ============================================================================
+
+/// 设置：界面语言 + 主题模式。
+class SettingsController extends ChangeNotifier {
+  SettingsController({
+    AppLanguage language = AppLanguage.zh,
+    ThemeMode themeMode = ThemeMode.system,
+  })  : _language = language,
+        _themeMode = themeMode;
+
+  AppLanguage _language;
+  ThemeMode _themeMode;
+
+  AppLanguage get language => _language;
+  ThemeMode get themeMode => _themeMode;
+  Strings get strings => Strings(_language);
+
+  String t(String key) => Strings(_language).t(key);
+
+  void setLanguage(AppLanguage value) {
+    if (_language == value) {
+      return;
+    }
+    _language = value;
+    notifyListeners();
+  }
+
+  void setThemeMode(ThemeMode value) {
+    if (_themeMode == value) {
+      return;
+    }
+    _themeMode = value;
+    notifyListeners();
+  }
+
+  /// 明暗快速切换（我的页面的开关用）。
+  void toggleBrightness() {
+    setThemeMode(
+      _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark,
+    );
+  }
+}
+
+/// 学习进度：任务完成、课程完成、生词收藏、小测成绩。
+class LearningController extends ChangeNotifier {
+  LearningController();
+
+  final Set<String> _doneTasks = <String>{};
+  final Set<String> _doneScenes = <String>{};
+  final Set<String> _savedVocab = <String>{};
+  final Map<String, QuizResult> _results = <String, QuizResult>{};
+
+  // --- 任务 -----------------------------------------------------------------
+  Set<String> get doneTasks => Set<String>.unmodifiable(_doneTasks);
+
+  bool isTaskDone(String id) => _doneTasks.contains(id);
+
+  void toggleTask(String id) {
+    if (!_doneTasks.remove(id)) {
+      _doneTasks.add(id);
+    }
+    notifyListeners();
+  }
+
+  double get todayProgress {
+    final int total = MockData.todayTasks.length;
+    if (total == 0) {
+      return 0;
+    }
+    final int done = MockData.todayTasks
+        .where((TaskItem t) => _doneTasks.contains(t.id))
+        .length;
+    return done / total;
+  }
+
+  int get todayDoneMinutes {
+    int sum = 0;
+    for (final TaskItem t in MockData.todayTasks) {
+      if (_doneTasks.contains(t.id)) {
+        sum += t.minutes;
+      }
+    }
+    return sum;
+  }
+
+  // --- 课程 -----------------------------------------------------------------
+  bool isSceneDone(String id) => _doneScenes.contains(id);
+
+  int get completedSceneCount => _doneScenes.length;
+
+  double get courseProgress {
+    if (MockData.scenes.isEmpty) {
+      return 0;
+    }
+    return _doneScenes.length / MockData.scenes.length;
+  }
+
+  void markSceneDone(String id) {
+    if (_doneScenes.add(id)) {
+      notifyListeners();
+    }
+  }
+
+  // --- 生词收藏 -------------------------------------------------------------
+  bool isSaved(String vocabId) => _savedVocab.contains(vocabId);
+
+  int get savedCount => _savedVocab.length;
+
+  Set<String> get savedVocabIds => Set<String>.unmodifiable(_savedVocab);
+
+  void toggleSaved(String vocabId) {
+    if (!_savedVocab.remove(vocabId)) {
+      _savedVocab.add(vocabId);
+    }
+    notifyListeners();
+  }
+
+  // --- 小测 -----------------------------------------------------------------
+  QuizResult? resultFor(String sceneId) => _results[sceneId];
+
+  List<QuizResult> get results =>
+      _results.values.toList(growable: false);
+
+  /// 保留同一课的最好成绩。
+  void recordResult(QuizResult result) {
+    final QuizResult? previous = _results[result.sceneId];
+    if (previous == null || result.ratio >= previous.ratio) {
+      _results[result.sceneId] = result;
+    }
+    notifyListeners();
+  }
+
+  /// 清空本次运行产生的全部学习痕迹（首版仅内存态）。
+  void resetAll() {
+    _doneTasks.clear();
+    _doneScenes.clear();
+    _savedVocab.clear();
+    _results.clear();
+    notifyListeners();
+  }
+
+  double get masteredRatio {
+    if (_results.isEmpty) {
+      return 0;
+    }
+    double sum = 0;
+    for (final QuizResult r in _results.values) {
+      sum += r.ratio;
+    }
+    return sum / _results.length;
+  }
+
+  // --- 汇总指标（进度页 / 首页） --------------------------------------------
+  int get weeklyMinutes {
+    int sum = 0;
+    for (final int m in MockData.weeklyMinutes) {
+      sum += m;
+    }
+    return sum + todayDoneMinutes;
+  }
+
+  int get streakDays => MockData.streakDays;
+
+  int get totalVocabLearned => _savedVocab.length;
+
+  int get totalVocabInCourse => MockData.vocab.length;
+
+  int get achievedBadges {
+    int count = 0;
+    if (_doneScenes.isNotEmpty) {
+      count += 1;
+    }
+    if (_results.isNotEmpty) {
+      count += 1;
+    }
+    if (masteredRatio >= 0.8) {
+      count += 1;
+    }
+    if (todayProgress >= 1) {
+      count += 1;
+    }
+    return count;
+  }
+}
+
+/// 依赖注入 + 变更通知。放在 MaterialApp 之上，Navigator 内的页面都能取到。
+class AppScope extends InheritedNotifier<Listenable> {
+  AppScope({
+    Key? key,
+    required this.settings,
+    required this.learning,
+    required Widget child,
+  }) : super(
+          key: key,
+          notifier: Listenable.merge(<Listenable>[settings, learning]),
+          child: child,
+        );
+
+  final SettingsController settings;
+  final LearningController learning;
+
+  static AppScope of(BuildContext context) {
+    final AppScope? scope =
+        context.dependOnInheritedWidgetOfExactType<AppScope>();
+    assert(scope != null, 'AppScope 未找到：请确认 LuyuApp 包住了页面树。');
+    return scope!;
+  }
+}
+
+/// 页面里用 `context.t('home.greeting')`、`context.learning` 这类短写法。
+extension AppScopeContext on BuildContext {
+  AppScope get scope => AppScope.of(this);
+
+  SettingsController get settings => AppScope.of(this).settings;
+
+  LearningController get learning => AppScope.of(this).learning;
+
+  Strings get s => AppScope.of(this).settings.strings;
+
+  AppLanguage get language => AppScope.of(this).settings.language;
+
+  /// 取当前语言的文案。
+  String t(String key) => AppScope.of(this).settings.strings.t(key);
+
+  /// 取当前语言的文案并做占位符替换，如 `{n}`。
+  String tn(String key, Map<String, String> values) =>
+      AppScope.of(this).settings.strings.tn(key, values);
+}

@@ -1,0 +1,66 @@
+// iOS 的横向推入转场 builder 定义在 Cupertino 库里，material.dart 不再转出它。
+// 只按名引入这一个符号，避免整库引入带来的命名歧义。
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/material.dart';
+
+import 'tokens.dart';
+
+/// 应用主题。只做「把 tokens 翻译成 ThemeData」这一件事，
+/// 组件的具体样式由 design/widgets 下的自绘组件负责。
+class AppTheme {
+  AppTheme._();
+
+  static ThemeData get light => _build(AppPalette.light);
+  static ThemeData get dark => _build(AppPalette.dark);
+
+  static ThemeData _build(AppPalette p) {
+    final TextTheme tt = AppType.textTheme(p);
+
+    final ColorScheme scheme = ColorScheme(
+      brightness: p.brightness,
+      primary: p.primary,
+      onPrimary: p.onPrimary,
+      primaryContainer: p.primarySoft,
+      onPrimaryContainer: p.ink,
+      secondary: p.accent,
+      onSecondary: p.onAccent,
+      secondaryContainer: p.accentSoft,
+      onSecondaryContainer: p.ink,
+      tertiary: p.clay,
+      onTertiary: const Color(0xFFFFFFFF),
+      error: p.danger,
+      onError: const Color(0xFFFFFFFF),
+      surface: p.surface,
+      onSurface: p.ink,
+      outline: p.line,
+      shadow: p.shadow,
+      scrim: Colors.black,
+      inverseSurface: p.ink,
+      onInverseSurface: p.inkInverse,
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: p.brightness,
+      colorScheme: scheme,
+      textTheme: tt,
+      primaryColor: p.primary,
+      scaffoldBackgroundColor: p.canvas,
+      canvasColor: p.canvas,
+      dividerColor: p.lineSoft,
+      iconTheme: IconThemeData(color: p.inkSecondary, size: 22),
+      visualDensity: VisualDensity.standard,
+      // 平台原生动效：iOS 用横向推入，Android 用 Material 缩放淡入。
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: <TargetPlatform, PageTransitionsBuilder>{
+          TargetPlatform.android: ZoomPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: FadeUpwardsPageTransitionsBuilder(),
+        },
+      ),
+    );
+  }
+}

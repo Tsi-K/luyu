@@ -1,0 +1,429 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../../core/app_scope.dart';
+import '../../data/mock_data.dart';
+import '../../data/models.dart';
+import '../../design/tokens.dart';
+import '../../design/widgets/app_button.dart';
+import '../../design/widgets/app_card.dart';
+import '../../design/widgets/app_chrome.dart';
+import '../../design/widgets/app_empty_state.dart';
+import '../../design/widgets/app_frame.dart';
+import '../../design/widgets/app_progress.dart';
+import '../../design/widgets/app_tag.dart';
+
+/// 生词卡：翻牌记忆，一次一张，进度可见。
+///
+/// 交互取舍：不做左右滑卡（与返回手势冲突），改为两个明确按钮
+/// 「再练一次 / 认识了」，让非母语学习者每一步都知道会发生什么。
+class VocabPage extends StatefulWidget {
+  const VocabPage({super.key, this.sceneId});
+
+  final String? sceneId;
+
+  @override
+  State<VocabPage> createState() => _VocabPageState();
+}
+
+class _VocabPageState extends State<VocabPage>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _flip = AnimationController(
+    vsync: this,
+    duration: AppMotion.slow,
+  );
+
+  int _index = 0;
+  int _known = 0;
+  bool _finished = false;
+
+  List<Vocab> get _cards {
+    if (widget.sceneId == null) {
+      return MockData.vocab;
+    }
+    final Scene? scene = _sceneOrNull();
+    if (scene == null) {
+      return MockData.vocab;
+    }
+    return MockData.vocab
+        .where((Vocab v) => scene.vocabIds.contains(v.id))
+        .toList(growable: false);
+  }
+
+  Scene? _sceneOrNull() {
+    for (final Scene s in MockData.scenes) {
+      if (s.id == widget.sceneId) {
+        return s;
+      }
+    }
+    return null;
+  }
+
+  @override
+  void dispose() {
+    _flip.dispose();
+    super.dispose();
+  }
+
+  void _toggle() {
+    if (_flip.isAnimating) {
+      return;
+    }
+    if (_flip.value < 0.5) {
+      _flip.forward();
+    } else {
+      _flip.reverse();
+    }
+  }
+
+  void _next({required bool known}) {
+    if (known) {
+      final List<Vocab> cards = _cards;
+      if (_index < cards.length) {
+        final Vocab v = cards[_index];
+        if (!context.learning.isSaved(v.id)) {
+          context.learning.toggleSaved(v.id);
+        }
+      }
+      _known += 1;
+    }
+    if (_index >= _cards.length - 1) {
+      setState(() => _finished = true);
+      return;
+    }
+    setState(() {
+      _index += 1;
+      _flip.value = 0;
+    });
+  }
+
+  void _restart() {
+    setState(() {
+      _index = 0;
+      _finished = false;
+      _flip.value = 0;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final List<Vocab> cards = _cards;
+
+    return Scaffold(
+      backgroundColor: p.canvas,
+      body: SafeArea(
+        child: Column(
+          children: <Widget>[
+            AppTopBar(
+              title: context.t('vocab.title'),
+              subtitle: widget.sceneId == null
+                  ? '${cards.length} ${context.t('common.words')}'
+                  : _sceneOrNull()?.title.of(context.language),
+              back: true,
+              border: false,
+            ),
+            Expanded(
+              child: cards.isEmpty
+                  ? AppEmptyState(
+                      title: context.t('course.empty'),
+                      message: context.t('course.emptyHint'),
+                    )
+                  : _finished
+                      ? _FinishedView(
+                          known: _known,
+                          total: cards.length,
+                          onRestart: _restart,
+                        )
+                      : AppScrollView(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpace.page,
+                            AppSpace.xs,
+                            AppSpace.page,
+                            AppSpace.xl,
+                          ),
+                          children: <Widget>[
+                            Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: AppProgressBar(
+                                    value: (_index + 1) / cards.length,
+                                    height: 5,
+                                    color: p.primary,
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpace.md),
+                                Text(
+                                  '${_index + 1} / ${cards.length}',
+                                  style: context.tt.labelSmall?.copyWith(
+                                    color: p.inkMuted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpace.lg),
+                            GestureDetector(
+                              onTap: _toggle,
+                              child: _FlipCard(
+                                animation: _flip,
+                                vocab: cards[_index],
+                                saved: context.learning.isSaved(cards[_index].id),
+                              ),
+                            ),
+                            const SizedBox(height: AppSpace.lg),
+                            Center(
+                              child: Text(
+                                context.t('vocab.tap'),
+                                style: context.tt.labelSmall?.copyWith(
+                                  color: p.inkMuted,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppSpace.xl),
+                            Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: AppButton(
+                                    label: context.t('vocab.review'),
+                                    icon: Icons.replay_rounded,
+                                    variant: AppButtonVariant.outline,
+                                    onPressed: () => _next(known: false),
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpace.md),
+                                Expanded(
+                                  child: AppButton(
+                                    label: context.t('vocab.known'),
+                                    icon: Icons.check_rounded,
+                                    onPressed: () => _next(known: true),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FlipCard extends StatelessWidget {
+  const _FlipCard({
+    required this.animation,
+    required this.vocab,
+    required this.saved,
+  });
+
+  final Animation<double> animation;
+  final Vocab vocab;
+  final bool saved;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (BuildContext context, Widget? _) {
+        final double angle = animation.value * math.pi;
+        final bool showBack = animation.value > 0.5;
+        return Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, 0.0012)
+            ..rotateY(angle),
+          child: showBack
+              ? Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.identity()..rotateY(math.pi),
+                  child: _BackFace(vocab: vocab, saved: saved),
+                )
+              : _FrontFace(vocab: vocab),
+        );
+      },
+    );
+  }
+}
+
+class _FrontFace extends StatelessWidget {
+  const _FrontFace({required this.vocab});
+
+  final Vocab vocab;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return AppCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.xl,
+        vertical: AppSpace.x5l,
+      ),
+      elevated: true,
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          children: <Widget>[
+            AppTag(label: vocab.pos, dense: true, icon: Icons.translate_rounded),
+            const SizedBox(height: AppSpace.xl),
+            Text(
+              vocab.zh,
+              textAlign: TextAlign.center,
+              style: context.tt.displaySmall?.copyWith(
+                fontSize: 46,
+                height: 1.35,
+                letterSpacing: 2,
+              ),
+            ),
+            const SizedBox(height: AppSpace.sm),
+            Text(
+              vocab.pinyin,
+              textAlign: TextAlign.center,
+              style: context.tt.titleSmall?.copyWith(
+                color: p.clay,
+                letterSpacing: 0.8,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BackFace extends StatelessWidget {
+  const _BackFace({required this.vocab, required this.saved});
+
+  final Vocab vocab;
+  final bool saved;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpace.xl),
+      elevated: true,
+      tone: AppCardTone.muted,
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Text(
+                  vocab.zh,
+                  style: context.tt.headlineSmall?.copyWith(letterSpacing: 1.5),
+                ),
+                const SizedBox(width: AppSpace.sm),
+                Text(
+                  vocab.pinyin,
+                  style: context.tt.labelMedium?.copyWith(color: p.clay),
+                ),
+                const Spacer(),
+                if (saved)
+                  Icon(Icons.bookmark_rounded, size: 18, color: p.primary),
+              ],
+            ),
+            const SizedBox(height: AppSpace.md),
+            Text(
+              vocab.meaning(context.language),
+              style: context.tt.titleMedium?.copyWith(height: 1.6),
+            ),
+            const SizedBox(height: AppSpace.lg),
+            Container(height: AppStroke.hair, color: p.line),
+            const SizedBox(height: AppSpace.lg),
+            Text(
+              context.t('vocab.example').toUpperCase(),
+              style: context.tt.labelSmall?.copyWith(
+                color: p.inkMuted,
+                letterSpacing: 1.2,
+              ),
+            ),
+            const SizedBox(height: AppSpace.sm),
+            Text(
+              vocab.exampleZh,
+              style: context.tt.bodyLarge?.copyWith(height: 1.8, fontSize: 17),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              vocab.example(context.language),
+              style: context.tt.bodySmall?.copyWith(
+                color: p.inkSecondary,
+                height: 1.7,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FinishedView extends StatelessWidget {
+  const _FinishedView({
+    required this.known,
+    required this.total,
+    required this.onRestart,
+  });
+
+  final int known;
+  final int total;
+  final VoidCallback onRestart;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpace.page),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            AppProgressRing(
+              value: total == 0 ? 0.0 : known / total,
+              size: 108,
+              strokeWidth: 6,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    '$known',
+                    style: context.tt.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: p.primary,
+                    ),
+                  ),
+                  Text(
+                    '/ $total',
+                    style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpace.xl),
+            Text(
+              '这一组生词过完了',
+              style: context.tt.headlineSmall,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpace.sm),
+            Text(
+              '已收藏 $known 张卡片，随时可以在「我的」里回看。',
+              style: context.tt.bodySmall?.copyWith(color: p.inkSecondary),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpace.xl),
+            AppButton(
+              label: context.t('quiz.again'),
+              icon: Icons.replay_rounded,
+              variant: AppButtonVariant.outline,
+              onPressed: onRestart,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

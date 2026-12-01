@@ -1,0 +1,319 @@
+import 'package:flutter/material.dart';
+
+import '../../core/app_language.dart';
+import '../../core/app_scope.dart';
+import '../../core/router.dart';
+import '../../data/mock_data.dart';
+import '../../data/models.dart';
+import '../../design/tokens.dart';
+import '../../design/widgets/app_card.dart';
+import '../../design/widgets/app_chrome.dart';
+import '../../design/widgets/app_empty_state.dart';
+import '../../design/widgets/app_frame.dart';
+import '../../design/widgets/app_list_tile.dart';
+import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/placeholders.dart';
+import '../../design/widgets/section_header.dart';
+
+/// 我的：身份、学习概览、收藏与入口。
+///
+/// 排版取舍：顶部用一个「身份卡」替代常见的大头像 + 昵称堆叠，
+/// 让岗位与等级成为信息主体 —— 学习者关心的是「我是不是在学对的东西」。
+class ProfilePage extends StatelessWidget {
+  const ProfilePage({super.key, this.embedded = true});
+
+  final bool embedded;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final List<Vocab> saved = context.learning.savedVocabIds.isEmpty
+        ? const <Vocab>[]
+        : MockData.vocab
+            .where((Vocab v) => context.learning.isSaved(v.id))
+            .toList(growable: false);
+
+    return Scaffold(
+      backgroundColor: p.canvas,
+      body: SafeArea(
+        bottom: !embedded,
+        child: Column(
+          children: <Widget>[
+            AppTopBar(
+              eyebrow: context.t('profile.title'),
+              title: MockData.learnerName,
+              border: false,
+              back: !embedded,
+            ),
+            Expanded(
+              child: AppScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.page,
+                  AppSpace.xs,
+                  AppSpace.page,
+                  AppSpace.x3l,
+                ),
+                children: <Widget>[
+                  // --- 身份卡 -------------------------------------------
+                  AppCard(
+                    padding: const EdgeInsets.all(AppSpace.lg),
+                    elevated: true,
+                    child: Row(
+                      children: <Widget>[
+                        const AvatarMark(
+                            initials: 'NA', size: 58, toneIndex: 1),
+                        const SizedBox(width: AppSpace.lg),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                MockData.learnerName,
+                                style: context.tt.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                MockData.learnerRole,
+                                style: context.tt.bodySmall?.copyWith(
+                                  color: p.inkSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpace.sm),
+                              Wrap(
+                                spacing: AppSpace.xs,
+                                runSpacing: AppSpace.xs,
+                                children: <Widget>[
+                                  AppTag(
+                                    label: context.t('profile.role'),
+                                    dense: true,
+                                  ),
+                                  AppTag(
+                                    label: 'HSK 1 · A1',
+                                    dense: true,
+                                    tone: AppTagTone.sand,
+                                  ),
+                                  AppTag(
+                                    label:
+                                        '${context.learning.streakDays} ${context.t('home.days')}',
+                                    dense: true,
+                                    tone: AppTagTone.success,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // --- 概览 ---------------------------------------------
+                  const SizedBox(height: AppSpace.md),
+                  AppCard(
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: MetricBlock(
+                            value: '${context.learning.streakDays}',
+                            unit: context.t('home.days'),
+                            label: context.t('home.streak'),
+                            color: p.accent,
+                          ),
+                        ),
+                        _Dash(color: p.line),
+                        Expanded(
+                          child: Center(
+                            child: MetricBlock(
+                              value: '${context.learning.savedCount}',
+                              unit: context.t('common.words'),
+                              label: context.t('progress.wordsLearned'),
+                              color: p.primary,
+                            ),
+                          ),
+                        ),
+                        _Dash(color: p.line),
+                        Expanded(
+                          child: Center(
+                            child: MetricBlock(
+                              value: '${context.learning.completedSceneCount}',
+                              unit: '',
+                              label: context.t('progress.scenesDone'),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // --- 收藏的生词 ----------------------------------------
+                  SectionHeader(
+                    title: '我的生词本',
+                    subtitle: '${saved.length} ${context.t('common.words')}',
+                    actionLabel: context.t('common.viewAll'),
+                    onAction: () => Routes.openVocab(context),
+                  ),
+                  if (saved.isEmpty)
+                    AppEmptyState(
+                      title: '还没有收藏的生词',
+                      message: '在场景课里点「认识了」，卡片就会收进这里。',
+                      actionLabel: context.t('nav.courses'),
+                      onAction: () => Routes.openCourses(context),
+                      illustrationHeight: 104,
+                    )
+                  else
+                    AppCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpace.lg,
+                      ),
+                      child: Column(
+                        children: <Widget>[
+                          for (int i = 0; i < saved.length && i < 4; i++)
+                            AppListTile(
+                              title: saved[i].zh,
+                              subtitle:
+                                  '${saved[i].pinyin} · ${saved[i].meaning(context.language)}',
+                              leading: AppTileGlyph(
+                                icon: Icons.style_outlined,
+                                size: 36,
+                              ),
+                              trailing: const Icon(
+                                Icons.chevron_right_rounded,
+                                size: 20,
+                              ),
+                              showDivider: i < saved.length - 1 && i < 3,
+                              padding: const EdgeInsets.symmetric(
+                                vertical: AppSpace.md,
+                              ),
+                              onTap: () => Routes.openVocab(
+                                context,
+                                sceneId: saved[i].sceneId,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+
+                  // --- 设置入口 ------------------------------------------
+                  const SectionHeader(title: '偏好'),
+                  AppCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.lg,
+                    ),
+                    child: Column(
+                      children: <Widget>[
+                        AppListTile(
+                          leading: AppTileGlyph(
+                            icon: Icons.language_rounded,
+                            size: 36,
+                          ),
+                          title: context.t('profile.language'),
+                          subtitle: context.language.nativeLabel,
+                          trailing: const Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                          ),
+                          showDivider: true,
+                          onTap: () => Routes.openSettings(context),
+                        ),
+                        AppListTile(
+                          leading: AppTileGlyph(
+                            icon: Icons.brightness_6_outlined,
+                            size: 36,
+                          ),
+                          title: context.t('profile.theme'),
+                          subtitle: context.settings.themeMode == ThemeMode.dark
+                              ? context.t('profile.themeDark')
+                              : context.settings.themeMode == ThemeMode.light
+                                  ? context.t('profile.themeLight')
+                                  : context.t('profile.themeSystem'),
+                          trailing: const Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                          ),
+                          showDivider: false,
+                          onTap: () => Routes.openSettings(context),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // --- 关于 ---------------------------------------------
+                  const SectionHeader(title: '关于'),
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            const BrandMark(size: 40),
+                            const SizedBox(width: AppSpace.md),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    context.t('app.name'),
+                                    style: context.tt.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  Text(
+                                    context.t('app.tagline'),
+                                    style: context.tt.labelSmall?.copyWith(
+                                      color: p.inkMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              'v0.1.0',
+                              style: context.tt.labelSmall?.copyWith(
+                                color: p.inkMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpace.md),
+                        Text(
+                          context.t('profile.aboutBody'),
+                          style: context.tt.bodySmall?.copyWith(
+                            color: p.inkSecondary,
+                            height: 1.75,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpace.md),
+                        GestureDetector(
+                          onTap: () => Routes.openSettings(context),
+                          child: Text(
+                            '${context.t('profile.reset')} →',
+                            style: context.tt.labelMedium?.copyWith(
+                              color: p.danger,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Dash extends StatelessWidget {
+  const _Dash({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(width: AppStroke.hair, height: 36, color: color);
+  }
+}
