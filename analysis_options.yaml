@@ -13,6 +13,7 @@ analyzer:
     - android/**
     - ios/**
     - web/**
+    - windows/**
   errors:
     # 未使用元素在开发期只提示，不阻断构建
     unused_element: info

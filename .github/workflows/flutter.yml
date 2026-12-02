@@ -11,16 +11,13 @@ on:
   workflow_dispatch:
 
 env:
-  FLUTTER_VERSION: '3.24.5'
+  # 与本仓库实际验证过的环境保持一致（本地 flutter analyze / test / build 均在此版本通过）
+  FLUTTER_VERSION: '3.50.1'
 
 jobs:
   analyze-and-build:
     name: analyze + build web
     runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        working-directory: .
 
     steps:
       - name: Checkout
@@ -46,6 +43,9 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
+      - name: Test
+        run: flutter test
+
       - name: Build web (release)
         run: flutter build web --release
 
@@ -54,4 +54,34 @@ jobs:
         with:
           name: luyu-web
           path: build/web
+          retention-days: 7
+
+  build-windows:
+    name: build windows (exe)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # windows-latest 自带 Visual Studio 2022 + C++ 工作负载，无需额外安装
+      - name: Build Windows (release)
+        run: flutter build windows --release
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: luyu-windows-x64
+          # 整个目录一起上传：exe 依赖同目录的 data/ 与 dll，单独一个 exe 跑不起来
+          path: build/windows/x64/runner/Release/
           retention-days: 7

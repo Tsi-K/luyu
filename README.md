@@ -41,7 +41,8 @@
 
 ## 2. 运行与构建
 
-> 本工程是**手写**的（未使用 `flutter create`），`web/` 与 `android/` 文本配置齐全，`ios/` 缺 Xcode 工程文件（见下方说明）。
+> 本工程主体是**手写**的（未使用 `flutter create`）：`lib/`、`web/`、`android/` 均为手写文本配置；
+> `windows/` 由 `flutter create --platforms=windows` 生成后改过窗口尺寸；`ios/` 缺 Xcode 工程文件（见下方说明）。
 
 ```bash
 # 0. 环境：Flutter 3.19+ / Dart 3.3+（stable）
@@ -52,6 +53,7 @@ flutter pub get
 
 # 2. 跑起来
 flutter run -d chrome        # Web（最快看效果，支持鼠标拖拽滚动）
+flutter run -d windows       # Windows 桌面（需 Visual Studio 2022 + C++ 桌面开发负载）
 flutter run -d android       # 真机/模拟器
 flutter run -d ios           # 需先执行下一步
 
@@ -62,14 +64,24 @@ flutter run -d ios
 
 # 4. 检查与构建
 flutter analyze
+flutter test
 flutter build web --release
 flutter build apk --release
+flutter build windows --release
+#    Windows 产物在 build\windows\x64\runner\Release\，
+#    exe 依赖同目录的 data\ 与 dll，分发时整目录打包，不能只发 exe。
+#    本机无 Visual Studio 时该命令会报 "Unable to find suitable Visual Studio toolchain"，
+#    此时用下面的 GitHub Actions 出包（windows-latest 自带工具链）。
 ```
 
 ### GitHub Actions
 
-`.github/workflows/flutter.yml` 在每次 push / PR 时执行 `flutter analyze` + `flutter build web`，
-并把构建产物作为 artifact 上传（见文件内注释）。
+`.github/workflows/flutter.yml` 在每次 push / PR 时执行 `flutter analyze` + `flutter test` + `flutter build web`，
+并在 windows 上额外 `flutter build windows`；产物作为 artifact 上传（见文件内注释）。
+
+> 想直接给用户可下载的安装包，可在 push 的 tag 上挂 Release：
+> `luyu-windows-x64.zip`（Windows 整目录压缩包）、`luyu-web.zip`（静态站，丢到任意托管即可）。
+> Android 的 `app-release.apk` 也能在 CI 里出（`ubuntu-latest` 自带 JDK，需再补一个 build-apk job）。
 
 ---
 
