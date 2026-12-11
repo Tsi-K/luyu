@@ -101,27 +101,55 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Vocabulary, dialogue, shadowing and quizzes in one line; progress is tracked.',
     'Kosa kata, dialog, ulangan dan kuiz dalam satu aliran; kemajuan direkodkan.',
   ],
-  'onboard.pickRole': <String>['你是哪一种岗位？', 'Which role are you in?', 'Apakah peranan anda?'],
-  'onboard.pickLevel': <String>['目前的中文水平', 'Your current Chinese level', 'Tahap Bahasa Cina anda'],
+  'onboard.pickRole': <String>[
+    '你是哪一种岗位？',
+    'Which role are you in?',
+    'Apakah peranan anda?'
+  ],
+  'onboard.pickLevel': <String>[
+    '目前的中文水平',
+    'Your current Chinese level',
+    'Tahap Bahasa Cina anda'
+  ],
   'onboard.goal': <String>['每天的学习目标', 'Daily goal', 'Sasaran harian'],
   'onboard.enter': <String>['进入首页', 'Enter app', 'Masuk'],
 
   // 首页
-  'home.greeting': <String>['今天也一起练习', 'Let’s practise today', 'Mari berlatih hari ini'],
+  'home.greeting': <String>[
+    '今天也一起练习',
+    'Let’s practise today',
+    'Mari berlatih hari ini'
+  ],
   'home.todayTask': <String>['今日任务', 'Today’s tasks', 'Tugasan hari ini'],
   'home.todayProgress': <String>['今日完成度', 'Today', 'Hari ini'],
-  'home.resume': <String>['继续上次的课', 'Continue where you left', 'Sambung pelajaran'],
+  'home.resume': <String>[
+    '继续上次的课',
+    'Continue where you left',
+    'Sambung pelajaran'
+  ],
   'home.recommend': <String>['为你推荐', 'Recommended', 'Disyorkan'],
   'home.weekGoal': <String>['本周目标', 'Weekly goal', 'Sasaran mingguan'],
   'home.streak': <String>['连续学习', 'Streak', 'Berturut-turut'],
   'home.days': <String>['天', 'days', 'hari'],
-  'home.allDone': <String>['今天的任务已经全部完成', 'All done for today', 'Semua tugasan hari ini selesai'],
+  'home.allDone': <String>[
+    '今天的任务已经全部完成',
+    'All done for today',
+    'Semua tugasan hari ini selesai'
+  ],
 
   // 课程
   'course.title': <String>['场景课', 'Scene lessons', 'Pelajaran senario'],
-  'course.subtitle': <String>['按岗位与主题筛选', 'Filter by role and theme', 'Tapis mengikut peranan dan tema'],
+  'course.subtitle': <String>[
+    '按岗位与主题筛选',
+    'Filter by role and theme',
+    'Tapis mengikut peranan dan tema'
+  ],
   'course.searchHint': <String>['搜索场景、关键词', 'Search scenes', 'Cari senario'],
-  'course.empty': <String>['没有找到相关场景', 'No scenes found', 'Tiada senario ditemui'],
+  'course.empty': <String>[
+    '没有找到相关场景',
+    'No scenes found',
+    'Tiada senario ditemui'
+  ],
   'course.emptyHint': <String>[
     '换一个关键词，或把筛选清空试试。',
     'Try another keyword, or clear the filters.',
@@ -133,14 +161,22 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'lesson.dialogue': <String>['情景对话', 'Dialogue', 'Dialog'],
   'lesson.phrases': <String>['常用表达', 'Key phrases', 'Frasa penting'],
   'lesson.pinyin': <String>['拼音', 'Pinyin', 'Pinyin'],
-  'lesson.audioPending': <String>['音频素材待接入', 'Audio pending', 'Audio belum tersedia'],
+  'lesson.audioPending': <String>[
+    '音频素材待接入',
+    'Audio pending',
+    'Audio belum tersedia'
+  ],
   'lesson.practice': <String>['跟读练习', 'Shadowing', 'Latihan ulang'],
   'lesson.vocab': <String>['本课生词', 'Vocabulary', 'Kosa kata'],
   'lesson.quiz': <String>['做一个小测', 'Take a quiz', 'Ambil kuiz'],
 
   // 生词
   'vocab.title': <String>['生词卡', 'Word cards', 'Kad perkataan'],
-  'vocab.tap': <String>['点击卡片查看释义', 'Tap the card to reveal', 'Ketik kad untuk makna'],
+  'vocab.tap': <String>[
+    '点击卡片查看释义',
+    'Tap the card to reveal',
+    'Ketik kad untuk makna'
+  ],
   'vocab.known': <String>['认识了', 'Got it', 'Faham'],
   'vocab.review': <String>['再练一次', 'Review again', 'Ulang lagi'],
   'vocab.example': <String>['例句', 'Example', 'Contoh'],
@@ -162,10 +198,18 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'progress.title': <String>['学习进度', 'Progress', 'Kemajuan'],
   'progress.totalTime': <String>['累计学习', 'Total time', 'Jumlah masa'],
   'progress.scenesDone': <String>['完成场景', 'Scenes done', 'Senario selesai'],
-  'progress.wordsLearned': <String>['掌握词汇', 'Words learned', 'Perkataan dikuasai'],
+  'progress.wordsLearned': <String>[
+    '掌握词汇',
+    'Words learned',
+    'Perkataan dikuasai'
+  ],
   'progress.skills': <String>['四项能力', 'Four skills', 'Empat kemahiran'],
   'progress.weekly': <String>['近七日学习时长', 'Last 7 days', '7 hari lepas'],
-  'progress.sceneList': <String>['场景完成情况', 'Scene completion', 'Penyiapan senario'],
+  'progress.sceneList': <String>[
+    '场景完成情况',
+    'Scene completion',
+    'Penyiapan senario'
+  ],
   'progress.empty': <String>['还没有学习记录', 'No records yet', 'Belum ada rekod'],
 
   // 我的
@@ -194,8 +238,148 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Clears local progress, saved words and quiz records (in-memory in this build).',
     'Memadam kemajuan, perkataan dan rekod kuiz setempat (dalam memori bagi versi ini).',
   ],
-  'profile.resetDone': <String>['学习记录已重置', 'Progress reset', 'Kemajuan telah diset semula'],
+  'profile.resetDone': <String>[
+    '学习记录已重置',
+    'Progress reset',
+    'Kemajuan telah diset semula'
+  ],
   'profile.version': <String>['版本', 'Version', 'Versi'],
+
+  // --- 四板块（内容包） ------------------------------------------------------
+  'board.section': <String>['课程内容', 'Course content', 'Kandungan kursus'],
+  'board.more': <String>['查看全部', 'See all', 'Lihat semua'],
+  'board.expressions.title': <String>[
+    '先声夺人',
+    'Opening Lines',
+    'Pembuka Bicara'
+  ],
+  'board.expressions.kicker': <String>[
+    '常用表达',
+    'Everyday expressions',
+    'Ungkapan harian'
+  ],
+  'board.expressions.lead': <String>[
+    '三组高频开场句，先声夺人',
+    'Three sets of openers that hold the room',
+    'Tiga set pembuka yang menenangkan',
+  ],
+  'board.guide.title': <String>[
+    '循声入胜',
+    'Following the Story',
+    'Mengikut Cerita'
+  ],
+  'board.guide.kicker': <String>['导览讲解', 'Guided narration', 'Naratif pemandu'],
+  'board.guide.lead': <String>[
+    '十篇讲解稿，跟读成段',
+    'Ten scripts, read them into paragraphs',
+    'Sepuluh skrip, baca hingga berperenggan',
+  ],
+  'board.dialogue.title': <String>['对答如流', 'Give and Take', 'Soal Jawab'],
+  'board.dialogue.kicker': <String>[
+    '情景对话',
+    'Situational dialogues',
+    'Dialog situasi'
+  ],
+  'board.dialogue.lead': <String>[
+    '四类场景，一问多答',
+    'Four scenes, many ways to answer',
+    'Empat situasi, pelbagai jawapan',
+  ],
+  'board.oral.title': <String>['声入人心', 'Voiced Confidence', 'Keyakinan Suara'],
+  'board.oral.kicker': <String>['口语闯关', 'Speaking drills', 'Latihan bertutur'],
+  'board.oral.lead': <String>[
+    '临场应变，练到能开口',
+    'Think on your feet, out loud',
+    'Latih spontan, bersuara',
+  ],
+  'board.unit.items': <String>['句', 'lines', 'baris'],
+  'board.unit.scripts': <String>['篇', 'scripts', 'skrip'],
+  'board.unit.exchanges': <String>['回合', 'turns', 'pusingan'],
+  'board.unit.tasks': <String>['题', 'tasks', 'tugasan'],
+
+  // --- 详情页 ---------------------------------------------------------------
+  'detail.meaningEn': <String>['英文', 'English', 'Bahasa Inggeris'],
+  'detail.meaningMs': <String>['马来语', 'Malay', 'Bahasa Melayu'],
+  'detail.translationPending': <String>[
+    '译文待补，先听中文',
+    'Translation pending — start with the Chinese',
+    'Terjemahan belum sedia — mula dengan Cina',
+  ],
+  'detail.keywords': <String>['关键词', 'Keywords', 'Kata kunci'],
+  'detail.sentences': <String>['讲解稿', 'Script', 'Skrip'],
+  'detail.exchanges': <String>['对话', 'Dialogue', 'Dialog'],
+  'detail.question': <String>['问', 'Ask', 'Tanya'],
+  'detail.answer': <String>['答', 'Answer', 'Jawab'],
+  'detail.answerOptions': <String>[
+    '可替换答句',
+    'Other ways to answer',
+    'Jawapan pilihan'
+  ],
+  'detail.followPending': <String>[
+    '真人示范音与跟读评分在 v0.2 接入',
+    'Native audio and shadowing scores arrive in v0.2',
+    'Audio asli dan skor bayang menyusul v0.2',
+  ],
+
+  // --- 口语练习 -------------------------------------------------------------
+  'oral.random': <String>['随机问答', 'Random Q&A', 'Soal jawab rawak'],
+  'oral.guide': <String>['讲解练习', 'Narration practice', 'Latihan naratif'],
+  'oral.itinerary': <String>['游客画像', 'Visitor profiles', 'Profil pelawat'],
+  'oral.mustInclude': <String>['必须说到', 'Must include', 'Wajib sebut'],
+  'oral.targetSec': <String>['目标时长', 'Target length', 'Sasaran detik'],
+  'oral.second': <String>['秒', 's', 'saat'],
+  'oral.sampleHidden': <String>[
+    '示例答案已隐藏：先自己说一遍，再对照',
+    'Sample answer hidden — say it once yourself first',
+    'Jawapan contoh disembunyi — cuba dulu sendiri',
+  ],
+  'oral.samplePending': <String>[
+    '示例答案待教研审校，暂不显示',
+    'Sample answer is under review and hidden',
+    'Jawapan contoh dalam semakan, disembunyi',
+  ],
+  'oral.rubric': <String>['评分维度', 'How you are scored', 'Kriteria penilaian'],
+  'oral.start': <String>['开始录音', 'Start recording', 'Mula merakam'],
+  'oral.startPending': <String>[
+    '录音将在 v0.2 接入，现在可以先大声读题',
+    'Recording arrives in v0.2 — read aloud for now',
+    'Rakaman menyusul v0.2 — baca kuat dahulu',
+  ],
+  'oral.locked': <String>[
+    '先完成一次游客画像',
+    'Finish a visitor profile first',
+    'Siapkan satu profil pelawat dahulu',
+  ],
+
+  // --- 新增：共三个组 / 共享标签 ----------------------------------------------
+  'detail.scriptOf': <String>['讲解', 'Script', 'Skrip'],
+  'detail.meaning': <String>['释义', 'Meaning', 'Makna'],
+  'detail.scriptTitle': <String>['讲解稿', 'Narration', 'Skrip naratif'],
+  'detail.dialogueTitle': <String>['实战对话', 'Dialogue', 'Dialog'],
+  'detail.related': <String>['同类表达', 'Similar phrases', 'Ungkapan serupa'],
+  'oral.questionNo': <String>['第 {n} 题', 'Question {n}', 'Soalan {n}'],
+  'oral.practiceStart': <String>['开始练习', 'Start practice', 'Mula latihan'],
+  'oral.practiceStop': <String>['结束练习', 'Finish', 'Tamat'],
+  'oral.practiceRate': <String>['练习完，给自己打分', 'Rate your own attempt', 'Nilai cubaan anda'],
+  'oral.practiceHint': <String>[
+    '点开始后计时，按目标时长大声说一遍；说完自己评三项，示例答案在评完后再看。',
+    'Start the timer, speak aloud for the target length, then rate yourself. The sample answer unlocks afterwards.',
+    'Mula pemasa, sebut kuat sepanjang tempoh sasaran, kemudian nilai sendiri. Jawapan contoh dibuka selepas itu.',
+  ],
+  'oral.dim.content': <String>['内容', 'Content', 'Kandungan'],
+  'oral.dim.language': <String>['语言', 'Language', 'Bahasa'],
+  'oral.dim.fluency': <String>['流利', 'Fluency', 'Kefasihan'],
+  'oral.scoreTotal': <String>['本次得分', 'Your score', 'Skor anda'],
+  'oral.scorePass': <String>['达到过关线', 'Passed', 'Lulus'],
+  'oral.scoreKeep': <String>['再练一次', 'Try again', 'Cuba lagi'],
+  'oral.scoreSaved': <String>[
+    '已记录本次练习；录音回放与自动评分在 v0.2 接入。',
+    'Attempt saved. Playback and auto-scoring arrive in v0.2.',
+    'Percubaan disimpan. Main balik dan penilaian automatik menyusul v0.2.',
+  ],
+  'oral.hitCount': <String>['说到 {n}/{total} 个要点', 'Covered {n}/{total} points', '{n}/{total} perkara disebut'],
+  'oral.submit': <String>['提交自评', 'Submit rating', 'Hantar penilaian'],
+  'oral.sampleReveal': <String>['示例答案', 'Sample answer', 'Jawapan contoh'],
 };
 
 /// 轻量文案查找器（不引入 intl / flutter_localizations，保持零依赖）。

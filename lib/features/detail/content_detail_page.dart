@@ -1,0 +1,650 @@
+import 'package:flutter/material.dart';
+
+import '../../core/app_scope.dart';
+
+import '../../content/content_models.dart';
+import '../../content/content_schema.dart';
+import '../../content/content_scope.dart';
+import '../../core/router.dart';
+import '../../design/tokens.dart';
+import '../../design/widgets/app_card.dart';
+import '../../design/widgets/app_chrome.dart';
+import '../../design/widgets/app_frame.dart';
+import '../../design/widgets/app_list_tile.dart';
+import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/section_header.dart';
+
+/// 通用详情页：表达 / 讲解稿 / 对话共用。
+///
+/// 三条内容各自的数据形状不同，页面上真正不同的只有「正文块」，
+/// 标题、拼音、难度、译文、占位音这些骨架是共用的。
+class ContentDetailPage extends StatelessWidget {
+  const ContentDetailPage.expression({super.key, required ContentItem item})
+      : item = item,
+        script = null,
+        scene = null;
+
+  const ContentDetailPage.guide({super.key, required GuideScript script})
+      : item = null,
+        script = script,
+        scene = null;
+
+  const ContentDetailPage.dialogue({super.key, required DialogueScene scene})
+      : item = null,
+        script = null,
+        scene = scene;
+
+  final ContentItem? item;
+  final GuideScript? script;
+  final DialogueScene? scene;
+
+  BoardId get _board {
+    if (item != null) {
+      return BoardId.expressions;
+    }
+    if (script != null) {
+      return BoardId.guide;
+    }
+    return BoardId.dialogue;
+  }
+
+  String get _title {
+    if (item != null) {
+      return item!.text.zh;
+    }
+    if (script != null) {
+      return script!.title.zh;
+    }
+    return scene!.title.zh;
+  }
+
+  String get _pinyin {
+    if (item != null) {
+      return item!.text.pinyin;
+    }
+    if (script != null) {
+      return script!.title.pinyin;
+    }
+    return scene!.title.pinyin;
+  }
+
+  String get _level {
+    if (item != null) {
+      return item!.level;
+    }
+    if (script != null) {
+      return script!.level;
+    }
+    return scene!.level;
+  }
+
+  /// 顶栏标题：用「这一页是什么」而不是内容标题，内容标题已经在正文大标题里。
+  String _topTitle(BuildContext context) {
+    if (item != null) {
+      return context.t('detail.meaning');
+    }
+    if (script != null) {
+      return context.t('detail.scriptTitle');
+    }
+    return context.t('detail.dialogueTitle');
+  }
+
+  /// 顶栏副标题：补上「在哪个场景 / 多长」这类页面级上下文。
+  /// 表达页的难度已经作为标签出现在正文里，这里不再重复。
+  String? _topSubtitle(BuildContext context) {
+    if (item != null) {
+      return null;
+    }
+    if (script != null) {
+      final String city = _cityLabel(script!.city);
+      return '$city · ${script!.sentences.length} '
+          '${context.t('board.unit.items')}';
+    }
+    return '${scene!.exchanges.length} ${context.t('board.unit.exchanges')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+
+    return Scaffold(
+      backgroundColor: p.canvas,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: <Widget>[
+            AppTopBar(
+              back: true,
+              eyebrow: context.t('${_board.l10nKey}.kicker'),
+              title: _topTitle(context),
+              subtitle: _topSubtitle(context),
+            ),
+            Expanded(
+              child: AppScrollView(
+                children: <Widget>[
+                  _Hero(title: _title, pinyin: _pinyin, level: _level),
+                  const SizedBox(height: AppSpace.lg),
+                  ..._body(context),
+                  const SizedBox(height: AppSpace.section),
+                  const _FollowPlaceholder(),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _body(BuildContext context) {
+    if (item != null) {
+      return <Widget>[
+        _translations(context, item!.text),
+        const SizedBox(height: AppSpace.section),
+        _RelatedExpressions(item: item!),
+      ];
+    }
+    if (script != null) {
+      return <Widget>[
+        _keywords(context, script!.keywords),
+        const _SubHeader(labelKey: 'detail.sentences'),
+        _SentenceList(
+          sentences: script!.sentences,
+          onPlay: () => _pendingAudio(context),
+        ),
+      ];
+    }
+    return <Widget>[
+      const _SubHeader(labelKey: 'detail.exchanges'),
+      _ExchangeList(scene: scene!),
+    ];
+  }
+
+  // --- 译文 -----------------------------------------------------------------
+
+  Widget _translations(BuildContext context, L10n text) {
+    final AppPalette p = context.palette;
+    if (text.en.isEmpty && text.ms.isEmpty) {
+      return AppCard(
+        tone: AppCardTone.muted,
+        padding: const EdgeInsets.all(AppSpace.lg),
+        child: Text(
+          context.t('detail.translationPending'),
+          style: context.tt.bodySmall?.copyWith(color: p.inkSecondary),
+        ),
+      );
+    }
+
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpace.lg),
+      child: Column(
+        children: <Widget>[
+          if (text.en.isNotEmpty)
+            _TranslationRow(
+              label: context.t('detail.meaningEn'),
+              value: text.en,
+              showDivider: text.ms.isNotEmpty,
+            ),
+          if (text.ms.isNotEmpty)
+            _TranslationRow(
+              label: context.t('detail.meaningMs'),
+              value: text.ms,
+              showDivider: false,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _keywords(BuildContext context, List<String> keywords) {
+    if (keywords.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            context.t('detail.keywords'),
+            style: context.tt.labelSmall?.copyWith(
+              color: context.palette.inkMuted,
+              letterSpacing: 1.2,
+            ),
+          ),
+          const SizedBox(height: AppSpace.sm),
+          Wrap(
+            spacing: AppSpace.sm,
+            runSpacing: AppSpace.sm,
+            children: <Widget>[
+              for (final String keyword in keywords)
+                AppTag(label: keyword, dense: true),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _pendingAudio(BuildContext context) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(context.t('detail.followPending')),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 骨架块
+// ---------------------------------------------------------------------------
+
+class _Hero extends StatelessWidget {
+  const _Hero({required this.title, required this.pinyin, required this.level});
+
+  final String title;
+  final String pinyin;
+  final String level;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          title,
+          style: context.tt.headlineLarge?.copyWith(height: 1.45),
+        ),
+        if (pinyin.isNotEmpty) ...<Widget>[
+          const SizedBox(height: AppSpace.xs),
+          Text(
+            pinyin,
+            style: context.tt.bodyMedium?.copyWith(
+              color: p.inkSecondary,
+              letterSpacing: 0.2,
+            ),
+          ),
+        ],
+        const SizedBox(height: AppSpace.md),
+        Row(
+          children: <Widget>[
+            if (level.isNotEmpty) AppTag(label: level, dense: true),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _SubHeader extends StatelessWidget {
+  const _SubHeader({required this.labelKey});
+
+  final String labelKey;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.sm, bottom: AppSpace.md),
+      child: Text(
+        context.t(labelKey),
+        style: context.tt.labelSmall?.copyWith(
+          color: context.palette.inkMuted,
+          letterSpacing: 1.4,
+        ),
+      ),
+    );
+  }
+}
+
+class _TranslationRow extends StatelessWidget {
+  const _TranslationRow({
+    required this.label,
+    required this.value,
+    required this.showDivider,
+  });
+
+  final String label;
+  final String value;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
+      decoration: BoxDecoration(
+        border: showDivider
+            ? Border(
+                bottom: BorderSide(color: p.lineSoft, width: AppStroke.hair),
+              )
+            : null,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SizedBox(
+            width: 56,
+            child: Text(
+              label,
+              style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+            ),
+          ),
+          Expanded(
+            child: Text(value, style: context.tt.bodyMedium),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SentenceList extends StatelessWidget {
+  const _SentenceList({required this.sentences, required this.onPlay});
+
+  final List<ContentItem> sentences;
+  final VoidCallback onPlay;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.lg,
+        AppSpace.md,
+        AppSpace.lg,
+        AppSpace.md,
+      ),
+      child: Column(
+        children: <Widget>[
+          for (int i = 0; i < sentences.length; i++)
+            InkWell(
+              onTap: onPlay,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
+                decoration: BoxDecoration(
+                  border: i < sentences.length - 1
+                      ? Border(
+                          bottom: BorderSide(
+                            color: p.lineSoft,
+                            width: AppStroke.hair,
+                          ),
+                        )
+                      : null,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Text(
+                        '${i + 1}'.padLeft(2, '0'),
+                        style: context.tt.labelSmall?.copyWith(
+                          color: p.inkMuted,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpace.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            sentences[i].text.zh,
+                            style: context.tt.bodyLarge?.copyWith(height: 1.6),
+                          ),
+                          if (sentences[i].text.pinyin.isNotEmpty) ...<Widget>[
+                            const SizedBox(height: 3),
+                            Text(
+                              sentences[i].text.pinyin,
+                              style: context.tt.bodySmall?.copyWith(
+                                color: p.inkMuted,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.volume_up_outlined,
+                      size: 18,
+                      color: p.inkMuted,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ExchangeList extends StatelessWidget {
+  const _ExchangeList({required this.scene});
+
+  final DialogueScene scene;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<DialogueExchange> exchanges = scene.exchanges
+        .toList(growable: false)
+      ..sort((DialogueExchange a, DialogueExchange b) => a.order - b.order);
+    return Column(
+      children: <Widget>[
+        for (int i = 0; i < exchanges.length; i++) ...<Widget>[
+          if (i > 0) const SizedBox(height: AppSpace.xs),
+          _Bubble(
+            side: 'question',
+            text: exchanges[i].prompt.text.zh,
+            pinyin: exchanges[i].prompt.text.pinyin,
+            first: true,
+          ),
+          for (int j = 0; j < exchanges[i].answers.length; j++)
+            _Bubble(
+              side: 'answer',
+              text: exchanges[i].answers[j].text.zh,
+              pinyin: exchanges[i].answers[j].text.pinyin,
+              first: j == 0,
+            ),
+          const SizedBox(height: AppSpace.md),
+        ],
+      ],
+    );
+  }
+}
+
+class _Bubble extends StatelessWidget {
+  const _Bubble({
+    required this.side,
+    required this.text,
+    required this.pinyin,
+    required this.first,
+  });
+
+  /// question / answer：只决定对齐与强调色，不改变语义。
+  final String side;
+  final String text;
+  final String pinyin;
+  final bool first;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final bool isAsk = side == 'question';
+    final Color bg = isAsk ? p.surface : p.primarySoft;
+    final Color fg = isAsk ? p.ink : p.primary;
+
+    return Padding(
+      padding: EdgeInsets.only(
+        top: AppSpace.xs,
+        left: isAsk ? 0 : AppSpace.x3l,
+        right: isAsk ? AppSpace.x3l : 0,
+      ),
+      child: Column(
+        crossAxisAlignment:
+            isAsk ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+        children: <Widget>[
+          if (first)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpace.xxs),
+              child: Text(
+                isAsk
+                    ? context.t('detail.question')
+                    : context.t('detail.answer'),
+                style: context.tt.labelSmall?.copyWith(
+                  color: p.inkMuted,
+                  letterSpacing: 1.2,
+                ),
+              ),
+            ),
+          if (!isAsk && !first)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpace.xxs),
+              child: Text(
+                context.t('detail.answerOptions'),
+                style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+              ),
+            ),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.lg,
+              vertical: AppSpace.md,
+            ),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.only(
+                topLeft: const Radius.circular(AppRadius.md),
+                topRight: const Radius.circular(AppRadius.md),
+                bottomLeft:
+                    Radius.circular(isAsk ? AppRadius.xs : AppRadius.md),
+                bottomRight:
+                    Radius.circular(isAsk ? AppRadius.md : AppRadius.xs),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment:
+                  isAsk ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+              children: <Widget>[
+                Text(
+                  text,
+                  textAlign: isAsk ? TextAlign.left : TextAlign.right,
+                  style: context.tt.bodyLarge?.copyWith(
+                    color: fg,
+                    height: 1.55,
+                  ),
+                ),
+                if (pinyin.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 3),
+                  Text(
+                    pinyin,
+                    textAlign: isAsk ? TextAlign.left : TextAlign.right,
+                    style: context.tt.bodySmall?.copyWith(color: p.inkMuted),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FollowPlaceholder extends StatelessWidget {
+  const _FollowPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return AppCard(
+      tone: AppCardTone.muted,
+      padding: const EdgeInsets.all(AppSpace.lg),
+      child: Row(
+        children: <Widget>[
+          Icon(Icons.graphic_eq_rounded, size: 18, color: p.inkMuted),
+          const SizedBox(width: AppSpace.sm),
+          Expanded(
+            child: Text(
+              context.t('detail.followPending'),
+              style: context.tt.bodySmall?.copyWith(color: p.inkSecondary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 一句话的「同类表达」：从同一组里取相邻的几句，让详情页不至于只剩一行字。
+class _RelatedExpressions extends StatelessWidget {
+  const _RelatedExpressions({required this.item});
+
+  final ContentItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<ContentItem> related = <ContentItem>[];
+    for (final ExpressionGroup group
+        in ContentScope.of(context).bundle.expressions.groups) {
+      if (!group.items.any((ContentItem e) => e.id == item.id)) {
+        continue;
+      }
+      for (final ContentItem e in group.items) {
+        if (e.id != item.id && related.length < 3) {
+          related.add(e);
+        }
+      }
+      break;
+    }
+    if (related.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SectionHeader(
+          title: context.t('detail.related'),
+        ),
+        AppCard(
+          clip: true,
+          child: Column(
+            children: <Widget>[
+              for (final ContentItem e in related)
+                AppListTile(
+                  title: e.text.zh,
+                  subtitle: e.text.pinyin.isEmpty ? null : e.text.pinyin,
+                  showDivider: e != related.last,
+                  trailing: AppTag(label: e.level, dense: true),
+                  onTap: () => Routes.openExpression(context, e),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 城市代码 → 中文名。内容契约里城市是固定枚举，UI 侧兜底显示原值。
+String _cityLabel(String city) {
+  switch (city) {
+    case 'kualalumpur':
+      return '吉隆坡';
+    case 'penang':
+      return '槟城';
+    case 'melaka':
+      return '马六甲';
+    case 'sabah':
+      return '亚庇';
+    default:
+      return city;
+  }
+}

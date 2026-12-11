@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/app_scope.dart';
 import '../../core/glyphs.dart';
 import '../../core/router.dart';
+import '../../content/content_models.dart';
+import '../../content/content_scope.dart';
 import '../../data/mock_data.dart';
 import '../../data/models.dart';
 import '../../design/tokens.dart';
@@ -12,6 +14,7 @@ import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_progress.dart';
 import '../../design/widgets/placeholders.dart';
 import '../../design/widgets/section_header.dart';
+import 'board_grid.dart';
 
 /// 首页：今日任务 + 继续学习 + 场景推荐。
 class HomePage extends StatelessWidget {
@@ -31,10 +34,12 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     final LearningController learning = context.learning;
+    final ContentBundle content = ContentScope.of(context).bundle;
 
     final Scene resumeScene = _resumeScene(learning);
     final List<Scene> recommended = MockData.scenes
-        .where((Scene s) => !learning.isSceneDone(s.id) && s.id != resumeScene.id)
+        .where(
+            (Scene s) => !learning.isSceneDone(s.id) && s.id != resumeScene.id)
         .take(6)
         .toList(growable: false);
 
@@ -85,7 +90,8 @@ class HomePage extends StatelessWidget {
                 const SizedBox(width: AppSpace.md),
                 GestureDetector(
                   onTap: () => Routes.openProfile(context),
-                  child: const AvatarMark(initials: 'NA', size: 48, toneIndex: 1),
+                  child:
+                      const AvatarMark(initials: 'NA', size: 48, toneIndex: 1),
                 ),
               ],
             ),
@@ -93,6 +99,14 @@ class HomePage extends StatelessWidget {
 
             // --- 继续上次的课 ---------------------------------------------
             _ResumeCard(scene: resumeScene),
+            const SizedBox(height: AppSpace.section),
+
+            // --- 四板块 ---------------------------------------------------
+            SectionHeader(
+              title: context.t('board.section'),
+              subtitle: '${content.itemCount} 条内容',
+            ),
+            BoardGrid(bundle: content),
             const SizedBox(height: AppSpace.section),
 
             // --- 今日任务 -------------------------------------------------
@@ -140,8 +154,8 @@ class HomePage extends StatelessWidget {
                       ),
                       trailing: _TaskCheck(
                         done: learning.isTaskDone(MockData.todayTasks[i].id),
-                        onTap: () => learning
-                            .toggleTask(MockData.todayTasks[i].id),
+                        onTap: () =>
+                            learning.toggleTask(MockData.todayTasks[i].id),
                       ),
                       onTap: () => _openTask(context, MockData.todayTasks[i]),
                     ),

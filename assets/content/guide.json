@@ -25,7 +25,7 @@
         {
           "id": "gd.klcc.p1",
           "order": 1,
-          "zh": "我们现在来到的是石油双塔，",
+          "zh": "我们现在来到的是石油双塔",
           "pinyin": "wǒ men xiàn zài lái dào de shì shí yóu shuāng tǎ",
           "en": "",
           "ms": "",
@@ -35,7 +35,7 @@
         {
           "id": "gd.klcc.p2",
           "order": 2,
-          "zh": "这是马来西亚的标志性城市建筑之一，高度为452米，是世界最高的双塔楼，",
+          "zh": "这是马来西亚的标志性城市建筑之一，高度为452米，是世界最高的双塔楼",
           "pinyin": "zhè shì mǎ lái xī yà de biāo zhì xìng chéng shì jiàn zhù zhī yī gāo dù wèi mǐ shì shì jiè zuì gāo de shuāng tǎ lóu",
           "en": "",
           "ms": "",
@@ -45,7 +45,7 @@
         {
           "id": "gd.klcc.p3",
           "order": 3,
-          "zh": "您可以进入观景台，从高空欣赏吉隆坡的城市景色，",
+          "zh": "您可以进入观景台，从高空欣赏吉隆坡的城市景色",
           "pinyin": "nín kě yǐ jìn rù guān jǐng tái cóng gāo kōng xīn shǎng jí lóng pō de chéng shì jǐng sè",
           "en": "",
           "ms": "",
@@ -106,7 +106,7 @@
         {
           "id": "gd.merdeka.p3",
           "order": 3,
-          "zh": "这里见证了马来西亚独立的历史，现在是马来西亚举行国家庆典的主要地点，",
+          "zh": "这里见证了马来西亚独立的历史，现在是马来西亚举行国家庆典的主要地点",
           "pinyin": "zhè lǐ jiàn zhèng le mǎ lái xī yà dú lì de lì shǐ xiàn zài shì mǎ lái xī yà jǔ xíng guó jiā qìng diǎn de zhǔ yào dì diǎn",
           "en": "",
           "ms": "",
@@ -116,7 +116,7 @@
         {
           "id": "gd.merdeka.p4",
           "order": 4,
-          "zh": "对马来西亚人来说有非常重要的意义，",
+          "zh": "对马来西亚人来说有非常重要的意义",
           "pinyin": "duì mǎ lái xī yà rén lái shuō yǒu fēi cháng zhòng yào de yì yì",
           "en": "",
           "ms": "",
@@ -159,7 +159,7 @@
         {
           "id": "gd.tanjungaru.p1",
           "order": 1,
-          "zh": "我们现在在丹绒亚路海滩，",
+          "zh": "我们现在在丹绒亚路海滩",
           "pinyin": "wǒ men xiàn zài zài dān róng yà lù hǎi tān",
           "en": "",
           "ms": "",
@@ -169,7 +169,7 @@
         {
           "id": "gd.tanjungaru.p2",
           "order": 2,
-          "zh": "这里是马来西亚非常热门的日落观赏地点，",
+          "zh": "这里是马来西亚非常热门的日落观赏地点",
           "pinyin": "zhè lǐ shì mǎ lái xī yà fēi cháng rè mén de rì luò guān shǎng dì diǎn",
           "en": "",
           "ms": "",
@@ -233,7 +233,7 @@
         {
           "id": "gd.tunkuabdulrahman.p2",
           "order": 2,
-          "zh": "东姑阿都拉曼国家公园由五座岛屿一起组成，非常适合浮潜和跳岛游，",
+          "zh": "东姑阿都拉曼国家公园由五座岛屿一起组成，非常适合浮潜和跳岛游",
           "pinyin": "dōng gū ā dōu lā màn guó jiā gōng yuán yóu wǔ zuò dǎo yǔ yì qǐ zǔ chéng fēi cháng shì hé fú qián hé tiào dǎo yóu",
           "en": "",
           "ms": "",
@@ -243,7 +243,7 @@
         {
           "id": "gd.tunkuabdulrahman.p3",
           "order": 3,
-          "zh": "您可以在水下看到美丽的珊瑚和鱼群，",
+          "zh": "您可以在水下看到美丽的珊瑚和鱼群",
           "pinyin": "nín kě yǐ zài shuǐ xià kàn dào měi lì de shān hú hé yú qún",
           "en": "",
           "ms": "",
@@ -295,7 +295,7 @@
         {
           "id": "gd.peranakan.p2",
           "order": 2,
-          "zh": "这里是《小娘惹》等影视作品的取景地，",
+          "zh": "这里是《小娘惹》等影视作品的取景地",
           "pinyin": "zhè lǐ shì xiǎo niáng rě děng yǐng shì zuò pǐn de qǔ jǐng dì",
           "en": "",
           "ms": "",
@@ -305,7 +305,7 @@
         {
           "id": "gd.peranakan.p3",
           "order": 3,
-          "zh": "这座博物馆已经有一百多年的历史了，建筑融合了中式、西式和马来风格，",
+          "zh": "这座博物馆已经有一百多年的历史了，建筑融合了中式、西式和马来风格",
           "pinyin": "zhè zuò bó wù guǎn yǐ jīng yǒu yì bǎi duō nián de lì shǐ le jiàn zhù róng hé le zhōng shì xī shì hé mǎ lái fēng gé",
           "en": "",
           "ms": "",

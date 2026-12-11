@@ -248,7 +248,7 @@
       "kind": "attraction",
       "city": "吉隆坡",
       "order": 1,
-      "zh": "我们现在来到的是石油双塔，",
+      "zh": "我们现在来到的是石油双塔",
       "level": "A2",
       "source_ref": "docx:guide:klcc"
     },
@@ -258,7 +258,7 @@
       "kind": "attraction",
       "city": "吉隆坡",
       "order": 2,
-      "zh": "这是马来西亚的标志性城市建筑之一，高度为452米，是世界最高的双塔楼，",
+      "zh": "这是马来西亚的标志性城市建筑之一，高度为452米，是世界最高的双塔楼",
       "level": "A2",
       "source_ref": "docx:guide:klcc"
     },
@@ -268,7 +268,7 @@
       "kind": "attraction",
       "city": "吉隆坡",
       "order": 3,
-      "zh": "您可以进入观景台，从高空欣赏吉隆坡的城市景色，",
+      "zh": "您可以进入观景台，从高空欣赏吉隆坡的城市景色",
       "level": "A2",
       "source_ref": "docx:guide:klcc"
     },
@@ -308,7 +308,7 @@
       "kind": "attraction",
       "city": "吉隆坡",
       "order": 3,
-      "zh": "这里见证了马来西亚独立的历史，现在是马来西亚举行国家庆典的主要地点，",
+      "zh": "这里见证了马来西亚独立的历史，现在是马来西亚举行国家庆典的主要地点",
       "level": "A2",
       "source_ref": "docx:guide:merdeka"
     },
@@ -318,7 +318,7 @@
       "kind": "attraction",
       "city": "吉隆坡",
       "order": 4,
-      "zh": "对马来西亚人来说有非常重要的意义，",
+      "zh": "对马来西亚人来说有非常重要的意义",
       "level": "A2",
       "source_ref": "docx:guide:merdeka"
     },
@@ -338,7 +338,7 @@
       "kind": "attraction",
       "city": "亚庇",
       "order": 1,
-      "zh": "我们现在在丹绒亚路海滩，",
+      "zh": "我们现在在丹绒亚路海滩",
       "level": "A2",
       "source_ref": "docx:guide:tanjungaru"
     },
@@ -348,7 +348,7 @@
       "kind": "attraction",
       "city": "亚庇",
       "order": 2,
-      "zh": "这里是马来西亚非常热门的日落观赏地点，",
+      "zh": "这里是马来西亚非常热门的日落观赏地点",
       "level": "A2",
       "source_ref": "docx:guide:tanjungaru"
     },
@@ -388,7 +388,7 @@
       "kind": "attraction",
       "city": "亚庇",
       "order": 2,
-      "zh": "东姑阿都拉曼国家公园由五座岛屿一起组成，非常适合浮潜和跳岛游，",
+      "zh": "东姑阿都拉曼国家公园由五座岛屿一起组成，非常适合浮潜和跳岛游",
       "level": "A2",
       "source_ref": "docx:guide:tunkuabdulrahman"
     },
@@ -398,7 +398,7 @@
       "kind": "attraction",
       "city": "亚庇",
       "order": 3,
-      "zh": "您可以在水下看到美丽的珊瑚和鱼群，",
+      "zh": "您可以在水下看到美丽的珊瑚和鱼群",
       "level": "A2",
       "source_ref": "docx:guide:tunkuabdulrahman"
     },
@@ -428,7 +428,7 @@
       "kind": "attraction",
       "city": "槟城",
       "order": 2,
-      "zh": "这里是《小娘惹》等影视作品的取景地，",
+      "zh": "这里是《小娘惹》等影视作品的取景地",
       "level": "A2",
       "source_ref": "docx:guide:peranakan"
     },
@@ -438,7 +438,7 @@
       "kind": "attraction",
       "city": "槟城",
       "order": 3,
-      "zh": "这座博物馆已经有一百多年的历史了，建筑融合了中式、西式和马来风格，",
+      "zh": "这座博物馆已经有一百多年的历史了，建筑融合了中式、西式和马来风格",
       "level": "A2",
       "source_ref": "docx:guide:peranakan"
     },

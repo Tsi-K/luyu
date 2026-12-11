@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../content/content_models.dart';
+import '../content/content_schema.dart';
+import '../features/board/board_page.dart';
 import '../features/courses/courses_page.dart';
+import '../features/detail/content_detail_page.dart';
 import '../features/lesson/lesson_page.dart';
 import '../features/onboarding/onboarding_page.dart';
+import '../features/oral/oral_task_page.dart';
 import '../features/profile/profile_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/progress/progress_page.dart';
@@ -32,6 +37,9 @@ class Routes {
   static const String progress = '/progress';
   static const String profile = '/profile';
   static const String settings = '/settings';
+  static const String board = '/board';
+  static const String contentDetail = '/content';
+  static const String oralTask = '/oral';
 
   static Route<T> _material<T>(Widget page, String name) {
     return MaterialPageRoute<T>(
@@ -90,11 +98,42 @@ class Routes {
     );
   }
 
+  /// 四板块：首页入口与板块页。
+  static Future<void> openBoard(BuildContext context, BoardId boardId) {
+    return Navigator.of(context).push<void>(
+      _material<void>(BoardPage(board: boardId), board),
+    );
+  }
+
+  /// 通用详情页：表达 / 讲解稿 / 对话。
+  static Future<void> openExpression(BuildContext context, ContentItem item) {
+    return Navigator.of(context).push<void>(
+      _material<void>(ContentDetailPage.expression(item: item), contentDetail),
+    );
+  }
+
+  static Future<void> openGuide(BuildContext context, GuideScript script) {
+    return Navigator.of(context).push<void>(
+      _material<void>(ContentDetailPage.guide(script: script), contentDetail),
+    );
+  }
+
+  static Future<void> openDialogue(BuildContext context, DialogueScene scene) {
+    return Navigator.of(context).push<void>(
+      _material<void>(ContentDetailPage.dialogue(scene: scene), contentDetail),
+    );
+  }
+
+  static Future<void> openOralTask(BuildContext context, OralTask task) {
+    return Navigator.of(context).push<void>(
+      _material<void>(OralTaskPage(task: task), oralTask),
+    );
+  }
+
   /// 主框架内的标签切换（首页 → 课程列表等）。
   static void openProgressTab(BuildContext context) {
     Navigator.of(context).push<void>(
       _material<void>(const ProgressPage(embedded: false), progress),
     );
   }
-
 }

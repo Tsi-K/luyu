@@ -259,7 +259,9 @@ def split_sentences(paragraph: str, max_len: int = 46, min_len: int = 12) -> lis
                 buf += chunk
         if buf:
             out.append(buf)
-    return out
+    # 句子在逗号处切断时会留下「，」；跟读卡片上不该句尾带逗号，统一去掉。
+    cleaned = [re.sub(r"[，,；;、]+$", "", s).strip() for s in out]
+    return [s for s in cleaned if s]
 
 
 class Migrator:

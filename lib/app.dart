@@ -55,44 +55,55 @@ class _LuyuAppState extends State<LuyuApp> {
       child: AnimatedBuilder(
         animation: _settings,
         builder: (BuildContext context, Widget? child) {
-          return MaterialApp(
-            title: '旅语 Luyu',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.light,
-            darkTheme: AppTheme.dark,
-            themeMode: _settings.themeMode,
-            scrollBehavior: const AppScrollBehavior(),
-            // 桌面 / 平板浏览器里把整个应用收进一台手机，窄屏则原样全屏。
-            builder: (BuildContext context, Widget? child) =>
-                AppDeviceFrame(child: child ?? const SizedBox.shrink()),
-            home: FutureBuilder<ContentLoadResult>(
-              future: _load,
-              builder: (
-                BuildContext context,
-                AsyncSnapshot<ContentLoadResult> snapshot,
-              ) {
-                if (snapshot.hasError) {
-                  return ContentErrorPage(
+          // 内容作用域必须包在 MaterialApp 外面：MaterialApp 内部的 Navigator
+          // 会给每条路由建一棵兄弟子树，作用域若在 home 里，push 出去的页面
+          // 就继承不到它（首页读不到内容包会直接断言失败）。
+          return FutureBuilder<ContentLoadResult>(
+            future: _load,
+            builder: (
+              BuildContext context,
+              AsyncSnapshot<ContentLoadResult> snapshot,
+            ) {
+              if (snapshot.hasError) {
+                return _materialApp(
+                  ContentErrorPage(
                     message: '${snapshot.error}',
                     onRetry: _retry,
-                  );
-                }
-                final ContentLoadResult? result = snapshot.data;
-                if (result == null) {
-                  return const _ContentLoadingPage();
-                }
-                if (result.hasErrors) {
-                  return ContentErrorPage(issues: result.issues, onRetry: _retry);
-                }
-                return ContentScope(
-                  result: result,
-                  child: const OnboardingPage(),
+                  ),
                 );
-              },
-            ),
+              }
+              final ContentLoadResult? result = snapshot.data;
+              if (result == null) {
+                return _materialApp(const _ContentLoadingPage());
+              }
+              if (result.hasErrors) {
+                return _materialApp(
+                  ContentErrorPage(issues: result.issues, onRetry: _retry),
+                );
+              }
+              return ContentScope(
+                result: result,
+                child: _materialApp(const OnboardingPage()),
+              );
+            },
           );
         },
       ),
+    );
+  }
+
+  Widget _materialApp(Widget home) {
+    return MaterialApp(
+      title: '旅语 Luyu',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: _settings.themeMode,
+      scrollBehavior: const AppScrollBehavior(),
+      // 桌面 / 平板浏览器里把整个应用收进一台手机，窄屏则原样全屏。
+      builder: (BuildContext context, Widget? child) =>
+          AppDeviceFrame(child: child ?? const SizedBox.shrink()),
+      home: home,
     );
   }
 }
