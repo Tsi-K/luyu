@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "groups": [
+    {
+      "id": "exp.polite",
+      "board": "expressions",
+      "title": { "zh": "礼貌用语", "pinyin": "lǐ mào yòng yǔ", "en": "Politeness", "ms": "Sopan santun" },
+      "level": "A0",
+      "order": 1,
+      "items": [
+        {
+          "id": "exp.polite.01",
+          "order": 1,
+          "zh": "你好",
+          "pinyin": "nǐ hǎo",
+          "en": "Hello",
+          "ms": "Helo",
+          "level": "A0",
+          "translationStatus": "ready",
+          "sourceRef": "docx:L16"
+        }
+      ]
+    }
+  ]
+}
