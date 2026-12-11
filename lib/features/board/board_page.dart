@@ -124,17 +124,30 @@ class BoardPage extends StatelessWidget {
   Widget _dialogue(BuildContext context, DialogueModule module) {
     final List<DialogueScene> scenes = module.scenes.toList(growable: false)
       ..sort((DialogueScene a, DialogueScene b) => a.order - b.order);
-    return AppCard(
-      padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
-      child: Column(
-        children: <Widget>[
-          for (int i = 0; i < scenes.length; i++)
-            _DialogueRow(
-              scene: scenes[i],
-              showDivider: i < scenes.length - 1,
-            ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        AppCard(
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
+          child: Column(
+            children: <Widget>[
+              for (int i = 0; i < scenes.length; i++)
+                _DialogueRow(
+                  scene: scenes[i],
+                  showDivider: i < scenes.length - 1,
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpace.md),
+        _NoteCard(
+          icon: Icons.swap_horiz_rounded,
+          title: '一问多答',
+          body: '同一个问题常有不同的问法，回答也会随场合变化。'
+              '详情页里左右并列的，就是这几种问法下都能用的答句；'
+              '先把一种说顺，再换着说。',
+        ),
+      ],
     );
   }
 
@@ -421,16 +434,68 @@ class _OralCard extends StatelessWidget {
 
   String _subtitle(BuildContext context, OralTask task) {
     final List<String> parts = <String>[
-      '${context.t('oral.targetSec')} ${task.targetSec} '
-          '${context.t('oral.second')}',
+      '${task.targetSec} ${context.t('oral.second')}',
     ];
     if (task.level.isNotEmpty) {
       parts.add(task.level);
     }
     if (!task.constraints.isEmpty) {
-      parts.add('${context.t('oral.itinerary')} '
-          '${task.constraints.days} 天');
+      parts.add(
+        '${task.constraints.days} 天 · ${task.constraints.pax} 人',
+      );
     }
     return parts.join(' · ');
+  }
+}
+
+/// 板块底部的说明卡：图标 + 标题 + 一段话，用来交代这一块怎么用。
+class _NoteCard extends StatelessWidget {
+  const _NoteCard({required this.icon, required this.title, required this.body});
+
+  final IconData icon;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpace.lg),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: context.palette.accentSoft,
+              borderRadius: AppRadius.rSm,
+            ),
+            child: Icon(icon, size: 20, color: context.palette.accent),
+          ),
+          const SizedBox(width: AppSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  title,
+                  style: context.tt.titleSmall?.copyWith(
+                    color: context.palette.ink,
+                  ),
+                ),
+                const SizedBox(height: AppSpace.xs),
+                Text(
+                  body,
+                  style: context.tt.bodySmall?.copyWith(
+                    color: context.palette.inkMuted,
+                    height: 1.7,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -91,7 +91,7 @@ class _BoardCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.lg),
       onTap: () => Routes.openBoard(context, spec.board),
       child: SizedBox(
-        height: 128,
+        height: 92,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[

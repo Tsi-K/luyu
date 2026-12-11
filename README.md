@@ -12,9 +12,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="228" alt="首页">
-  <img src="docs/screenshots/courses.png" width="228" alt="场景课">
-  <img src="docs/screenshots/lesson.png" width="228" alt="情景对话">
+  <img src="docs/screenshots/home.png" width="228" alt="首页：四个学习板块">
+  <img src="docs/screenshots/board-expressions.png" width="228" alt="常用表达：按场景分组">
+  <img src="docs/screenshots/detail-guide.png" width="228" alt="讲解稿：拼音 + 逐句">
 </p>
 
 ---
@@ -24,18 +24,41 @@
 | 能力 | 状态 | 说明 |
 | --- | --- | --- |
 | 引导页（价值说明 + 岗位/等级/目标） | ✅ | 3 页价值卡 + 1 页设置，选完直接进主框架 |
-| 首页（今日任务 + 场景推荐 + 续学） | ✅ | 任务可勾选，进度实时联动 |
-| 场景课程列表 | ✅ | 主题（讲解 / 餐饮 / 行程 / 礼仪 / 服务）× 等级（A0/A1/A2）双维筛选 + 搜索 |
-| 场景对话学习 | ✅ | 角色气泡、拼音、中英马三语译文、重点句、生词、笔记 |
-| 生词卡 | ✅ | 翻牌记忆、收藏、复习队列、完成态 |
-| 小测 | ✅ | 单题单屏、即时判定 + 解析、成绩页、最高分保留 |
-| 学习进度 | ✅ | 指标卡、四项能力条、一周柱图、场景完成列表 |
-| 我的 / 设置 | ✅ | 语言（中/英/马）、主题（跟随系统 / 浅色 / 深色）、重置记录 |
+| 首页（今日任务 + 四个板块入口） | ✅ | 四宫格进入 常用表达 / 导览讲解 / 情景对话 / 口语闯关，任务可勾选 |
+| 四板块内容浏览 | ✅ | 内容来自真实课本数据（175 条，见 1.1），不是假数据 |
+| 内容详情页 | ✅ | 讲解稿逐句（拼音/英/马、生词命中）、对话逐回合（一问多答并列）、表达同类句 |
+| 口语闯关 | ✅ | 目标时长计时、三档自评 + 必说要点勾选、总分与及格判断、参考答案收起 |
+| 场景课程列表（示例课） | ✅ | 12 个假场景课程，保留作为「课堂式课程」的占位，按 5 大主题 × 三级筛选 + 搜索 |
+| 场景对话学习（示例课） | ✅ | 角色气泡、拼音、中英马三语译文、重点句、生词、笔记 |
+| 生词卡 / 小测 / 进度 / 我的 / 设置 | ✅ | 演示流程完整；生词与小测仍用假数据 |
 | 明暗双主题 | ✅ | 全部颜色与阴影来自 tokens，逐组件手工适配 |
 | 桌面响应式外壳 | ✅ | 视口 ≥600 时整个应用（含弹层）收进 420 宽手机框，<600 全屏 |
 | 三语混排 | ✅ | 中文为主轴，英文/马来文为辅助释义，字号与行高按非母语阅读调校 |
 | 持久化 | ⛔️ 未接入 | 首版仅内存态，重启即清空（见路线图） |
 | 音频 / 语音识别 | ⛔️ 未接入 | 对齐接口已预留字段（见 `MATERIALS.md`） |
+
+### 1.1 内容从哪里来（docx → xlsx → JSON）
+
+课本原始内容在 `04_作业文档/APP内容开发.docx`。仓库内不手改 JSON，而是走一条可重复执行的三步管线：
+
+```bash
+# ① Word → 表格（结构化、可人工校对，跑完用 Excel 打开核对）
+python tools/migrate_docx.py      # 产物：content/source/luyu_content.xlsx（7 张表）
+
+# ② 表格 → App 直接读取的 JSON 包（同时产出校验报告）
+python tools/content_build.py     # 产物：assets/content/*.json + content/report/content_report.md
+
+# ③ 只校验不写文件（CI 可用）
+python tools/content_build.py --check
+```
+
+构建结果（当前 xlsx）：**175 条内容、0 错误、61 条警告**。警告分三类，都是「待补充」而不是「错」：
+缺英文/马来文译文、示例答案仍是草稿（`[draft]` 前缀，界面显示提示而非假答案）、少量带货币单位。
+报告在 `content/report/content_report.md`，`content/source/README.md` 说明表格每列的写法。
+
+> 内容 ID 是跨版本契约（`exp.polite.001`、`gd.klcc.03`、`dlg.payment.02`、`qa.011`、`vocab.v021`），
+> 改文案可以，改 ID 会让学习记录对不上。规则由 `lib/content/content_schema.dart` 定义，
+> `flutter test` 里的 schema 测试会拦住不合规的 ID。
 
 ---
 
@@ -129,7 +152,14 @@ app-dev/
 ├── docs/
 │   ├── DESIGN.md                # 设计规范：色彩 / 字体 / 间距 / 圆角 / 动效的取值与理由
 │   ├── ASSETS.md                # 素材接入：目录、命名规范、替换步骤、验收清单
-│   └── screenshots/             # 页面截图（待补）
+│   └── screenshots/             # 页面截图（深色主题，416×748）
+├── content/
+│   ├── source/luyu_content.xlsx # 课本结构化表格（改内容的唯一入口）
+│   ├── source/raw.json          # 迁移中间产物
+│   └── report/content_report.md # 最新一次构建的校验报告
+├── tools/
+│   ├── migrate_docx.py          # Word → xlsx
+│   └── content_build.py         # xlsx → assets/content/*.json（+ 校验）
 ├── README.md
 ├── .github/workflows/flutter.yml
 ├── android/                     # Gradle 配置 + 矢量占位图标 + 启动底色
@@ -137,7 +167,13 @@ app-dev/
 ├── web/                         # index.html（含首屏骨架）+ manifest.json
 └── lib/
     ├── main.dart                # runApp(LuyuApp())
-    ├── app.dart                 # MaterialApp + 主题 + AppScope 注入
+    ├── app.dart                 # MaterialApp + 主题 + AppScope + ContentScope 注入
+    ├── content/                 # 内容层：契约、模型、校验、拼音体检、报告、加载器
+    │   ├── content_schema.dart  # 版本号 / 板块与题型枚举 / 等级 / ID 与路径正则
+    │   ├── content_models.dart  # ContentBundle 及 6 个板块模型（typed）
+    │   ├── content_validator.dart  # E_* 错误 / W_* 警告（构建期与测试共用）
+    │   ├── pinyin_check.dart    # 音节数 vs 汉字数体检
+    │   └── content_repository.dart # rootBundle 读 assets/content/*.json
     ├── core/                    # 与 UI 无关的内核层
     │   ├── app_scope.dart       # InheritedNotifier + 两个 Controller + context 扩展
     │   ├── app_language.dart    # zh / en / ms
@@ -151,8 +187,8 @@ app-dev/
     │   ├── tokens.dart          # 色彩 / 间距 / 圆角 / 字阶 / 阴影 / 动效 + AppTheme
     │   └── widgets/             # 13 个基础组件（见下）
     └── features/                # 页面（每个功能一个目录）
-        ├── onboarding/  shell/  home/  courses/
-        ├── lesson/  vocab/  quiz/  progress/
+        ├── onboarding/  shell/  home/  board/  detail/  oral/
+        ├── courses/  lesson/  vocab/  quiz/  progress/
         └── profile/  settings/
 ```
 
@@ -226,18 +262,22 @@ app-dev/
 | --- | --- | --- | --- |
 | 1 | 启动引导 | `lib/features/onboarding/onboarding_page.dart` | `docs/screenshots/onboarding.png` |
 | 2 | 首页 | `lib/features/home/home_page.dart` | `docs/screenshots/home.png` |
-| 3 | 场景课程列表 | `lib/features/courses/courses_page.dart` | `docs/screenshots/courses.png` |
-| 4 | 场景对话学习 | `lib/features/lesson/lesson_page.dart` | `docs/screenshots/lesson.png` |
+| 2.1 | 四板块内容浏览 | `lib/features/board/board_page.dart`（入口 `board_grid_page.dart`） | `docs/screenshots/board-expressions.png`、`dialogue-board.png`、`oral-board.png` |
+| 2.2 | 内容详情（讲解 / 对话 / 表达） | `lib/features/detail/content_detail_page.dart` | `docs/screenshots/detail-guide.png`、`dialogue.png` |
+| 2.3 | 口语闯关 | `lib/features/oral/oral_task_page.dart` | `docs/screenshots/oral-practice.png` |
+| 3 | 场景课程列表（示例课） | `lib/features/courses/courses_page.dart` | `docs/screenshots/courses.png` |
+| 4 | 场景对话学习（示例课） | `lib/features/lesson/lesson_page.dart` | `docs/screenshots/lesson.png` |
 | 5 | 生词卡 | `lib/features/vocab/vocab_page.dart` | `docs/screenshots/vocab.png` |
 | 6 | 小测 | `lib/features/quiz/quiz_page.dart` | `docs/screenshots/quiz.png` |
 | 7 | 学习进度 | `lib/features/progress/progress_page.dart` | `docs/screenshots/progress.png` |
 | 8 | 我的 | `lib/features/profile/profile_page.dart` | `docs/screenshots/profile.png` |
 | 9 | 设置 | `lib/features/settings/settings_page.dart` | `docs/screenshots/settings.png` |
 
-截图取自真实构建（`flutter build web --release` 后在 1280×800 视口实点 9 个页面截取，
+截图取自真实构建（`flutter build web --release` 后在 1280×800 视口实点各页面截取，
 深色主题）：框内是 420 × 752 的手机屏，框外是品牌底色。视口窄于 600 时不出现手机框、
 整屏铺满 —— 这一档由 `test/layout_test.dart` 的 414×896 用例守着（连同两档都不能有
-`RenderFlex overflow`）。
+`RenderFlex overflow`）。`courses` / `lesson` / `quiz` 三张仍是示例课时代截的，内容页以
+`board-expressions` / `detail-guide` / `oral-practice` 为准。
 
 ![首页（1280×800，桌面端手机框）](docs/screenshots/home.png)
 
@@ -247,11 +287,12 @@ app-dev/
 
 | 想替换 | 改哪里 | 怎么改 |
 | --- | --- | --- |
+| 课本内容（表达/讲解/对话/口语） | `content/source/luyu_content.xlsx` | 改表格后跑 1.1 的两条命令；不要直接改 `assets/content/*.json` |
 | 场景封面插画 | `lib/design/widgets/placeholders.dart` 的 `SceneCover` | 用 `Image.asset` 包一层，`tone` 保留作为无图时的兜底 |
 | 品牌标记 | 同上，`BrandMark` | 换成 SVG/PNG，注意 44×44 视觉重心 |
 | 头像 | 同上，`AvatarMark` | 接真实头像 URL 时用 `CircleAvatar` + `NetworkImage`（届时放开 `pubspec` 的 http 缓存策略） |
-| 文案 | `lib/core/strings.dart` | 键值表 `key: [中文, English, BM]`，三语齐了才算完成 |
-| 课程内容 | `lib/data/mock_data.dart`（结构见 `models.dart`） | 保持 id 稳定，`Scene.vocabIds` 指向 `MockData.vocab` |
+| 界面文案 | `lib/core/strings.dart` | 键值表 `key: [中文, English, BM]`，三语齐了才算完成（内容数据的三语在 xlsx 里） |
+| 示例课程 | `lib/data/mock_data.dart` | 只影响「场景课」占位链路；真实学习内容走 `assets/content/` |
 | 配色 | `lib/design/tokens.dart` 的 `_light` / `_dark` 两个 `AppPalette` | 改一处，全应用生效；改完记得看深色对比度 |
 | 图标 | `lib/core/glyphs.dart` | 语义 → IconData 的单点映射，页面里不直接写 `Icons.*` |
 
@@ -265,7 +306,10 @@ app-dev/
 - [ ] `shared_preferences` 持久化学习记录与设置
 
 **v0.3 — 让它有内容**
-- [ ] 内容后台化：`MockData` 换成 JSON 资源 + 版本号（`assets/content/v1/`）
+- [x] 真实课本内容入库：`assets/content/` JSON 包 + `tools/` 构建管线（175 条）
+- [ ] 补齐 69 条缺失的英文 / 马来文译文（改 xlsx 的 `*_en` / `*_ms` 列）
+- [ ] 示例答案由教研定稿（当前 `[draft]` 状态界面会提示「待教研确认」）
+- [ ] 口语练习的录音与回放（v0.2 的音频接入后串起来）
 - [ ] HSK 1–2 词表对齐，生词卡按间隔重复（SRS）排期
 - [ ] 每个岗位 3 个真实工作场景（导游接机、前台入住、餐厅点单）
 
@@ -286,7 +330,10 @@ app-dev/
 - **iOS 缺 `Runner.xcodeproj`**：二进制/工程文件无法手写，需执行一次 `flutter create --platforms=ios .`（README 第 2 节）。
 - **Android 缺 `gradle-wrapper.jar`**：同理，`flutter build apk` 前由 Gradle 自动补齐，或执行一次 `flutter create --platforms=android .`。
 - **无持久化**：杀进程即清零，仅用于演示流程。
-- **无音频**：对话与生词目前只有文字与拼音。
+- **无音频**：对话与生词目前只有文字与拼音；175 条内容尚无配音（`MATERIALS.md` 列了录音清单）。
+- **内容仍有待补**：69 条缺英文/马来文译文、示例答案多数为草稿；口语练习只做计时 + 自评，不做录音识别。
+- **四个板块里只有「常用表达 / 导览讲解 / 情景对话 / 口语闯关」有真实内容**：讲解目前只有 5 个景点 + 5 个特产，
+  槟城与马六甲的部分景点、医院/药房/银行等生活场景尚未入库。
 - **未做无障碍与动态字号测试**：已按大字号设计，但尚未跑 `MediaQuery.textScaler` 极端值。
 
 ---
