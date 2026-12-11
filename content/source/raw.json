@@ -1,0 +1,1331 @@
+{
+  "expressions": [
+    {
+      "group_id": "exp.polite",
+      "group_title": "礼貌用语",
+      "order": 1,
+      "zh": "你好",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.polite",
+      "group_title": "礼貌用语",
+      "order": 2,
+      "zh": "您好",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.polite",
+      "group_title": "礼貌用语",
+      "order": 3,
+      "zh": "你们好",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.polite",
+      "group_title": "礼貌用语",
+      "order": 4,
+      "zh": "很高兴认识你",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.polite",
+      "group_title": "礼貌用语",
+      "order": 5,
+      "zh": "再见",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.polite",
+      "group_title": "礼貌用语",
+      "order": 6,
+      "zh": "谢谢",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.polite",
+      "group_title": "礼貌用语",
+      "order": 7,
+      "zh": "不用谢",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.polite",
+      "group_title": "礼貌用语",
+      "order": 8,
+      "zh": "不客气",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.polite",
+      "group_title": "礼貌用语",
+      "order": 9,
+      "zh": "对不起",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.polite",
+      "group_title": "礼貌用语",
+      "order": 10,
+      "zh": "不好意思",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.polite",
+      "group_title": "礼貌用语",
+      "order": 11,
+      "zh": "非常抱歉",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.polite",
+      "group_title": "礼貌用语",
+      "order": 12,
+      "zh": "没关系",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.intro",
+      "group_title": "自我介绍",
+      "order": 1,
+      "zh": "我的名字叫阿明",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.intro",
+      "group_title": "自我介绍",
+      "order": 2,
+      "zh": "您可以叫我阿明",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.intro",
+      "group_title": "自我介绍",
+      "order": 3,
+      "zh": "我是这里的工作人员",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.intro",
+      "group_title": "自我介绍",
+      "order": 4,
+      "zh": "我是这里的导游",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.intro",
+      "group_title": "自我介绍",
+      "order": 5,
+      "zh": "我是这里的服务员",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.intro",
+      "group_title": "自我介绍",
+      "order": 6,
+      "zh": "我是马来西亚人",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.service",
+      "group_title": "工作服务",
+      "order": 1,
+      "zh": "欢迎来到马来西亚",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.service",
+      "group_title": "工作服务",
+      "order": 2,
+      "zh": "欢迎光临",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.service",
+      "group_title": "工作服务",
+      "order": 3,
+      "zh": "欢迎下次光临",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.service",
+      "group_title": "工作服务",
+      "order": 4,
+      "zh": "我会说中文",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.service",
+      "group_title": "工作服务",
+      "order": 5,
+      "zh": "请跟我来",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.service",
+      "group_title": "工作服务",
+      "order": 6,
+      "zh": "请问您需要什么帮助？",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.service",
+      "group_title": "工作服务",
+      "order": 7,
+      "zh": "如果需要帮助可以联系我",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.service",
+      "group_title": "工作服务",
+      "order": 8,
+      "zh": "我的联系电话是阿明",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.service",
+      "group_title": "工作服务",
+      "order": 9,
+      "zh": "我的工作地点在阿明",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.service",
+      "group_title": "工作服务",
+      "order": 10,
+      "zh": "感谢您的配合",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.service",
+      "group_title": "工作服务",
+      "order": 11,
+      "zh": "祝您旅途愉快",
+      "level": "A0",
+      "source_ref": "docx:express"
+    },
+    {
+      "group_id": "exp.service",
+      "group_title": "工作服务",
+      "order": 12,
+      "zh": "请问您对我们的服务满意吗？",
+      "level": "A0",
+      "source_ref": "docx:express"
+    }
+  ],
+  "guides": [
+    {
+      "script_id": "gd.klcc",
+      "title": "国油双峰塔",
+      "kind": "attraction",
+      "city": "吉隆坡",
+      "order": 1,
+      "zh": "我们现在来到的是石油双塔，",
+      "level": "A2",
+      "source_ref": "docx:guide:klcc"
+    },
+    {
+      "script_id": "gd.klcc",
+      "title": "国油双峰塔",
+      "kind": "attraction",
+      "city": "吉隆坡",
+      "order": 2,
+      "zh": "这是马来西亚的标志性城市建筑之一，高度为452米，是世界最高的双塔楼，",
+      "level": "A2",
+      "source_ref": "docx:guide:klcc"
+    },
+    {
+      "script_id": "gd.klcc",
+      "title": "国油双峰塔",
+      "kind": "attraction",
+      "city": "吉隆坡",
+      "order": 3,
+      "zh": "您可以进入观景台，从高空欣赏吉隆坡的城市景色，",
+      "level": "A2",
+      "source_ref": "docx:guide:klcc"
+    },
+    {
+      "script_id": "gd.klcc",
+      "title": "国油双峰塔",
+      "kind": "attraction",
+      "city": "吉隆坡",
+      "order": 4,
+      "zh": "这里是一个看城市的夜景的好地方！",
+      "level": "A2",
+      "source_ref": "docx:guide:klcc"
+    },
+    {
+      "script_id": "gd.merdeka",
+      "title": "独立广场",
+      "kind": "attraction",
+      "city": "吉隆坡",
+      "order": 1,
+      "zh": "欢迎来到马来西亚独立广场！",
+      "level": "A2",
+      "source_ref": "docx:guide:merdeka"
+    },
+    {
+      "script_id": "gd.merdeka",
+      "title": "独立广场",
+      "kind": "attraction",
+      "city": "吉隆坡",
+      "order": 2,
+      "zh": "独立广场位于马来西亚首都吉隆坡的市中心，广场面积有8.2公顷。",
+      "level": "A2",
+      "source_ref": "docx:guide:merdeka"
+    },
+    {
+      "script_id": "gd.merdeka",
+      "title": "独立广场",
+      "kind": "attraction",
+      "city": "吉隆坡",
+      "order": 3,
+      "zh": "这里见证了马来西亚独立的历史，现在是马来西亚举行国家庆典的主要地点，",
+      "level": "A2",
+      "source_ref": "docx:guide:merdeka"
+    },
+    {
+      "script_id": "gd.merdeka",
+      "title": "独立广场",
+      "kind": "attraction",
+      "city": "吉隆坡",
+      "order": 4,
+      "zh": "对马来西亚人来说有非常重要的意义，",
+      "level": "A2",
+      "source_ref": "docx:guide:merdeka"
+    },
+    {
+      "script_id": "gd.merdeka",
+      "title": "独立广场",
+      "kind": "attraction",
+      "city": "吉隆坡",
+      "order": 5,
+      "zh": "您可以在这里了解马来西亚的历史。",
+      "level": "A2",
+      "source_ref": "docx:guide:merdeka"
+    },
+    {
+      "script_id": "gd.tanjungaru",
+      "title": "丹绒亚路海滩",
+      "kind": "attraction",
+      "city": "亚庇",
+      "order": 1,
+      "zh": "我们现在在丹绒亚路海滩，",
+      "level": "A2",
+      "source_ref": "docx:guide:tanjungaru"
+    },
+    {
+      "script_id": "gd.tanjungaru",
+      "title": "丹绒亚路海滩",
+      "kind": "attraction",
+      "city": "亚庇",
+      "order": 2,
+      "zh": "这里是马来西亚非常热门的日落观赏地点，",
+      "level": "A2",
+      "source_ref": "docx:guide:tanjungaru"
+    },
+    {
+      "script_id": "gd.tanjungaru",
+      "title": "丹绒亚路海滩",
+      "kind": "attraction",
+      "city": "亚庇",
+      "order": 3,
+      "zh": "对岸是著名的东姑阿都拉曼国家公园。",
+      "level": "A2",
+      "source_ref": "docx:guide:tanjungaru"
+    },
+    {
+      "script_id": "gd.tanjungaru",
+      "title": "丹绒亚路海滩",
+      "kind": "attraction",
+      "city": "亚庇",
+      "order": 4,
+      "zh": "海滩上有很多棕榈树、木麻黄树，经常能看到火烧云，在这里您还可以享受浪漫的海边餐厅。",
+      "level": "A2",
+      "source_ref": "docx:guide:tanjungaru"
+    },
+    {
+      "script_id": "gd.tunkuabdulrahman",
+      "title": "东姑阿都拉曼国家公园",
+      "kind": "attraction",
+      "city": "亚庇",
+      "order": 1,
+      "zh": "欢迎来到东姑阿都拉曼国家公园！",
+      "level": "A2",
+      "source_ref": "docx:guide:tunkuabdulrahman"
+    },
+    {
+      "script_id": "gd.tunkuabdulrahman",
+      "title": "东姑阿都拉曼国家公园",
+      "kind": "attraction",
+      "city": "亚庇",
+      "order": 2,
+      "zh": "东姑阿都拉曼国家公园由五座岛屿一起组成，非常适合浮潜和跳岛游，",
+      "level": "A2",
+      "source_ref": "docx:guide:tunkuabdulrahman"
+    },
+    {
+      "script_id": "gd.tunkuabdulrahman",
+      "title": "东姑阿都拉曼国家公园",
+      "kind": "attraction",
+      "city": "亚庇",
+      "order": 3,
+      "zh": "您可以在水下看到美丽的珊瑚和鱼群，",
+      "level": "A2",
+      "source_ref": "docx:guide:tunkuabdulrahman"
+    },
+    {
+      "script_id": "gd.tunkuabdulrahman",
+      "title": "东姑阿都拉曼国家公园",
+      "kind": "attraction",
+      "city": "亚庇",
+      "order": 4,
+      "zh": "还有很多有趣的水上项目可以游玩。",
+      "level": "A2",
+      "source_ref": "docx:guide:tunkuabdulrahman"
+    },
+    {
+      "script_id": "gd.peranakan",
+      "title": "槟城侨生博物馆",
+      "kind": "attraction",
+      "city": "槟城",
+      "order": 1,
+      "zh": "欢迎来到槟城侨生博物馆！",
+      "level": "A2",
+      "source_ref": "docx:guide:peranakan"
+    },
+    {
+      "script_id": "gd.peranakan",
+      "title": "槟城侨生博物馆",
+      "kind": "attraction",
+      "city": "槟城",
+      "order": 2,
+      "zh": "这里是《小娘惹》等影视作品的取景地，",
+      "level": "A2",
+      "source_ref": "docx:guide:peranakan"
+    },
+    {
+      "script_id": "gd.peranakan",
+      "title": "槟城侨生博物馆",
+      "kind": "attraction",
+      "city": "槟城",
+      "order": 3,
+      "zh": "这座博物馆已经有一百多年的历史了，建筑融合了中式、西式和马来风格，",
+      "level": "A2",
+      "source_ref": "docx:guide:peranakan"
+    },
+    {
+      "script_id": "gd.peranakan",
+      "title": "槟城侨生博物馆",
+      "kind": "attraction",
+      "city": "槟城",
+      "order": 4,
+      "zh": "您可以看到西式的地砖、玻璃窗、中式的屏风和马来的木雕。",
+      "level": "A2",
+      "source_ref": "docx:guide:peranakan"
+    },
+    {
+      "script_id": "gd.peranakan",
+      "title": "槟城侨生博物馆",
+      "kind": "attraction",
+      "city": "槟城",
+      "order": 5,
+      "zh": "房子保存得很好，还有很多传统的衣服、首饰和碗盘，还展示了食物和点心。",
+      "level": "A2",
+      "source_ref": "docx:guide:peranakan"
+    },
+    {
+      "script_id": "gd.peranakan",
+      "title": "槟城侨生博物馆",
+      "kind": "attraction",
+      "city": "槟城",
+      "order": 6,
+      "zh": "参观以后，您会更加了解南洋华人的历史。",
+      "level": "A2",
+      "source_ref": "docx:guide:peranakan"
+    },
+    {
+      "script_id": "gd.bakkutteh",
+      "title": "肉骨茶",
+      "kind": "specialty",
+      "city": "",
+      "order": 1,
+      "zh": "肉骨茶是马来西亚很有名的一道菜，虽然名字里有“茶”，但其实是一道汤。",
+      "level": "A2",
+      "source_ref": "docx:guide:bakkutteh"
+    },
+    {
+      "script_id": "gd.bakkutteh",
+      "title": "肉骨茶",
+      "kind": "specialty",
+      "city": "",
+      "order": 2,
+      "zh": "它的主要材料是排骨，加上多种药材和香料，慢慢煮成汤。",
+      "level": "A2",
+      "source_ref": "docx:guide:bakkutteh"
+    },
+    {
+      "script_id": "gd.bakkutteh",
+      "title": "肉骨茶",
+      "kind": "specialty",
+      "city": "",
+      "order": 3,
+      "zh": "汤的味道有一点甜，也有药香，很多人说喝了身体很舒服。",
+      "level": "A2",
+      "source_ref": "docx:guide:bakkutteh"
+    },
+    {
+      "script_id": "gd.bakkutteh",
+      "title": "肉骨茶",
+      "kind": "specialty",
+      "city": "",
+      "order": 4,
+      "zh": "吃的时候，可以配油条和米饭，也可以喝一杯热茶。",
+      "level": "A2",
+      "source_ref": "docx:guide:bakkutteh"
+    },
+    {
+      "script_id": "gd.bakkutteh",
+      "title": "肉骨茶",
+      "kind": "specialty",
+      "city": "",
+      "order": 5,
+      "zh": "早上吃肉骨茶最好，很多当地人喜欢一家人在早上一起吃。",
+      "level": "A2",
+      "source_ref": "docx:guide:bakkutteh"
+    },
+    {
+      "script_id": "gd.bakkutteh",
+      "title": "肉骨茶",
+      "kind": "specialty",
+      "city": "",
+      "order": 6,
+      "zh": "如果你来到马来西亚，一定要尝一尝这道传统美食。",
+      "level": "A2",
+      "source_ref": "docx:guide:bakkutteh"
+    },
+    {
+      "script_id": "gd.satay",
+      "title": "沙爹",
+      "kind": "specialty",
+      "city": "",
+      "order": 1,
+      "zh": "沙爹是马来西亚非常受欢迎的烤肉串，在夜市和路边摊都能看到。",
+      "level": "A2",
+      "source_ref": "docx:guide:satay"
+    },
+    {
+      "script_id": "gd.satay",
+      "title": "沙爹",
+      "kind": "specialty",
+      "city": "",
+      "order": 2,
+      "zh": "它的香味很远就能闻到。",
+      "level": "A2",
+      "source_ref": "docx:guide:satay"
+    },
+    {
+      "script_id": "gd.satay",
+      "title": "沙爹",
+      "kind": "specialty",
+      "city": "",
+      "order": 3,
+      "zh": "做法是把鸡肉、牛肉或羊肉切成小块，用竹签串起来，放在炭火上烤。",
+      "level": "A2",
+      "source_ref": "docx:guide:satay"
+    },
+    {
+      "script_id": "gd.satay",
+      "title": "沙爹",
+      "kind": "specialty",
+      "city": "",
+      "order": 4,
+      "zh": "烤好以后，外面有一点焦，里面还是很嫩。",
+      "level": "A2",
+      "source_ref": "docx:guide:satay"
+    },
+    {
+      "script_id": "gd.satay",
+      "title": "沙爹",
+      "kind": "specialty",
+      "city": "",
+      "order": 5,
+      "zh": "吃的时候要蘸花生酱，味道又香又甜，还有一点辣。",
+      "level": "A2",
+      "source_ref": "docx:guide:satay"
+    },
+    {
+      "script_id": "gd.satay",
+      "title": "沙爹",
+      "kind": "specialty",
+      "city": "",
+      "order": 6,
+      "zh": "很多人喜欢一边吃沙爹，一边喝冰水。",
+      "level": "A2",
+      "source_ref": "docx:guide:satay"
+    },
+    {
+      "script_id": "gd.satay",
+      "title": "沙爹",
+      "kind": "specialty",
+      "city": "",
+      "order": 7,
+      "zh": "沙爹不贵，做得也快，可以在夜市买几串尝尝。",
+      "level": "A2",
+      "source_ref": "docx:guide:satay"
+    },
+    {
+      "script_id": "gd.nyonya",
+      "title": "娘惹菜",
+      "kind": "specialty",
+      "city": "",
+      "order": 1,
+      "zh": "娘惹菜是马来西亚很有特色的菜，融合了中国菜和马来菜，形成了自己的味道。",
+      "level": "A2",
+      "source_ref": "docx:guide:nyonya"
+    },
+    {
+      "script_id": "gd.nyonya",
+      "title": "娘惹菜",
+      "kind": "specialty",
+      "city": "",
+      "order": 2,
+      "zh": "娘惹指的是华人和马来人结婚后生的女儿。",
+      "level": "A2",
+      "source_ref": "docx:guide:nyonya"
+    },
+    {
+      "script_id": "gd.nyonya",
+      "title": "娘惹菜",
+      "kind": "specialty",
+      "city": "",
+      "order": 3,
+      "zh": "娘惹菜常用的材料有椰浆、辣椒和香料，所以味道又酸又辣，也很香。",
+      "level": "A2",
+      "source_ref": "docx:guide:nyonya"
+    },
+    {
+      "script_id": "gd.nyonya",
+      "title": "娘惹菜",
+      "kind": "specialty",
+      "city": "",
+      "order": 4,
+      "zh": "比如椰浆饭、叻沙，都是大家喜欢的娘惹菜。",
+      "level": "A2",
+      "source_ref": "docx:guide:nyonya"
+    },
+    {
+      "script_id": "gd.nyonya",
+      "title": "娘惹菜",
+      "kind": "specialty",
+      "city": "",
+      "order": 5,
+      "zh": "在槟城和马六甲，你可以吃到最传统的娘惹菜。",
+      "level": "A2",
+      "source_ref": "docx:guide:nyonya"
+    },
+    {
+      "script_id": "gd.nyonya",
+      "title": "娘惹菜",
+      "kind": "specialty",
+      "city": "",
+      "order": 6,
+      "zh": "如果你喜欢口味丰富的菜，娘惹菜一定不会让你失望。",
+      "level": "A2",
+      "source_ref": "docx:guide:nyonya"
+    },
+    {
+      "script_id": "gd.musangking",
+      "title": "猫山王榴莲",
+      "kind": "specialty",
+      "city": "",
+      "order": 1,
+      "zh": "猫山王榴莲是马来西亚最有名的水果，很多人叫它“水果之王”。",
+      "level": "A2",
+      "source_ref": "docx:guide:musangking"
+    },
+    {
+      "script_id": "gd.musangking",
+      "title": "猫山王榴莲",
+      "kind": "specialty",
+      "city": "",
+      "order": 2,
+      "zh": "它主要长在彭亨州，个头不算大，但是果肉很厚，颜色黄黄的。",
+      "level": "A2",
+      "source_ref": "docx:guide:musangking"
+    },
+    {
+      "script_id": "gd.musangking",
+      "title": "猫山王榴莲",
+      "kind": "specialty",
+      "city": "",
+      "order": 3,
+      "zh": "猫山王的味道很香，也很甜，吃一口就很难忘记。",
+      "level": "A2",
+      "source_ref": "docx:guide:musangking"
+    },
+    {
+      "script_id": "gd.musangking",
+      "title": "猫山王榴莲",
+      "kind": "specialty",
+      "city": "",
+      "order": 4,
+      "zh": "不过，它的气味很重，坐飞机和坐地铁的时候不能带。",
+      "level": "A2",
+      "source_ref": "docx:guide:musangking"
+    },
+    {
+      "script_id": "gd.musangking",
+      "title": "猫山王榴莲",
+      "kind": "specialty",
+      "city": "",
+      "order": 5,
+      "zh": "新鲜猫山王的价格比较高，一年里只有几个月能吃到最好的。",
+      "level": "A2",
+      "source_ref": "docx:guide:musangking"
+    },
+    {
+      "script_id": "gd.musangking",
+      "title": "猫山王榴莲",
+      "kind": "specialty",
+      "city": "",
+      "order": 6,
+      "zh": "如果你喜欢水果，一定要在马来西亚尝一尝猫山王。",
+      "level": "A2",
+      "source_ref": "docx:guide:musangking"
+    },
+    {
+      "script_id": "gd.pewter",
+      "title": "锡器",
+      "kind": "specialty",
+      "city": "",
+      "order": 1,
+      "zh": "锡器是马来西亚有名的手工艺品，其中最出名的是雪兰莪的锡器。",
+      "level": "A2",
+      "source_ref": "docx:guide:pewter"
+    },
+    {
+      "script_id": "gd.pewter",
+      "title": "锡器",
+      "kind": "specialty",
+      "city": "",
+      "order": 2,
+      "zh": "锡是一种亮亮的金属，不容易生锈，所以做出来的杯子、盘子和花瓶可以用很久。",
+      "level": "A2",
+      "source_ref": "docx:guide:pewter"
+    },
+    {
+      "script_id": "gd.pewter",
+      "title": "锡器",
+      "kind": "specialty",
+      "city": "",
+      "order": 3,
+      "zh": "马来西亚的锡器很有名，工人会把花纹刻在上面，看起来很漂亮，也很有当地特色。",
+      "level": "A2",
+      "source_ref": "docx:guide:pewter"
+    },
+    {
+      "script_id": "gd.pewter",
+      "title": "锡器",
+      "kind": "specialty",
+      "city": "",
+      "order": 4,
+      "zh": "锡器不便宜，但是很实用，适合买回家送给家人和朋友。",
+      "level": "A2",
+      "source_ref": "docx:guide:pewter"
+    },
+    {
+      "script_id": "gd.pewter",
+      "title": "锡器",
+      "kind": "specialty",
+      "city": "",
+      "order": 5,
+      "zh": "在吉隆坡的商店里，你可以看到很多锡器。",
+      "level": "A2",
+      "source_ref": "docx:guide:pewter"
+    },
+    {
+      "script_id": "gd.pewter",
+      "title": "锡器",
+      "kind": "specialty",
+      "city": "",
+      "order": 6,
+      "zh": "如果你喜欢特别又实用的礼物，锡器是一个很好的选择。",
+      "level": "A2",
+      "source_ref": "docx:guide:pewter"
+    }
+  ],
+  "dialogues": [
+    {
+      "scene_id": "dlg.directions",
+      "topic": "directions",
+      "exchanges": [
+        {
+          "order": 1,
+          "zh": "请问去双子塔怎么走？",
+          "answers": [
+            "沿着这条路一直走，在第二个路口右转就到了。"
+          ]
+        },
+        {
+          "order": 2,
+          "zh": "独立广场离这里远吗？",
+          "answers": [
+            "离这里很远，打车大概需要40分钟。",
+            "不远，大约一公里，可以走过去。"
+          ]
+        },
+        {
+          "order": 3,
+          "zh": "附近有娘惹菜餐厅吗？",
+          "answers": [
+            "往前走大约500米后，在十字路口有一家娘惹菜餐厅。"
+          ]
+        },
+        {
+          "order": 4,
+          "zh": "请问这里是服务台吗？",
+          "answers": [
+            "是的，这里是服务台，请问您需要什么帮助？",
+            "不是，这里是售票处，服务台大厅入口的左边。"
+          ]
+        },
+        {
+          "order": 5,
+          "zh": "请问明天在哪里集合？",
+          "answers": [
+            "在酒店一楼的大厅集合。"
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": "dlg.payment",
+      "topic": "payment",
+      "exchanges": [
+        {
+          "order": 1,
+          "zh": "两个大人和一个小孩门票一共多少马币？",
+          "answers": [
+            "门票一共35 马币。"
+          ]
+        },
+        {
+          "order": 2,
+          "zh": "榴莲多少马币一斤？",
+          "answers": [
+            "猫山王榴莲13 马币一斤，其他榴莲5 马币一斤。"
+          ]
+        },
+        {
+          "order": 3,
+          "zh": "请问怎么支付？",
+          "answers": [
+            "您可以在这里刷卡支付。"
+          ]
+        },
+        {
+          "order": 4,
+          "zh": "这个景点是免费的吗？",
+          "answers": [
+            "是的，您可以免费预约。",
+            "不是，您需要支付10 马币门票。"
+          ]
+        },
+        {
+          "order": 5,
+          "zh": "漆器可以便宜点吗？",
+          "answers": [
+            "没问题，给您优惠。",
+            "已经是最低价了。"
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": "dlg.time",
+      "topic": "time",
+      "exchanges": [
+        {
+          "order": 1,
+          "zh": "我们明天什么时候集合去海滩？",
+          "answers": [
+            "明天早上8点集合。"
+          ]
+        },
+        {
+          "order": 2,
+          "zh": "博物馆明天几点钟开门？",
+          "answers": [
+            "明天早上9点开门",
+            "博物馆明天闭馆，星期二开门。"
+          ]
+        },
+        {
+          "order": 3,
+          "zh": "我们的旅行将在三座城市分别待几天？",
+          "answers": [
+            "在吉隆坡待两天，在亚庇三天。"
+          ]
+        },
+        {
+          "order": 4,
+          "zh": "我们还有多久到公园？",
+          "answers": [
+            "大约还有30分钟。"
+          ]
+        },
+        {
+          "order": 5,
+          "zh": "请问去槟城的火车什么时候发车?",
+          "answers": [
+            "火车在一个半小时以后发车。",
+            "火车今天上午十点半发车。"
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": "dlg.food",
+      "topic": "food",
+      "exchanges": [
+        {
+          "order": 1,
+          "zh": "我们喜欢吃辣的，可以为我们推荐美食吗？",
+          "answers": [
+            "您可以尝尝娘惹菜，娘惹菜口味很浓，酸酸甜甜的还有一点微辣，比如叻沙、黑果焖鸡等。"
+          ]
+        },
+        {
+          "order": 2,
+          "zh": "我们不喜欢吃辣的，请问你可以推荐其他的食物吗？",
+          "answers": [
+            "您可以尝尝肉骨茶、椰浆饭、炒粿条，还有榴莲、拉茶这些比较甜的食物。"
+          ]
+        },
+        {
+          "order": 3,
+          "zh": "我对花生过敏，不能吃花生，哪些食物有花生？",
+          "answers": [
+            "椰浆饭和沙爹有花生，您可以尝尝其他的特色食物，比如肉骨茶、叻沙。"
+          ]
+        },
+        {
+          "order": 4,
+          "zh": "我喜欢吃甜食，想吃甜的食物。",
+          "answers": [
+            "您可以尝尝榴莲、拉茶、沙爹，都是比较甜的食物，希望您会喜欢。"
+          ]
+        },
+        {
+          "order": 5,
+          "zh": "可以推荐一些马来西亚的特色食物吗？",
+          "answers": [
+            "您可以尝尝肉骨茶，是我们当地人经常会吃的传统美食，还有娘惹菜，融合了中国菜和马来菜，口味丰富，非常有特色。"
+          ]
+        }
+      ]
+    }
+  ],
+  "qa": [
+    {
+      "task_id": "qa.001",
+      "type": "randomQa",
+      "order": 1,
+      "zh": "明信片多少马币一张？",
+      "must_include": [],
+      "level": "A1",
+      "source_ref": "docx:qa:1"
+    },
+    {
+      "task_id": "qa.002",
+      "type": "randomQa",
+      "order": 2,
+      "zh": "我想买两张大人的门票，多少马币？",
+      "must_include": [],
+      "level": "A1",
+      "source_ref": "docx:qa:2"
+    },
+    {
+      "task_id": "qa.003",
+      "type": "randomQa",
+      "order": 3,
+      "zh": "这个纪念品可以便宜一点吗？",
+      "must_include": [],
+      "level": "A1",
+      "source_ref": "docx:qa:3"
+    },
+    {
+      "task_id": "qa.004",
+      "type": "randomQa",
+      "order": 4,
+      "zh": "这个是免费的吗？",
+      "must_include": [],
+      "level": "A1",
+      "source_ref": "docx:qa:4"
+    },
+    {
+      "task_id": "qa.005",
+      "type": "randomQa",
+      "order": 5,
+      "zh": "一碗肉骨茶和两份沙爹一共多少马币？",
+      "must_include": [],
+      "level": "A1",
+      "source_ref": "docx:qa:5"
+    },
+    {
+      "task_id": "qa.006",
+      "type": "randomQa",
+      "order": 6,
+      "zh": "请问附近有药店吗？",
+      "must_include": [],
+      "level": "A1",
+      "source_ref": "docx:qa:6"
+    },
+    {
+      "task_id": "qa.007",
+      "type": "randomQa",
+      "order": 7,
+      "zh": "景区的售票处在哪里？",
+      "must_include": [],
+      "level": "A1",
+      "source_ref": "docx:qa:7"
+    },
+    {
+      "task_id": "qa.008",
+      "type": "randomQa",
+      "order": 8,
+      "zh": "请问银行离这里远吗？",
+      "must_include": [
+        "很近"
+      ],
+      "level": "A1",
+      "source_ref": "docx:qa:8"
+    },
+    {
+      "task_id": "qa.009",
+      "type": "randomQa",
+      "order": 9,
+      "zh": "请问独立广场离这里远吗？",
+      "must_include": [
+        "很远"
+      ],
+      "level": "A1",
+      "source_ref": "docx:qa:9"
+    },
+    {
+      "task_id": "qa.010",
+      "type": "randomQa",
+      "order": 10,
+      "zh": "请问最近的一趟去吉隆坡的火车是几点钟出发？",
+      "must_include": [],
+      "level": "A1",
+      "source_ref": "docx:qa:10"
+    },
+    {
+      "task_id": "qa.011",
+      "type": "randomQa",
+      "order": 11,
+      "zh": "明天几点钟集合？",
+      "must_include": [],
+      "level": "A1",
+      "source_ref": "docx:qa:11"
+    },
+    {
+      "task_id": "qa.012",
+      "type": "randomQa",
+      "order": 12,
+      "zh": "明天在哪里集合？",
+      "must_include": [],
+      "level": "A1",
+      "source_ref": "docx:qa:12"
+    },
+    {
+      "task_id": "qa.013",
+      "type": "randomQa",
+      "order": 13,
+      "zh": "博物馆什么时候闭馆？",
+      "must_include": [],
+      "level": "A1",
+      "source_ref": "docx:qa:13"
+    },
+    {
+      "task_id": "qa.014",
+      "type": "randomQa",
+      "order": 14,
+      "zh": "还有多久到国油双峰塔？",
+      "must_include": [],
+      "level": "A1",
+      "source_ref": "docx:qa:14"
+    },
+    {
+      "task_id": "qa.015",
+      "type": "randomQa",
+      "order": 15,
+      "zh": "酒店楼下的餐厅每天几点钟开门？",
+      "must_include": [],
+      "level": "A1",
+      "source_ref": "docx:qa:15"
+    },
+    {
+      "task_id": "qa.016",
+      "type": "randomQa",
+      "order": 16,
+      "zh": "可以推荐一些当地的饮品吗？",
+      "must_include": [],
+      "level": "A1",
+      "source_ref": "docx:qa:16"
+    },
+    {
+      "task_id": "qa.017",
+      "type": "randomQa",
+      "order": 17,
+      "zh": "我喜欢吃海鲜，可以推荐一家海鲜餐厅吗？",
+      "must_include": [],
+      "level": "A1",
+      "source_ref": "docx:qa:17"
+    },
+    {
+      "task_id": "qa.018",
+      "type": "randomQa",
+      "order": 18,
+      "zh": "请问有好吃的娘惹菜餐厅吗？",
+      "must_include": [],
+      "level": "A1",
+      "source_ref": "docx:qa:18"
+    }
+  ],
+  "practice": [
+    {
+      "task_id": "gp.klcc",
+      "type": "guidePractice",
+      "title": "国油双峰塔",
+      "script_id": "gd.klcc",
+      "keywords": [
+        "标志",
+        "452米",
+        "世界最高双塔楼",
+        "观景台",
+        "城市夜景"
+      ],
+      "level": "A2",
+      "target_sec": 75,
+      "source_ref": "docx:practice:klcc",
+      "sample_answer": "",
+      "draft": true,
+      "order": 1
+    },
+    {
+      "task_id": "gp.merdeka",
+      "type": "guidePractice",
+      "title": "独立广场",
+      "script_id": "gd.merdeka",
+      "keywords": [
+        "8.2公顷",
+        "历史",
+        "国家庆典"
+      ],
+      "level": "A2",
+      "target_sec": 75,
+      "source_ref": "docx:practice:merdeka",
+      "sample_answer": "",
+      "draft": true,
+      "order": 2
+    },
+    {
+      "task_id": "gp.tanjungaru",
+      "type": "guidePractice",
+      "title": "丹绒亚路海滩",
+      "script_id": "gd.tanjungaru",
+      "keywords": [
+        "日落观赏地点",
+        "棕榈树",
+        "木麻黄树",
+        "火烧云",
+        "海边餐厅"
+      ],
+      "level": "A2",
+      "target_sec": 75,
+      "source_ref": "docx:practice:tanjungaru",
+      "sample_answer": "",
+      "draft": true,
+      "order": 3
+    },
+    {
+      "task_id": "gp.tunkuabdulrahman",
+      "type": "guidePractice",
+      "title": "东姑阿都拉曼国家公园",
+      "script_id": "gd.tunkuabdulrahman",
+      "keywords": [
+        "五座岛屿",
+        "浮潜",
+        "跳岛游",
+        "珊瑚",
+        "鱼群",
+        "水上项目"
+      ],
+      "level": "A2",
+      "target_sec": 75,
+      "source_ref": "docx:practice:tunkuabdulrahman",
+      "sample_answer": "",
+      "draft": true,
+      "order": 4
+    },
+    {
+      "task_id": "gp.peranakan",
+      "type": "guidePractice",
+      "title": "槟城侨生博物馆",
+      "script_id": "gd.peranakan",
+      "keywords": [
+        "取景地",
+        "一百多年历史",
+        "建筑风格",
+        "南洋华人"
+      ],
+      "level": "A2",
+      "target_sec": 75,
+      "source_ref": "docx:practice:peranakan",
+      "sample_answer": "",
+      "draft": true,
+      "order": 5
+    },
+    {
+      "task_id": "gp.bakkutteh",
+      "type": "guidePractice",
+      "title": "肉骨茶",
+      "script_id": "gd.bakkutteh",
+      "keywords": [
+        "汤",
+        "排骨",
+        "药材",
+        "香料",
+        "早上吃"
+      ],
+      "level": "A2",
+      "target_sec": 75,
+      "source_ref": "docx:practice:bakkutteh",
+      "sample_answer": "",
+      "draft": true,
+      "order": 6
+    },
+    {
+      "task_id": "gp.satay",
+      "type": "guidePractice",
+      "title": "沙爹",
+      "script_id": "gd.satay",
+      "keywords": [
+        "烤肉串",
+        "夜市",
+        "路边摊",
+        "炭火烤",
+        "蘸花生酱"
+      ],
+      "level": "A2",
+      "target_sec": 75,
+      "source_ref": "docx:practice:satay",
+      "sample_answer": "",
+      "draft": true,
+      "order": 7
+    },
+    {
+      "task_id": "gp.nyonya",
+      "type": "guidePractice",
+      "title": "娘惹菜",
+      "script_id": "gd.nyonya",
+      "keywords": [
+        "融合菜",
+        "又酸又辣",
+        "椰浆饭",
+        "叻沙",
+        "口味丰富"
+      ],
+      "level": "A2",
+      "target_sec": 75,
+      "source_ref": "docx:practice:nyonya",
+      "sample_answer": "",
+      "draft": true,
+      "order": 8
+    },
+    {
+      "task_id": "gp.musangking",
+      "type": "guidePractice",
+      "title": "猫山王榴莲",
+      "script_id": "gd.musangking",
+      "keywords": [
+        "水果之王",
+        "彭亨州",
+        "果肉厚",
+        "气味重"
+      ],
+      "level": "A2",
+      "target_sec": 75,
+      "source_ref": "docx:practice:musangking",
+      "sample_answer": "",
+      "draft": true,
+      "order": 9
+    },
+    {
+      "task_id": "gp.pewter",
+      "type": "guidePractice",
+      "title": "锡器",
+      "script_id": "gd.pewter",
+      "keywords": [
+        "手工艺品",
+        "雪兰莪",
+        "实用",
+        "礼物"
+      ],
+      "level": "A2",
+      "target_sec": 75,
+      "source_ref": "docx:practice:pewter",
+      "sample_answer": "",
+      "draft": true,
+      "order": 10
+    }
+  ],
+  "profiles": [
+    {
+      "profile_id": "itin.a",
+      "key": "A",
+      "zh": "我们是两个休假一周到马来西亚度假。我们都非常喜欢潜水和水上项目，而且很喜欢吃辣的食物，想去仙本那或者亚庇，还想花一两天时间在商场购物。从吉隆坡出发。"
+    },
+    {
+      "profile_id": "itin.b",
+      "key": "B",
+      "zh": "我们是三个历史专业的大学生，有两个同学对海鲜过敏，我们想要了解马来西亚的历史，但是预算不多。在马来西亚一共旅行3天，从吉隆坡出发。"
+    },
+    {
+      "profile_id": "itin.c",
+      "key": "C",
+      "zh": "我们有两个大人、一个小孩子，主要想要品尝马来西亚的美食，小孩子喜欢吃甜食。我们在马来西亚一共5天，从亚庇出发。"
+    }
+  ]
+}

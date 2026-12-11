@@ -1,0 +1,641 @@
+{
+  "schemaVersion": 1,
+  "scenes": [
+    {
+      "id": "dlg.directions",
+      "topic": "directions",
+      "title": {
+        "zh": "问路",
+        "pinyin": "wèn lù",
+        "en": "Asking the way",
+        "ms": ""
+      },
+      "order": 1,
+      "level": "A1",
+      "exchanges": [
+        {
+          "id": "dlg.directions.01",
+          "order": 1,
+          "prompt": {
+            "zh": "请问去双子塔怎么走？",
+            "pinyin": "qǐng wèn qù shuāng zi tǎ zěn me zǒu",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.directions.01.q"
+          },
+          "answers": [
+            {
+              "zh": "沿着这条路一直走，在第二个路口右转就到了。",
+              "pinyin": "yán zhe zhè tiáo lù yì zhí zǒu zài dì èr gè lù kǒu yòu zhuǎn jiù dào le",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.directions.01.a1"
+            }
+          ]
+        },
+        {
+          "id": "dlg.directions.02",
+          "order": 2,
+          "prompt": {
+            "zh": "独立广场离这里远吗？",
+            "pinyin": "dú lì guǎng chǎng lí zhè lǐ yuǎn ma",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.directions.02.q"
+          },
+          "answers": [
+            {
+              "zh": "离这里很远，打车大概需要40分钟。",
+              "pinyin": "lí zhè lǐ hěn yuǎn dǎ chē dà gài xū yào fēn zhōng",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.directions.02.a1"
+            },
+            {
+              "zh": "不远，大约一公里，可以走过去。",
+              "pinyin": "bù yuǎn dà yuē yī gōng lǐ kě yǐ zǒu guò qù",
+              "en": "",
+              "ms": "",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.directions.02.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.directions.03",
+          "order": 3,
+          "prompt": {
+            "zh": "附近有娘惹菜餐厅吗？",
+            "pinyin": "fù jìn yǒu niáng rě cài cān tīng ma",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.directions.03.q"
+          },
+          "answers": [
+            {
+              "zh": "往前走大约500米后，在十字路口有一家娘惹菜餐厅。",
+              "pinyin": "wǎng qián zǒu dà yuē mǐ hòu zài shí zì lù kǒu yǒu yī jiā niáng rě cài cān tīng",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.directions.03.a1"
+            }
+          ]
+        },
+        {
+          "id": "dlg.directions.04",
+          "order": 4,
+          "prompt": {
+            "zh": "请问这里是服务台吗？",
+            "pinyin": "qǐng wèn zhè lǐ shì fú wù tái ma",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.directions.04.q"
+          },
+          "answers": [
+            {
+              "zh": "是的，这里是服务台，请问您需要什么帮助？",
+              "pinyin": "shì de zhè lǐ shì fú wù tái qǐng wèn nín xū yào shén me bāng zhù",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.directions.04.a1"
+            },
+            {
+              "zh": "不是，这里是售票处，服务台大厅入口的左边。",
+              "pinyin": "bú shì zhè lǐ shì shòu piào chù fú wù tái dà tīng rù kǒu de zuǒ biān",
+              "en": "",
+              "ms": "",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.directions.04.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.directions.05",
+          "order": 5,
+          "prompt": {
+            "zh": "请问明天在哪里集合？",
+            "pinyin": "qǐng wèn míng tiān zài nǎ lǐ jí hé",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.directions.05.q"
+          },
+          "answers": [
+            {
+              "zh": "在酒店一楼的大厅集合。",
+              "pinyin": "zài jiǔ diàn yī lóu de dà tīng jí hé",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.directions.05.a1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg.payment",
+      "topic": "payment",
+      "title": {
+        "zh": "支付",
+        "pinyin": "zhī fù",
+        "en": "Payment",
+        "ms": ""
+      },
+      "order": 2,
+      "level": "A1",
+      "exchanges": [
+        {
+          "id": "dlg.payment.01",
+          "order": 1,
+          "prompt": {
+            "zh": "两个大人和一个小孩门票一共多少马币？",
+            "pinyin": "liǎng gè dà rén hé yí gè xiǎo hái mén piào yī gòng duō shǎo mǎ bì",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.payment.01.q"
+          },
+          "answers": [
+            {
+              "zh": "门票一共35 马币。",
+              "pinyin": "mén piào yī gòng mǎ bì",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.payment.01.a1"
+            }
+          ]
+        },
+        {
+          "id": "dlg.payment.02",
+          "order": 2,
+          "prompt": {
+            "zh": "榴莲多少马币一斤？",
+            "pinyin": "liú lián duō shǎo mǎ bì yī jīn",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.payment.02.q"
+          },
+          "answers": [
+            {
+              "zh": "猫山王榴莲13 马币一斤，其他榴莲5 马币一斤。",
+              "pinyin": "māo shān wáng liú lián mǎ bì yī jīn qí tā liú lián mǎ bì yī jīn",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.payment.02.a1"
+            }
+          ]
+        },
+        {
+          "id": "dlg.payment.03",
+          "order": 3,
+          "prompt": {
+            "zh": "请问怎么支付？",
+            "pinyin": "qǐng wèn zěn me zhī fù",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.payment.03.q"
+          },
+          "answers": [
+            {
+              "zh": "您可以在这里刷卡支付。",
+              "pinyin": "nín kě yǐ zài zhè lǐ shuā kǎ zhī fù",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.payment.03.a1"
+            }
+          ]
+        },
+        {
+          "id": "dlg.payment.04",
+          "order": 4,
+          "prompt": {
+            "zh": "这个景点是免费的吗？",
+            "pinyin": "zhè ge jǐng diǎn shì miǎn fèi de ma",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.payment.04.q"
+          },
+          "answers": [
+            {
+              "zh": "是的，您可以免费预约。",
+              "pinyin": "shì de nín kě yǐ miǎn fèi yù yuē",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.payment.04.a1"
+            },
+            {
+              "zh": "不是，您需要支付10 马币门票。",
+              "pinyin": "bú shì nín xū yào zhī fù mǎ bì mén piào",
+              "en": "",
+              "ms": "",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.payment.04.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.payment.05",
+          "order": 5,
+          "prompt": {
+            "zh": "漆器可以便宜点吗？",
+            "pinyin": "qī qì kě yǐ pián yi diǎn ma",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.payment.05.q"
+          },
+          "answers": [
+            {
+              "zh": "没问题，给您优惠。",
+              "pinyin": "méi wèn tí gěi nín yōu huì",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.payment.05.a1"
+            },
+            {
+              "zh": "已经是最低价了。",
+              "pinyin": "yǐ jīng shì zuì dī jià le",
+              "en": "",
+              "ms": "",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.payment.05.a2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg.time",
+      "topic": "time",
+      "title": {
+        "zh": "时间",
+        "pinyin": "shí jiān",
+        "en": "Time",
+        "ms": ""
+      },
+      "order": 3,
+      "level": "A1",
+      "exchanges": [
+        {
+          "id": "dlg.time.01",
+          "order": 1,
+          "prompt": {
+            "zh": "我们明天什么时候集合去海滩？",
+            "pinyin": "wǒ men míng tiān shén me shí hòu jí hé qù hǎi tān",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.time.01.q"
+          },
+          "answers": [
+            {
+              "zh": "明天早上8点集合。",
+              "pinyin": "míng tiān zǎo shàng diǎn jí hé",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.time.01.a1"
+            }
+          ]
+        },
+        {
+          "id": "dlg.time.02",
+          "order": 2,
+          "prompt": {
+            "zh": "博物馆明天几点钟开门？",
+            "pinyin": "bó wù guǎn míng tiān jǐ diǎn zhōng kāi mén",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.time.02.q"
+          },
+          "answers": [
+            {
+              "zh": "明天早上9点开门",
+              "pinyin": "míng tiān zǎo shàng diǎn kāi mén",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.time.02.a1"
+            },
+            {
+              "zh": "博物馆明天闭馆，星期二开门。",
+              "pinyin": "bó wù guǎn míng tiān bì guǎn xīng qī èr kāi mén",
+              "en": "",
+              "ms": "",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.time.02.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.time.03",
+          "order": 3,
+          "prompt": {
+            "zh": "我们的旅行将在三座城市分别待几天？",
+            "pinyin": "wǒ men de lǚ xíng jiāng zài sān zuò chéng shì fēn bié dài jǐ tiān",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.time.03.q"
+          },
+          "answers": [
+            {
+              "zh": "在吉隆坡待两天，在亚庇三天。",
+              "pinyin": "zài jí lóng pō dài liǎng tiān zài yà bì sān tiān",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.time.03.a1"
+            }
+          ]
+        },
+        {
+          "id": "dlg.time.04",
+          "order": 4,
+          "prompt": {
+            "zh": "我们还有多久到公园？",
+            "pinyin": "wǒ men hái yǒu duō jiǔ dào gōng yuán",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.time.04.q"
+          },
+          "answers": [
+            {
+              "zh": "大约还有30分钟。",
+              "pinyin": "dà yuē hái yǒu fēn zhōng",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.time.04.a1"
+            }
+          ]
+        },
+        {
+          "id": "dlg.time.05",
+          "order": 5,
+          "prompt": {
+            "zh": "请问去槟城的火车什么时候发车?",
+            "pinyin": "qǐng wèn qù bīn chéng de huǒ chē shén me shí hòu fā chē",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.time.05.q"
+          },
+          "answers": [
+            {
+              "zh": "火车在一个半小时以后发车。",
+              "pinyin": "huǒ chē zài yí gè bàn xiǎo shí yǐ hòu fā chē",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.time.05.a1"
+            },
+            {
+              "zh": "火车今天上午十点半发车。",
+              "pinyin": "huǒ chē jīn tiān shàng wǔ shí diǎn bàn fā chē",
+              "en": "",
+              "ms": "",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.time.05.a2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg.food",
+      "topic": "food",
+      "title": {
+        "zh": "饮食",
+        "pinyin": "yǐn shí",
+        "en": "Food",
+        "ms": ""
+      },
+      "order": 4,
+      "level": "A1",
+      "exchanges": [
+        {
+          "id": "dlg.food.01",
+          "order": 1,
+          "prompt": {
+            "zh": "我们喜欢吃辣的，可以为我们推荐美食吗？",
+            "pinyin": "wǒ men xǐ huān chī là de kě yǐ wèi wǒ men tuī jiàn měi shí ma",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.food.01.q"
+          },
+          "answers": [
+            {
+              "zh": "您可以尝尝娘惹菜，娘惹菜口味很浓，酸酸甜甜的还有一点微辣，比如叻沙、黑果焖鸡等。",
+              "pinyin": "nín kě yǐ cháng cháng niáng rě cài niáng rě cài kǒu wèi hěn nóng suān suān tián tián de hái yǒu yì diǎn wēi là bǐ rú lè shā hēi guǒ mèn jī děng",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.food.01.a1"
+            }
+          ]
+        },
+        {
+          "id": "dlg.food.02",
+          "order": 2,
+          "prompt": {
+            "zh": "我们不喜欢吃辣的，请问你可以推荐其他的食物吗？",
+            "pinyin": "wǒ men bù xǐ huān chī là de qǐng wèn nǐ kě yǐ tuī jiàn qí tā de shí wù ma",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.food.02.q"
+          },
+          "answers": [
+            {
+              "zh": "您可以尝尝肉骨茶、椰浆饭、炒粿条，还有榴莲、拉茶这些比较甜的食物。",
+              "pinyin": "nín kě yǐ cháng cháng ròu gǔ chá yē jiāng fàn chǎo guǒ tiáo hái yǒu liú lián lā chá zhè xiē bǐ jiào tián de shí wù",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.food.02.a1"
+            }
+          ]
+        },
+        {
+          "id": "dlg.food.03",
+          "order": 3,
+          "prompt": {
+            "zh": "我对花生过敏，不能吃花生，哪些食物有花生？",
+            "pinyin": "wǒ duì huā shēng guò mǐn bù néng chī huā shēng nǎ xiē shí wù yǒu huā shēng",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.food.03.q"
+          },
+          "answers": [
+            {
+              "zh": "椰浆饭和沙爹有花生，您可以尝尝其他的特色食物，比如肉骨茶、叻沙。",
+              "pinyin": "yē jiāng fàn hé shā diē yǒu huā shēng nín kě yǐ cháng cháng qí tā de tè sè shí wù bǐ rú ròu gǔ chá lè shā",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.food.03.a1"
+            }
+          ]
+        },
+        {
+          "id": "dlg.food.04",
+          "order": 4,
+          "prompt": {
+            "zh": "我喜欢吃甜食，想吃甜的食物。",
+            "pinyin": "wǒ xǐ huān chī tián shí xiǎng chī tián de shí wù",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.food.04.q"
+          },
+          "answers": [
+            {
+              "zh": "您可以尝尝榴莲、拉茶、沙爹，都是比较甜的食物，希望您会喜欢。",
+              "pinyin": "nín kě yǐ cháng cháng liú lián lā chá shā diē dōu shì bǐ jiào tián de shí wù xī wàng nín huì xǐ huān",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.food.04.a1"
+            }
+          ]
+        },
+        {
+          "id": "dlg.food.05",
+          "order": 5,
+          "prompt": {
+            "zh": "可以推荐一些马来西亚的特色食物吗？",
+            "pinyin": "kě yǐ tuī jiàn yī xiē mǎ lái xī yà de tè sè shí wù ma",
+            "en": "",
+            "ms": "",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "",
+            "id": "dlg.food.05.q"
+          },
+          "answers": [
+            {
+              "zh": "您可以尝尝肉骨茶，是我们当地人经常会吃的传统美食，还有娘惹菜，融合了中国菜和马来菜，口味丰富，非常有特色。",
+              "pinyin": "nín kě yǐ cháng cháng ròu gǔ chá shì wǒ men dāng dì rén jīng cháng huì chī de chuán tǒng měi shí hái yǒu niáng rě cài róng hé le zhōng guó cài hé mǎ lái cài kǒu wèi fēng fù fēi cháng yǒu tè sè",
+              "en": "",
+              "ms": "",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "",
+              "id": "dlg.food.05.a1"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

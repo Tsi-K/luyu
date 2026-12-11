@@ -1,0 +1,405 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "vocab.v001",
+      "zh": "双峰塔",
+      "pinyin": "shuāng fēng tǎ",
+      "pos": "名",
+      "en": "Petronas Towers",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v002",
+      "zh": "观景台",
+      "pinyin": "guān jǐng tái",
+      "pos": "名",
+      "en": "observation deck",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v003",
+      "zh": "独立广场",
+      "pinyin": "dú lì guǎng chǎng",
+      "pos": "名",
+      "en": "Merdeka Square",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v004",
+      "zh": "国家庆典",
+      "pinyin": "guó jiā qìng diǎn",
+      "pos": "名",
+      "en": "national celebration",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v005",
+      "zh": "海滩",
+      "pinyin": "hǎi tān",
+      "pos": "名",
+      "en": "beach",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v006",
+      "zh": "日落",
+      "pinyin": "rì luò",
+      "pos": "名",
+      "en": "sunset",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v007",
+      "zh": "浮潜",
+      "pinyin": "fú qián",
+      "pos": "动",
+      "en": "to snorkel",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v008",
+      "zh": "珊瑚",
+      "pinyin": "shān hú",
+      "pos": "名",
+      "en": "coral",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v009",
+      "zh": "跳岛游",
+      "pinyin": "tiào dǎo yóu",
+      "pos": "名",
+      "en": "island-hopping tour",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v010",
+      "zh": "博物馆",
+      "pinyin": "bó wù guǎn",
+      "pos": "名",
+      "en": "museum",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v011",
+      "zh": "地砖",
+      "pinyin": "dì zhuān",
+      "pos": "名",
+      "en": "floor tile",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v012",
+      "zh": "屏风",
+      "pinyin": "píng fēng",
+      "pos": "名",
+      "en": "folding screen",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v013",
+      "zh": "木雕",
+      "pinyin": "mù diāo",
+      "pos": "名",
+      "en": "wood carving",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v014",
+      "zh": "肉骨茶",
+      "pinyin": "ròu gǔ chá",
+      "pos": "名",
+      "en": "bak kut teh",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v015",
+      "zh": "排骨",
+      "pinyin": "pái gǔ",
+      "pos": "名",
+      "en": "pork ribs",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v016",
+      "zh": "药材",
+      "pinyin": "yào cái",
+      "pos": "名",
+      "en": "medicinal herbs",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v017",
+      "zh": "油条",
+      "pinyin": "yóu tiáo",
+      "pos": "名",
+      "en": "fried dough stick",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v018",
+      "zh": "沙爹",
+      "pinyin": "shā diē",
+      "pos": "名",
+      "en": "satay",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v019",
+      "zh": "烤肉串",
+      "pinyin": "kǎo ròu chuàn",
+      "pos": "名",
+      "en": "meat skewer",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v020",
+      "zh": "花生酱",
+      "pinyin": "huā shēng jiàng",
+      "pos": "名",
+      "en": "peanut sauce",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v021",
+      "zh": "娘惹菜",
+      "pinyin": "niáng rě cài",
+      "pos": "名",
+      "en": "Nyonya cuisine",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v022",
+      "zh": "椰浆",
+      "pinyin": "yē jiāng",
+      "pos": "名",
+      "en": "coconut milk",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v023",
+      "zh": "叻沙",
+      "pinyin": "lè shā",
+      "pos": "名",
+      "en": "laksa",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v024",
+      "zh": "猫山王",
+      "pinyin": "māo shān wáng",
+      "pos": "名",
+      "en": "Musang King durian",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v025",
+      "zh": "榴莲",
+      "pinyin": "liú lián",
+      "pos": "名",
+      "en": "durian",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v026",
+      "zh": "锡器",
+      "pinyin": "xī qì",
+      "pos": "名",
+      "en": "pewter",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v027",
+      "zh": "手工艺品",
+      "pinyin": "shǒu gōng yì pǐn",
+      "pos": "名",
+      "en": "handicraft",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v028",
+      "zh": "门票",
+      "pinyin": "mén piào",
+      "pos": "名",
+      "en": "admission ticket",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v029",
+      "zh": "售票处",
+      "pinyin": "shòu piào chù",
+      "pos": "名",
+      "en": "ticket office",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v030",
+      "zh": "服务台",
+      "pinyin": "fú wù tái",
+      "pos": "名",
+      "en": "information desk",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v031",
+      "zh": "集合",
+      "pinyin": "jí hé",
+      "pos": "动",
+      "en": "to gather",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v032",
+      "zh": "发车",
+      "pinyin": "fā chē",
+      "pos": "动",
+      "en": "to depart (vehicle)",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v033",
+      "zh": "闭馆",
+      "pinyin": "bì guǎn",
+      "pos": "动",
+      "en": "to close (museum)",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v034",
+      "zh": "免费",
+      "pinyin": "miǎn fèi",
+      "pos": "形",
+      "en": "free of charge",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v035",
+      "zh": "预约",
+      "pinyin": "yù yuē",
+      "pos": "动",
+      "en": "to book / reserve",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v036",
+      "zh": "优惠",
+      "pinyin": "yōu huì",
+      "pos": "名",
+      "en": "discount",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v037",
+      "zh": "过敏",
+      "pinyin": "guò mǐn",
+      "pos": "动",
+      "en": "to be allergic",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v038",
+      "zh": "推荐",
+      "pinyin": "tuī jiàn",
+      "pos": "动",
+      "en": "to recommend",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v039",
+      "zh": "纪念品",
+      "pinyin": "jì niàn pǐn",
+      "pos": "名",
+      "en": "souvenir",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v040",
+      "zh": "刷卡",
+      "pinyin": "shuā kǎ",
+      "pos": "动",
+      "en": "to pay by card",
+      "ms": "",
+      "example": "",
+      "refId": ""
+    }
+  ]
+}

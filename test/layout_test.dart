@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luyu/app.dart';
+import 'package:luyu/content/content_repository.dart';
 import 'package:luyu/data/mock_data.dart';
 import 'package:luyu/design/tokens.dart';
 import 'package:luyu/design/widgets/app_card.dart';
@@ -18,6 +21,13 @@ import 'package:luyu/design/widgets/placeholders.dart';
 void main() {
   const Size desktop = Size(1280, 800);
   const Size phone = Size(414, 896);
+
+  /// 内容从磁盘读，避免依赖资源包与真实异步加载。
+  Widget appUnderTest() => LuyuApp(
+        repository: ContentRepository(
+          loader: (String path) async => File(path).readAsStringSync(),
+        ),
+      );
 
   Future<void> setViewport(WidgetTester tester, Size size) async {
     tester.view.devicePixelRatio = 1;
@@ -46,7 +56,7 @@ void main() {
     required bool expectFrame,
   }) async {
     await setViewport(tester, viewport);
-    await tester.pumpWidget(const LuyuApp());
+    await tester.pumpWidget(appUnderTest());
     await tester.pumpAndSettle();
 
     // ---- 外壳：桌面有框、手机全屏 -------------------------------------
@@ -181,7 +191,7 @@ void main() {
   testWidgets('1920×1080：框高封顶 880，居中且不被拉成长条', (WidgetTester tester) async {
     const Size huge = Size(1920, 1080);
     await setViewport(tester, huge);
-    await tester.pumpWidget(const LuyuApp());
+    await tester.pumpWidget(appUnderTest());
     await tester.pumpAndSettle();
 
     final Finder frame = find.byKey(AppDeviceFrame.frameKey);

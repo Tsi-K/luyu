@@ -1,0 +1,101 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:luyu/content/content_models.dart';
+import 'package:luyu/content/content_schema.dart';
+import 'package:luyu/content/content_validator.dart';
+
+/// 端到端回归：Python 侧产出的 JSON 必须能被 Dart 侧解析、并通过同一套校验。
+///
+/// 这条测试是「内容即代码」的落点 —— 有人绕过 content_build.py 手改 JSON，
+/// 这里就会红。
+Map<String, Object?> _read(String name) {
+  final File file = File('assets/content/$name.json');
+  expect(file.existsSync(), isTrue, reason: '${file.path} 不存在，先跑 tools/content_build.py');
+  return jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+}
+
+void main() {
+  late ContentBundle bundle;
+  late List<ContentIssue> issues;
+
+  setUpAll(() {
+    bundle = ContentBundle.fromJson(
+      expressions: _read('expressions'),
+      guide: _read('guide'),
+      dialogue: _read('dialogue'),
+      oral: _read('oral'),
+      lexicon: _read('lexicon'),
+      media: _read('media'),
+    );
+    issues = ContentValidator.validate(bundle);
+  });
+
+  test('构建产物能解析，且没有校验错误', () {
+    final List<ContentIssue> errors = issues
+        .where((ContentIssue i) => i.severity == IssueSeverity.error)
+        .toList();
+    expect(
+      errors,
+      isEmpty,
+      reason: errors.map((ContentIssue i) => '${i.code} ${i.path} ${i.message}').join('\n'),
+    );
+  });
+
+  test('条目数量与资料一致', () {
+    expect(bundle.expressions.itemCount, 30);
+    expect(bundle.guide.sentenceCount, 54);
+    expect(bundle.dialogue.exchangeCount, 20);
+    expect(bundle.oral.tasks.length, 31);
+    expect(bundle.lexicon.entries.length, 40);
+  });
+
+  test('四大板块齐全，对话四话题各 5 回合', () {
+    expect(bundle.expressions.groups.map((ExpressionGroup g) => g.id),
+        <String>['exp.polite', 'exp.intro', 'exp.service']);
+    expect(bundle.guide.scripts.length, 10);
+    expect(bundle.dialogue.scenes.length, 4);
+    for (final DialogueScene scene in bundle.dialogue.scenes) {
+      expect(scene.exchanges, hasLength(5), reason: scene.id);
+    }
+    expect(bundle.oral.tasks.where((OralTask t) => t.type == 'itinerary'), hasLength(3));
+  });
+
+  test('一问多答在导入后仍然保留（资料里共 6 组）', () {
+    final List<DialogueExchange> multi = <DialogueExchange>[
+      for (final DialogueScene scene in bundle.dialogue.scenes)
+        ...scene.exchanges.where((DialogueExchange e) => e.hasMultipleAnswers),
+    ];
+    expect(multi, hasLength(6));
+  });
+
+  test('讲解练习的关键词回填到了讲解稿上', () {
+    for (final GuideScript script in bundle.guide.scripts) {
+      expect(script.keywords, isNotEmpty, reason: '${script.id} 缺关键词');
+    }
+  });
+
+  test('拼音里不含汉字，也没有数字声调', () {
+    for (final ContentItem item in bundle.expressions.groups.expand(
+          (ExpressionGroup g) => g.items,
+        )) {
+      expect(ContentSchema.hanzi.hasMatch(item.text.pinyin), isFalse, reason: item.id);
+      expect(RegExp(r'\d').hasMatch(item.text.pinyin), isFalse, reason: item.id);
+    }
+  });
+
+  test('金额口径只剩 RM，没有「人民币 / 元」（S11）', () {
+    final List<String> offenders = <String>[
+      for (final ExpressionGroup g in bundle.expressions.groups)
+        ...g.items
+            .where((ContentItem i) => ContentSchema.legacyCurrency.hasMatch(i.text.zh))
+            .map((ContentItem i) => i.id),
+      for (final DialogueScene s in bundle.dialogue.scenes)
+        ...s.exchanges
+            .where((DialogueExchange e) => ContentSchema.legacyCurrency.hasMatch(e.prompt.text.zh))
+            .map((DialogueExchange e) => e.id),
+    ];
+    expect(offenders, isEmpty, reason: '这些条目仍是人民币口径：$offenders');
+  });
+}

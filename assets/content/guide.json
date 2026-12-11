@@ -1,0 +1,771 @@
+{
+  "schemaVersion": 1,
+  "scripts": [
+    {
+      "id": "gd.klcc",
+      "kind": "attraction",
+      "city": "吉隆坡",
+      "title": {
+        "zh": "国油双峰塔",
+        "pinyin": "guó yóu shuāng fēng tǎ",
+        "en": "",
+        "ms": ""
+      },
+      "order": 1,
+      "level": "A2",
+      "mediaId": "img.klcc",
+      "keywords": [
+        "标志",
+        "452米",
+        "世界最高双塔楼",
+        "观景台",
+        "城市夜景"
+      ],
+      "sentences": [
+        {
+          "id": "gd.klcc.p1",
+          "order": 1,
+          "zh": "我们现在来到的是石油双塔，",
+          "pinyin": "wǒ men xiàn zài lái dào de shì shí yóu shuāng tǎ",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:klcc"
+        },
+        {
+          "id": "gd.klcc.p2",
+          "order": 2,
+          "zh": "这是马来西亚的标志性城市建筑之一，高度为452米，是世界最高的双塔楼，",
+          "pinyin": "zhè shì mǎ lái xī yà de biāo zhì xìng chéng shì jiàn zhù zhī yī gāo dù wèi mǐ shì shì jiè zuì gāo de shuāng tǎ lóu",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:klcc"
+        },
+        {
+          "id": "gd.klcc.p3",
+          "order": 3,
+          "zh": "您可以进入观景台，从高空欣赏吉隆坡的城市景色，",
+          "pinyin": "nín kě yǐ jìn rù guān jǐng tái cóng gāo kōng xīn shǎng jí lóng pō de chéng shì jǐng sè",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:klcc"
+        },
+        {
+          "id": "gd.klcc.p4",
+          "order": 4,
+          "zh": "这里是一个看城市的夜景的好地方！",
+          "pinyin": "zhè lǐ shì yí gè kàn chéng shì de yè jǐng de hǎo dì fāng",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:klcc"
+        }
+      ]
+    },
+    {
+      "id": "gd.merdeka",
+      "kind": "attraction",
+      "city": "吉隆坡",
+      "title": {
+        "zh": "独立广场",
+        "pinyin": "dú lì guǎng chǎng",
+        "en": "",
+        "ms": ""
+      },
+      "order": 2,
+      "level": "A2",
+      "mediaId": "img.merdeka",
+      "keywords": [
+        "8.2公顷",
+        "历史",
+        "国家庆典"
+      ],
+      "sentences": [
+        {
+          "id": "gd.merdeka.p1",
+          "order": 1,
+          "zh": "欢迎来到马来西亚独立广场！",
+          "pinyin": "huān yíng lái dào mǎ lái xī yà dú lì guǎng chǎng",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:merdeka"
+        },
+        {
+          "id": "gd.merdeka.p2",
+          "order": 2,
+          "zh": "独立广场位于马来西亚首都吉隆坡的市中心，广场面积有8.2公顷。",
+          "pinyin": "dú lì guǎng chǎng wèi yú mǎ lái xī yà shǒu dū jí lóng pō de shì zhōng xīn guǎng chǎng miàn jī yǒu gōng qǐng",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:merdeka"
+        },
+        {
+          "id": "gd.merdeka.p3",
+          "order": 3,
+          "zh": "这里见证了马来西亚独立的历史，现在是马来西亚举行国家庆典的主要地点，",
+          "pinyin": "zhè lǐ jiàn zhèng le mǎ lái xī yà dú lì de lì shǐ xiàn zài shì mǎ lái xī yà jǔ xíng guó jiā qìng diǎn de zhǔ yào dì diǎn",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:merdeka"
+        },
+        {
+          "id": "gd.merdeka.p4",
+          "order": 4,
+          "zh": "对马来西亚人来说有非常重要的意义，",
+          "pinyin": "duì mǎ lái xī yà rén lái shuō yǒu fēi cháng zhòng yào de yì yì",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:merdeka"
+        },
+        {
+          "id": "gd.merdeka.p5",
+          "order": 5,
+          "zh": "您可以在这里了解马来西亚的历史。",
+          "pinyin": "nín kě yǐ zài zhè lǐ liǎo jiě mǎ lái xī yà de lì shǐ",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:merdeka"
+        }
+      ]
+    },
+    {
+      "id": "gd.tanjungaru",
+      "kind": "attraction",
+      "city": "亚庇",
+      "title": {
+        "zh": "丹绒亚路海滩",
+        "pinyin": "dān róng yà lù hǎi tān",
+        "en": "",
+        "ms": ""
+      },
+      "order": 3,
+      "level": "A2",
+      "mediaId": "img.tanjungaru",
+      "keywords": [
+        "日落观赏地点",
+        "棕榈树",
+        "木麻黄树",
+        "火烧云",
+        "海边餐厅"
+      ],
+      "sentences": [
+        {
+          "id": "gd.tanjungaru.p1",
+          "order": 1,
+          "zh": "我们现在在丹绒亚路海滩，",
+          "pinyin": "wǒ men xiàn zài zài dān róng yà lù hǎi tān",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:tanjungaru"
+        },
+        {
+          "id": "gd.tanjungaru.p2",
+          "order": 2,
+          "zh": "这里是马来西亚非常热门的日落观赏地点，",
+          "pinyin": "zhè lǐ shì mǎ lái xī yà fēi cháng rè mén de rì luò guān shǎng dì diǎn",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:tanjungaru"
+        },
+        {
+          "id": "gd.tanjungaru.p3",
+          "order": 3,
+          "zh": "对岸是著名的东姑阿都拉曼国家公园。",
+          "pinyin": "duì àn shì zhù míng de dōng gū ā dōu lā màn guó jiā gōng yuán",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:tanjungaru"
+        },
+        {
+          "id": "gd.tanjungaru.p4",
+          "order": 4,
+          "zh": "海滩上有很多棕榈树、木麻黄树，经常能看到火烧云，在这里您还可以享受浪漫的海边餐厅。",
+          "pinyin": "hǎi tān shàng yǒu hěn duō zōng lǘ shù mù má huáng shù jīng cháng néng kàn dào huǒ shāo yún zài zhè lǐ nín hái kě yǐ xiǎng shòu làng màn de hǎi biān cān tīng",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:tanjungaru"
+        }
+      ]
+    },
+    {
+      "id": "gd.tunkuabdulrahman",
+      "kind": "attraction",
+      "city": "亚庇",
+      "title": {
+        "zh": "东姑阿都拉曼国家公园",
+        "pinyin": "dōng gū ā dōu lā màn guó jiā gōng yuán",
+        "en": "",
+        "ms": ""
+      },
+      "order": 4,
+      "level": "A2",
+      "mediaId": "img.tunkuabdulrahman",
+      "keywords": [
+        "五座岛屿",
+        "浮潜",
+        "跳岛游",
+        "珊瑚",
+        "鱼群",
+        "水上项目"
+      ],
+      "sentences": [
+        {
+          "id": "gd.tunkuabdulrahman.p1",
+          "order": 1,
+          "zh": "欢迎来到东姑阿都拉曼国家公园！",
+          "pinyin": "huān yíng lái dào dōng gū ā dōu lā màn guó jiā gōng yuán",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:tunkuabdulrahman"
+        },
+        {
+          "id": "gd.tunkuabdulrahman.p2",
+          "order": 2,
+          "zh": "东姑阿都拉曼国家公园由五座岛屿一起组成，非常适合浮潜和跳岛游，",
+          "pinyin": "dōng gū ā dōu lā màn guó jiā gōng yuán yóu wǔ zuò dǎo yǔ yì qǐ zǔ chéng fēi cháng shì hé fú qián hé tiào dǎo yóu",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:tunkuabdulrahman"
+        },
+        {
+          "id": "gd.tunkuabdulrahman.p3",
+          "order": 3,
+          "zh": "您可以在水下看到美丽的珊瑚和鱼群，",
+          "pinyin": "nín kě yǐ zài shuǐ xià kàn dào měi lì de shān hú hé yú qún",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:tunkuabdulrahman"
+        },
+        {
+          "id": "gd.tunkuabdulrahman.p4",
+          "order": 4,
+          "zh": "还有很多有趣的水上项目可以游玩。",
+          "pinyin": "hái yǒu hěn duō yǒu qù de shuǐ shàng xiàng mù kě yǐ yóu wán",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:tunkuabdulrahman"
+        }
+      ]
+    },
+    {
+      "id": "gd.peranakan",
+      "kind": "attraction",
+      "city": "槟城",
+      "title": {
+        "zh": "槟城侨生博物馆",
+        "pinyin": "bīn chéng qiáo shēng bó wù guǎn",
+        "en": "",
+        "ms": ""
+      },
+      "order": 5,
+      "level": "A2",
+      "mediaId": "img.peranakan",
+      "keywords": [
+        "取景地",
+        "一百多年历史",
+        "建筑风格",
+        "南洋华人"
+      ],
+      "sentences": [
+        {
+          "id": "gd.peranakan.p1",
+          "order": 1,
+          "zh": "欢迎来到槟城侨生博物馆！",
+          "pinyin": "huān yíng lái dào bīn chéng qiáo shēng bó wù guǎn",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:peranakan"
+        },
+        {
+          "id": "gd.peranakan.p2",
+          "order": 2,
+          "zh": "这里是《小娘惹》等影视作品的取景地，",
+          "pinyin": "zhè lǐ shì xiǎo niáng rě děng yǐng shì zuò pǐn de qǔ jǐng dì",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:peranakan"
+        },
+        {
+          "id": "gd.peranakan.p3",
+          "order": 3,
+          "zh": "这座博物馆已经有一百多年的历史了，建筑融合了中式、西式和马来风格，",
+          "pinyin": "zhè zuò bó wù guǎn yǐ jīng yǒu yì bǎi duō nián de lì shǐ le jiàn zhù róng hé le zhōng shì xī shì hé mǎ lái fēng gé",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:peranakan"
+        },
+        {
+          "id": "gd.peranakan.p4",
+          "order": 4,
+          "zh": "您可以看到西式的地砖、玻璃窗、中式的屏风和马来的木雕。",
+          "pinyin": "nín kě yǐ kàn dào xī shì de dì zhuān bō lí chuāng zhōng shì de píng fēng hé mǎ lái de mù diāo",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:peranakan"
+        },
+        {
+          "id": "gd.peranakan.p5",
+          "order": 5,
+          "zh": "房子保存得很好，还有很多传统的衣服、首饰和碗盘，还展示了食物和点心。",
+          "pinyin": "fáng zi bǎo cún dé hěn hǎo hái yǒu hěn duō chuán tǒng de yī fú shǒu shì hé wǎn pán hái zhǎn shì le shí wù hé diǎn xīn",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:peranakan"
+        },
+        {
+          "id": "gd.peranakan.p6",
+          "order": 6,
+          "zh": "参观以后，您会更加了解南洋华人的历史。",
+          "pinyin": "cān guān yǐ hòu nín huì gèng jiā liǎo jiě nán yáng huá rén de lì shǐ",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:peranakan"
+        }
+      ]
+    },
+    {
+      "id": "gd.bakkutteh",
+      "kind": "specialty",
+      "city": "",
+      "title": {
+        "zh": "肉骨茶",
+        "pinyin": "ròu gǔ chá",
+        "en": "",
+        "ms": ""
+      },
+      "order": 6,
+      "level": "A2",
+      "mediaId": "img.bakkutteh",
+      "keywords": [
+        "汤",
+        "排骨",
+        "药材",
+        "香料",
+        "早上吃"
+      ],
+      "sentences": [
+        {
+          "id": "gd.bakkutteh.p1",
+          "order": 1,
+          "zh": "肉骨茶是马来西亚很有名的一道菜，虽然名字里有“茶”，但其实是一道汤。",
+          "pinyin": "ròu gǔ chá shì mǎ lái xī yà hěn yǒu míng de yī dào cài suī rán míng zì lǐ yǒu chá dàn qí shí shì yī dào tāng",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:bakkutteh"
+        },
+        {
+          "id": "gd.bakkutteh.p2",
+          "order": 2,
+          "zh": "它的主要材料是排骨，加上多种药材和香料，慢慢煮成汤。",
+          "pinyin": "tā de zhǔ yào cái liào shì pái gǔ jiā shàng duō zhǒng yào cái hé xiāng liào màn màn zhǔ chéng tāng",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:bakkutteh"
+        },
+        {
+          "id": "gd.bakkutteh.p3",
+          "order": 3,
+          "zh": "汤的味道有一点甜，也有药香，很多人说喝了身体很舒服。",
+          "pinyin": "tāng de wèi dào yǒu yì diǎn tián yě yǒu yào xiāng hěn duō rén shuō hē le shēn tǐ hěn shū fú",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:bakkutteh"
+        },
+        {
+          "id": "gd.bakkutteh.p4",
+          "order": 4,
+          "zh": "吃的时候，可以配油条和米饭，也可以喝一杯热茶。",
+          "pinyin": "chī de shí hòu kě yǐ pèi yóu tiáo hé mǐ fàn yě kě yǐ hē yī bēi rè chá",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:bakkutteh"
+        },
+        {
+          "id": "gd.bakkutteh.p5",
+          "order": 5,
+          "zh": "早上吃肉骨茶最好，很多当地人喜欢一家人在早上一起吃。",
+          "pinyin": "zǎo shàng chī ròu gǔ chá zuì hǎo hěn duō dāng dì rén xǐ huān yī jiā rén zài zǎo shàng yì qǐ chī",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:bakkutteh"
+        },
+        {
+          "id": "gd.bakkutteh.p6",
+          "order": 6,
+          "zh": "如果你来到马来西亚，一定要尝一尝这道传统美食。",
+          "pinyin": "rú guǒ nǐ lái dào mǎ lái xī yà yí dìng yào cháng yī cháng zhè dào chuán tǒng měi shí",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:bakkutteh"
+        }
+      ]
+    },
+    {
+      "id": "gd.satay",
+      "kind": "specialty",
+      "city": "",
+      "title": {
+        "zh": "沙爹",
+        "pinyin": "shā diē",
+        "en": "",
+        "ms": ""
+      },
+      "order": 7,
+      "level": "A2",
+      "mediaId": "img.satay",
+      "keywords": [
+        "烤肉串",
+        "夜市",
+        "路边摊",
+        "炭火烤",
+        "蘸花生酱"
+      ],
+      "sentences": [
+        {
+          "id": "gd.satay.p1",
+          "order": 1,
+          "zh": "沙爹是马来西亚非常受欢迎的烤肉串，在夜市和路边摊都能看到。",
+          "pinyin": "shā diē shì mǎ lái xī yà fēi cháng shòu huān yíng de kǎo ròu chuàn zài yè shì hé lù biān tān dōu néng kàn dào",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:satay"
+        },
+        {
+          "id": "gd.satay.p2",
+          "order": 2,
+          "zh": "它的香味很远就能闻到。",
+          "pinyin": "tā de xiāng wèi hěn yuǎn jiù néng wén dào",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:satay"
+        },
+        {
+          "id": "gd.satay.p3",
+          "order": 3,
+          "zh": "做法是把鸡肉、牛肉或羊肉切成小块，用竹签串起来，放在炭火上烤。",
+          "pinyin": "zuò fǎ shì bǎ jī ròu niú ròu huò yáng ròu qiè chéng xiǎo kuài yòng zhú qiān chuàn qǐ lái fàng zài tàn huǒ shàng kǎo",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:satay"
+        },
+        {
+          "id": "gd.satay.p4",
+          "order": 4,
+          "zh": "烤好以后，外面有一点焦，里面还是很嫩。",
+          "pinyin": "kǎo hǎo yǐ hòu wài miàn yǒu yì diǎn jiāo lǐ miàn hái shì hěn nèn",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:satay"
+        },
+        {
+          "id": "gd.satay.p5",
+          "order": 5,
+          "zh": "吃的时候要蘸花生酱，味道又香又甜，还有一点辣。",
+          "pinyin": "chī de shí hòu yào zhàn huā shēng jiàng wèi dào yòu xiāng yòu tián hái yǒu yì diǎn là",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:satay"
+        },
+        {
+          "id": "gd.satay.p6",
+          "order": 6,
+          "zh": "很多人喜欢一边吃沙爹，一边喝冰水。",
+          "pinyin": "hěn duō rén xǐ huān yī biān chī shā diē yī biān hē bīng shuǐ",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:satay"
+        },
+        {
+          "id": "gd.satay.p7",
+          "order": 7,
+          "zh": "沙爹不贵，做得也快，可以在夜市买几串尝尝。",
+          "pinyin": "shā diē bù guì zuò dé yě kuài kě yǐ zài yè shì mǎi jǐ chuàn cháng cháng",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:satay"
+        }
+      ]
+    },
+    {
+      "id": "gd.nyonya",
+      "kind": "specialty",
+      "city": "",
+      "title": {
+        "zh": "娘惹菜",
+        "pinyin": "niáng rě cài",
+        "en": "",
+        "ms": ""
+      },
+      "order": 8,
+      "level": "A2",
+      "mediaId": "img.nyonya",
+      "keywords": [
+        "融合菜",
+        "又酸又辣",
+        "椰浆饭",
+        "叻沙",
+        "口味丰富"
+      ],
+      "sentences": [
+        {
+          "id": "gd.nyonya.p1",
+          "order": 1,
+          "zh": "娘惹菜是马来西亚很有特色的菜，融合了中国菜和马来菜，形成了自己的味道。",
+          "pinyin": "niáng rě cài shì mǎ lái xī yà hěn yǒu tè sè de cài róng hé le zhōng guó cài hé mǎ lái cài xíng chéng le zì jǐ de wèi dào",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:nyonya"
+        },
+        {
+          "id": "gd.nyonya.p2",
+          "order": 2,
+          "zh": "娘惹指的是华人和马来人结婚后生的女儿。",
+          "pinyin": "niáng rě zhǐ de shì huá rén hé mǎ lái rén jié hūn hòu shēng de nǚ ér",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:nyonya"
+        },
+        {
+          "id": "gd.nyonya.p3",
+          "order": 3,
+          "zh": "娘惹菜常用的材料有椰浆、辣椒和香料，所以味道又酸又辣，也很香。",
+          "pinyin": "niáng rě cài cháng yòng de cái liào yǒu yē jiāng là jiāo hé xiāng liào suǒ yǐ wèi dào yòu suān yòu là yě hěn xiāng",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:nyonya"
+        },
+        {
+          "id": "gd.nyonya.p4",
+          "order": 4,
+          "zh": "比如椰浆饭、叻沙，都是大家喜欢的娘惹菜。",
+          "pinyin": "bǐ rú yē jiāng fàn lè shā dōu shì dà jiā xǐ huān de niáng rě cài",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:nyonya"
+        },
+        {
+          "id": "gd.nyonya.p5",
+          "order": 5,
+          "zh": "在槟城和马六甲，你可以吃到最传统的娘惹菜。",
+          "pinyin": "zài bīn chéng hé mǎ liù jiǎ nǐ kě yǐ chī dào zuì chuán tǒng de niáng rě cài",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:nyonya"
+        },
+        {
+          "id": "gd.nyonya.p6",
+          "order": 6,
+          "zh": "如果你喜欢口味丰富的菜，娘惹菜一定不会让你失望。",
+          "pinyin": "rú guǒ nǐ xǐ huān kǒu wèi fēng fù de cài niáng rě cài yí dìng bú huì ràng nǐ shī wàng",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:nyonya"
+        }
+      ]
+    },
+    {
+      "id": "gd.musangking",
+      "kind": "specialty",
+      "city": "",
+      "title": {
+        "zh": "猫山王榴莲",
+        "pinyin": "māo shān wáng liú lián",
+        "en": "",
+        "ms": ""
+      },
+      "order": 9,
+      "level": "A2",
+      "mediaId": "img.musangking",
+      "keywords": [
+        "水果之王",
+        "彭亨州",
+        "果肉厚",
+        "气味重"
+      ],
+      "sentences": [
+        {
+          "id": "gd.musangking.p1",
+          "order": 1,
+          "zh": "猫山王榴莲是马来西亚最有名的水果，很多人叫它“水果之王”。",
+          "pinyin": "māo shān wáng liú lián shì mǎ lái xī yà zuì yǒu míng de shuǐ guǒ hěn duō rén jiào tā shuǐ guǒ zhī wáng",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:musangking"
+        },
+        {
+          "id": "gd.musangking.p2",
+          "order": 2,
+          "zh": "它主要长在彭亨州，个头不算大，但是果肉很厚，颜色黄黄的。",
+          "pinyin": "tā zhǔ yào zhǎng zài péng hēng zhōu gè tóu bù suàn dà dàn shì guǒ ròu hěn hòu yán sè huáng huáng de",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:musangking"
+        },
+        {
+          "id": "gd.musangking.p3",
+          "order": 3,
+          "zh": "猫山王的味道很香，也很甜，吃一口就很难忘记。",
+          "pinyin": "māo shān wáng de wèi dào hěn xiāng yě hěn tián chī yī kǒu jiù hěn nán wàng jì",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:musangking"
+        },
+        {
+          "id": "gd.musangking.p4",
+          "order": 4,
+          "zh": "不过，它的气味很重，坐飞机和坐地铁的时候不能带。",
+          "pinyin": "bù guò tā de qì wèi hěn zhòng zuò fēi jī hé zuò dì tiě de shí hòu bù néng dài",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:musangking"
+        },
+        {
+          "id": "gd.musangking.p5",
+          "order": 5,
+          "zh": "新鲜猫山王的价格比较高，一年里只有几个月能吃到最好的。",
+          "pinyin": "xīn xiān māo shān wáng de jià gé bǐ jiào gāo yī nián lǐ zhǐ yǒu jǐ gè yuè néng chī dào zuì hǎo de",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:musangking"
+        },
+        {
+          "id": "gd.musangking.p6",
+          "order": 6,
+          "zh": "如果你喜欢水果，一定要在马来西亚尝一尝猫山王。",
+          "pinyin": "rú guǒ nǐ xǐ huān shuǐ guǒ yí dìng yào zài mǎ lái xī yà cháng yī cháng māo shān wáng",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:musangking"
+        }
+      ]
+    },
+    {
+      "id": "gd.pewter",
+      "kind": "specialty",
+      "city": "",
+      "title": {
+        "zh": "锡器",
+        "pinyin": "xī qì",
+        "en": "",
+        "ms": ""
+      },
+      "order": 10,
+      "level": "A2",
+      "mediaId": "img.pewter",
+      "keywords": [
+        "手工艺品",
+        "雪兰莪",
+        "实用",
+        "礼物"
+      ],
+      "sentences": [
+        {
+          "id": "gd.pewter.p1",
+          "order": 1,
+          "zh": "锡器是马来西亚有名的手工艺品，其中最出名的是雪兰莪的锡器。",
+          "pinyin": "xī qì shì mǎ lái xī yà yǒu míng de shǒu gōng yì pǐn qí zhōng zuì chū míng de shì xuě lán é de xī qì",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:pewter"
+        },
+        {
+          "id": "gd.pewter.p2",
+          "order": 2,
+          "zh": "锡是一种亮亮的金属，不容易生锈，所以做出来的杯子、盘子和花瓶可以用很久。",
+          "pinyin": "xī shì yī zhǒng liàng liàng de jīn shǔ bù róng yì shēng xiù suǒ yǐ zuò chū lái de bēi zi pán zi hé huā píng kě yǐ yòng hěn jiǔ",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:pewter"
+        },
+        {
+          "id": "gd.pewter.p3",
+          "order": 3,
+          "zh": "马来西亚的锡器很有名，工人会把花纹刻在上面，看起来很漂亮，也很有当地特色。",
+          "pinyin": "mǎ lái xī yà de xī qì hěn yǒu míng gōng rén huì bǎ huā wén kè zài shàng miàn kàn qǐ lái hěn piào liàng yě hěn yǒu dāng dì tè sè",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:pewter"
+        },
+        {
+          "id": "gd.pewter.p4",
+          "order": 4,
+          "zh": "锡器不便宜，但是很实用，适合买回家送给家人和朋友。",
+          "pinyin": "xī qì bù biàn yí dàn shì hěn shí yòng shì hé mǎi huí jiā sòng gěi jiā rén hé péng yǒu",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:pewter"
+        },
+        {
+          "id": "gd.pewter.p5",
+          "order": 5,
+          "zh": "在吉隆坡的商店里，你可以看到很多锡器。",
+          "pinyin": "zài jí lóng pō de shāng diàn lǐ nǐ kě yǐ kàn dào hěn duō xī qì",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:pewter"
+        },
+        {
+          "id": "gd.pewter.p6",
+          "order": 6,
+          "zh": "如果你喜欢特别又实用的礼物，锡器是一个很好的选择。",
+          "pinyin": "rú guǒ nǐ xǐ huān tè bié yòu shí yòng de lǐ wù xī qì shì yí gè hěn hǎo de xuǎn zé",
+          "en": "",
+          "ms": "",
+          "level": "A2",
+          "sourceRef": "docx:guide:pewter"
+        }
+      ]
+    }
+  ]
+}

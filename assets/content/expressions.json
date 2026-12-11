@@ -1,0 +1,377 @@
+{
+  "schemaVersion": 1,
+  "groups": [
+    {
+      "id": "exp.polite",
+      "board": "expressions",
+      "title": {
+        "zh": "礼貌用语",
+        "pinyin": "lǐ mào yòng yǔ",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A0",
+      "order": 1,
+      "items": [
+        {
+          "id": "exp.polite.01",
+          "order": 1,
+          "zh": "你好",
+          "pinyin": "nǐ hǎo",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.polite.02",
+          "order": 2,
+          "zh": "您好",
+          "pinyin": "nín hǎo",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.polite.03",
+          "order": 3,
+          "zh": "你们好",
+          "pinyin": "nǐ men hǎo",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.polite.04",
+          "order": 4,
+          "zh": "很高兴认识你",
+          "pinyin": "hěn gāo xìng rèn shí nǐ",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.polite.05",
+          "order": 5,
+          "zh": "再见",
+          "pinyin": "zài jiàn",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.polite.06",
+          "order": 6,
+          "zh": "谢谢",
+          "pinyin": "xiè xiè",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.polite.07",
+          "order": 7,
+          "zh": "不用谢",
+          "pinyin": "bù yòng xiè",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.polite.08",
+          "order": 8,
+          "zh": "不客气",
+          "pinyin": "bú kè qì",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.polite.09",
+          "order": 9,
+          "zh": "对不起",
+          "pinyin": "duì bù qǐ",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.polite.10",
+          "order": 10,
+          "zh": "不好意思",
+          "pinyin": "bù hǎo yì sī",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.polite.11",
+          "order": 11,
+          "zh": "非常抱歉",
+          "pinyin": "fēi cháng bào qiàn",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.polite.12",
+          "order": 12,
+          "zh": "没关系",
+          "pinyin": "méi guān xì",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        }
+      ]
+    },
+    {
+      "id": "exp.intro",
+      "board": "expressions",
+      "title": {
+        "zh": "自我介绍",
+        "pinyin": "zì wǒ jiè shào",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A0",
+      "order": 2,
+      "items": [
+        {
+          "id": "exp.intro.01",
+          "order": 1,
+          "zh": "我的名字叫阿明",
+          "pinyin": "wǒ de míng zì jiào ā míng",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.intro.02",
+          "order": 2,
+          "zh": "您可以叫我阿明",
+          "pinyin": "nín kě yǐ jiào wǒ ā míng",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.intro.03",
+          "order": 3,
+          "zh": "我是这里的工作人员",
+          "pinyin": "wǒ shì zhè lǐ de gōng zuò rén yuán",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.intro.04",
+          "order": 4,
+          "zh": "我是这里的导游",
+          "pinyin": "wǒ shì zhè lǐ de dǎo yóu",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.intro.05",
+          "order": 5,
+          "zh": "我是这里的服务员",
+          "pinyin": "wǒ shì zhè lǐ de fú wù yuán",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.intro.06",
+          "order": 6,
+          "zh": "我是马来西亚人",
+          "pinyin": "wǒ shì mǎ lái xī yà rén",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        }
+      ]
+    },
+    {
+      "id": "exp.service",
+      "board": "expressions",
+      "title": {
+        "zh": "工作服务",
+        "pinyin": "gōng zuò fú wù",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A0",
+      "order": 3,
+      "items": [
+        {
+          "id": "exp.service.01",
+          "order": 1,
+          "zh": "欢迎来到马来西亚",
+          "pinyin": "huān yíng lái dào mǎ lái xī yà",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.service.02",
+          "order": 2,
+          "zh": "欢迎光临",
+          "pinyin": "huān yíng guāng lín",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.service.03",
+          "order": 3,
+          "zh": "欢迎下次光临",
+          "pinyin": "huān yíng xià cì guāng lín",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.service.04",
+          "order": 4,
+          "zh": "我会说中文",
+          "pinyin": "wǒ huì shuō zhōng wén",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.service.05",
+          "order": 5,
+          "zh": "请跟我来",
+          "pinyin": "qǐng gēn wǒ lái",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.service.06",
+          "order": 6,
+          "zh": "请问您需要什么帮助？",
+          "pinyin": "qǐng wèn nín xū yào shén me bāng zhù",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.service.07",
+          "order": 7,
+          "zh": "如果需要帮助可以联系我",
+          "pinyin": "rú guǒ xū yào bāng zhù kě yǐ lián xì wǒ",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.service.08",
+          "order": 8,
+          "zh": "我的联系电话是阿明",
+          "pinyin": "wǒ de lián xì diàn huà shì ā míng",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.service.09",
+          "order": 9,
+          "zh": "我的工作地点在阿明",
+          "pinyin": "wǒ de gōng zuò dì diǎn zài ā míng",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.service.10",
+          "order": 10,
+          "zh": "感谢您的配合",
+          "pinyin": "gǎn xiè nín de pèi hé",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.service.11",
+          "order": 11,
+          "zh": "祝您旅途愉快",
+          "pinyin": "zhù nín lǚ tú yú kuài",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        },
+        {
+          "id": "exp.service.12",
+          "order": 12,
+          "zh": "请问您对我们的服务满意吗？",
+          "pinyin": "qǐng wèn nín duì wǒ men de fú wù mǎn yì ma",
+          "en": "",
+          "ms": "",
+          "level": "A0",
+          "translationStatus": "pending",
+          "sourceRef": "docx:express"
+        }
+      ]
+    }
+  ]
+}

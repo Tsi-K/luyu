@@ -1,0 +1,873 @@
+{
+  "schemaVersion": 1,
+  "tasks": [
+    {
+      "id": "qa.001",
+      "type": "randomQa",
+      "order": 1,
+      "prompt": {
+        "zh": "明信片多少马币一张？",
+        "pinyin": "míng xìn piàn duō shǎo mǎ bì yī zhāng",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": true,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "docx:qa:1"
+    },
+    {
+      "id": "qa.002",
+      "type": "randomQa",
+      "order": 2,
+      "prompt": {
+        "zh": "我想买两张大人的门票，多少马币？",
+        "pinyin": "wǒ xiǎng mǎi liǎng zhāng dà rén de mén piào duō shǎo mǎ bì",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": true,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "docx:qa:2"
+    },
+    {
+      "id": "qa.003",
+      "type": "randomQa",
+      "order": 3,
+      "prompt": {
+        "zh": "这个纪念品可以便宜一点吗？",
+        "pinyin": "zhè ge jì niàn pǐn kě yǐ pián yi yì diǎn ma",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": true,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "docx:qa:3"
+    },
+    {
+      "id": "qa.004",
+      "type": "randomQa",
+      "order": 4,
+      "prompt": {
+        "zh": "这个是免费的吗？",
+        "pinyin": "zhè ge shì miǎn fèi de ma",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": true,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "docx:qa:4"
+    },
+    {
+      "id": "qa.005",
+      "type": "randomQa",
+      "order": 5,
+      "prompt": {
+        "zh": "一碗肉骨茶和两份沙爹一共多少马币？",
+        "pinyin": "yī wǎn ròu gǔ chá hé liǎng fèn shā diē yī gòng duō shǎo mǎ bì",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": true,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "docx:qa:5"
+    },
+    {
+      "id": "qa.006",
+      "type": "randomQa",
+      "order": 6,
+      "prompt": {
+        "zh": "请问附近有药店吗？",
+        "pinyin": "qǐng wèn fù jìn yǒu yào diàn ma",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": true,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "docx:qa:6"
+    },
+    {
+      "id": "qa.007",
+      "type": "randomQa",
+      "order": 7,
+      "prompt": {
+        "zh": "景区的售票处在哪里？",
+        "pinyin": "jǐng qū de shòu piào chù zài nǎ lǐ",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": true,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "docx:qa:7"
+    },
+    {
+      "id": "qa.008",
+      "type": "randomQa",
+      "order": 8,
+      "prompt": {
+        "zh": "请问银行离这里远吗？",
+        "pinyin": "qǐng wèn yín háng lí zhè lǐ yuǎn ma",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "",
+      "mustInclude": [
+        "很近"
+      ],
+      "targetSec": 45,
+      "draft": true,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "docx:qa:8"
+    },
+    {
+      "id": "qa.009",
+      "type": "randomQa",
+      "order": 9,
+      "prompt": {
+        "zh": "请问独立广场离这里远吗？",
+        "pinyin": "qǐng wèn dú lì guǎng chǎng lí zhè lǐ yuǎn ma",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "",
+      "mustInclude": [
+        "很远"
+      ],
+      "targetSec": 45,
+      "draft": true,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "docx:qa:9"
+    },
+    {
+      "id": "qa.010",
+      "type": "randomQa",
+      "order": 10,
+      "prompt": {
+        "zh": "请问最近的一趟去吉隆坡的火车是几点钟出发？",
+        "pinyin": "qǐng wèn zuì jìn de yī tàng qù jí lóng pō de huǒ chē shì jǐ diǎn zhōng chū fā",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": true,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "docx:qa:10"
+    },
+    {
+      "id": "qa.011",
+      "type": "randomQa",
+      "order": 11,
+      "prompt": {
+        "zh": "明天几点钟集合？",
+        "pinyin": "míng tiān jǐ diǎn zhōng jí hé",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": true,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "docx:qa:11"
+    },
+    {
+      "id": "qa.012",
+      "type": "randomQa",
+      "order": 12,
+      "prompt": {
+        "zh": "明天在哪里集合？",
+        "pinyin": "míng tiān zài nǎ lǐ jí hé",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": true,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "docx:qa:12"
+    },
+    {
+      "id": "qa.013",
+      "type": "randomQa",
+      "order": 13,
+      "prompt": {
+        "zh": "博物馆什么时候闭馆？",
+        "pinyin": "bó wù guǎn shén me shí hòu bì guǎn",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": true,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "docx:qa:13"
+    },
+    {
+      "id": "qa.014",
+      "type": "randomQa",
+      "order": 14,
+      "prompt": {
+        "zh": "还有多久到国油双峰塔？",
+        "pinyin": "hái yǒu duō jiǔ dào guó yóu shuāng fēng tǎ",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": true,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "docx:qa:14"
+    },
+    {
+      "id": "qa.015",
+      "type": "randomQa",
+      "order": 15,
+      "prompt": {
+        "zh": "酒店楼下的餐厅每天几点钟开门？",
+        "pinyin": "jiǔ diàn lóu xià de cān tīng měi tiān jǐ diǎn zhōng kāi mén",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": true,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "docx:qa:15"
+    },
+    {
+      "id": "qa.016",
+      "type": "randomQa",
+      "order": 16,
+      "prompt": {
+        "zh": "可以推荐一些当地的饮品吗？",
+        "pinyin": "kě yǐ tuī jiàn yī xiē dāng dì de yǐn pǐn ma",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": true,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "docx:qa:16"
+    },
+    {
+      "id": "qa.017",
+      "type": "randomQa",
+      "order": 17,
+      "prompt": {
+        "zh": "我喜欢吃海鲜，可以推荐一家海鲜餐厅吗？",
+        "pinyin": "wǒ xǐ huān chī hǎi xiān kě yǐ tuī jiàn yī jiā hǎi xiān cān tīng ma",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": true,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "docx:qa:17"
+    },
+    {
+      "id": "qa.018",
+      "type": "randomQa",
+      "order": 18,
+      "prompt": {
+        "zh": "请问有好吃的娘惹菜餐厅吗？",
+        "pinyin": "qǐng wèn yǒu hǎo chī de niáng rě cài cān tīng ma",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": true,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "docx:qa:18"
+    },
+    {
+      "id": "gp.klcc",
+      "type": "guidePractice",
+      "order": 1,
+      "prompt": {
+        "zh": "国油双峰塔",
+        "pinyin": "guó yóu shuāng fēng tǎ",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "",
+      "mustInclude": [
+        "标志",
+        "452米",
+        "世界最高双塔楼",
+        "观景台",
+        "城市夜景"
+      ],
+      "targetSec": 75,
+      "draft": true,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "标志",
+        "452米",
+        "世界最高双塔楼",
+        "观景台",
+        "城市夜景"
+      ],
+      "sourceRef": "docx:practice:klcc"
+    },
+    {
+      "id": "gp.merdeka",
+      "type": "guidePractice",
+      "order": 2,
+      "prompt": {
+        "zh": "独立广场",
+        "pinyin": "dú lì guǎng chǎng",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "",
+      "mustInclude": [
+        "8.2公顷",
+        "历史",
+        "国家庆典"
+      ],
+      "targetSec": 75,
+      "draft": true,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "8.2公顷",
+        "历史",
+        "国家庆典"
+      ],
+      "sourceRef": "docx:practice:merdeka"
+    },
+    {
+      "id": "gp.tanjungaru",
+      "type": "guidePractice",
+      "order": 3,
+      "prompt": {
+        "zh": "丹绒亚路海滩",
+        "pinyin": "dān róng yà lù hǎi tān",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "",
+      "mustInclude": [
+        "日落观赏地点",
+        "棕榈树",
+        "木麻黄树",
+        "火烧云",
+        "海边餐厅"
+      ],
+      "targetSec": 75,
+      "draft": true,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "日落观赏地点",
+        "棕榈树",
+        "木麻黄树",
+        "火烧云",
+        "海边餐厅"
+      ],
+      "sourceRef": "docx:practice:tanjungaru"
+    },
+    {
+      "id": "gp.tunkuabdulrahman",
+      "type": "guidePractice",
+      "order": 4,
+      "prompt": {
+        "zh": "东姑阿都拉曼国家公园",
+        "pinyin": "dōng gū ā dōu lā màn guó jiā gōng yuán",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "",
+      "mustInclude": [
+        "五座岛屿",
+        "浮潜",
+        "跳岛游",
+        "珊瑚",
+        "鱼群",
+        "水上项目"
+      ],
+      "targetSec": 75,
+      "draft": true,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "五座岛屿",
+        "浮潜",
+        "跳岛游",
+        "珊瑚",
+        "鱼群",
+        "水上项目"
+      ],
+      "sourceRef": "docx:practice:tunkuabdulrahman"
+    },
+    {
+      "id": "gp.peranakan",
+      "type": "guidePractice",
+      "order": 5,
+      "prompt": {
+        "zh": "槟城侨生博物馆",
+        "pinyin": "bīn chéng qiáo shēng bó wù guǎn",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "",
+      "mustInclude": [
+        "取景地",
+        "一百多年历史",
+        "建筑风格",
+        "南洋华人"
+      ],
+      "targetSec": 75,
+      "draft": true,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "取景地",
+        "一百多年历史",
+        "建筑风格",
+        "南洋华人"
+      ],
+      "sourceRef": "docx:practice:peranakan"
+    },
+    {
+      "id": "gp.bakkutteh",
+      "type": "guidePractice",
+      "order": 6,
+      "prompt": {
+        "zh": "肉骨茶",
+        "pinyin": "ròu gǔ chá",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "",
+      "mustInclude": [
+        "汤",
+        "排骨",
+        "药材",
+        "香料",
+        "早上吃"
+      ],
+      "targetSec": 75,
+      "draft": true,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "汤",
+        "排骨",
+        "药材",
+        "香料",
+        "早上吃"
+      ],
+      "sourceRef": "docx:practice:bakkutteh"
+    },
+    {
+      "id": "gp.satay",
+      "type": "guidePractice",
+      "order": 7,
+      "prompt": {
+        "zh": "沙爹",
+        "pinyin": "shā diē",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "",
+      "mustInclude": [
+        "烤肉串",
+        "夜市",
+        "路边摊",
+        "炭火烤",
+        "蘸花生酱"
+      ],
+      "targetSec": 75,
+      "draft": true,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "烤肉串",
+        "夜市",
+        "路边摊",
+        "炭火烤",
+        "蘸花生酱"
+      ],
+      "sourceRef": "docx:practice:satay"
+    },
+    {
+      "id": "gp.nyonya",
+      "type": "guidePractice",
+      "order": 8,
+      "prompt": {
+        "zh": "娘惹菜",
+        "pinyin": "niáng rě cài",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "",
+      "mustInclude": [
+        "融合菜",
+        "又酸又辣",
+        "椰浆饭",
+        "叻沙",
+        "口味丰富"
+      ],
+      "targetSec": 75,
+      "draft": true,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "融合菜",
+        "又酸又辣",
+        "椰浆饭",
+        "叻沙",
+        "口味丰富"
+      ],
+      "sourceRef": "docx:practice:nyonya"
+    },
+    {
+      "id": "gp.musangking",
+      "type": "guidePractice",
+      "order": 9,
+      "prompt": {
+        "zh": "猫山王榴莲",
+        "pinyin": "māo shān wáng liú lián",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "",
+      "mustInclude": [
+        "水果之王",
+        "彭亨州",
+        "果肉厚",
+        "气味重"
+      ],
+      "targetSec": 75,
+      "draft": true,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "水果之王",
+        "彭亨州",
+        "果肉厚",
+        "气味重"
+      ],
+      "sourceRef": "docx:practice:musangking"
+    },
+    {
+      "id": "gp.pewter",
+      "type": "guidePractice",
+      "order": 10,
+      "prompt": {
+        "zh": "锡器",
+        "pinyin": "xī qì",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "",
+      "mustInclude": [
+        "手工艺品",
+        "雪兰莪",
+        "实用",
+        "礼物"
+      ],
+      "targetSec": 75,
+      "draft": true,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "手工艺品",
+        "雪兰莪",
+        "实用",
+        "礼物"
+      ],
+      "sourceRef": "docx:practice:pewter"
+    },
+    {
+      "id": "itin.a",
+      "type": "itinerary",
+      "order": 1,
+      "prompt": {
+        "zh": "我们是两个休假一周到马来西亚度假。我们都非常喜欢潜水和水上项目，而且很喜欢吃辣的食物，想去仙本那或者亚庇，还想花一两天时间在商场购物。从吉隆坡出发。",
+        "pinyin": "wǒ men shì liǎng gè xiū jià yī zhōu dào mǎ lái xī yà dù jià wǒ men dōu fēi cháng xǐ huān qián shuǐ hé shuǐ shàng xiàng mù ér qiě hěn xǐ huān chī là de shí wù xiǎng qù xiān běn nà huò zhě yà bì hái xiǎng huā yī liǎng tiān shí jiān zài shāng chǎng gòu wù cóng jí lóng pō chū fā",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 120,
+      "draft": true,
+      "rubric": {
+        "content": "满足全部约束（人数、天数、出发地、兴趣、忌口、预算）",
+        "language": "推荐语准确、措辞礼貌",
+        "fluency": "结构清晰：先讲路线，再讲理由"
+      },
+      "keywords": [],
+      "sourceRef": "docx:profile:A",
+      "constraints": {
+        "days": 7,
+        "pax": 2,
+        "startCity": "吉隆坡",
+        "interests": [
+          "潜水",
+          "水上项目",
+          "购物"
+        ],
+        "diet": [
+          "喜欢吃辣"
+        ],
+        "budget": "中等"
+      }
+    },
+    {
+      "id": "itin.b",
+      "type": "itinerary",
+      "order": 2,
+      "prompt": {
+        "zh": "我们是三个历史专业的大学生，有两个同学对海鲜过敏，我们想要了解马来西亚的历史，但是预算不多。在马来西亚一共旅行3天，从吉隆坡出发。",
+        "pinyin": "wǒ men shì sān gè lì shǐ zhuān yè de dà xué shēng yǒu liǎng gè tóng xué duì hǎi xiān guò mǐn wǒ men xiǎng yào liǎo jiě mǎ lái xī yà de lì shǐ dàn shì yù suàn bù duō zài mǎ lái xī yà yī gòng lǚ xíng tiān cóng jí lóng pō chū fā",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 120,
+      "draft": true,
+      "rubric": {
+        "content": "满足全部约束（人数、天数、出发地、兴趣、忌口、预算）",
+        "language": "推荐语准确、措辞礼貌",
+        "fluency": "结构清晰：先讲路线，再讲理由"
+      },
+      "keywords": [],
+      "sourceRef": "docx:profile:B",
+      "constraints": {
+        "days": 3,
+        "pax": 3,
+        "startCity": "吉隆坡",
+        "interests": [
+          "历史",
+          "博物馆"
+        ],
+        "diet": [
+          "海鲜过敏"
+        ],
+        "budget": "较少"
+      }
+    },
+    {
+      "id": "itin.c",
+      "type": "itinerary",
+      "order": 3,
+      "prompt": {
+        "zh": "我们有两个大人、一个小孩子，主要想要品尝马来西亚的美食，小孩子喜欢吃甜食。我们在马来西亚一共5天，从亚庇出发。",
+        "pinyin": "wǒ men yǒu liǎng gè dà rén yí gè xiǎo hái zi zhǔ yào xiǎng yào pǐn cháng mǎ lái xī yà de měi shí xiǎo hái zi xǐ huān chī tián shí wǒ men zài mǎ lái xī yà yī gòng tiān cóng yà bì chū fā",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "",
+      "mustInclude": [],
+      "targetSec": 120,
+      "draft": true,
+      "rubric": {
+        "content": "满足全部约束（人数、天数、出发地、兴趣、忌口、预算）",
+        "language": "推荐语准确、措辞礼貌",
+        "fluency": "结构清晰：先讲路线，再讲理由"
+      },
+      "keywords": [],
+      "sourceRef": "docx:profile:C",
+      "constraints": {
+        "days": 5,
+        "pax": 3,
+        "startCity": "亚庇",
+        "interests": [
+          "美食"
+        ],
+        "diet": [
+          "小孩子喜欢甜食"
+        ],
+        "budget": "中等"
+      }
+    }
+  ]
+}

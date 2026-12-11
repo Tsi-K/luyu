@@ -59,7 +59,9 @@ class ContentSchema {
   static final RegExp hanzi = RegExp(r'[\u4e00-\u9fff]');
 
   /// 资料里混用的旧货币写法，用于生成告警。
-  static final RegExp legacyCurrency = RegExp(r'人民币|元|块钱|块');
+  ///
+  /// 不含单独的「块」：沙爹那段有「切成小块」，会误报。
+  static final RegExp legacyCurrency = RegExp(r'人民币|元|块钱');
 
   static bool isValidId(String value) => _id.hasMatch(value);
 
