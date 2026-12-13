@@ -277,12 +277,12 @@ assets/content/
 ├── oral.json          # 18 随机问答 + 10 讲解练习 + 3 行程规划
 ├── lexicon.json       # 40 词
 ├── manifest.json      # schema 版本与条目计数
-└── media.json         # audio / images 登记表（目前为空，就位后填 id → 路径）
+└── media.json         # audio 130 条已登记（TTS 演示版）；images 待补
 ```
 
 页面不读 Excel，只认这些 JSON；`docs/CONTENT.md` 记录了 xlsx 列约定与构建命令。
 新增素材时**只改 `content/source/*.xlsx` 与 `media.json`**，再跑 `python tools/content_build.py`，
-页面代码不需要动。
+页面代码不需要动。示范音可由 `python tools/tts_build.py` 一键生成并自动登记。
 
 ## 7. 命名与完整性校验
 

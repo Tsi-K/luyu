@@ -25,8 +25,7 @@ class ProgressPage extends StatelessWidget {
     final AppPalette p = context.palette;
     final LearningController learning = context.learning;
     final ContentBundle bundle = ContentScope.of(context).bundle;
-    final int oralTotal =
-        bundle.oral.byType('randomQa').length +
+    final int oralTotal = bundle.oral.byType('randomQa').length +
         bundle.oral.byType('guidePractice').length +
         bundle.oral.byType('itinerary').length;
 
@@ -148,9 +147,7 @@ class ProgressPage extends StatelessWidget {
                         for (int i = 0; i < boards.length; i++)
                           Padding(
                             padding: EdgeInsets.only(
-                              bottom: i == boards.length - 1
-                                  ? 0
-                                  : AppSpace.md,
+                              bottom: i == boards.length - 1 ? 0 : AppSpace.md,
                             ),
                             child: Row(
                               children: <Widget>[

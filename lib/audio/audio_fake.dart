@@ -111,9 +111,17 @@ class FakeSpeechPlayer implements SpeechPlayer {
   final bool supportsTts;
 
   final List<String> spoken = <String>[];
+  final List<String> playedAssets = <String>[];
   bool _stopped = false;
 
   bool get wasStopped => _stopped;
+
+  @override
+  Future<bool> playAsset(String assetPath) async {
+    playedAssets.add(assetPath);
+    _stopped = false;
+    return true;
+  }
 
   @override
   Future<void> speak(String text, {double rate = 1.0}) async {

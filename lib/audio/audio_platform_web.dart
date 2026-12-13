@@ -187,6 +187,18 @@ class WebSpeechPlayer implements SpeechPlayer {
   }
 
   @override
+  Future<bool> playAsset(String assetPath) async {
+    final JSObject? raw = _apiObject();
+    if (raw == null) {
+      return false;
+    }
+    // Flutter Web 把声明的 assets 再挂到 `assets/` 下：
+    // `assets/audio/x.mp3`（pubspec key）→ 实际 URL `assets/assets/audio/x.mp3`。
+    final String url = 'assets/$assetPath';
+    return await _Api(raw).call('playUrl', url.toJS) == true;
+  }
+
+  @override
   Future<void> stop() async {
     final JSObject? raw = _apiObject();
     if (raw != null) {

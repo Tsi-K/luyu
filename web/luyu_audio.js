@@ -95,6 +95,46 @@
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }
 
+  /* 播放一条 assets/audio 下的示范音（media.json 登记过的 mp3）。
+   * 同一时间只保留一个 audio 元素；换句先停旧的。
+   * 返回 Promise<boolean>：解码失败 / 浏览器拦截自动播放时为 false，
+   * Dart 侧会回退到 TTS。 */
+  var assetAudio = null;
+
+  function stopAsset() {
+    if (!assetAudio) return;
+    try {
+      assetAudio.pause();
+      assetAudio.currentTime = 0;
+    } catch (err) {}
+    assetAudio = null;
+  }
+
+  function playUrl(url) {
+    stopTts();
+    stopAsset();
+    if (!window.Audio) return Promise.resolve(false);
+    return new Promise(function (resolve) {
+      var audio = new Audio(String(url));
+      assetAudio = audio;
+      audio.onended = function () {
+        if (assetAudio === audio) assetAudio = null;
+        resolve(true);
+      };
+      audio.onerror = function () {
+        if (assetAudio === audio) assetAudio = null;
+        resolve(false);
+      };
+      var started = audio.play();
+      if (started && typeof started.then === 'function') {
+        started.catch(function () {
+          if (assetAudio === audio) assetAudio = null;
+          resolve(false);
+        });
+      }
+    });
+  }
+
   window.luyuAudio = {
     ensurePermission: ensurePermission,
     start: start,
@@ -102,6 +142,7 @@
     play: play,
     tts: tts,
     stopTts: stopTts,
+    playUrl: playUrl,
     supported: {
       mediaRecorder: hasMedia(),
       tts: 'speechSynthesis' in window,

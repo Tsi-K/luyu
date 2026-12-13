@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../audio/audio_port.dart';
+import '../../audio/audio_scope.dart';
 import '../../core/app_scope.dart';
 
 import '../../content/content_models.dart';
@@ -126,6 +128,9 @@ class ContentDetailPage extends StatelessWidget {
                     title: _title,
                     pinyin: context.settings.showPinyin ? _pinyin : '',
                     level: _level,
+                    onPlay: item == null
+                        ? null
+                        : () => _play(context, item!.id, item!.text.zh),
                   ),
                   const SizedBox(height: AppSpace.lg),
                   ..._body(context),
@@ -154,13 +159,20 @@ class ContentDetailPage extends StatelessWidget {
         const _SubHeader(labelKey: 'detail.sentences'),
         _SentenceList(
           sentences: script!.sentences,
-          onPlay: () => _pendingAudio(context),
+          onPlay: (int index) => _play(
+            context,
+            script!.sentences[index].id,
+            script!.sentences[index].text.zh,
+          ),
         ),
       ];
     }
     return <Widget>[
       const _SubHeader(labelKey: 'detail.exchanges'),
-      _ExchangeList(scene: scene!),
+      _ExchangeList(
+        scene: scene!,
+        onPlay: (String id, String text) => _play(context, id, text),
+      ),
     ];
   }
 
@@ -230,7 +242,22 @@ class ContentDetailPage extends StatelessWidget {
     );
   }
 
-  void _pendingAudio(BuildContext context) {
+  /// 播放一条内容：优先 media.json 里登记的 mp3，其次浏览器 TTS；
+  /// 两者都不可用（桌面端离线构建）时才提示「示范音待接入」。
+  Future<void> _play(BuildContext context, String mediaId, String text) async {
+    final SpeechPlayer speaker = context.speech;
+    final String? asset =
+        ContentScope.maybeOf(context)?.bundle.media.audioFor(mediaId);
+    if (asset != null && await speaker.playAsset(asset)) {
+      return;
+    }
+    if (speaker.supportsTts) {
+      await speaker.speak(text, rate: context.settings.speechRate);
+      return;
+    }
+    if (!context.mounted) {
+      return;
+    }
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -248,11 +275,17 @@ class ContentDetailPage extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.title, required this.pinyin, required this.level});
+  const _Hero({
+    required this.title,
+    required this.pinyin,
+    required this.level,
+    this.onPlay,
+  });
 
   final String title;
   final String pinyin;
   final String level;
+  final VoidCallback? onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -278,9 +311,54 @@ class _Hero extends StatelessWidget {
         Row(
           children: <Widget>[
             if (level.isNotEmpty) AppTag(label: level, dense: true),
+            if (onPlay != null) ...<Widget>[
+              const Spacer(),
+              _ListenButton(onTap: onPlay!),
+            ],
           ],
         ),
       ],
+    );
+  }
+}
+
+/// 「听一遍」：详情页唯一一个主动播放入口，用描边胶囊而不是实心按钮，
+/// 免得和页面主按钮抢视觉重量。
+class _ListenButton extends StatelessWidget {
+  const _ListenButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.md,
+            vertical: AppSpace.xs,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(color: p.lineSoft, width: AppStroke.hair),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(Icons.volume_up_outlined, size: 16, color: p.primary),
+              const SizedBox(width: AppSpace.xxs),
+              Text(
+                context.t('detail.listen'),
+                style: context.tt.labelSmall?.copyWith(color: p.primary),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -351,7 +429,7 @@ class _SentenceList extends StatelessWidget {
   const _SentenceList({required this.sentences, required this.onPlay});
 
   final List<ContentItem> sentences;
-  final VoidCallback onPlay;
+  final void Function(int index) onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -367,7 +445,7 @@ class _SentenceList extends StatelessWidget {
         children: <Widget>[
           for (int i = 0; i < sentences.length; i++)
             InkWell(
-              onTap: onPlay,
+              onTap: () => onPlay(i),
               borderRadius: BorderRadius.circular(AppRadius.sm),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
@@ -432,9 +510,10 @@ class _SentenceList extends StatelessWidget {
 }
 
 class _ExchangeList extends StatelessWidget {
-  const _ExchangeList({required this.scene});
+  const _ExchangeList({required this.scene, required this.onPlay});
 
   final DialogueScene scene;
+  final void Function(String id, String text) onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -450,6 +529,8 @@ class _ExchangeList extends StatelessWidget {
             text: exchanges[i].prompt.text.zh,
             pinyin: exchanges[i].prompt.text.pinyin,
             first: true,
+            onTap: () =>
+                onPlay('${exchanges[i].id}.q', exchanges[i].prompt.text.zh),
           ),
           for (int j = 0; j < exchanges[i].answers.length; j++)
             _Bubble(
@@ -457,6 +538,10 @@ class _ExchangeList extends StatelessWidget {
               text: exchanges[i].answers[j].text.zh,
               pinyin: exchanges[i].answers[j].text.pinyin,
               first: j == 0,
+              onTap: () => onPlay(
+                '${exchanges[i].id}.a${j + 1}',
+                exchanges[i].answers[j].text.zh,
+              ),
             ),
           const SizedBox(height: AppSpace.md),
         ],
@@ -471,6 +556,7 @@ class _Bubble extends StatelessWidget {
     required this.text,
     required this.pinyin,
     required this.first,
+    required this.onTap,
   });
 
   /// question / answer：只决定对齐与强调色，不改变语义。
@@ -478,6 +564,7 @@ class _Bubble extends StatelessWidget {
   final String text;
   final String pinyin;
   final bool first;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -486,77 +573,81 @@ class _Bubble extends StatelessWidget {
     final Color bg = isAsk ? p.surface : p.primarySoft;
     final Color fg = isAsk ? p.ink : p.primary;
 
-    return Padding(
-      padding: EdgeInsets.only(
-        top: AppSpace.xs,
-        left: isAsk ? 0 : AppSpace.x3l,
-        right: isAsk ? AppSpace.x3l : 0,
-      ),
-      child: Column(
-        crossAxisAlignment:
-            isAsk ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-        children: <Widget>[
-          if (first)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpace.xxs),
-              child: Text(
-                isAsk
-                    ? context.t('detail.question')
-                    : context.t('detail.answer'),
-                style: context.tt.labelSmall?.copyWith(
-                  color: p.inkMuted,
-                  letterSpacing: 1.2,
-                ),
-              ),
-            ),
-          if (!isAsk && !first)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpace.xxs),
-              child: Text(
-                context.t('detail.answerOptions'),
-                style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-              ),
-            ),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpace.lg,
-              vertical: AppSpace.md,
-            ),
-            decoration: BoxDecoration(
-              color: bg,
-              borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(AppRadius.md),
-                topRight: const Radius.circular(AppRadius.md),
-                bottomLeft:
-                    Radius.circular(isAsk ? AppRadius.xs : AppRadius.md),
-                bottomRight:
-                    Radius.circular(isAsk ? AppRadius.md : AppRadius.xs),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment:
-                  isAsk ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-              children: <Widget>[
-                Text(
-                  text,
-                  textAlign: isAsk ? TextAlign.left : TextAlign.right,
-                  style: context.tt.bodyLarge?.copyWith(
-                    color: fg,
-                    height: 1.55,
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: EdgeInsets.only(
+          top: AppSpace.xs,
+          left: isAsk ? 0 : AppSpace.x3l,
+          right: isAsk ? AppSpace.x3l : 0,
+        ),
+        child: Column(
+          crossAxisAlignment:
+              isAsk ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+          children: <Widget>[
+            if (first)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpace.xxs),
+                child: Text(
+                  isAsk
+                      ? context.t('detail.question')
+                      : context.t('detail.answer'),
+                  style: context.tt.labelSmall?.copyWith(
+                    color: p.inkMuted,
+                    letterSpacing: 1.2,
                   ),
                 ),
-                if (pinyin.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: 3),
+              ),
+            if (!isAsk && !first)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpace.xxs),
+                child: Text(
+                  context.t('detail.answerOptions'),
+                  style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+                ),
+              ),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.lg,
+                vertical: AppSpace.md,
+              ),
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.only(
+                  topLeft: const Radius.circular(AppRadius.md),
+                  topRight: const Radius.circular(AppRadius.md),
+                  bottomLeft:
+                      Radius.circular(isAsk ? AppRadius.xs : AppRadius.md),
+                  bottomRight:
+                      Radius.circular(isAsk ? AppRadius.md : AppRadius.xs),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment:
+                    isAsk ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+                children: <Widget>[
                   Text(
-                    pinyin,
+                    text,
                     textAlign: isAsk ? TextAlign.left : TextAlign.right,
-                    style: context.tt.bodySmall?.copyWith(color: p.inkMuted),
+                    style: context.tt.bodyLarge?.copyWith(
+                      color: fg,
+                      height: 1.55,
+                    ),
                   ),
+                  if (pinyin.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 3),
+                    Text(
+                      pinyin,
+                      textAlign: isAsk ? TextAlign.left : TextAlign.right,
+                      style: context.tt.bodySmall?.copyWith(color: p.inkMuted),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

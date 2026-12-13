@@ -47,7 +47,8 @@
 | 桌面响应式外壳 | ✅ | 视口 ≥600 时整个应用（含弹层）收进 420 宽手机框，<600 全屏 |
 | 三语混排 | ✅ | 中文为主轴，英文/马来文为辅助释义，字号与行高按非母语阅读调校 |
 | 持久化 | ⛔️ 未接入 | 首版仅内存态，重启即清空（见路线图） |
-| 跟读录音 / 示范音 | 🟡 部分 | Web 端可用：浏览器 TTS 示范音 + MediaRecorder 跟读录音与回放；移动端仍走占位实现（`lib/audio/`） |
+| 示范音 | ✅ | 130 条预制 mp3（TTS 演示版，3.2 MB），讲解句/对话/表达点句即播；缺条目回落浏览器 TTS，Web 端播放器已接（`luyu_audio.js`） |
+| 跟读录音 | 🟡 部分 | Web 端 MediaRecorder 录、回放、三档自评；Android / Windows 仍走占位实现（`lib/audio/`） |
 | 内容管线 | ✅ | docx → Excel → JSON 可重复构建，175 条内容 0 错误；改内容只动 `content/source/`，见 `docs/CONTENT.md` |
 
 ### 1.1 内容从哪里来（docx → xlsx → JSON）
@@ -324,7 +325,8 @@ app-dev/
 **v0.2 — 让它有声音**
 - [x] 浏览器端示范音（TTS）与录音回放（MediaRecorder），逐句跟读 + 三档自评
 - [ ] 移动端接 `just_audio` / `record`，把同一套 `RecorderPort` / `SpeechPlayer` 换成真实实现
-- [ ] 真实配音入库（每个对话行一条，`docs/MATERIALS.md` 有清单）
+- [x] 真实配音入库（演示版）：130 条由 Edge TTS 合成并登记进 `media.json`，`tools/tts_build.py` 可一键重跑
+- [ ] 把演示音换成真人 / Azure 神经音（音质达标后重新生成，见 `MATERIALS.md` 第 2 节）
 - [ ] `shared_preferences` 持久化学习记录与设置
 
 **v0.3 — 让它有内容**
@@ -352,7 +354,8 @@ app-dev/
 - **iOS 缺 `Runner.xcodeproj`**：二进制/工程文件无法手写，需执行一次 `flutter create --platforms=ios .`（README 第 2 节）。
 - **Android 缺 `gradle-wrapper.jar`**：同理，`flutter build apk` 前由 Gradle 自动补齐，或执行一次 `flutter create --platforms=android .`。
 - **无持久化**：杀进程即清零，仅用于演示流程。
-- **音频仅 Web 可用**：浏览器 TTS 与 MediaRecorder 已接通；Android / iOS 仍是 Fake 实现，175 条内容尚无真实配音（`MATERIALS.md` 列了录音清单）。
+- **播放器仅 Web 可用**：预制 mp3 随包分发、任何端都在 `assets/audio/` 里，但播放实现只在 Web（`luyu_audio.js`）；Android / Windows 暂返回「不可用」，待接 `just_audio`。
+- **示范音是 TTS 演示版**：130 条 Edge TTS，仅供内测；正式发布前按 `MATERIALS.md` 第 2 节换真人或 Azure 音。
 - **内容仍有待补**：69 条缺英文/马来文译文、示例答案多数为草稿；口语练习只做计时 + 自评，不做录音识别。
 - **四个板块里只有「常用表达 / 导览讲解 / 情景对话 / 口语闯关」有真实内容**：讲解目前只有 5 个景点 + 5 个特产，
   槟城与马六甲的部分景点、医院/药房/银行等生活场景尚未入库。

@@ -22,18 +22,18 @@ flutter:
   uses-material-design: true
 
   # 内容包：由 tools/content_build.py 生成，纯 JSON，无二进制。
+  # 示范音：由 tools/tts_build.py 生成（Edge/Azure TTS），按 media.json 登记。
   assets:
     - assets/content/
+    - assets/audio/
 
   # ---------------------------------------------------------------------------
-  # 素材接入说明（当前首版不含真实二进制素材，全部使用代码绘制占位）
+  # 素材接入说明（首版含 130 条 TTS 演示音；封面与插图仍是代码绘制占位）
   # 后续把文件放进 assets/ 下对应目录后，取消下面注释即可被 Flutter 打包。
   # 详细命名规范见 docs/ASSETS.md。
   # ---------------------------------------------------------------------------
   #   - assets/images/covers/
   #   - assets/images/illustrations/
-  #   - assets/audio/dialogue/
-  #   - assets/audio/vocab/
   #
   # fonts:
   #   - family: LuyuSans

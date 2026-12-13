@@ -25,8 +25,8 @@
 
 ## 2. 音频（优先级 P0）
 
-当前 175 条内容里，可配音的句子共 **116 条**：常用表达 30 句 + 对话答句 46 句 + 讲解句 40 句
-（讲解稿按 54 句切分，其中 40 句为可独立成音的完整句）。命名与映射写在 `assets/content/media.json`：
+当前 175 条内容里，可配音的句子共 **130 条**：常用表达 30 句 + 对话 46 条（20 问句 + 26 答句）
++ 讲解句 54 句。命名与映射写在 `assets/content/media.json`：
 
 ```json
 { "audio": { "exp.polite.01": "assets/audio/exp_polite_01.mp3" } }
@@ -34,14 +34,19 @@
 
 | # | 素材 | 数量 | 规格 | 落位 |
 | --- | --- | --- | --- | --- |
-| 2.1 | 常用表达示范音 | 30 | 48kHz/mono，MP3 96kbps 或 AAC，单条 ≤ 8s，首尾各留 100ms 静音 | `assets/audio/exp_<group>_<nn>.mp3`，键 = 内容 id |
-| 2.2 | 对话答句示范音 | 46 | 同上；一问多答各一条 | `assets/audio/dlg_<scene>_<exchange>_<answer>.mp3` |
-| 2.3 | 讲解句示范音 | 40 | 同上；语速 0.9×，句间留 350ms | `assets/audio/gd_<slug>_p<n>.mp3` |
+| 2.1 | 常用表达示范音 | 30 | 24kHz mono MP3，单条 ≤ 8s | `assets/audio/exp_<group>_<nn>.mp3`，键 = 内容 id |
+| 2.2 | 对话示范音 | 46 | 同上；问句与每个答句各一条 | `assets/audio/dlg_<scene>_<exchange>_<q-a1-a2>.mp3` |
+| 2.3 | 讲解句示范音 | 54 | 同上；语速 0.95×，句间留 350ms | `assets/audio/gd_<slug>_p<n>.mp3` |
 | 2.4 | 交互音效（可选） | 3 | ≤ 300ms，归一化到 −18 LUFS | 答对 / 答错 / 完成 |
 
 > 落地方式：把音频放进 `assets/audio/`，在 `media.json` 的 `audio` 表登记 id → 路径；
 > 页面按 id 查询，缺条目时回落到浏览器 TTS。录音要求**普通话播音级**，AI 朗读需母语者审听。
-> 目前 `lib/audio/` 只有 TTS + 录音，真实音频播放器（`just_audio`）放在 v0.2。
+>
+> **当前状态（演示版已生成）**：130 条全部由 Edge TTS 合成，共 3.2 MB，脚本 `tools/tts_build.py`：
+> 表达/问句用 `zh-CN-XiaoxiaoNeural`（女声，-10%），答句/讲解用 `zh-CN-YunxiNeural`（男声）。
+> 详情页已接「点句子即播」，Web 端走 `luyu_audio.js` 的 `Audio`，缺条目回落浏览器 TTS。
+> 这版音质只够内测演示——正式发布前请按上表替换为真人 / Azure 神经音（脚本 `--provider azure` 可直连），
+> 换音后跑 `python tools/tts_build.py --force && python tools/content_build.py` 即可。
 
 ## 3. 头像与人物（优先级 P1）
 

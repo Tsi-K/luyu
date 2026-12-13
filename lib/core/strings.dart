@@ -212,10 +212,18 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
   'progress.empty': <String>['还没有学习记录', 'No records yet', 'Belum ada rekod'],
   'progress.oral': <String>['口语训练', 'Spoken practice', 'Latihan lisan'],
-  'progress.oralPractised': <String>['练过的题', 'Tasks practised', 'Tugasan dilatih'],
+  'progress.oralPractised': <String>[
+    '练过的题',
+    'Tasks practised',
+    'Tugasan dilatih'
+  ],
   'progress.oralSeconds': <String>['开口时长', 'Time speaking', 'Masa bertutur'],
   'progress.selfScore': <String>['自评均分', 'Avg self-score', 'Purata skor diri'],
-  'progress.boards': <String>['四大板块完成度', 'Board completion', 'Penyempurnaan papan'],
+  'progress.boards': <String>[
+    '四大板块完成度',
+    'Board completion',
+    'Penyempurnaan papan'
+  ],
   'progress.boardDone': <String>[
     '已看 {done} / {total}',
     'Seen {done} / {total}',
@@ -273,7 +281,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Recordings and self-scores cleared for this session',
     'Rakaman dan skor diri sesi ini dipadam',
   ],
-  'settings.contentVersion': <String>['内容版本', 'Content version', 'Versi kandungan'],
+  'settings.contentVersion': <String>[
+    '内容版本',
+    'Content version',
+    'Versi kandungan'
+  ],
 
   // 我的
   'profile.title': <String>['我的', 'Me', 'Saya'],
@@ -378,6 +390,7 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Other ways to answer',
     'Jawapan pilihan'
   ],
+  'detail.listen': <String>['听一遍', 'Listen', 'Dengar'],
   'detail.followPending': <String>[
     '真人示范音与跟读评分在 v0.2 接入',
     'Native audio and shadowing scores arrive in v0.2',

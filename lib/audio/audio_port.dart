@@ -86,5 +86,11 @@ abstract interface class SpeechPlayer {
 
   Future<void> speak(String text, {double rate = 1.0});
 
+  /// 播放一条已登记在 `media.json` 里的示范音。
+  ///
+  /// 资源缺失、格式不支持、浏览器拒绝播放都返回 false，由调用方回退到
+  /// [speak]（浏览器语音合成）。页面不关心音频来自 mp3 还是 TTS。
+  Future<bool> playAsset(String assetPath);
+
   Future<void> stop();
 }

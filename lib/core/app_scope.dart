@@ -197,7 +197,8 @@ class LearningController extends ChangeNotifier {
     if (_selfScores.isEmpty) {
       return null;
     }
-    final int total = _selfScores.values.fold<int>(0, (int sum, int v) => sum + v);
+    final int total =
+        _selfScores.values.fold<int>(0, (int sum, int v) => sum + v);
     return total / _selfScores.length;
   }
 

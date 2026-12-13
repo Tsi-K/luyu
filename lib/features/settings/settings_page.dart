@@ -547,7 +547,8 @@ class _MicBlockState extends State<_MicBlock> {
     final String caption = switch (state) {
       RecorderState.requestingPermission => '正在请求麦克风…',
       RecorderState.recording => '正在录音',
-      RecorderState.denied || RecorderState.error =>
+      RecorderState.denied ||
+      RecorderState.error =>
         context.t('settings.micDenied'),
       _ => context.t('settings.micHint'),
     };

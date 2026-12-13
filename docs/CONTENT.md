@@ -78,9 +78,24 @@ python tools/migrate_docx.py             # 原 docx 变了就重跑这一步，�
 - 讲解稿按句号/问号切句，超过 46 字再在逗号处切，优先切在「您 / 我们 / 这里」等主语前。
 - 产物：`content/source/raw.json`（解析原文，可 diff）与 `content/source/luyu_content.xlsx`（7 个 sheet，可直接改）。
 
+## 配音与示范音
+
+`tools/tts_build.py` 按 `media.json` 的登记规则批量生成示范音，产物直接写进 `assets/audio/`：
+
+```bash
+# 只生成缺的那几条（幂等）
+python tools/tts_build.py
+# 换声音 / 全量重生成
+python tools/tts_build.py --force --provider edge
+```
+
+- 文件命名 = 内容 id 把 `.` 换成 `_`（`gd.klcc.p1` → `gd_klcc_p1.mp3`），回填 `media.json.audio`。
+- 音量与语速按角色区分：表达/问句 `XiaoxiaoNeural`、答句/讲解 `YunxiNeural`。
+- 生成后跑一次 `python tools/content_build.py`，报告里 `audioMissingCount` 应为 0。
+
 ## 已知缺口
 
 1. 69 条条目缺 `en` / `ms` 译文（`content_report.md` 末尾有完整清单）。
 2. 18 条随机问答里 14 条参考答案是 `[draft]`，界面会显示「待教研确认」。
-3. 175 条内容没有一条真实录音，`media.json` 目前是空清单（见 `MATERIALS.md` 的录音清单）。
+3. 130 条示范音是 Edge TTS 演示版，音质仅供内测；正式发布前按 `MATERIALS.md` 第 2 节替换。
 4. 讲解只覆盖 5 个景点 + 5 个特产，槟城只进了「极乐寺」相关的讲解一句，城市维度尚不完整。
