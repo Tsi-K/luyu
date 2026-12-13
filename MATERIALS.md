@@ -16,21 +16,32 @@
 | 1.3 | 空状态插画（无收藏 / 无结果 / 完成） | 3 | 1:1，≥800×800，单色可换 | `assets/illustrations/empty_*.webp` |
 | 1.4 | 品牌标记 | 1 | SVG 矢量，44×44 与 1024×1024 两版 | 替换 `BrandMark` |
 
+| 1.5 | 内容插图：景点 5 张 | 5 | 16:9，≥1600×900 | `assets/images/gd_klcc.webp` / `gd_merdeka` / `gd_tanjungaru` / `gd_tunkuabdulrahman` / `gd_peranakan`，media.json `images` 键为脚本 id |
+| 1.6 | 内容插图：特产/美食 5 张 | 5 | 1:1，≥1000×1000 | `assets/images/gd_bakkutteh.webp` / `gd_satay` / `gd_nyonya` / `gd_musangking` / `gd_pewter` |
+
 > 风格要求：与现有 tokens 同一色系（绿松石 + 暖砂 + 赭红点缀），扁平 + 轻微肌理，
 > **不要**卡通人物大特写、不要 3D 渲染、不要写实照片堆叠 —— 会立刻破坏「专业文旅」的定位。
 > 建议统一由一位插画师出一套，混搭风格比没有插画更糟。
 
 ## 2. 音频（优先级 P0）
 
-| # | 素材 | 数量 | 规格 | 说明 |
-| --- | --- | --- | --- | --- |
-| 2.1 | 对话逐句配音 | 每场景 5 句 × 11 场景 = 55 | 48kHz/mono，MP3 96kbps 或 AAC，单条 ≤ 8s，首尾各留 100ms 静音 | 男女声各一，需**普通话播音级**，非 AI 朗读可接受但需母语审听 |
-| 2.2 | 生词发音 | 33（随词表增长） | 同上，≤ 3s | 文件名 = `Vocab.id`，便于映射 |
-| 2.3 | 交互音效 | 3 | 铃声级短音，≤ 300ms | 答对 / 答错 / 完成，音量归一化到 −18 LUFS |
-| 2.4 | 环境底噪（可选） | 2 | 30s 循环 | 机场 / 餐厅，音量极低，仅用于沉浸 |
+当前 175 条内容里，可配音的句子共 **116 条**：常用表达 30 句 + 对话答句 46 句 + 讲解句 40 句
+（讲解稿按 54 句切分，其中 40 句为可独立成音的完整句）。命名与映射写在 `assets/content/media.json`：
 
-> 落地方式：`pubspec.yaml` 增加 `assets/audio/`，页面接 `just_audio`（见 README 路线图 v0.2）。
-> 音频文件与 `DialogueLine` 的映射建议用 `sceneId + 行序号`，避免改文案就断链。
+```json
+{ "audio": { "exp.polite.01": "assets/audio/exp_polite_01.mp3" } }
+```
+
+| # | 素材 | 数量 | 规格 | 落位 |
+| --- | --- | --- | --- | --- |
+| 2.1 | 常用表达示范音 | 30 | 48kHz/mono，MP3 96kbps 或 AAC，单条 ≤ 8s，首尾各留 100ms 静音 | `assets/audio/exp_<group>_<nn>.mp3`，键 = 内容 id |
+| 2.2 | 对话答句示范音 | 46 | 同上；一问多答各一条 | `assets/audio/dlg_<scene>_<exchange>_<answer>.mp3` |
+| 2.3 | 讲解句示范音 | 40 | 同上；语速 0.9×，句间留 350ms | `assets/audio/gd_<slug>_p<n>.mp3` |
+| 2.4 | 交互音效（可选） | 3 | ≤ 300ms，归一化到 −18 LUFS | 答对 / 答错 / 完成 |
+
+> 落地方式：把音频放进 `assets/audio/`，在 `media.json` 的 `audio` 表登记 id → 路径；
+> 页面按 id 查询，缺条目时回落到浏览器 TTS。录音要求**普通话播音级**，AI 朗读需母语者审听。
+> 目前 `lib/audio/` 只有 TTS + 录音，真实音频播放器（`just_audio`）放在 v0.2。
 
 ## 3. 头像与人物（优先级 P1）
 

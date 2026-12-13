@@ -142,11 +142,11 @@ void main() {
     // ---- 7. 学习进度 --------------------------------------------------
     await tester.tap(find.descendant(of: nav, matching: find.text('进度')));
     await tester.pumpAndSettle();
-    expect(find.text('四项能力'), findsOneWidget);
+    expect(find.text('四大板块完成度'), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text('已掌握')).dx,
-      moreOrLessEquals(tester.getTopLeft(find.text('四项能力')).dx),
-      reason: '「已掌握」眉标不应被裁切或偏移，必须与区块标题左对齐',
+      tester.getTopLeft(find.text('四大板块完成度')).dx,
+      moreOrLessEquals(pageLeft),
+      reason: '板块标题左边界应与正文一致',
     );
 
     // ---- 8. 我的 ------------------------------------------------------

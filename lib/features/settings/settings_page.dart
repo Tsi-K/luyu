@@ -1,5 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../../audio/audio_port.dart';
+import '../../audio/audio_scope.dart';
+import '../../content/content_scope.dart';
 import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
@@ -32,6 +37,23 @@ class SettingsPage extends StatelessWidget {
     }
     context.learning.resetAll();
     showAppToast(context, context.t('profile.resetDone'));
+  }
+
+  Future<void> _confirmClearRecordings(BuildContext context) async {
+    final bool ok = await AppDialog.show(
+      context,
+      title: context.t('settings.clearRecordings'),
+      message: context.t('settings.clearRecordingsHint'),
+      confirmLabel: context.t('common.confirm'),
+      cancelLabel: context.t('common.cancel'),
+      icon: Icons.mic_off_rounded,
+      tone: AppDialogTone.danger,
+    );
+    if (!ok || !context.mounted) {
+      return;
+    }
+    context.learning.clearRecordings();
+    showAppToast(context, context.t('settings.clearRecordingsDone'));
   }
 
   @override
@@ -145,6 +167,94 @@ class SettingsPage extends StatelessWidget {
                     ),
                   ),
 
+                  // --- 语音 -------------------------------------------------
+                  SectionHeader(
+                    title: context.t('settings.audio'),
+                    subtitle: '跟读只在本机浏览器内完成，不上传',
+                  ),
+                  AppCard(
+                    padding: const EdgeInsets.all(AppSpace.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        _SwitchRow(
+                          label: context.t('settings.pinyin'),
+                          caption: context.t('settings.pinyinHint'),
+                          value: settings.showPinyin,
+                          onChanged: settings.setShowPinyin,
+                        ),
+                        const SizedBox(height: AppSpace.md),
+                        Container(height: AppStroke.hair, color: p.line),
+                        const SizedBox(height: AppSpace.md),
+                        Text(
+                          context.t('settings.speechRate'),
+                          style: context.tt.titleSmall,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          context.t('settings.speechRateHint'),
+                          style: context.tt.bodySmall?.copyWith(
+                            color: p.inkSecondary,
+                            height: 1.6,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpace.sm),
+                        Wrap(
+                          spacing: AppSpace.sm,
+                          children: <Widget>[
+                            for (final double rate in const <double>[
+                              0.8,
+                              0.9,
+                              1.0,
+                            ])
+                              ChoiceChip(
+                                label: Text('${rate}x'),
+                                selected: settings.speechRate == rate,
+                                onSelected: (_) => settings.setSpeechRate(rate),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpace.md),
+                        Container(height: AppStroke.hair, color: p.line),
+                        const SizedBox(height: AppSpace.md),
+                        const _MicBlock(),
+                        const SizedBox(height: AppSpace.md),
+                        Container(height: AppStroke.hair, color: p.line),
+                        const SizedBox(height: AppSpace.md),
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    context.t('settings.clearRecordings'),
+                                    style: context.tt.titleSmall,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    context.t('settings.clearRecordingsHint'),
+                                    style: context.tt.bodySmall?.copyWith(
+                                      color: p.inkSecondary,
+                                      height: 1.6,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: AppSpace.md),
+                            AppButton(
+                              label: context.t('settings.clearShort'),
+                              icon: Icons.mic_off_rounded,
+                              variant: AppButtonVariant.outline,
+                              onPressed: () => _confirmClearRecordings(context),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
                   // --- 关于 -------------------------------------------------
                   const SectionHeader(title: '关于 · About'),
                   AppCard(
@@ -174,6 +284,12 @@ class SettingsPage extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
                         _MetaRow(label: 'License', value: 'MIT'),
+                        const SizedBox(height: 6),
+                        _MetaRow(
+                          label: context.t('settings.contentVersion'),
+                          value:
+                              'schema ${ContentScope.maybeOf(context)?.bundle.version ?? '—'} · 2026.12.11',
+                        ),
                         const SizedBox(height: 6),
                         _MetaRow(
                           label: '素材',
@@ -331,6 +447,138 @@ class _MetaRow extends StatelessWidget {
             style: context.tt.bodySmall?.copyWith(color: p.inkSecondary),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// 开关行（拼音显示等）：左侧标题+说明，右侧系统 Switch。
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.label,
+    required this.caption,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final String caption;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(label, style: context.tt.titleSmall),
+              const SizedBox(height: 4),
+              Text(
+                caption,
+                style: context.tt.bodySmall?.copyWith(
+                  color: p.inkSecondary,
+                  height: 1.6,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: AppSpace.md),
+        Switch(
+          value: value,
+          activeThumbColor: p.primary,
+          onChanged: onChanged,
+        ),
+      ],
+    );
+  }
+}
+
+/// 麦克风状态：显示当前权限/录音状态，被拒时给出「重新授权」。
+class _MicBlock extends StatefulWidget {
+  const _MicBlock();
+
+  @override
+  State<_MicBlock> createState() => _MicBlockState();
+}
+
+class _MicBlockState extends State<_MicBlock> {
+  RecorderPort? _recorder;
+  StreamSubscription<RecorderState>? _sub;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_recorder != null) {
+      return;
+    }
+    final AudioScope? scope = AudioScope.maybeOf(context);
+    _recorder = scope?.recorder;
+    _sub = _recorder?.state.listen((RecorderState _) {
+      if (mounted) {
+        setState(() {});
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _retry() async {
+    await _recorder?.ensurePermission();
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final RecorderState state = _recorder?.current ?? RecorderState.denied;
+    final bool blocked =
+        state == RecorderState.denied || state == RecorderState.error;
+    final String caption = switch (state) {
+      RecorderState.requestingPermission => '正在请求麦克风…',
+      RecorderState.recording => '正在录音',
+      RecorderState.denied || RecorderState.error =>
+        context.t('settings.micDenied'),
+      _ => context.t('settings.micHint'),
+    };
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(context.t('settings.mic'), style: context.tt.titleSmall),
+              const SizedBox(height: 4),
+              Text(
+                caption,
+                style: context.tt.bodySmall?.copyWith(
+                  color: p.inkSecondary,
+                  height: 1.6,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: AppSpace.md),
+        if (blocked)
+          AppButton(
+            label: context.t('settings.micRetry'),
+            icon: Icons.mic_rounded,
+            variant: AppButtonVariant.outline,
+            onPressed: _retry,
+          )
+        else
+          Icon(Icons.check_circle_rounded, size: 20, color: p.success),
       ],
     );
   }

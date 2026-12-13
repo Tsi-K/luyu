@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../content/content_models.dart';
+import '../../content/content_scope.dart';
 import '../../core/app_scope.dart';
 import '../../data/mock_data.dart';
 import '../../data/models.dart';
@@ -22,13 +24,47 @@ class ProgressPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     final LearningController learning = context.learning;
-    final double mastery = learning.masteredRatio;
+    final ContentBundle bundle = ContentScope.of(context).bundle;
+    final int oralTotal =
+        bundle.oral.byType('randomQa').length +
+        bundle.oral.byType('guidePractice').length +
+        bundle.oral.byType('itinerary').length;
 
-    final List<_Skill> skills = <_Skill>[
-      _Skill('听力', Icons.headphones_outlined, 0.35 + mastery * 0.5),
-      _Skill('口语', Icons.mic_none_rounded, 0.20 + mastery * 0.55),
-      _Skill('阅读', Icons.menu_book_outlined, 0.40 + mastery * 0.45),
-      _Skill('写作', Icons.edit_outlined, 0.15 + mastery * 0.5),
+    final int oralDone = learning.doneItems
+        .where(
+          (String id) =>
+              id.startsWith('qa.') ||
+              id.startsWith('gp.') ||
+              id.startsWith('itin.'),
+        )
+        .length;
+
+    final List<({int done, String label, IconData icon, int total})> boards =
+        <({int done, String label, IconData icon, int total})>[
+      (
+        done: learning.doneItemsUnder('exp.'),
+        label: context.t('board.expressions.title'),
+        icon: Icons.chat_bubble_outline_rounded,
+        total: bundle.expressions.itemCount,
+      ),
+      (
+        done: learning.doneItemsUnder('gd.'),
+        label: context.t('board.guide.title'),
+        icon: Icons.place_outlined,
+        total: bundle.guide.scripts.length,
+      ),
+      (
+        done: learning.doneItemsUnder('dlg.'),
+        label: context.t('board.dialogue.title'),
+        icon: Icons.forum_outlined,
+        total: bundle.dialogue.scenes.length,
+      ),
+      (
+        done: oralDone,
+        label: context.t('board.oral.title'),
+        icon: Icons.mic_none_rounded,
+        total: oralTotal,
+      ),
     ];
 
     final bool isEmpty = learning.completedSceneCount == 0 &&
@@ -101,39 +137,44 @@ class ProgressPage extends StatelessWidget {
                     ),
                   ),
 
-                  // --- 四项能力 ------------------------------------------
+                  // --- 四大板块完成度 ----------------------------------------
                   SectionHeader(
-                    title: context.t('progress.skills'),
-                    kicker: context.t('common.learned'),
-                    subtitle: mastery >= 0.8
-                        ? '状态良好 · 继续保持'
-                        : mastery >= 0.4
-                            ? '稳步提升 · 每天 10 分钟'
-                            : '起步阶段 · 先把对话听熟',
+                    title: context.t('progress.boards'),
+                    subtitle: '打开详情即计入「已看」',
                   ),
                   AppCard(
                     child: Column(
                       children: <Widget>[
-                        for (int i = 0; i < skills.length; i++)
+                        for (int i = 0; i < boards.length; i++)
                           Padding(
                             padding: EdgeInsets.only(
-                              bottom: i == skills.length - 1 ? 0 : AppSpace.md,
+                              bottom: i == boards.length - 1
+                                  ? 0
+                                  : AppSpace.md,
                             ),
                             child: Row(
                               children: <Widget>[
                                 Icon(
-                                  skills[i].icon,
+                                  boards[i].icon,
                                   size: 16,
                                   color: p.inkMuted,
                                 ),
                                 const SizedBox(width: AppSpace.sm),
                                 Expanded(
                                   child: AppProgressBar(
-                                    value: skills[i].value,
+                                    value: boards[i].total == 0
+                                        ? 0
+                                        : (boards[i].done / boards[i].total)
+                                            .clamp(0.0, 1.0),
                                     height: 6,
-                                    label: skills[i].label,
-                                    trailing:
-                                        '${(skills[i].value * 100).round()}%',
+                                    label: boards[i].label,
+                                    trailing: context.tn(
+                                      'progress.boardDone',
+                                      <String, String>{
+                                        'done': '${boards[i].done}',
+                                        'total': '${boards[i].total}',
+                                      },
+                                    ),
                                     color: i.isEven ? p.primary : p.success,
                                   ),
                                 ),
@@ -165,6 +206,18 @@ class ProgressPage extends StatelessWidget {
                           title: context.t('progress.oralSeconds'),
                           trailing:
                               Text(_formatSeconds(learning.recordedSeconds)),
+                        ),
+                        AppListTile(
+                          title: context.t('progress.followCount'),
+                          trailing: Text('${learning.followReadCount}'),
+                        ),
+                        AppListTile(
+                          title: context.t('progress.followGrades'),
+                          trailing: Text(
+                            '${learning.followGradeCount(2)} / '
+                            '${learning.followGradeCount(1)} / '
+                            '${learning.followGradeCount(0)}',
+                          ),
                         ),
                         AppListTile(
                           title: context.t('progress.selfScore'),
@@ -249,14 +302,6 @@ class ProgressPage extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Skill {
-  const _Skill(this.label, this.icon, this.value);
-
-  final String label;
-  final IconData icon;
-  final double value;
 }
 
 class _VDivider extends StatelessWidget {

@@ -265,6 +265,25 @@ assets/content/v1/
 
 ---
 
+## 6.5 内容 JSON（已落地）
+
+真实内容已经过一次管线，产物在 `assets/content/`：
+
+```
+assets/content/
+├── expressions.json   # 30 句，按 exp.polite / exp.intro / exp.service 分组
+├── guide.json         # 10 篇讲解，54 句
+├── dialogue.json      # 4 场景 20 回合（含一问多答）
+├── oral.json          # 18 随机问答 + 10 讲解练习 + 3 行程规划
+├── lexicon.json       # 40 词
+├── manifest.json      # schema 版本与条目计数
+└── media.json         # audio / images 登记表（目前为空，就位后填 id → 路径）
+```
+
+页面不读 Excel，只认这些 JSON；`docs/CONTENT.md` 记录了 xlsx 列约定与构建命令。
+新增素材时**只改 `content/source/*.xlsx` 与 `media.json`**，再跑 `python tools/content_build.py`，
+页面代码不需要动。
+
 ## 7. 命名与完整性校验
 
 放素材之前/之后各跑一次（只依赖 Python 标准库）：

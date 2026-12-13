@@ -122,7 +122,11 @@ class ContentDetailPage extends StatelessWidget {
             Expanded(
               child: AppScrollView(
                 children: <Widget>[
-                  _Hero(title: _title, pinyin: _pinyin, level: _level),
+                  _Hero(
+                    title: _title,
+                    pinyin: context.settings.showPinyin ? _pinyin : '',
+                    level: _level,
+                  ),
                   const SizedBox(height: AppSpace.lg),
                   ..._body(context),
                   const SizedBox(height: AppSpace.section),
@@ -399,7 +403,8 @@ class _SentenceList extends StatelessWidget {
                             sentences[i].text.zh,
                             style: context.tt.bodyLarge?.copyWith(height: 1.6),
                           ),
-                          if (sentences[i].text.pinyin.isNotEmpty) ...<Widget>[
+                          if (context.settings.showPinyin &&
+                              sentences[i].text.pinyin.isNotEmpty) ...<Widget>[
                             const SizedBox(height: 3),
                             Text(
                               sentences[i].text.pinyin,

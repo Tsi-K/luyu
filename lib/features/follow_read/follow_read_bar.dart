@@ -114,6 +114,9 @@ class _FollowReadBarState extends State<FollowReadBar> {
       if (!mounted) {
         return;
       }
+      if (clip != null) {
+        context.learning.recordFollowRead(seconds: _seconds);
+      }
       setState(() => _clip = clip);
       return;
     }
@@ -137,6 +140,7 @@ class _FollowReadBarState extends State<FollowReadBar> {
       _grade = grade;
       _clip = null;
     });
+    context.learning.recordFollowRead(grade: grade);
     widget.onRated?.call(grade);
   }
 
@@ -289,7 +293,7 @@ class _FollowReadBarState extends State<FollowReadBar> {
       return;
     }
     try {
-      await speech.speak(_demoText);
+      await speech.speak(_demoText, rate: context.settings.speechRate);
     } catch (_) {
       if (!mounted) {
         return;

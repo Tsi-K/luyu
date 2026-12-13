@@ -23,15 +23,45 @@ class SettingsController extends ChangeNotifier {
   SettingsController({
     AppLanguage language = AppLanguage.zh,
     ThemeMode themeMode = ThemeMode.system,
+    bool showPinyin = true,
+    double speechRate = 0.9,
   })  : _language = language,
-        _themeMode = themeMode;
+        _themeMode = themeMode,
+        _showPinyin = showPinyin,
+        _speechRate = speechRate;
 
   AppLanguage _language;
   ThemeMode _themeMode;
+  bool _showPinyin;
+  double _speechRate;
 
   AppLanguage get language => _language;
   ThemeMode get themeMode => _themeMode;
+
+  /// 内容区是否显示拼音（阅读页、跟读条共用）。
+  bool get showPinyin => _showPinyin;
+
+  /// 示范音语速（0.8 / 0.9 / 1.0），只影响浏览器语音合成。
+  double get speechRate => _speechRate;
+
   Strings get strings => Strings(_language);
+
+  void setShowPinyin(bool value) {
+    if (_showPinyin == value) {
+      return;
+    }
+    _showPinyin = value;
+    notifyListeners();
+  }
+
+  void setSpeechRate(double value) {
+    final double next = value.clamp(0.6, 1.2);
+    if (_speechRate == next) {
+      return;
+    }
+    _speechRate = next;
+    notifyListeners();
+  }
 
   String t(String key) => Strings(_language).t(key);
 
@@ -187,6 +217,54 @@ class LearningController extends ChangeNotifier {
     notifyListeners();
   }
 
+  // --- 板块完成度 -----------------------------------------------------------
+  final Set<String> _doneItems = <String>{};
+
+  /// 打开过详情页的内容 id（exp.* / gd.* / dlg.* / qa.* / gp.* / itin.*）。
+  Set<String> get doneItems => Set<String>.unmodifiable(_doneItems);
+
+  bool isItemDone(String id) => _doneItems.contains(id);
+
+  /// 某一前缀下「看过」的条数，进度页按板块统计用。
+  int doneItemsUnder(String prefix) =>
+      _doneItems.where((String id) => id.startsWith(prefix)).length;
+
+  void markItemDone(String id) {
+    if (_doneItems.add(id)) {
+      notifyListeners();
+    }
+  }
+
+  // --- 跟读 -----------------------------------------------------------------
+  int _followReads = 0;
+  final Map<int, int> _followGrades = <int, int>{};
+
+  int get followReadCount => _followReads;
+
+  /// 2 = 很流利，1 = 一般，0 = 再来一次。
+  int followGradeCount(int grade) => _followGrades[grade] ?? 0;
+
+  void recordFollowRead({int seconds = 0, int? grade}) {
+    _followReads += 1;
+    if (seconds > 0) {
+      _recordedSeconds += seconds;
+    }
+    if (grade != null) {
+      _followGrades.update(grade, (int v) => v + 1, ifAbsent: () => 1);
+    }
+    notifyListeners();
+  }
+
+  /// 只清录音与口语痕迹，保留内容阅读进度（设置页「清除我的录音」）。
+  void clearRecordings() {
+    _recordedSeconds = 0;
+    _followReads = 0;
+    _followGrades.clear();
+    _practised.clear();
+    _selfScores.clear();
+    notifyListeners();
+  }
+
   /// 清空本次运行产生的全部学习痕迹（首版仅内存态）。
   void resetAll() {
     _doneTasks.clear();
@@ -196,6 +274,9 @@ class LearningController extends ChangeNotifier {
     _practised.clear();
     _selfScores.clear();
     _recordedSeconds = 0;
+    _doneItems.clear();
+    _followReads = 0;
+    _followGrades.clear();
     notifyListeners();
   }
 

@@ -215,6 +215,65 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'progress.oralPractised': <String>['练过的题', 'Tasks practised', 'Tugasan dilatih'],
   'progress.oralSeconds': <String>['开口时长', 'Time speaking', 'Masa bertutur'],
   'progress.selfScore': <String>['自评均分', 'Avg self-score', 'Purata skor diri'],
+  'progress.boards': <String>['四大板块完成度', 'Board completion', 'Penyempurnaan papan'],
+  'progress.boardDone': <String>[
+    '已看 {done} / {total}',
+    'Seen {done} / {total}',
+    'Dilihat {done} / {total}',
+  ],
+  'progress.follow': <String>['跟读训练', 'Shadowing', 'Latihan ikut'],
+  'progress.followCount': <String>['跟读次数', 'Shadowing runs', 'Bilangan ikut'],
+  'progress.followGrades': <String>[
+    '自评分布（流利 / 一般 / 重来）',
+    'Grades (smooth / okay / again)',
+    'Gred (lancar / sederhana / ulang)',
+  ],
+  'settings.audio': <String>['语音 · Audio', 'Audio', 'Audio'],
+  'settings.pinyin': <String>['显示拼音', 'Show pinyin', 'Tunjuk pinyin'],
+  'settings.pinyinHint': <String>[
+    '讲解与对话上方显示拼音行',
+    'Pinyin lines above guide and dialogue',
+    'Baris pinyin di atas panduan dan dialog',
+  ],
+  'settings.speechRate': <String>[
+    '示范音语速',
+    'Sample speed',
+    'Kelajuan audio contoh',
+  ],
+  'settings.speechRateHint': <String>[
+    '浏览器语音合成；0.8 慢速适合刚开始跟读',
+    'Browser speech synthesis; 0.8 is easier for beginners',
+    'Sintesis suara pelayar; 0.8 lebih mudah untuk pemula',
+  ],
+  'settings.mic': <String>['麦克风权限', 'Microphone', 'Mikrofon'],
+  'settings.micHint': <String>[
+    '录音只留在本机浏览器内存，不上传、不落盘',
+    'Audio stays in this browser tab; never uploaded',
+    'Audio kekal dalam pelayar ini; tidak dimuat naik',
+  ],
+  'settings.micRetry': <String>['重新授权', 'Retry', 'Cuba lagi'],
+  'settings.micDenied': <String>[
+    '浏览器拒绝了麦克风。点「重新授权」再试一次；仍失败时检查地址栏左侧的站点权限。',
+    'The browser blocked the microphone. Tap retry; if it still fails, check the site permissions in the address bar.',
+    'Pelayar menyekat mikrofon. Cuba lagi; jika gagal, semak kebenaran laman.',
+  ],
+  'settings.clearRecordings': <String>[
+    '清除我的录音',
+    'Clear my recordings',
+    'Padam rakaman saya',
+  ],
+  'settings.clearRecordingsHint': <String>[
+    '清空本次会话的录音、自评与跟读统计（内容进度保留）',
+    'Clears recordings, self-scores and shadowing stats from this session (content progress stays)',
+    'Padam rakaman, skor diri dan statistik ikut sesi ini (kemajuan kandungan kekal)',
+  ],
+  'settings.clearShort': <String>['清除', 'Clear', 'Padam'],
+  'settings.clearRecordingsDone': <String>[
+    '已清除本次会话的录音与自评',
+    'Recordings and self-scores cleared for this session',
+    'Rakaman dan skor diri sesi ini dipadam',
+  ],
+  'settings.contentVersion': <String>['内容版本', 'Content version', 'Versi kandungan'],
 
   // 我的
   'profile.title': <String>['我的', 'Me', 'Saya'],

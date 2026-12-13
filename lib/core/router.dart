@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../content/content_models.dart';
 import '../content/content_schema.dart';
+import '../core/app_scope.dart';
 import '../features/board/board_page.dart';
 import '../features/courses/courses_page.dart';
 import '../features/detail/content_detail_page.dart';
@@ -110,24 +111,28 @@ class Routes {
 
   /// 通用详情页：表达 / 讲解稿 / 对话。
   static Future<void> openExpression(BuildContext context, ContentItem item) {
+    context.learning.markItemDone(item.id);
     return Navigator.of(context).push<void>(
       _material<void>(ContentDetailPage.expression(item: item), contentDetail),
     );
   }
 
   static Future<void> openGuide(BuildContext context, GuideScript script) {
+    context.learning.markItemDone(script.id);
     return Navigator.of(context).push<void>(
       _material<void>(ContentDetailPage.guide(script: script), contentDetail),
     );
   }
 
   static Future<void> openDialogue(BuildContext context, DialogueScene scene) {
+    context.learning.markItemDone(scene.id);
     return Navigator.of(context).push<void>(
       _material<void>(ContentDetailPage.dialogue(scene: scene), contentDetail),
     );
   }
 
   static Future<void> openOralTask(BuildContext context, OralTask task) {
+    context.learning.markItemDone(task.id);
     return Navigator.of(context).push<void>(
       _material<void>(OralTaskPage(task: task), oralTask),
     );
