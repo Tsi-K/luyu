@@ -18,15 +18,17 @@
 | 文件 | 用途 |
 | --- | --- |
 | `luyu-web-v0.1.0.zip` | 解压后任意静态服务器打开（`python -m http.server`），浏览器直接体验；Web 端示范音与录音可用 |
+| `luyu-windows-v0.1.0.zip` | Windows 免安装版，解压运行 `luyu.exe` |
+| `app-release.apk` | Android 6.0+ 安装包（debug 签名，测试用） |
 | `Source code (zip)` | 源码；按 README「运行与构建」执行 `flutter pub get && flutter run` |
 
-Windows / APK 产物由 GitHub Actions 在 tag 上构建（`windows-latest` 自带工具链），见仓库 Actions 页。
+三个平台产物都由 GitHub Actions 在本 tag 上自动构建，构建日志见仓库 Actions 页。
 
 ## 已知限制
 
 - 无持久化：刷新即清空，`shared_preferences` 在 v0.2 路线图里。
 - 音频只在 Web 端可用（浏览器 TTS + MediaRecorder）；Android / iOS 走占位实现。
-- 69 条译文待补、14 条口语参考答案仍是草稿（界面会标「待教研确认」）；无真实配音。
+- 61 条内容警告：30 条常用表达缺英文/马来文对照、31 条口语示范答案仍是草稿（学生端不显示）；无真实配音与插图（`assets/content/media.json` 为空表，Web 示范音由浏览器 TTS 生成）。
 - iOS 工程需执行一次 `flutter create --platforms=ios .` 生成。
 
 ## 校验
