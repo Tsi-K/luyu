@@ -100,12 +100,16 @@ flutter build windows --release
 
 ### GitHub Actions
 
-`.github/workflows/flutter.yml` 在每次 push / PR 时执行 `flutter analyze` + `flutter test` + `flutter build web`，
-并在 windows 上额外 `flutter build windows`；产物作为 artifact 上传（见文件内注释）。
+`.github/workflows/flutter.yml` 已经能出三种安装包，无需本地工具链：
 
-> 想直接给用户可下载的安装包，可在 push 的 tag 上挂 Release：
-> `luyu-windows-x64.zip`（Windows 整目录压缩包）、`luyu-web.zip`（静态站，丢到任意托管即可）。
-> Android 的 `app-release.apk` 也能在 CI 里出（`ubuntu-latest` 自带 JDK，需再补一个 build-apk job）。
+| 触发 | 动作 |
+| --- | --- |
+| push main / PR | `flutter analyze` + `flutter test` + `flutter build web` |
+| push main | 通过后自动部署 GitHub Pages 在线版（需在仓库设置里把 Pages 来源选成 Actions） |
+| push tag `v*` | 额外构建 Windows exe 与 Android APK，自动创建 Release 并附三个安装包 |
+
+打 tag 即发布：`git tag -a v0.1.0 -m "v0.1.0" && git push origin v0.1.0`。
+第一次配置（Pages / Actions 权限 / 凭据）的完整步骤见 [docs/PUBLISH.md](docs/PUBLISH.md)。
 
 ---
 

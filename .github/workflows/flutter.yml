@@ -6,6 +6,8 @@ on:
     paths-ignore:
       - 'docs/**'
       - '**.md'
+    tags:
+      - 'v*'
   pull_request:
     branches: [main, master]
   workflow_dispatch:
@@ -13,6 +15,15 @@ on:
 env:
   # 与本仓库实际验证过的环境保持一致（本地 flutter analyze / test / build 均在此版本通过）
   FLUTTER_VERSION: '3.50.1'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   analyze-and-build:
@@ -47,7 +58,7 @@ jobs:
         run: flutter test
 
       - name: Build web (release)
-        run: flutter build web --release
+        run: flutter build web --release --base-href /
 
       - name: Upload web artifact
         uses: actions/upload-artifact@v4
@@ -85,3 +96,123 @@ jobs:
           # 整个目录一起上传：exe 依赖同目录的 data/ 与 dll，单独一个 exe 跑不起来
           path: build/windows/x64/runner/Release/
           retention-days: 7
+
+
+  build-android:
+    name: build apk
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # ubuntu-latest 自带 Android SDK；显式接受许可，避免第一次构建卡在 license 提示
+      - name: Accept Android licenses
+        run: yes | flutter doctor --android-licenses || true
+
+      - name: Build APK (release)
+        run: flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: luyu-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 7
+
+  # --- 打 tag 时自动发 Release -------------------------------------------------
+  release:
+    name: publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [analyze-and-build, build-windows, build-android]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download web build
+        uses: actions/download-artifact@v4
+        with:
+          name: luyu-web
+          path: dist/web
+
+      - name: Download windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: luyu-windows-x64
+          path: dist/windows
+
+      - name: Download APK
+        uses: actions/download-artifact@v4
+        with:
+          name: luyu-android-apk
+          path: dist/android
+
+      - name: Package assets
+        run: |
+          cd dist/web && zip -qr ../../luyu-web-${{ github.ref_name }}.zip . && cd ../..
+          cd dist/windows && zip -qr ../../luyu-windows-${{ github.ref_name }}.zip . && cd ../..
+          ls -lh *.zip
+
+      - name: Read release notes
+        id: notes
+        run: |
+          FILE=$(ls docs/release-notes-*"${GITHUB_REF_NAME#v}"*.md 2>/dev/null | head -1)
+          if [ -z "$FILE" ]; then FILE=$(ls docs/release-notes-*.md | tail -1); fi
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+          cat "$FILE" | head -80
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: 旅语 Luyu ${{ github.ref_name }}
+          body_path: ${{ steps.notes.outputs.file }}
+          files: |
+            luyu-web-${{ github.ref_name }}.zip
+            luyu-windows-${{ github.ref_name }}.zip
+            dist/android/app-release.apk
+          draft: false
+          prerelease: false
+
+  # --- main 分支部署到 GitHub Pages（仓库设置里 Pages 来源选 Actions）-------------
+  deploy-pages:
+    name: deploy web to pages
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    needs: analyze-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Download web build
+        uses: actions/download-artifact@v4
+        with:
+          name: luyu-web
+          path: dist
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
