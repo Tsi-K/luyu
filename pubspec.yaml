@@ -1,7 +1,7 @@
 name: luyu
 description: "旅语 Lǚyǔ — 面向马来西亚文旅从业者的职业中文学习 App（Flutter 框架首版，含完整设计系统与页面骨架）。"
 publish_to: "none"
-version: 0.1.0+1
+version: 0.1.1+2
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -11,8 +11,12 @@ environment:
 # 状态管理使用 ChangeNotifier + InheritedWidget（零第三方包），
 # 主题/路由/动画全部使用框架稳定接口。详见 README「关键技术决策」。
 dependencies:
+  audioplayers: ^6.8.1
   flutter:
     sdk: flutter
+  flutter_tts: ^4.2.5
+  path_provider: ^2.1.6
+  record: ^7.2.0
 
 dev_dependencies:
   flutter_test:

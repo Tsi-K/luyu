@@ -47,8 +47,8 @@
 | 桌面响应式外壳 | ✅ | 视口 ≥600 时整个应用（含弹层）收进 420 宽手机框，<600 全屏 |
 | 三语混排 | ✅ | 中文为主轴，英文/马来文为辅助释义，字号与行高按非母语阅读调校 |
 | 持久化 | ⛔️ 未接入 | 首版仅内存态，重启即清空（见路线图） |
-| 示范音 | ✅ | 130 条预制 mp3（TTS 演示版，3.2 MB），讲解句/对话/表达点句即播；缺条目回落浏览器 TTS，Web 端播放器已接（`luyu_audio.js`） |
-| 跟读录音 | 🟡 部分 | Web 端 MediaRecorder 录、回放、三档自评；Android / Windows 仍走占位实现（`lib/audio/`） |
+| 示范音 | ✅ | 130 条预制 mp3（TTS 演示版，3.2 MB），讲解句/对话/表达点句即播；Web 走 `luyu_audio.js`，Android 走 `audioplayers` + `flutter_tts` 兜底 |
+| 跟读录音 | 🟡 部分 | Web（MediaRecorder）与 Android（`record`）可录、回放、三档自评，录音只在本机；Windows 仍走占位实现 |
 | 内容管线 | ✅ | docx → Excel → JSON 可重复构建，175 条内容 0 错误；改内容只动 `content/source/`，见 `docs/CONTENT.md` |
 
 ### 1.1 内容从哪里来（docx → xlsx → JSON）
@@ -121,7 +121,7 @@ flutter build windows --release
 | push main | 通过后自动部署 GitHub Pages 在线版（需在仓库设置里把 Pages 来源选成 Actions） |
 | push tag `v*` | 额外构建 Windows exe 与 Android APK，自动创建 Release 并附三个安装包 |
 
-打 tag 即发布：`git tag -a v0.1.0 -m "v0.1.0" && git push origin v0.1.0`。
+打 tag 即发布：`git tag -a v0.1.1 -m "v0.1.1" && git push origin v0.1.1`。
 第一次配置（Pages / Actions 权限 / 凭据）的完整步骤见 [docs/PUBLISH.md](docs/PUBLISH.md)。
 
 ---
@@ -293,7 +293,8 @@ app-dev/
 | 2.4 | 口语训练台 | `lib/features/practice/random_qa_page.dart`、`guide_practice_page.dart`、`itinerary_page.dart` | `docs/screenshots/practice-qa.png`、`practice-guide.png`、`practice-itinerary.png` |
 
 口语训练台的三页共用 `follow_read_bar.dart`（播放 / 录音 / 回放 / 三档自评）与
-`timer_ring.dart`；Web 端由 `web/luyu_audio.js` 提供 TTS 与录音，其它端返回“不可用”而不是静默失败。
+`timer_ring.dart`；Web 端由 `web/luyu_audio.js` 提供 TTS 与录音，Android 由 `lib/audio/audio_platform_native.dart`
+提供（`record` + `audioplayers` + `flutter_tts`），桌面端返回“不可用”而不是静默失败。
 
 截图取自真实构建（`flutter build web --release` 后在 1280×800 视口实点各页面截取，
 深色主题）：框内是 420 × 752 的手机屏，框外是品牌底色。视口窄于 600 时不出现手机框、
@@ -333,7 +334,7 @@ app-dev/
 - [x] 真实课本内容入库：`assets/content/` JSON 包 + `tools/` 构建管线（175 条）
 - [ ] 补齐 69 条缺失的英文 / 马来文译文（改 xlsx 的 `*_en` / `*_ms` 列）
 - [ ] 示例答案由教研定稿（当前 `[draft]` 状态界面会提示「待教研确认」）
-- [x] 口语练习的录音与回放（Web 端已完成，移动端待 v0.2）
+- [x] 口语练习的录音与回放（Web 与 Android 已完成，Windows 待接）
 - [ ] HSK 1–2 词表对齐，生词卡按间隔重复（SRS）排期
 - [ ] 每个岗位 3 个真实工作场景（导游接机、前台入住、餐厅点单）
 
@@ -354,7 +355,7 @@ app-dev/
 - **iOS 缺 `Runner.xcodeproj`**：二进制/工程文件无法手写，需执行一次 `flutter create --platforms=ios .`（README 第 2 节）。
 - **Android 缺 `gradle-wrapper.jar`**：同理，`flutter build apk` 前由 Gradle 自动补齐，或执行一次 `flutter create --platforms=android .`。
 - **无持久化**：杀进程即清零，仅用于演示流程。
-- **播放器仅 Web 可用**：预制 mp3 随包分发、任何端都在 `assets/audio/` 里，但播放实现只在 Web（`luyu_audio.js`）；Android / Windows 暂返回「不可用」，待接 `just_audio`。
+- **桌面端无音频**：预制 mp3 随包分发，Web 与 Android 已接入播放；Windows 暂返回「不可用」，待接桌面播放器与 TTS。
 - **示范音是 TTS 演示版**：130 条 Edge TTS，仅供内测；正式发布前按 `MATERIALS.md` 第 2 节换真人或 Azure 音。
 - **内容仍有待补**：69 条缺英文/马来文译文、示例答案多数为草稿；口语练习只做计时 + 自评，不做录音识别。
 - **四个板块里只有「常用表达 / 导览讲解 / 情景对话 / 口语闯关」有真实内容**：讲解目前只有 5 个景点 + 5 个特产，

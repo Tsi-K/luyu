@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 跟读练习需要录音；不上传，只在本机回放 -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="旅语 Luyu"
         android:name="${applicationName}"
