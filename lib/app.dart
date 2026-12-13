@@ -8,11 +8,13 @@ import 'content/content_repository.dart';
 import 'content/content_scope.dart';
 import 'core/account.dart';
 import 'core/app_scope.dart';
+import 'core/onboarding_store.dart';
 import 'design/app_theme.dart';
 import 'design/tokens.dart';
 import 'design/widgets/app_device_frame.dart';
 import 'features/content_error/content_error_page.dart';
 import 'features/onboarding/onboarding_page.dart';
+import 'features/shell/app_shell.dart';
 
 /// 应用根组件。
 ///
@@ -22,7 +24,13 @@ import 'features/onboarding/onboarding_page.dart';
 ///   3. 把主题与主题模式接到 MaterialApp 上；
 ///   4. 内容加载失败时停在错误页，而不是让页面拿到 null 崩溃。
 class LuyuApp extends StatefulWidget {
-  const LuyuApp({super.key, this.repository, this.recorder, this.player});
+  const LuyuApp({
+    super.key,
+    this.repository,
+    this.recorder,
+    this.player,
+    this.onboardingStore,
+  });
 
   /// 测试可注入一个读文件的仓库，避免依赖资源包。
   final ContentRepository? repository;
@@ -30,6 +38,9 @@ class LuyuApp extends StatefulWidget {
   /// 测试可注入 Fake 录音器与语音合成器；生产环境按平台自动选择。
   final RecorderPort? recorder;
   final SpeechPlayer? player;
+
+  /// 测试可注入「已看过引导」的状态，跳过启动页。
+  final OnboardingStore? onboardingStore;
 
   @override
   State<LuyuApp> createState() => _LuyuAppState();
@@ -43,6 +54,9 @@ class _LuyuAppState extends State<LuyuApp> {
       widget.repository ?? ContentRepository.bundle();
   late final RecorderPort _recorder = widget.recorder ?? createRecorder();
   late final SpeechPlayer _player = widget.player ?? createSpeechPlayer();
+  late final OnboardingStore _onboarding =
+      widget.onboardingStore ?? PrefsOnboardingStore();
+  late final Future<bool> _onboarded = _onboarding.isDone();
   late Future<ContentLoadResult> _load = _content.load();
 
   @override
@@ -107,7 +121,19 @@ class _LuyuAppState extends State<LuyuApp> {
                 }
                 return ContentScope(
                   result: result,
-                  child: _materialApp(const OnboardingPage()),
+                  child: _materialApp(
+                    FutureBuilder<bool>(
+                      future: _onboarded,
+                      builder: (
+                        BuildContext context,
+                        AsyncSnapshot<bool> snapshot,
+                      ) {
+                        return snapshot.data == true
+                            ? const AppShell()
+                            : const OnboardingPage();
+                      },
+                    ),
+                  ),
                 );
               },
             );

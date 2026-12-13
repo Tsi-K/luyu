@@ -67,7 +67,13 @@ class PrefsAccountStore implements AccountStore {
 
   @override
   Future<LocalAccount?> read() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs;
+    try {
+      prefs = await SharedPreferences.getInstance();
+    } catch (_) {
+      // 测试或无存储环境：当成还没建档，不阻断启动。
+      return null;
+    }
     final String? raw = prefs.getString(_key);
     if (raw == null || raw.isEmpty) {
       return null;
@@ -85,14 +91,20 @@ class PrefsAccountStore implements AccountStore {
 
   @override
   Future<void> write(LocalAccount account) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, jsonEncode(account.toJson()));
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_key, jsonEncode(account.toJson()));
+    } catch (_) {
+      // 写不进去只影响下次启动是否记得，不影响本次会话。
+    }
   }
 
   @override
   Future<void> clear() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_key);
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_key);
+    } catch (_) {}
   }
 }
 

@@ -17,6 +17,7 @@ import '../features/settings/settings_page.dart';
 import '../features/progress/progress_page.dart';
 import '../features/quiz/quiz_page.dart';
 import '../features/shell/app_shell.dart';
+import 'onboarding_store.dart';
 import '../features/vocab/vocab_page.dart';
 
 /// ============================================================================
@@ -57,7 +58,10 @@ class Routes {
       _material<void>(const OnboardingPage(), onboarding);
 
   /// 引导结束进入主框架：替换而非叠加，避免返回键回到引导页。
+  ///
+  /// 同时记下「已看过引导」，下次启动直接进主框架。
   static void enterApp(BuildContext context) {
+    PrefsOnboardingStore().markDone();
     Navigator.of(context).pushAndRemoveUntil(
       _material<void>(const AppShell(), shell),
       (Route<dynamic> route) => false,

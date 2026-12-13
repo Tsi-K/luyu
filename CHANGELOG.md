@@ -13,6 +13,7 @@
   （Web 用 localStorage，原生用 shared_preferences），不上传、不需要手机号邮箱。
 - **检查更新**：我的 → 检查更新，读取 GitHub Releases 最新版本并与当前构建比较；
   Android / Windows 给出对应安装包直链，网页版提示刷新页面。
+- **引导页只出现一次**：完成后写入 `luyu.onboarded.v1`，之后启动直接进主框架。
 - 新增依赖 `http`、`shared_preferences`、`url_launcher`。
 - 新增 `docs/plans/v0.2.0-follow-scoring.md`：跟读打分的实现方案（本地练习分优先，云端可选）。
 - 放开 `AppMeta.version` 单一维护点；`flutter test` 72 个通过。
