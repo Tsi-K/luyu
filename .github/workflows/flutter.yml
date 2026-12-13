@@ -58,7 +58,7 @@ jobs:
         run: flutter test
 
       - name: Build web (release)
-        run: flutter build web --release --base-href /
+        run: flutter build web --release
 
       - name: Upload web artifact
         uses: actions/upload-artifact@v4
@@ -202,16 +202,27 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Download web build
-        uses: actions/download-artifact@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
         with:
-          name: luyu-web
-          path: dist
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Pages 站点挂在 /<repo>/ 子路径下，base-href 必须跟着变，否则资源 404
+      - name: Build web (Pages base href)
+        run: flutter build web --release --base-href "/${GITHUB_REPOSITORY##*/}/"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: build/web
 
       - name: Deploy to GitHub Pages
         id: deployment
