@@ -211,6 +211,10 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Penyiapan senario'
   ],
   'progress.empty': <String>['还没有学习记录', 'No records yet', 'Belum ada rekod'],
+  'progress.oral': <String>['口语训练', 'Spoken practice', 'Latihan lisan'],
+  'progress.oralPractised': <String>['练过的题', 'Tasks practised', 'Tugasan dilatih'],
+  'progress.oralSeconds': <String>['开口时长', 'Time speaking', 'Masa bertutur'],
+  'progress.selfScore': <String>['自评均分', 'Avg self-score', 'Purata skor diri'],
 
   // 我的
   'profile.title': <String>['我的', 'Me', 'Saya'],
@@ -351,6 +355,110 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Siapkan satu profil pelawat dahulu',
   ],
 
+  // --- 跟读 ----------------------------------------------------------------
+  'follow.demo': <String>['示范音', 'Sample audio', 'Audio contoh'],
+  'follow.record': <String>['跟读', 'Record', 'Rakam'],
+  'follow.stop': <String>['停止', 'Stop', 'Henti'],
+  'follow.mine': <String>['听我的', 'My take', 'Rakaman saya'],
+  'follow.unsupported': <String>[
+    '此环境没有麦克风，先听示范音跟读',
+    'No microphone here — follow the sample audio',
+    'Tiada mikrofon di sini — ikut audio contoh',
+  ],
+  'follow.recorded': <String>[
+    '已录 {n} 秒',
+    'Recorded {n}s',
+    'Dirakam {n}s',
+  ],
+  'follow.gradeGood': <String>['很流利', 'Smooth', 'Lancar'],
+  'follow.gradeOk': <String>['一般', 'Okay', 'Sederhana'],
+  'follow.gradeRetry': <String>['再来一次', 'Again', 'Cuba lagi'],
+  'follow.graded': <String>[
+    '已记录自评：{g}',
+    'Self-grade saved: {g}',
+    'Gred sendiri: {g}',
+  ],
+
+  // --- 练习台 --------------------------------------------------------------
+  'practice.section': <String>['口语训练', 'Speaking practice', 'Latihan lisan'],
+  'practice.randomQa': <String>['随机问答', 'Quick questions', 'Soalan pantas'],
+  'practice.randomQaHint': <String>[
+    '游客随口一问，限时作答',
+    'A visitor asks, you answer on the clock',
+    'Pelawat bertanya, anda jawab mengikut masa',
+  ],
+  'practice.guide': <String>['讲解练习', 'Narration practice', 'Latihan naratif'],
+  'practice.guideHint': <String>[
+    '照着讲解稿说满 75 秒',
+    'Narrate the script for 75 seconds',
+    'Naratif skrip selama 75 saat',
+  ],
+  'practice.itinerary': <String>[
+    '行程规划',
+    'Itinerary planning',
+    'Rancang itinerari'
+  ],
+  'practice.itineraryHint': <String>[
+    '按游客画像搭行程、给报价',
+    'Build an itinerary from a visitor profile',
+    'Bina itinerari daripada profil pelawat',
+  ],
+  'practice.openAll': <String>['全部', 'All', 'Semua'],
+  'practice.sample': <String>['看示例答案', 'Show sample', 'Lihat contoh'],
+  'practice.hide': <String>['收起', 'Hide', 'Sembunyi'],
+  'practice.selfScore': <String>['给自己打个分', 'Rate yourself', 'Nilai sendiri'],
+  'practice.passLine': <String>[
+    '达标线 {n} / 6',
+    'Pass line {n}/6',
+    'Garis lulus {n}/6',
+  ],
+  'practice.rubricIncomplete': <String>[
+    '评分标准待教研补全，先按当前描述自评',
+    'Rubric is incomplete — self-assess with what is shown',
+    'Rubrik belum lengkap — nilai dengan yang ada',
+  ],
+  'practice.content': <String>['内容', 'Content', 'Kandungan'],
+  'practice.language': <String>['语言', 'Language', 'Bahasa'],
+  'practice.fluency': <String>['流利', 'Fluency', 'Kefasihan'],
+  'practice.start': <String>['开始说', 'Start', 'Mula'],
+  'practice.finish': <String>['说完了', 'Done', 'Selesai'],
+  'practice.next': <String>['下一题', 'Next', 'Seterusnya'],
+  'practice.shuffle': <String>['换一题', 'Another', 'Soalan lain'],
+  'practice.mustInclude': <String>['要说到', 'Mention', 'Sebutkan'],
+  'practice.question': <String>[
+    '第 {n} 题 / 共 {total} 题',
+    'Question {n} of {total}',
+    'Soalan {n} daripada {total}',
+  ],
+  'practice.elapsed': <String>['用时 {n} 秒', 'Took {n}s', 'Ambil {n}s'],
+  'practice.recordedNote': <String>[
+    '录音只留在本次会话，刷新即清空',
+    'Recordings live in this session only',
+    'Rakaman kekal dalam sesi ini sahaja',
+  ],
+  'practice.keywords': <String>['关键词', 'Keywords', 'Kata kunci'],
+  'practice.scriptPeek': <String>['讲解稿', 'Script', 'Skrip'],
+  'practice.planTitle': <String>[
+    '行程框架',
+    'Itinerary outline',
+    'Rangka itinerari'
+  ],
+  'practice.priceTitle': <String>['报价参考', 'Price reference', 'Rujukan harga'],
+  'practice.markDone': <String>['标记为已练', 'Mark practised', 'Tanda selesai'],
+  'practice.done': <String>['已练过', 'Practised', 'Sudah dilatih'],
+  'practice.denied': <String>[
+    '需要麦克风才能录音',
+    'Microphone needed to record',
+    'Perlu mikrofon untuk merakam',
+  ],
+  'practice.pax': <String>['{n} 人', '{n} pax', '{n} orang'],
+  'practice.days': <String>['{n} 天', '{n} days', '{n} hari'],
+  'practice.budget': <String>['预算 RM {n}', 'Budget RM {n}', 'Bajet RM {n}'],
+  'practice.budgetLabel': <String>['预算', 'Budget', 'Bajet'],
+  'practice.interests': <String>['兴趣', 'Interests', 'Minat'],
+  'practice.diet': <String>['饮食', 'Diet', 'Diet'],
+  'practice.startCity': <String>['从 {c} 出发', 'From {c}', 'Dari {c}'],
+
   // --- 新增：共三个组 / 共享标签 ----------------------------------------------
   'detail.scriptOf': <String>['讲解', 'Script', 'Skrip'],
   'detail.meaning': <String>['释义', 'Meaning', 'Makna'],
@@ -360,7 +468,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'oral.questionNo': <String>['第 {n} 题', 'Question {n}', 'Soalan {n}'],
   'oral.practiceStart': <String>['开始练习', 'Start practice', 'Mula latihan'],
   'oral.practiceStop': <String>['结束练习', 'Finish', 'Tamat'],
-  'oral.practiceRate': <String>['练习完，给自己打分', 'Rate your own attempt', 'Nilai cubaan anda'],
+  'oral.practiceRate': <String>[
+    '练习完，给自己打分',
+    'Rate your own attempt',
+    'Nilai cubaan anda'
+  ],
   'oral.practiceHint': <String>[
     '点开始后计时，按目标时长大声说一遍；说完自己评三项，示例答案在评完后再看。',
     'Start the timer, speak aloud for the target length, then rate yourself. The sample answer unlocks afterwards.',
@@ -377,7 +489,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Attempt saved. Playback and auto-scoring arrive in v0.2.',
     'Percubaan disimpan. Main balik dan penilaian automatik menyusul v0.2.',
   ],
-  'oral.hitCount': <String>['说到 {n}/{total} 个要点', 'Covered {n}/{total} points', '{n}/{total} perkara disebut'],
+  'oral.hitCount': <String>[
+    '说到 {n}/{total} 个要点',
+    'Covered {n}/{total} points',
+    '{n}/{total} perkara disebut'
+  ],
   'oral.submit': <String>['提交自评', 'Submit rating', 'Hantar penilaian'],
   'oral.sampleReveal': <String>['示例答案', 'Sample answer', 'Jawapan contoh'],
 };

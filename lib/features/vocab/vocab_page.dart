@@ -168,7 +168,8 @@ class _VocabPageState extends State<VocabPage>
                               child: _FlipCard(
                                 animation: _flip,
                                 vocab: cards[_index],
-                                saved: context.learning.isSaved(cards[_index].id),
+                                saved:
+                                    context.learning.isSaved(cards[_index].id),
                               ),
                             ),
                             const SizedBox(height: AppSpace.lg),
@@ -265,7 +266,8 @@ class _FrontFace extends StatelessWidget {
         width: double.infinity,
         child: Column(
           children: <Widget>[
-            AppTag(label: vocab.pos, dense: true, icon: Icons.translate_rounded),
+            AppTag(
+                label: vocab.pos, dense: true, icon: Icons.translate_rounded),
             const SizedBox(height: AppSpace.xl),
             Text(
               vocab.zh,

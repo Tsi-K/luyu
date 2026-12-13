@@ -144,6 +144,41 @@ class ProgressPage extends StatelessWidget {
                     ),
                   ),
 
+                  // --- 口语训练 -------------------------------------------------
+                  SectionHeader(
+                    title: context.t('progress.oral'),
+                    subtitle:
+                        '${learning.practisedCount} ${context.t('progress.oralPractised')}',
+                  ),
+                  AppCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.lg,
+                      vertical: AppSpace.sm,
+                    ),
+                    child: Column(
+                      children: <Widget>[
+                        AppListTile(
+                          title: context.t('progress.oralPractised'),
+                          trailing: Text('${learning.practisedCount}'),
+                        ),
+                        AppListTile(
+                          title: context.t('progress.oralSeconds'),
+                          trailing:
+                              Text(_formatSeconds(learning.recordedSeconds)),
+                        ),
+                        AppListTile(
+                          title: context.t('progress.selfScore'),
+                          trailing: Text(
+                            learning.averageSelfScore == null
+                                ? '—'
+                                : '${learning.averageSelfScore!.toStringAsFixed(1)} / 6',
+                          ),
+                          showDivider: false,
+                        ),
+                      ],
+                    ),
+                  ),
+
                   // --- 近七日 -------------------------------------------------
                   SectionHeader(
                     title: context.t('progress.weekly'),
@@ -163,8 +198,7 @@ class ProgressPage extends StatelessWidget {
                   // --- 场景完成情况 --------------------------------------------
                   SectionHeader(
                     title: context.t('progress.sceneList'),
-                    subtitle:
-                        '${(learning.courseProgress * 100).round()}% · '
+                    subtitle: '${(learning.courseProgress * 100).round()}% · '
                         '${learning.completedSceneCount}/${MockData.scenes.length}',
                   ),
                   AppCard(
@@ -306,9 +340,8 @@ class _WeekBars extends StatelessWidget {
                       '${values[i]}',
                       style: context.tt.labelSmall?.copyWith(
                         color: i == todayIndex ? p.primary : p.inkMuted,
-                        fontWeight: i == todayIndex
-                            ? FontWeight.w600
-                            : FontWeight.w400,
+                        fontWeight:
+                            i == todayIndex ? FontWeight.w600 : FontWeight.w400,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -336,4 +369,10 @@ class _WeekBars extends StatelessWidget {
       ),
     );
   }
+}
+
+String _formatSeconds(int seconds) {
+  final int m = seconds ~/ 60;
+  final int s = seconds % 60;
+  return '$m:${s.toString().padLeft(2, '0')}';
 }

@@ -1,0 +1,86 @@
+# 内容包说明（assets/content/）
+
+App 运行时只读 `assets/content/*.json`，不读 docx / xlsx。JSON 由 `tools/` 管线生成，
+手改会在下一次重建时被覆盖；需要改内容请改 `content/source/luyu_content.xlsx`，
+再跑下面的命令。
+
+```bash
+# 只校验（CI 用；有错误时退出码 1，且不写任何 JSON）
+python tools/content_build.py --check
+
+# 从 xlsx 重建 JSON + 校验报告
+python tools/content_build.py            # 读 content/source/luyu_content.xlsx
+python tools/migrate_docx.py             # 原 docx 变了就重跑这一步，再跑上一行
+```
+
+## 现在的规模
+
+| 文件 | 内容 | 条数 |
+| --- | --- | --- |
+| `expressions.json` | 常用表达（问候 / 自我介绍 / 服务用语） | 30 |
+| `guide.json` | 导览讲解（5 景点 + 5 特产），按句切分 | 10 篇 / 54 句 |
+| `dialogue.json` | 情景对话（问路 / 付款 / 时间 / 用餐） | 4 场景 / 20 回合，6 组一问多答 |
+| `oral.json` | 口语任务：随机问答 18、讲解练习 10、行程规划 3 | 31 |
+| `lexicon.json` | 词表（讲解关键词 / 特产），拼音空格分词 | 40 |
+| `media.json` | 媒体清单：`items` 里带 `audio` / `image` 字段的路径 | — |
+| `manifest.json` | 内容版本号 + 各模块 id 列表（加载校验锚点） | — |
+
+合计 **175 条**。构建报告在 `content/report/content_report.md`，当前 `0 错误 / 69 警告`。
+
+## 字段约定（写 xlsx 时对照）
+
+- **id**：`前缀.序号或 slug`，小写字母数字下划线，如 `exp.polite.003`、`gd.klcc`、`dlg.payment`、`qa.007`。
+  一级模块 id 在 `manifest.json` 里登记；新增模块要同步 `manifest` 与 `_GROUPS` 映射（见 `tools/content_build.py`）。
+- **level**：`A0` / `A1` / `A2`；未知等级会报 `E_LEVEL_UNKNOWN`。
+- **order**：同一父分组内唯一，重复报 `E_ORDER_DUPLICATE`。
+- **三语**：`zh` 必填；`pinyin` 用空格分音节（`Nǐ hǎo`）；`en` / `ms` 可空，空则界面只显示中文
+  并在报告里记 `W_EN_MISSING` / `W_MS_MISSING`。拼音音节数与汉字数差超过 1 会被 `pinyin_check` 标出。
+- **dialogue 回合**：`answer_zh` 允许多条，一条回合出现多个回答即「一问多答」，
+  界面上并列展示；没有回答的行报 `E_NO_ANSWER`。
+- **oral 任务**：`type` ∈ `randomQa` / `guidePractice` / `itinerary`。
+  - `randomQa`：`prompt` 是问题，`answer` 是参考答案（可空 → 界面提示「待教研确认」）。
+  - `guidePractice`：与本篇讲解共用 `gd.*` id，答案即讲解稿全文。
+  - `itinerary`：`profile` 承载 `days / pax / startCity / interests / diet / budget`，`budget` 是
+    `经济 / 中等 / 较高` 档位不是数字，避免把马币换算写死进内容。
+- **结算口径**：`total / pass` 用 6 分制（内容 / 语言 / 流畅各 0–2，4 分及格）。
+- **金额**：统一写「马币」，不要写「人民币 / 元」。`legacy_currency` 会拦截旧写法（`W_CURRENCY`），
+  但报告里出现它说明内容源没洗干净。
+
+## 校验码说明（`lib/content/content_validator.dart`）
+
+`E_` 开头是错误（阻断发布，CI 退出码 1），`W_` 是警告（可以发布，进报告）。
+
+| 前缀 | 含义 |
+| --- | --- |
+| `E_ID_FORMAT` / `E_ID_DUPLICATE` | id 不符合 `^[a-z0-9_.]+$` / 重复 |
+| `E_LEVEL_UNKNOWN` / `E_ORDER_DUPLICATE` | 等级不在 A0–A2 / 同级排序重复 |
+| `E_GROUP_EMPTY` / `E_SCENE_EMPTY` | 模块或场景没有任何条目 |
+| `E_NO_ANSWER` | 对话回合没有任何一条回答 |
+| `E_KIND_UNKNOWN` / `E_TOPIC_UNKNOWN` | 讲解 kind / 对话 topic 不在约定枚举 |
+| `E_ORAL_TYPE` / `E_REF_DANGLING` | 口语类型未知 / 引用的讲解稿不存在 |
+| `E_PROFILE_EMPTY` | 行程画像缺必填字段 |
+| `E_MEDIA_PATH` | 音频/图片路径不符合 `assets/audio|images/` 约定 |
+| `W_PINYIN_MISSING` / `W_PINYIN_MISMATCH` | 缺拼音 / 拼音音节数与汉字数差 > 1 |
+| `W_EN_MISSING` / `W_MS_MISSING` | 缺英文 / 马来文译文 |
+| `W_SOURCE_REF_MISSING` | 没有课本出处（`source_ref`） |
+| `W_CURRENCY` | 检测到「人民币 / 元 / 块钱」等旧口径 |
+| `W_KEYWORDS_FEW` | 讲解稿关键词少于 3 个 |
+| `W_SENTENCE_LONG` | 讲解单句超过 40 字（App 单行读不完） |
+| `W_SAMPLE_DRAFT` / `W_NO_SAMPLE` | 参考答案仍是草稿 / 没有参考答案 |
+| `W_RUBRIC_INCOMPLETE` / `W_NO_MUST_INCLUDE` | 评分维度不全 / 随机问答没有必说要点 |
+
+## 从 docx 重新生成
+
+`04_作业文档/APP内容开发.docx` 的解析规则集中在 `tools/migrate_docx.py`：
+
+- 段落里的软换行（`<w:br/>`）会拆成独立行；全角数字先归一化再剥编号。
+- 三个表格按列名认表头，不按列位置；空列补 `None` 而不是 `""`，避免等级落进出处列。
+- 讲解稿按句号/问号切句，超过 46 字再在逗号处切，优先切在「您 / 我们 / 这里」等主语前。
+- 产物：`content/source/raw.json`（解析原文，可 diff）与 `content/source/luyu_content.xlsx`（7 个 sheet，可直接改）。
+
+## 已知缺口
+
+1. 69 条条目缺 `en` / `ms` 译文（`content_report.md` 末尾有完整清单）。
+2. 18 条随机问答里 14 条参考答案是 `[draft]`，界面会显示「待教研确认」。
+3. 175 条内容没有一条真实录音，`media.json` 目前是空清单（见 `MATERIALS.md` 的录音清单）。
+4. 讲解只覆盖 5 个景点 + 5 个特产，槟城只进了「极乐寺」相关的讲解一句，城市维度尚不完整。

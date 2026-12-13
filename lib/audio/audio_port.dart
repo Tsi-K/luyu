@@ -1,0 +1,90 @@
+import 'dart:typed_data';
+
+/// ============================================================================
+/// 录音与示范音端口
+/// ============================================================================
+/// 页面只依赖这两个接口，不直接碰麦克风 / 语音合成：
+///   - Web 用 `dart:js_interop` 包一层浏览器 API（`audio_platform_web.dart`）；
+///   - 测试与桌面 / 移动端先用 Fake 顶住（`audio_fake.dart`）；
+///   - 后续接 `record` / `just_audio` 插件时，只换工厂实现，页面零改动。
+///
+/// 之所以先钉端口再写 UI：录音一旦直接写进 Widget，就既没法跑单测，
+/// 也没法在没有麦克风的 CI 与桌面环境里演示。
+/// ============================================================================
+
+/// 录音器的状态机。
+///
+/// ```
+/// idle ──start──▶ recording ──stop──▶ recorded ──play──▶ playing ──┐
+///   ▲                │ denied / error                              │
+///   └────────────────┴────────────────────────────────────────────┘
+/// ```
+enum RecorderState {
+  idle,
+  requestingPermission,
+  denied,
+  recording,
+  recorded,
+  playing,
+  error,
+}
+
+/// 一段录下来的音频。
+///
+/// [bytes] 在 Web 上恒为空（音频留在浏览器内存里，用 [id] 引用）；
+/// Fake 实现会给一段占位字节，测试只关心「有没有、多长」。
+class RecordingClip {
+  const RecordingClip({
+    required this.id,
+    required this.mime,
+    required this.duration,
+    this.bytes = const <int>[],
+  });
+
+  final String id;
+  final String mime;
+  final Duration duration;
+  final List<int> bytes;
+
+  bool get isEmpty => duration <= Duration.zero;
+
+  /// 秒数带一位小数，UI 直接展示。
+  String get label => '${(duration.inMilliseconds / 1000).toStringAsFixed(1)}s';
+
+  Uint8List get byteData => Uint8List.fromList(bytes);
+
+  @override
+  String toString() => 'RecordingClip($id, $mime, $label)';
+}
+
+/// 录音器：负责请求权限、录、停、放。
+abstract interface class RecorderPort {
+  Stream<RecorderState> get state;
+
+  RecorderState get current;
+
+  /// 请求麦克风权限；已经授权过应直接返回 true。
+  Future<bool> ensurePermission();
+
+  /// 开始录音。权限未给时不得抛异常，而是进入 [RecorderState.denied]。
+  Future<void> start();
+
+  /// 停止并返回这段录音；没录到东西返回 null。
+  Future<RecordingClip?> stop();
+
+  /// 回放一段录音。
+  Future<void> play(RecordingClip clip);
+
+  Future<void> stopPlayback();
+
+  Future<void> dispose();
+}
+
+/// 示范音播放器：首版用浏览器 / 系统的语音合成读句子，音频文件到位后再换。
+abstract interface class SpeechPlayer {
+  bool get supportsTts;
+
+  Future<void> speak(String text, {double rate = 1.0});
+
+  Future<void> stop();
+}

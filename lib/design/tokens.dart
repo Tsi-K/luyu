@@ -74,16 +74,20 @@ class AppPalette {
 
   /// 主文本
   final Color ink;
+
   /// 次级文本（说明、副标题）
   final Color inkSecondary;
+
   /// 弱文本（拼音、计数、占位）
   final Color inkMuted;
+
   /// 深色块上的反白文本
   final Color inkInverse;
 
   /// 品牌主色：绿松石
   final Color primary;
   final Color primaryPressed;
+
   /// 主色浅底（标签、选中态背景）
   final Color primarySoft;
   final Color onPrimary;

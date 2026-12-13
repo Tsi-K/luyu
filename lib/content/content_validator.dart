@@ -21,7 +21,8 @@ class ContentIssue {
   bool get isError => severity == IssueSeverity.error;
 
   @override
-  String toString() => '[${severity.name.toUpperCase()}] $code @ $path：$message';
+  String toString() =>
+      '[${severity.name.toUpperCase()}] $code @ $path：$message';
 }
 
 /// 内容校验器。构建脚本（Python）与 flutter test 跑的是同一套规则，
@@ -86,8 +87,10 @@ class ContentValidator {
       if (script.keywords.length < 2) {
         _warn(issues, 'W_KEYWORDS_FEW', '$sp.keywords', '关键词少于 2 个，练习提示不足');
       }
-      if (script.mediaId.isNotEmpty && !ContentSchema.isValidId(script.mediaId)) {
-        _warn(issues, 'W_MEDIA_ID', '$sp.mediaId', '图片槽 id 不合规：${script.mediaId}');
+      if (script.mediaId.isNotEmpty &&
+          !ContentSchema.isValidId(script.mediaId)) {
+        _warn(issues, 'W_MEDIA_ID', '$sp.mediaId',
+            '图片槽 id 不合规：${script.mediaId}');
       }
       for (int i = 0; i < script.sentences.length; i++) {
         final ContentItem s = script.sentences[i];
@@ -182,7 +185,8 @@ class ContentValidator {
         _warn(issues, 'W_NO_EXAMPLE', ep, '「${entry.zh}」没有例句');
       }
       if (entry.refId.isNotEmpty && !_allIds(bundle).contains(entry.refId)) {
-        _error(issues, 'E_REF_DANGLING', '$ep.refId', '引用不存在的条目：${entry.refId}');
+        _error(
+            issues, 'E_REF_DANGLING', '$ep.refId', '引用不存在的条目：${entry.refId}');
       }
     }
 
@@ -261,7 +265,8 @@ class ContentValidator {
     }
   }
 
-  static void _checkLevel(String level, String path, List<ContentIssue> issues) {
+  static void _checkLevel(
+      String level, String path, List<ContentIssue> issues) {
     if (!ContentSchema.isValidLevel(level)) {
       _error(issues, 'E_LEVEL_UNKNOWN', path, '难度只能是 A0/A1/A2，实际是 $level');
     }

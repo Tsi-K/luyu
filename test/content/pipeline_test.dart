@@ -12,7 +12,8 @@ import 'package:luyu/content/content_validator.dart';
 /// 这里就会红。
 Map<String, Object?> _read(String name) {
   final File file = File('assets/content/$name.json');
-  expect(file.existsSync(), isTrue, reason: '${file.path} 不存在，先跑 tools/content_build.py');
+  expect(file.existsSync(), isTrue,
+      reason: '${file.path} 不存在，先跑 tools/content_build.py');
   return jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
 }
 
@@ -39,7 +40,9 @@ void main() {
     expect(
       errors,
       isEmpty,
-      reason: errors.map((ContentIssue i) => '${i.code} ${i.path} ${i.message}').join('\n'),
+      reason: errors
+          .map((ContentIssue i) => '${i.code} ${i.path} ${i.message}')
+          .join('\n'),
     );
   });
 
@@ -59,7 +62,8 @@ void main() {
     for (final DialogueScene scene in bundle.dialogue.scenes) {
       expect(scene.exchanges, hasLength(5), reason: scene.id);
     }
-    expect(bundle.oral.tasks.where((OralTask t) => t.type == 'itinerary'), hasLength(3));
+    expect(bundle.oral.tasks.where((OralTask t) => t.type == 'itinerary'),
+        hasLength(3));
   });
 
   test('一问多答在导入后仍然保留（资料里共 6 组）', () {
@@ -78,10 +82,12 @@ void main() {
 
   test('拼音里不含汉字，也没有数字声调', () {
     for (final ContentItem item in bundle.expressions.groups.expand(
-          (ExpressionGroup g) => g.items,
-        )) {
-      expect(ContentSchema.hanzi.hasMatch(item.text.pinyin), isFalse, reason: item.id);
-      expect(RegExp(r'\d').hasMatch(item.text.pinyin), isFalse, reason: item.id);
+      (ExpressionGroup g) => g.items,
+    )) {
+      expect(ContentSchema.hanzi.hasMatch(item.text.pinyin), isFalse,
+          reason: item.id);
+      expect(RegExp(r'\d').hasMatch(item.text.pinyin), isFalse,
+          reason: item.id);
     }
   });
 
@@ -89,11 +95,13 @@ void main() {
     final List<String> offenders = <String>[
       for (final ExpressionGroup g in bundle.expressions.groups)
         ...g.items
-            .where((ContentItem i) => ContentSchema.legacyCurrency.hasMatch(i.text.zh))
+            .where((ContentItem i) =>
+                ContentSchema.legacyCurrency.hasMatch(i.text.zh))
             .map((ContentItem i) => i.id),
       for (final DialogueScene s in bundle.dialogue.scenes)
         ...s.exchanges
-            .where((DialogueExchange e) => ContentSchema.legacyCurrency.hasMatch(e.prompt.text.zh))
+            .where((DialogueExchange e) =>
+                ContentSchema.legacyCurrency.hasMatch(e.prompt.text.zh))
             .map((DialogueExchange e) => e.id),
     ];
     expect(offenders, isEmpty, reason: '这些条目仍是人民币口径：$offenders');

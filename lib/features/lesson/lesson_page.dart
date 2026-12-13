@@ -59,8 +59,7 @@ class LessonPage extends StatelessWidget {
                 AppIconButton(
                   icon: Icons.style_outlined,
                   tooltip: context.t('vocab.title'),
-                  onPressed: () =>
-                      Routes.openVocab(context, sceneId: scene.id),
+                  onPressed: () => Routes.openVocab(context, sceneId: scene.id),
                 ),
               ],
             ),
@@ -216,7 +215,8 @@ class LessonPage extends StatelessWidget {
                   SectionHeader(
                     title: context.t('lesson.vocab'),
                     actionLabel: context.t('common.viewAll'),
-                    onAction: () => Routes.openVocab(context, sceneId: scene.id),
+                    onAction: () =>
+                        Routes.openVocab(context, sceneId: scene.id),
                   ),
                   Wrap(
                     spacing: AppSpace.sm,
@@ -414,8 +414,7 @@ class _DialogueBubble extends StatelessWidget {
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment:
-          self ? MainAxisAlignment.end : MainAxisAlignment.start,
+      mainAxisAlignment: self ? MainAxisAlignment.end : MainAxisAlignment.start,
       children: <Widget>[
         if (!self) ...<Widget>[
           AvatarMark(
@@ -486,7 +485,8 @@ class _PhraseRow extends StatelessWidget {
             ),
           ),
           GestureDetector(
-            onTap: () => showAppToast(context, context.t('lesson.audioPending')),
+            onTap: () =>
+                showAppToast(context, context.t('lesson.audioPending')),
             behavior: HitTestBehavior.opaque,
             child: Padding(
               padding: const EdgeInsets.only(left: AppSpace.sm, top: 2),

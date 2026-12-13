@@ -47,7 +47,8 @@ class MockData {
     ),
     Role(
       id: 'interpreter',
-      name: L10nText(zh: '景点讲解', en: 'Site interpreter', ms: 'Penerang pelancongan'),
+      name: L10nText(
+          zh: '景点讲解', en: 'Site interpreter', ms: 'Penerang pelancongan'),
       iconKey: 'museum',
       toneIndex: 2,
     ),
@@ -59,7 +60,8 @@ class MockData {
     ),
     Role(
       id: 'retail',
-      name: L10nText(zh: '免税零售', en: 'Duty-free retail', ms: 'Runcit bebas cukai'),
+      name: L10nText(
+          zh: '免税零售', en: 'Duty-free retail', ms: 'Runcit bebas cukai'),
       iconKey: 'store',
       toneIndex: 2,
     ),
@@ -71,7 +73,10 @@ class MockData {
   static const List<Scene> scenes = <Scene>[
     Scene(
       id: 'georgetown',
-      title: L10nText(zh: '乔治市 · 壁画街开场', en: 'George Town · Opening the walk', ms: 'George Town · Pembukaan lawatan'),
+      title: L10nText(
+          zh: '乔治市 · 壁画街开场',
+          en: 'George Town · Opening the walk',
+          ms: 'George Town · Pembukaan lawatan'),
       subtitle: L10nText(
         zh: '用三句话把一条街讲清楚',
         en: 'Introduce a street in three sentences',
@@ -106,7 +111,8 @@ class MockData {
           speakerId: 'self',
           speaker: '导游（你）',
           zh: '各位好，欢迎来到乔治市。我们现在走的这条街叫亚美尼亚街。',
-          pinyin: 'Gèwèi hǎo, huānyíng lái dào Qiáozhì Shì. Wǒmen xiànzài zǒu de zhè tiáo jiē jiào Yàměiníyà Jiē.',
+          pinyin:
+              'Gèwèi hǎo, huānyíng lái dào Qiáozhì Shì. Wǒmen xiànzài zǒu de zhè tiáo jiē jiào Yàměiníyà Jiē.',
           en: 'Hello everyone, welcome to George Town. The street we are walking on now is Armenian Street.',
           ms: 'Salam semua, selamat datang ke George Town. Jalan yang kita lalui sekarang ialah Armenian Street.',
           note: '开场结构：问候 → 地点 → 眼前具体的地标。游客听到具体名字会更安心。',
@@ -123,7 +129,8 @@ class MockData {
           speakerId: 'self',
           speaker: '导游（你）',
           zh: '这条街有很多壁画，最有名的是《姐弟共骑》。',
-          pinyin: 'Zhè tiáo jiē yǒu hěn duō bìhuà, zuì yǒumíng de shì Jiědì Gòngqí.',
+          pinyin:
+              'Zhè tiáo jiē yǒu hěn duō bìhuà, zuì yǒumíng de shì Jiědì Gòngqí.',
           en: 'This street has many murals. The most famous one is "Kids on a Bicycle".',
           ms: 'Jalan ini mempunyai banyak mural. Yang paling terkenal ialah "Kids on a Bicycle".',
         ),
@@ -139,7 +146,8 @@ class MockData {
           speakerId: 'self',
           speaker: '导游（你）',
           zh: '可以，不过请小心车辆。我们在这里停留十五分钟。',
-          pinyin: 'Kěyǐ, búguò qǐng xiǎoxīn chēliàng. Wǒmen zài zhèlǐ tíngliú shíwǔ fēnzhōng.',
+          pinyin:
+              'Kěyǐ, búguò qǐng xiǎoxīn chēliàng. Wǒmen zài zhèlǐ tíngliú shíwǔ fēnzhōng.',
           en: 'Yes, but please watch out for traffic. We will stay here for fifteen minutes.',
           ms: 'Boleh, tetapi hati-hati dengan kenderaan. Kita berhenti di sini selama lima belas minit.',
           note: '「不过」比「但是」柔和，适合对人提出温和的限制。',
@@ -175,7 +183,10 @@ class MockData {
     ),
     Scene(
       id: 'melaka',
-      title: L10nText(zh: '马六甲 · 讲一段港口历史', en: 'Melaka · A port story', ms: 'Melaka · Kisah pelabuhan'),
+      title: L10nText(
+          zh: '马六甲 · 讲一段港口历史',
+          en: 'Melaka · A port story',
+          ms: 'Melaka · Kisah pelabuhan'),
       subtitle: L10nText(
         zh: '把六百年压成四句话',
         en: 'Compress six centuries into four sentences',
@@ -210,7 +221,8 @@ class MockData {
           speakerId: 'self',
           speaker: '讲解员（你）',
           zh: '马六甲在六百年前是重要的香料港口。',
-          pinyin: 'Mǎliùjiǎ zài liùbǎi nián qián shì zhòngyào de xiāngliào gǎngkǒu.',
+          pinyin:
+              'Mǎliùjiǎ zài liùbǎi nián qián shì zhòngyào de xiāngliào gǎngkǒu.',
           en: 'Six hundred years ago, Melaka was an important spice port.',
           ms: 'Enam ratus tahun lalu, Melaka ialah pelabuhan rempah yang penting.',
         ),
@@ -242,7 +254,8 @@ class MockData {
           speakerId: 'self',
           speaker: '讲解员（你）',
           zh: '那是荷兰红屋，十八世纪建的，现在是博物馆。',
-          pinyin: 'Nà shì Hélán Hóngwū, shí bā shìjì jiàn de, xiànzài shì bówùguǎn.',
+          pinyin:
+              'Nà shì Hélán Hóngwū, shí bā shìjì jiàn de, xiànzài shì bówùguǎn.',
           en: 'That is the Stadthuys, built in the eighteenth century. It is a museum now.',
           ms: 'Itu Stadthuys, dibina pada abad kelapan belas. Sekarang ia muzium.',
           note: '讲年代时用「……世纪」，比「……年」更适合口头讲解。',
@@ -272,7 +285,10 @@ class MockData {
     ),
     Scene(
       id: 'klcc',
-      title: L10nText(zh: '双子塔 · 数字与看点', en: 'Petronas Towers · Numbers that matter', ms: 'Menara Petronas · Angka penting'),
+      title: L10nText(
+          zh: '双子塔 · 数字与看点',
+          en: 'Petronas Towers · Numbers that matter',
+          ms: 'Menara Petronas · Angka penting'),
       subtitle: L10nText(
         zh: '第一次讲解超高层建筑',
         en: 'First time narrating a skyscraper',
@@ -302,7 +318,8 @@ class MockData {
           speakerId: 'self',
           speaker: '导游（你）',
           zh: '这两座塔高四百五十二米，曾经是世界最高的建筑。',
-          pinyin: 'Zhè liǎng zuò tǎ gāo sìbǎi wǔshí\'èr mǐ, céngjīng shì shìjiè zuì gāo de jiànzhù.',
+          pinyin:
+              'Zhè liǎng zuò tǎ gāo sìbǎi wǔshí\'èr mǐ, céngjīng shì shìjiè zuì gāo de jiànzhù.',
           en: 'These two towers are 452 metres tall and were once the tallest buildings in the world.',
           ms: 'Dua menara ini setinggi 452 meter dan pernah menjadi bangunan tertinggi di dunia.',
         ),
@@ -318,7 +335,8 @@ class MockData {
           speakerId: 'self',
           speaker: '导游（你）',
           zh: '空中走廊需要提前买票，每天名额有限。',
-          pinyin: 'Kōngzhōng zǒuláng xūyào tíqián mǎi piào, měi tiān míng\'é yǒuxiàn.',
+          pinyin:
+              'Kōngzhōng zǒuláng xūyào tíqián mǎi piào, měi tiān míng\'é yǒuxiàn.',
           en: 'The skybridge requires a ticket bought in advance; daily places are limited.',
           ms: 'Jambatan udara memerlukan tiket yang dibeli lebih awal; tempat harian terhad.',
         ),
@@ -334,7 +352,8 @@ class MockData {
           speakerId: 'self',
           speaker: '导游（你）',
           zh: '大概七点半，灯光会一直亮到十一点。',
-          pinyin: 'Dàgài qī diǎn bàn, dēngguāng huì yìzhí liàng dào shíyī diǎn.',
+          pinyin:
+              'Dàgài qī diǎn bàn, dēngguāng huì yìzhí liàng dào shíyī diǎn.',
           en: 'Around half past seven, and the lights stay on until eleven.',
           ms: 'Sekitar pukul tujuh setengah, dan lampu menyala sehingga pukul sebelas.',
         ),
@@ -363,7 +382,10 @@ class MockData {
     ),
     Scene(
       id: 'batu',
-      title: L10nText(zh: '黑风洞 · 参观礼仪提醒', en: 'Batu Caves · Etiquette briefing', ms: 'Batu Caves · Penerangan adab'),
+      title: L10nText(
+          zh: '黑风洞 · 参观礼仪提醒',
+          en: 'Batu Caves · Etiquette briefing',
+          ms: 'Batu Caves · Penerangan adab'),
       subtitle: L10nText(
         zh: '把注意事项说得让人愿意听',
         en: 'Give instructions people will actually follow',
@@ -409,7 +431,8 @@ class MockData {
           speakerId: 'self',
           speaker: '讲解员（你）',
           zh: '第一，台阶有二百七十二级，请慢慢走；第二，进庙要脱鞋。',
-          pinyin: 'Dì yī, táijiē yǒu èrbǎi qīshí\'èr jí, qǐng mànmàn zǒu; dì èr, jìn miào yào tuō xié.',
+          pinyin:
+              'Dì yī, táijiē yǒu èrbǎi qīshí\'èr jí, qǐng mànmàn zǒu; dì èr, jìn miào yào tuō xié.',
           en: 'First, there are 272 steps, so please go slowly. Second, you must take off your shoes inside the temple.',
           ms: 'Pertama, terdapat 272 anak tangga, jadi sila naik perlahan-lahan. Kedua, anda perlu buka kasut di dalam kuil.',
         ),
@@ -425,7 +448,8 @@ class MockData {
           speakerId: 'self',
           speaker: '讲解员（你）',
           zh: '最好穿长裤。如果没带，入口可以租借围裙。',
-          pinyin: 'Zuìhǎo chuān chángkù. Rúguǒ méi dài, rùkǒu kěyǐ zūjiè wéiqún.',
+          pinyin:
+              'Zuìhǎo chuān chángkù. Rúguǒ méi dài, rùkǒu kěyǐ zūjiè wéiqún.',
           en: 'Long trousers are best. If you did not bring any, you can rent a sarong at the entrance.',
           ms: 'Seluar panjang lebih baik. Jika tidak bawa, anda boleh menyewa kain di pintu masuk.',
           note: '用「最好……」而不是「必须……」，游客的接受度会高很多。',
@@ -461,7 +485,10 @@ class MockData {
     ),
     Scene(
       id: 'nasi',
-      title: L10nText(zh: '椰浆饭 · 推荐一道本地菜', en: 'Nasi lemak · Recommending a dish', ms: 'Nasi lemak · Mencadang hidangan'),
+      title: L10nText(
+          zh: '椰浆饭 · 推荐一道本地菜',
+          en: 'Nasi lemak · Recommending a dish',
+          ms: 'Nasi lemak · Mencadang hidangan'),
       subtitle: L10nText(
         zh: '先讲做法，再讲口味',
         en: 'Method first, then taste',
@@ -491,7 +518,8 @@ class MockData {
           speakerId: 'self',
           speaker: '服务员（你）',
           zh: '这是椰浆饭，用椰奶煮的米饭，配叁巴酱和花生。',
-          pinyin: 'Zhè shì yējiāngfàn, yòng yē nǎi zhǔ de mǐfàn, pèi sānbā jiàng hé huāshēng.',
+          pinyin:
+              'Zhè shì yējiāngfàn, yòng yē nǎi zhǔ de mǐfàn, pèi sānbā jiàng hé huāshēng.',
           en: 'This is nasi lemak: rice cooked in coconut milk, served with sambal and peanuts.',
           ms: 'Ini nasi lemak: nasi dimasak dengan santan, dihidang dengan sambal dan kacang.',
         ),
@@ -523,7 +551,8 @@ class MockData {
           speakerId: 'self',
           speaker: '服务员（你）',
           zh: '第一次来，我推荐椰浆饭，比较有本地味道。',
-          pinyin: 'Dì yī cì lái, wǒ tuījiàn yējiāngfàn, bǐjiào yǒu běndì wèidào.',
+          pinyin:
+              'Dì yī cì lái, wǒ tuījiàn yējiāngfàn, bǐjiào yǒu běndì wèidào.',
           en: 'For a first visit I would recommend nasi lemak; it tastes more local.',
           ms: 'Untuk lawatan pertama saya syorkan nasi lemak; rasanya lebih tempatan.',
           note: '推荐时给「理由」，比单说「这个好吃」更有说服力。',
@@ -553,7 +582,10 @@ class MockData {
     ),
     Scene(
       id: 'teh',
-      title: L10nText(zh: '拉茶 · 早餐点单', en: 'Teh tarik · Breakfast order', ms: 'Teh tarik · Pesanan sarapan'),
+      title: L10nText(
+          zh: '拉茶 · 早餐点单',
+          en: 'Teh tarik · Breakfast order',
+          ms: 'Teh tarik · Pesanan sarapan'),
       subtitle: L10nText(
         zh: '热的还是冰的，少糖还是多糖',
         en: 'Hot or iced, less or more sugar',
@@ -615,7 +647,8 @@ class MockData {
           speakerId: 'self',
           speaker: '服务员（你）',
           zh: '好的，冰拉茶少糖。要不要试试印度煎饼？',
-          pinyin: 'Hǎo de, bīng lāchá shǎo táng. Yào bu yào shìshi Yìndù jiānbǐng?',
+          pinyin:
+              'Hǎo de, bīng lāchá shǎo táng. Yào bu yào shìshi Yìndù jiānbǐng?',
           en: 'Got it: iced teh tarik, less sugar. Would you like to try roti canai?',
           ms: 'Baik: teh tarik ais, kurang gula. Mahu cuba roti canai?',
         ),
@@ -644,7 +677,10 @@ class MockData {
     ),
     Scene(
       id: 'checkin',
-      title: L10nText(zh: '酒店前台 · 入住登记', en: 'Front desk · Check-in', ms: 'Kaunter hadapan · Daftar masuk'),
+      title: L10nText(
+          zh: '酒店前台 · 入住登记',
+          en: 'Front desk · Check-in',
+          ms: 'Kaunter hadapan · Daftar masuk'),
       subtitle: L10nText(
         zh: '证件、押金、退房时间',
         en: 'Passport, deposit, checkout time',
@@ -742,7 +778,10 @@ class MockData {
     ),
     Scene(
       id: 'room',
-      title: L10nText(zh: '客房服务 · 处理房间问题', en: 'Housekeeping · Handling a room issue', ms: 'Housekeeping · Menangani masalah bilik'),
+      title: L10nText(
+          zh: '客房服务 · 处理房间问题',
+          en: 'Housekeeping · Handling a room issue',
+          ms: 'Housekeeping · Menangani masalah bilik'),
       subtitle: L10nText(
         zh: '道歉、给时间、给方案',
         en: 'Apologise, give a time, offer a fix',
@@ -804,7 +843,8 @@ class MockData {
           speakerId: 'self',
           speaker: '客房（你）',
           zh: '十五分钟以内。如果修不好，我们帮您换房间。',
-          pinyin: 'Shíwǔ fēnzhōng yǐnèi. Rúguǒ xiū bù hǎo, wǒmen bāng nín huàn fángjiān.',
+          pinyin:
+              'Shíwǔ fēnzhōng yǐnèi. Rúguǒ xiū bù hǎo, wǒmen bāng nín huàn fángjiān.',
           en: 'Within fifteen minutes. If we cannot fix it, we will move you to another room.',
           ms: 'Dalam lima belas minit. Jika tidak dapat dibaiki, kami akan tukar bilik anda.',
           note: '处理投诉的三段式：道歉 → 时限 → 备选方案。',
@@ -834,7 +874,10 @@ class MockData {
     ),
     Scene(
       id: 'homestay',
-      title: L10nText(zh: '民宿接待 · 本地生活建议', en: 'Homestay · Local tips', ms: 'Homestay · Tip tempatan'),
+      title: L10nText(
+          zh: '民宿接待 · 本地生活建议',
+          en: 'Homestay · Local tips',
+          ms: 'Homestay · Tip tempatan'),
       subtitle: L10nText(
         zh: '像本地人一样推荐',
         en: 'Recommend like a local',
@@ -864,7 +907,8 @@ class MockData {
           speakerId: 'self',
           speaker: '房东（你）',
           zh: '欢迎入住，钥匙在这里，Wi-Fi 密码在桌上。',
-          pinyin: 'Huānyíng rùzhù, yàoshi zài zhèlǐ, Wi-Fi mìmǎ zài zhuō shang.',
+          pinyin:
+              'Huānyíng rùzhù, yàoshi zài zhèlǐ, Wi-Fi mìmǎ zài zhuō shang.',
           en: 'Welcome. Here is the key; the Wi-Fi password is on the table.',
           ms: 'Selamat datang. Ini kunci; kata laluan Wi-Fi ada di atas meja.',
         ),
@@ -880,7 +924,8 @@ class MockData {
           speakerId: 'self',
           speaker: '房东（你）',
           zh: '有，走路五分钟，那家店的咖椰吐司很有名。',
-          pinyin: 'Yǒu, zǒulù wǔ fēnzhōng, nà jiā diàn de kāyē tǔsī hěn yǒumíng.',
+          pinyin:
+              'Yǒu, zǒulù wǔ fēnzhōng, nà jiā diàn de kāyē tǔsī hěn yǒumíng.',
           en: 'Yes, a five-minute walk. Their kaya toast is well known.',
           ms: 'Ada, lima minit berjalan kaki. Roti bakar kaya di kedai itu terkenal.',
         ),
@@ -925,7 +970,10 @@ class MockData {
     ),
     Scene(
       id: 'itinerary',
-      title: L10nText(zh: '行程安排 · 三天怎么走', en: 'Itinerary · Three days, clearly', ms: 'Jadual · Tiga hari dengan jelas'),
+      title: L10nText(
+          zh: '行程安排 · 三天怎么走',
+          en: 'Itinerary · Three days, clearly',
+          ms: 'Jadual · Tiga hari dengan jelas'),
       subtitle: L10nText(
         zh: '时间、地点、备用方案',
         en: 'Time, place, plan B',
@@ -987,7 +1035,8 @@ class MockData {
           speakerId: 'self',
           speaker: '领队（你）',
           zh: '下雨的话，我们先去博物馆，下午再看情况。',
-          pinyin: 'Xià yǔ de huà, wǒmen xiān qù bówùguǎn, xiàwǔ zài kàn qíngkuàng.',
+          pinyin:
+              'Xià yǔ de huà, wǒmen xiān qù bówùguǎn, xiàwǔ zài kàn qíngkuàng.',
           en: 'If it rains, we will visit the museum first and decide in the afternoon.',
           ms: 'Kalau hujan, kita ke muzium dahulu dan tentukan pada sebelah petang.',
           note: '讲行程时永远准备一个 Plan B，游客的信任感会明显提升。',
@@ -1023,7 +1072,10 @@ class MockData {
     ),
     Scene(
       id: 'dutyfree',
-      title: L10nText(zh: '免税零售 · 推荐与退税', en: 'Duty-free · Selling and tax refund', ms: 'Bebas cukai · Jualan dan bayar balik cukai'),
+      title: L10nText(
+          zh: '免税零售 · 推荐与退税',
+          en: 'Duty-free · Selling and tax refund',
+          ms: 'Bebas cukai · Jualan dan bayar balik cukai'),
       subtitle: L10nText(
         zh: '把规则说清楚，成交更自然',
         en: 'Clear rules make the sale easier',
@@ -1053,7 +1105,8 @@ class MockData {
           speakerId: 'self',
           speaker: '店员（你）',
           zh: '这款白咖啡卖得很好，很多客人带回去送人。',
-          pinyin: 'Zhè kuǎn bái kāfēi mài de hěn hǎo, hěn duō kèrén dài huíqù sòng rén.',
+          pinyin:
+              'Zhè kuǎn bái kāfēi mài de hěn hǎo, hěn duō kèrén dài huíqù sòng rén.',
           en: 'This white coffee sells well; many customers take it home as a gift.',
           ms: 'Kopi putih ini laris; ramai pelanggan membelinya sebagai hadiah.',
         ),
@@ -1069,7 +1122,8 @@ class MockData {
           speakerId: 'self',
           speaker: '店员（你）',
           zh: '同一家店满三百马币可以退税，请出示护照。',
-          pinyin: 'Tóng yì jiā diàn mǎn sānbǎi mǎbì kěyǐ tuìshuì, qǐng chūshì hùzhào.',
+          pinyin:
+              'Tóng yì jiā diàn mǎn sānbǎi mǎbì kěyǐ tuìshuì, qǐng chūshì hùzhào.',
           en: 'You can claim a refund from 300 ringgit at the same store. Please show your passport.',
           ms: 'Anda boleh tuntut bayar balik cukai mulai 300 ringgit di kedai yang sama. Sila tunjukkan pasport.',
         ),
@@ -1775,7 +1829,9 @@ class MockData {
   }
 
   static List<Vocab> vocabForScene(String sceneId) {
-    return vocab.where((Vocab v) => v.sceneId == sceneId).toList(growable: false);
+    return vocab
+        .where((Vocab v) => v.sceneId == sceneId)
+        .toList(growable: false);
   }
 
   static List<Vocab> vocabByIds(List<String> ids) {
@@ -1791,15 +1847,13 @@ class MockData {
 
   /// 取该场景的小测；不足 3 题时用其它场景的题补齐（题库扩展前的兜底）。
   static List<QuizQuestion> quizForScene(String sceneId, {int take = 3}) {
-    final List<QuizQuestion> own = questions
-        .where((QuizQuestion q) => q.sceneId == sceneId)
-        .toList();
+    final List<QuizQuestion> own =
+        questions.where((QuizQuestion q) => q.sceneId == sceneId).toList();
     if (own.length >= take) {
       return own.sublist(0, take);
     }
-    final List<QuizQuestion> filler = questions
-        .where((QuizQuestion q) => q.sceneId != sceneId)
-        .toList();
+    final List<QuizQuestion> filler =
+        questions.where((QuizQuestion q) => q.sceneId != sceneId).toList();
     final List<QuizQuestion> out = <QuizQuestion>[...own];
     for (final QuizQuestion q in filler) {
       if (out.length >= take) {

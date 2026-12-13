@@ -1,0 +1,48 @@
+# 更新日志
+
+版本号遵循「框架版用 0.1.x」的约定；内容包与代码同一仓库，发布时一起打 tag。
+
+## v0.1.0 — 首个可用框架版（2026-12）
+
+第一个可运行、可下载、可继续补内容的版本。目标读者是来华 / 在马的旅游从业者
+（导游、酒店前台、餐厅服务），界面语言中文为主轴，英文 / 马来文为辅助释义。
+
+### 内容
+
+- 课本内容入库：`04_作业文档/APP内容开发.docx` → `content/source/luyu_content.xlsx`
+  → `assets/content/*.json`，共 **175 条**：常用表达 30、导览讲解 10 篇 54 句、
+  情景对话 4 场景 20 回合（6 组一问多答）、口语任务 31（随机问答 18 / 讲解练习 10 / 行程规划 3）、
+  词表 40、游客画像 3。
+- 可重复执行的管线：`tools/migrate_docx.py` + `tools/content_build.py`，
+  带 `--check` 与逐条校验报告（当前 0 错误 / 69 条翻译待补警告）。
+- 三语字段贯通：中文 / 拼音 / 英文 / 马来文；缺译文时界面自动收起对应行，不显示空壳。
+
+### 学习链路
+
+- 首页四板块（常用表达 / 导览讲解 / 情景对话 / 口语闯关）+ 今日任务勾选。
+- 板块浏览页与内容详情页：讲解逐句（拼音、译文、生词命中）、对话逐回合（一问多答并列）、表达同类句。
+- **口语训练台**（本次新增）：
+  - 随机问答：目标时长计时环、开口说、参考答案折叠、6 分制三维自评（内容 / 语言 / 流畅）、下一题。
+  - 讲解练习：按讲解稿逐句跟读，计时环 + 自评。
+  - 行程规划：从游客画像（人数 / 天数 / 出发城市 / 兴趣 / 预算档位）拼出行程骨架，再口述。
+  - 所有页面接入 `FollowReadBar`：示范音（Web 用浏览器 TTS）、录音回放（Web 用 MediaRecorder）、
+    三档跟读自评；不支持录音的端会明确提示，不假装录音。
+- 学习进度页新增口语统计：练过的题、累计开口时长、自评均分。
+
+### 工程
+
+- Flutter 3.50 / Dart 3.10，零第三方运行时依赖；`flutter analyze` 无问题，61 条测试全绿。
+- 设计系统：tokens + 15 个基础组件，明暗双主题，桌面端 420 宽手机框（视口 ≥600 时启用）。
+- Web 音频桥：`web/luyu_audio.js`（getUserMedia + MediaRecorder + speechSynthesis），
+  通过 `lib/audio/audio_platform_web.dart` 调用；其它端走 `Fake` 实现，接口一致。
+- 内容校验：`ContentValidator` 19 类检查 + `ContentReport` 生成完整性报告，CI 跑 `--check`。
+- 文档：`docs/DESIGN.md`（设计决策）、`docs/CONTENT.md`（内容契约）、`docs/ASSETS.md`（素材清单）、
+  `docs/MATERIALS.md`（待补录音/插画）、`MATERIALS.md`。
+- CI：GitHub Actions 跑 analyze + test + build web，并在 windows-latest 出 Windows 包。
+
+### 已知限制
+
+- 无持久化：重启即清空（`shared_preferences` 在路线图）。
+- 音频为浏览器 TTS / 录音，Android / iOS 尚未接 `just_audio` 与 `record`，走占位实现。
+- 69 条译文、18 条口语参考答（14 条草稿）待教研补；无真实配音。
+- iOS 缺 `Runner.xcodeproj`，需执行一次 `flutter create --platforms=ios .`。

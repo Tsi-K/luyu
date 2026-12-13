@@ -63,7 +63,8 @@ DialogueExchange exchange(
           item(
             '$id.a1',
             zh: '沿着这条路一直走，在第二个路口右转就到了。',
-            pinyin: 'yán zhe zhè tiáo lù yī zhí zǒu zài dì èr gè lù kǒu yòu zhuǎn jiù dào le',
+            pinyin:
+                'yán zhe zhè tiáo lù yī zhí zǒu zài dì èr gè lù kǒu yòu zhuǎn jiù dào le',
             level: 'A1',
           ),
         ],
@@ -134,7 +135,11 @@ OralTask oralTask(
     mustInclude: mustInclude,
     draft: draft,
     constraints: constr,
-    prompt: L10n(zh: promptZh, pinyin: 'qǐng wèn nín jǐ wèi', en: 'How many people?', ms: ''),
+    prompt: L10n(
+        zh: promptZh,
+        pinyin: 'qǐng wèn nín jǐ wèi',
+        en: 'How many people?',
+        ms: ''),
     rubric: const Rubric(
       content: '说清人数与构成',
       language: '量词与敬语正确',
@@ -171,20 +176,27 @@ ContentBundle buildBundle({
 }) {
   return ContentBundle(
     expressions: ExpressionModule(
-      groups: groups ?? <ExpressionGroup>[groupWith('exp.polite', <ContentItem>[item('exp.polite.01')])],
+      groups: groups ??
+          <ExpressionGroup>[
+            groupWith('exp.polite', <ContentItem>[item('exp.polite.01')])
+          ],
     ),
     guide: GuideModule(
       scripts: scripts ??
           <GuideScript>[
             guideScript('gd.klcc', <ContentItem>[
-              item('gd.klcc.p1', zh: '双峰塔高四百五十二米。', pinyin: 'shuāng fēng tǎ gāo sì bǎi wǔ shí èr mǐ', level: 'A2'),
+              item('gd.klcc.p1',
+                  zh: '双峰塔高四百五十二米。',
+                  pinyin: 'shuāng fēng tǎ gāo sì bǎi wǔ shí èr mǐ',
+                  level: 'A2'),
             ]),
           ],
     ),
     dialogue: DialogueModule(
       scenes: scenes ??
           <DialogueScene>[
-            dialogueScene('dlg.directions', <DialogueExchange>[exchange('dlg.directions.01')]),
+            dialogueScene('dlg.directions',
+                <DialogueExchange>[exchange('dlg.directions.01')]),
           ],
     ),
     oral: OralModule(

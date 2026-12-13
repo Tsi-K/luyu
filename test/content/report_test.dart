@@ -39,7 +39,9 @@ void main() {
   test('音频覆盖率反映 media.json 的接入情况', () {
     final ContentBundle withAudio = buildBundle(
       media: const MediaManifest(
-        audio: <String, String>{'exp.polite.01': 'assets/audio/exp/polite_01.mp3'},
+        audio: <String, String>{
+          'exp.polite.01': 'assets/audio/exp/polite_01.mp3'
+        },
       ),
     );
     final String report = ContentReport.build(

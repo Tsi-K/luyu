@@ -1,6 +1,9 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import 'audio/audio_factory.dart';
+import 'audio/audio_port.dart';
+import 'audio/audio_scope.dart';
 import 'content/content_repository.dart';
 import 'content/content_scope.dart';
 import 'core/app_scope.dart';
@@ -18,10 +21,14 @@ import 'features/onboarding/onboarding_page.dart';
 ///   3. 把主题与主题模式接到 MaterialApp 上；
 ///   4. 内容加载失败时停在错误页，而不是让页面拿到 null 崩溃。
 class LuyuApp extends StatefulWidget {
-  const LuyuApp({super.key, this.repository});
+  const LuyuApp({super.key, this.repository, this.recorder, this.player});
 
   /// 测试可注入一个读文件的仓库，避免依赖资源包。
   final ContentRepository? repository;
+
+  /// 测试可注入 Fake 录音器与语音合成器；生产环境按平台自动选择。
+  final RecorderPort? recorder;
+  final SpeechPlayer? player;
 
   @override
   State<LuyuApp> createState() => _LuyuAppState();
@@ -32,12 +39,15 @@ class _LuyuAppState extends State<LuyuApp> {
   final LearningController _learning = LearningController();
   late final ContentRepository _content =
       widget.repository ?? ContentRepository.bundle();
+  late final RecorderPort _recorder = widget.recorder ?? createRecorder();
+  late final SpeechPlayer _player = widget.player ?? createSpeechPlayer();
   late Future<ContentLoadResult> _load = _content.load();
 
   @override
   void dispose() {
     _settings.dispose();
     _learning.dispose();
+    _recorder.dispose();
     super.dispose();
   }
 
@@ -52,42 +62,46 @@ class _LuyuAppState extends State<LuyuApp> {
     return AppScope(
       settings: _settings,
       learning: _learning,
-      child: AnimatedBuilder(
-        animation: _settings,
-        builder: (BuildContext context, Widget? child) {
-          // 内容作用域必须包在 MaterialApp 外面：MaterialApp 内部的 Navigator
-          // 会给每条路由建一棵兄弟子树，作用域若在 home 里，push 出去的页面
-          // 就继承不到它（首页读不到内容包会直接断言失败）。
-          return FutureBuilder<ContentLoadResult>(
-            future: _load,
-            builder: (
-              BuildContext context,
-              AsyncSnapshot<ContentLoadResult> snapshot,
-            ) {
-              if (snapshot.hasError) {
-                return _materialApp(
-                  ContentErrorPage(
-                    message: '${snapshot.error}',
-                    onRetry: _retry,
-                  ),
+      child: AudioScope(
+        recorder: _recorder,
+        player: _player,
+        child: AnimatedBuilder(
+          animation: _settings,
+          builder: (BuildContext context, Widget? child) {
+            // 内容作用域必须包在 MaterialApp 外面：MaterialApp 内部的 Navigator
+            // 会给每条路由建一棵兄弟子树，作用域若在 home 里，push 出去的页面
+            // 就继承不到它（首页读不到内容包会直接断言失败）。
+            return FutureBuilder<ContentLoadResult>(
+              future: _load,
+              builder: (
+                BuildContext context,
+                AsyncSnapshot<ContentLoadResult> snapshot,
+              ) {
+                if (snapshot.hasError) {
+                  return _materialApp(
+                    ContentErrorPage(
+                      message: '${snapshot.error}',
+                      onRetry: _retry,
+                    ),
+                  );
+                }
+                final ContentLoadResult? result = snapshot.data;
+                if (result == null) {
+                  return _materialApp(const _ContentLoadingPage());
+                }
+                if (result.hasErrors) {
+                  return _materialApp(
+                    ContentErrorPage(issues: result.issues, onRetry: _retry),
+                  );
+                }
+                return ContentScope(
+                  result: result,
+                  child: _materialApp(const OnboardingPage()),
                 );
-              }
-              final ContentLoadResult? result = snapshot.data;
-              if (result == null) {
-                return _materialApp(const _ContentLoadingPage());
-              }
-              if (result.hasErrors) {
-                return _materialApp(
-                  ContentErrorPage(issues: result.issues, onRetry: _retry),
-                );
-              }
-              return ContentScope(
-                result: result,
-                child: _materialApp(const OnboardingPage()),
-              );
-            },
-          );
-        },
+              },
+            );
+          },
+        ),
       ),
     );
   }
@@ -124,7 +138,8 @@ class _ContentLoadingPage extends StatelessWidget {
             SizedBox(
               width: 26,
               height: 26,
-              child: CircularProgressIndicator(strokeWidth: 2.2, color: p.primary),
+              child:
+                  CircularProgressIndicator(strokeWidth: 2.2, color: p.primary),
             ),
             const SizedBox(height: AppSpace.lg),
             Text(

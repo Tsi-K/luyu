@@ -8,6 +8,9 @@ import '../features/detail/content_detail_page.dart';
 import '../features/lesson/lesson_page.dart';
 import '../features/onboarding/onboarding_page.dart';
 import '../features/oral/oral_task_page.dart';
+import '../features/practice/guide_practice_page.dart';
+import '../features/practice/itinerary_page.dart';
+import '../features/practice/random_qa_page.dart';
 import '../features/profile/profile_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/progress/progress_page.dart';
@@ -127,6 +130,43 @@ class Routes {
   static Future<void> openOralTask(BuildContext context, OralTask task) {
     return Navigator.of(context).push<void>(
       _material<void>(OralTaskPage(task: task), oralTask),
+    );
+  }
+
+  /// --- 口语训练台 --------------------------------------------------------
+  static Future<void> openRandomQa(
+    BuildContext context, {
+    int initialIndex = 0,
+  }) {
+    return Navigator.of(context).push<void>(
+      _material<void>(
+        RandomQaPage(initialIndex: initialIndex),
+        '/practice/qa',
+      ),
+    );
+  }
+
+  static Future<void> openGuidePractice(
+    BuildContext context, {
+    int initialIndex = 0,
+  }) {
+    return Navigator.of(context).push<void>(
+      _material<void>(
+        GuidePracticePage(initialIndex: initialIndex),
+        '/practice/guide',
+      ),
+    );
+  }
+
+  static Future<void> openItinerary(
+    BuildContext context, {
+    int initialIndex = 0,
+  }) {
+    return Navigator.of(context).push<void>(
+      _material<void>(
+        ItineraryPage(initialIndex: initialIndex),
+        '/practice/itinerary',
+      ),
     );
   }
 

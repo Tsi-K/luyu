@@ -62,7 +62,8 @@ void main() {
   test('难度不在 A0/A1/A2 报 E_LEVEL_UNKNOWN', () {
     final ContentBundle bundle = buildBundle(
       groups: <ExpressionGroup>[
-        groupWith('exp.polite', <ContentItem>[item('exp.polite.01', level: 'B1')]),
+        groupWith(
+            'exp.polite', <ContentItem>[item('exp.polite.01', level: 'B1')]),
       ],
     );
     expect(

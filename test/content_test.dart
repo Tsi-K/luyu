@@ -45,7 +45,8 @@ void main() {
         expect(scene.objectives.isNotEmpty, isTrue, reason: '${scene.id} 无目标');
         expect(scene.vocabIds.isNotEmpty, isTrue, reason: '${scene.id} 无生词');
         for (final String id in scene.vocabIds) {
-          expect(vocabIds.contains(id), isTrue, reason: '${scene.id} 引用了不存在的生词 $id');
+          expect(vocabIds.contains(id), isTrue,
+              reason: '${scene.id} 引用了不存在的生词 $id');
         }
       }
     });

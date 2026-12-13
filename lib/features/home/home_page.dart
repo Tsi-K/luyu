@@ -109,6 +109,84 @@ class HomePage extends StatelessWidget {
             BoardGrid(bundle: content),
             const SizedBox(height: AppSpace.section),
 
+            // --- 口语训练台 -----------------------------------------------
+            SectionHeader(
+              title: context.t('practice.section'),
+              subtitle: '${learning.practisedCount} 条练过',
+            ),
+            AppCard(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.lg,
+                AppSpace.xs,
+                AppSpace.lg,
+                AppSpace.xs,
+              ),
+              child: Column(
+                children: <Widget>[
+                  AppListTile(
+                    title: context.t('practice.randomQa'),
+                    subtitle: context.t('practice.randomQaHint'),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpace.md,
+                    ),
+                    showDivider: true,
+                    leading: AppTileGlyph(
+                      icon: Icons.forum_outlined,
+                      color: p.primary,
+                      size: 38,
+                    ),
+                    trailing: Text(
+                      '${content.oral.byType('randomQa').length} 题',
+                      style: context.tt.labelSmall?.copyWith(
+                        color: p.inkMuted,
+                      ),
+                    ),
+                    onTap: () => Routes.openRandomQa(context),
+                  ),
+                  AppListTile(
+                    title: context.t('practice.guide'),
+                    subtitle: context.t('practice.guideHint'),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpace.md,
+                    ),
+                    showDivider: true,
+                    leading: AppTileGlyph(
+                      icon: Icons.campaign_outlined,
+                      color: p.clay,
+                      size: 38,
+                    ),
+                    trailing: Text(
+                      '${content.oral.byType('guidePractice').length} 篇',
+                      style: context.tt.labelSmall?.copyWith(
+                        color: p.inkMuted,
+                      ),
+                    ),
+                    onTap: () => Routes.openGuidePractice(context),
+                  ),
+                  AppListTile(
+                    title: context.t('practice.itinerary'),
+                    subtitle: context.t('practice.itineraryHint'),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpace.md,
+                    ),
+                    leading: AppTileGlyph(
+                      icon: Icons.map_outlined,
+                      color: p.success,
+                      size: 38,
+                    ),
+                    trailing: Text(
+                      '${content.oral.byType('itinerary').length} 份',
+                      style: context.tt.labelSmall?.copyWith(
+                        color: p.inkMuted,
+                      ),
+                    ),
+                    onTap: () => Routes.openItinerary(context),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpace.section),
+
             // --- 今日任务 -------------------------------------------------
             SectionHeader(
               title: context.t('home.todayTask'),

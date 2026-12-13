@@ -34,15 +34,15 @@ class ContentReportRows {
     final List<ReportRow> rows = <ReportRow>[];
 
     ReportRow fromItem(ContentItem item, String path) => ReportRow(
-      id: item.id,
-      path: path,
-      zh: item.text.zh,
-      pinyin: item.text.pinyin,
-      en: item.text.en,
-      ms: item.text.ms,
-      hasAudio: bundle.media.audioFor(item.id) != null,
-      hasSourceRef: item.sourceRef.isNotEmpty,
-    );
+          id: item.id,
+          path: path,
+          zh: item.text.zh,
+          pinyin: item.text.pinyin,
+          en: item.text.en,
+          ms: item.text.ms,
+          hasAudio: bundle.media.audioFor(item.id) != null,
+          hasSourceRef: item.sourceRef.isNotEmpty,
+        );
 
     for (int gi = 0; gi < bundle.expressions.groups.length; gi++) {
       final ExpressionGroup group = bundle.expressions.groups[gi];
@@ -54,7 +54,8 @@ class ContentReportRows {
     for (int si = 0; si < bundle.guide.scripts.length; si++) {
       final GuideScript script = bundle.guide.scripts[si];
       for (int i = 0; i < script.sentences.length; i++) {
-        rows.add(fromItem(script.sentences[i], 'guide.scripts[$si].sentences[$i]'));
+        rows.add(
+            fromItem(script.sentences[i], 'guide.scripts[$si].sentences[$i]'));
       }
     }
 
@@ -62,10 +63,12 @@ class ContentReportRows {
       final DialogueScene scene = bundle.dialogue.scenes[si];
       for (int ei = 0; ei < scene.exchanges.length; ei++) {
         final DialogueExchange ex = scene.exchanges[ei];
-        rows.add(fromItem(ex.prompt, 'dialogue.scenes[$si].exchanges[$ei].prompt'));
+        rows.add(
+            fromItem(ex.prompt, 'dialogue.scenes[$si].exchanges[$ei].prompt'));
         for (int ai = 0; ai < ex.answers.length; ai++) {
           rows.add(
-            fromItem(ex.answers[ai], 'dialogue.scenes[$si].exchanges[$ei].answers[$ai]'),
+            fromItem(ex.answers[ai],
+                'dialogue.scenes[$si].exchanges[$ei].answers[$ai]'),
           );
         }
       }

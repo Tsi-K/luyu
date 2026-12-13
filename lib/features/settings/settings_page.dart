@@ -90,8 +90,7 @@ class SettingsPage extends StatelessWidget {
                           caption: '跟随系统明暗',
                           icon: Icons.brightness_auto_outlined,
                           selected: settings.themeMode == ThemeMode.system,
-                          onTap: () =>
-                              settings.setThemeMode(ThemeMode.system),
+                          onTap: () => settings.setThemeMode(ThemeMode.system),
                         ),
                         _PickRow(
                           label: context.t('profile.themeLight'),

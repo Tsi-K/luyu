@@ -8,8 +8,8 @@ import 'package:luyu/content/content_schema.dart';
 import '../support/harness.dart';
 
 Map<String, dynamic> _fixture() => jsonDecode(
-  File('test/fixtures/content/minimal_bundle.json').readAsStringSync(),
-) as Map<String, dynamic>;
+      File('test/fixtures/content/minimal_bundle.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
 
 void main() {
   test('解析常用表达分组与条目', () {
@@ -45,7 +45,8 @@ void main() {
   });
 
   test('对话支持一问多答', () {
-    final DialogueScene scene = dialogueScene('dlg.directions', <DialogueExchange>[
+    final DialogueScene scene =
+        dialogueScene('dlg.directions', <DialogueExchange>[
       exchange('dlg.directions.01', answers: <ContentItem>[
         item('dlg.directions.01.a1'),
         item('dlg.directions.01.a2', zh: '先坐地铁，再走五分钟。'),

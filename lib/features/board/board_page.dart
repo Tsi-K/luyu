@@ -450,7 +450,8 @@ class _OralCard extends StatelessWidget {
 
 /// 板块底部的说明卡：图标 + 标题 + 一段话，用来交代这一块怎么用。
 class _NoteCard extends StatelessWidget {
-  const _NoteCard({required this.icon, required this.title, required this.body});
+  const _NoteCard(
+      {required this.icon, required this.title, required this.body});
 
   final IconData icon;
   final String title;

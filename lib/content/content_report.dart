@@ -12,7 +12,8 @@ class ContentReport {
 
     out.writeln('# 内容完整性报告');
     out.writeln();
-    out.writeln('> 由 `flutter test test/content/report_test.dart` 或 `tools/content_build.py` 生成。');
+    out.writeln(
+        '> 由 `flutter test test/content/report_test.dart` 或 `tools/content_build.py` 生成。');
     out.writeln();
 
     // --- 1. 统计 ---
@@ -63,7 +64,8 @@ class ContentReport {
     out.writeln();
 
     // --- 3. 问题汇总 ---
-    final Map<String, List<ContentIssue>> byCode = <String, List<ContentIssue>>{};
+    final Map<String, List<ContentIssue>> byCode =
+        <String, List<ContentIssue>>{};
     for (final ContentIssue issue in issues) {
       byCode.putIfAbsent(issue.code, () => <ContentIssue>[]).add(issue);
     }

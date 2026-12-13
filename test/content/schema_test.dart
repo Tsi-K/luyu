@@ -20,11 +20,15 @@ void main() {
   });
 
   test('音频与图片路径必须在 assets 下且扩展名合法', () {
-    expect(ContentSchema.isValidAudioPath('assets/audio/exp/polite_01.mp3'), isTrue);
-    expect(ContentSchema.isValidAudioPath('assets/audio/polite_01.wav'), isFalse);
+    expect(ContentSchema.isValidAudioPath('assets/audio/exp/polite_01.mp3'),
+        isTrue);
+    expect(
+        ContentSchema.isValidAudioPath('assets/audio/polite_01.wav'), isFalse);
     expect(ContentSchema.isValidAudioPath('lib/audio/polite_01.mp3'), isFalse);
-    expect(ContentSchema.isValidImagePath('assets/images/guide/klcc.jpg'), isTrue);
-    expect(ContentSchema.isValidImagePath('assets/images/guide/klcc.gif'), isFalse);
+    expect(
+        ContentSchema.isValidImagePath('assets/images/guide/klcc.jpg'), isTrue);
+    expect(ContentSchema.isValidImagePath('assets/images/guide/klcc.gif'),
+        isFalse);
   });
 
   test('旧货币写法能被识别出来', () {

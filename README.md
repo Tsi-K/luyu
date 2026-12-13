@@ -28,6 +28,7 @@
 | 四板块内容浏览 | ✅ | 内容来自真实课本数据（175 条，见 1.1），不是假数据 |
 | 内容详情页 | ✅ | 讲解稿逐句（拼音/英/马、生词命中）、对话逐回合（一问多答并列）、表达同类句 |
 | 口语闯关 | ✅ | 目标时长计时、三档自评 + 必说要点勾选、总分与及格判断、参考答案收起 |
+| 口语训练台 | ✅ | 随机问答 / 讲解练习 / 行程规划三页：计时环、示范音、跟读自评、四线行程骨架（见 6 节 2.4） |
 | 场景课程列表（示例课） | ✅ | 12 个假场景课程，保留作为「课堂式课程」的占位，按 5 大主题 × 三级筛选 + 搜索 |
 | 场景对话学习（示例课） | ✅ | 角色气泡、拼音、中英马三语译文、重点句、生词、笔记 |
 | 生词卡 / 小测 / 进度 / 我的 / 设置 | ✅ | 演示流程完整；生词与小测仍用假数据 |
@@ -35,7 +36,7 @@
 | 桌面响应式外壳 | ✅ | 视口 ≥600 时整个应用（含弹层）收进 420 宽手机框，<600 全屏 |
 | 三语混排 | ✅ | 中文为主轴，英文/马来文为辅助释义，字号与行高按非母语阅读调校 |
 | 持久化 | ⛔️ 未接入 | 首版仅内存态，重启即清空（见路线图） |
-| 音频 / 语音识别 | ⛔️ 未接入 | 对齐接口已预留字段（见 `MATERIALS.md`） |
+| 音频 / 语音识别 | 🟡 部分 | Web 端可用：浏览器 TTS 示范音 + MediaRecorder 录音回放；移动端仍走占位实现（`lib/audio/`） |
 
 ### 1.1 内容从哪里来（docx → xlsx → JSON）
 
@@ -272,6 +273,10 @@ app-dev/
 | 7 | 学习进度 | `lib/features/progress/progress_page.dart` | `docs/screenshots/progress.png` |
 | 8 | 我的 | `lib/features/profile/profile_page.dart` | `docs/screenshots/profile.png` |
 | 9 | 设置 | `lib/features/settings/settings_page.dart` | `docs/screenshots/settings.png` |
+| 2.4 | 口语训练台 | `lib/features/practice/random_qa_page.dart`、`guide_practice_page.dart`、`itinerary_page.dart` | `docs/screenshots/practice-qa.png`、`practice-guide.png`、`practice-itinerary.png` |
+
+口语训练台的三页共用 `follow_read_bar.dart`（播放 / 录音 / 回放 / 三档自评）与
+`timer_ring.dart`；Web 端由 `web/luyu_audio.js` 提供 TTS 与录音，其它端返回“不可用”而不是静默失败。
 
 截图取自真实构建（`flutter build web --release` 后在 1280×800 视口实点各页面截取，
 深色主题）：框内是 420 × 752 的手机屏，框外是品牌底色。视口窄于 600 时不出现手机框、
@@ -301,15 +306,16 @@ app-dev/
 ## 8. 路线图
 
 **v0.2 — 让它有声音**
-- [ ] 接入 `just_audio` + 真实配音（每个对话行一条），逐句跟读
-- [ ] 生词卡接入 TTS（先离线 Android TTS，再考虑云合成）
+- [x] 浏览器端示范音（TTS）与录音回放（MediaRecorder），逐句跟读 + 三档自评
+- [ ] 移动端接 `just_audio` / `record`，把同一套 `RecorderPort` / `SpeechPlayer` 换成真实实现
+- [ ] 真实配音入库（每个对话行一条，`docs/MATERIALS.md` 有清单）
 - [ ] `shared_preferences` 持久化学习记录与设置
 
 **v0.3 — 让它有内容**
 - [x] 真实课本内容入库：`assets/content/` JSON 包 + `tools/` 构建管线（175 条）
 - [ ] 补齐 69 条缺失的英文 / 马来文译文（改 xlsx 的 `*_en` / `*_ms` 列）
 - [ ] 示例答案由教研定稿（当前 `[draft]` 状态界面会提示「待教研确认」）
-- [ ] 口语练习的录音与回放（v0.2 的音频接入后串起来）
+- [x] 口语练习的录音与回放（Web 端已完成，移动端待 v0.2）
 - [ ] HSK 1–2 词表对齐，生词卡按间隔重复（SRS）排期
 - [ ] 每个岗位 3 个真实工作场景（导游接机、前台入住、餐厅点单）
 
@@ -330,7 +336,7 @@ app-dev/
 - **iOS 缺 `Runner.xcodeproj`**：二进制/工程文件无法手写，需执行一次 `flutter create --platforms=ios .`（README 第 2 节）。
 - **Android 缺 `gradle-wrapper.jar`**：同理，`flutter build apk` 前由 Gradle 自动补齐，或执行一次 `flutter create --platforms=android .`。
 - **无持久化**：杀进程即清零，仅用于演示流程。
-- **无音频**：对话与生词目前只有文字与拼音；175 条内容尚无配音（`MATERIALS.md` 列了录音清单）。
+- **音频仅 Web 可用**：浏览器 TTS 与 MediaRecorder 已接通；Android / iOS 仍是 Fake 实现，175 条内容尚无真实配音（`MATERIALS.md` 列了录音清单）。
 - **内容仍有待补**：69 条缺英文/马来文译文、示例答案多数为草稿；口语练习只做计时 + 自评，不做录音识别。
 - **四个板块里只有「常用表达 / 导览讲解 / 情景对话 / 口语闯关」有真实内容**：讲解目前只有 5 个景点 + 5 个特产，
   槟城与马六甲的部分景点、医院/药房/银行等生活场景尚未入库。

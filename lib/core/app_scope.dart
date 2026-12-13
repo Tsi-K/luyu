@@ -136,8 +136,7 @@ class LearningController extends ChangeNotifier {
   // --- 小测 -----------------------------------------------------------------
   QuizResult? resultFor(String sceneId) => _results[sceneId];
 
-  List<QuizResult> get results =>
-      _results.values.toList(growable: false);
+  List<QuizResult> get results => _results.values.toList(growable: false);
 
   /// 保留同一课的最好成绩。
   void recordResult(QuizResult result) {
@@ -148,12 +147,55 @@ class LearningController extends ChangeNotifier {
     notifyListeners();
   }
 
+  // --- 口语练习 -------------------------------------------------------------
+  final Set<String> _practised = <String>{};
+  final Map<String, int> _selfScores = <String, int>{};
+  int _recordedSeconds = 0;
+
+  /// 练过的口语任务 id（qa.001 / gp.klcc / itin.a 混存）。
+  int get practisedCount => _practised.length;
+
+  bool isPractised(String id) => _practised.contains(id);
+
+  /// 累计录音秒数（本次会话内存态，刷新即清零）。
+  int get recordedSeconds => _recordedSeconds;
+
+  int? selfScoreFor(String id) => _selfScores[id];
+
+  /// 已打分的任务平均自评分（0–6，无评分时返回 null）。
+  double? get averageSelfScore {
+    if (_selfScores.isEmpty) {
+      return null;
+    }
+    final int total = _selfScores.values.fold<int>(0, (int sum, int v) => sum + v);
+    return total / _selfScores.length;
+  }
+
+  void markPractised(String id, {int? selfScore}) {
+    _practised.add(id);
+    if (selfScore != null) {
+      _selfScores[id] = selfScore;
+    }
+    notifyListeners();
+  }
+
+  void addRecordedSeconds(int seconds) {
+    if (seconds <= 0) {
+      return;
+    }
+    _recordedSeconds += seconds;
+    notifyListeners();
+  }
+
   /// 清空本次运行产生的全部学习痕迹（首版仅内存态）。
   void resetAll() {
     _doneTasks.clear();
     _doneScenes.clear();
     _savedVocab.clear();
     _results.clear();
+    _practised.clear();
+    _selfScores.clear();
+    _recordedSeconds = 0;
     notifyListeners();
   }
 

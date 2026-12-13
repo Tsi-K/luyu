@@ -153,7 +153,8 @@ class _QuizPageState extends State<QuizPage> {
                             : context.t('quiz.next'))
                         : context.t('quiz.check'),
                     expand: true,
-                    onPressed: _checked ? _next : (_picked == null ? null : _check),
+                    onPressed:
+                        _checked ? _next : (_picked == null ? null : _check),
                   ),
                 ),
               ),
@@ -235,9 +236,7 @@ class _QuizPageState extends State<QuizPage> {
               letter: String.fromCharCode(65 + i),
               text: q.options[i],
               state: _stateOf(i),
-              onTap: _checked
-                  ? null
-                  : () => setState(() => _picked = i),
+              onTap: _checked ? null : () => setState(() => _picked = i),
             ),
           ),
 
@@ -259,9 +258,8 @@ class _QuizPageState extends State<QuizPage> {
                               ? Icons.check_circle_rounded
                               : Icons.info_rounded,
                           size: 20,
-                          color: _picked == q.answerIndex
-                              ? p.success
-                              : p.warning,
+                          color:
+                              _picked == q.answerIndex ? p.success : p.warning,
                         ),
                         const SizedBox(width: AppSpace.md),
                         Expanded(
@@ -315,9 +313,8 @@ class _QuizPageState extends State<QuizPage> {
 
   Widget _buildResult(BuildContext context) {
     final AppPalette p = context.palette;
-    final double ratio = _questions.isEmpty
-        ? 0.0
-        : _correct / _questions.length;
+    final double ratio =
+        _questions.isEmpty ? 0.0 : _correct / _questions.length;
     final bool passed = ratio >= 0.8;
 
     return AppScrollView(

@@ -1,0 +1,192 @@
+import 'dart:async';
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
+
+import 'audio_port.dart';
+
+/// ============================================================================
+/// Web 实现：调用 web/luyu_audio.js 暴露的 window.luyuAudio
+/// ============================================================================
+/// 只在 Web 编译时被选中（见 audio_factory.dart 的条件导出）。
+/// 页面侧完全不知道这里存在，仍只看到 RecorderPort / SpeechPlayer。
+/// ============================================================================
+
+JSObject? _apiObject() {
+  try {
+    final JSAny? raw = globalContext.getProperty('luyuAudio'.toJS);
+    if (raw is JSObject) {
+      return raw;
+    }
+  } catch (_) {
+    // 脚本没加载或环境不支持时静默降级。
+  }
+  return null;
+}
+
+class _Api {
+  _Api(this.raw);
+
+  final JSObject raw;
+
+  /// 调一个返回 Promise 的方法，等待并把结果转成 Dart 值。
+  Future<Object?> call(String name, [JSAny? arg]) async {
+    final JSAny? res = raw.callMethod<JSAny?>(name.toJS, arg);
+    if (res is JSPromise<JSAny?>) {
+      final JSAny? value = await res.toDart;
+      return value?.dartify();
+    }
+    return null;
+  }
+
+  /// 调一个不关心返回值的同步方法。
+  void fire(String name, [JSAny? arg1, JSAny? arg2]) {
+    raw.callMethod<JSAny?>(name.toJS, arg1, arg2);
+  }
+
+  bool supported(String key) {
+    try {
+      final JSAny? flags = raw.getProperty('supported'.toJS);
+      if (flags is! JSObject) {
+        return false;
+      }
+      final JSAny? flag = flags.getProperty(key.toJS);
+      if (flag is JSBoolean) {
+        return flag.toDart;
+      }
+    } catch (_) {}
+    return false;
+  }
+}
+
+class WebRecorder implements RecorderPort {
+  final StreamController<RecorderState> _states =
+      StreamController<RecorderState>.broadcast();
+  RecorderState _current = RecorderState.idle;
+  Timer? _playbackTimer;
+
+  _Api? get _api {
+    final JSObject? raw = _apiObject();
+    return raw == null ? null : _Api(raw);
+  }
+
+  @override
+  Stream<RecorderState> get state => _states.stream;
+
+  @override
+  RecorderState get current => _current;
+
+  void _emit(RecorderState next) {
+    _current = next;
+    if (!_states.isClosed) {
+      _states.add(next);
+    }
+  }
+
+  @override
+  Future<bool> ensurePermission() async {
+    final _Api? api = _api;
+    if (api == null) {
+      _emit(RecorderState.denied);
+      return false;
+    }
+    final bool ok = await api.call('ensurePermission') == true;
+    if (!ok) {
+      _emit(RecorderState.denied);
+    }
+    return ok;
+  }
+
+  @override
+  Future<void> start() async {
+    final _Api? api = _api;
+    if (api == null) {
+      _emit(RecorderState.denied);
+      return;
+    }
+    _emit(RecorderState.requestingPermission);
+    final bool ok = await api.call('start') == true;
+    if (!_states.isClosed) {
+      _emit(ok ? RecorderState.recording : RecorderState.denied);
+    }
+  }
+
+  @override
+  Future<RecordingClip?> stop() async {
+    final _Api? api = _api;
+    if (api == null) {
+      return null;
+    }
+    final Object? result = await api.call('stop');
+    if (result is! Map) {
+      return null;
+    }
+    final String id = result['id'] as String? ?? '';
+    final num seconds = result['duration'] as num? ?? 0;
+    final RecordingClip clip = RecordingClip(
+      id: id,
+      mime: 'audio/webm',
+      duration: Duration(milliseconds: (seconds * 1000).round()),
+    );
+    _emit(RecorderState.recorded);
+    return clip;
+  }
+
+  @override
+  Future<void> play(RecordingClip clip) async {
+    final _Api? api = _api;
+    if (api == null) {
+      return;
+    }
+    _playbackTimer?.cancel();
+    api.fire('play', clip.id.toJS);
+    _emit(RecorderState.playing);
+    _playbackTimer = Timer(clip.duration, () {
+      if (!_states.isClosed && _current == RecorderState.playing) {
+        _emit(RecorderState.recorded);
+      }
+    });
+  }
+
+  @override
+  Future<void> stopPlayback() async {
+    _playbackTimer?.cancel();
+    if (_current == RecorderState.playing) {
+      _emit(RecorderState.recorded);
+    }
+  }
+
+  @override
+  Future<void> dispose() async {
+    _playbackTimer?.cancel();
+    await _states.close();
+  }
+}
+
+class WebSpeechPlayer implements SpeechPlayer {
+  @override
+  bool get supportsTts {
+    final JSObject? raw = _apiObject();
+    return raw != null && _Api(raw).supported('tts');
+  }
+
+  @override
+  Future<void> speak(String text, {double rate = 1.0}) async {
+    final JSObject? raw = _apiObject();
+    if (raw == null) {
+      return;
+    }
+    _Api(raw).fire('tts', text.toJS, rate.toJS);
+  }
+
+  @override
+  Future<void> stop() async {
+    final JSObject? raw = _apiObject();
+    if (raw != null) {
+      _Api(raw).fire('stopTts');
+    }
+  }
+}
+
+RecorderPort createRecorder() => WebRecorder();
+
+SpeechPlayer createSpeechPlayer() => WebSpeechPlayer();

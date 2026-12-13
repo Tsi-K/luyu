@@ -1,0 +1,128 @@
+import 'dart:async';
+
+import 'audio_port.dart';
+
+/// ============================================================================
+/// 录音器的 Fake 实现
+/// ============================================================================
+/// 用途：单元测试、桌面端演示、没有麦克风的 CI。
+/// 行为刻意做得「可预测」：start 立刻进入 recording，stop 立刻给 1.2 秒的片段，
+/// play 用定时器模拟 300ms 播放后回到 idle —— 测试里 `pump()` 一次即可推进。
+/// ============================================================================
+
+class FakeRecorder implements RecorderPort {
+  FakeRecorder({this.grantPermission = true, this.failOnStart = false});
+
+  final bool grantPermission;
+  final bool failOnStart;
+
+  final StreamController<RecorderState> _states =
+      StreamController<RecorderState>.broadcast();
+  RecorderState _current = RecorderState.idle;
+  RecordingClip? _lastClip;
+  Timer? _playTimer;
+  int _clipSeq = 0;
+
+  @override
+  Stream<RecorderState> get state => _states.stream;
+
+  @override
+  RecorderState get current => _current;
+
+  RecordingClip? get lastClip => _lastClip;
+
+  void _emit(RecorderState next) {
+    _current = next;
+    if (!_states.isClosed) {
+      _states.add(next);
+    }
+  }
+
+  @override
+  Future<bool> ensurePermission() async {
+    if (!grantPermission) {
+      _emit(RecorderState.denied);
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  Future<void> start() async {
+    if (_current == RecorderState.recording) {
+      return;
+    }
+    if (!await ensurePermission()) {
+      return;
+    }
+    if (failOnStart) {
+      _emit(RecorderState.error);
+      return;
+    }
+    _emit(RecorderState.recording);
+  }
+
+  @override
+  Future<RecordingClip?> stop() async {
+    if (_current != RecorderState.recording) {
+      return null;
+    }
+    _clipSeq += 1;
+    _lastClip = RecordingClip(
+      id: 'fake-$_clipSeq',
+      mime: 'audio/fake',
+      duration: const Duration(milliseconds: 1200),
+    );
+    _emit(RecorderState.recorded);
+    return _lastClip;
+  }
+
+  @override
+  Future<void> play(RecordingClip clip) async {
+    _playTimer?.cancel();
+    _emit(RecorderState.playing);
+    _playTimer = Timer(const Duration(milliseconds: 300), () {
+      if (_current == RecorderState.playing) {
+        _emit(RecorderState.recorded);
+      }
+    });
+  }
+
+  @override
+  Future<void> stopPlayback() async {
+    _playTimer?.cancel();
+    if (_current == RecorderState.playing) {
+      _emit(RecorderState.recorded);
+    }
+  }
+
+  @override
+  Future<void> dispose() async {
+    _playTimer?.cancel();
+    await _states.close();
+  }
+}
+
+/// 语音合成 Fake：记录读过的句子，方便断言「点示范音确实调了朗读」。
+class FakeSpeechPlayer implements SpeechPlayer {
+  FakeSpeechPlayer({this.supportsTts = true});
+
+  @override
+  final bool supportsTts;
+
+  final List<String> spoken = <String>[];
+  bool _stopped = false;
+
+  bool get wasStopped => _stopped;
+
+  @override
+  Future<void> speak(String text, {double rate = 1.0}) async {
+    spoken.add(text);
+    _stopped = false;
+  }
+
+  @override
+  Future<void> stop() async {
+    _stopped = true;
+  }
+}

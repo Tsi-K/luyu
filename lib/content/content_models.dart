@@ -28,11 +28,11 @@ class L10n {
   bool get hasTranslation => en.isNotEmpty && ms.isNotEmpty;
 
   L10n copyWith({String? zh, String? pinyin, String? en, String? ms}) => L10n(
-    zh: zh ?? this.zh,
-    pinyin: pinyin ?? this.pinyin,
-    en: en ?? this.en,
-    ms: ms ?? this.ms,
-  );
+        zh: zh ?? this.zh,
+        pinyin: pinyin ?? this.pinyin,
+        en: en ?? this.en,
+        ms: ms ?? this.ms,
+      );
 }
 
 /// 一条可朗读的内容（一句话）。
@@ -109,7 +109,8 @@ class ExpressionModule {
   final int schemaVersion;
   final List<ExpressionGroup> groups;
 
-  factory ExpressionModule.fromJson(Object? json, [String path = 'expressions']) {
+  factory ExpressionModule.fromJson(Object? json,
+      [String path = 'expressions']) {
     final Map<String, dynamic> map = _obj(json, path);
     final List<dynamic> raw = _list(map, 'groups', path);
     return ExpressionModule(
@@ -152,7 +153,8 @@ class GuideScript {
   final String level;
   final String mediaId;
 
-  int get charCount => sentences.fold(0, (int s, ContentItem i) => s + i.text.zh.length);
+  int get charCount =>
+      sentences.fold(0, (int s, ContentItem i) => s + i.text.zh.length);
 
   factory GuideScript.fromJson(Object? json, String path) {
     final Map<String, dynamic> map = _obj(json, path);
@@ -309,7 +311,8 @@ class Rubric {
   final int maxScore;
   final int passScore;
 
-  bool get isComplete => content.isNotEmpty && language.isNotEmpty && fluency.isNotEmpty;
+  bool get isComplete =>
+      content.isNotEmpty && language.isNotEmpty && fluency.isNotEmpty;
 
   factory Rubric.fromJson(Object? json, String path) {
     if (json == null) {
@@ -432,7 +435,8 @@ class OralTask {
       mustInclude: _stringList(map['mustInclude']),
       keywords: _stringList(map['keywords']),
       rubric: Rubric.fromJson(map['rubric'], '$path.rubric'),
-      constraints: ProfileConstraints.fromJson(map['constraints'], '$path.constraints'),
+      constraints:
+          ProfileConstraints.fromJson(map['constraints'], '$path.constraints'),
       sourceRef: _str(map['sourceRef']),
     );
   }
@@ -650,7 +654,8 @@ List<dynamic> _list(Map<String, dynamic> map, String key, String path) {
   return value;
 }
 
-List<Object?> _rawList(Object? value) => value is List ? value : const <Object?>[];
+List<Object?> _rawList(Object? value) =>
+    value is List ? value : const <Object?>[];
 
 int _requireInt(Map<String, dynamic> map, String key, String path) {
   final Object? value = map[key];
