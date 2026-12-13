@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../../content/content_models.dart';
+import '../../content/content_repository.dart';
+import '../../content/content_scope.dart';
 import '../../core/app_scope.dart';
-import '../../core/glyphs.dart';
 import '../../core/router.dart';
-import '../../data/mock_data.dart';
-import '../../data/models.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_empty_state.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_tag.dart';
-import '../../design/widgets/placeholders.dart';
 
-/// 场景课程列表：搜索 + 主题/难度筛选 + 卡片列表。
+/// 场景课列表：直接读内容包里的情景对话（`dialogue.json`）。
+///
+/// 之前这里是模板期留下的 mock 课程，点进去的讲解页没有音频；现在列表与
+/// 详情页共用同一份内容与同一条 `media.json` 音频，点开任意一组都能逐句听。
 class CoursesPage extends StatefulWidget {
   const CoursesPage({super.key, this.embedded = false});
 
@@ -26,8 +28,8 @@ class CoursesPage extends StatefulWidget {
 
 class _CoursesPageState extends State<CoursesPage> {
   final TextEditingController _search = TextEditingController();
-  String? _theme;
-  Level? _level;
+  String? _topic;
+  String? _level;
 
   @override
   void dispose() {
@@ -36,26 +38,32 @@ class _CoursesPageState extends State<CoursesPage> {
   }
 
   bool get _hasFilter =>
-      _search.text.trim().isNotEmpty || _theme != null || _level != null;
+      _search.text.trim().isNotEmpty || _topic != null || _level != null;
 
-  List<Scene> _filter() {
+  List<DialogueScene> _filter(List<DialogueScene> all) {
     final String q = _search.text.trim().toLowerCase();
-    return MockData.scenes.where((Scene s) {
+    return all.where((DialogueScene s) {
       final bool byQuery = q.isEmpty ||
           s.title.zh.toLowerCase().contains(q) ||
           s.title.en.toLowerCase().contains(q) ||
-          s.subtitle.zh.toLowerCase().contains(q) ||
-          s.roleId.contains(q);
-      final bool byTheme = _theme == null || s.theme.name == _theme;
+          _topicLabel(s.topic).contains(q);
+      final bool byTopic = _topic == null || s.topic == _topic;
       final bool byLevel = _level == null || s.level == _level;
-      return byQuery && byTheme && byLevel;
+      return byQuery && byTopic && byLevel;
     }).toList(growable: false);
   }
+
+  static const List<String> _topics = <String>[
+    'directions',
+    'payment',
+    'time',
+    'food',
+  ];
 
   void _clear() {
     setState(() {
       _search.clear();
-      _theme = null;
+      _topic = null;
       _level = null;
     });
   }
@@ -63,7 +71,8 @@ class _CoursesPageState extends State<CoursesPage> {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    final List<Scene> scenes = _filter();
+    final ContentLoadResult content = ContentScope.of(context);
+    final List<DialogueScene> scenes = _filter(content.bundle.dialogue.scenes);
 
     return Scaffold(
       backgroundColor: p.canvas,
@@ -73,7 +82,7 @@ class _CoursesPageState extends State<CoursesPage> {
           children: <Widget>[
             AppTopBar(
               title: context.t('course.title'),
-              subtitle: context.t('course.subtitle'),
+              subtitle: '情景对话 · 点开即可逐句听',
               back: !widget.embedded,
               border: false,
             ),
@@ -92,28 +101,25 @@ class _CoursesPageState extends State<CoursesPage> {
             const SizedBox(height: AppSpace.md),
             SizedBox(
               height: 38,
-              // 主题多于一屏时右缘渐隐，读起来是「可横向滑动」而不是被切掉。
               child: _EdgeFade(
                 child: ListView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpace.page,
-                  ),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: AppSpace.page),
                   children: <Widget>[
                     AppChoiceChip(
                       label: context.t('common.all'),
-                      selected: _theme == null,
-                      onTap: () => setState(() => _theme = null),
+                      selected: _topic == null,
+                      onTap: () => setState(() => _topic = null),
                     ),
-                    for (final LessonTheme theme in LessonTheme.values)
+                    for (final String topic in _topics)
                       Padding(
                         padding: const EdgeInsets.only(left: AppSpace.sm),
                         child: AppChoiceChip(
-                          label: theme.label,
-                          selected: _theme == theme.name,
+                          label: _topicLabel(topic),
+                          selected: _topic == topic,
                           onTap: () => setState(
-                            () => _theme =
-                                _theme == theme.name ? null : theme.name,
+                            () => _topic = _topic == topic ? null : topic,
                           ),
                         ),
                       ),
@@ -126,15 +132,13 @@ class _CoursesPageState extends State<CoursesPage> {
               height: 38,
               child: ListView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpace.page,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.page),
                 children: <Widget>[
-                  for (final Level level in Level.values)
+                  for (final String level in <String>['A0', 'A1', 'A2'])
                     Padding(
                       padding: const EdgeInsets.only(right: AppSpace.sm),
                       child: AppChoiceChip(
-                        label: '${level.code} · ${level.label}',
+                        label: level,
                         selected: _level == level,
                         onTap: () => setState(
                           () => _level = _level == level ? null : level,
@@ -149,7 +153,7 @@ class _CoursesPageState extends State<CoursesPage> {
               child: scenes.isEmpty
                   ? AppEmptyState(
                       title: context.t('course.empty'),
-                      message: context.t('course.emptyHint'),
+                      message: '试试清空筛选，或换一个主题',
                       actionLabel: _hasFilter ? '清空筛选' : null,
                       onAction: _hasFilter ? _clear : null,
                     )
@@ -166,7 +170,7 @@ class _CoursesPageState extends State<CoursesPage> {
                         separatorBuilder: (BuildContext context, int index) =>
                             const SizedBox(height: AppSpace.md),
                         itemBuilder: (BuildContext context, int index) =>
-                            _SceneRow(scene: scenes[index]),
+                            _DialogueRow(scene: scenes[index]),
                       ),
                     ),
             ),
@@ -175,6 +179,154 @@ class _CoursesPageState extends State<CoursesPage> {
       ),
     );
   }
+}
+
+String _topicLabel(String topic) {
+  switch (topic) {
+    case 'payment':
+      return context_topic('付款');
+    case 'time':
+      return context_topic('时间');
+    case 'food':
+      return context_topic('点餐');
+    default:
+      return context_topic('问路');
+  }
+}
+
+/// 纯函数，避免在 const 上下文里依赖 BuildContext。
+String context_topic(String zh) => zh;
+
+IconData _topicIconData(String topic) {
+  switch (topic) {
+    case 'payment':
+      return Icons.payments_outlined;
+    case 'time':
+      return Icons.schedule_rounded;
+    case 'food':
+      return Icons.restaurant_outlined;
+    default:
+      return Icons.map_outlined;
+  }
+}
+
+class _DialogueRow extends StatelessWidget {
+  const _DialogueRow({required this.scene});
+
+  final DialogueScene scene;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final bool done = context.learning.isItemDone('dlg.${scene.id}');
+
+    return AppCard(
+      padding: EdgeInsets.zero,
+      clip: true,
+      onTap: () => Routes.openDialogue(context, scene),
+      child: SizedBox(
+        height: 124,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Container(
+              width: 96,
+              decoration: BoxDecoration(
+                color: p.primary.withValues(alpha: 0.10),
+              ),
+              child: Icon(
+                _topicIconData(scene.topic),
+                size: 34,
+                color: p.primary,
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.md + 2,
+                  AppSpace.md,
+                  AppSpace.md,
+                  AppSpace.md,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        AppTag(
+                          label: _topicLabel(scene.topic),
+                          dense: true,
+                          icon: _topicIconData(scene.topic),
+                        ),
+                        const SizedBox(width: AppSpace.sm),
+                        AppTag(label: scene.level, dense: true),
+                        const Spacer(),
+                        if (done)
+                          AppTag(
+                            label: '已学',
+                            tone: AppTagTone.success,
+                            dense: true,
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      scene.title.zh,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.tt.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      [scene.title.en, scene.title.ms]
+                          .firstWhere((String s) => s.isNotEmpty,
+                              orElse: () => scene.title.pinyin)
+                          .ifEmpty(scene.title.pinyin),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.tt.bodySmall?.copyWith(
+                        color: p.inkMuted,
+                      ),
+                    ),
+                    const Spacer(),
+                    Row(
+                      children: <Widget>[
+                        Icon(Icons.volume_up_rounded,
+                            size: 14, color: p.primary),
+                        const SizedBox(width: 4),
+                        Text(
+                          '示范音已接入',
+                          style:
+                              context.tt.labelSmall?.copyWith(color: p.primary),
+                        ),
+                        const SizedBox(width: AppSpace.md),
+                        Icon(Icons.chat_bubble_outline_rounded,
+                            size: 13, color: p.inkMuted),
+                        const SizedBox(width: 3),
+                        Text(
+                          '${scene.exchanges.length} 组',
+                          style: context.tt.labelSmall
+                              ?.copyWith(color: p.inkMuted),
+                        ),
+                        const Spacer(),
+                        Icon(Icons.chevron_right_rounded,
+                            size: 18, color: p.inkMuted),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+extension _EmptyFallback on String {
+  String ifEmpty(String fallback) => isEmpty ? fallback : this;
 }
 
 class _SearchField extends StatelessWidget {
@@ -215,142 +367,16 @@ class _SearchField extends StatelessWidget {
                 isDense: true,
                 border: InputBorder.none,
                 hintText: hint,
-                hintStyle: context.tt.bodyMedium?.copyWith(
-                  color: p.inkMuted,
-                ),
+                hintStyle: context.tt.bodyMedium?.copyWith(color: p.inkMuted),
               ),
             ),
           ),
           if (controller.text.isNotEmpty)
             GestureDetector(
               onTap: onClear,
-              child: Icon(
-                Icons.close_rounded,
-                size: 18,
-                color: p.inkMuted,
-              ),
+              child: Icon(Icons.close_rounded, size: 18, color: p.inkMuted),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _SceneRow extends StatelessWidget {
-  const _SceneRow({required this.scene});
-
-  final Scene scene;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    final bool done = context.learning.isSceneDone(scene.id);
-    final QuizResult? result = context.learning.resultFor(scene.id);
-
-    return AppCard(
-      padding: EdgeInsets.zero,
-      clip: true,
-      onTap: () => Routes.openLesson(context, scene.id),
-      child: SizedBox(
-        height: 136,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            SceneCover(
-              tone: CoverPalette.byIndex(scene.toneIndex),
-              variant: scene.artVariant,
-              height: 136,
-              width: 104,
-              radius: 0,
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.md + 2,
-                  AppSpace.md,
-                  AppSpace.md,
-                  AppSpace.md,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        AppTag(
-                          label: scene.theme.label,
-                          dense: true,
-                          icon: themeGlyph(scene.theme.name),
-                        ),
-                        const Spacer(),
-                        if (done)
-                          const AppTag(
-                            label: '已完成',
-                            tone: AppTagTone.success,
-                            dense: true,
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      scene.title.of(context.language),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.tt.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      scene.subtitle.of(context.language),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.tt.bodySmall?.copyWith(
-                        color: p.inkMuted,
-                      ),
-                    ),
-                    const Spacer(),
-                    Row(
-                      children: <Widget>[
-                        Icon(Icons.schedule_rounded,
-                            size: 13, color: p.inkMuted),
-                        const SizedBox(width: 3),
-                        Text(
-                          '${scene.minutes}${context.t('common.minutes')}',
-                          style: context.tt.labelSmall?.copyWith(
-                            color: p.inkMuted,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpace.sm),
-                        Text(
-                          '${scene.level.code} · ${scene.vocabIds.length}'
-                          '${context.t('common.words')}',
-                          style: context.tt.labelSmall?.copyWith(
-                            color: p.inkMuted,
-                          ),
-                        ),
-                        const Spacer(),
-                        if (result != null)
-                          Text(
-                            '${(result.ratio * 100).round()}%',
-                            style: context.tt.labelSmall?.copyWith(
-                              color: p.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          )
-                        else
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            size: 18,
-                            color: p.inkMuted,
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/account.dart';
+import '../../core/app_meta.dart';
+import '../../core/update_checker.dart';
 
 import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
@@ -27,6 +32,7 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final LocalAccount? account = context.account.account;
     final List<Vocab> saved = context.learning.savedVocabIds.isEmpty
         ? const <Vocab>[]
         : MockData.vocab
@@ -41,7 +47,7 @@ class ProfilePage extends StatelessWidget {
           children: <Widget>[
             AppTopBar(
               eyebrow: context.t('profile.title'),
-              title: MockData.learnerName,
+              title: account?.name ?? MockData.learnerName,
               border: false,
               back: !embedded,
             ),
@@ -51,7 +57,7 @@ class ProfilePage extends StatelessWidget {
                   AppSpace.page,
                   AppSpace.xs,
                   AppSpace.page,
-                  AppSpace.x3l,
+                  AppSpace.x3l + 48,
                 ),
                 children: <Widget>[
                   // --- 身份卡 -------------------------------------------
@@ -68,7 +74,7 @@ class ProfilePage extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Text(
-                                MockData.learnerName,
+                                account?.name ?? MockData.learnerName,
                                 style: context.tt.titleMedium?.copyWith(
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -104,6 +110,47 @@ class ProfilePage extends StatelessWidget {
                               ),
                             ],
                           ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // --- 账号与更新 ----------------------------------------
+                  const SizedBox(height: AppSpace.md),
+                  AppCard(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+                    child: Column(
+                      children: <Widget>[
+                        AppListTile(
+                          leading: AppTileGlyph(
+                            icon: Icons.person_outline_rounded,
+                            size: 36,
+                          ),
+                          title: context.t('account.title'),
+                          subtitle: account == null
+                              ? context.t('account.missing')
+                              : '${account.name} · ${account.city} · ${account.level}',
+                          trailing: const Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                          ),
+                          showDivider: true,
+                          onTap: () => _openAccountSheet(context),
+                        ),
+                        AppListTile(
+                          leading: AppTileGlyph(
+                            icon: Icons.system_update_alt_rounded,
+                            size: 36,
+                          ),
+                          title: context.t('update.title'),
+                          subtitle:
+                              '${context.t('update.current')} v${AppMeta.version}',
+                          trailing: const Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                          ),
+                          onTap: () => _openUpdateDialog(context),
                         ),
                       ],
                     ),
@@ -269,7 +316,7 @@ class ProfilePage extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              'v0.1.0',
+                              'v${AppMeta.version}',
                               style: context.tt.labelSmall?.copyWith(
                                 color: p.inkMuted,
                               ),
@@ -303,6 +350,248 @@ class ProfilePage extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Future<void> _openAccountSheet(BuildContext context) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: context.palette.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+      ),
+      builder: (BuildContext ctx) => _AccountSheet(
+        initial: context.account.account,
+      ),
+    );
+  }
+
+  Future<void> _openUpdateDialog(BuildContext context) {
+    return showDialog<void>(
+      context: context,
+      builder: (BuildContext ctx) => const _UpdateDialog(),
+    );
+  }
+}
+
+/// 首次使用时填写的学习档案（不联网、不注册）。
+class _AccountSheet extends StatefulWidget {
+  const _AccountSheet({this.initial});
+
+  final LocalAccount? initial;
+
+  @override
+  State<_AccountSheet> createState() => _AccountSheetState();
+}
+
+class _AccountSheetState extends State<_AccountSheet> {
+  late final TextEditingController _name =
+      TextEditingController(text: widget.initial?.name ?? '');
+  late final TextEditingController _city =
+      TextEditingController(text: widget.initial?.city ?? '吉隆坡');
+  late String _level = widget.initial?.level ?? 'A1';
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _city.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final String name = _name.text.trim();
+    if (name.isEmpty || _saving) {
+      return;
+    }
+    setState(() => _saving = true);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    await context.account.save(name: name, city: _city.text, level: _level);
+    if (!mounted) {
+      return;
+    }
+    Navigator.of(context).pop();
+    messenger.showSnackBar(
+      SnackBar(content: Text(context.t('account.saved'))),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Padding(
+      padding: EdgeInsets.only(
+        left: AppSpace.page,
+        right: AppSpace.page,
+        top: AppSpace.lg,
+        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpace.xl,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            context.t('account.create'),
+            style: context.tt.titleLarge,
+          ),
+          const SizedBox(height: AppSpace.xs),
+          Text(
+            context.t('account.privacy'),
+            style: context.tt.bodySmall?.copyWith(color: p.inkMuted),
+          ),
+          const SizedBox(height: AppSpace.lg),
+          TextField(
+            controller: _name,
+            autofocus: widget.initial == null,
+            style: context.tt.bodyLarge,
+            decoration: InputDecoration(
+              labelText: context.t('account.name'),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: AppSpace.md),
+          TextField(
+            controller: _city,
+            style: context.tt.bodyLarge,
+            decoration: InputDecoration(
+              labelText: context.t('account.city'),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: AppSpace.lg),
+          Text(
+            context.t('account.level'),
+            style: context.tt.labelMedium?.copyWith(color: p.inkMuted),
+          ),
+          const SizedBox(height: AppSpace.sm),
+          Wrap(
+            spacing: AppSpace.sm,
+            runSpacing: AppSpace.sm,
+            children: <Widget>[
+              for (final String level in <String>['A0', 'A1', 'A2'])
+                ChoiceChip(
+                  label: Text(level),
+                  selected: _level == level,
+                  onSelected: (_) => setState(() => _level = level),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.xl),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _saving ? null : _save,
+              child: Text(context.t('account.save')),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 「检查更新」：比较 GitHub Releases 最新 tag 与 [AppMeta.version]。
+///
+/// 原生端给出对应安装包直链；网页版没有可替换的包，只提示刷新或下载 zip。
+class _UpdateDialog extends StatefulWidget {
+  const _UpdateDialog();
+
+  @override
+  State<_UpdateDialog> createState() => _UpdateDialogState();
+}
+
+class _UpdateDialogState extends State<_UpdateDialog> {
+  late final Future<ReleaseInfo?> _future = UpdateChecker().latest();
+
+  Future<void> _open(String url) async {
+    final Uri uri = Uri.parse(url);
+    final bool ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(url)),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final UpdatePlatform platform = detectUpdatePlatform();
+    return AlertDialog(
+      title: Text(context.t('update.title')),
+      content: FutureBuilder<ReleaseInfo?>(
+        future: _future,
+        builder: (BuildContext context, AsyncSnapshot<ReleaseInfo?> snap) {
+          if (snap.connectionState == ConnectionState.waiting) {
+            return const SizedBox(
+              height: 72,
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+          final ReleaseInfo? info = snap.data;
+          if (info == null) {
+            return Text(
+              context.t('update.unreachable'),
+              style: context.tt.bodyMedium?.copyWith(color: p.inkSecondary),
+            );
+          }
+          final bool newer = compareVersions(info.version, AppMeta.version) > 0;
+          final String? download = info.downloadFor(platform);
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                '${context.t('update.current')} v${AppMeta.version}',
+                style: context.tt.bodySmall?.copyWith(color: p.inkMuted),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                newer
+                    ? '${context.t('update.latest')} v${info.version}'
+                    : context.t('update.upToDate'),
+                style: context.tt.titleSmall,
+              ),
+              if (info.notes.trim().isNotEmpty) ...<Widget>[
+                const SizedBox(height: AppSpace.sm),
+                Text(
+                  info.notes.trim(),
+                  maxLines: 5,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.tt.bodySmall?.copyWith(color: p.inkSecondary),
+                ),
+              ],
+              if (newer && download == null) ...<Widget>[
+                const SizedBox(height: AppSpace.sm),
+                Text(
+                  context.t('update.webHint'),
+                  style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => _open(AppMeta.releasesUrl),
+          child: Text(context.t('update.openReleases')),
+        ),
+        FutureBuilder<ReleaseInfo?>(
+          future: _future,
+          builder: (BuildContext context, AsyncSnapshot<ReleaseInfo?> snap) {
+            final ReleaseInfo? info = snap.data;
+            final bool newer = info != null &&
+                compareVersions(info.version, AppMeta.version) > 0;
+            final String? url = info?.downloadFor(detectUpdatePlatform());
+            return FilledButton(
+              onPressed: newer && url != null ? () => _open(url) : null,
+              child: Text(context.t('update.download')),
+            );
+          },
+        ),
+      ],
     );
   }
 }

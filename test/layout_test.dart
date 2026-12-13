@@ -126,20 +126,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
 
-    // ---- 5. 生词卡 ----------------------------------------------------
-    await tester.tap(find.byIcon(Icons.style_outlined).first);
+    // 回到场景课列表（底栏仍在，可直接切页签）。
+    await goBack(tester);
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
-    await goBack(tester);
 
-    // ---- 6. 小测 ------------------------------------------------------
-    await tester.tap(find.byIcon(Icons.check_circle_outline_rounded));
-    await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
-    await goBack(tester);
-    await goBack(tester);
-
-    // ---- 7. 学习进度 --------------------------------------------------
+    // ---- 5. 学习进度 --------------------------------------------------
     await tester.tap(find.descendant(of: nav, matching: find.text('进度')));
     await tester.pumpAndSettle();
     expect(find.text('四大板块完成度'), findsOneWidget);
@@ -149,7 +140,7 @@ void main() {
       reason: '板块标题左边界应与正文一致',
     );
 
-    // ---- 8. 我的 ------------------------------------------------------
+    // ---- 6. 我的 ------------------------------------------------------
     await tester.tap(find.descendant(of: nav, matching: find.text('我的')));
     await tester.pumpAndSettle();
     expect(
@@ -163,7 +154,7 @@ void main() {
       reason: '「我的」页第一张卡片左边界应与标题一致',
     );
 
-    // ---- 9. 设置 ------------------------------------------------------
+    // ---- 7. 设置 ------------------------------------------------------
     // 「我的」页较长：先滚到设置项再点（ListView 只构建可见子项）。
     await tester.scrollUntilVisible(
       find.byIcon(Icons.language_rounded),

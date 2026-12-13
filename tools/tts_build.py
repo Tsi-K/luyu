@@ -76,6 +76,30 @@ def collect_lines() -> list[dict]:
                     rate=RATE_GUIDE,
                 )
             )
+
+    # 口语练习：随机问答只给「问题」配音（示范答案是草稿，不配音）。
+    for task in load_json("oral.json")["tasks"]:
+        if task.get("type") != "randomQa":
+            continue
+        lines.append(
+            dict(
+                id=f"{task['id']}.q",
+                text=task["prompt"]["zh"],
+                voice=VOICE_WOMAN,
+                rate=RATE_DIALOGUE,
+            )
+        )
+
+    # 词表：单词发音，跟表达同一档语速。
+    for entry in load_json("lexicon.json")["entries"]:
+        lines.append(
+            dict(
+                id=entry["id"],
+                text=entry["zh"],
+                voice=VOICE_WOMAN,
+                rate=RATE_EXP,
+            )
+        )
     return lines
 
 

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../audio/audio_scope.dart';
 import '../../content/content_models.dart';
 import '../../content/content_scope.dart';
 import '../../core/app_scope.dart';
@@ -118,6 +119,18 @@ class _RandomQaPageState extends State<RandomQaPage> {
     });
   }
 
+  /// 先播预制示范音，没有音频时退回系统 TTS。
+  Future<void> _play() async {
+    final String? asset =
+        ContentScope.of(context).bundle.media.audioFor('${_task.id}.q');
+    if (asset != null && await context.speech.playAsset(asset)) {
+      return;
+    }
+    if (context.speech.supportsTts) {
+      await context.speech.speak(_task.prompt.zh, rate: 0.9);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
@@ -178,6 +191,13 @@ class _RandomQaPageState extends State<RandomQaPage> {
                             const SizedBox(width: AppSpace.sm),
                             AppTag(label: task.level, dense: true),
                             const Spacer(),
+                            IconButton(
+                              tooltip: context.t('detail.listen'),
+                              visualDensity: VisualDensity.compact,
+                              icon: Icon(Icons.volume_up_rounded,
+                                  size: 18, color: p.primary),
+                              onPressed: _play,
+                            ),
                             if (practised)
                               AppTag(
                                 label: context.t('practice.done'),

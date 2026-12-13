@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'account.dart';
+
 import '../data/mock_data.dart';
 import '../data/models.dart';
 import 'app_language.dart';
@@ -327,19 +329,39 @@ class LearningController extends ChangeNotifier {
 
 /// 依赖注入 + 变更通知。放在 MaterialApp 之上，Navigator 内的页面都能取到。
 class AppScope extends InheritedNotifier<Listenable> {
-  AppScope({
+  factory AppScope({
+    Key? key,
+    required SettingsController settings,
+    required LearningController learning,
+    AccountController? account,
+    required Widget child,
+  }) {
+    // 测试里多数场景不关心账号，省略时给一个空控制器，页面不会崩。
+    final AccountController resolved = account ?? AccountController();
+    return AppScope._(
+      key: key,
+      settings: settings,
+      learning: learning,
+      account: resolved,
+      child: child,
+    );
+  }
+
+  AppScope._({
     Key? key,
     required this.settings,
     required this.learning,
+    required this.account,
     required Widget child,
   }) : super(
           key: key,
-          notifier: Listenable.merge(<Listenable>[settings, learning]),
+          notifier: Listenable.merge(<Listenable>[settings, learning, account]),
           child: child,
         );
 
   final SettingsController settings;
   final LearningController learning;
+  final AccountController account;
 
   static AppScope of(BuildContext context) {
     final AppScope? scope =
@@ -356,6 +378,8 @@ extension AppScopeContext on BuildContext {
   SettingsController get settings => AppScope.of(this).settings;
 
   LearningController get learning => AppScope.of(this).learning;
+
+  AccountController get account => AppScope.of(this).account;
 
   Strings get s => AppScope.of(this).settings.strings;
 

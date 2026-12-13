@@ -6,6 +6,7 @@ import 'audio/audio_port.dart';
 import 'audio/audio_scope.dart';
 import 'content/content_repository.dart';
 import 'content/content_scope.dart';
+import 'core/account.dart';
 import 'core/app_scope.dart';
 import 'design/app_theme.dart';
 import 'design/tokens.dart';
@@ -37,6 +38,7 @@ class LuyuApp extends StatefulWidget {
 class _LuyuAppState extends State<LuyuApp> {
   final SettingsController _settings = SettingsController();
   final LearningController _learning = LearningController();
+  final AccountController _account = AccountController();
   late final ContentRepository _content =
       widget.repository ?? ContentRepository.bundle();
   late final RecorderPort _recorder = widget.recorder ?? createRecorder();
@@ -44,9 +46,17 @@ class _LuyuAppState extends State<LuyuApp> {
   late Future<ContentLoadResult> _load = _content.load();
 
   @override
+  void initState() {
+    super.initState();
+    // 读本机学习档案；没有就等「我的」页引导创建，不阻断首屏。
+    _account.load();
+  }
+
+  @override
   void dispose() {
     _settings.dispose();
     _learning.dispose();
+    _account.dispose();
     _recorder.dispose();
     super.dispose();
   }
@@ -62,6 +72,7 @@ class _LuyuAppState extends State<LuyuApp> {
     return AppScope(
       settings: _settings,
       learning: _learning,
+      account: _account,
       child: AudioScope(
         recorder: _recorder,
         player: _player,
