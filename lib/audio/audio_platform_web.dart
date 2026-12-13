@@ -29,13 +29,21 @@ class _Api {
   final JSObject raw;
 
   /// 调一个返回 Promise 的方法，等待并把结果转成 Dart 值。
+  ///
+  /// 浏览器侧拒绝（权限被拒、设备被占用、浏览器不支持）时 JS 会 throw 或
+  /// reject Promise；这里统一收敛成 null，由调用方降级成「不可用」状态，
+  /// 不让异常冒到 UI 层变成红屏。
   Future<Object?> call(String name, [JSAny? arg]) async {
-    final JSAny? res = raw.callMethod<JSAny?>(name.toJS, arg);
-    if (res is JSPromise<JSAny?>) {
-      final JSAny? value = await res.toDart;
-      return value?.dartify();
+    try {
+      final JSAny? res = raw.callMethod<JSAny?>(name.toJS, arg);
+      if (res is JSPromise<JSAny?>) {
+        final JSAny? value = await res.toDart;
+        return value?.dartify();
+      }
+      return null;
+    } catch (_) {
+      return null;
     }
-    return null;
   }
 
   /// 调一个不关心返回值的同步方法。

@@ -288,6 +288,15 @@ class _FollowReadBarState extends State<FollowReadBar> {
       );
       return;
     }
-    await speech.speak(_demoText);
+    try {
+      await speech.speak(_demoText);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('follow.unsupported'))),
+      );
+    }
   }
 }
