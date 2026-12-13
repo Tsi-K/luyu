@@ -4,7 +4,18 @@
 > 本仓库是**可运行的产品框架**：设计系统、页面骨架、假数据与路由全部就位，真素材与真实后端留待后续替换。
 
 <p align="center">
-  <em>旅语 · Luyu · Bahasa Cina untuk industri pelancongan</em>
+  <a href="https://github.com/Tsi-K/luyu/actions/workflows/flutter.yml"><img src="https://github.com/Tsi-K/luyu/actions/workflows/flutter.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/Tsi-K/luyu/releases"><img src="https://img.shields.io/github/v/release/Tsi-K/luyu?label=release" alt="Release"></a>
+  <img src="https://img.shields.io/badge/Flutter-3.50.1-02569B?logo=flutter" alt="Flutter">
+  <img src="https://img.shields.io/badge/platforms-Web%20%C2%B7%20Android%20%C2%B7%20Windows-2F6F66" alt="platforms">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2F6F66" alt="MIT"></a>
+</p>
+
+<p align="center">
+  <a href="https://tsi-k.github.io/luyu/">在线体验（Web 版）</a> ·
+  <a href="https://github.com/Tsi-K/luyu/releases">下载安装包</a> ·
+  <a href="docs/screenshots/">页面截图</a> ·
+  <a href="docs/CONTENT.md">内容管线</a>
 </p>
 
 <p align="center">
