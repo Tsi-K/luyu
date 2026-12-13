@@ -75,6 +75,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # flutter-action 的 setup.sh 依赖 unzip，windows-latest 近期镜像已移除该工具
+      - name: Install unzip
+        shell: pwsh
+        run: choco install unzip -y --no-progress
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
