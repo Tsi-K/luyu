@@ -15,22 +15,18 @@ API = f"https://api.github.com/repos/Tsi-K/luyu/actions/runs?branch={REF}&per_pa
 
 
 def fetch() -> dict:
-    req = urllib.request.Request(
-        API,
-        headers={
-            "Authorization": f"Bearer {TOKEN}",
-            "Accept": "application/vnd.github+json",
-            "User-Agent": "luyu-ci-watch",
-        },
-    )
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "luyu-ci-watch",
+    }
+    if TOKEN:
+        headers["Authorization"] = f"Bearer {TOKEN}"
+    req = urllib.request.Request(API, headers=headers)
     with urllib.request.urlopen(req, timeout=20) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
 def main() -> int:
-    if not TOKEN.startswith(("ghp_", "github_pat_")):
-        print("missing/invalid TSI_PAT", file=sys.stderr)
-        return 2
     last = None
     for i in range(1, 41):
         try:

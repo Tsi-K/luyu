@@ -37,7 +37,7 @@
 | 平台 | 一键下载 | 怎么用 |
 | --- | --- | --- |
 | **Windows** | **[↓ luyu-windows.zip](https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip)** | 解压到任意文件夹，双击里面的 `luyu.exe`。免安装、不写注册表；首次打开若被 SmartScreen 拦，点「更多信息 → 仍要运行」 |
-| **Android** | **[↓ app-release.apk](https://github.com/Tsi-K/luyu/releases/latest/download/app-release.apk)** | 手机上点开下载，允许「安装未知应用」，装完即用 |
+| **Android** | **[↓ luyu-android.apk](https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk)** | 手机上点开下载，允许「安装未知应用」，装完即用 |
 | **网页** | **[直接打开在线版](https://tsi-k.github.io/luyu/)** | 浏览器里全功能可用（跟读打分、示范音都在本机跑，不上传）。下载 `luyu-web.zip` 需要本地起服务（`python -m http.server`），双击 `index.html` 打不开是浏览器安全限制 |
 
 > 上面三个链接永远指向**最新一次 Release**，不用每次回来找版本号。

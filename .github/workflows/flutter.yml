@@ -174,7 +174,8 @@ jobs:
         run: |
           cd dist/web && zip -qr ../../luyu-web.zip . && cd ../..
           cd dist/windows && zip -qr ../../luyu-windows.zip . && cd ../..
-          ls -lh *.zip
+          mv dist/android/app-release.apk dist/android/luyu-android.apk
+          ls -lh *.zip dist/android/*.apk
 
       - name: Read release notes
         id: notes
@@ -192,7 +193,7 @@ jobs:
           files: |
             luyu-web.zip
             luyu-windows.zip
-            dist/android/app-release.apk
+            dist/android/luyu-android.apk
           draft: false
           prerelease: false
 

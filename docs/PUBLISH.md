@@ -49,7 +49,7 @@ Release 正文自动取 `docs/release-notes-v0.1.0.md`，资产是：
 
 - `luyu-web-v0.1.0.zip` — 解压到任意静态目录，`python -m http.server` 即用
 - `luyu-windows-v0.1.0.zip` — 解压后双击 `luyu.exe`（需与 `data/`、dll 同目录）
-- `app-release.apk` — Android 安装包（首次安装需允许「未知来源」）
+- `luyu-android.apk` — Android 安装包（首次安装需允许「未知来源」）
 
 ## 3. 需要你在网页上点两下的设置
 
