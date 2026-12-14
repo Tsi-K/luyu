@@ -97,5 +97,7 @@ python tools/tts_build.py --force --provider edge
 
 1. 69 条条目缺 `en` / `ms` 译文（`content_report.md` 末尾有完整清单）。
 2. 18 条随机问答里 14 条参考答案是 `[draft]`，界面会显示「待教研确认」。
-3. 130 条示范音是 Edge TTS 演示版，音质仅供内测；正式发布前按 `MATERIALS.md` 第 2 节替换。
+3. 188 条示范音是 Edge TTS 演示版，音质仅供内测；正式发布前按 `MATERIALS.md` 第 2 节替换。
+4. 10 张讲解配图来自 Wikimedia Commons（CC0 / CC BY / CC BY-SA），逐张出处见 `docs/IMAGE_CREDITS.md`；
+   图片只用于讲解练习页顶部的专题配图，不用于商业宣传物料前请再核对许可条款。
 4. 讲解只覆盖 5 个景点 + 5 个特产，槟城只进了「极乐寺」相关的讲解一句，城市维度尚不完整。
