@@ -6,7 +6,6 @@ import '../core/app_scope.dart';
 import '../features/board/board_page.dart';
 import '../features/courses/courses_page.dart';
 import '../features/detail/content_detail_page.dart';
-import '../features/lesson/lesson_page.dart';
 import '../features/onboarding/onboarding_page.dart';
 import '../features/oral/oral_task_page.dart';
 import '../features/practice/guide_practice_page.dart';
@@ -15,7 +14,6 @@ import '../features/practice/random_qa_page.dart';
 import '../features/profile/profile_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/progress/progress_page.dart';
-import '../features/quiz/quiz_page.dart';
 import '../features/shell/app_shell.dart';
 import 'onboarding_store.dart';
 import '../features/vocab/vocab_page.dart';
@@ -36,9 +34,7 @@ class Routes {
   static const String onboarding = '/onboarding';
   static const String shell = '/shell';
   static const String courses = '/courses';
-  static const String lesson = '/lesson';
   static const String vocab = '/vocab';
-  static const String quiz = '/quiz';
   static const String progress = '/progress';
   static const String profile = '/profile';
   static const String settings = '/settings';
@@ -72,18 +68,6 @@ class Routes {
   static Future<void> openCourses(BuildContext context) {
     return Navigator.of(context).push<void>(
       _material<void>(const CoursesPage(), courses),
-    );
-  }
-
-  static Future<void> openLesson(BuildContext context, String sceneId) {
-    return Navigator.of(context).push<void>(
-      _material<void>(LessonPage(sceneId: sceneId), lesson),
-    );
-  }
-
-  static Future<void> openQuiz(BuildContext context, String sceneId) {
-    return Navigator.of(context).push<void>(
-      _material<void>(QuizPage(sceneId: sceneId), quiz),
     );
   }
 
