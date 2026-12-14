@@ -1,0 +1,97 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:luyu/app.dart';
+import 'package:luyu/audio/audio_fake.dart';
+import 'package:luyu/content/content_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// v0.2.0 新增入口：引导页语言切换、生词收录、详情页英文对照。
+const String _testAccountJson = '{"name":"阿明","city":"吉隆坡","level":"A1",'
+    '"createdAt":"2026-01-01T00:00:00.000"}';
+
+Widget _app({bool seeded = true}) {
+  if (seeded) {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'luyu.account.v1': _testAccountJson,
+      'luyu.onboarded.v1': true,
+    });
+  } else {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  }
+  return LuyuApp(
+    askProfile: false,
+    repository: ContentRepository(
+      loader: (String path) async => File(path).readAsStringSync(),
+    ),
+    recorder: FakeRecorder(),
+    player: FakeSpeechPlayer(),
+  );
+}
+
+void _phoneSize(WidgetTester tester) {
+  tester.view.physicalSize = const Size(420, 880);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+void main() {
+  testWidgets('引导页可选界面语言，切换后界面文案跟着变', (WidgetTester tester) async {
+    _phoneSize(tester);
+    await tester.pumpWidget(_app(seeded: false));
+    await tester.pumpAndSettle();
+
+    expect(find.text('下一步'), findsOneWidget);
+    for (int i = 0; i < 3; i++) {
+      await tester.tap(find.text('下一步'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('界面语言'), findsOneWidget);
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Interface language'), findsOneWidget);
+    expect(find.text('Enter app'), findsOneWidget);
+  });
+
+  testWidgets('生词本可从「收录词语」里添加，收录后显示已收录', (WidgetTester tester) async {
+    _phoneSize(tester);
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('我的'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('查看全部'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('收录词语'));
+    await tester.pumpAndSettle();
+    expect(find.text('壁画'), findsWidgets);
+
+    await tester.tap(find.text('壁画').last);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.check_circle_rounded), findsWidgets);
+
+    // 再点一次不会重复收录，图标状态保持不变。
+    await tester.tap(find.text('壁画').last);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.check_circle_rounded), findsWidgets);
+  });
+
+  testWidgets('讲解详情逐句给出英文对照', (WidgetTester tester) async {
+    _phoneSize(tester);
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('国油双峰塔'), findsWidgets);
+    await tester.tap(find.textContaining('国油双峰塔').first);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('We are now at the Petronas Twin Towers'),
+      findsOneWidget,
+    );
+  });
+}

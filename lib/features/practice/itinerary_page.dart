@@ -159,6 +159,16 @@ class _ItineraryPageState extends State<ItineraryPage> {
                           task.prompt.zh,
                           style: context.tt.bodyLarge?.copyWith(height: 1.8),
                         ),
+                        if (task.prompt.en.isNotEmpty) ...<Widget>[
+                          const SizedBox(height: AppSpace.xs),
+                          Text(
+                            task.prompt.en,
+                            style: context.tt.bodySmall?.copyWith(
+                              color: p.inkSecondary,
+                              height: 1.6,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),

@@ -80,15 +80,25 @@ void main() {
     }
   });
 
-  test('拼音里不含汉字，也没有数字声调', () {
+  test('拼音保留原文标点与数字，且不含汉字、数字声调', () {
     for (final ContentItem item in bundle.expressions.groups.expand(
       (ExpressionGroup g) => g.items,
     )) {
       expect(ContentSchema.hanzi.hasMatch(item.text.pinyin), isFalse,
           reason: item.id);
-      expect(RegExp(r'\d').hasMatch(item.text.pinyin), isFalse,
+      final int zhDigits = RegExp(r'[0-9]').allMatches(item.text.zh).length;
+      expect(RegExp(r'[0-9]').allMatches(item.text.pinyin).length, zhDigits,
           reason: item.id);
+      for (final RegExpMatch m
+          in RegExp(r'[，。！？；：、]').allMatches(item.text.zh)) {
+        expect(item.text.pinyin.contains(m.group(0)!), isTrue,
+            reason: '${item.id} 拼音缺标点 ${m.group(0)}');
+      }
     }
+    // 讲解稿里既有数字又有标点，抽一句做具体断言
+    final ContentItem sentence = bundle.guide.scripts.first.sentences[1];
+    expect(sentence.text.pinyin, contains('452'));
+    expect(sentence.text.pinyin, contains('，'));
   });
 
   test('金额口径只剩 RM，没有「人民币 / 元」（S11）', () {

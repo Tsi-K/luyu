@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
 import '../../data/mock_data.dart';
 import '../../data/models.dart';
@@ -106,6 +107,15 @@ class _VocabPageState extends State<VocabPage>
     });
   }
 
+  Future<void> _openPicker() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext context) => const _VocabPickerSheet(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
@@ -123,6 +133,18 @@ class _VocabPageState extends State<VocabPage>
                   : _sceneOrNull()?.title.of(context.language),
               back: true,
               border: false,
+              actions: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpace.sm),
+                  child: AppButton(
+                    label: context.t('vocab.add'),
+                    icon: Icons.playlist_add_rounded,
+                    variant: AppButtonVariant.outline,
+                    size: AppButtonSize.sm,
+                    onPressed: _openPicker,
+                  ),
+                ),
+              ],
             ),
             Expanded(
               child: cards.isEmpty
@@ -424,6 +446,216 @@ class _FinishedView extends StatelessWidget {
               onPressed: onRestart,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 收录词语：从全量词表里挑选，点一下即加入生词本。
+class _VocabPickerSheet extends StatefulWidget {
+  const _VocabPickerSheet();
+
+  @override
+  State<_VocabPickerSheet> createState() => _VocabPickerSheetState();
+}
+
+class _VocabPickerSheetState extends State<_VocabPickerSheet> {
+  final TextEditingController _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  List<Vocab> _filtered() {
+    final String q = _controller.text.trim().toLowerCase();
+    if (q.isEmpty) {
+      return MockData.vocab;
+    }
+    return MockData.vocab
+        .where((Vocab v) =>
+            v.zh.contains(q) ||
+            v.en.toLowerCase().contains(q) ||
+            v.ms.toLowerCase().contains(q) ||
+            v.pinyin.toLowerCase().contains(q))
+        .toList(growable: false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final AppLanguage lang = context.language;
+    final LearningController learning = context.learning;
+    final List<Vocab> list = _filtered();
+
+    return Padding(
+      padding:
+          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: Material(
+        color: p.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: MediaQuery.of(context).size.height * 0.75,
+            child: Column(
+              children: <Widget>[
+                Container(
+                  margin: const EdgeInsets.only(top: AppSpace.sm),
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: p.line,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpace.xl,
+                    AppSpace.md,
+                    AppSpace.md,
+                    AppSpace.sm,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              context.t('vocab.add'),
+                              style: context.tt.titleMedium,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              context.t('vocab.addHint'),
+                              style: context.tt.bodySmall
+                                  ?.copyWith(color: p.inkMuted),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: Icon(Icons.close_rounded, color: p.inkSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.xl),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.md,
+                      vertical: AppSpace.sm,
+                    ),
+                    decoration: BoxDecoration(
+                      color: p.surfaceMuted,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        Icon(Icons.search_rounded, size: 18, color: p.inkMuted),
+                        const SizedBox(width: AppSpace.sm),
+                        Expanded(
+                          child: TextField(
+                            controller: _controller,
+                            onChanged: (_) => setState(() {}),
+                            style: context.tt.bodyMedium,
+                            cursorColor: p.primary,
+                            decoration: InputDecoration(
+                              isDense: true,
+                              border: InputBorder.none,
+                              hintText: context.t('vocab.searchHint'),
+                              hintStyle: context.tt.bodyMedium
+                                  ?.copyWith(color: p.inkMuted),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpace.sm),
+                Expanded(
+                  child: list.isEmpty
+                      ? Center(
+                          child: Text(
+                            context.t('vocab.noMatch'),
+                            style: context.tt.bodyMedium
+                                ?.copyWith(color: p.inkMuted),
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpace.xl,
+                            AppSpace.xs,
+                            AppSpace.xl,
+                            AppSpace.lg,
+                          ),
+                          itemCount: list.length,
+                          separatorBuilder: (_, __) => Divider(
+                            height: 1,
+                            thickness: AppStroke.hair,
+                            color: p.lineSoft,
+                          ),
+                          itemBuilder: (BuildContext context, int i) {
+                            final Vocab v = list[i];
+                            final bool saved = learning.isSaved(v.id);
+                            return InkWell(
+                              onTap:
+                                  saved ? null : () => learning.saveVocab(v.id),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: AppSpace.md,
+                                ),
+                                child: Row(
+                                  children: <Widget>[
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: <Widget>[
+                                          Text(
+                                            v.zh,
+                                            style: context.tt.bodyLarge,
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            v.pinyin,
+                                            style: context.tt.bodySmall
+                                                ?.copyWith(color: p.inkMuted),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            '${v.pos} ${v.meaning(lang)}',
+                                            style:
+                                                context.tt.bodySmall?.copyWith(
+                                              color: p.inkSecondary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Icon(
+                                      saved
+                                          ? Icons.check_circle_rounded
+                                          : Icons.add_circle_outline_rounded,
+                                      color: saved ? p.primary : p.inkMuted,
+                                      size: 22,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

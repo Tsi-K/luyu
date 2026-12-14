@@ -1,6 +1,6 @@
 # 内容完整性报告
 
-> 生成日期：2026-12-14　内容版本：1
+> 生成日期：2026-12-15　内容版本：1
 
 ## 1. 条目统计
 
@@ -12,42 +12,12 @@
 | 口语练习（题） | 31 |
 | 词表（词） | 40 |
 
-**错误 0 条、警告 61 条。**
+**错误 0 条、警告 31 条。**
 
 ## 2. 问题清单
 
 | 级别 | 代码 | 位置 | 说明 |
 | --- | --- | --- | --- |
-| 警告 | `W_TRANSLATION` | expressions/exp.polite.01 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.polite.02 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.polite.03 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.polite.04 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.polite.05 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.polite.06 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.polite.07 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.polite.08 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.polite.09 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.polite.10 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.polite.11 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.polite.12 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.intro.01 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.intro.02 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.intro.03 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.intro.04 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.intro.05 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.intro.06 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.service.01 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.service.02 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.service.03 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.service.04 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.service.05 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.service.06 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.service.07 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.service.08 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.service.09 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.service.10 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.service.11 | 缺英文或马来语对照 |
-| 警告 | `W_TRANSLATION` | expressions/exp.service.12 | 缺英文或马来语对照 |
 | 警告 | `W_SAMPLE_DRAFT` | oral/qa.001 | 示范答案为 draft 或未写，学生端不显示 |
 | 警告 | `W_SAMPLE_DRAFT` | oral/qa.002 | 示范答案为 draft 或未写，学生端不显示 |
 | 警告 | `W_SAMPLE_DRAFT` | oral/qa.003 | 示范答案为 draft 或未写，学生端不显示 |

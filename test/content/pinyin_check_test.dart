@@ -44,4 +44,19 @@ void main() {
     expect(PinyinCheck.countSyllables('huā r'), 2);
     expect(PinyinCheck.isClean('花儿', 'huār'), isTrue);
   });
+
+  test('标点与原文数字留在拼音串里不算毛病', () {
+    expect(PinyinCheck.countSyllables('mén piào yī gòng 35 mǎ bì。'), 6);
+    expect(
+      PinyinCheck.isClean('门票一共35 马币。', 'mén piào yī gòng 35 mǎ bì。'),
+      isTrue,
+    );
+    expect(
+      PinyinCheck.isClean(
+        '这是马来西亚的标志性城市建筑之一，高度为452米',
+        'zhè shì mǎ lái xī yà de biāo zhì xìng chéng shì jiàn zhù zhī yī，gāo dù wèi 452 mǐ',
+      ),
+      isTrue,
+    );
+  });
 }

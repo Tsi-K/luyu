@@ -8,7 +8,7 @@
       "title": {
         "zh": "国油双峰塔",
         "pinyin": "guó yóu shuāng fēng tǎ",
-        "en": "",
+        "en": "Petronas Twin Towers",
         "ms": ""
       },
       "order": 1,
@@ -27,7 +27,7 @@
           "order": 1,
           "zh": "我们现在来到的是石油双塔",
           "pinyin": "wǒ men xiàn zài lái dào de shì shí yóu shuāng tǎ",
-          "en": "",
+          "en": "We are now at the Petronas Twin Towers",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:klcc"
@@ -36,8 +36,8 @@
           "id": "gd.klcc.p2",
           "order": 2,
           "zh": "这是马来西亚的标志性城市建筑之一，高度为452米，是世界最高的双塔楼",
-          "pinyin": "zhè shì mǎ lái xī yà de biāo zhì xìng chéng shì jiàn zhù zhī yī gāo dù wèi mǐ shì shì jiè zuì gāo de shuāng tǎ lóu",
-          "en": "",
+          "pinyin": "zhè shì mǎ lái xī yà de biāo zhì xìng chéng shì jiàn zhù zhī yī，gāo dù wèi 452 mǐ，shì shì jiè zuì gāo de shuāng tǎ lóu",
+          "en": "This is one of Malaysia's landmark buildings, 452 metres tall and the world's tallest twin towers",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:klcc"
@@ -46,8 +46,8 @@
           "id": "gd.klcc.p3",
           "order": 3,
           "zh": "您可以进入观景台，从高空欣赏吉隆坡的城市景色",
-          "pinyin": "nín kě yǐ jìn rù guān jǐng tái cóng gāo kōng xīn shǎng jí lóng pō de chéng shì jǐng sè",
-          "en": "",
+          "pinyin": "nín kě yǐ jìn rù guān jǐng tái，cóng gāo kōng xīn shǎng jí lóng pō de chéng shì jǐng sè",
+          "en": "You can go up to the observation deck and enjoy views over Kuala Lumpur from above",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:klcc"
@@ -56,8 +56,8 @@
           "id": "gd.klcc.p4",
           "order": 4,
           "zh": "这里是一个看城市的夜景的好地方！",
-          "pinyin": "zhè lǐ shì yí gè kàn chéng shì de yè jǐng de hǎo dì fāng",
-          "en": "",
+          "pinyin": "zhè lǐ shì yí gè kàn chéng shì de yè jǐng de hǎo dì fāng！",
+          "en": "This is a wonderful spot to take in the city at night!",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:klcc"
@@ -71,7 +71,7 @@
       "title": {
         "zh": "独立广场",
         "pinyin": "dú lì guǎng chǎng",
-        "en": "",
+        "en": "Merdeka Square",
         "ms": ""
       },
       "order": 2,
@@ -87,8 +87,8 @@
           "id": "gd.merdeka.p1",
           "order": 1,
           "zh": "欢迎来到马来西亚独立广场！",
-          "pinyin": "huān yíng lái dào mǎ lái xī yà dú lì guǎng chǎng",
-          "en": "",
+          "pinyin": "huān yíng lái dào mǎ lái xī yà dú lì guǎng chǎng！",
+          "en": "Welcome to Merdeka Square in Malaysia!",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:merdeka"
@@ -97,8 +97,8 @@
           "id": "gd.merdeka.p2",
           "order": 2,
           "zh": "独立广场位于马来西亚首都吉隆坡的市中心，广场面积有8.2公顷。",
-          "pinyin": "dú lì guǎng chǎng wèi yú mǎ lái xī yà shǒu dū jí lóng pō de shì zhōng xīn guǎng chǎng miàn jī yǒu gōng qǐng",
-          "en": "",
+          "pinyin": "dú lì guǎng chǎng wèi yú mǎ lái xī yà shǒu dū jí lóng pō de shì zhōng xīn，guǎng chǎng miàn jī yǒu 8.2 gōng qǐng。",
+          "en": "Merdeka Square is in the heart of Malaysia's capital, Kuala Lumpur, and covers 8.2 hectares.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:merdeka"
@@ -107,8 +107,8 @@
           "id": "gd.merdeka.p3",
           "order": 3,
           "zh": "这里见证了马来西亚独立的历史，现在是马来西亚举行国家庆典的主要地点",
-          "pinyin": "zhè lǐ jiàn zhèng le mǎ lái xī yà dú lì de lì shǐ xiàn zài shì mǎ lái xī yà jǔ xíng guó jiā qìng diǎn de zhǔ yào dì diǎn",
-          "en": "",
+          "pinyin": "zhè lǐ jiàn zhèng le mǎ lái xī yà dú lì de lì shǐ，xiàn zài shì mǎ lái xī yà jǔ xíng guó jiā qìng diǎn de zhǔ yào dì diǎn",
+          "en": "It witnessed Malaysia's independence and is now the main venue for national celebrations",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:merdeka"
@@ -118,7 +118,7 @@
           "order": 4,
           "zh": "对马来西亚人来说有非常重要的意义",
           "pinyin": "duì mǎ lái xī yà rén lái shuō yǒu fēi cháng zhòng yào de yì yì",
-          "en": "",
+          "en": "It holds great significance for Malaysians",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:merdeka"
@@ -127,8 +127,8 @@
           "id": "gd.merdeka.p5",
           "order": 5,
           "zh": "您可以在这里了解马来西亚的历史。",
-          "pinyin": "nín kě yǐ zài zhè lǐ liǎo jiě mǎ lái xī yà de lì shǐ",
-          "en": "",
+          "pinyin": "nín kě yǐ zài zhè lǐ liǎo jiě mǎ lái xī yà de lì shǐ。",
+          "en": "Here you can learn about Malaysia's history.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:merdeka"
@@ -142,7 +142,7 @@
       "title": {
         "zh": "丹绒亚路海滩",
         "pinyin": "dān róng yà lù hǎi tān",
-        "en": "",
+        "en": "Tanjung Aru Beach",
         "ms": ""
       },
       "order": 3,
@@ -161,7 +161,7 @@
           "order": 1,
           "zh": "我们现在在丹绒亚路海滩",
           "pinyin": "wǒ men xiàn zài zài dān róng yà lù hǎi tān",
-          "en": "",
+          "en": "We are now at Tanjung Aru Beach",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:tanjungaru"
@@ -171,7 +171,7 @@
           "order": 2,
           "zh": "这里是马来西亚非常热门的日落观赏地点",
           "pinyin": "zhè lǐ shì mǎ lái xī yà fēi cháng rè mén de rì luò guān shǎng dì diǎn",
-          "en": "",
+          "en": "This is one of Malaysia's most popular spots for watching the sunset",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:tanjungaru"
@@ -180,8 +180,8 @@
           "id": "gd.tanjungaru.p3",
           "order": 3,
           "zh": "对岸是著名的东姑阿都拉曼国家公园。",
-          "pinyin": "duì àn shì zhù míng de dōng gū ā dōu lā màn guó jiā gōng yuán",
-          "en": "",
+          "pinyin": "duì àn shì zhù míng de dōng gū ā dōu lā màn guó jiā gōng yuán。",
+          "en": "Across the water is the famous Tunku Abdul Rahman National Park.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:tanjungaru"
@@ -190,8 +190,8 @@
           "id": "gd.tanjungaru.p4",
           "order": 4,
           "zh": "海滩上有很多棕榈树、木麻黄树，经常能看到火烧云，在这里您还可以享受浪漫的海边餐厅。",
-          "pinyin": "hǎi tān shàng yǒu hěn duō zōng lǘ shù mù má huáng shù jīng cháng néng kàn dào huǒ shāo yún zài zhè lǐ nín hái kě yǐ xiǎng shòu làng màn de hǎi biān cān tīng",
-          "en": "",
+          "pinyin": "hǎi tān shàng yǒu hěn duō zōng lǘ shù、mù má huáng shù，jīng cháng néng kàn dào huǒ shāo yún，zài zhè lǐ nín hái kě yǐ xiǎng shòu làng màn de hǎi biān cān tīng。",
+          "en": "The beach is lined with palm and casuarina trees, often lit by fiery evening clouds, and you can enjoy a romantic seaside restaurant here.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:tanjungaru"
@@ -205,7 +205,7 @@
       "title": {
         "zh": "东姑阿都拉曼国家公园",
         "pinyin": "dōng gū ā dōu lā màn guó jiā gōng yuán",
-        "en": "",
+        "en": "Tunku Abdul Rahman National Park",
         "ms": ""
       },
       "order": 4,
@@ -224,8 +224,8 @@
           "id": "gd.tunkuabdulrahman.p1",
           "order": 1,
           "zh": "欢迎来到东姑阿都拉曼国家公园！",
-          "pinyin": "huān yíng lái dào dōng gū ā dōu lā màn guó jiā gōng yuán",
-          "en": "",
+          "pinyin": "huān yíng lái dào dōng gū ā dōu lā màn guó jiā gōng yuán！",
+          "en": "Welcome to Tunku Abdul Rahman National Park!",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:tunkuabdulrahman"
@@ -234,8 +234,8 @@
           "id": "gd.tunkuabdulrahman.p2",
           "order": 2,
           "zh": "东姑阿都拉曼国家公园由五座岛屿一起组成，非常适合浮潜和跳岛游",
-          "pinyin": "dōng gū ā dōu lā màn guó jiā gōng yuán yóu wǔ zuò dǎo yǔ yì qǐ zǔ chéng fēi cháng shì hé fú qián hé tiào dǎo yóu",
-          "en": "",
+          "pinyin": "dōng gū ā dōu lā màn guó jiā gōng yuán yóu wǔ zuò dǎo yǔ yì qǐ zǔ chéng，fēi cháng shì hé fú qián hé tiào dǎo yóu",
+          "en": "Tunku Abdul Rahman National Park is made up of five islands and is perfect for snorkelling and island-hopping",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:tunkuabdulrahman"
@@ -245,7 +245,7 @@
           "order": 3,
           "zh": "您可以在水下看到美丽的珊瑚和鱼群",
           "pinyin": "nín kě yǐ zài shuǐ xià kàn dào měi lì de shān hú hé yú qún",
-          "en": "",
+          "en": "Underwater you can see beautiful coral and schools of fish",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:tunkuabdulrahman"
@@ -254,8 +254,8 @@
           "id": "gd.tunkuabdulrahman.p4",
           "order": 4,
           "zh": "还有很多有趣的水上项目可以游玩。",
-          "pinyin": "hái yǒu hěn duō yǒu qù de shuǐ shàng xiàng mù kě yǐ yóu wán",
-          "en": "",
+          "pinyin": "hái yǒu hěn duō yǒu qù de shuǐ shàng xiàng mù kě yǐ yóu wán。",
+          "en": "There are also many fun water activities to enjoy.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:tunkuabdulrahman"
@@ -269,7 +269,7 @@
       "title": {
         "zh": "槟城侨生博物馆",
         "pinyin": "bīn chéng qiáo shēng bó wù guǎn",
-        "en": "",
+        "en": "Pinang Peranakan Mansion",
         "ms": ""
       },
       "order": 5,
@@ -286,8 +286,8 @@
           "id": "gd.peranakan.p1",
           "order": 1,
           "zh": "欢迎来到槟城侨生博物馆！",
-          "pinyin": "huān yíng lái dào bīn chéng qiáo shēng bó wù guǎn",
-          "en": "",
+          "pinyin": "huān yíng lái dào bīn chéng qiáo shēng bó wù guǎn！",
+          "en": "Welcome to the Pinang Peranakan Mansion in Penang!",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:peranakan"
@@ -296,8 +296,8 @@
           "id": "gd.peranakan.p2",
           "order": 2,
           "zh": "这里是《小娘惹》等影视作品的取景地",
-          "pinyin": "zhè lǐ shì xiǎo niáng rě děng yǐng shì zuò pǐn de qǔ jǐng dì",
-          "en": "",
+          "pinyin": "zhè lǐ shì《xiǎo niáng rě》děng yǐng shì zuò pǐn de qǔ jǐng dì",
+          "en": "It was a filming location for The Little Nyonya and other productions",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:peranakan"
@@ -306,8 +306,8 @@
           "id": "gd.peranakan.p3",
           "order": 3,
           "zh": "这座博物馆已经有一百多年的历史了，建筑融合了中式、西式和马来风格",
-          "pinyin": "zhè zuò bó wù guǎn yǐ jīng yǒu yì bǎi duō nián de lì shǐ le jiàn zhù róng hé le zhōng shì xī shì hé mǎ lái fēng gé",
-          "en": "",
+          "pinyin": "zhè zuò bó wù guǎn yǐ jīng yǒu yì bǎi duō nián de lì shǐ le，jiàn zhù róng hé le zhōng shì、xī shì hé mǎ lái fēng gé",
+          "en": "The mansion is over a hundred years old and blends Chinese, Western and Malay styles",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:peranakan"
@@ -316,8 +316,8 @@
           "id": "gd.peranakan.p4",
           "order": 4,
           "zh": "您可以看到西式的地砖、玻璃窗、中式的屏风和马来的木雕。",
-          "pinyin": "nín kě yǐ kàn dào xī shì de dì zhuān bō lí chuāng zhōng shì de píng fēng hé mǎ lái de mù diāo",
-          "en": "",
+          "pinyin": "nín kě yǐ kàn dào xī shì de dì zhuān、bō lí chuāng、zhōng shì de píng fēng hé mǎ lái de mù diāo。",
+          "en": "You can see Western floor tiles and glass windows, Chinese screens and Malay wood carvings.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:peranakan"
@@ -326,8 +326,8 @@
           "id": "gd.peranakan.p5",
           "order": 5,
           "zh": "房子保存得很好，还有很多传统的衣服、首饰和碗盘，还展示了食物和点心。",
-          "pinyin": "fáng zi bǎo cún dé hěn hǎo hái yǒu hěn duō chuán tǒng de yī fú shǒu shì hé wǎn pán hái zhǎn shì le shí wù hé diǎn xīn",
-          "en": "",
+          "pinyin": "fáng zi bǎo cún dé hěn hǎo，hái yǒu hěn duō chuán tǒng de yī fú、shǒu shì hé wǎn pán，hái zhǎn shì le shí wù hé diǎn xīn。",
+          "en": "The house is well preserved, with traditional clothes, jewellery and tableware, as well as displays of food and pastries.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:peranakan"
@@ -336,8 +336,8 @@
           "id": "gd.peranakan.p6",
           "order": 6,
           "zh": "参观以后，您会更加了解南洋华人的历史。",
-          "pinyin": "cān guān yǐ hòu nín huì gèng jiā liǎo jiě nán yáng huá rén de lì shǐ",
-          "en": "",
+          "pinyin": "cān guān yǐ hòu，nín huì gèng jiā liǎo jiě nán yáng huá rén de lì shǐ。",
+          "en": "After the visit, you will understand the history of the Nanyang Chinese much better.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:peranakan"
@@ -351,7 +351,7 @@
       "title": {
         "zh": "肉骨茶",
         "pinyin": "ròu gǔ chá",
-        "en": "",
+        "en": "Bak Kut Teh",
         "ms": ""
       },
       "order": 6,
@@ -369,8 +369,8 @@
           "id": "gd.bakkutteh.p1",
           "order": 1,
           "zh": "肉骨茶是马来西亚很有名的一道菜，虽然名字里有“茶”，但其实是一道汤。",
-          "pinyin": "ròu gǔ chá shì mǎ lái xī yà hěn yǒu míng de yī dào cài suī rán míng zì lǐ yǒu chá dàn qí shí shì yī dào tāng",
-          "en": "",
+          "pinyin": "ròu gǔ chá shì mǎ lái xī yà hěn yǒu míng de yī dào cài，suī rán míng zì lǐ yǒu“chá”，dàn qí shí shì yī dào tāng。",
+          "en": "Bak kut teh is a famous Malaysian dish; despite the word \"tea\" in its name, it is actually a soup.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:bakkutteh"
@@ -379,8 +379,8 @@
           "id": "gd.bakkutteh.p2",
           "order": 2,
           "zh": "它的主要材料是排骨，加上多种药材和香料，慢慢煮成汤。",
-          "pinyin": "tā de zhǔ yào cái liào shì pái gǔ jiā shàng duō zhǒng yào cái hé xiāng liào màn màn zhǔ chéng tāng",
-          "en": "",
+          "pinyin": "tā de zhǔ yào cái liào shì pái gǔ，jiā shàng duō zhǒng yào cái hé xiāng liào，màn màn zhǔ chéng tāng。",
+          "en": "Its main ingredient is pork ribs, simmered with various herbs and spices into a soup.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:bakkutteh"
@@ -389,8 +389,8 @@
           "id": "gd.bakkutteh.p3",
           "order": 3,
           "zh": "汤的味道有一点甜，也有药香，很多人说喝了身体很舒服。",
-          "pinyin": "tāng de wèi dào yǒu yì diǎn tián yě yǒu yào xiāng hěn duō rén shuō hē le shēn tǐ hěn shū fú",
-          "en": "",
+          "pinyin": "tāng de wèi dào yǒu yì diǎn tián，yě yǒu yào xiāng，hěn duō rén shuō hē le shēn tǐ hěn shū fú。",
+          "en": "The soup tastes slightly sweet with a herbal aroma, and many people say it makes them feel good.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:bakkutteh"
@@ -399,8 +399,8 @@
           "id": "gd.bakkutteh.p4",
           "order": 4,
           "zh": "吃的时候，可以配油条和米饭，也可以喝一杯热茶。",
-          "pinyin": "chī de shí hòu kě yǐ pèi yóu tiáo hé mǐ fàn yě kě yǐ hē yī bēi rè chá",
-          "en": "",
+          "pinyin": "chī de shí hòu，kě yǐ pèi yóu tiáo hé mǐ fàn，yě kě yǐ hē yī bēi rè chá。",
+          "en": "It can be eaten with fried dough sticks and rice, along with a cup of hot tea.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:bakkutteh"
@@ -409,8 +409,8 @@
           "id": "gd.bakkutteh.p5",
           "order": 5,
           "zh": "早上吃肉骨茶最好，很多当地人喜欢一家人在早上一起吃。",
-          "pinyin": "zǎo shàng chī ròu gǔ chá zuì hǎo hěn duō dāng dì rén xǐ huān yī jiā rén zài zǎo shàng yì qǐ chī",
-          "en": "",
+          "pinyin": "zǎo shàng chī ròu gǔ chá zuì hǎo，hěn duō dāng dì rén xǐ huān yī jiā rén zài zǎo shàng yì qǐ chī。",
+          "en": "Morning is the best time for bak kut teh, and many locals enjoy it as a family.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:bakkutteh"
@@ -419,8 +419,8 @@
           "id": "gd.bakkutteh.p6",
           "order": 6,
           "zh": "如果你来到马来西亚，一定要尝一尝这道传统美食。",
-          "pinyin": "rú guǒ nǐ lái dào mǎ lái xī yà yí dìng yào cháng yī cháng zhè dào chuán tǒng měi shí",
-          "en": "",
+          "pinyin": "rú guǒ nǐ lái dào mǎ lái xī yà，yí dìng yào cháng yī cháng zhè dào chuán tǒng měi shí。",
+          "en": "If you come to Malaysia, be sure to try this traditional dish.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:bakkutteh"
@@ -434,7 +434,7 @@
       "title": {
         "zh": "沙爹",
         "pinyin": "shā diē",
-        "en": "",
+        "en": "Satay",
         "ms": ""
       },
       "order": 7,
@@ -452,8 +452,8 @@
           "id": "gd.satay.p1",
           "order": 1,
           "zh": "沙爹是马来西亚非常受欢迎的烤肉串，在夜市和路边摊都能看到。",
-          "pinyin": "shā diē shì mǎ lái xī yà fēi cháng shòu huān yíng de kǎo ròu chuàn zài yè shì hé lù biān tān dōu néng kàn dào",
-          "en": "",
+          "pinyin": "shā diē shì mǎ lái xī yà fēi cháng shòu huān yíng de kǎo ròu chuàn，zài yè shì hé lù biān tān dōu néng kàn dào。",
+          "en": "Satay is a very popular Malaysian grilled skewer, sold at night markets and roadside stalls.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:satay"
@@ -462,8 +462,8 @@
           "id": "gd.satay.p2",
           "order": 2,
           "zh": "它的香味很远就能闻到。",
-          "pinyin": "tā de xiāng wèi hěn yuǎn jiù néng wén dào",
-          "en": "",
+          "pinyin": "tā de xiāng wèi hěn yuǎn jiù néng wén dào。",
+          "en": "You can smell its aroma from far away.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:satay"
@@ -472,8 +472,8 @@
           "id": "gd.satay.p3",
           "order": 3,
           "zh": "做法是把鸡肉、牛肉或羊肉切成小块，用竹签串起来，放在炭火上烤。",
-          "pinyin": "zuò fǎ shì bǎ jī ròu niú ròu huò yáng ròu qiè chéng xiǎo kuài yòng zhú qiān chuàn qǐ lái fàng zài tàn huǒ shàng kǎo",
-          "en": "",
+          "pinyin": "zuò fǎ shì bǎ jī ròu、niú ròu huò yáng ròu qiè chéng xiǎo kuài，yòng zhú qiān chuàn qǐ lái，fàng zài tàn huǒ shàng kǎo。",
+          "en": "It is made by cutting chicken, beef or mutton into small pieces, skewering them on bamboo sticks and grilling over charcoal.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:satay"
@@ -482,8 +482,8 @@
           "id": "gd.satay.p4",
           "order": 4,
           "zh": "烤好以后，外面有一点焦，里面还是很嫩。",
-          "pinyin": "kǎo hǎo yǐ hòu wài miàn yǒu yì diǎn jiāo lǐ miàn hái shì hěn nèn",
-          "en": "",
+          "pinyin": "kǎo hǎo yǐ hòu，wài miàn yǒu yì diǎn jiāo，lǐ miàn hái shì hěn nèn。",
+          "en": "Once grilled, the outside is slightly charred while the inside stays tender.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:satay"
@@ -492,8 +492,8 @@
           "id": "gd.satay.p5",
           "order": 5,
           "zh": "吃的时候要蘸花生酱，味道又香又甜，还有一点辣。",
-          "pinyin": "chī de shí hòu yào zhàn huā shēng jiàng wèi dào yòu xiāng yòu tián hái yǒu yì diǎn là",
-          "en": "",
+          "pinyin": "chī de shí hòu yào zhàn huā shēng jiàng，wèi dào yòu xiāng yòu tián，hái yǒu yì diǎn là。",
+          "en": "It is eaten with peanut sauce, which is fragrant, sweet and a little spicy.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:satay"
@@ -502,8 +502,8 @@
           "id": "gd.satay.p6",
           "order": 6,
           "zh": "很多人喜欢一边吃沙爹，一边喝冰水。",
-          "pinyin": "hěn duō rén xǐ huān yī biān chī shā diē yī biān hē bīng shuǐ",
-          "en": "",
+          "pinyin": "hěn duō rén xǐ huān yī biān chī shā diē，yī biān hē bīng shuǐ。",
+          "en": "Many people enjoy eating satay with an iced drink.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:satay"
@@ -512,8 +512,8 @@
           "id": "gd.satay.p7",
           "order": 7,
           "zh": "沙爹不贵，做得也快，可以在夜市买几串尝尝。",
-          "pinyin": "shā diē bù guì zuò dé yě kuài kě yǐ zài yè shì mǎi jǐ chuàn cháng cháng",
-          "en": "",
+          "pinyin": "shā diē bù guì，zuò dé yě kuài，kě yǐ zài yè shì mǎi jǐ chuàn cháng cháng。",
+          "en": "Satay is inexpensive and quick to make; you can buy a few skewers at the night market to try.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:satay"
@@ -527,7 +527,7 @@
       "title": {
         "zh": "娘惹菜",
         "pinyin": "niáng rě cài",
-        "en": "",
+        "en": "Nyonya cuisine",
         "ms": ""
       },
       "order": 8,
@@ -545,8 +545,8 @@
           "id": "gd.nyonya.p1",
           "order": 1,
           "zh": "娘惹菜是马来西亚很有特色的菜，融合了中国菜和马来菜，形成了自己的味道。",
-          "pinyin": "niáng rě cài shì mǎ lái xī yà hěn yǒu tè sè de cài róng hé le zhōng guó cài hé mǎ lái cài xíng chéng le zì jǐ de wèi dào",
-          "en": "",
+          "pinyin": "niáng rě cài shì mǎ lái xī yà hěn yǒu tè sè de cài，róng hé le zhōng guó cài hé mǎ lái cài，xíng chéng le zì jǐ de wèi dào。",
+          "en": "Nyonya cuisine is a distinctive Malaysian cuisine that blends Chinese and Malay cooking into its own flavours.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:nyonya"
@@ -555,8 +555,8 @@
           "id": "gd.nyonya.p2",
           "order": 2,
           "zh": "娘惹指的是华人和马来人结婚后生的女儿。",
-          "pinyin": "niáng rě zhǐ de shì huá rén hé mǎ lái rén jié hūn hòu shēng de nǚ ér",
-          "en": "",
+          "pinyin": "niáng rě zhǐ de shì huá rén hé mǎ lái rén jié hūn hòu shēng de nǚ ér。",
+          "en": "\"Nyonya\" refers to the daughters of Chinese and Malay marriages.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:nyonya"
@@ -565,8 +565,8 @@
           "id": "gd.nyonya.p3",
           "order": 3,
           "zh": "娘惹菜常用的材料有椰浆、辣椒和香料，所以味道又酸又辣，也很香。",
-          "pinyin": "niáng rě cài cháng yòng de cái liào yǒu yē jiāng là jiāo hé xiāng liào suǒ yǐ wèi dào yòu suān yòu là yě hěn xiāng",
-          "en": "",
+          "pinyin": "niáng rě cài cháng yòng de cái liào yǒu yē jiāng、là jiāo hé xiāng liào，suǒ yǐ wèi dào yòu suān yòu là，yě hěn xiāng。",
+          "en": "Nyonya dishes commonly use coconut milk, chillies and spices, so the taste is sour, spicy and fragrant.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:nyonya"
@@ -575,8 +575,8 @@
           "id": "gd.nyonya.p4",
           "order": 4,
           "zh": "比如椰浆饭、叻沙，都是大家喜欢的娘惹菜。",
-          "pinyin": "bǐ rú yē jiāng fàn lè shā dōu shì dà jiā xǐ huān de niáng rě cài",
-          "en": "",
+          "pinyin": "bǐ rú yē jiāng fàn、lè shā，dōu shì dà jiā xǐ huān de niáng rě cài。",
+          "en": "Dishes such as nasi lemak and laksa are popular Nyonya favourites.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:nyonya"
@@ -585,8 +585,8 @@
           "id": "gd.nyonya.p5",
           "order": 5,
           "zh": "在槟城和马六甲，你可以吃到最传统的娘惹菜。",
-          "pinyin": "zài bīn chéng hé mǎ liù jiǎ nǐ kě yǐ chī dào zuì chuán tǒng de niáng rě cài",
-          "en": "",
+          "pinyin": "zài bīn chéng hé mǎ liù jiǎ，nǐ kě yǐ chī dào zuì chuán tǒng de niáng rě cài。",
+          "en": "In Penang and Melaka you can taste the most traditional Nyonya food.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:nyonya"
@@ -595,8 +595,8 @@
           "id": "gd.nyonya.p6",
           "order": 6,
           "zh": "如果你喜欢口味丰富的菜，娘惹菜一定不会让你失望。",
-          "pinyin": "rú guǒ nǐ xǐ huān kǒu wèi fēng fù de cài niáng rě cài yí dìng bú huì ràng nǐ shī wàng",
-          "en": "",
+          "pinyin": "rú guǒ nǐ xǐ huān kǒu wèi fēng fù de cài，niáng rě cài yí dìng bú huì ràng nǐ shī wàng。",
+          "en": "If you enjoy rich, complex flavours, Nyonya cuisine will not disappoint.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:nyonya"
@@ -610,7 +610,7 @@
       "title": {
         "zh": "猫山王榴莲",
         "pinyin": "māo shān wáng liú lián",
-        "en": "",
+        "en": "Musang King durian",
         "ms": ""
       },
       "order": 9,
@@ -627,8 +627,8 @@
           "id": "gd.musangking.p1",
           "order": 1,
           "zh": "猫山王榴莲是马来西亚最有名的水果，很多人叫它“水果之王”。",
-          "pinyin": "māo shān wáng liú lián shì mǎ lái xī yà zuì yǒu míng de shuǐ guǒ hěn duō rén jiào tā shuǐ guǒ zhī wáng",
-          "en": "",
+          "pinyin": "māo shān wáng liú lián shì mǎ lái xī yà zuì yǒu míng de shuǐ guǒ，hěn duō rén jiào tā“shuǐ guǒ zhī wáng”。",
+          "en": "Musang King durian is Malaysia's most famous fruit, often called the \"king of fruits\".",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:musangking"
@@ -637,8 +637,8 @@
           "id": "gd.musangking.p2",
           "order": 2,
           "zh": "它主要长在彭亨州，个头不算大，但是果肉很厚，颜色黄黄的。",
-          "pinyin": "tā zhǔ yào zhǎng zài péng hēng zhōu gè tóu bù suàn dà dàn shì guǒ ròu hěn hòu yán sè huáng huáng de",
-          "en": "",
+          "pinyin": "tā zhǔ yào zhǎng zài péng hēng zhōu，gè tóu bù suàn dà，dàn shì guǒ ròu hěn hòu，yán sè huáng huáng de。",
+          "en": "It grows mainly in Pahang; the fruit is not very large, but the flesh is thick and golden yellow.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:musangking"
@@ -647,8 +647,8 @@
           "id": "gd.musangking.p3",
           "order": 3,
           "zh": "猫山王的味道很香，也很甜，吃一口就很难忘记。",
-          "pinyin": "māo shān wáng de wèi dào hěn xiāng yě hěn tián chī yī kǒu jiù hěn nán wàng jì",
-          "en": "",
+          "pinyin": "māo shān wáng de wèi dào hěn xiāng，yě hěn tián，chī yī kǒu jiù hěn nán wàng jì。",
+          "en": "Musang King is fragrant and very sweet, unforgettable after one bite.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:musangking"
@@ -657,8 +657,8 @@
           "id": "gd.musangking.p4",
           "order": 4,
           "zh": "不过，它的气味很重，坐飞机和坐地铁的时候不能带。",
-          "pinyin": "bù guò tā de qì wèi hěn zhòng zuò fēi jī hé zuò dì tiě de shí hòu bù néng dài",
-          "en": "",
+          "pinyin": "bù guò，tā de qì wèi hěn zhòng，zuò fēi jī hé zuò dì tiě de shí hòu bù néng dài。",
+          "en": "However, its smell is strong and it is not allowed on planes or the metro.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:musangking"
@@ -667,8 +667,8 @@
           "id": "gd.musangking.p5",
           "order": 5,
           "zh": "新鲜猫山王的价格比较高，一年里只有几个月能吃到最好的。",
-          "pinyin": "xīn xiān māo shān wáng de jià gé bǐ jiào gāo yī nián lǐ zhǐ yǒu jǐ gè yuè néng chī dào zuì hǎo de",
-          "en": "",
+          "pinyin": "xīn xiān māo shān wáng de jià gé bǐ jiào gāo，yī nián lǐ zhǐ yǒu jǐ gè yuè néng chī dào zuì hǎo de。",
+          "en": "Fresh Musang King is fairly expensive, and the best ones are only available for a few months a year.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:musangking"
@@ -677,8 +677,8 @@
           "id": "gd.musangking.p6",
           "order": 6,
           "zh": "如果你喜欢水果，一定要在马来西亚尝一尝猫山王。",
-          "pinyin": "rú guǒ nǐ xǐ huān shuǐ guǒ yí dìng yào zài mǎ lái xī yà cháng yī cháng māo shān wáng",
-          "en": "",
+          "pinyin": "rú guǒ nǐ xǐ huān shuǐ guǒ，yí dìng yào zài mǎ lái xī yà cháng yī cháng māo shān wáng。",
+          "en": "If you love fruit, be sure to try Musang King in Malaysia.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:musangking"
@@ -692,7 +692,7 @@
       "title": {
         "zh": "锡器",
         "pinyin": "xī qì",
-        "en": "",
+        "en": "Pewter",
         "ms": ""
       },
       "order": 10,
@@ -709,8 +709,8 @@
           "id": "gd.pewter.p1",
           "order": 1,
           "zh": "锡器是马来西亚有名的手工艺品，其中最出名的是雪兰莪的锡器。",
-          "pinyin": "xī qì shì mǎ lái xī yà yǒu míng de shǒu gōng yì pǐn qí zhōng zuì chū míng de shì xuě lán é de xī qì",
-          "en": "",
+          "pinyin": "xī qì shì mǎ lái xī yà yǒu míng de shǒu gōng yì pǐn，qí zhōng zuì chū míng de shì xuě lán é de xī qì。",
+          "en": "Pewter is a famous Malaysian handicraft, and the pewter of Selangor is the best known.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:pewter"
@@ -719,8 +719,8 @@
           "id": "gd.pewter.p2",
           "order": 2,
           "zh": "锡是一种亮亮的金属，不容易生锈，所以做出来的杯子、盘子和花瓶可以用很久。",
-          "pinyin": "xī shì yī zhǒng liàng liàng de jīn shǔ bù róng yì shēng xiù suǒ yǐ zuò chū lái de bēi zi pán zi hé huā píng kě yǐ yòng hěn jiǔ",
-          "en": "",
+          "pinyin": "xī shì yī zhǒng liàng liàng de jīn shǔ，bù róng yì shēng xiù，suǒ yǐ zuò chū lái de bēi zi、pán zi hé huā píng kě yǐ yòng hěn jiǔ。",
+          "en": "Tin is a shiny metal that does not rust easily, so cups, plates and vases made from it last a long time.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:pewter"
@@ -729,8 +729,8 @@
           "id": "gd.pewter.p3",
           "order": 3,
           "zh": "马来西亚的锡器很有名，工人会把花纹刻在上面，看起来很漂亮，也很有当地特色。",
-          "pinyin": "mǎ lái xī yà de xī qì hěn yǒu míng gōng rén huì bǎ huā wén kè zài shàng miàn kàn qǐ lái hěn piào liàng yě hěn yǒu dāng dì tè sè",
-          "en": "",
+          "pinyin": "mǎ lái xī yà de xī qì hěn yǒu míng，gōng rén huì bǎ huā wén kè zài shàng miàn，kàn qǐ lái hěn piào liàng，yě hěn yǒu dāng dì tè sè。",
+          "en": "Malaysian pewter is renowned; craftsmen engrave patterns on it that look beautiful and distinctly local.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:pewter"
@@ -739,8 +739,8 @@
           "id": "gd.pewter.p4",
           "order": 4,
           "zh": "锡器不便宜，但是很实用，适合买回家送给家人和朋友。",
-          "pinyin": "xī qì bù biàn yí dàn shì hěn shí yòng shì hé mǎi huí jiā sòng gěi jiā rén hé péng yǒu",
-          "en": "",
+          "pinyin": "xī qì bù biàn yí，dàn shì hěn shí yòng，shì hé mǎi huí jiā sòng gěi jiā rén hé péng yǒu。",
+          "en": "Pewter is not cheap but is very practical, a good gift for family and friends back home.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:pewter"
@@ -749,8 +749,8 @@
           "id": "gd.pewter.p5",
           "order": 5,
           "zh": "在吉隆坡的商店里，你可以看到很多锡器。",
-          "pinyin": "zài jí lóng pō de shāng diàn lǐ nǐ kě yǐ kàn dào hěn duō xī qì",
-          "en": "",
+          "pinyin": "zài jí lóng pō de shāng diàn lǐ，nǐ kě yǐ kàn dào hěn duō xī qì。",
+          "en": "In Kuala Lumpur shops you can see plenty of pewter.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:pewter"
@@ -759,8 +759,8 @@
           "id": "gd.pewter.p6",
           "order": 6,
           "zh": "如果你喜欢特别又实用的礼物，锡器是一个很好的选择。",
-          "pinyin": "rú guǒ nǐ xǐ huān tè bié yòu shí yòng de lǐ wù xī qì shì yí gè hěn hǎo de xuǎn zé",
-          "en": "",
+          "pinyin": "rú guǒ nǐ xǐ huān tè bié yòu shí yòng de lǐ wù，xī qì shì yí gè hěn hǎo de xuǎn zé。",
+          "en": "If you like special yet practical gifts, pewter is an excellent choice.",
           "ms": "",
           "level": "A2",
           "sourceRef": "docx:guide:pewter"

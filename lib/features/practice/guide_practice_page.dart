@@ -222,6 +222,16 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
                           task.prompt.zh,
                           style: context.tt.headlineSmall,
                         ),
+                        if (task.prompt.en.isNotEmpty) ...<Widget>[
+                          const SizedBox(height: AppSpace.xs),
+                          Text(
+                            task.prompt.en,
+                            style: context.tt.bodySmall?.copyWith(
+                              color: p.inkMuted,
+                              height: 1.5,
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: AppSpace.xs),
                         Text(
                           '讲满 ${task.targetSec} 秒 · '
@@ -339,6 +349,16 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
                                                   ?.copyWith(
                                                 color: p.inkMuted,
                                                 height: 1.6,
+                                              ),
+                                            ),
+                                          if (script
+                                              .sentences[i].text.en.isNotEmpty)
+                                            Text(
+                                              script.sentences[i].text.en,
+                                              style: context.tt.bodySmall
+                                                  ?.copyWith(
+                                                color: p.inkSecondary,
+                                                height: 1.5,
                                               ),
                                             ),
                                         ],

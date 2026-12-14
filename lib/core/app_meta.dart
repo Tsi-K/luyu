@@ -7,7 +7,7 @@ class AppMeta {
   const AppMeta._();
 
   /// 与 `pubspec.yaml` 的 `version:` 保持一致（不含构建号）。
-  static const String version = '0.1.8';
+  static const String version = '0.2.0';
 
   static const String owner = 'Tsi-K';
   static const String repo = 'luyu';

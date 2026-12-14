@@ -46,7 +46,7 @@
 
 | 能力 | 状态 | 说明 |
 | --- | --- | --- |
-| 引导页（价值说明 + 岗位/等级/目标） | ✅ | 3 页价值卡 + 1 页设置，选完直接进主框架 |
+| 引导页（价值说明 + 岗位/等级/目标） | ✅ | 3 页价值卡 + 1 页设置（含界面语言切换），选完直接进主框架 |
 | 首页（今日任务 + 四个板块入口） | ✅ | 四宫格进入 常用表达 / 导览讲解 / 情景对话 / 口语闯关，任务可勾选 |
 | 四板块内容浏览 | ✅ | 内容来自真实课本数据（175 条，见 1.1），不是假数据 |
 | 内容详情页 | ✅ | 讲解稿逐句（拼音/英/马、生词命中）、对话逐回合（一问多答并列）、表达同类句 |
@@ -54,14 +54,17 @@
 | 口语训练台 | ✅ | 随机问答 / 讲解练习 / 行程规划三页：计时环、示范音、逐句跟读打分、四线行程骨架（见 6 节 2.4） |
 | 场景课列表 | ✅ | 读 `dialogue.json` 的 4 组情景对话，主题（问路/付款/时间/点餐）× 等级筛选 + 搜索，点开即逐句听 |
 | 情景对话详情 | ✅ | 一问多答分列、拼音可隐藏、逐句示范音、重点句与译文 |
-| 生词卡 / 小测 / 进度 / 我的 / 设置 | ✅ | 演示流程完整；生词与小测仍用假数据 |
+| 小测 / 进度 / 我的 / 设置 | ✅ | 流程完整；小测仍用假数据，进度与我的连真实学习记录 |
 | 明暗双主题 | ✅ | 全部颜色与阴影来自 tokens，逐组件手工适配 |
 | 桌面响应式外壳 | ✅ | 视口 ≥600 时整个应用（含弹层）收进 420 宽手机框，<600 全屏 |
-| 三语混排 | ✅ | 中文为主轴，英文/马来文为辅助释义，字号与行高按非母语阅读调校 |
+| 三语混排 | ✅ | 中文为主轴，英文/马来文为辅助释义，字号与行高按非母语阅读调校；引导页与设置可切换界面语言 |
+| 英语对照 | ✅ | 讲解逐句、对话气泡、表达与口语题头都带英文对照；马来文译文留给母语者补 |
+| 拼音标注 | ✅ | 拼音随句保留标点，原文里的数字（`452`、`RM 35`）在拼音中原样保留 |
+| 生词本收录 | ✅ | 生词卡顶部「收录词语」可从全词表搜索并收录，已收录不重复 |
 | 引导记忆 | ✅ | 引导页完成即记住，下次启动直接进主框架（存储不可用时退回重新展示） |
 | 学习档案 | ✅ | 我的 → 学习档案：称呼 / 城市 / 水平，只存本机（Web localStorage / 原生 shared_preferences） |
 | 检查更新 | ✅ | 读 GitHub Releases 最新版本；Android 给 APK 直链、Windows 给 zip 直链，网页版提示刷新 |
-| 持久化 | 🟡 部分 | 学习档案与设置可持久化；练习记录仍是内存态，重启清空（见路线图） |
+| 持久化 | ✅ | 学习档案、设置与全部学习记录（完成项／跟读最佳分／自评／小测）写入本机，设置页可重置 |
 | 示范音 | ✅ | 188 条预制 mp3（TTS 演示版，3.2 MB），讲解句/对话/表达点句即播；Web 走 `luyu_audio.js`，Android 走 `audioplayers` + `flutter_tts` 兜底 |
 | 跟读评分 | ✅ 本机 | Web（PCM 采集）与 Android / Windows（WAV 录音）录完即在本机打分：发音 / 完整 / 流利 + 逐音节条，188 条示范音按原文自动匹配；其它页面保留三档自评；录音只在本机，不上传 |
 | 内容管线 | ✅ | docx → Excel → JSON 可重复构建，175 条内容 0 错误；改内容只动 `content/source/`，见 `docs/CONTENT.md` |
@@ -81,8 +84,8 @@ python tools/content_build.py     # 产物：assets/content/*.json + content/rep
 python tools/content_build.py --check
 ```
 
-构建结果（当前 xlsx）：**175 条内容、0 错误、61 条警告**。警告分三类，都是「待补充」而不是「错」：
-缺英文/马来文译文、示例答案仍是草稿（`[draft]` 前缀，界面显示提示而非假答案）、少量带货币单位。
+构建结果（当前 xlsx）：**175 条内容、0 错误、31 条警告**。警告都是「待补充」而不是「错」：
+示例答案仍是草稿（`[draft]` 前缀，界面显示提示而非假答案）；英文对照由 `content/source/translations_en.json` 按中文回填（待校对），马来文译文留给母语者。
 报告在 `content/report/content_report.md`，`content/source/README.md` 说明表格每列的写法。
 
 > 内容 ID 是跨版本契约（`exp.polite.001`、`gd.klcc.03`、`dlg.payment.02`、`qa.011`、`vocab.v021`），
@@ -139,7 +142,7 @@ flutter build windows --release
 | push main | 通过后自动部署 GitHub Pages 在线版（需在仓库设置里把 Pages 来源选成 Actions） |
 | push tag `v*` | 额外构建 Windows exe 与 Android APK，自动创建 Release 并附三个安装包 |
 
-打 tag 即发布：`git tag -a v0.1.4 -m "v0.1.4" && git push origin v0.1.4`。
+打 tag 即发布：`git tag -a v0.2.0 -m "v0.2.0" && git push origin v0.2.0`。
 第一次配置（Pages / Actions 权限 / 凭据）的完整步骤见 [docs/PUBLISH.md](docs/PUBLISH.md)。
 
 ---
@@ -343,14 +346,14 @@ app-dev/
 
 **v0.2 — 让它有声音**
 - [x] 浏览器端示范音（TTS）与录音回放（MediaRecorder），逐句跟读 + 本机打分（MFCC + DTW）
-- [ ] 移动端接 `just_audio` / `record`，把同一套 `RecorderPort` / `SpeechPlayer` 换成真实实现
+- [x] 移动端接 `just_audio` / `record`，把同一套 `RecorderPort` / `SpeechPlayer` 换成真实实现
 - [x] 真实配音入库（演示版）：188 条由 Edge TTS 合成并登记进 `media.json`，`tools/tts_build.py` 可一键重跑
-- [ ] 把演示音换成真人 / Azure 神经音（音质达标后重新生成，见 `MATERIALS.md` 第 2 节）
-- [x] `shared_preferences` 启用（学习档案）；练习记录持久化仍待做
+- [ ] 把演示音换成真人 / Azure 神经音（1.0 前维持 TTS 演示版，换音流程见 `MATERIALS.md` 第 2 节）
+- [x] `shared_preferences` 启用（学习档案、设置与练习记录持久化）
 
 **v0.3 — 让它有内容**
 - [x] 真实课本内容入库：`assets/content/` JSON 包 + `tools/` 构建管线（175 条）
-- [ ] 补齐 69 条缺失的英文 / 马来文译文（改 xlsx 的 `*_en` / `*_ms` 列）
+- [ ] 补齐马来文译文（英文对照已由 `translations_en.json` 回填、待校对；改 xlsx 的 `*_en` / `*_ms` 列可覆盖）
 - [ ] 示例答案由教研定稿（当前 `[draft]` 状态界面会提示「待教研确认」）
 - [x] 口语练习的录音与回放（Web / Android / Windows 已完成）
 - [ ] HSK 1–2 词表对齐，生词卡按间隔重复（SRS）排期
@@ -373,11 +376,10 @@ app-dev/
 
 - **iOS 缺 `Runner.xcodeproj`**：二进制/工程文件无法手写，需执行一次 `flutter create --platforms=ios .`（README 第 2 节）。
 - **Android 缺 `gradle-wrapper.jar`**：同理，`flutter build apk` 前由 Gradle 自动补齐，或执行一次 `flutter create --platforms=android .`。
-- **练习记录不持久**：学习档案与设置已落本机，练习次数/等级仍只存在内存里。
 - **Windows 音频依赖系统解码与 TTS**：示范音用 `audioplayers` 播 mp3，朗读走系统 `flutter_tts`；极精简的 Windows 镜像若缺 Media Foundation 组件，播放会静默失败并回退为文字提示。
 - **Windows 本机构建需开启「开发者模式」**：`flutter build windows` 要创建插件符号链接，否则报 `Building with plugins requires symlink support`；CI 的 windows-latest 不受影响。
 - **示范音是 TTS 演示版**：188 条 Edge TTS，仅供内测；正式发布前按 `MATERIALS.md` 第 2 节换真人或 Azure 音。
-- **内容仍有待补**：69 条缺英文/马来文译文、示例答案多数为草稿；口语练习只做计时 + 自评，不做录音识别。
+- **内容仍有待补**：马来文译文缺 161 条、示例答案多数为草稿；英文对照由内置译文表回填，尚未经人工校对；口语练习不做语音识别，只做本机跟读对照分。
 - **四个板块里只有「常用表达 / 导览讲解 / 情景对话 / 口语闯关」有真实内容**：讲解目前只有 5 个景点 + 5 个特产，
   槟城与马六甲的部分景点、医院/药房/银行等生活场景尚未入库。
 - **未做无障碍与动态字号测试**：已按大字号设计，但尚未跑 `MediaQuery.textScaler` 极端值。

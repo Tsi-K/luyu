@@ -243,11 +243,11 @@ class Vocab {
   String meaning(AppLanguage l) {
     switch (l) {
       case AppLanguage.zh:
-        return en;
+        return en.isNotEmpty ? en : ms;
       case AppLanguage.en:
-        return en;
+        return en.isNotEmpty ? en : (ms.isNotEmpty ? ms : zh);
       case AppLanguage.ms:
-        return ms;
+        return ms.isNotEmpty ? ms : (en.isNotEmpty ? en : zh);
     }
   }
 
@@ -256,9 +256,11 @@ class Vocab {
       case AppLanguage.zh:
         return exampleZh;
       case AppLanguage.en:
-        return exampleEn;
+        return exampleEn.isNotEmpty ? exampleEn : exampleZh;
       case AppLanguage.ms:
-        return exampleMs;
+        return exampleMs.isNotEmpty
+            ? exampleMs
+            : (exampleEn.isNotEmpty ? exampleEn : exampleZh);
     }
   }
 }

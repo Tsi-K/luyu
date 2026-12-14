@@ -6,6 +6,7 @@ import '../../audio/audio_port.dart';
 import '../../audio/audio_scope.dart';
 import '../../content/content_scope.dart';
 import '../../core/app_language.dart';
+import '../../core/app_meta.dart';
 import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
@@ -256,7 +257,7 @@ class SettingsPage extends StatelessWidget {
                   ),
 
                   // --- 关于 -------------------------------------------------
-                  const SectionHeader(title: '关于 · About'),
+                  SectionHeader(title: context.t('settings.aboutSection')),
                   AppCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -280,7 +281,7 @@ class SettingsPage extends StatelessWidget {
                         const SizedBox(height: AppSpace.md),
                         _MetaRow(
                           label: context.t('profile.version'),
-                          value: '0.1.0 (framework)',
+                          value: AppMeta.version,
                         ),
                         const SizedBox(height: 6),
                         _MetaRow(label: 'License', value: 'MIT'),
@@ -292,8 +293,8 @@ class SettingsPage extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
                         _MetaRow(
-                          label: '素材',
-                          value: '全部为代码绘制占位，无外链资源',
+                          label: context.t('settings.assets'),
+                          value: context.t('settings.assetsValue'),
                         ),
                       ],
                     ),
@@ -310,7 +311,7 @@ class SettingsPage extends StatelessWidget {
                   const SizedBox(height: AppSpace.sm),
                   Center(
                     child: Text(
-                      '学习记录仅保存在本次运行的内存中，重启即清空。',
+                      context.t('settings.persistHint'),
                       style: context.tt.labelSmall?.copyWith(
                         color: p.inkMuted,
                       ),

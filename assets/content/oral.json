@@ -7,8 +7,8 @@
       "order": 1,
       "prompt": {
         "zh": "明信片多少马币一张？",
-        "pinyin": "míng xìn piàn duō shǎo mǎ bì yī zhāng",
-        "en": "",
+        "pinyin": "míng xìn piàn duō shǎo mǎ bì yī zhāng？",
+        "en": "How much is a postcard in ringgit?",
         "ms": ""
       },
       "level": "A1",
@@ -30,8 +30,8 @@
       "order": 2,
       "prompt": {
         "zh": "我想买两张大人的门票，多少马币？",
-        "pinyin": "wǒ xiǎng mǎi liǎng zhāng dà rén de mén piào duō shǎo mǎ bì",
-        "en": "",
+        "pinyin": "wǒ xiǎng mǎi liǎng zhāng dà rén de mén piào，duō shǎo mǎ bì？",
+        "en": "I'd like two adult tickets; how much in ringgit?",
         "ms": ""
       },
       "level": "A1",
@@ -53,8 +53,8 @@
       "order": 3,
       "prompt": {
         "zh": "这个纪念品可以便宜一点吗？",
-        "pinyin": "zhè ge jì niàn pǐn kě yǐ pián yi yì diǎn ma",
-        "en": "",
+        "pinyin": "zhè ge jì niàn pǐn kě yǐ pián yi yì diǎn ma？",
+        "en": "Could you make this souvenir a bit cheaper?",
         "ms": ""
       },
       "level": "A1",
@@ -76,8 +76,8 @@
       "order": 4,
       "prompt": {
         "zh": "这个是免费的吗？",
-        "pinyin": "zhè ge shì miǎn fèi de ma",
-        "en": "",
+        "pinyin": "zhè ge shì miǎn fèi de ma？",
+        "en": "Is this free?",
         "ms": ""
       },
       "level": "A1",
@@ -99,8 +99,8 @@
       "order": 5,
       "prompt": {
         "zh": "一碗肉骨茶和两份沙爹一共多少马币？",
-        "pinyin": "yī wǎn ròu gǔ chá hé liǎng fèn shā diē yī gòng duō shǎo mǎ bì",
-        "en": "",
+        "pinyin": "yī wǎn ròu gǔ chá hé liǎng fèn shā diē yī gòng duō shǎo mǎ bì？",
+        "en": "How much is a bowl of bak kut teh and two portions of satay in ringgit?",
         "ms": ""
       },
       "level": "A1",
@@ -122,8 +122,8 @@
       "order": 6,
       "prompt": {
         "zh": "请问附近有药店吗？",
-        "pinyin": "qǐng wèn fù jìn yǒu yào diàn ma",
-        "en": "",
+        "pinyin": "qǐng wèn fù jìn yǒu yào diàn ma？",
+        "en": "Excuse me, is there a pharmacy nearby?",
         "ms": ""
       },
       "level": "A1",
@@ -145,8 +145,8 @@
       "order": 7,
       "prompt": {
         "zh": "景区的售票处在哪里？",
-        "pinyin": "jǐng qū de shòu piào chù zài nǎ lǐ",
-        "en": "",
+        "pinyin": "jǐng qū de shòu piào chù zài nǎ lǐ？",
+        "en": "Where is the ticket office in the scenic area?",
         "ms": ""
       },
       "level": "A1",
@@ -168,8 +168,8 @@
       "order": 8,
       "prompt": {
         "zh": "请问银行离这里远吗？",
-        "pinyin": "qǐng wèn yín háng lí zhè lǐ yuǎn ma",
-        "en": "",
+        "pinyin": "qǐng wèn yín háng lí zhè lǐ yuǎn ma？",
+        "en": "Excuse me, is the bank far from here?",
         "ms": ""
       },
       "level": "A1",
@@ -193,8 +193,8 @@
       "order": 9,
       "prompt": {
         "zh": "请问独立广场离这里远吗？",
-        "pinyin": "qǐng wèn dú lì guǎng chǎng lí zhè lǐ yuǎn ma",
-        "en": "",
+        "pinyin": "qǐng wèn dú lì guǎng chǎng lí zhè lǐ yuǎn ma？",
+        "en": "Excuse me, is Merdeka Square far from here?",
         "ms": ""
       },
       "level": "A1",
@@ -218,8 +218,8 @@
       "order": 10,
       "prompt": {
         "zh": "请问最近的一趟去吉隆坡的火车是几点钟出发？",
-        "pinyin": "qǐng wèn zuì jìn de yī tàng qù jí lóng pō de huǒ chē shì jǐ diǎn zhōng chū fā",
-        "en": "",
+        "pinyin": "qǐng wèn zuì jìn de yī tàng qù jí lóng pō de huǒ chē shì jǐ diǎn zhōng chū fā？",
+        "en": "Excuse me, what time does the next train to Kuala Lumpur leave?",
         "ms": ""
       },
       "level": "A1",
@@ -241,8 +241,8 @@
       "order": 11,
       "prompt": {
         "zh": "明天几点钟集合？",
-        "pinyin": "míng tiān jǐ diǎn zhōng jí hé",
-        "en": "",
+        "pinyin": "míng tiān jǐ diǎn zhōng jí hé？",
+        "en": "What time do we meet tomorrow?",
         "ms": ""
       },
       "level": "A1",
@@ -264,8 +264,8 @@
       "order": 12,
       "prompt": {
         "zh": "明天在哪里集合？",
-        "pinyin": "míng tiān zài nǎ lǐ jí hé",
-        "en": "",
+        "pinyin": "míng tiān zài nǎ lǐ jí hé？",
+        "en": "Where do we meet tomorrow?",
         "ms": ""
       },
       "level": "A1",
@@ -287,8 +287,8 @@
       "order": 13,
       "prompt": {
         "zh": "博物馆什么时候闭馆？",
-        "pinyin": "bó wù guǎn shén me shí hòu bì guǎn",
-        "en": "",
+        "pinyin": "bó wù guǎn shén me shí hòu bì guǎn？",
+        "en": "When does the museum close?",
         "ms": ""
       },
       "level": "A1",
@@ -310,8 +310,8 @@
       "order": 14,
       "prompt": {
         "zh": "还有多久到国油双峰塔？",
-        "pinyin": "hái yǒu duō jiǔ dào guó yóu shuāng fēng tǎ",
-        "en": "",
+        "pinyin": "hái yǒu duō jiǔ dào guó yóu shuāng fēng tǎ？",
+        "en": "How long until we reach the Petronas Twin Towers?",
         "ms": ""
       },
       "level": "A1",
@@ -333,8 +333,8 @@
       "order": 15,
       "prompt": {
         "zh": "酒店楼下的餐厅每天几点钟开门？",
-        "pinyin": "jiǔ diàn lóu xià de cān tīng měi tiān jǐ diǎn zhōng kāi mén",
-        "en": "",
+        "pinyin": "jiǔ diàn lóu xià de cān tīng měi tiān jǐ diǎn zhōng kāi mén？",
+        "en": "What time does the restaurant downstairs at the hotel open each day?",
         "ms": ""
       },
       "level": "A1",
@@ -356,8 +356,8 @@
       "order": 16,
       "prompt": {
         "zh": "可以推荐一些当地的饮品吗？",
-        "pinyin": "kě yǐ tuī jiàn yī xiē dāng dì de yǐn pǐn ma",
-        "en": "",
+        "pinyin": "kě yǐ tuī jiàn yī xiē dāng dì de yǐn pǐn ma？",
+        "en": "Could you recommend some local drinks?",
         "ms": ""
       },
       "level": "A1",
@@ -379,8 +379,8 @@
       "order": 17,
       "prompt": {
         "zh": "我喜欢吃海鲜，可以推荐一家海鲜餐厅吗？",
-        "pinyin": "wǒ xǐ huān chī hǎi xiān kě yǐ tuī jiàn yī jiā hǎi xiān cān tīng ma",
-        "en": "",
+        "pinyin": "wǒ xǐ huān chī hǎi xiān，kě yǐ tuī jiàn yī jiā hǎi xiān cān tīng ma？",
+        "en": "I like seafood; could you recommend a seafood restaurant?",
         "ms": ""
       },
       "level": "A1",
@@ -402,8 +402,8 @@
       "order": 18,
       "prompt": {
         "zh": "请问有好吃的娘惹菜餐厅吗？",
-        "pinyin": "qǐng wèn yǒu hǎo chī de niáng rě cài cān tīng ma",
-        "en": "",
+        "pinyin": "qǐng wèn yǒu hǎo chī de niáng rě cài cān tīng ma？",
+        "en": "Excuse me, is there a good Nyonya restaurant?",
         "ms": ""
       },
       "level": "A1",
@@ -426,7 +426,7 @@
       "prompt": {
         "zh": "国油双峰塔",
         "pinyin": "guó yóu shuāng fēng tǎ",
-        "en": "",
+        "en": "Petronas Twin Towers",
         "ms": ""
       },
       "level": "A2",
@@ -461,7 +461,7 @@
       "prompt": {
         "zh": "独立广场",
         "pinyin": "dú lì guǎng chǎng",
-        "en": "",
+        "en": "Merdeka Square",
         "ms": ""
       },
       "level": "A2",
@@ -492,7 +492,7 @@
       "prompt": {
         "zh": "丹绒亚路海滩",
         "pinyin": "dān róng yà lù hǎi tān",
-        "en": "",
+        "en": "Tanjung Aru Beach",
         "ms": ""
       },
       "level": "A2",
@@ -527,7 +527,7 @@
       "prompt": {
         "zh": "东姑阿都拉曼国家公园",
         "pinyin": "dōng gū ā dōu lā màn guó jiā gōng yuán",
-        "en": "",
+        "en": "Tunku Abdul Rahman National Park",
         "ms": ""
       },
       "level": "A2",
@@ -564,7 +564,7 @@
       "prompt": {
         "zh": "槟城侨生博物馆",
         "pinyin": "bīn chéng qiáo shēng bó wù guǎn",
-        "en": "",
+        "en": "Pinang Peranakan Mansion",
         "ms": ""
       },
       "level": "A2",
@@ -597,7 +597,7 @@
       "prompt": {
         "zh": "肉骨茶",
         "pinyin": "ròu gǔ chá",
-        "en": "",
+        "en": "Bak Kut Teh",
         "ms": ""
       },
       "level": "A2",
@@ -632,7 +632,7 @@
       "prompt": {
         "zh": "沙爹",
         "pinyin": "shā diē",
-        "en": "",
+        "en": "Satay",
         "ms": ""
       },
       "level": "A2",
@@ -667,7 +667,7 @@
       "prompt": {
         "zh": "娘惹菜",
         "pinyin": "niáng rě cài",
-        "en": "",
+        "en": "Nyonya cuisine",
         "ms": ""
       },
       "level": "A2",
@@ -702,7 +702,7 @@
       "prompt": {
         "zh": "猫山王榴莲",
         "pinyin": "māo shān wáng liú lián",
-        "en": "",
+        "en": "Musang King durian",
         "ms": ""
       },
       "level": "A2",
@@ -735,7 +735,7 @@
       "prompt": {
         "zh": "锡器",
         "pinyin": "xī qì",
-        "en": "",
+        "en": "Pewter",
         "ms": ""
       },
       "level": "A2",
@@ -767,8 +767,8 @@
       "order": 1,
       "prompt": {
         "zh": "我们是两个休假一周到马来西亚度假。我们都非常喜欢潜水和水上项目，而且很喜欢吃辣的食物，想去仙本那或者亚庇，还想花一两天时间在商场购物。从吉隆坡出发。",
-        "pinyin": "wǒ men shì liǎng gè xiū jià yī zhōu dào mǎ lái xī yà dù jià wǒ men dōu fēi cháng xǐ huān qián shuǐ hé shuǐ shàng xiàng mù ér qiě hěn xǐ huān chī là de shí wù xiǎng qù xiān běn nà huò zhě yà bì hái xiǎng huā yī liǎng tiān shí jiān zài shāng chǎng gòu wù cóng jí lóng pō chū fā",
-        "en": "",
+        "pinyin": "wǒ men shì liǎng gè xiū jià yī zhōu dào mǎ lái xī yà dù jià。wǒ men dōu fēi cháng xǐ huān qián shuǐ hé shuǐ shàng xiàng mù，ér qiě hěn xǐ huān chī là de shí wù，xiǎng qù xiān běn nà huò zhě yà bì，hái xiǎng huā yī liǎng tiān shí jiān zài shāng chǎng gòu wù。cóng jí lóng pō chū fā。",
+        "en": "We are two people on a one-week holiday in Malaysia. We both love diving and water activities and enjoy spicy food. We'd like to visit Semporna or Kota Kinabalu and spend a day or two shopping at malls. Starting from Kuala Lumpur.",
         "ms": ""
       },
       "level": "A2",
@@ -804,8 +804,8 @@
       "order": 2,
       "prompt": {
         "zh": "我们是三个历史专业的大学生，有两个同学对海鲜过敏，我们想要了解马来西亚的历史，但是预算不多。在马来西亚一共旅行3天，从吉隆坡出发。",
-        "pinyin": "wǒ men shì sān gè lì shǐ zhuān yè de dà xué shēng yǒu liǎng gè tóng xué duì hǎi xiān guò mǐn wǒ men xiǎng yào liǎo jiě mǎ lái xī yà de lì shǐ dàn shì yù suàn bù duō zài mǎ lái xī yà yī gòng lǚ xíng tiān cóng jí lóng pō chū fā",
-        "en": "",
+        "pinyin": "wǒ men shì sān gè lì shǐ zhuān yè de dà xué shēng，yǒu liǎng gè tóng xué duì hǎi xiān guò mǐn，wǒ men xiǎng yào liǎo jiě mǎ lái xī yà de lì shǐ，dàn shì yù suàn bù duō。zài mǎ lái xī yà yī gòng lǚ xíng 3 tiān，cóng jí lóng pō chū fā。",
+        "en": "We are three history majors; two of us are allergic to seafood. We want to learn about Malaysia's history but have a limited budget. Three days in Malaysia in total, starting from Kuala Lumpur.",
         "ms": ""
       },
       "level": "A2",
@@ -840,8 +840,8 @@
       "order": 3,
       "prompt": {
         "zh": "我们有两个大人、一个小孩子，主要想要品尝马来西亚的美食，小孩子喜欢吃甜食。我们在马来西亚一共5天，从亚庇出发。",
-        "pinyin": "wǒ men yǒu liǎng gè dà rén yí gè xiǎo hái zi zhǔ yào xiǎng yào pǐn cháng mǎ lái xī yà de měi shí xiǎo hái zi xǐ huān chī tián shí wǒ men zài mǎ lái xī yà yī gòng tiān cóng yà bì chū fā",
-        "en": "",
+        "pinyin": "wǒ men yǒu liǎng gè dà rén、yí gè xiǎo hái zi，zhǔ yào xiǎng yào pǐn cháng mǎ lái xī yà de měi shí，xiǎo hái zi xǐ huān chī tián shí。wǒ men zài mǎ lái xī yà yī gòng 5 tiān，cóng yà bì chū fā。",
+        "en": "We are two adults and one child, mainly here to taste Malaysian food; the child loves sweets. Five days in Malaysia in total, starting from Kota Kinabalu.",
         "ms": ""
       },
       "level": "A2",

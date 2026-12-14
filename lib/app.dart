@@ -8,6 +8,7 @@ import 'content/content_repository.dart';
 import 'content/content_scope.dart';
 import 'core/account.dart';
 import 'core/app_scope.dart';
+import 'core/json_store.dart';
 import 'core/onboarding_store.dart';
 import 'design/app_theme.dart';
 import 'design/tokens.dart';
@@ -51,8 +52,12 @@ class LuyuApp extends StatefulWidget {
 }
 
 class _LuyuAppState extends State<LuyuApp> {
-  final SettingsController _settings = SettingsController();
-  final LearningController _learning = LearningController();
+  final SettingsController _settings = SettingsController(
+    store: const PrefsJsonStore('luyu.settings.v1'),
+  );
+  final LearningController _learning = LearningController(
+    store: const PrefsJsonStore('luyu.learning.v1'),
+  );
   final AccountController _account = AccountController();
   late final ContentRepository _content =
       widget.repository ?? ContentRepository.bundle();
@@ -68,6 +73,9 @@ class _LuyuAppState extends State<LuyuApp> {
     super.initState();
     // 读本机学习档案；没有就等「我的」页引导创建，不阻断首屏。
     _account.load();
+    // 读回设置与学习记录；读取失败时保持默认值，不阻断首屏。
+    _settings.load();
+    _learning.load();
   }
 
   @override

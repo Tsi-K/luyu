@@ -7,7 +7,7 @@
       "title": {
         "zh": "礼貌用语",
         "pinyin": "lǐ mào yòng yǔ",
-        "en": "",
+        "en": "Polite expressions",
         "ms": ""
       },
       "level": "A0",
@@ -18,10 +18,10 @@
           "order": 1,
           "zh": "你好",
           "pinyin": "nǐ hǎo",
-          "en": "",
+          "en": "Hello",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -29,10 +29,10 @@
           "order": 2,
           "zh": "您好",
           "pinyin": "nín hǎo",
-          "en": "",
+          "en": "Hello (polite)",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -40,10 +40,10 @@
           "order": 3,
           "zh": "你们好",
           "pinyin": "nǐ men hǎo",
-          "en": "",
+          "en": "Hello everyone",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -51,10 +51,10 @@
           "order": 4,
           "zh": "很高兴认识你",
           "pinyin": "hěn gāo xìng rèn shí nǐ",
-          "en": "",
+          "en": "Nice to meet you",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -62,10 +62,10 @@
           "order": 5,
           "zh": "再见",
           "pinyin": "zài jiàn",
-          "en": "",
+          "en": "Goodbye",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -73,10 +73,10 @@
           "order": 6,
           "zh": "谢谢",
           "pinyin": "xiè xiè",
-          "en": "",
+          "en": "Thank you",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -84,10 +84,10 @@
           "order": 7,
           "zh": "不用谢",
           "pinyin": "bù yòng xiè",
-          "en": "",
+          "en": "You're welcome",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -95,10 +95,10 @@
           "order": 8,
           "zh": "不客气",
           "pinyin": "bú kè qì",
-          "en": "",
+          "en": "You're welcome",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -106,10 +106,10 @@
           "order": 9,
           "zh": "对不起",
           "pinyin": "duì bù qǐ",
-          "en": "",
+          "en": "Sorry",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -117,10 +117,10 @@
           "order": 10,
           "zh": "不好意思",
           "pinyin": "bù hǎo yì sī",
-          "en": "",
+          "en": "Excuse me / Sorry",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -128,10 +128,10 @@
           "order": 11,
           "zh": "非常抱歉",
           "pinyin": "fēi cháng bào qiàn",
-          "en": "",
+          "en": "I'm very sorry",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -139,10 +139,10 @@
           "order": 12,
           "zh": "没关系",
           "pinyin": "méi guān xì",
-          "en": "",
+          "en": "It's all right",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         }
       ]
@@ -153,7 +153,7 @@
       "title": {
         "zh": "自我介绍",
         "pinyin": "zì wǒ jiè shào",
-        "en": "",
+        "en": "Introducing yourself",
         "ms": ""
       },
       "level": "A0",
@@ -164,10 +164,10 @@
           "order": 1,
           "zh": "我的名字叫阿明",
           "pinyin": "wǒ de míng zì jiào ā míng",
-          "en": "",
+          "en": "My name is Ah Ming",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -175,10 +175,10 @@
           "order": 2,
           "zh": "您可以叫我阿明",
           "pinyin": "nín kě yǐ jiào wǒ ā míng",
-          "en": "",
+          "en": "You can call me Ah Ming",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -186,10 +186,10 @@
           "order": 3,
           "zh": "我是这里的工作人员",
           "pinyin": "wǒ shì zhè lǐ de gōng zuò rén yuán",
-          "en": "",
+          "en": "I work here",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -197,10 +197,10 @@
           "order": 4,
           "zh": "我是这里的导游",
           "pinyin": "wǒ shì zhè lǐ de dǎo yóu",
-          "en": "",
+          "en": "I am a tour guide here",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -208,10 +208,10 @@
           "order": 5,
           "zh": "我是这里的服务员",
           "pinyin": "wǒ shì zhè lǐ de fú wù yuán",
-          "en": "",
+          "en": "I am a waiter here",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -219,10 +219,10 @@
           "order": 6,
           "zh": "我是马来西亚人",
           "pinyin": "wǒ shì mǎ lái xī yà rén",
-          "en": "",
+          "en": "I am Malaysian",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         }
       ]
@@ -233,7 +233,7 @@
       "title": {
         "zh": "工作服务",
         "pinyin": "gōng zuò fú wù",
-        "en": "",
+        "en": "Workplace service",
         "ms": ""
       },
       "level": "A0",
@@ -244,10 +244,10 @@
           "order": 1,
           "zh": "欢迎来到马来西亚",
           "pinyin": "huān yíng lái dào mǎ lái xī yà",
-          "en": "",
+          "en": "Welcome to Malaysia",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -255,10 +255,10 @@
           "order": 2,
           "zh": "欢迎光临",
           "pinyin": "huān yíng guāng lín",
-          "en": "",
+          "en": "Welcome!",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -266,10 +266,10 @@
           "order": 3,
           "zh": "欢迎下次光临",
           "pinyin": "huān yíng xià cì guāng lín",
-          "en": "",
+          "en": "Please come again",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -277,10 +277,10 @@
           "order": 4,
           "zh": "我会说中文",
           "pinyin": "wǒ huì shuō zhōng wén",
-          "en": "",
+          "en": "I can speak Chinese",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -288,21 +288,21 @@
           "order": 5,
           "zh": "请跟我来",
           "pinyin": "qǐng gēn wǒ lái",
-          "en": "",
+          "en": "Please follow me",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
           "id": "exp.service.06",
           "order": 6,
           "zh": "请问您需要什么帮助？",
-          "pinyin": "qǐng wèn nín xū yào shén me bāng zhù",
-          "en": "",
+          "pinyin": "qǐng wèn nín xū yào shén me bāng zhù？",
+          "en": "How may I help you?",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -310,10 +310,10 @@
           "order": 7,
           "zh": "如果需要帮助可以联系我",
           "pinyin": "rú guǒ xū yào bāng zhù kě yǐ lián xì wǒ",
-          "en": "",
+          "en": "If you need help, feel free to contact me",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -321,10 +321,10 @@
           "order": 8,
           "zh": "我的联系电话是阿明",
           "pinyin": "wǒ de lián xì diàn huà shì ā míng",
-          "en": "",
+          "en": "My contact number is Ah Ming",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -332,10 +332,10 @@
           "order": 9,
           "zh": "我的工作地点在阿明",
           "pinyin": "wǒ de gōng zuò dì diǎn zài ā míng",
-          "en": "",
+          "en": "I work at Ah Ming",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -343,10 +343,10 @@
           "order": 10,
           "zh": "感谢您的配合",
           "pinyin": "gǎn xiè nín de pèi hé",
-          "en": "",
+          "en": "Thank you for your cooperation",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
@@ -354,21 +354,21 @@
           "order": 11,
           "zh": "祝您旅途愉快",
           "pinyin": "zhù nín lǚ tú yú kuài",
-          "en": "",
+          "en": "Have a pleasant journey",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
           "id": "exp.service.12",
           "order": 12,
           "zh": "请问您对我们的服务满意吗？",
-          "pinyin": "qǐng wèn nín duì wǒ men de fú wù mǎn yì ma",
-          "en": "",
+          "pinyin": "qǐng wèn nín duì wǒ men de fú wù mǎn yì ma？",
+          "en": "Are you satisfied with our service?",
           "ms": "",
           "level": "A0",
-          "translationStatus": "pending",
+          "translationStatus": "ready",
           "sourceRef": "docx:express"
         }
       ]

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../content/content_repository.dart';
+import '../../content/content_scope.dart';
 import '../../core/app_scope.dart';
+import '../../core/app_language.dart';
 import '../../core/router.dart';
 import '../../data/mock_data.dart';
 import '../../data/models.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
-import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/placeholders.dart';
 
@@ -15,7 +17,7 @@ import '../../design/widgets/placeholders.dart';
 /// 设计意图：
 ///   - 不放大标题海报，用「场景封面 + 一句主张 + 三个标签」保持克制；
 ///   - 第 4 页把设置收进来，避免让用户在首页面对空状态；
-///   - 所有选择只存在内存里（首版无持久化），跳过后用默认值进入首页。
+///   - 界面语言在这里第一次可选（设置会持久化），跳过后用默认值进入首页。
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({super.key});
 
@@ -51,8 +53,13 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
     final bool isLast = _index == _pageCount - 1;
+    final AppPalette p = context.palette;
+    final ContentLoadResult? content = ContentScope.maybeOf(context);
+    final int sceneCount = content == null
+        ? 0
+        : content.bundle.guide.scripts.length +
+            content.bundle.dialogue.scenes.length;
 
     return Scaffold(
       backgroundColor: p.canvas,
@@ -99,7 +106,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     toneIndex: 0,
                     variant: 3,
                     icon: Icons.account_balance_outlined,
-                    tags: <String>['景点讲解', '前台接待', '餐饮推荐'],
+                    tags: <String>[
+                      context.t('onboard.tagGuide'),
+                      context.t('onboard.tagFront'),
+                      context.t('onboard.tagServe'),
+                    ],
                   ),
                   _IntroSlide(
                     title: context.t('onboard.title2'),
@@ -107,7 +118,15 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     toneIndex: 1,
                     variant: 2,
                     icon: Icons.public_rounded,
-                    tags: <String>['11 个场景', '7 类岗位', '3 个难度'],
+                    tags: <String>[
+                      context.tn('onboard.tagScenes', <String, String>{
+                        'n': '$sceneCount',
+                      }),
+                      context.tn('onboard.tagRoles', <String, String>{
+                        'n': '${MockData.roles.length}',
+                      }),
+                      context.t('onboard.tagLevels'),
+                    ],
                   ),
                   _IntroSlide(
                     title: context.t('onboard.title3'),
@@ -115,7 +134,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     toneIndex: 3,
                     variant: 0,
                     icon: Icons.trending_up_rounded,
-                    tags: <String>['拼音对照', '跟读练习', '小测反馈'],
+                    tags: <String>[
+                      context.t('onboard.tagPinyin'),
+                      context.t('onboard.tagShadow'),
+                      context.t('onboard.tagQuiz'),
+                    ],
                   ),
                   _SetupSlide(
                     roleId: _roleId,
@@ -273,7 +296,6 @@ class _SetupSlide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         AppSpace.page,
@@ -284,6 +306,23 @@ class _SetupSlide extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
+          Text(
+            context.t('onboard.language'),
+            style: context.tt.headlineSmall,
+          ),
+          const SizedBox(height: AppSpace.md),
+          Wrap(
+            spacing: AppSpace.sm,
+            runSpacing: AppSpace.sm,
+            children: AppLanguage.values.map<Widget>((AppLanguage lang) {
+              return AppChoiceChip(
+                label: lang.nativeLabel,
+                selected: lang == context.language,
+                onTap: () => context.settings.setLanguage(lang),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: AppSpace.section),
           Text(
             context.t('onboard.pickRole'),
             style: context.tt.headlineSmall,
@@ -333,25 +372,6 @@ class _SetupSlide extends StatelessWidget {
                 onTap: () => onGoal(minutes),
               );
             }).toList(),
-          ),
-          const SizedBox(height: AppSpace.section),
-          AppCard(
-            tone: AppCardTone.muted,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Icon(Icons.info_outline_rounded, size: 18, color: p.inkMuted),
-                const SizedBox(width: AppSpace.sm),
-                Expanded(
-                  child: Text(
-                    context.t('profile.languageHint'),
-                    style: context.tt.bodySmall?.copyWith(
-                      color: p.inkSecondary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
           ),
         ],
       ),

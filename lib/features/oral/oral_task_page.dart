@@ -53,6 +53,16 @@ class OralTaskPage extends StatelessWidget {
                       ),
                     ),
                   ],
+                  if (task.prompt.en.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: AppSpace.xs),
+                    Text(
+                      task.prompt.en,
+                      style: context.tt.bodySmall?.copyWith(
+                        color: p.inkMuted,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: AppSpace.md),
                   Wrap(
                     spacing: AppSpace.sm,

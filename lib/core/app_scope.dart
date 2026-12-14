@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import 'account.dart';
@@ -5,6 +8,7 @@ import 'account.dart';
 import '../data/mock_data.dart';
 import '../data/models.dart';
 import 'app_language.dart';
+import 'json_store.dart';
 import 'strings.dart';
 
 /// ============================================================================
@@ -23,14 +27,19 @@ import 'strings.dart';
 /// 设置：界面语言 + 主题模式。
 class SettingsController extends ChangeNotifier {
   SettingsController({
+    JsonStore? store,
     AppLanguage language = AppLanguage.zh,
     ThemeMode themeMode = ThemeMode.system,
     bool showPinyin = true,
     double speechRate = 0.9,
-  })  : _language = language,
+  })  : _store = store,
+        _language = language,
         _themeMode = themeMode,
         _showPinyin = showPinyin,
         _speechRate = speechRate;
+
+  final JsonStore? _store;
+  Future<void> _writeChain = Future<void>.value();
 
   AppLanguage _language;
   ThemeMode _themeMode;
@@ -48,12 +57,62 @@ class SettingsController extends ChangeNotifier {
 
   Strings get strings => Strings(_language);
 
+  /// 从本地存档读回设置；没有存档或损坏时保持默认值。
+  Future<void> load() async {
+    final JsonStore? store = _store;
+    if (store == null) {
+      return;
+    }
+    final String? raw = await store.read();
+    if (raw == null || raw.isEmpty) {
+      return;
+    }
+    try {
+      final Object? decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) {
+        return;
+      }
+      final String code = decoded['language'] as String? ?? _language.code;
+      final String modeName =
+          decoded['themeMode'] as String? ?? _themeMode.name;
+      _language = AppLanguageX.fromCode(code);
+      _themeMode = ThemeMode.values.firstWhere(
+        (ThemeMode m) => m.name == modeName,
+        orElse: () => ThemeMode.system,
+      );
+      _showPinyin = decoded['showPinyin'] as bool? ?? _showPinyin;
+      final Object? rate = decoded['speechRate'];
+      if (rate is num) {
+        _speechRate = rate.toDouble().clamp(0.6, 1.2);
+      }
+      notifyListeners();
+    } catch (_) {
+      // 存档损坏就忽略，别让启动失败。
+    }
+  }
+
+  void _persist() {
+    final JsonStore? store = _store;
+    if (store == null) {
+      return;
+    }
+    final String encoded = jsonEncode(<String, Object>{
+      'language': _language.code,
+      'themeMode': _themeMode.name,
+      'showPinyin': _showPinyin,
+      'speechRate': _speechRate,
+    });
+    _writeChain =
+        _writeChain.then((_) => store.write(encoded)).catchError((Object _) {});
+  }
+
   void setShowPinyin(bool value) {
     if (_showPinyin == value) {
       return;
     }
     _showPinyin = value;
     notifyListeners();
+    _persist();
   }
 
   void setSpeechRate(double value) {
@@ -63,6 +122,7 @@ class SettingsController extends ChangeNotifier {
     }
     _speechRate = next;
     notifyListeners();
+    _persist();
   }
 
   String t(String key) => Strings(_language).t(key);
@@ -73,6 +133,7 @@ class SettingsController extends ChangeNotifier {
     }
     _language = value;
     notifyListeners();
+    _persist();
   }
 
   void setThemeMode(ThemeMode value) {
@@ -81,6 +142,7 @@ class SettingsController extends ChangeNotifier {
     }
     _themeMode = value;
     notifyListeners();
+    _persist();
   }
 
   /// 明暗快速切换（我的页面的开关用）。
@@ -93,7 +155,10 @@ class SettingsController extends ChangeNotifier {
 
 /// 学习进度：任务完成、课程完成、生词收藏、小测成绩。
 class LearningController extends ChangeNotifier {
-  LearningController();
+  LearningController({JsonStore? store}) : _store = store;
+
+  final JsonStore? _store;
+  Future<void> _writeChain = Future<void>.value();
 
   final Set<String> _doneTasks = <String>{};
   final Set<String> _doneScenes = <String>{};
@@ -110,6 +175,7 @@ class LearningController extends ChangeNotifier {
       _doneTasks.add(id);
     }
     notifyListeners();
+    _persist();
   }
 
   double get todayProgress {
@@ -148,6 +214,7 @@ class LearningController extends ChangeNotifier {
   void markSceneDone(String id) {
     if (_doneScenes.add(id)) {
       notifyListeners();
+      _persist();
     }
   }
 
@@ -163,6 +230,15 @@ class LearningController extends ChangeNotifier {
       _savedVocab.add(vocabId);
     }
     notifyListeners();
+    _persist();
+  }
+
+  /// 幂等收录（生词本里的「收录词语」用）。
+  void saveVocab(String vocabId) {
+    if (_savedVocab.add(vocabId)) {
+      notifyListeners();
+      _persist();
+    }
   }
 
   // --- 小测 -----------------------------------------------------------------
@@ -177,6 +253,7 @@ class LearningController extends ChangeNotifier {
       _results[result.sceneId] = result;
     }
     notifyListeners();
+    _persist();
   }
 
   // --- 口语练习 -------------------------------------------------------------
@@ -210,6 +287,7 @@ class LearningController extends ChangeNotifier {
       _selfScores[id] = selfScore;
     }
     notifyListeners();
+    _persist();
   }
 
   void addRecordedSeconds(int seconds) {
@@ -218,6 +296,7 @@ class LearningController extends ChangeNotifier {
     }
     _recordedSeconds += seconds;
     notifyListeners();
+    _persist();
   }
 
   // --- 板块完成度 -----------------------------------------------------------
@@ -235,6 +314,7 @@ class LearningController extends ChangeNotifier {
   void markItemDone(String id) {
     if (_doneItems.add(id)) {
       notifyListeners();
+      _persist();
     }
   }
 
@@ -257,6 +337,7 @@ class LearningController extends ChangeNotifier {
     if (score > best) {
       _bestScores[mediaId] = score;
       notifyListeners();
+      _persist();
     }
   }
 
@@ -269,6 +350,7 @@ class LearningController extends ChangeNotifier {
       _followGrades.update(grade, (int v) => v + 1, ifAbsent: () => 1);
     }
     notifyListeners();
+    _persist();
   }
 
   /// 只清录音与口语痕迹，保留内容阅读进度（设置页「清除我的录音」）。
@@ -280,9 +362,10 @@ class LearningController extends ChangeNotifier {
     _practised.clear();
     _selfScores.clear();
     notifyListeners();
+    _persist();
   }
 
-  /// 清空本次运行产生的全部学习痕迹（首版仅内存态）。
+  /// 清空全部学习痕迹（同时清掉本地存档里的内容）。
   void resetAll() {
     _doneTasks.clear();
     _doneScenes.clear();
@@ -294,7 +377,142 @@ class LearningController extends ChangeNotifier {
     _doneItems.clear();
     _followReads = 0;
     _followGrades.clear();
+    _bestScores.clear();
     notifyListeners();
+    _persist();
+  }
+
+  // --- 本地存档 -------------------------------------------------------------
+  Map<String, Object?> toJson() => <String, Object?>{
+        'doneTasks': _doneTasks.toList()..sort(),
+        'doneScenes': _doneScenes.toList()..sort(),
+        'savedVocab': _savedVocab.toList()..sort(),
+        'results': <String, Object?>{
+          for (final MapEntry<String, QuizResult> e in _results.entries)
+            e.key: <String, Object?>{
+              'sceneId': e.value.sceneId,
+              'correct': e.value.correct,
+              'total': e.value.total,
+              'at': e.value.at.toIso8601String(),
+            },
+        },
+        'practised': _practised.toList()..sort(),
+        'selfScores': _selfScores,
+        'recordedSeconds': _recordedSeconds,
+        'doneItems': _doneItems.toList()..sort(),
+        'followReads': _followReads,
+        'followGrades': <String, int>{
+          for (final MapEntry<int, int> e in _followGrades.entries)
+            '${e.key}': e.value,
+        },
+        'bestScores': _bestScores,
+      };
+
+  /// 从本地存档恢复学习记录；字段缺失按空处理，存档损坏时保持内存现状。
+  Future<void> load() async {
+    final JsonStore? store = _store;
+    if (store == null) {
+      return;
+    }
+    final String? raw = await store.read();
+    if (raw == null || raw.isEmpty) {
+      return;
+    }
+    try {
+      final Object? decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) {
+        return;
+      }
+      final Map<String, dynamic> map = decoded;
+      _doneTasks
+        ..clear()
+        ..addAll(_stringList(map['doneTasks']));
+      _doneScenes
+        ..clear()
+        ..addAll(_stringList(map['doneScenes']));
+      _savedVocab
+        ..clear()
+        ..addAll(_stringList(map['savedVocab']));
+      _doneItems
+        ..clear()
+        ..addAll(_stringList(map['doneItems']));
+      _practised
+        ..clear()
+        ..addAll(_stringList(map['practised']));
+      _selfScores
+        ..clear()
+        ..addAll(_intMap(map['selfScores']));
+      _bestScores
+        ..clear()
+        ..addAll(_intMap(map['bestScores']));
+      _followGrades.clear();
+      final Object? grades = map['followGrades'];
+      if (grades is Map) {
+        for (final MapEntry<dynamic, dynamic> e in grades.entries) {
+          final int? key = int.tryParse('${e.key}');
+          final Object? value = e.value;
+          if (key != null && value is num) {
+            _followGrades[key] = value.toInt();
+          }
+        }
+      }
+      _results.clear();
+      final Object? results = map['results'];
+      if (results is Map) {
+        for (final MapEntry<dynamic, dynamic> e in results.entries) {
+          final Object? value = e.value;
+          if (value is Map) {
+            final String sceneId = value['sceneId'] as String? ?? '${e.key}';
+            final Object? correct = value['correct'];
+            final Object? total = value['total'];
+            _results[sceneId] = QuizResult(
+              sceneId: sceneId,
+              correct: correct is num ? correct.toInt() : 0,
+              total: total is num ? total.toInt() : 0,
+              at: DateTime.tryParse('${value['at'] ?? ''}') ??
+                  DateTime.fromMillisecondsSinceEpoch(0),
+            );
+          }
+        }
+      }
+      final Object? seconds = map['recordedSeconds'];
+      _recordedSeconds = seconds is num ? seconds.toInt() : 0;
+      final Object? reads = map['followReads'];
+      _followReads = reads is num ? reads.toInt() : 0;
+      notifyListeners();
+    } catch (_) {
+      // 存档损坏就忽略，别让启动失败。
+    }
+  }
+
+  void _persist() {
+    final JsonStore? store = _store;
+    if (store == null) {
+      return;
+    }
+    final String encoded = jsonEncode(toJson());
+    _writeChain =
+        _writeChain.then((_) => store.write(encoded)).catchError((Object _) {});
+  }
+
+  static List<String> _stringList(Object? value) {
+    if (value is! List) {
+      return <String>[];
+    }
+    return value.map((dynamic e) => '$e').toList(growable: false);
+  }
+
+  static Map<String, int> _intMap(Object? value) {
+    final Map<String, int> result = <String, int>{};
+    if (value is Map) {
+      for (final MapEntry<dynamic, dynamic> e in value.entries) {
+        final Object? v = e.value;
+        if (v is num) {
+          result['${e.key}'] = v.toInt();
+        }
+      }
+    }
+    return result;
   }
 
   double get masteredRatio {

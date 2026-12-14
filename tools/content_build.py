@@ -34,6 +34,7 @@ except ModuleNotFoundError:  # pragma: no cover - 依赖缺失时给出可执行
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "content" / "source" / "luyu_content.xlsx"
+TRANSLATIONS = ROOT / "content" / "source" / "translations_en.json"
 OUT_DIR = ROOT / "assets" / "content"
 REPORT = ROOT / "content" / "report" / "content_report.md"
 
@@ -70,12 +71,61 @@ class BuildError(Exception):
         self.message = message
 
 
+_HAN_RUN = re.compile(r"[\u4e00-\u9fff]+")
+_LATIN = re.compile(r"[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*")
+
+
 def to_pinyin(text: str) -> str:
-    """带调符号、按字空格切分。儿化与轻声不特殊处理，留给人工校对。"""
-    clean = re.sub(r"[^\u4e00-\u9fff]", "", text)
-    if not clean:
-        return ""
-    return " ".join(lazy_pinyin(clean, style=Style.TONE))
+    """带调符号、按字空格切分；标点与拉丁词/数字原样保留。
+
+    数字不注音，但必须留在拼音串里，学生才能对照原文读出金额、年份与时间。
+    标点紧贴前一个音节，不额外加空格（"duō shǎo qián？"）。
+    """
+    tokens: list[tuple[str, str]] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if "\u4e00" <= ch <= "\u9fff":
+            j = i
+            while j < n and "\u4e00" <= text[j] <= "\u9fff":
+                j += 1
+            for syllable in lazy_pinyin(text[i:j], style=Style.TONE):
+                if syllable:
+                    tokens.append(("word", syllable))
+            i = j
+        elif ch.isspace():
+            i += 1
+        else:
+            match = _LATIN.match(text, i)
+            if match:
+                tokens.append(("word", match.group(0)))
+                i = match.end()
+            else:
+                tokens.append(("punct", ch))
+                i += 1
+
+    out: list[str] = []
+    last = ""
+    for kind, token in tokens:
+        if kind == "word":
+            if last == "word":
+                out.append(" ")
+            out.append(token)
+            last = "word"
+        else:
+            out.append(token)
+            last = "punct"
+    return "".join(out)
+
+
+def load_english() -> dict[str, str]:
+    if not TRANSLATIONS.exists():
+        return {}
+    return json.loads(TRANSLATIONS.read_text(encoding="utf-8"))
+
+
+ENGLISH = load_english()
 
 
 def cell(row, column: int) -> str:
@@ -102,6 +152,8 @@ def read_sheet(wb, name: str) -> list[dict[str, str]]:
 
 
 def l10n(zh: str, pinyin: str = "", en: str = "", ms: str = "") -> dict:
+    if not en:
+        en = ENGLISH.get(zh.strip(), "")
     return {
         "zh": zh,
         "pinyin": pinyin or to_pinyin(zh),
@@ -157,7 +209,7 @@ def build_expressions(wb, issues: list[dict]) -> dict:
                 "order": order,
                 **l10n(zh, row["pinyin"], row["en"], row["ms"]),
                 "level": level,
-                "translationStatus": "ready" if (row["en"] and row["ms"]) else "pending",
+                "translationStatus": "ready" if (row["en"] or ENGLISH.get(zh.strip())) else "pending",
                 "sourceRef": row["source_ref"] or "",
             }
         )
@@ -440,8 +492,9 @@ def main() -> int:
         for group in module.get("groups", []):
             for item in group["items"]:
                 if item["translationStatus"] != "ready":
+                    message = "缺英文对照" if not item["text"]["en"] else "缺马来语对照"
                     issues.append({"level": "warning", "code": "W_TRANSLATION",
-                                   "where": f"{module_name}/{item['id']}", "message": "缺英文或马来语对照"})
+                                   "where": f"{module_name}/{item['id']}", "message": message})
         for task in module.get("tasks", []):
             if task["draft"]:
                 issues.append({"level": "warning", "code": "W_SAMPLE_DRAFT",

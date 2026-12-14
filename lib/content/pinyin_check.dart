@@ -29,7 +29,10 @@ class PinyinCheck {
     return count;
   }
 
-  /// 音节数 = 空格切分后的 token 数；token 内的隔音符号（Xi'an）不另计。
+  /// 音节数 = 含拉丁字母的空格 token 数。
+  ///
+  /// 原文里的阿拉伯数字、货币符号与标点原样保留在拼音串中，但不注音，
+  /// 因此不能算作音节（例如「35 mǎ bì。」只有 2 个音节）。
   static int countSyllables(String pinyin) {
     final String trimmed = pinyin.trim();
     if (trimmed.isEmpty) {
@@ -37,7 +40,7 @@ class PinyinCheck {
     }
     return trimmed
         .split(RegExp(r'\s+'))
-        .where((String t) => t.isNotEmpty)
+        .where((String t) => RegExp(r'[A-Za-z]').hasMatch(t))
         .length;
   }
 
@@ -53,11 +56,13 @@ class PinyinCheck {
         const PinyinIssue(PinyinVerdict.hasHanzi, '拼音里混入了汉字'),
       );
     }
-    if (RegExp(r'[0-9]').hasMatch(pinyin)) {
+    final int zhDigits = RegExp(r'[0-9]').allMatches(zh).length;
+    final int pinyinDigits = RegExp(r'[0-9]').allMatches(pinyin).length;
+    if (pinyinDigits > zhDigits) {
       issues.add(
         const PinyinIssue(
           PinyinVerdict.hasDigit,
-          '使用了数字标调（ma1），应改为带调符号（mā）',
+          '出现了原文没有的数字：可能是数字标调（ma1），应改为带调符号（mā）',
         ),
       );
     }

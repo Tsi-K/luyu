@@ -14,15 +14,15 @@ class L10nText {
       case AppLanguage.zh:
         return zh;
       case AppLanguage.en:
-        return en;
+        return en.isNotEmpty ? en : zh;
       case AppLanguage.ms:
-        return ms;
+        return ms.isNotEmpty ? ms : (en.isNotEmpty ? en : zh);
     }
   }
 
   /// 除中文外的辅助译文（用于「中文 + 一行译文」的对照排版）
   String get aux {
-    return en;
+    return en.isNotEmpty ? en : ms;
   }
 }
 
@@ -113,6 +113,24 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
   'onboard.goal': <String>['每天的学习目标', 'Daily goal', 'Sasaran harian'],
   'onboard.enter': <String>['进入首页', 'Enter app', 'Masuk'],
+  'onboard.language': <String>[
+    '界面语言',
+    'Interface language',
+    'Bahasa antara muka'
+  ],
+  'onboard.tagGuide': <String>['景点讲解', 'Attraction guiding', 'Panduan tarikan'],
+  'onboard.tagFront': <String>['前台接待', 'Front desk', 'Kaunter hadapan'],
+  'onboard.tagServe': <String>[
+    '餐饮推荐',
+    'Food & drink service',
+    'Perkhidmatan makanan'
+  ],
+  'onboard.tagScenes': <String>['{n} 个场景', '{n} scenes', '{n} senario'],
+  'onboard.tagRoles': <String>['{n} 类岗位', '{n} roles', '{n} peranan'],
+  'onboard.tagLevels': <String>['3 个难度', '3 levels', '3 tahap'],
+  'onboard.tagPinyin': <String>['拼音对照', 'Pinyin support', 'Sokongan pinyin'],
+  'onboard.tagShadow': <String>['跟读练习', 'Shadowing', 'Latihan ikut'],
+  'onboard.tagQuiz': <String>['小测反馈', 'Quiz feedback', 'Maklum balas kuiz'],
 
   // 首页
   'home.greeting': <String>[
@@ -172,6 +190,27 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
 
   // 生词
   'vocab.title': <String>['生词卡', 'Word cards', 'Kad perkataan'],
+  'vocab.add': <String>['收录词语', 'Add words', 'Tambah perkataan'],
+  'vocab.addHint': <String>[
+    '点选要收进生词本的词语，已收录的会打勾。',
+    'Tap words to add them to your wordbook; saved ones are ticked.',
+    'Ketik perkataan untuk masuk buku perkataan; yang disimpan bertanda.',
+  ],
+  'vocab.searchHint': <String>[
+    '搜索中文或英文',
+    'Search Chinese or English',
+    'Cari Cina atau Inggeris'
+  ],
+  'vocab.noMatch': <String>[
+    '没有匹配的词语',
+    'No matching words',
+    'Tiada perkataan sepadan'
+  ],
+  'vocab.added': <String>[
+    '已收录 {n} 个词语',
+    '{n} words saved',
+    '{n} perkataan disimpan'
+  ],
   'vocab.tap': <String>[
     '点击卡片查看释义',
     'Tap the card to reveal',
@@ -271,15 +310,27 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Padam rakaman saya',
   ],
   'settings.clearRecordingsHint': <String>[
-    '清空本次会话的录音、自评与跟读统计（内容进度保留）',
-    'Clears recordings, self-scores and shadowing stats from this session (content progress stays)',
-    'Padam rakaman, skor diri dan statistik ikut sesi ini (kemajuan kandungan kekal)',
+    '清空录音、自评与跟读统计（内容阅读进度保留）',
+    'Clears recordings, self-scores and shadowing stats (reading progress stays)',
+    'Padam rakaman, skor diri dan statistik ikut (kemajuan bacaan kekal)',
   ],
   'settings.clearShort': <String>['清除', 'Clear', 'Padam'],
   'settings.clearRecordingsDone': <String>[
-    '已清除本次会话的录音与自评',
-    'Recordings and self-scores cleared for this session',
-    'Rakaman dan skor diri sesi ini dipadam',
+    '已清除录音与自评',
+    'Recordings and self-scores cleared',
+    'Rakaman dan skor diri dipadam',
+  ],
+  'settings.aboutSection': <String>['关于 · About', 'About', 'Tentang'],
+  'settings.assets': <String>['素材', 'Assets', 'Aset'],
+  'settings.assetsValue': <String>[
+    '代码绘制插图与 Edge TTS 合成配音（可替换）',
+    'Drawn illustrations and Edge TTS synthesised audio (replaceable)',
+    'Ilustrasi lukisan dan audio sintesis Edge TTS (boleh diganti)',
+  ],
+  'settings.persistHint': <String>[
+    '学习记录与设置保存在本机，可随时重置。',
+    'Progress and settings are stored on this device and can be reset.',
+    'Kemajuan dan tetapan disimpan pada peranti ini dan boleh diset semula.',
   ],
   'settings.contentVersion': <String>[
     '内容版本',
@@ -303,9 +354,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'profile.textSize': <String>['正文字号', 'Text size', 'Saiz teks'],
   'profile.about': <String>['关于旅语', 'About Luyu', 'Tentang Luyu'],
   'profile.aboutBody': <String>[
-    '旅语是一个职业中文学习框架：内容按岗位与场景组织，首版为演示数据，后续接入正式教材与录音。',
-    'Luyu is a framework for vocational Chinese. Content is organised by role and scene; this build ships demo data.',
-    'Luyu ialah rangka kerja Bahasa Cina vokasional. Kandungan disusun mengikut peranan dan senario; versi ini menggunakan data demo.',
+    '旅语是一个职业中文学习工具：内容按岗位与场景组织，目前为测试版，使用演示语料与合成配音。',
+    'Luyu is a vocational Chinese learning tool. Content is organised by role and scene; this is a test build with demo material and synthesised audio.',
+    'Luyu ialah alat pembelajaran Bahasa Cina vokasional. Kandungan disusun mengikut peranan dan senario; ini versi ujian dengan bahan demo dan audio sintesis.',
   ],
   'profile.reset': <String>['重置学习记录', 'Reset progress', 'Set semula kemajuan'],
   'account.section': <String>[
@@ -363,9 +414,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
   'update.notes': <String>['更新内容', 'What is new', 'Apa yang baharu'],
   'profile.resetBody': <String>[
-    '将清除本机的课程进度、生词与测验记录（演示版本仅存在内存中）。',
-    'Clears local progress, saved words and quiz records (in-memory in this build).',
-    'Memadam kemajuan, perkataan dan rekod kuiz setempat (dalam memori bagi versi ini).',
+    '将清除本机保存的课程进度、生词、测验与跟读记录，此操作不可恢复。',
+    'Clears saved progress, words, quiz and shadowing records on this device. This cannot be undone.',
+    'Memadam kemajuan, perkataan, kuiz dan rekod ikut yang disimpan pada peranti ini. Tidak boleh dibatalkan.',
   ],
   'profile.resetDone': <String>[
     '学习记录已重置',

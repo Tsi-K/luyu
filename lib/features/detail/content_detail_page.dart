@@ -496,6 +496,16 @@ class _SentenceList extends StatelessWidget {
                               ),
                             ),
                           ],
+                          if (sentences[i].text.en.isNotEmpty) ...<Widget>[
+                            const SizedBox(height: 3),
+                            Text(
+                              sentences[i].text.en,
+                              style: context.tt.bodySmall?.copyWith(
+                                color: p.inkSecondary,
+                                height: 1.5,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -533,6 +543,7 @@ class _ExchangeList extends StatelessWidget {
             side: 'question',
             text: exchanges[i].prompt.text.zh,
             pinyin: exchanges[i].prompt.text.pinyin,
+            en: exchanges[i].prompt.text.en,
             first: true,
             onTap: () =>
                 onPlay('${exchanges[i].id}.q', exchanges[i].prompt.text.zh),
@@ -542,6 +553,7 @@ class _ExchangeList extends StatelessWidget {
               side: 'answer',
               text: exchanges[i].answers[j].text.zh,
               pinyin: exchanges[i].answers[j].text.pinyin,
+              en: exchanges[i].answers[j].text.en,
               first: j == 0,
               onTap: () => onPlay(
                 '${exchanges[i].id}.a${j + 1}',
@@ -560,6 +572,7 @@ class _Bubble extends StatelessWidget {
     required this.side,
     required this.text,
     required this.pinyin,
+    required this.en,
     required this.first,
     required this.onTap,
   });
@@ -568,6 +581,7 @@ class _Bubble extends StatelessWidget {
   final String side;
   final String text;
   final String pinyin;
+  final String en;
   final bool first;
   final VoidCallback onTap;
 
@@ -646,6 +660,17 @@ class _Bubble extends StatelessWidget {
                       pinyin,
                       textAlign: isAsk ? TextAlign.left : TextAlign.right,
                       style: context.tt.bodySmall?.copyWith(color: p.inkMuted),
+                    ),
+                  ],
+                  if (en.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 3),
+                    Text(
+                      en,
+                      textAlign: isAsk ? TextAlign.left : TextAlign.right,
+                      style: context.tt.bodySmall?.copyWith(
+                        color: isAsk ? p.inkSecondary : p.ink,
+                        height: 1.5,
+                      ),
                     ),
                   ],
                 ],

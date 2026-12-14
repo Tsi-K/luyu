@@ -223,6 +223,16 @@ class _RandomQaPageState extends State<RandomQaPage> {
                             ),
                           ),
                         ],
+                        if (task.prompt.en.isNotEmpty) ...<Widget>[
+                          const SizedBox(height: AppSpace.xs),
+                          Text(
+                            task.prompt.en,
+                            style: context.tt.bodySmall?.copyWith(
+                              color: p.inkSecondary,
+                              height: 1.5,
+                            ),
+                          ),
+                        ],
                         if (task.mustInclude.isNotEmpty) ...<Widget>[
                           const SizedBox(height: AppSpace.lg),
                           Text(
