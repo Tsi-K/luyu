@@ -135,6 +135,127 @@
     });
   }
 
+  /* ---------- PCM 录音：跟读打分要 WAV，MediaRecorder 的 webm 解不了 ---------- */
+  var pcm = {
+    ctx: null,
+    src: null,
+    proc: null,
+    chunks: [],
+    active: false,
+    sr: 48000,
+    startedAt: 0,
+  };
+
+  function pcmSupported() {
+    return !!(window.AudioContext || window.webkitAudioContext);
+  }
+
+  async function startPcm() {
+    if (!pcmSupported()) return false;
+    var ok = await ensurePermission();
+    if (!ok) return false;
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      pcm.ctx = new Ctx();
+      if (pcm.ctx.state === 'suspended') await pcm.ctx.resume();
+      pcm.src = pcm.ctx.createMediaStreamSource(state.stream);
+      pcm.proc = pcm.ctx.createScriptProcessor(4096, 1, 1);
+      pcm.chunks = [];
+      pcm.proc.onaudioprocess = function (event) {
+        pcm.chunks.push(new Float32Array(event.inputBuffer.getChannelData(0)));
+      };
+      pcm.src.connect(pcm.proc);
+      pcm.proc.connect(pcm.ctx.destination);
+      pcm.active = true;
+      pcm.sr = pcm.ctx.sampleRate || 48000;
+      pcm.startedAt = performance.now();
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function pcmFlat() {
+    var total = 0;
+    for (var i = 0; i < pcm.chunks.length; i++) total += pcm.chunks[i].length;
+    var out = new Float32Array(total);
+    var offset = 0;
+    for (var j = 0; j < pcm.chunks.length; j++) {
+      out.set(pcm.chunks[j], offset);
+      offset += pcm.chunks[j].length;
+    }
+    return out;
+  }
+
+  /* 线性插值降到 16k，和 Dart 侧 WavDecoder 的假设一致。 */
+  function resample16k(input, sr) {
+    if (sr === 16000) return input;
+    var step = sr / 16000;
+    var outLen = Math.floor(input.length / step);
+    var out = new Float32Array(outLen);
+    for (var i = 0; i < outLen; i++) {
+      var pos = i * step;
+      var i0 = Math.floor(pos);
+      var i1 = Math.min(i0 + 1, input.length - 1);
+      var t = pos - i0;
+      out[i] = input[i0] * (1 - t) + input[i1] * t;
+    }
+    return out;
+  }
+
+  function encodeWav(float32) {
+    var buffer = new ArrayBuffer(44 + float32.length * 2);
+    var view = new DataView(buffer);
+    function writeString(offset, text) {
+      for (var i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+    }
+    writeString(0, 'RIFF');
+    view.setUint32(4, 36 + float32.length * 2, true);
+    writeString(8, 'WAVE');
+    writeString(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, 16000, true);
+    view.setUint32(28, 32000, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeString(36, 'data');
+    view.setUint32(40, float32.length * 2, true);
+    var offset = 44;
+    for (var k = 0; k < float32.length; k++, offset += 2) {
+      var sample = Math.max(-1, Math.min(1, float32[k]));
+      view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+    }
+    return new Blob([buffer], { type: 'audio/wav' });
+  }
+
+  function stopPcm() {
+    return new Promise(function (resolve) {
+      if (!pcm.active) {
+        resolve(null);
+        return;
+      }
+      pcm.active = false;
+      var duration = Math.max(0, (performance.now() - pcm.startedAt) / 1000);
+      try { pcm.proc.disconnect(); } catch (err) {}
+      try { pcm.src.disconnect(); } catch (err) {}
+      try { pcm.ctx.close(); } catch (err) {}
+      var blob = encodeWav(resample16k(pcmFlat(), pcm.sr));
+      var id = 'rec-' + (++state.seq);
+      state.blobs[id] = blob;
+      pcm.chunks = [];
+      var reader = new FileReader();
+      reader.onloadend = function () {
+        var text = String(reader.result || '');
+        var base64 = text.indexOf(',') >= 0 ? text.split(',')[1] : '';
+        resolve({ id: id, duration: duration, mime: 'audio/wav', base64: base64 });
+      };
+      reader.onerror = function () { resolve(null); };
+      reader.readAsDataURL(blob);
+    });
+  }
+
   window.luyuAudio = {
     ensurePermission: ensurePermission,
     start: start,
@@ -143,8 +264,11 @@
     tts: tts,
     stopTts: stopTts,
     playUrl: playUrl,
+    startPcm: startPcm,
+    stopPcm: stopPcm,
     supported: {
       mediaRecorder: hasMedia(),
+      pcm: pcmSupported(),
       tts: 'speechSynthesis' in window,
     },
   };

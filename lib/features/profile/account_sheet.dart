@@ -1,0 +1,151 @@
+import 'package:flutter/material.dart';
+
+import '../../core/account.dart';
+import '../../core/app_scope.dart';
+import '../../design/tokens.dart';
+
+/// 学习档案编辑面板；首次启动与「我的 → 学习档案」共用同一份表单。
+Future<void> showAccountSheet(
+  BuildContext context, {
+  LocalAccount? initial,
+  bool firstRun = false,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    isDismissible: !firstRun,
+    enableDrag: !firstRun,
+    backgroundColor: context.palette.canvas,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (BuildContext ctx) =>
+        AccountSheet(initial: initial, firstRun: firstRun),
+  );
+}
+
+class AccountSheet extends StatefulWidget {
+  const AccountSheet({super.key, this.initial, this.firstRun = false});
+
+  final LocalAccount? initial;
+
+  /// 首次启动引导：允许「以后再说」，避免把人卡死。
+  final bool firstRun;
+
+  @override
+  State<AccountSheet> createState() => _AccountSheetState();
+}
+
+class _AccountSheetState extends State<AccountSheet> {
+  late final TextEditingController _name =
+      TextEditingController(text: widget.initial?.name ?? '');
+  late final TextEditingController _city =
+      TextEditingController(text: widget.initial?.city ?? '吉隆坡');
+  late String _level = widget.initial?.level ?? 'A1';
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _city.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final String name = _name.text.trim();
+    if (name.isEmpty || _saving) {
+      return;
+    }
+    setState(() => _saving = true);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    await context.account.save(name: name, city: _city.text, level: _level);
+    if (!mounted) {
+      return;
+    }
+    Navigator.of(context).pop();
+    messenger.showSnackBar(
+      SnackBar(content: Text(context.t('account.saved'))),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Padding(
+      padding: EdgeInsets.only(
+        left: AppSpace.page,
+        right: AppSpace.page,
+        top: AppSpace.lg,
+        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpace.xl,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            context.t('account.create'),
+            style: context.tt.titleLarge,
+          ),
+          const SizedBox(height: AppSpace.xs),
+          Text(
+            context.t('account.privacy'),
+            style: context.tt.bodySmall?.copyWith(color: p.inkMuted),
+          ),
+          const SizedBox(height: AppSpace.lg),
+          TextField(
+            controller: _name,
+            autofocus: widget.initial == null,
+            style: context.tt.bodyLarge,
+            decoration: InputDecoration(
+              labelText: context.t('account.name'),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: AppSpace.md),
+          TextField(
+            controller: _city,
+            style: context.tt.bodyLarge,
+            decoration: InputDecoration(
+              labelText: context.t('account.city'),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: AppSpace.lg),
+          Text(
+            context.t('account.level'),
+            style: context.tt.labelMedium?.copyWith(color: p.inkMuted),
+          ),
+          const SizedBox(height: AppSpace.sm),
+          Wrap(
+            spacing: AppSpace.sm,
+            runSpacing: AppSpace.sm,
+            children: <Widget>[
+              for (final String level in <String>['A0', 'A1', 'A2'])
+                ChoiceChip(
+                  label: Text(level),
+                  selected: _level == level,
+                  onSelected: (_) => setState(() => _level = level),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.xl),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _saving ? null : _save,
+              child: Text(context.t('account.save')),
+            ),
+          ),
+          if (widget.firstRun)
+            Align(
+              alignment: Alignment.center,
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(context.t('account.later')),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

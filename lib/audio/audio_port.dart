@@ -31,7 +31,8 @@ enum RecorderState {
 
 /// 一段录下来的音频。
 ///
-/// [bytes] 在 Web 上恒为空（音频留在浏览器内存里，用 [id] 引用）；
+/// [bytes] 是打分用的 PCM 数据（16kHz WAV 字节）；Web 上由 JS 转成 WAV
+/// 一并带回，Fake 录制器为空；
 /// Fake 实现会给一段占位字节，测试只关心「有没有、多长」。
 class RecordingClip {
   const RecordingClip({

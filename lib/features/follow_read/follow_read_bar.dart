@@ -1,9 +1,16 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
 import '../../audio/audio_port.dart';
 import '../../audio/audio_scope.dart';
+import '../../audio/scoring/follow_score.dart';
+import '../../audio/scoring/follow_scorer.dart';
+import '../../audio/scoring/reference_features.dart';
+import '../../content/content_models.dart';
+import '../../content/content_scope.dart';
+import '../../content/content_repository.dart';
 import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
@@ -26,6 +33,7 @@ class FollowReadBar extends StatefulWidget {
     this.sample,
     this.dense = false,
     this.onRated,
+    this.mediaId,
   });
 
   /// 示范音要读的句子；默认取 [sample]，没有就用 [target]。
@@ -38,6 +46,9 @@ class FollowReadBar extends StatefulWidget {
   /// 自评回调：2 = 很流利，1 = 一般，0 = 再来一次。
   final ValueChanged<int>? onRated;
 
+  /// 示范音的 media id；不传时按句子文本去内容包里反查。
+  final String? mediaId;
+
   @override
   State<FollowReadBar> createState() => _FollowReadBarState();
 }
@@ -48,6 +59,9 @@ class _FollowReadBarState extends State<FollowReadBar> {
   StreamSubscription<RecorderState>? _sub;
   RecordingClip? _clip;
   int? _grade;
+  FollowScore? _score;
+  bool _scoring = false;
+  bool _scoringFailed = false;
   bool _denied = false;
   Timer? _ticker;
   int _seconds = 0;
@@ -117,7 +131,15 @@ class _FollowReadBarState extends State<FollowReadBar> {
       if (clip != null) {
         context.learning.recordFollowRead(seconds: _seconds);
       }
-      setState(() => _clip = clip);
+      setState(() {
+        _clip = clip;
+        _grade = null;
+        _score = null;
+        _scoringFailed = false;
+      });
+      if (clip != null && clip.bytes.isNotEmpty) {
+        unawaited(_runScore(clip));
+      }
       return;
     }
     if (recorder.current == RecorderState.playing) {
@@ -125,6 +147,86 @@ class _FollowReadBarState extends State<FollowReadBar> {
       return;
     }
     await recorder.start();
+  }
+
+  Future<void> _runScore(RecordingClip clip) async {
+    setState(() {
+      _scoring = true;
+      _scoringFailed = false;
+    });
+    try {
+      final ReferenceFeatures features = await ReferenceFeatures.load();
+      final String target = widget.target.trim();
+      String? mediaId = widget.mediaId;
+      if (mediaId == null || mediaId.isEmpty) {
+        for (final ReferenceItem item in features.items.values) {
+          if (item.text.trim() == target) {
+            mediaId = item.id;
+            break;
+          }
+        }
+      }
+      mediaId ??= _mediaIdFromContent(target);
+      final ReferenceItem? item =
+          mediaId == null ? null : features.items[mediaId];
+      if (item == null) {
+        if (mounted) {
+          setState(() {
+            _scoring = false;
+            _scoringFailed = true;
+          });
+        }
+        return;
+      }
+      final FollowScore score = FollowScorer.score(
+        wavBytes: Uint8List.fromList(clip.bytes),
+        reference: item,
+      );
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _score = score;
+        _scoring = false;
+        if (score.overall <= 0) {
+          _scoringFailed = true;
+        }
+      });
+      if (score.overall > 0) {
+        context.learning.recordFollowScore(mediaId!, score.overall);
+      }
+    } on Object {
+      if (mounted) {
+        setState(() {
+          _scoring = false;
+          _scoringFailed = true;
+        });
+      }
+    }
+  }
+
+  String? _mediaIdFromContent(String target) {
+    final ContentLoadResult? scope = ContentScope.maybeOf(context);
+    if (scope == null) {
+      return null;
+    }
+    for (final GuideScript script in scope.bundle.guide.scripts) {
+      for (final ContentItem sentence in script.sentences) {
+        if (sentence.text.zh.trim() == target) {
+          return sentence.id;
+        }
+      }
+    }
+    return null;
+  }
+
+  void _retryScore() {
+    setState(() {
+      _clip = null;
+      _score = null;
+      _grade = null;
+      _scoringFailed = false;
+    });
   }
 
   Future<void> _playMine() async {
@@ -236,7 +338,29 @@ class _FollowReadBarState extends State<FollowReadBar> {
               ),
           ],
         ),
-      if (hasClip && !recording) ...<Widget>[
+      if (_scoring) ...<Widget>[
+        const SizedBox(height: AppSpace.sm),
+        Row(
+          children: <Widget>[
+            SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(
+                strokeWidth: 1.8,
+                color: p.primary,
+              ),
+            ),
+            const SizedBox(width: AppSpace.sm),
+            Text(
+              context.t('score.working'),
+              style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+            ),
+          ],
+        ),
+      ] else if (hasClip && !recording && _score != null) ...<Widget>[
+        const SizedBox(height: AppSpace.sm),
+        _ScorePanel(score: _score!, onRetry: _retryScore),
+      ] else if (hasClip && !recording) ...<Widget>[
         const SizedBox(height: AppSpace.sm),
         Wrap(
           spacing: AppSpace.sm,
@@ -254,6 +378,14 @@ class _FollowReadBarState extends State<FollowReadBar> {
               ),
           ],
         ),
+        if (_scoringFailed)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpace.xs),
+            child: Text(
+              context.t('score.unavailable'),
+              style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+            ),
+          ),
       ],
       if (_grade != null) ...<Widget>[
         const SizedBox(height: AppSpace.xs),
@@ -302,5 +434,167 @@ class _FollowReadBarState extends State<FollowReadBar> {
         SnackBar(content: Text(context.t('follow.unsupported'))),
       );
     }
+  }
+}
+
+/// 本机评分面板：总分 + 三维条 + 逐音节 + 一句提示。
+///
+/// 刻意强调「参考」两个字：这是本机声学比对，不是考试评分，
+/// 避免用户把 82 分当成真实口语水平。
+class _ScorePanel extends StatelessWidget {
+  const _ScorePanel({required this.score, required this.onRetry});
+
+  final FollowScore score;
+  final VoidCallback onRetry;
+
+  Color _levelColor(AppPalette p, int value) {
+    if (value >= 80) {
+      return p.primary;
+    }
+    if (value >= 60) {
+      return p.warning;
+    }
+    return p.accent;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: <Widget>[
+            Text(
+              '${score.overall}',
+              style: context.tt.displaySmall?.copyWith(
+                color: _levelColor(p, score.overall),
+                fontWeight: FontWeight.w700,
+                height: 1,
+              ),
+            ),
+            const SizedBox(width: AppSpace.xs),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: Text(
+                context.t('score.overall'),
+                style: context.tt.labelMedium?.copyWith(color: p.inkMuted),
+              ),
+            ),
+            const Spacer(),
+            Text(
+              context.t('score.localNote'),
+              style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpace.sm),
+        _DimBar(
+          label: context.t('score.pron'),
+          value: score.pronunciation,
+          color: _levelColor(p, score.pronunciation),
+        ),
+        _DimBar(
+          label: context.t('score.integrity'),
+          value: score.integrity,
+          color: _levelColor(p, score.integrity),
+        ),
+        _DimBar(
+          label: context.t('score.fluency'),
+          value: score.fluency,
+          color: _levelColor(p, score.fluency),
+        ),
+        if (score.syllables.isNotEmpty) ...<Widget>[
+          const SizedBox(height: AppSpace.xs),
+          Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            children: <Widget>[
+              for (int i = 0; i < score.syllables.length; i++)
+                Container(
+                  width: (i + 1) % 4 == 0 ? 14 : 10,
+                  height: 10,
+                  margin: const EdgeInsets.only(right: 3),
+                  decoration: BoxDecoration(
+                    color: _levelColor(p, score.syllables[i]).withValues(
+                      alpha: 0.85,
+                    ),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.xs),
+        ],
+        Row(
+          children: <Widget>[
+            Icon(Icons.tips_and_updates_outlined, size: 16, color: p.accent),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                context.t(score.tipKey),
+                style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+              ),
+            ),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(context.t('score.retry')),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _DimBar extends StatelessWidget {
+  const _DimBar({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final int value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        children: <Widget>[
+          SizedBox(
+            width: 52,
+            child: Text(
+              label,
+              style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+            ),
+          ),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                value: value / 100,
+                minHeight: 6,
+                backgroundColor: p.surfaceMuted,
+                color: color,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpace.sm),
+          SizedBox(
+            width: 26,
+            child: Text(
+              '$value',
+              textAlign: TextAlign.right,
+              style: context.tt.labelSmall?.copyWith(color: p.ink),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -39,7 +39,7 @@
 | 四板块内容浏览 | ✅ | 内容来自真实课本数据（175 条，见 1.1），不是假数据 |
 | 内容详情页 | ✅ | 讲解稿逐句（拼音/英/马、生词命中）、对话逐回合（一问多答并列）、表达同类句 |
 | 口语闯关 | ✅ | 目标时长计时、三档自评 + 必说要点勾选、总分与及格判断、参考答案收起 |
-| 口语训练台 | ✅ | 随机问答 / 讲解练习 / 行程规划三页：计时环、示范音、跟读自评、四线行程骨架（见 6 节 2.4） |
+| 口语训练台 | ✅ | 随机问答 / 讲解练习 / 行程规划三页：计时环、示范音、逐句跟读打分、四线行程骨架（见 6 节 2.4） |
 | 场景课列表 | ✅ | 读 `dialogue.json` 的 4 组情景对话，主题（问路/付款/时间/点餐）× 等级筛选 + 搜索，点开即逐句听 |
 | 情景对话详情 | ✅ | 一问多答分列、拼音可隐藏、逐句示范音、重点句与译文 |
 | 生词卡 / 小测 / 进度 / 我的 / 设置 | ✅ | 演示流程完整；生词与小测仍用假数据 |
@@ -51,7 +51,7 @@
 | 检查更新 | ✅ | 读 GitHub Releases 最新版本；Android 给 APK 直链、Windows 给 zip 直链，网页版提示刷新 |
 | 持久化 | 🟡 部分 | 学习档案与设置可持久化；练习记录仍是内存态，重启清空（见路线图） |
 | 示范音 | ✅ | 188 条预制 mp3（TTS 演示版，3.2 MB），讲解句/对话/表达点句即播；Web 走 `luyu_audio.js`，Android 走 `audioplayers` + `flutter_tts` 兜底 |
-| 跟读录音 | 🟡 部分 | Web（MediaRecorder）与 Android（`record`）可录、回放、三档自评，录音只在本机；Windows 仍走占位实现 |
+| 跟读评分 | ✅ 本机 | Web（PCM 采集）与 Android（WAV 录音）录完即在本机打分：发音 / 完整 / 流利 + 逐音节条，188 条示范音按原文自动匹配；其它页面保留三档自评；录音只在本机，Windows 仍走占位实现 |
 | 内容管线 | ✅ | docx → Excel → JSON 可重复构建，175 条内容 0 错误；改内容只动 `content/source/`，见 `docs/CONTENT.md` |
 
 ### 1.1 内容从哪里来（docx → xlsx → JSON）
@@ -76,6 +76,9 @@ python tools/content_build.py --check
 > 内容 ID 是跨版本契约（`exp.polite.001`、`gd.klcc.03`、`dlg.payment.02`、`qa.011`、`vocab.v021`），
 > 改文案可以，改 ID 会让学习记录对不上。规则由 `lib/content/content_schema.dart` 定义，
 > `flutter test` 里的 schema 测试会拦住不合规的 ID。
+>
+> 讲解专题的 10 张配图来自 Wikimedia Commons，逐张出处、作者与许可见 `docs/IMAGE_CREDITS.md`；
+> 跟读评分的口径与限制见 `docs/scoring.md`（练习参考分，不是考试分）。
 
 ---
 
@@ -295,7 +298,7 @@ app-dev/
 | 9 | 设置 | `lib/features/settings/settings_page.dart` | `docs/screenshots/settings.png` |
 | 2.4 | 口语训练台 | `lib/features/practice/random_qa_page.dart`、`guide_practice_page.dart`、`itinerary_page.dart` | `docs/screenshots/practice-qa.png`、`practice-guide.png`、`practice-itinerary.png` |
 
-口语训练台的三页共用 `follow_read_bar.dart`（播放 / 录音 / 回放 / 三档自评）与
+口语训练台的三页共用 `follow_read_bar.dart`（播放 / 录音 / 回放 / 本机打分；匹配不到参考音频时退回三档自评）与
 `timer_ring.dart`；Web 端由 `web/luyu_audio.js` 提供 TTS 与录音，Android 由 `lib/audio/audio_platform_native.dart`
 提供（`record` + `audioplayers` + `flutter_tts`），桌面端返回“不可用”而不是静默失败。
 
@@ -327,7 +330,7 @@ app-dev/
 ## 8. 路线图
 
 **v0.2 — 让它有声音**
-- [x] 浏览器端示范音（TTS）与录音回放（MediaRecorder），逐句跟读 + 三档自评
+- [x] 浏览器端示范音（TTS）与录音回放（MediaRecorder），逐句跟读 + 本机打分（MFCC + DTW）
 - [ ] 移动端接 `just_audio` / `record`，把同一套 `RecorderPort` / `SpeechPlayer` 换成真实实现
 - [x] 真实配音入库（演示版）：188 条由 Edge TTS 合成并登记进 `media.json`，`tools/tts_build.py` 可一键重跑
 - [ ] 把演示音换成真人 / Azure 神经音（音质达标后重新生成，见 `MATERIALS.md` 第 2 节）
@@ -342,7 +345,8 @@ app-dev/
 - [ ] 每个岗位 3 个真实工作场景（导游接机、前台入住、餐厅点单）
 
 **v0.4 — 让它有反馈**
-- [ ] 跟读打分：按 `docs/plans/v0.2.0-follow-scoring.md`，先做本地练习分（DTW + 音节能量），云端评测作为可选开关
+- [x] 本机跟读练习分（`lib/audio/scoring/`，MFCC + DTW，见 `docs/scoring.md`）
+- [ ] 云端评测：按 `docs/plans/v0.2.0-follow-scoring.md` 作为可选开关，接入前不虚构精度
 - [ ] 周报：本周场景完成、易错词、连续天数
 - [ ] 离线包下载（按岗位/城市）
 

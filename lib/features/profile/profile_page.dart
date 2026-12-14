@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/account.dart';
+import 'account_sheet.dart';
 import '../../core/app_meta.dart';
 import '../../core/update_checker.dart';
 
@@ -354,139 +355,13 @@ class ProfilePage extends StatelessWidget {
   }
 
   Future<void> _openAccountSheet(BuildContext context) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: context.palette.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
-      ),
-      builder: (BuildContext ctx) => _AccountSheet(
-        initial: context.account.account,
-      ),
-    );
+    return showAccountSheet(context, initial: context.account.account);
   }
 
   Future<void> _openUpdateDialog(BuildContext context) {
     return showDialog<void>(
       context: context,
       builder: (BuildContext ctx) => const _UpdateDialog(),
-    );
-  }
-}
-
-/// 首次使用时填写的学习档案（不联网、不注册）。
-class _AccountSheet extends StatefulWidget {
-  const _AccountSheet({this.initial});
-
-  final LocalAccount? initial;
-
-  @override
-  State<_AccountSheet> createState() => _AccountSheetState();
-}
-
-class _AccountSheetState extends State<_AccountSheet> {
-  late final TextEditingController _name =
-      TextEditingController(text: widget.initial?.name ?? '');
-  late final TextEditingController _city =
-      TextEditingController(text: widget.initial?.city ?? '吉隆坡');
-  late String _level = widget.initial?.level ?? 'A1';
-  bool _saving = false;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _city.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    final String name = _name.text.trim();
-    if (name.isEmpty || _saving) {
-      return;
-    }
-    setState(() => _saving = true);
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    await context.account.save(name: name, city: _city.text, level: _level);
-    if (!mounted) {
-      return;
-    }
-    Navigator.of(context).pop();
-    messenger.showSnackBar(
-      SnackBar(content: Text(context.t('account.saved'))),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    return Padding(
-      padding: EdgeInsets.only(
-        left: AppSpace.page,
-        right: AppSpace.page,
-        top: AppSpace.lg,
-        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpace.xl,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            context.t('account.create'),
-            style: context.tt.titleLarge,
-          ),
-          const SizedBox(height: AppSpace.xs),
-          Text(
-            context.t('account.privacy'),
-            style: context.tt.bodySmall?.copyWith(color: p.inkMuted),
-          ),
-          const SizedBox(height: AppSpace.lg),
-          TextField(
-            controller: _name,
-            autofocus: widget.initial == null,
-            style: context.tt.bodyLarge,
-            decoration: InputDecoration(
-              labelText: context.t('account.name'),
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: AppSpace.md),
-          TextField(
-            controller: _city,
-            style: context.tt.bodyLarge,
-            decoration: InputDecoration(
-              labelText: context.t('account.city'),
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: AppSpace.lg),
-          Text(
-            context.t('account.level'),
-            style: context.tt.labelMedium?.copyWith(color: p.inkMuted),
-          ),
-          const SizedBox(height: AppSpace.sm),
-          Wrap(
-            spacing: AppSpace.sm,
-            runSpacing: AppSpace.sm,
-            children: <Widget>[
-              for (final String level in <String>['A0', 'A1', 'A2'])
-                ChoiceChip(
-                  label: Text(level),
-                  selected: _level == level,
-                  onSelected: (_) => setState(() => _level = level),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpace.xl),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: _saving ? null : _save,
-              child: Text(context.t('account.save')),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

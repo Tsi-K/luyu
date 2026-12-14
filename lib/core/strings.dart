@@ -308,7 +308,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Luyu ialah rangka kerja Bahasa Cina vokasional. Kandungan disusun mengikut peranan dan senario; versi ini menggunakan data demo.',
   ],
   'profile.reset': <String>['重置学习记录', 'Reset progress', 'Set semula kemajuan'],
-  'account.section': <String>['账号与更新', 'Account & updates', 'Akaun & kemas kini'],
+  'account.section': <String>[
+    '账号与更新',
+    'Account & updates',
+    'Akaun & kemas kini'
+  ],
   'account.title': <String>['学习档案', 'Study profile', 'Profil belajar'],
   'account.create': <String>['创建学习档案', 'Create profile', 'Cipta profil'],
   'account.edit': <String>['编辑档案', 'Edit profile', 'Sunting profil'],
@@ -316,17 +320,45 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'account.city': <String>['所在城市', 'City', 'Bandar'],
   'account.level': <String>['当前中文水平', 'Chinese level', 'Tahap Cina'],
   'account.save': <String>['保存', 'Save', 'Simpan'],
-  'account.saved': <String>['档案已保存在本机', 'Saved on this device', 'Disimpan pada peranti ini'],
-  'account.missing': <String>['还没有创建，点这里填写', 'Not created yet — tap to fill in', 'Belum dicipta — ketik untuk isi'],
-  'account.privacy': <String>['只保存在本机，不上传、不需要手机号或邮箱。', 'Stored on this device only. No phone or email needed.', 'Disimpan pada peranti ini sahaja.'],
+  'account.saved': <String>[
+    '档案已保存在本机',
+    'Saved on this device',
+    'Disimpan pada peranti ini'
+  ],
+  'account.missing': <String>[
+    '还没有创建，点这里填写',
+    'Not created yet — tap to fill in',
+    'Belum dicipta — ketik untuk isi'
+  ],
+  'account.privacy': <String>[
+    '只保存在本机，不上传、不需要手机号或邮箱。',
+    'Stored on this device only. No phone or email needed.',
+    'Disimpan pada peranti ini sahaja.'
+  ],
   'update.title': <String>['检查更新', 'Check for updates', 'Semak kemas kini'],
   'update.current': <String>['当前版本', 'Current version', 'Versi semasa'],
   'update.latest': <String>['最新版本', 'Latest version', 'Versi terkini'],
-  'update.upToDate': <String>['已经是最新版本', 'You are up to date', 'Anda sudah terkini'],
-  'update.unreachable': <String>['暂时查不到发布信息，可打开 Releases 看看', 'Could not reach release info — open Releases', 'Tidak dapat capai maklumat — buka Releases'],
+  'update.upToDate': <String>[
+    '已经是最新版本',
+    'You are up to date',
+    'Anda sudah terkini'
+  ],
+  'update.unreachable': <String>[
+    '暂时查不到发布信息，可打开 Releases 看看',
+    'Could not reach release info — open Releases',
+    'Tidak dapat capai maklumat — buka Releases'
+  ],
   'update.download': <String>['去下载', 'Download', 'Muat turun'],
-  'update.openReleases': <String>['打开 Releases', 'Open Releases', 'Buka Releases'],
-  'update.webHint': <String>['网页版刷新页面即为最新；需要离线包可下载 zip。', 'Refresh the page for the newest web build, or download the zip.', 'Muat semula halaman untuk versi terkini.'],
+  'update.openReleases': <String>[
+    '打开 Releases',
+    'Open Releases',
+    'Buka Releases'
+  ],
+  'update.webHint': <String>[
+    '网页版刷新页面即为最新；需要离线包可下载 zip。',
+    'Refresh the page for the newest web build, or download the zip.',
+    'Muat semula halaman untuk versi terkini.'
+  ],
   'update.notes': <String>['更新内容', 'What is new', 'Apa yang baharu'],
   'profile.resetBody': <String>[
     '将清除本机的课程进度、生词与测验记录（演示版本仅存在内存中）。',
@@ -469,6 +501,42 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     '已记录自评：{g}',
     'Self-grade saved: {g}',
     'Gred sendiri: {g}',
+  ],
+  'score.overall': <String>['综合', 'Overall', 'Keseluruhan'],
+  'score.pron': <String>['发音', 'Sounds', 'Sebutan'],
+  'score.integrity': <String>['完整度', 'Complete', 'Kelengkapan'],
+  'score.fluency': <String>['流利度', 'Flow', 'Kelancaran'],
+  'score.working': <String>['正在评分…', 'Scoring…', 'Menilai…'],
+  'score.unavailable': <String>[
+    '这段录音暂时无法打分，先用自评',
+    'Scoring unavailable for this clip — use the quick rating',
+    'Penilaian tidak tersedia — guna gred pantas',
+  ],
+  'score.retry': <String>['重新录制', 'Record again', 'Rakam semula'],
+  'score.localNote': <String>[
+    '本机评分·仅供参考',
+    'On-device · reference',
+    'Setempat · rujukan'
+  ],
+  'score.tip.good': <String>[
+    '很稳，保持这个节奏',
+    'Steady — keep this pace',
+    'Stabil — kekalkan rentak ini',
+  ],
+  'score.tip.syllable': <String>[
+    '个别音节再清楚一点',
+    'A few syllables could be clearer',
+    'Beberapa suku kata kurang jelas',
+  ],
+  'score.tip.slow': <String>[
+    '放慢一点，把每个字说完整',
+    'Slow down and finish each word',
+    'Perlahan sedikit, habiskan setiap perkataan',
+  ],
+  'score.tip.complete': <String>[
+    '句子好像没说完，跟读完整句',
+    'Looks like the sentence was cut — read the whole line',
+    'Nampak ayat terpotong — baca penuh',
   ],
 
   // --- 练习台 --------------------------------------------------------------

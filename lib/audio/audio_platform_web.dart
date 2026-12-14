@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:js_interop';
+import 'dart:typed_data';
 import 'dart:js_interop_unsafe';
 
 import 'audio_port.dart';
@@ -72,6 +74,9 @@ class WebRecorder implements RecorderPort {
   RecorderState _current = RecorderState.idle;
   Timer? _playbackTimer;
 
+  /// 这次录音走的是 PCM→WAV 通道（跟读评分要），还是 MediaRecorder 兜底。
+  bool _pcm = false;
+
   _Api? get _api {
     final JSObject? raw = _apiObject();
     return raw == null ? null : _Api(raw);
@@ -112,7 +117,8 @@ class WebRecorder implements RecorderPort {
       return;
     }
     _emit(RecorderState.requestingPermission);
-    final bool ok = await api.call('start') == true;
+    _pcm = await api.call('startPcm') == true;
+    final bool ok = _pcm || await api.call('start') == true;
     if (!_states.isClosed) {
       _emit(ok ? RecorderState.recording : RecorderState.denied);
     }
@@ -124,16 +130,31 @@ class WebRecorder implements RecorderPort {
     if (api == null) {
       return null;
     }
-    final Object? result = await api.call('stop');
+    final Object? result = await api.call(_pcm ? 'stopPcm' : 'stop');
     if (result is! Map) {
       return null;
     }
     final String id = result['id'] as String? ?? '';
     final num seconds = result['duration'] as num? ?? 0;
+    Uint8List? bytes;
+    if (_pcm) {
+      final String b64 = result['base64'] as String? ?? '';
+      if (b64.isEmpty) {
+        _emit(RecorderState.error);
+        return null;
+      }
+      try {
+        bytes = base64Decode(b64);
+      } on FormatException {
+        _emit(RecorderState.error);
+        return null;
+      }
+    }
     final RecordingClip clip = RecordingClip(
       id: id,
-      mime: 'audio/webm',
+      mime: _pcm ? 'audio/wav' : 'audio/webm',
       duration: Duration(milliseconds: (seconds * 1000).round()),
+      bytes: bytes ?? const <int>[],
     );
     _emit(RecorderState.recorded);
     return clip;

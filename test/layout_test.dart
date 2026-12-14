@@ -4,14 +4,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luyu/app.dart';
 import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/data/mock_data.dart';
 import 'package:luyu/design/tokens.dart';
 import 'package:luyu/design/widgets/app_card.dart';
 import 'package:luyu/design/widgets/app_chrome.dart';
 import 'package:luyu/design/widgets/app_device_frame.dart';
 import 'package:luyu/design/widgets/placeholders.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// 两档视口的冒烟 + 对齐测试。
+
+const String _testAccountJson = '{"name":"阿明","city":"吉隆坡","level":"A1",'
+    '"createdAt":"2026-01-01T00:00:00.000"}';
+
+/// 测试里预置一份学习档案，避免首启弹窗挡住底部导航。
+void seedTestAccount() {
+  SharedPreferences.setMockInitialValues(<String, Object>{
+    'luyu.account.v1': _testAccountJson,
+  });
+}
+
 ///
 /// 覆盖用户报告的三个问题：
 ///   1. 桌面端是否出现「手机框」（≥600 出现、<600 全屏）；
@@ -23,11 +34,15 @@ void main() {
   const Size phone = Size(414, 896);
 
   /// 内容从磁盘读，避免依赖资源包与真实异步加载。
-  Widget appUnderTest() => LuyuApp(
-        repository: ContentRepository(
-          loader: (String path) async => File(path).readAsStringSync(),
-        ),
-      );
+  Widget appUnderTest() {
+    seedTestAccount();
+    return LuyuApp(
+      askProfile: false,
+      repository: ContentRepository(
+        loader: (String path) async => File(path).readAsStringSync(),
+      ),
+    );
+  }
 
   Future<void> setViewport(WidgetTester tester, Size size) async {
     tester.view.devicePixelRatio = 1;
@@ -144,7 +159,7 @@ void main() {
     await tester.tap(find.descendant(of: nav, matching: find.text('我的')));
     await tester.pumpAndSettle();
     expect(
-      tester.getTopLeft(find.text(MockData.learnerName).first).dx,
+      tester.getTopLeft(find.text('阿明').first).dx,
       moreOrLessEquals(pageLeft),
       reason: '「我的」页标题左边界应与正文一致',
     );

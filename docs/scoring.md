@@ -1,0 +1,37 @@
+# 本机跟读评分说明
+
+## 它在做什么
+
+1. 录一段 3–60 秒的普通话，前端统一转成 **16 kHz 单声道 PCM**：
+   - Web：`getUserMedia` + `AudioContext`（`web/luyu_audio.js`），线性重采样到 16k；
+   - Android / iOS：`record` 直接录成 16kHz WAV；
+   - Windows：暂未接入，界面显示占位。
+2. `lib/audio/scoring/mfcc.dart` 提取 25ms 窗 / 10ms 步长 / 26 Mel / 13 维 MFCC 与每帧能量，
+   逐句倒谱均值归一化（CMN）。
+3. `lib/audio/scoring/dtw.dart` 做带 Sakoe-Chiba 带宽（max(20, 0.3×max(n,m))）的动态时间规整，
+   得到对齐路径、路径均距、完整率、速度斜率。
+4. `follow_scorer.dart` 汇总为三项分：
+
+   | 维度 | 计算 | 权重 |
+   |---|---|---|
+   | 发音 | 100 − 14 × 参考路径均距 | 60% |
+   | 完整 | 覆盖率与时长比扣分 | 22% |
+   | 流利 | 100 − 45·|ln(时长比)| − 15·|斜率偏差| | 18% |
+
+   综合分低于 0.6 秒的录音直接提示「太短」，不硬打分。
+
+5. 参考特征来自 `tools/score_features.py` 离线生成（与 Dart 侧同参数），
+   导出 int8 量化 + base64 到 `assets/content/features/guide_mfcc.json`（188 条，约 1.2 MB）。
+   参考音全部来自 Edge TTS，不是真人录音，因此分数是**练习参考分**。
+
+## 它不是什么
+
+- 不是普通话水平测试或官方测评的替代品，不对外主张分数与考试等效；
+- 不做声调单独打分（目前合在发音分里），也不识别人声以外噪声；
+- 分数在同一设备同一环境下横向可比，跨设备（不同麦克风）会有偏差。
+
+## 怎么改
+
+换参考特征：`python tools/score_features.py`（依赖 soundfile / scipy / numpy）。
+调权重：`lib/audio/scoring/follow_scorer.dart` 顶部常量。
+云端评测：`docs/plans/v0.2.0-follow-scoring.md` 给了 A/B/C 三种接法与开关位，未接入前不要宣传。

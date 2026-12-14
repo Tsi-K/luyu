@@ -70,7 +70,7 @@ class HomePage extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpace.xs),
                       Text(
-                        '你好，${MockData.learnerName}',
+                        '你好，${context.account.account?.name ?? MockData.learnerName}',
                         style: context.tt.headlineMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -90,8 +90,15 @@ class HomePage extends StatelessWidget {
                 const SizedBox(width: AppSpace.md),
                 GestureDetector(
                   onTap: () => Routes.openProfile(context),
-                  child:
-                      const AvatarMark(initials: 'NA', size: 48, toneIndex: 1),
+                  child: AvatarMark(
+                    initials:
+                        (context.account.account?.name ?? MockData.learnerName)
+                            .characters
+                            .take(2)
+                            .toString(),
+                    size: 48,
+                    toneIndex: 1,
+                  ),
                 ),
               ],
             ),

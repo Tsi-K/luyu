@@ -30,6 +30,7 @@ class LuyuApp extends StatefulWidget {
     this.recorder,
     this.player,
     this.onboardingStore,
+    this.askProfile = true,
   });
 
   /// 测试可注入一个读文件的仓库，避免依赖资源包。
@@ -41,6 +42,9 @@ class LuyuApp extends StatefulWidget {
 
   /// 测试可注入「已看过引导」的状态，跳过启动页。
   final OnboardingStore? onboardingStore;
+
+  /// 首次进入主框架时是否弹学习档案；测试关闭。
+  final bool askProfile;
 
   @override
   State<LuyuApp> createState() => _LuyuAppState();
@@ -129,7 +133,7 @@ class _LuyuAppState extends State<LuyuApp> {
                         AsyncSnapshot<bool> snapshot,
                       ) {
                         return snapshot.data == true
-                            ? const AppShell()
+                            ? AppShell(askProfile: widget.askProfile)
                             : const OnboardingPage();
                       },
                     ),

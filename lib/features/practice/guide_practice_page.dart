@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../content/content_models.dart';
+import '../../content/guide_photo.dart';
 import '../../content/content_scope.dart';
 import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
@@ -31,6 +32,7 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
   List<OralTask>? _tasks;
   List<GuideScript>? _scripts;
   int _index = 0;
+  int _sentenceIndex = 0;
   Timer? _ticker;
   int _elapsed = 0;
   bool _running = false;
@@ -110,6 +112,7 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
       }
       _elapsed = 0;
       _running = false;
+      _sentenceIndex = 0;
       _scores.clear();
     });
   }
@@ -142,9 +145,6 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
     final OralTask task = _task;
     final GuideScript? script = _script;
     final bool practised = context.learning.isPractised(task.id);
-    final String fullText = script == null
-        ? task.prompt.zh
-        : script.sentences.map((ContentItem s) => s.text.zh).join('');
 
     return Scaffold(
       backgroundColor: p.canvas,
@@ -184,6 +184,7 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
                               _index = i;
                               _elapsed = 0;
                               _running = false;
+                              _sentenceIndex = 0;
                               _scores.clear();
                             });
                           },
@@ -287,45 +288,64 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
+                          GuidePhoto(id: script.id),
+                          const SizedBox(height: AppSpace.sm),
                           for (int i = 0; i < script.sentences.length; i++)
-                            Padding(
-                              padding: const EdgeInsets.only(top: AppSpace.md),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  SizedBox(
-                                    width: 22,
-                                    child: Text(
-                                      '${i + 1}',
-                                      style: context.tt.labelSmall?.copyWith(
-                                        color: p.inkMuted,
+                            InkWell(
+                              onTap: () => setState(() => _sentenceIndex = i),
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
+                              child: Container(
+                                margin: const EdgeInsets.only(top: AppSpace.xs),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpace.sm,
+                                  vertical: AppSpace.xs,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: i == _sentenceIndex
+                                      ? p.primarySoft
+                                      : null,
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.sm),
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    SizedBox(
+                                      width: 22,
+                                      child: Text(
+                                        '${i + 1}',
+                                        style: context.tt.labelSmall?.copyWith(
+                                          color: i == _sentenceIndex
+                                              ? p.primary
+                                              : p.inkMuted,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: <Widget>[
-                                        Text(
-                                          script.sentences[i].text.zh,
-                                          style: context.tt.bodyMedium
-                                              ?.copyWith(height: 1.7),
-                                        ),
-                                        if (script.sentences[i].text.pinyin
-                                            .isNotEmpty)
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: <Widget>[
                                           Text(
-                                            script.sentences[i].text.pinyin,
-                                            style:
-                                                context.tt.labelSmall?.copyWith(
-                                              color: p.inkMuted,
-                                              height: 1.6,
-                                            ),
+                                            script.sentences[i].text.zh,
+                                            style: context.tt.bodyMedium
+                                                ?.copyWith(height: 1.7),
                                           ),
-                                      ],
+                                          if (script.sentences[i].text.pinyin
+                                              .isNotEmpty)
+                                            Text(
+                                              script.sentences[i].text.pinyin,
+                                              style: context.tt.labelSmall
+                                                  ?.copyWith(
+                                                color: p.inkMuted,
+                                                height: 1.6,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                         ],
@@ -341,11 +361,36 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
                     },
                   ),
                   const SizedBox(height: AppSpace.lg),
-                  FollowReadBar(
-                    target: task.prompt.zh,
-                    sample: fullText,
-                    dense: true,
-                  ),
+                  if (script != null) ...<Widget>[
+                    Text(
+                      context.tn('practice.followSentence', <String, String>{
+                        'n':
+                            '${(_sentenceIndex < script.sentences.length ? _sentenceIndex : script.sentences.length - 1) + 1}',
+                      }),
+                      style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+                    ),
+                    const SizedBox(height: AppSpace.xs),
+                    FollowReadBar(
+                      target: script
+                          .sentences[_sentenceIndex < script.sentences.length
+                              ? _sentenceIndex
+                              : script.sentences.length - 1]
+                          .text
+                          .zh,
+                      mediaId: script
+                          .sentences[_sentenceIndex < script.sentences.length
+                              ? _sentenceIndex
+                              : script.sentences.length - 1]
+                          .id,
+                      sample: script
+                          .sentences[_sentenceIndex < script.sentences.length
+                              ? _sentenceIndex
+                              : script.sentences.length - 1]
+                          .text
+                          .zh,
+                      dense: true,
+                    ),
+                  ],
                   const SizedBox(height: AppSpace.xs),
                   Text(
                     context.t('practice.recordedNote'),

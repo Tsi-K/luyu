@@ -15,7 +15,8 @@ import 'audio_port.dart';
 /// ============================================================================
 /// - 示范音：`audioplayers` 播 `assets/audio/*.mp3`，缺文件返回 false 让页面回退 TTS；
 /// - 语音合成：`flutter_tts`（系统 TTS，offline 可用）；
-/// - 录音：`record`，写临时目录的 m4a，回放用同一个 `audioplayers`。
+/// - 录音：`record`，写临时目录的 **16kHz 单声道 WAV**（跟读评分要 PCM），
+///   回放用同一个 `audioplayers`；WAV 字节留在 `RecordingClip.bytes` 里直接打分。
 ///
 /// 桌面端（Windows/macOS/Linux）暂时仍返回占位实现：不是不能做，而是首版
 /// 只在 Web 与移动端承诺「说得出、听得见」，桌面端保持「看得清、点得动」。
@@ -110,9 +111,15 @@ class _NativeRecorder implements RecorderPort {
       _ensure();
       final Directory dir = await getTemporaryDirectory();
       final String path =
-          '${dir.path}/luyu_${DateTime.now().millisecondsSinceEpoch}.m4a';
-      await _rec!
-          .start(const RecordConfig(encoder: AudioEncoder.aacLc), path: path);
+          '${dir.path}/luyu_${DateTime.now().millisecondsSinceEpoch}.wav';
+      await _rec!.start(
+        const RecordConfig(
+          encoder: AudioEncoder.wav,
+          sampleRate: 16000,
+          numChannels: 1,
+        ),
+        path: path,
+      );
       _path = path;
       _watch
         ..reset()
@@ -138,7 +145,16 @@ class _NativeRecorder implements RecorderPort {
         return null;
       }
       _set(RecorderState.recorded);
-      return RecordingClip(id: id, mime: 'audio/mp4', duration: duration);
+      Uint8List? bytes;
+      try {
+        bytes = await File(id).readAsBytes();
+      } on Object {}
+      return RecordingClip(
+        id: id,
+        mime: 'audio/wav',
+        duration: duration,
+        bytes: bytes ?? const <int>[],
+      );
     } on Object {
       _set(RecorderState.error);
       return null;

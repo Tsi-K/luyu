@@ -29,11 +29,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            // 固定签名：CI 每次构建用同一份 keystore，才能覆盖安装。
+            // 演示项目把 keystore 一起放进仓库；正式项目请改用 Secrets 注入。
+            storeFile = file("luyu-release.p12")
+            storeType = "PKCS12"
+            storePassword = "luyu-release-2026"
+            keyAlias = "luyu"
+            keyPassword = "luyu-release-2026"
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }

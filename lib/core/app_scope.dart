@@ -247,6 +247,19 @@ class LearningController extends ChangeNotifier {
   /// 2 = 很流利，1 = 一般，0 = 再来一次。
   int followGradeCount(int grade) => _followGrades[grade] ?? 0;
 
+  final Map<String, int> _bestScores = <String, int>{};
+
+  /// 某句跟读的最高分（本机内存记录；只用来给已完成句打个标记）。
+  int? bestScoreFor(String mediaId) => _bestScores[mediaId];
+
+  void recordFollowScore(String mediaId, int score) {
+    final int best = _bestScores[mediaId] ?? 0;
+    if (score > best) {
+      _bestScores[mediaId] = score;
+      notifyListeners();
+    }
+  }
+
   void recordFollowRead({int seconds = 0, int? grade}) {
     _followReads += 1;
     if (seconds > 0) {
@@ -263,6 +276,7 @@ class LearningController extends ChangeNotifier {
     _recordedSeconds = 0;
     _followReads = 0;
     _followGrades.clear();
+    _bestScores.clear();
     _practised.clear();
     _selfScores.clear();
     notifyListeners();

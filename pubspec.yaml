@@ -1,7 +1,7 @@
 name: luyu
 description: "旅语 Lǚyǔ — 面向马来西亚文旅从业者的职业中文学习 App（Flutter 框架首版，含完整设计系统与页面骨架）。"
 publish_to: "none"
-version: 0.1.2+3
+version: 0.1.3+5
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -32,6 +32,8 @@ flutter:
   # 示范音：由 tools/tts_build.py 生成（Edge/Azure TTS），按 media.json 登记。
   assets:
     - assets/content/
+    - assets/content/features/guide_mfcc.json
+    - assets/images/guide/
     - assets/audio/
 
   # ---------------------------------------------------------------------------
