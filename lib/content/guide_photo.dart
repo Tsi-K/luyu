@@ -21,6 +21,39 @@ String? guideImagePath(String id) {
   return slug == null ? null : 'assets/images/guide/$slug.jpg';
 }
 
+/// 列表里的小方图。
+class GuideThumb extends StatelessWidget {
+  const GuideThumb({
+    super.key,
+    required this.id,
+    this.size = 48,
+    this.radius = 10,
+  });
+
+  final String id;
+  final double size;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? path = guideImagePath(id);
+    if (path == null) {
+      return SizedBox(width: size, height: size);
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: Image.asset(
+        path,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (BuildContext context, Object error, StackTrace? stack) =>
+            SizedBox(width: size, height: size),
+      ),
+    );
+  }
+}
+
 /// 专题配图：加载失败时静默退回，不打断阅读。
 class GuidePhoto extends StatelessWidget {
   const GuidePhoto({

@@ -7,6 +7,7 @@ import '../../core/app_scope.dart';
 import '../../content/content_models.dart';
 import '../../content/content_schema.dart';
 import '../../content/content_scope.dart';
+import '../../content/guide_photo.dart';
 import '../../core/router.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
@@ -132,6 +133,10 @@ class ContentDetailPage extends StatelessWidget {
                         ? null
                         : () => _play(context, item!.id, item!.text.zh),
                   ),
+                  if (script != null) ...<Widget>[
+                    const SizedBox(height: AppSpace.md),
+                    GuidePhoto(id: script!.id, height: 176),
+                  ],
                   const SizedBox(height: AppSpace.lg),
                   ..._body(context),
                   const SizedBox(height: AppSpace.section),

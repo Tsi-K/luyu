@@ -1,7 +1,7 @@
 # 旅语 Luyu — 职业中文学习 App（框架版）
 
 > 面向马来西亚文旅一线从业者（导游 / 领队、酒店前台与客房、民宿、景点讲解、餐饮、免税零售）的**职业中文**学习应用。
-> 本仓库是**可运行的产品框架**：设计系统、页面骨架、假数据与路由全部就位，真素材与真实后端留待后续替换。
+> 设计系统、四个学习板块（175 条内容）、188 条示范音、本机跟读打分与发布流水线都已就位；仓库里是能直接装、直接用的成品，不是演示稿。
 
 <p align="center">
   <a href="https://github.com/Tsi-K/luyu/actions/workflows/flutter.yml"><img src="https://github.com/Tsi-K/luyu/actions/workflows/flutter.yml/badge.svg" alt="CI"></a>
@@ -30,6 +30,18 @@
 
 ---
 
+## 0. 直接下载用
+
+不想跑代码？三个入口，点哪个都行：
+
+| 平台 | 一键下载 | 怎么用 |
+| --- | --- | --- |
+| **Windows** | **[↓ luyu-windows.zip](https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip)** | 解压到任意文件夹，双击里面的 `luyu.exe`。免安装、不写注册表；首次打开若被 SmartScreen 拦，点「更多信息 → 仍要运行」 |
+| **Android** | **[↓ app-release.apk](https://github.com/Tsi-K/luyu/releases/latest/download/app-release.apk)** | 手机上点开下载，允许「安装未知应用」，装完即用 |
+| **网页** | **[直接打开在线版](https://tsi-k.github.io/luyu/)** | 浏览器里全功能可用（跟读打分、示范音都在本机跑，不上传）。下载 `luyu-web.zip` 需要本地起服务（`python -m http.server`），双击 `index.html` 打不开是浏览器安全限制 |
+
+> 上面三个链接永远指向**最新一次 Release**，不用每次回来找版本号。
+
 ## 1. 它现在能做什么
 
 | 能力 | 状态 | 说明 |
@@ -51,7 +63,7 @@
 | 检查更新 | ✅ | 读 GitHub Releases 最新版本；Android 给 APK 直链、Windows 给 zip 直链，网页版提示刷新 |
 | 持久化 | 🟡 部分 | 学习档案与设置可持久化；练习记录仍是内存态，重启清空（见路线图） |
 | 示范音 | ✅ | 188 条预制 mp3（TTS 演示版，3.2 MB），讲解句/对话/表达点句即播；Web 走 `luyu_audio.js`，Android 走 `audioplayers` + `flutter_tts` 兜底 |
-| 跟读评分 | ✅ 本机 | Web（PCM 采集）与 Android（WAV 录音）录完即在本机打分：发音 / 完整 / 流利 + 逐音节条，188 条示范音按原文自动匹配；其它页面保留三档自评；录音只在本机，Windows 仍走占位实现 |
+| 跟读评分 | ✅ 本机 | Web（PCM 采集）与 Android / Windows（WAV 录音）录完即在本机打分：发音 / 完整 / 流利 + 逐音节条，188 条示范音按原文自动匹配；其它页面保留三档自评；录音只在本机，不上传 |
 | 内容管线 | ✅ | docx → Excel → JSON 可重复构建，175 条内容 0 错误；改内容只动 `content/source/`，见 `docs/CONTENT.md` |
 
 ### 1.1 内容从哪里来（docx → xlsx → JSON）
@@ -127,7 +139,7 @@ flutter build windows --release
 | push main | 通过后自动部署 GitHub Pages 在线版（需在仓库设置里把 Pages 来源选成 Actions） |
 | push tag `v*` | 额外构建 Windows exe 与 Android APK，自动创建 Release 并附三个安装包 |
 
-打 tag 即发布：`git tag -a v0.1.1 -m "v0.1.1" && git push origin v0.1.1`。
+打 tag 即发布：`git tag -a v0.1.4 -m "v0.1.4" && git push origin v0.1.4`。
 第一次配置（Pages / Actions 权限 / 凭据）的完整步骤见 [docs/PUBLISH.md](docs/PUBLISH.md)。
 
 ---
@@ -340,7 +352,7 @@ app-dev/
 - [x] 真实课本内容入库：`assets/content/` JSON 包 + `tools/` 构建管线（175 条）
 - [ ] 补齐 69 条缺失的英文 / 马来文译文（改 xlsx 的 `*_en` / `*_ms` 列）
 - [ ] 示例答案由教研定稿（当前 `[draft]` 状态界面会提示「待教研确认」）
-- [x] 口语练习的录音与回放（Web 与 Android 已完成，Windows 待接）
+- [x] 口语练习的录音与回放（Web / Android / Windows 已完成）
 - [ ] HSK 1–2 词表对齐，生词卡按间隔重复（SRS）排期
 - [ ] 每个岗位 3 个真实工作场景（导游接机、前台入住、餐厅点单）
 
@@ -362,7 +374,7 @@ app-dev/
 - **iOS 缺 `Runner.xcodeproj`**：二进制/工程文件无法手写，需执行一次 `flutter create --platforms=ios .`（README 第 2 节）。
 - **Android 缺 `gradle-wrapper.jar`**：同理，`flutter build apk` 前由 Gradle 自动补齐，或执行一次 `flutter create --platforms=android .`。
 - **练习记录不持久**：学习档案与设置已落本机，练习次数/等级仍只存在内存里。
-- **桌面端无音频**：预制 mp3 随包分发，Web 与 Android 已接入播放；Windows 暂返回「不可用」，待接桌面播放器与 TTS。
+- **Windows 音频依赖系统解码与 TTS**：示范音用 `audioplayers` 播 mp3，朗读走系统 `flutter_tts`；极精简的 Windows 镜像若缺 Media Foundation 组件，播放会静默失败并回退为文字提示。
 - **Windows 本机构建需开启「开发者模式」**：`flutter build windows` 要创建插件符号链接，否则报 `Building with plugins requires symlink support`；CI 的 windows-latest 不受影响。
 - **示范音是 TTS 演示版**：188 条 Edge TTS，仅供内测；正式发布前按 `MATERIALS.md` 第 2 节换真人或 Azure 音。
 - **内容仍有待补**：69 条缺英文/马来文译文、示例答案多数为草稿；口语练习只做计时 + 自评，不做录音识别。

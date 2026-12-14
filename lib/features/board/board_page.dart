@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_scope.dart';
 
 import '../../content/content_models.dart';
+import '../../content/guide_photo.dart';
 import '../../content/content_schema.dart';
 import '../../content/content_scope.dart';
 import '../../core/router.dart';
@@ -311,16 +312,12 @@ class _GuideRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppListTile(
       title: script.title.zh,
-      subtitle: '${_cityLabel(context, script.city)} · '
+      subtitle:
+          '${script.kind == 'specialty' ? context.t('board.guide.title') : context.t('detail.scriptOf')}'
+          ' · ${_cityLabel(context, script.city)} · '
           '${script.sentences.length} ${context.t('board.unit.items')}',
       showDivider: showDivider,
-      leading: AppTag(
-        label: script.kind == 'specialty'
-            ? context.t('board.guide.title')
-            : context.t('detail.scriptOf'),
-        tone: script.kind == 'specialty' ? AppTagTone.sand : AppTagTone.primary,
-        dense: true,
-      ),
+      leading: GuideThumb(id: script.id, size: 48),
       trailing: Icon(
         Icons.chevron_right_rounded,
         size: 18,

@@ -172,8 +172,8 @@ jobs:
 
       - name: Package assets
         run: |
-          cd dist/web && zip -qr ../../luyu-web-${{ github.ref_name }}.zip . && cd ../..
-          cd dist/windows && zip -qr ../../luyu-windows-${{ github.ref_name }}.zip . && cd ../..
+          cd dist/web && zip -qr ../../luyu-web.zip . && cd ../..
+          cd dist/windows && zip -qr ../../luyu-windows.zip . && cd ../..
           ls -lh *.zip
 
       - name: Read release notes
@@ -190,8 +190,8 @@ jobs:
           name: 旅语 Luyu ${{ github.ref_name }}
           body_path: ${{ steps.notes.outputs.file }}
           files: |
-            luyu-web-${{ github.ref_name }}.zip
-            luyu-windows-${{ github.ref_name }}.zip
+            luyu-web.zip
+            luyu-windows.zip
             dist/android/app-release.apk
           draft: false
           prerelease: false

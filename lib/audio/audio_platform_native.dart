@@ -11,26 +11,25 @@ import 'audio_fake.dart';
 import 'audio_port.dart';
 
 /// ============================================================================
-/// Android / iOS 的原生实现（桌面端仍是占位）
+/// Android / iOS / Windows / macOS / Linux 的原生实现
 /// ============================================================================
 /// - 示范音：`audioplayers` 播 `assets/audio/*.mp3`，缺文件返回 false 让页面回退 TTS；
-/// - 语音合成：`flutter_tts`（系统 TTS，offline 可用）；
+/// - 语音合成：`flutter_tts`（系统 TTS，离线可用）；
 /// - 录音：`record`，写临时目录的 **16kHz 单声道 WAV**（跟读评分要 PCM），
 ///   回放用同一个 `audioplayers`；WAV 字节留在 `RecordingClip.bytes` 里直接打分。
 ///
-/// 桌面端（Windows/macOS/Linux）暂时仍返回占位实现：不是不能做，而是首版
-/// 只在 Web 与移动端承诺「说得出、听得见」，桌面端保持「看得清、点得动」。
+/// 桌面端与移动端共用这一套；w11 起桌面不再走占位实现。
+/// widget 测试环境（FLUTTER_TEST）仍注入 Fake，避免测试碰 platform channel。
 /// ============================================================================
 
-bool get _isMobile =>
-    !kIsWeb &&
-    (defaultTargetPlatform == TargetPlatform.android ||
-        defaultTargetPlatform == TargetPlatform.iOS);
+bool get _isWidgetTest =>
+    !kIsWeb && Platform.environment['FLUTTER_TEST'] == 'true';
 
-RecorderPort createRecorder() => _isMobile ? _NativeRecorder() : FakeRecorder();
+RecorderPort createRecorder() =>
+    _isWidgetTest ? FakeRecorder() : _NativeRecorder();
 
 SpeechPlayer createSpeechPlayer() =>
-    _isMobile ? _NativeSpeech() : _UnavailableSpeech();
+    _isWidgetTest ? _UnavailableSpeech() : _NativeSpeech();
 
 class _UnavailableSpeech implements SpeechPlayer {
   @override
