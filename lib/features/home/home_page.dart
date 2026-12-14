@@ -4,6 +4,7 @@ import '../../core/app_scope.dart';
 import '../../core/glyphs.dart';
 import '../../core/router.dart';
 import '../../content/content_models.dart';
+import '../../content/guide_photo.dart';
 import '../../content/content_scope.dart';
 import '../../data/mock_data.dart';
 import '../../data/models.dart';
@@ -41,12 +42,9 @@ class HomePage extends StatelessWidget {
     final LearningController learning = context.learning;
     final ContentBundle content = ContentScope.of(context).bundle;
 
-    final Scene resumeScene = _resumeScene(learning);
-    final List<Scene> recommended = MockData.scenes
-        .where(
-            (Scene s) => !learning.isSceneDone(s.id) && s.id != resumeScene.id)
-        .take(6)
-        .toList(growable: false);
+    final GuideScript resumeScript = content.guide.scripts.first;
+    final List<DialogueScene> recommended =
+        content.dialogue.scenes.take(6).toList(growable: false);
 
     final DateTime now = DateTime.now();
     final String dateLine =
@@ -108,7 +106,7 @@ class HomePage extends StatelessWidget {
             const SizedBox(height: AppSpace.xl),
 
             // --- 继续上次的课 ---------------------------------------------
-            _ResumeCard(scene: resumeScene),
+            _ResumeCard(script: resumeScript),
             const SizedBox(height: AppSpace.section),
 
             // --- 四板块 ---------------------------------------------------
@@ -267,7 +265,7 @@ class HomePage extends StatelessWidget {
                 separatorBuilder: (BuildContext context, int index) =>
                     const SizedBox(width: AppSpace.md),
                 itemBuilder: (BuildContext context, int index) =>
-                    _SceneMiniCard(scene: recommended[index]),
+                    _DialogueMiniCard(scene: recommended[index]),
               ),
             ),
             const SizedBox(height: AppSpace.section),
@@ -294,7 +292,7 @@ class HomePage extends StatelessWidget {
                     padding: const EdgeInsets.all(AppSpace.lg),
                     child: MetricBlock(
                       value: '${learning.completedSceneCount}',
-                      unit: '/ ${MockData.scenes.length}',
+                      unit: '/ ${content.dialogue.scenes.length}',
                       label: context.t('progress.scenesDone'),
                       color: p.clay,
                     ),
@@ -323,25 +321,19 @@ class HomePage extends StatelessWidget {
     return sum;
   }
 
-  static Scene _resumeScene(LearningController learning) {
-    for (final Scene s in MockData.scenes) {
-      if (!learning.isSceneDone(s.id)) {
-        return s;
-      }
-    }
-    return MockData.scenes.first;
-  }
-
   static void _openTask(BuildContext context, TaskItem task) {
     switch (task.id) {
       case 't_vocab':
         Routes.openVocab(context);
         break;
       case 't_dialogue':
-        Routes.openLesson(context, 'nasi');
+        Routes.openDialogue(
+          context,
+          ContentScope.of(context).bundle.dialogue.scenes.first,
+        );
         break;
       case 't_quiz':
-        Routes.openQuiz(context, 'nasi');
+        Routes.openRandomQa(context);
         break;
       default:
         Routes.openCourses(context);
@@ -350,96 +342,67 @@ class HomePage extends StatelessWidget {
   }
 }
 
-/// 继续学习卡片：封面 + 最新一课。
+/// 继续学习卡片：真实讲解稿封面 + 标题。
 class _ResumeCard extends StatelessWidget {
-  const _ResumeCard({required this.scene});
+  const _ResumeCard({required this.script});
 
-  final Scene scene;
+  final GuideScript script;
 
   @override
   Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final bool hasImage = guideImagePath(script.id) != null;
     return AppCard(
       padding: EdgeInsets.zero,
       clip: true,
-      onTap: () => Routes.openLesson(context, scene.id),
+      onTap: () => Routes.openGuide(context, script),
       child: SizedBox(
         height: 196,
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
-            SceneCover(
-              tone: CoverPalette.byIndex(scene.toneIndex),
-              variant: scene.artVariant,
-              height: 196,
-              radius: 0,
+            if (hasImage)
+              GuidePhoto(id: script.id, height: 196, borderRadius: 0)
+            else
+              ColoredBox(color: p.primary),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: <Color>[Colors.transparent, Color(0xB3000000)],
+                ),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(AppSpace.xl),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
                 children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpace.sm + 2,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: fade(Colors.white, 0.22),
-                          borderRadius: BorderRadius.circular(AppRadius.pill),
-                          border: Border.all(color: fade(Colors.white, 0.3)),
-                        ),
-                        child: Text(
-                          context.t('home.resume'),
-                          style: context.tt.labelSmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const Spacer(),
                   Text(
-                    scene.title.of(context.language),
-                    style: context.tt.headlineSmall?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                      height: 1.35,
+                    context.t('home.resume'),
+                    style: context.tt.labelSmall?.copyWith(
+                      color: Colors.white70,
+                      letterSpacing: 1.4,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    scene.subtitle.of(context.language),
-                    style: context.tt.bodySmall?.copyWith(
-                      color: fade(Colors.white, 0.82),
+                    script.title.zh,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.tt.headlineSmall?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: AppSpace.md),
-                  Row(
-                    children: <Widget>[
-                      Icon(
-                        Icons.play_circle_fill_rounded,
-                        size: 20,
-                        color: Colors.white,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        '${scene.level.label} · ${scene.minutes} '
-                        '${context.t('common.minutes')}',
-                        style: context.tt.labelMedium?.copyWith(
-                          color: Colors.white,
-                        ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        scene.theme.label,
-                        style: context.tt.labelSmall?.copyWith(
-                          color: fade(Colors.white, 0.7),
-                        ),
-                      ),
-                    ],
+                  const SizedBox(height: 6),
+                  Text(
+                    '${script.sentences.length} 句 · ${script.city}',
+                    style: context.tt.bodySmall?.copyWith(
+                      color: Colors.white70,
+                    ),
                   ),
                 ],
               ),
@@ -451,11 +414,24 @@ class _ResumeCard extends StatelessWidget {
   }
 }
 
-/// 横向推荐卡。
-class _SceneMiniCard extends StatelessWidget {
-  const _SceneMiniCard({required this.scene});
+/// 横向推荐卡：真实对话场景。
+class _DialogueMiniCard extends StatelessWidget {
+  const _DialogueMiniCard({required this.scene});
 
-  final Scene scene;
+  final DialogueScene scene;
+
+  static IconData _icon(String topic) {
+    switch (topic) {
+      case 'payment':
+        return Icons.payments_outlined;
+      case 'time':
+        return Icons.schedule_outlined;
+      case 'food':
+        return Icons.restaurant_outlined;
+      default:
+        return Icons.map_outlined;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -465,59 +441,50 @@ class _SceneMiniCard extends StatelessWidget {
       child: AppCard(
         padding: EdgeInsets.zero,
         clip: true,
-        onTap: () => Routes.openLesson(context, scene.id),
+        onTap: () => Routes.openDialogue(context, scene),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            SceneCover(
-              tone: CoverPalette.byIndex(scene.toneIndex),
-              variant: scene.artVariant,
+            SizedBox(
               height: 104,
               width: double.infinity,
-              radius: 0,
+              child: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: p.primary.withValues(alpha: 0.10),
+                    ),
+                  ),
+                  Center(
+                    child: Icon(_icon(scene.topic), size: 36, color: p.primary),
+                  ),
+                ],
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                AppSpace.md + 2,
                 AppSpace.md,
-                AppSpace.md + 2,
+                AppSpace.sm + 2,
+                AppSpace.md,
                 AppSpace.md,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    scene.title.of(context.language),
+                    scene.title.zh,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: context.tt.titleSmall?.copyWith(height: 1.4),
+                    style: context.tt.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: <Widget>[
-                      Icon(
-                        themeGlyph(scene.theme.name),
-                        size: 14,
-                        color: p.inkMuted,
-                      ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          scene.theme.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.tt.labelSmall?.copyWith(
-                            color: p.inkMuted,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        '${scene.minutes}′',
-                        style: context.tt.labelSmall?.copyWith(
-                          color: p.inkMuted,
-                        ),
-                      ),
-                    ],
+                  const SizedBox(height: 4),
+                  Text(
+                    '${scene.exchanges.length} 回合 · ${scene.level}',
+                    style:
+                        context.tt.bodySmall?.copyWith(color: p.inkSecondary),
                   ),
                 ],
               ),
