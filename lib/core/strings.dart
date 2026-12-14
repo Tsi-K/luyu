@@ -313,6 +313,8 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Account & updates',
     'Akaun & kemas kini'
   ],
+  'account.later': <String>['稍后再说', 'Maybe later', 'Nanti dulu'],
+  'account.none': <String>['未创建', 'No profile', 'Belum dicipta'],
   'account.title': <String>['学习档案', 'Study profile', 'Profil belajar'],
   'account.create': <String>['创建学习档案', 'Create profile', 'Cipta profil'],
   'account.edit': <String>['编辑档案', 'Edit profile', 'Sunting profil'],

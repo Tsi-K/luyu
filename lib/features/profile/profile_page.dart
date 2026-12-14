@@ -48,7 +48,7 @@ class ProfilePage extends StatelessWidget {
           children: <Widget>[
             AppTopBar(
               eyebrow: context.t('profile.title'),
-              title: account?.name ?? MockData.learnerName,
+              title: account?.name ?? context.t('account.none'),
               border: false,
               back: !embedded,
             ),
@@ -67,15 +67,20 @@ class ProfilePage extends StatelessWidget {
                     elevated: true,
                     child: Row(
                       children: <Widget>[
-                        const AvatarMark(
-                            initials: 'NA', size: 58, toneIndex: 1),
+                        AvatarMark(
+                          initials:
+                              account?.name.characters.take(2).toString() ??
+                                  '旅',
+                          size: 58,
+                          toneIndex: 1,
+                        ),
                         const SizedBox(width: AppSpace.lg),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Text(
-                                account?.name ?? MockData.learnerName,
+                                account?.name ?? context.t('account.none'),
                                 style: context.tt.titleMedium?.copyWith(
                                   fontWeight: FontWeight.w600,
                                 ),

@@ -30,6 +30,11 @@ class HomePage extends StatelessWidget {
     '周日',
   ];
 
+  String _greeting(BuildContext context) {
+    final String? name = context.account.account?.name.trim();
+    return name == null || name.isEmpty ? '你好' : '你好，$name';
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
@@ -70,16 +75,15 @@ class HomePage extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpace.xs),
                       Text(
-                        '你好，${context.account.account?.name ?? MockData.learnerName}',
+                        _greeting(context),
                         style: context.tt.headlineMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        '${MockData.learnerRole} · '
-                        '${context.t('home.streak')} ${learning.streakDays} '
-                        '${context.t('home.days')}',
+                        '${context.t('home.streak')} '
+                        '${learning.streakDays} ${context.t('home.days')}',
                         style: context.tt.bodySmall?.copyWith(
                           color: p.inkSecondary,
                         ),
@@ -91,11 +95,10 @@ class HomePage extends StatelessWidget {
                 GestureDetector(
                   onTap: () => Routes.openProfile(context),
                   child: AvatarMark(
-                    initials:
-                        (context.account.account?.name ?? MockData.learnerName)
-                            .characters
+                    initials: context.account.account?.name.characters
                             .take(2)
-                            .toString(),
+                            .toString() ??
+                        '旅',
                     size: 48,
                     toneIndex: 1,
                   ),
