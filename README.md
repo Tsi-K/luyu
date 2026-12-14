@@ -32,7 +32,7 @@
 
 ## 0. 直接下载用
 
-不想跑代码？三个入口，点哪个都行：
+不想跑代码？直接打开 **[下载页 https://tsi-k.github.io/luyu/download.html](https://tsi-k.github.io/luyu/download.html)**，按你的设备点一个大按钮就行。也可以在下面挑：
 
 | 平台 | 一键下载 | 怎么用 |
 | --- | --- | --- |

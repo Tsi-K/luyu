@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>下载旅语 Luyu</title>
+<meta name="description" content="旅语 Luyu：面向马来西亚文旅从业者的职业中文学习 App。Windows 免安装、Android 安装包、网页版在线可用。">
+<link rel="icon" href="favicon.png">
+<style>
+  :root {
+    --paper: #fbf7f0;
+    --paper-2: #f5efe5;
+    --ink: #1e2a2a;
+    --ink-2: #55645f;
+    --jade: #0f6f6b;
+    --jade-deep: #0a5350;
+    --clay: #d97d4e;
+    --line: rgba(30, 42, 42, .12);
+    --card: #fffdf9;
+    --shadow: 0 18px 50px rgba(30, 42, 42, .10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #101614;
+      --paper-2: #141d1a;
+      --ink: #f1ece2;
+      --ink-2: #b9c6bf;
+      --jade: #4fb7ac;
+      --jade-deep: #2d8f86;
+      --clay: #e59a6e;
+      --line: rgba(241, 236, 226, .14);
+      --card: #16201d;
+      --shadow: 0 18px 50px rgba(0, 0, 0, .35);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 40px 20px 64px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mark {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: linear-gradient(150deg, var(--jade), var(--jade-deep));
+    color: #f7f3ea; display: grid; place-items: center;
+    font: 700 20px/1 "Songti SC", "Noto Serif SC", serif;
+  }
+  .brand h1 { margin: 0; font-size: 22px; letter-spacing: .02em; }
+  .brand p { margin: 2px 0 0; color: var(--ink-2); font-size: 13px; }
+  .lead { margin: 26px 0 22px; font-size: 15.5px; line-height: 1.85; color: var(--ink-2); }
+  .lead strong { color: var(--ink); }
+  .cards { display: grid; gap: 14px; }
+  .card {
+    display: block; text-decoration: none; color: inherit;
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 20px 22px; box-shadow: var(--shadow);
+    transition: transform .16s ease, border-color .16s ease;
+  }
+  .card:active { transform: scale(.995); }
+  .card:hover { border-color: var(--jade); }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .card-head b { font-size: 18px; }
+  .card-head span { font-size: 12.5px; color: var(--ink-2); }
+  .btn {
+    display: inline-block; margin-top: 12px;
+    background: var(--jade); color: #f8f4ea;
+    padding: 11px 20px; border-radius: 999px;
+    font-size: 15px; font-weight: 600; letter-spacing: .02em;
+  }
+  .card:hover .btn { background: var(--jade-deep); }
+  .hint { margin: 10px 0 0; font-size: 13px; line-height: 1.7; color: var(--ink-2); }
+  .rec { display: none; }
+  .rec-on .rec { display: inline-block; font-size: 11.5px; color: var(--clay); border: 1px solid currentColor; border-radius: 999px; padding: 2px 9px; margin-left: 8px; vertical-align: 2px; }
+  footer { margin-top: 30px; font-size: 12.5px; color: var(--ink-2); line-height: 1.9; }
+  footer a { color: var(--jade); }
+  .tips { margin-top: 18px; border-top: 1px dashed var(--line); padding-top: 16px; font-size: 13px; line-height: 1.9; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="mark">旅</div>
+    <div>
+      <h1>旅语 Luyu</h1>
+      <p>面向马来西亚文旅从业者的职业中文 · 175 条内容 · 188 条示范音</p>
+    </div>
+  </div>
+
+  <p class="lead">选一个平台，<strong>点一下就开始下载</strong>。Windows 版是免安装压缩包，解压后双击 <code>luyu.exe</code> 就能用；网页版连下载都不用。</p>
+
+  <div class="cards" id="cards">
+    <a class="card" id="win" href="https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip">
+      <div class="card-head"><b>Windows 10 / 11<span class="rec">推荐</span></b><span>luyu-windows.zip · 免安装</span></div>
+      <p class="hint">下载 → 解压到任意文件夹 → 双击 <code>luyu.exe</code>。首次打开若被 SmartScreen 拦，点「更多信息 → 仍要运行」。</p>
+      <span class="btn">下载 Windows 版</span>
+    </a>
+
+    <a class="card" id="android" href="https://github.com/Tsi-K/luyu/releases/latest/download/app-release.apk">
+      <div class="card-head"><b>Android<span class="rec">推荐</span></b><span>app-release.apk · 约 25 MB</span></div>
+      <p class="hint">手机浏览器点开下载 → 允许「安装未知应用」→ 安装即可。也可以先打开在线版试用。</p>
+      <span class="btn">下载 Android 版</span>
+    </a>
+
+    <a class="card" id="web" href="https://tsi-k.github.io/luyu/">
+      <div class="card-head"><b>网页版<span class="rec">推荐</span></b><span>打开即用 · 无需安装</span></div>
+      <p class="hint">跟读打分、示范音都在浏览器本机跑，录音不上传。适合先试后装。</p>
+      <span class="btn">打开网页版</span>
+    </a>
+  </div>
+
+  <div class="tips">
+    <b>下载到的是源码包？</b> Release 页最上面那两个 <code>Source code (zip/tar.gz)</code> 是给开发者看的源码，不要下；认准本页按钮或 <code>luyu-windows.zip</code> / <code>app-release.apk</code> 这两个文件。
+  </div>
+
+  <footer>
+    全部版本：<a href="https://github.com/Tsi-K/luyu/releases">GitHub Releases</a> ·
+    <a href="https://github.com/Tsi-K/luyu">开源仓库（MIT）</a><br>
+    旅语 Luyu · 马来亚大学中文系《APP 内容开发》学生作品
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var ua = navigator.userAgent || '';
+    var id = /Windows/i.test(ua) ? 'win' : /Android/i.test(ua) ? 'android' : 'web';
+    var el = document.getElementById(id);
+    if (el) { el.classList.add('rec-on'); }
+    // iOS 没有打包，引导去网页版，避免下载到不适用的文件
+    if (/iPhone|iPad|iPod/i.test(ua)) {
+      document.getElementById('web').classList.add('rec-on');
+    }
+  })();
+</script>
+</body>
+</html>
