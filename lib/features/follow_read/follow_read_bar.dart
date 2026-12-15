@@ -35,6 +35,7 @@ class FollowReadBar extends StatefulWidget {
     this.dense = false,
     this.onRated,
     this.mediaId,
+    this.showTarget = true,
   });
 
   /// 示范音要读的句子；默认取 [sample]，没有就用 [target]。
@@ -49,6 +50,10 @@ class FollowReadBar extends StatefulWidget {
 
   /// 示范音的 media id；不传时按句子文本去内容包里反查。
   final String? mediaId;
+
+  /// 是否在跟读条里显示目标句子。放在生词卡 / 句子详情里时，题面已经显示过，
+  /// 传 false 避免上下重复。
+  final bool showTarget;
 
   @override
   State<FollowReadBar> createState() => _FollowReadBarState();
@@ -99,6 +104,7 @@ class _FollowReadBarState extends State<FollowReadBar> {
     _sub?.cancel();
     _stopTicker();
     _recorder?.stopPlayback();
+    _speech?.stop();
     super.dispose();
   }
 
@@ -307,23 +313,26 @@ class _FollowReadBarState extends State<FollowReadBar> {
     );
 
     final List<Widget> children = <Widget>[
-      Row(
-        children: <Widget>[
-          Expanded(
-            child: Text(
-              widget.target,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: context.tt.bodySmall?.copyWith(
-                color: p.ink,
-                height: 1.5,
+      if (widget.showTarget)
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                widget.target,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: context.tt.bodySmall?.copyWith(
+                  color: p.ink,
+                  height: 1.5,
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: AppSpace.sm),
-          demo,
-        ],
-      ),
+            const SizedBox(width: AppSpace.sm),
+            demo,
+          ],
+        )
+      else
+        Align(alignment: Alignment.centerRight, child: demo),
       const SizedBox(height: AppSpace.sm),
       if (_denied)
         Text(
@@ -428,6 +437,22 @@ class _FollowReadBarState extends State<FollowReadBar> {
     final SpeechPlayer? speech = _speech;
     if (speech == null) {
       return;
+    }
+    // 优先播放内容包里登记的示范音 mp3（声音比系统 TTS 更自然），
+    // 找不到或播放失败再退回系统 TTS。
+    final String? mediaId = widget.mediaId ?? _mediaIdFromContent(widget.target);
+    if (mediaId != null) {
+      final String? asset =
+          ContentScope.maybeOf(context)?.bundle.media.audioFor(mediaId);
+      if (asset != null) {
+        try {
+          if (await speech.playAsset(asset)) {
+            return;
+          }
+        } catch (_) {
+          // 落到 TTS
+        }
+      }
     }
     if (!speech.supportsTts) {
       if (!mounted) {

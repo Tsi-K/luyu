@@ -15,7 +15,8 @@ void main() {
       settings: settings,
       learning: learning,
       child: AudioScope(
-          recorder: recorder,
+          recognizer: FakeRecognizer(supported: false),
+            recorder: recorder,
           player: FakeSpeechPlayer(),
           child: MaterialApp(home: Scaffold(body: child))),
     );
@@ -90,6 +91,7 @@ void main() {
       settings: settings,
       learning: learning,
       child: AudioScope(
+        recognizer: FakeRecognizer(supported: false),
         recorder: recorder,
         player: player,
         child: const MaterialApp(

@@ -1,24 +1,21 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
+import '../../audio/audio_port.dart';
+import '../../audio/audio_scope.dart';
+import '../../audio/scoring/oral_scorer.dart';
 import '../../content/content_models.dart';
-import '../../content/guide_photo.dart';
 import '../../content/content_scope.dart';
+import '../../content/guide_photo.dart';
 import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_tag.dart';
-import '../../design/widgets/timer_ring.dart';
-import '../follow_read/follow_read_bar.dart';
+import '../../design/widgets/playing_bars.dart';
+import 'widgets/practice_recorder.dart';
 import 'widgets/rubric_panel.dart';
 
-/// 讲解练习：对着讲解稿，把 75 秒的景点 / 特产介绍讲完整。
-///
-/// 与「随机问答」的区别在准备量：这里先把整篇稿子摊开，
-/// 一句一句给出拼音，再让你连着讲一遍，最后按关键词自评。
 String _kindLabel(String kind) {
   switch (kind) {
     case 'food':
@@ -47,26 +44,16 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
   List<OralTask>? _tasks;
   List<GuideScript>? _scripts;
   int _index = 0;
-  int _sentenceIndex = 0;
-  Timer? _ticker;
-  int _elapsed = 0;
-  bool _running = false;
+  int _round = 0;
+  String? _playingSentenceId;
+  SpeechPlayer? _speech;
   final Map<String, int> _scores = <String, int>{};
 
   List<OralTask> get _list => _tasks ?? const <OralTask>[];
 
   OralTask get _task => _list[_index];
 
-  GuideScript? get _script {
-    final List<GuideScript> all = _scripts ?? const <GuideScript>[];
-    final String wanted = _task.id.replaceFirst('gp.', 'gd.');
-    for (final GuideScript script in all) {
-      if (script.id == wanted) {
-        return script;
-      }
-    }
-    return null;
-  }
+  GuideScript? get _script => _scriptFor(_task);
 
   @override
   void didChangeDependencies() {
@@ -83,30 +70,27 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
 
   @override
   void dispose() {
-    _ticker?.cancel();
+    _speech?.stop();
     super.dispose();
   }
 
-  void _toggleTimer() {
-    if (_running) {
-      _ticker?.cancel();
-      final int seconds = _elapsed;
-      setState(() => _running = false);
-      if (seconds > 0) {
-        context.learning.addRecordedSeconds(seconds);
-      }
+  Future<void> _playSentence(ContentItem sentence) async {
+    final SpeechPlayer speech = context.speech;
+    _speech = speech;
+    if (speech.playing.value) {
+      await speech.stop();
       return;
     }
-    setState(() {
-      _elapsed = 0;
-      _running = true;
-    });
-    _ticker?.cancel();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) {
-        setState(() => _elapsed += 1);
-      }
-    });
+    _playingSentenceId = sentence.id;
+    final String? asset =
+        ContentScope.of(context).bundle.media.audioFor(sentence.id);
+    if (asset != null && await speech.playAsset(asset)) {
+      return;
+    }
+    if (speech.supportsTts) {
+      await speech.speak(sentence.text.zh,
+          rate: context.settings.speechRate);
+    }
   }
 
   int get _totalScore =>
@@ -120,15 +104,23 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
     if (!next) {
       return;
     }
-    _ticker?.cancel();
     setState(() {
       if (_list.length > 1) {
         _index = (_index + 1) % _list.length;
       }
-      _elapsed = 0;
-      _running = false;
-      _sentenceIndex = 0;
+      _round += 1;
       _scores.clear();
+      _playingSentenceId = null;
+    });
+  }
+
+  void _select(int i) {
+    _speech?.stop();
+    setState(() {
+      _index = i;
+      _round += 1;
+      _scores.clear();
+      _playingSentenceId = null;
     });
   }
 
@@ -160,6 +152,7 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
     final OralTask task = _task;
     final GuideScript? script = _script;
     final bool practised = context.learning.isPractised(task.id);
+    final int expected = OralScorer.expectedSeconds(task);
 
     return Scaffold(
       backgroundColor: p.canvas,
@@ -193,16 +186,7 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
                         return ChoiceChip(
                           label: Text(label),
                           selected: i == _index,
-                          onSelected: (_) {
-                            _ticker?.cancel();
-                            setState(() {
-                              _index = i;
-                              _elapsed = 0;
-                              _running = false;
-                              _sentenceIndex = 0;
-                              _scores.clear();
-                            });
-                          },
+                          onSelected: (_) => _select(i),
                         );
                       },
                     ),
@@ -249,9 +233,11 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
                         ],
                         const SizedBox(height: AppSpace.xs),
                         Text(
-                          '讲满 ${task.targetSec} 秒 · '
-                          '${script?.charCount ?? 0} 字 · 关键词 '
-                          '${task.keywords.length} 个',
+                          context.tn('practice.guideMeta', <String, String>{
+                            'sec': '$expected',
+                            'chars': '${script?.charCount ?? 0}',
+                            'keywords': '${task.keywords.length}',
+                          }),
                           style: context.tt.labelSmall?.copyWith(
                             color: p.inkMuted,
                           ),
@@ -271,29 +257,11 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
                     ),
                   ),
                   const SizedBox(height: AppSpace.xl),
-                  Center(
-                    child: TimerRing(
-                      elapsed: Duration(seconds: _elapsed),
-                      target: Duration(seconds: task.targetSec),
-                      running: _running,
-                    ),
+                  PracticeRecorder(
+                    key: ValueKey<String>('gp-${task.id}-$_round'),
+                    targetSeconds: expected,
                   ),
                   const SizedBox(height: AppSpace.lg),
-                  FilledButton.icon(
-                    onPressed: _toggleTimer,
-                    icon: Icon(
-                      _running
-                          ? Icons.stop_circle_outlined
-                          : Icons.mic_none_rounded,
-                      size: 18,
-                    ),
-                    label: Text(
-                      _running
-                          ? context.t('practice.finish')
-                          : context.t('practice.start'),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpace.xl),
                   if (script != null) ...<Widget>[
                     Text(
                       context.t('practice.scriptPeek'),
@@ -315,74 +283,28 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
                         children: <Widget>[
                           GuidePhoto(id: script.id),
                           const SizedBox(height: AppSpace.sm),
-                          for (int i = 0; i < script.sentences.length; i++)
-                            InkWell(
-                              onTap: () => setState(() => _sentenceIndex = i),
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
-                              child: Container(
-                                margin: const EdgeInsets.only(top: AppSpace.xs),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpace.sm,
-                                  vertical: AppSpace.xs,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: i == _sentenceIndex
-                                      ? p.primarySoft
-                                      : null,
-                                  borderRadius:
-                                      BorderRadius.circular(AppRadius.sm),
-                                ),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    SizedBox(
-                                      width: 22,
-                                      child: Text(
-                                        '${i + 1}',
-                                        style: context.tt.labelSmall?.copyWith(
-                                          color: i == _sentenceIndex
-                                              ? p.primary
-                                              : p.inkMuted,
-                                        ),
-                                      ),
+                          ValueListenableBuilder<bool>(
+                            valueListenable: context.speech.playing,
+                            builder: (BuildContext context, bool playing,
+                                Widget? _) {
+                              return Column(
+                                children: <Widget>[
+                                  for (int i = 0;
+                                      i < script.sentences.length;
+                                      i++)
+                                    _ScriptSentence(
+                                      sentence: script.sentences[i],
+                                      index: i + 1,
+                                      playing: playing &&
+                                          _playingSentenceId ==
+                                              script.sentences[i].id,
+                                      onPlay: () =>
+                                          _playSentence(script.sentences[i]),
                                     ),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: <Widget>[
-                                          Text(
-                                            script.sentences[i].text.zh,
-                                            style: context.tt.bodyMedium
-                                                ?.copyWith(height: 1.7),
-                                          ),
-                                          if (script.sentences[i].text.pinyin
-                                              .isNotEmpty)
-                                            Text(
-                                              script.sentences[i].text.pinyin,
-                                              style: context.tt.labelSmall
-                                                  ?.copyWith(
-                                                color: p.inkMuted,
-                                                height: 1.6,
-                                              ),
-                                            ),
-                                          if (script
-                                              .sentences[i].text.en.isNotEmpty)
-                                            Text(
-                                              script.sentences[i].text.en,
-                                              style: context.tt.bodySmall
-                                                  ?.copyWith(
-                                                color: p.inkSecondary,
-                                                height: 1.5,
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
+                                ],
+                              );
+                            },
+                          ),
                         ],
                       ),
                     ),
@@ -395,37 +317,6 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
                       setState(() => _scores[dimension] = score);
                     },
                   ),
-                  const SizedBox(height: AppSpace.lg),
-                  if (script != null) ...<Widget>[
-                    Text(
-                      context.tn('practice.followSentence', <String, String>{
-                        'n':
-                            '${(_sentenceIndex < script.sentences.length ? _sentenceIndex : script.sentences.length - 1) + 1}',
-                      }),
-                      style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-                    ),
-                    const SizedBox(height: AppSpace.xs),
-                    FollowReadBar(
-                      target: script
-                          .sentences[_sentenceIndex < script.sentences.length
-                              ? _sentenceIndex
-                              : script.sentences.length - 1]
-                          .text
-                          .zh,
-                      mediaId: script
-                          .sentences[_sentenceIndex < script.sentences.length
-                              ? _sentenceIndex
-                              : script.sentences.length - 1]
-                          .id,
-                      sample: script
-                          .sentences[_sentenceIndex < script.sentences.length
-                              ? _sentenceIndex
-                              : script.sentences.length - 1]
-                          .text
-                          .zh,
-                      dense: true,
-                    ),
-                  ],
                   const SizedBox(height: AppSpace.xs),
                   Text(
                     context.t('practice.recordedNote'),
@@ -467,5 +358,86 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
       }
     }
     return null;
+  }
+}
+
+class _ScriptSentence extends StatelessWidget {
+  const _ScriptSentence({
+    required this.sentence,
+    required this.index,
+    required this.playing,
+    required this.onPlay,
+  });
+
+  final ContentItem sentence;
+  final int index;
+  final bool playing;
+  final VoidCallback onPlay;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+
+    return InkWell(
+      onTap: onPlay,
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: Container(
+        margin: const EdgeInsets.only(top: AppSpace.xs),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.sm,
+          vertical: AppSpace.xs,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            SizedBox(
+              width: 22,
+              child: Text(
+                '$index',
+                style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    sentence.text.zh,
+                    style: context.tt.bodyMedium?.copyWith(height: 1.7),
+                  ),
+                  if (sentence.text.pinyin.isNotEmpty)
+                    Text(
+                      sentence.text.pinyin,
+                      style: context.tt.labelSmall?.copyWith(
+                        color: p.inkMuted,
+                        height: 1.6,
+                      ),
+                    ),
+                  if (sentence.text.en.isNotEmpty)
+                    Text(
+                      sentence.text.en,
+                      style: context.tt.bodySmall?.copyWith(
+                        color: p.inkSecondary,
+                        height: 1.5,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpace.xs),
+            playing
+                ? Padding(
+                    padding: const EdgeInsets.only(top: AppSpace.xs),
+                    child: PlayingBars(size: 14, color: p.primary),
+                  )
+                : Icon(
+                    Icons.volume_up_rounded,
+                    size: 18,
+                    color: p.primary,
+                  ),
+          ],
+        ),
+      ),
+    );
   }
 }

@@ -50,8 +50,8 @@
 | 首页（今日任务 + 四个板块入口） | ✅ | 四宫格进入 常用表达 / 导览讲解 / 情景对话 / 口语闯关，任务可勾选 |
 | 四板块内容浏览 | ✅ | 内容来自真实课本数据（642 条，见 1.1），不是假数据 |
 | 内容详情页 | ✅ | 讲解稿逐句（拼音/英/马、生词命中）、对话逐回合（一问多答并列）、表达同类句 |
-| 口语闯关 | ✅ | 目标时长计时 + 真实录音与回放、自动本机参考分（时长 / 流利 / 声音稳定）、总分与过关线、示例答案收起 |
-| 口语训练台 | ✅ | 随机问答 / 讲解练习 / 行程规划三页：计时环、示范音、逐句跟读打分、四线行程骨架（见 6 节 2.4） |
+| 口语闯关 | ✅ | 参考时长按示例答案字数估算 + 真实录音与回放 + 本机语音识别文字（仅参考，不参与评分）+ 自动本机参考分（时长 / 流利 / 声音稳定）、示例答案与参考答案并列展示 |
+| 口语训练台 | ✅ | 随机问答 / 讲解练习 / 行程规划三页：录音回放条（开始/结束/回放/再录，同步显示识别文字）、示范音、内容 / 语言 / 流利三项自评保留、四线行程骨架（见 6 节 2.4） |
 | 场景课列表 | ✅ | 读 `dialogue.json` 的 12 组情景对话（问路/付款/时间/点餐/入住/房间/餐饮/购物/接机/打车/就医/银行）× 等级与主题筛选 + 搜索，点开即逐句听 |
 | 岗位场景 | ✅ | 四个岗位视角（导游领队/酒店民宿/餐厅零售/应急生活）各 3 个真实工作场景，点开即进入对应情景对话 |
 | 情景对话详情 | ✅ | 一问多答分列、拼音可隐藏、逐句示范音、重点句与译文 |
@@ -68,8 +68,8 @@
 | 检查更新 | ✅ | 读 GitHub Releases 最新版本；Android 给 APK 直链、Windows 给 zip 直链，网页版提示刷新 |
 | 持久化 | ✅ | 学习档案、设置与全部学习记录（完成项／跟读最佳分／口语参考分／生词）写入本机，设置页可重置 |
 | 示范音 | ✅ | 723 条预制 mp3（TTS 演示版，12.6 MB），讲解句/对话/表达点句即播；Web 走 `luyu_audio.js`，Android 走 `audioplayers` + `flutter_tts` 兜底 |
-| 跟读评分 | ✅ 本机 | Web（PCM 采集）与 Android / Windows（WAV 录音）录完即在本机打分：发音 / 完整 / 流利 + 逐音节条，723 条示范音按原文自动匹配；口语闯关不做语音识别，按「时长 / 流利 / 稳定」估算本机参考分；所有录音都可回放，只在本机，不上传 |
-| 内容管线 | ✅ | docx → Excel → JSON 可重复构建，642 条内容 0 错误（31 条警告为草稿答案与货币语境）；`tools/import_v03.py` 可幂等导入分批语料，见 `docs/CONTENT.md` |
+| 跟读评分 | ✅ 本机 | Web（PCM 采集）与 Android / Windows（WAV 录音）录完即在本机打分：发音 / 完整 / 流利 + 逐音节条，723 条示范音按原文自动匹配；口语闯关可用本机语音识别显示文字（仅参考、不参与评分），按「时长 / 流利 / 稳定」估算本机参考分；所有录音都可回放，只在本机，不上传 |
+| 内容管线 | ✅ | docx → Excel → JSON 可重复构建，642 条内容 0 错误（2 条警告为换汇语境货币提醒）；`tools/import_v03.py` 可幂等导入分批语料，见 `docs/CONTENT.md` |
 
 ### 1.1 内容从哪里来（docx → xlsx → JSON）
 
@@ -86,8 +86,7 @@ python tools/content_build.py     # 产物：assets/content/*.json + content/rep
 python tools/content_build.py --check
 ```
 
-构建结果（当前 xlsx）：**642 条内容、0 错误、31 条警告**（新增语料由 `python tools/import_v03.py` 幂等合入 xlsx 后重建）。警告都是「待补充」而不是「错」：
-示例答案仍是草稿（`[draft]` 前缀，界面显示提示而非假答案）；英文与马来文对照由 `content/source/translations_en.json` / `translations_ms.json` 按中文回填（机翻，待校对）。
+构建结果（当前 xlsx）：**642 条内容、0 错误、2 条警告**（新增语料由 `python tools/import_v03.py` 幂等合入 xlsx 后重建）。63 条口语任务的示例答案均已补齐，参考时长按答案字数估算；仅剩 2 条换汇语境的「人民币」货币提醒（见报告），英文与马来文对照由 `content/source/translations_en.json` / `translations_ms.json` 按中文回填（机翻，待校对）。
 报告在 `content/report/content_report.md`，`content/source/README.md` 说明表格每列的写法。
 
 > 内容 ID 是跨版本契约（`exp.polite.001`、`gd.klcc.03`、`dlg.payment.02`、`qa.011`、`vocab.v021`），
@@ -313,9 +312,7 @@ app-dev/
 | 9 | 设置 | `lib/features/settings/settings_page.dart` | `docs/screenshots/settings.png` |
 | 2.4 | 口语训练台 | `lib/features/practice/random_qa_page.dart`、`guide_practice_page.dart`、`itinerary_page.dart` | `docs/screenshots/practice-qa.png`、`practice-guide.png`、`practice-itinerary.png` |
 
-口语训练台的三页共用 `follow_read_bar.dart`（播放 / 录音 / 回放 / 本机打分；匹配不到参考音频时退回三档自评）与
-`timer_ring.dart`；Web 端由 `web/luyu_audio.js` 提供 TTS 与录音，Android 由 `lib/audio/audio_platform_native.dart`
-提供（`record` + `audioplayers` + `flutter_tts`），桌面端同样走这套 native 实现；录音回放用 `luyu_audio.js` / `audioplayers`，播放中按钮显示跳动音条。
+口语训练台的三页共用 `lib/features/practice/widgets/practice_recorder.dart`（开始 / 结束 / 回放 / 再录，识别文字仅参考；`speech_to_text` 在 Web / Android 走系统识别，不可用时提示并只录音）与 `AnswerReveal`（示例答案 / 参考答案折叠）；跟读条 `follow_read_bar.dart`（示范音 / 录音 / 回放 / 本机对照打分）留在词语与短句训练：生词卡与表达详情。Web 端由 `web/luyu_audio.js` 提供 TTS 与录音，Android / Windows 由 `lib/audio/audio_platform_native.dart` 提供（`record` + `audioplayers` + `flutter_tts`）；路由切换时 `AudioRouteObserver` 立即停掉所有播放。
 
 截图取自真实构建（`flutter build web --release` 后在 1280×800 视口实点各页面截取，
 深色主题）：框内是 420 × 752 的手机屏，框外是品牌底色。视口窄于 600 时不出现手机框、
@@ -354,7 +351,7 @@ app-dev/
 - [x] 真实课本内容入库：`assets/content/` JSON 包 + `tools/` 构建管线（642 条）
 - [x] 内容扩容：讲解 24 篇 129 句、对话 12 场景 60 回合、口语 63 题、词表 300 词
 - [x] 英文与马来文对照已由 `translations_en.json` / `translations_ms.json` 回填（机翻）；后续人工校对即可
-- [ ] 示例答案由教研定稿（当前 `[draft]` 状态界面会提示「待教研确认」）
+- [x] 示例答案补齐（63 条口语任务；仍待教研人工定稿）
 - [x] 口语练习的录音与回放（Web / Android / Windows 已完成）
 - [x] HSK 1–2 词表对齐，生词卡按间隔重复（SRS）排期
 - [x] 每个岗位 3 个真实工作场景（导游接机、前台入住、餐厅点单）
@@ -379,7 +376,7 @@ app-dev/
 - **Windows 音频依赖系统解码与 TTS**：示范音用 `audioplayers` 播 mp3，朗读走系统 `flutter_tts`；极精简的 Windows 镜像若缺 Media Foundation 组件，播放会静默失败并回退为文字提示。
 - **Windows 本机构建需开启「开发者模式」**：`flutter build windows` 要创建插件符号链接，否则报 `Building with plugins requires symlink support`；CI 的 windows-latest 不受影响。
 - **示范音是 TTS 演示版**：723 条 Edge TTS，仅供内测；正式发布前按 `MATERIALS.md` 第 2 节换真人或 Azure 音。
-- **内容仍有待补**：29 条示例答案仍是草稿（界面会显示「待教研确认」）；英文与马来文对照由内置译文表回填（机翻），尚未经人工校对；口语练习不做语音识别：跟读按参考音做本机对照分，口语闯关按语音时长、停顿与音量稳定性估算本机参考分；14 篇新讲解暂无专题配图；设置页「正文字号」仍是占位（固定 16.5px / 行高 1.75）。
+- **内容仍有待补**：63 条口语任务示例答案已补齐（编辑整理，仍待教研人工定稿）；英文与马来文对照由内置译文表回填（机翻），尚未经人工校对；口语闯关可用本机语音识别显示文字但不参与评分（依赖系统识别包，不可用时降级为仅录音）；跟读按参考音做本机对照分，口语闯关按语音时长、停顿时长与音量稳定性估算本机参考分；14 篇新讲解暂无专题配图；设置页「正文字号」仍是占位（固定 16.5px / 行高 1.75）。
 - **讲解覆盖**：22 个景点 + 美食 + 手工艺 + 服务类共 24 篇（含槟城、马六甲、沙巴、砂拉越、吉兰丹、登嘉楼等）；医院/药房/银行等生活场景已作为情景对话入库，但讲解尚未覆盖全部州属。
 - **未做无障碍与动态字号测试**：已按大字号设计，但尚未跑 `MediaQuery.textScaler` 极端值。
 

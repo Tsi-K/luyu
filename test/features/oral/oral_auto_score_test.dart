@@ -77,6 +77,7 @@ void main() {
       settings: settings,
       learning: learning,
       child: AudioScope(
+        recognizer: FakeRecognizer(supported: false),
         recorder: recorder,
         player: FakeSpeechPlayer(),
         child: ContentScope(
@@ -121,7 +122,7 @@ void main() {
     expect(find.textContaining('本机参考分'), findsOneWidget);
     final OralScore expected = OralScorer.score(
       wavBytes: wavBytes,
-      targetSec: task.targetSec,
+      targetSec: OralScorer.expectedSeconds(task),
     )!;
     expect(learning.isPractised('qa.001'), isTrue);
     expect(

@@ -34,6 +34,7 @@ void main() {
       settings: settings,
       learning: learning,
       child: AudioScope(
+        recognizer: FakeRecognizer(supported: false),
         recorder: FakeRecorder(),
         player: FakeSpeechPlayer(),
         child: ContentScope(
@@ -92,7 +93,7 @@ void main() {
 
     expect(find.text('双峰塔高四百五十二米。'), findsOneWidget);
     expect(find.text('景点讲解：双峰塔'), findsOneWidget);
-    expect(find.textContaining('讲满'), findsOneWidget);
+    expect(find.textContaining('参考约'), findsOneWidget);
   });
 
   testWidgets('行程规划：从画像拼出行程骨架', (WidgetTester tester) async {

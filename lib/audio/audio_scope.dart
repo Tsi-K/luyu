@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'audio_fake.dart';
 import 'audio_port.dart';
+import 'recognizer_port.dart';
 
 /// 把录音器与示范音播放器挂到树上。
 ///
@@ -12,11 +13,13 @@ class AudioScope extends InheritedWidget {
     super.key,
     required this.recorder,
     required this.player,
+    required this.recognizer,
     required super.child,
   });
 
   final RecorderPort recorder;
   final SpeechPlayer player;
+  final RecognizerPort recognizer;
 
   static AudioScope? maybeOf(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<AudioScope>();
@@ -35,16 +38,21 @@ class AudioScope extends InheritedWidget {
   static final AudioScope _fallback = AudioScope(
     recorder: FakeRecorder(),
     player: FakeSpeechPlayer(),
+    recognizer: FakeRecognizer(supported: false),
     child: const SizedBox.shrink(),
   );
 
   @override
   bool updateShouldNotify(AudioScope oldWidget) =>
-      recorder != oldWidget.recorder || player != oldWidget.player;
+      recorder != oldWidget.recorder ||
+      player != oldWidget.player ||
+      recognizer != oldWidget.recognizer;
 }
 
 extension AudioScopeContext on BuildContext {
   RecorderPort get recorder => AudioScope.of(this).recorder;
 
   SpeechPlayer get speech => AudioScope.of(this).player;
+
+  RecognizerPort get recognizer => AudioScope.of(this).recognizer;
 }

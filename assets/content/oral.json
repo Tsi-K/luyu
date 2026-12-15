@@ -12,10 +12,10 @@
         "ms": "Berapa ringgit sekeping kad pos?"
       },
       "level": "A1",
-      "sampleAnswer": "",
+      "sampleAnswer": "明信片两马币一张。",
       "mustInclude": [],
       "targetSec": 45,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
         "language": "量词、敬语、语序正确",
@@ -35,10 +35,10 @@
         "ms": "Saya nak beli dua tiket dewasa, berapa ringgit?"
       },
       "level": "A1",
-      "sampleAnswer": "",
+      "sampleAnswer": "大人的门票一张二十马币，两张一共四十马币。",
       "mustInclude": [],
       "targetSec": 45,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
         "language": "量词、敬语、语序正确",
@@ -58,10 +58,10 @@
         "ms": "Bolehkah cenderamata ini harga lebih murah sedikit?"
       },
       "level": "A1",
-      "sampleAnswer": "",
+      "sampleAnswer": "不好意思，这个价格已经很便宜了，不能再便宜了。",
       "mustInclude": [],
       "targetSec": 45,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
         "language": "量词、敬语、语序正确",
@@ -81,10 +81,10 @@
         "ms": "Adakah ini percuma?"
       },
       "level": "A1",
-      "sampleAnswer": "",
+      "sampleAnswer": "是的，这个是免费的。",
       "mustInclude": [],
       "targetSec": 45,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
         "language": "量词、敬语、语序正确",
@@ -104,10 +104,10 @@
         "ms": "Berapa ringgit semangkuk bak kut teh dan dua hidangan satay?"
       },
       "level": "A1",
-      "sampleAnswer": "",
+      "sampleAnswer": "一碗肉骨茶十五马币，两份沙爹二十马币，一共三十五马币。",
       "mustInclude": [],
       "targetSec": 45,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
         "language": "量词、敬语、语序正确",
@@ -127,10 +127,10 @@
         "ms": "Maaf, adakah kedai farmasi berdekatan?"
       },
       "level": "A1",
-      "sampleAnswer": "",
+      "sampleAnswer": "有的，前面路口左转就有一家药店。",
       "mustInclude": [],
       "targetSec": 45,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
         "language": "量词、敬语、语序正确",
@@ -150,10 +150,10 @@
         "ms": "Di manakah kaunter tiket di kawasan tarikan?"
       },
       "level": "A1",
-      "sampleAnswer": "",
+      "sampleAnswer": "景区的售票处在入口的右边。",
       "mustInclude": [],
       "targetSec": 45,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
         "language": "量词、敬语、语序正确",
@@ -173,12 +173,12 @@
         "ms": "Maaf, adakah bank jauh dari sini?"
       },
       "level": "A1",
-      "sampleAnswer": "",
+      "sampleAnswer": "银行离这里很近，走路五分钟就到了。",
       "mustInclude": [
         "很近"
       ],
       "targetSec": 45,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
         "language": "量词、敬语、语序正确",
@@ -198,12 +198,12 @@
         "ms": "Maaf, adakah Dataran Merdeka jauh dari sini?"
       },
       "level": "A1",
-      "sampleAnswer": "",
+      "sampleAnswer": "独立广场离这里很远，坐车大概要四十分钟。",
       "mustInclude": [
         "很远"
       ],
       "targetSec": 45,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
         "language": "量词、敬语、语序正确",
@@ -223,10 +223,10 @@
         "ms": "Maaf, pukul berapa kereta api terawal ke Kuala Lumpur bertolak?"
       },
       "level": "A1",
-      "sampleAnswer": "",
+      "sampleAnswer": "最近的一趟火车是早上九点半出发。",
       "mustInclude": [],
       "targetSec": 45,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
         "language": "量词、敬语、语序正确",
@@ -246,10 +246,10 @@
         "ms": "Pukul berapa kita berkumpul esok?"
       },
       "level": "A1",
-      "sampleAnswer": "",
+      "sampleAnswer": "明天早上八点在酒店大厅集合。",
       "mustInclude": [],
       "targetSec": 45,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
         "language": "量词、敬语、语序正确",
@@ -269,10 +269,10 @@
         "ms": "Di mana kita berkumpul esok?"
       },
       "level": "A1",
-      "sampleAnswer": "",
+      "sampleAnswer": "明天在酒店大厅集合。",
       "mustInclude": [],
       "targetSec": 45,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
         "language": "量词、敬语、语序正确",
@@ -292,10 +292,10 @@
         "ms": "Bilakah muzium ditutup?"
       },
       "level": "A1",
-      "sampleAnswer": "",
+      "sampleAnswer": "博物馆五点闭馆，四点半停止入场。",
       "mustInclude": [],
       "targetSec": 45,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
         "language": "量词、敬语、语序正确",
@@ -315,10 +315,10 @@
         "ms": "Berapa lama lagi untuk sampai ke Menara Berkembar Petronas?"
       },
       "level": "A1",
-      "sampleAnswer": "",
+      "sampleAnswer": "还有大概十五分钟就到国油双峰塔了。",
       "mustInclude": [],
       "targetSec": 45,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
         "language": "量词、敬语、语序正确",
@@ -338,10 +338,10 @@
         "ms": "Pukul berapa restoran di tingkat bawah hotel dibuka setiap hari?"
       },
       "level": "A1",
-      "sampleAnswer": "",
+      "sampleAnswer": "酒店楼下的餐厅每天早上六点半开门。",
       "mustInclude": [],
       "targetSec": 45,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
         "language": "量词、敬语、语序正确",
@@ -361,10 +361,10 @@
         "ms": "Bolehkah cadangkan beberapa minuman tempatan?"
       },
       "level": "A1",
-      "sampleAnswer": "",
+      "sampleAnswer": "我推荐拉茶、白咖啡和椰子水，都很好喝。",
       "mustInclude": [],
       "targetSec": 45,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
         "language": "量词、敬语、语序正确",
@@ -384,10 +384,10 @@
         "ms": "Saya suka makanan laut, bolehkah cadangkan restoran makanan laut?"
       },
       "level": "A1",
-      "sampleAnswer": "",
+      "sampleAnswer": "我知道一家海鲜餐厅，他们的螃蟹和烤鱼特别好吃。",
       "mustInclude": [],
       "targetSec": 45,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
         "language": "量词、敬语、语序正确",
@@ -407,10 +407,10 @@
         "ms": "Maaf, adakah restoran masakan Nyonya yang sedap?"
       },
       "level": "A1",
-      "sampleAnswer": "",
+      "sampleAnswer": "前面那家娘惹菜餐厅很好吃，环境也不错。",
       "mustInclude": [],
       "targetSec": 45,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
         "language": "量词、敬语、语序正确",
@@ -496,7 +496,7 @@
         "ms": "Pantai Tanjung Aru"
       },
       "level": "A2",
-      "sampleAnswer": "",
+      "sampleAnswer": "我们现在在丹绒亚路海滩。这里是马来西亚非常热门的日落观赏地点。对岸是著名的东姑阿都拉曼国家公园。海滩上有很多棕榈树、木麻黄树，经常能看到火烧云，在这里您还可以享受浪漫的海边餐厅。",
       "mustInclude": [
         "日落观赏地点",
         "棕榈树",
@@ -505,7 +505,7 @@
         "海边餐厅"
       ],
       "targetSec": 75,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "按关键词讲全要点，顺序合理",
         "language": "景点/菜品术语与量词准确",
@@ -531,7 +531,7 @@
         "ms": "Taman Negara Tunku Abdul Rahman"
       },
       "level": "A2",
-      "sampleAnswer": "",
+      "sampleAnswer": "欢迎来到东姑阿都拉曼国家公园！。东姑阿都拉曼国家公园由五座岛屿一起组成，非常适合浮潜和跳岛游。您可以在水下看到美丽的珊瑚和鱼群。还有很多有趣的水上项目可以游玩。",
       "mustInclude": [
         "五座岛屿",
         "浮潜",
@@ -541,7 +541,7 @@
         "水上项目"
       ],
       "targetSec": 75,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "按关键词讲全要点，顺序合理",
         "language": "景点/菜品术语与量词准确",
@@ -568,7 +568,7 @@
         "ms": "Rumah Agam Peranakan Pulau Pinang"
       },
       "level": "A2",
-      "sampleAnswer": "",
+      "sampleAnswer": "欢迎来到槟城侨生博物馆！。这里是《小娘惹》等影视作品的取景地。这座博物馆已经有一百多年的历史了，建筑融合了中式、西式和马来风格。您可以看到西式的地砖、玻璃窗、中式的屏风和马来的木雕。房子保存得很好，还有很多传统的衣服、首饰和碗盘，还展示了食物和点心。参观以后，您会更加了解南洋华人的历史。",
       "mustInclude": [
         "取景地",
         "一百多年历史",
@@ -576,7 +576,7 @@
         "南洋华人"
       ],
       "targetSec": 75,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "按关键词讲全要点，顺序合理",
         "language": "景点/菜品术语与量词准确",
@@ -601,7 +601,7 @@
         "ms": "Bak kut teh"
       },
       "level": "A2",
-      "sampleAnswer": "",
+      "sampleAnswer": "肉骨茶是马来西亚很有名的一道菜，虽然名字里有“茶”，但其实是一道汤。它的主要材料是排骨，加上多种药材和香料，慢慢煮成汤。汤的味道有一点甜，也有药香，很多人说喝了身体很舒服。吃的时候，可以配油条和米饭，也可以喝一杯热茶。早上吃肉骨茶最好，很多当地人喜欢一家人在早上一起吃。如果你来到马来西亚，一定要尝一尝这道传统美食。",
       "mustInclude": [
         "汤",
         "排骨",
@@ -610,7 +610,7 @@
         "早上吃"
       ],
       "targetSec": 75,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "按关键词讲全要点，顺序合理",
         "language": "景点/菜品术语与量词准确",
@@ -636,7 +636,7 @@
         "ms": "Satay"
       },
       "level": "A2",
-      "sampleAnswer": "",
+      "sampleAnswer": "沙爹是马来西亚非常受欢迎的烤肉串，在夜市和路边摊都能看到。它的香味很远就能闻到。做法是把鸡肉、牛肉或羊肉切成小块，用竹签串起来，放在炭火上烤。烤好以后，外面有一点焦，里面还是很嫩。吃的时候要蘸花生酱，味道又香又甜，还有一点辣。很多人喜欢一边吃沙爹，一边喝冰水。沙爹不贵，做得也快，可以在夜市买几串尝尝。",
       "mustInclude": [
         "烤肉串",
         "夜市",
@@ -645,7 +645,7 @@
         "蘸花生酱"
       ],
       "targetSec": 75,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "按关键词讲全要点，顺序合理",
         "language": "景点/菜品术语与量词准确",
@@ -671,7 +671,7 @@
         "ms": "Masakan Nyonya"
       },
       "level": "A2",
-      "sampleAnswer": "",
+      "sampleAnswer": "娘惹菜是马来西亚很有特色的菜，融合了中国菜和马来菜，形成了自己的味道。娘惹指的是华人和马来人结婚后生的女儿。娘惹菜常用的材料有椰浆、辣椒和香料，所以味道又酸又辣，也很香。比如椰浆饭、叻沙，都是大家喜欢的娘惹菜。在槟城和马六甲，你可以吃到最传统的娘惹菜。如果你喜欢口味丰富的菜，娘惹菜一定不会让你失望。",
       "mustInclude": [
         "融合菜",
         "又酸又辣",
@@ -680,7 +680,7 @@
         "口味丰富"
       ],
       "targetSec": 75,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "按关键词讲全要点，顺序合理",
         "language": "景点/菜品术语与量词准确",
@@ -706,7 +706,7 @@
         "ms": "Durian Musang King"
       },
       "level": "A2",
-      "sampleAnswer": "",
+      "sampleAnswer": "猫山王榴莲是马来西亚最有名的水果，很多人叫它“水果之王”。它主要长在彭亨州，个头不算大，但是果肉很厚，颜色黄黄的。猫山王的味道很香，也很甜，吃一口就很难忘记。不过，它的气味很重，坐飞机和坐地铁的时候不能带。新鲜猫山王的价格比较高，一年里只有几个月能吃到最好的。如果你喜欢水果，一定要在马来西亚尝一尝猫山王。",
       "mustInclude": [
         "水果之王",
         "彭亨州",
@@ -714,7 +714,7 @@
         "气味重"
       ],
       "targetSec": 75,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "按关键词讲全要点，顺序合理",
         "language": "景点/菜品术语与量词准确",
@@ -739,7 +739,7 @@
         "ms": "Barang timah"
       },
       "level": "A2",
-      "sampleAnswer": "",
+      "sampleAnswer": "锡器是马来西亚有名的手工艺品，其中最出名的是雪兰莪的锡器。锡是一种亮亮的金属，不容易生锈，所以做出来的杯子、盘子和花瓶可以用很久。马来西亚的锡器很有名，工人会把花纹刻在上面，看起来很漂亮，也很有当地特色。锡器不便宜，但是很实用，适合买回家送给家人和朋友。在吉隆坡的商店里，你可以看到很多锡器。如果你喜欢特别又实用的礼物，锡器是一个很好的选择。",
       "mustInclude": [
         "手工艺品",
         "雪兰莪",
@@ -747,7 +747,7 @@
         "礼物"
       ],
       "targetSec": 75,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "按关键词讲全要点，顺序合理",
         "language": "景点/菜品术语与量词准确",
@@ -772,10 +772,10 @@
         "ms": "Kami berdua bercuti seminggu di Malaysia. Kami sangat suka menyelam dan aktiviti air, serta suka makanan pedas. Kami ingin ke Semporna atau Kota Kinabalu dan ingin membeli-belah di pusat beli-belah selama satu dua hari. Bertolak dari Kuala Lumpur."
       },
       "level": "A2",
-      "sampleAnswer": "",
+      "sampleAnswer": "你们好！根据两位的需求，我为你们安排了七天的行程。第一天，从吉隆坡飞往亚庇，下午在丹绒亚路海滩看日落。第二天，去东姑阿都拉曼国家公园浮潜，体验水上项目。第三天，参加跳岛游，看看珊瑚和鱼群。第四天，飞往仙本那，为潜水做准备。第五天，在仙本那出海深潜。第六天，返回吉隆坡，去商场购物。第七天，自由活动后送机。饮食方面，我会推荐一些辣的本地美食。全程住宿和交通按照中等预算安排。",
       "mustInclude": [],
       "targetSec": 120,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "满足全部约束（人数、天数、出发地、兴趣、忌口、预算）",
         "language": "推荐语准确、措辞礼貌",
@@ -809,10 +809,10 @@
         "ms": "Kami tiga pelajar jurusan sejarah, dua rakan alah kepada makanan laut. Kami ingin mengetahui sejarah Malaysia tetapi bajet terhad. Melancong selama 3 hari di Malaysia, bertolak dari Kuala Lumpur."
       },
       "level": "A2",
-      "sampleAnswer": "",
+      "sampleAnswer": "同学们好！我为你们安排了三天的吉隆坡历史文化之旅。第一天，参观国家博物馆，了解马来西亚的历史。第二天，上午去独立广场和苏丹阿都沙末大厦，下午参观占美清真寺。第三天，逛茨厂街和中央艺术坊，然后送机。考虑到预算不多，我们住经济型酒店，多坐公共交通。因为有两位同学对海鲜过敏，我会避开海鲜，推荐海南鸡饭、肉骨茶和印度煎饼等平价美食。",
       "mustInclude": [],
       "targetSec": 120,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "满足全部约束（人数、天数、出发地、兴趣、忌口、预算）",
         "language": "推荐语准确、措辞礼貌",
@@ -845,10 +845,10 @@
         "ms": "Kami dua orang dewasa dan seorang kanak-kanak, tujuan utama mencuba makanan Malaysia; kanak-kanak suka makanan manis. Kami berada di Malaysia selama 5 hari, bertolak dari Kota Kinabalu."
       },
       "level": "A2",
-      "sampleAnswer": "",
+      "sampleAnswer": "你们好！我给你们一家三口安排了五天的亚庇美食之旅。第一天，到达亚庇后休息，晚上去加雅街夜市品尝沙爹和烤海鲜。第二天，带孩子去巧克力店和甜品店，尝尝榴莲雪糕和甜点。第三天，去市场买新鲜水果，中午吃海南鸡饭和肉骨茶。第四天，参加娘惹糕点制作体验。第五天，自由购物后送机。因为带着小朋友，行程安排得比较轻松，也会多准备一些甜食。全程按照中等预算安排。",
       "mustInclude": [],
       "targetSec": 120,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "满足全部约束（人数、天数、出发地、兴趣、忌口、预算）",
         "language": "推荐语准确、措辞礼貌",

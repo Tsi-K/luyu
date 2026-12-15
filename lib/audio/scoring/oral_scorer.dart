@@ -1,14 +1,17 @@
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
+import '../../content/content_models.dart';
 import 'mfcc.dart';
 import 'wav_decoder.dart';
 
 /// 口语任务的本机参考分（没有参考音频时使用）。
 ///
 /// 它只衡量「说得像不像一段完整、流畅的发言」：
-///   - 时长匹配：有效说话秒数相对目标时长的完成度；
-///   - 流利度：发声帧比例、长停顿与停顿次数；
+///   - 时长匹配：有效说话秒数相对参考时长的完成度
+///     （参考时长 = 按示例答案的汉字数估算，而不是拍脑袋的目标秒数）；
+///   - 流利度：只惩罚真正的卡顿——0.85 秒以上的长停顿、整段太少发声；
+///     正常换气、句间停顿不扣分；
 ///   - 声音稳定：有声段能量波动（忽大忽小会扣分）。
 ///
 /// 不评估用词、语法与发音是否准确——那需要参考文本 / 语音识别；
@@ -48,7 +51,33 @@ class OralScorer {
   /// 与跟读评分一致的静音门限（log RMS）。
   static const double voicedThreshold = -5.0;
 
+  /// 正常换气 / 句间停顿的上限；短于它的停顿不算不流利。
+  static const double normalPauseSeconds = 0.85;
+
   static const double _frameSeconds = Mfcc.hopLength / Mfcc.sampleRate;
+
+  /// 按示例答案估算参考时长（秒）。
+  ///
+  /// 只数汉字、字母和数字，标点和空白不计；按每分钟约 210 字
+  /// （3.5 字/秒）折算，并取整、下限 2 秒。这是对「普通人把这段答案
+  /// 自然说完要几秒」的粗略估计，用来替代固定的目标秒数。
+  static int estimateSeconds(String text, {int fallback = 30}) {
+    final String plain =
+        text.replaceAll(RegExp(r'[^\u4e00-\u9fffA-Za-z0-9]'), '');
+    if (plain.isEmpty) {
+      return fallback <= 0 ? 30 : fallback;
+    }
+    final int sec = (plain.length / 3.5).round();
+    return sec < 2 ? 2 : (sec > 300 ? 300 : sec);
+  }
+
+  /// 题目的参考时长：有示例答案就按示例答案估算，否则退回题目 targetSec。
+  static int expectedSeconds(OralTask task) {
+    if (task.sampleAnswer.trim().isEmpty) {
+      return task.targetSec <= 0 ? 30 : task.targetSec;
+    }
+    return estimateSeconds(task.sampleAnswer, fallback: task.targetSec);
+  }
 
   static OralScore? score({
     required Uint8List wavBytes,
@@ -104,7 +133,6 @@ class OralScorer {
 
     int run = 0;
     int longestRun = 0;
-    int pauses = 0;
     for (int i = firstVoiced; i <= lastVoiced; i++) {
       if (energy[i] <= voicedThreshold) {
         run += 1;
@@ -113,9 +141,6 @@ class OralScorer {
       if (run > 0) {
         if (run > longestRun) {
           longestRun = run;
-        }
-        if (run * _frameSeconds >= 0.6) {
-          pauses += 1;
         }
         run = 0;
       }
@@ -128,9 +153,28 @@ class OralScorer {
         ? 100 - math.min(12.0, (fill - 1) * 24)
         : 100 * math.pow(fill, 0.75).toDouble();
 
-    double fluencyValue = 40 + 60 * activeRatio;
-    fluencyValue -= math.min(25.0, math.max(0.0, longestPause - 0.6) * 20);
-    fluencyValue -= math.min(12.0, pauses * 4.0);
+    // 流利度：正常换气（< normalPauseSeconds）不扣分；只累加真正卡顿。
+    double fluencyValue = 100;
+    if (activeRatio < 0.5) {
+      // 整段发声太少（例如大半时间在发呆 / 麦克风没录到），轻度扣分。
+      fluencyValue -= math.min(20.0, (0.5 - activeRatio) * 80);
+    }
+    int pauseFrames = 0;
+    for (int i = firstVoiced; i <= lastVoiced + 1; i++) {
+      final bool silent = i <= lastVoiced && energy[i] <= voicedThreshold;
+      if (silent) {
+        pauseFrames += 1;
+        continue;
+      }
+      if (pauseFrames > 0) {
+        final double gap = pauseFrames * _frameSeconds;
+        if (gap >= normalPauseSeconds) {
+          fluencyValue -=
+              3.0 + math.min(10.0, (gap - normalPauseSeconds) * 6);
+        }
+        pauseFrames = 0;
+      }
+    }
     final int fluency = fluencyValue.clamp(0, 100).round();
 
     final double mean = voicedEnergySum / voiced;
@@ -161,7 +205,7 @@ class OralScorer {
       hintKey = 'oral.auto.hintShort';
     } else if (longestPause > 1.6) {
       hintKey = 'oral.auto.hintPause';
-    } else if (fill > 1.45) {
+    } else if (fill > 1.8) {
       hintKey = 'oral.auto.hintLong';
     } else if (steadiness < 62) {
       hintKey = 'oral.auto.hintSteady';

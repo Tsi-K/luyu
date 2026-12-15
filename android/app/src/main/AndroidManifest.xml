@@ -34,8 +34,11 @@
             android:value="2" />
     </application>
 
-    <!-- Flutter 引擎所需的 text 处理查询（粘贴板/文本选择） -->
+    <!-- Flutter 引擎所需的 text 处理查询（粘贴板/文本选择）；语音识别服务查询 -->
     <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT" />
             <data android:mimeType="text/plain" />

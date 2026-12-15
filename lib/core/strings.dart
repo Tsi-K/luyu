@@ -644,6 +644,7 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'follow.record': <String>['跟读', 'Record', 'Rakam'],
   'follow.stop': <String>['停止', 'Stop', 'Henti'],
   'follow.mine': <String>['听我的', 'My take', 'Rakaman saya'],
+  'follow.training': <String>['跟读训练', 'Shadowing practice', 'Latihan ikut sebut'],
   'follow.stopMine': <String>['停止播放', 'Stop', 'Hentikan'],
   'follow.unsupported': <String>[
     '此环境没有麦克风，先听示范音跟读',
@@ -742,6 +743,24 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'practice.language': <String>['语言', 'Language', 'Bahasa'],
   'practice.fluency': <String>['流利', 'Fluency', 'Kefasihan'],
   'practice.start': <String>['开始说', 'Start', 'Mula'],
+  'practice.again': <String>['再录一次', 'Record again', 'Rakam semula'],
+  'practice.recording': <String>['录音中…', 'Recording…', 'Merakam…'],
+  'practice.recognizing': <String>['正在识别…', 'Listening…', 'Mendengar…'],
+  'practice.asrTitle': <String>[
+    '识别文字（仅供参考）',
+    'Recognized text (reference only)',
+    'Teks dikenali (rujukan sahaja)',
+  ],
+  'practice.asrOff': <String>[
+    '本机语音识别不可用：仍可录音回放并自评',
+    'Speech recognition unavailable: recording, playback and self-rating still work',
+    'Pengecaman pertuturan tidak tersedia: rakaman, main balik dan penilaian kendiri masih boleh digunakan',
+  ],
+  'practice.guideMeta': <String>[
+    '参考约 {sec} 秒 · {chars} 字 · 关键词 {keywords} 个',
+    'About {sec}s · {chars} chars · {keywords} keywords',
+    'Kira-kira {sec}s · {chars} aksara · {keywords} kata kunci',
+  ],
   'practice.finish': <String>['说完了', 'Done', 'Selesai'],
   'practice.next': <String>['下一题', 'Next', 'Seterusnya'],
   'practice.shuffle': <String>['换一题', 'Another', 'Soalan lain'],

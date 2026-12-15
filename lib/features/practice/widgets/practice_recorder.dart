@@ -1,0 +1,352 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../../audio/audio_port.dart';
+import '../../../audio/audio_scope.dart';
+import '../../../audio/recognizer_port.dart';
+import '../../../core/app_scope.dart';
+import '../../../design/tokens.dart';
+import '../../../design/widgets/app_card.dart';
+import '../../../design/widgets/playing_bars.dart';
+import '../../../design/widgets/timer_ring.dart';
+
+/// 口语练习通用录音条：计时（目标按示例答案估算）→ 录音 → 回放 → 识别文字。
+///
+/// 和「跟读条」（FollowReadBar）的区别：
+///   - FollowReadBar 有示范音 + 录音比对，用于词语 / 短句跟读；
+///   - 这里练的是口语题（问答、讲解、行程），没有示范音，录音后回放 +
+///     语音识别转文字，最后仍由学习者自己打分（RubricPanel）。
+class PracticeRecorder extends StatefulWidget {
+  const PracticeRecorder({
+    super.key,
+    required this.targetSeconds,
+    this.onStopped,
+  });
+
+  /// 参考时长：按示例答案字数估算，不是硬指标。
+  final int targetSeconds;
+
+  /// 结束录音后的回调（用时秒数）。
+  final ValueChanged<int>? onStopped;
+
+  @override
+  State<PracticeRecorder> createState() => _PracticeRecorderState();
+}
+
+class _PracticeRecorderState extends State<PracticeRecorder> {
+  RecorderPort? _recorder;
+  RecognizerPort? _recognizer;
+  StreamSubscription<RecorderState>? _sub;
+  Timer? _ticker;
+  int _elapsed = 0;
+  int _stoppedSeconds = 0;
+  RecordingClip? _clip;
+  String _transcript = '';
+  bool _starting = false;
+  bool _denied = false;
+  bool _asrStarted = false;
+  bool _asrFailed = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_recorder != null) {
+      return;
+    }
+    final AudioScope scope = AudioScope.of(context);
+    _recorder = scope.recorder;
+    _recognizer = scope.recognizer;
+    _sub = _recorder!.state.listen((RecorderState state) {
+      if (!mounted) {
+        return;
+      }
+      if (state == RecorderState.denied || state == RecorderState.error) {
+        _stopTicker();
+        setState(() {
+          _denied = true;
+          _starting = false;
+        });
+        return;
+      }
+      if (state == RecorderState.recording) {
+        _startTicker();
+      } else {
+        _stopTicker();
+      }
+      setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    _stopTicker();
+    _recorder?.stopPlayback();
+    if (_recorder?.current == RecorderState.recording) {
+      unawaited(_recorder!.stop());
+    }
+    unawaited(_recognizer?.cancel());
+    super.dispose();
+  }
+
+  void _startTicker() {
+    _elapsed = 0;
+    _ticker?.cancel();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) {
+        setState(() => _elapsed += 1);
+      }
+    });
+  }
+
+  void _stopTicker() {
+    _ticker?.cancel();
+    _ticker = null;
+  }
+
+  void _onRecognized(String text, bool isFinal) {
+    if (!mounted) {
+      return;
+    }
+    setState(() => _transcript = text);
+  }
+
+  Future<void> _start() async {
+    if (_starting) {
+      return;
+    }
+    _starting = true;
+    _denied = false;
+    _asrFailed = false;
+    _asrStarted = false;
+    _transcript = '';
+    _clip = null;
+    _elapsed = 0;
+    _stoppedSeconds = 0;
+    if (mounted) {
+      setState(() {});
+    }
+    final RecorderPort recorder = _recorder!;
+    if (recorder.current == RecorderState.playing) {
+      await recorder.stopPlayback();
+    }
+    try {
+      await recorder.start();
+    } on Object {
+      if (mounted) {
+        setState(() {
+          _denied = true;
+          _starting = false;
+        });
+      }
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+    _starting = false;
+    if (recorder.current == RecorderState.denied ||
+        recorder.current == RecorderState.error) {
+      setState(() => _denied = true);
+      return;
+    }
+    setState(() {});
+    final RecognizerPort? recognizer = _recognizer;
+    if (recognizer != null && recognizer.supported) {
+      try {
+        final bool ok = await recognizer.start(onText: _onRecognized);
+        if (mounted) {
+          setState(() {
+            _asrStarted = ok;
+            _asrFailed = !ok;
+          });
+        }
+      } catch (_) {
+        if (mounted) {
+          setState(() => _asrFailed = true);
+        }
+      }
+    } else {
+      _asrFailed = true;
+    }
+  }
+
+  Future<void> _stop() async {
+    _stopTicker();
+    final RecorderPort recorder = _recorder!;
+    RecordingClip? clip;
+    try {
+      clip = await recorder.stop();
+    } catch (_) {
+      clip = null;
+    }
+    int seconds = _elapsed;
+    if (seconds <= 0 && clip != null) {
+      seconds = clip.duration.inSeconds;
+    }
+    String? finalText;
+    try {
+      finalText = await _recognizer?.stop();
+    } catch (_) {
+      finalText = null;
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _clip = clip;
+      _stoppedSeconds = seconds;
+      _asrStarted = false;
+      if (finalText != null && finalText.trim().isNotEmpty) {
+        _transcript = finalText.trim();
+      }
+    });
+    if (seconds > 0) {
+      context.learning.addRecordedSeconds(seconds);
+    }
+    widget.onStopped?.call(seconds);
+  }
+
+  Future<void> _recordAgain() async {
+    final RecorderPort recorder = _recorder!;
+    if (recorder.current == RecorderState.playing) {
+      await recorder.stopPlayback();
+    }
+    await _recognizer?.cancel();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _clip = null;
+      _transcript = '';
+      _elapsed = 0;
+      _stoppedSeconds = 0;
+      _asrFailed = false;
+    });
+    await _start();
+  }
+
+  Future<void> _toggleMine() async {
+    final RecordingClip? clip = _clip;
+    if (clip == null) {
+      return;
+    }
+    final RecorderPort recorder = _recorder!;
+    if (recorder.current == RecorderState.playing) {
+      await recorder.stopPlayback();
+    } else {
+      await recorder.play(clip);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final RecorderState state = _recorder?.current ?? RecorderState.idle;
+    final bool recording = state == RecorderState.recording;
+    final bool playing = state == RecorderState.playing;
+    final bool hasClip = _clip != null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Center(
+          child: TimerRing(
+            elapsed: Duration(seconds: _elapsed),
+            target: Duration(seconds: widget.targetSeconds),
+            running: recording,
+          ),
+        ),
+        const SizedBox(height: AppSpace.lg),
+        if (_denied)
+          Text(
+            context.t('practice.denied'),
+            style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+          )
+        else if (recording)
+          FilledButton.icon(
+            onPressed: _stop,
+            icon: const Icon(Icons.stop_circle_outlined, size: 18),
+            label: Text(context.t('practice.finish')),
+          )
+        else if (hasClip) ...<Widget>[
+          Wrap(
+            spacing: AppSpace.sm,
+            runSpacing: AppSpace.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              OutlinedButton.icon(
+                onPressed: _toggleMine,
+                icon: playing
+                    ? const PlayingBars(size: 14)
+                    : const Icon(Icons.play_arrow_rounded, size: 18),
+                label: Text(
+                  playing
+                      ? context.t('follow.stopMine')
+                      : context.t('follow.mine'),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: _starting ? null : _recordAgain,
+                icon: const Icon(Icons.mic_none_rounded, size: 18),
+                label: Text(context.t('practice.again')),
+              ),
+              if (_stoppedSeconds > 0)
+                Text(
+                  context.tn('practice.elapsed', <String, String>{
+                    'n': '$_stoppedSeconds',
+                  }),
+                  style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+                ),
+            ],
+          ),
+        ] else
+          FilledButton.icon(
+            onPressed: _starting ? null : _start,
+            icon: const Icon(Icons.mic_none_rounded, size: 18),
+            label: Text(context.t('practice.start')),
+          ),
+        const SizedBox(height: AppSpace.md),
+        if (_asrFailed && !hasClip)
+          Text(
+            context.t('practice.asrOff'),
+            style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+          ),
+        if (_transcript.isNotEmpty) ...<Widget>[
+          const SizedBox(height: AppSpace.md),
+          AppCard(
+            tone: AppCardTone.muted,
+            padding: const EdgeInsets.all(AppSpace.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  context.t('practice.asrTitle'),
+                  style: context.tt.labelSmall?.copyWith(
+                    color: p.inkMuted,
+                    letterSpacing: 1.1,
+                  ),
+                ),
+                const SizedBox(height: AppSpace.xs),
+                Text(
+                  _transcript,
+                  style: context.tt.bodyMedium?.copyWith(height: 1.6),
+                ),
+              ],
+            ),
+          ),
+        ] else if (recording && _asrStarted)
+          Text(
+            context.t('practice.recognizing'),
+            style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+          )
+        else if (recording)
+          Text(
+            context.t('practice.recording'),
+            style: context.tt.labelSmall?.copyWith(color: p.clay),
+          ),
+      ],
+    );
+  }
+}

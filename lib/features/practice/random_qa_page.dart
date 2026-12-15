@@ -1,9 +1,10 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../audio/audio_port.dart';
 import '../../audio/audio_scope.dart';
+import '../../audio/scoring/oral_scorer.dart';
 import '../../content/content_models.dart';
 import '../../content/content_scope.dart';
 import '../../core/app_scope.dart';
@@ -12,16 +13,12 @@ import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_tag.dart';
-import '../../design/widgets/timer_ring.dart';
 import '../../design/widgets/playing_bars.dart';
-import '../follow_read/follow_read_bar.dart';
 import 'widgets/answer_reveal.dart';
+import 'widgets/practice_recorder.dart';
 import 'widgets/rubric_panel.dart';
 
-/// 随机问答：18 道「游客随口一问」的限时作答练习。
-///
-/// 流程刻意做短：看问题 → 计时说 → 看示例（可选）→ 自评 → 下一题。
-/// 所有状态都在一屏内，避免练习时来回翻页。
+/// 随机问答：抽到一道游客提问，想好答法后计时口述，自评并看示范。
 class RandomQaPage extends StatefulWidget {
   const RandomQaPage({super.key, this.initialIndex = 0});
 
@@ -34,12 +31,10 @@ class RandomQaPage extends StatefulWidget {
 class _RandomQaPageState extends State<RandomQaPage> {
   List<OralTask>? _questions;
   int _index = 0;
-  Timer? _ticker;
-  int _elapsed = 0;
-  bool _running = false;
-  bool _finished = false;
+  int _round = 0;
   final Map<String, int> _scores = <String, int>{};
   final math.Random _random = math.Random();
+  SpeechPlayer? _speech;
 
   List<OralTask> get _list => _questions ?? const <OralTask>[];
 
@@ -59,40 +54,8 @@ class _RandomQaPageState extends State<RandomQaPage> {
 
   @override
   void dispose() {
-    _ticker?.cancel();
+    _speech?.stop();
     super.dispose();
-  }
-
-  void _start() {
-    if (_running) {
-      return;
-    }
-    setState(() {
-      _elapsed = 0;
-      _finished = false;
-      _running = true;
-    });
-    _ticker?.cancel();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) {
-        setState(() => _elapsed += 1);
-      }
-    });
-  }
-
-  void _finish() {
-    if (!_running) {
-      return;
-    }
-    _ticker?.cancel();
-    final int seconds = _elapsed;
-    setState(() {
-      _running = false;
-      _finished = true;
-    });
-    if (seconds > 0) {
-      context.learning.addRecordedSeconds(seconds);
-    }
   }
 
   int get _totalScore =>
@@ -106,29 +69,28 @@ class _RandomQaPageState extends State<RandomQaPage> {
       _task.id,
       selfScore: _totalScore > 0 ? _totalScore : null,
     );
-    _ticker?.cancel();
     setState(() {
       if (_list.length > 1) {
         _index = shuffle
             ? (_index + 1 + _random.nextInt(_list.length - 1)) % _list.length
             : (_index + 1) % _list.length;
       }
-      _elapsed = 0;
-      _running = false;
-      _finished = false;
+      _round += 1;
       _scores.clear();
     });
   }
 
   /// 先播预制示范音，没有音频时退回系统 TTS。
   Future<void> _play() async {
+    final SpeechPlayer speaker = context.speech;
+    _speech = speaker;
     final String? asset =
         ContentScope.of(context).bundle.media.audioFor('${_task.id}.q');
-    if (asset != null && await context.speech.playAsset(asset)) {
+    if (asset != null && await speaker.playAsset(asset)) {
       return;
     }
-    if (context.speech.supportsTts) {
-      await context.speech.speak(_task.prompt.zh, rate: 0.9);
+    if (speaker.supportsTts) {
+      await speaker.speak(_task.prompt.zh, rate: 0.9);
     }
   }
 
@@ -265,54 +227,20 @@ class _RandomQaPageState extends State<RandomQaPage> {
                     ),
                   ),
                   const SizedBox(height: AppSpace.xl),
-                  Center(
-                    child: TimerRing(
-                      elapsed: Duration(seconds: _elapsed),
-                      target: Duration(seconds: task.targetSec),
-                      running: _running,
+                  PracticeRecorder(
+                    key: ValueKey<String>('qa-${task.id}-$_round'),
+                    targetSeconds: OralScorer.expectedSeconds(task),
+                  ),
+                  const SizedBox(height: AppSpace.sm),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: OutlinedButton.icon(
+                      onPressed: () => _next(shuffle: true),
+                      icon: const Icon(Icons.shuffle_rounded, size: 18),
+                      label: Text(context.t('practice.shuffle')),
                     ),
                   ),
                   const SizedBox(height: AppSpace.lg),
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: FilledButton.icon(
-                          onPressed: _running ? _finish : _start,
-                          icon: Icon(
-                            _running
-                                ? Icons.stop_circle_outlined
-                                : Icons.mic_none_rounded,
-                            size: 18,
-                          ),
-                          label: Text(
-                            _running
-                                ? context.t('practice.finish')
-                                : context.t('practice.start'),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpace.sm),
-                      OutlinedButton.icon(
-                        onPressed: () => _next(shuffle: true),
-                        icon: const Icon(Icons.shuffle_rounded, size: 18),
-                        label: Text(context.t('practice.shuffle')),
-                      ),
-                    ],
-                  ),
-                  if (_finished) ...<Widget>[
-                    const SizedBox(height: AppSpace.sm),
-                    Center(
-                      child: Text(
-                        context.tn('practice.elapsed', <String, String>{
-                          'n': '$_elapsed',
-                        }),
-                        style: context.tt.labelSmall?.copyWith(
-                          color: p.inkMuted,
-                        ),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: AppSpace.xl),
                   AnswerReveal(answer: task.displayAnswer),
                   const SizedBox(height: AppSpace.lg),
                   RubricPanel(
@@ -323,12 +251,6 @@ class _RandomQaPageState extends State<RandomQaPage> {
                     },
                   ),
                   const SizedBox(height: AppSpace.lg),
-                  FollowReadBar(
-                    target: task.prompt.zh,
-                    sample: task.displayAnswer,
-                    dense: true,
-                  ),
-                  const SizedBox(height: AppSpace.xs),
                   Text(
                     context.t('practice.recordedNote'),
                     style: context.tt.labelSmall?.copyWith(color: p.inkMuted),

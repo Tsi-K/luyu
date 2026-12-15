@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../audio/scoring/oral_scorer.dart';
 import '../../content/content_models.dart';
 import '../../content/content_scope.dart';
 import '../../core/app_scope.dart';
@@ -8,7 +9,8 @@ import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_tag.dart';
-import '../follow_read/follow_read_bar.dart';
+import 'widgets/answer_reveal.dart';
+import 'widgets/practice_recorder.dart';
 import 'widgets/rubric_panel.dart';
 
 /// 行程规划：把一段游客需求翻译成「行程 + 报价」的口头方案。
@@ -27,6 +29,7 @@ class ItineraryPage extends StatefulWidget {
 class _ItineraryPageState extends State<ItineraryPage> {
   List<OralTask>? _tasks;
   int _index = 0;
+  int _round = 0;
   final Map<String, int> _scores = <String, int>{};
 
   List<OralTask> get _list => _tasks ?? const <OralTask>[];
@@ -59,6 +62,7 @@ class _ItineraryPageState extends State<ItineraryPage> {
       if (_list.length > 1) {
         _index = (_index + 1) % _list.length;
       }
+      _round += 1;
       _scores.clear();
     });
   }
@@ -265,6 +269,14 @@ class _ItineraryPageState extends State<ItineraryPage> {
                     ),
                     const SizedBox(height: AppSpace.lg),
                   ],
+                  const SizedBox(height: AppSpace.lg),
+                  PracticeRecorder(
+                    key: ValueKey<String>('itin-${task.id}-$_round'),
+                    targetSeconds: OralScorer.expectedSeconds(task),
+                  ),
+                  const SizedBox(height: AppSpace.lg),
+                  AnswerReveal(answer: task.displayAnswer),
+                  const SizedBox(height: AppSpace.lg),
                   RubricPanel(
                     rubric: task.rubric,
                     values: _scores,
@@ -272,8 +284,6 @@ class _ItineraryPageState extends State<ItineraryPage> {
                       setState(() => _scores[dimension] = score);
                     },
                   ),
-                  const SizedBox(height: AppSpace.lg),
-                  FollowReadBar(target: task.prompt.zh, dense: true),
                   const SizedBox(height: AppSpace.xs),
                   Text(
                     context.t('practice.recordedNote'),

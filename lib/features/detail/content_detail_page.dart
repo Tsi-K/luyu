@@ -17,6 +17,7 @@ import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/playing_bars.dart';
 import '../../design/widgets/section_header.dart';
+import '../follow_read/follow_read_bar.dart';
 
 /// 通用详情页：表达 / 讲解稿 / 对话共用。
 ///
@@ -53,6 +54,15 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
 
   /// 正在播放的内容 id（用于只给被点的那一行点亮播放动效）。
   String? _playingMediaId;
+
+  /// 本页正在使用的播放器；dispose 时停掉，避免退出页面后声音还在响。
+  SpeechPlayer? _speech;
+
+  @override
+  void dispose() {
+    _speech?.stop();
+    super.dispose();
+  }
 
   BoardId get _board {
     if (item != null) {
@@ -166,6 +176,14 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
     if (item != null) {
       return <Widget>[
         _translations(context, item!.text),
+        const SizedBox(height: AppSpace.lg),
+        const _SubHeader(labelKey: 'follow.training'),
+        FollowReadBar(
+          target: item!.text.zh,
+          mediaId: item!.id,
+          sample: item!.text.zh,
+          showTarget: false,
+        ),
         const SizedBox(height: AppSpace.section),
         _RelatedExpressions(item: item!),
       ];
@@ -265,6 +283,7 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
   /// 两者都不可用（桌面端离线构建）时才提示「示范音待接入」。
   Future<void> _play(BuildContext context, String mediaId, String text) async {
     final SpeechPlayer speaker = context.speech;
+    _speech = speaker;
     final String? asset =
         ContentScope.maybeOf(context)?.bundle.media.audioFor(mediaId);
     if (mounted) {

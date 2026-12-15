@@ -25,7 +25,7 @@ python tools/migrate_docx.py             # 原 docx 变了就重跑这一步，�
 | `media.json` | 媒体清单：`items` 里带 `audio` / `image` 字段的路径 | — |
 | `manifest.json` | 内容版本号 + 各模块 id 列表（加载校验锚点） | — |
 
-合计 **642 条**。构建报告在 `content/report/content_report.md`，当前 `0 错误 / 31 警告`（29 条草稿答案 + 2 条货币语境）。分批新增语料可用 `python tools/import_v03.py` 幂等合入 xlsx。
+合计 **642 条**。构建报告在 `content/report/content_report.md`，当前 `0 错误 / 2 警告`（2 条换汇语境的人民币货币提醒；63 条口语示例答案已补齐）。分批新增语料可用 `python tools/import_v03.py` 幂等合入 xlsx。
 
 ## 字段约定（写 xlsx 时对照）
 
@@ -44,8 +44,8 @@ python tools/migrate_docx.py             # 原 docx 变了就重跑这一步，�
   并在报告里记 `W_EN_MISSING` / `W_MS_MISSING`。拼音音节数与汉字数差超过 1 会被 `pinyin_check` 标出。
 - **dialogue 回合**：`answer_zh` 允许多条，一条回合出现多个回答即「一问多答」，
   界面上并列展示；没有回答的行报 `E_NO_ANSWER`。
-- **oral 任务**：`type` ∈ `randomQa` / `guidePractice` / `itinerary`。
-  - `randomQa`：`prompt` 是问题，`answer` 是参考答案（可空 → 界面提示「待教研确认」）。
+- **oral 任务**：`type` ∈ `randomQa` / `guidePractice` / `itinerary`；参考时长按 `sampleAnswer` 的汉字 / 字母 / 数字数用 `OralScorer.expectedSeconds` 估算（每分钟约 210 字），不再用固定 `target_sec`，`target_sec` 仅作答案为空时的回退。
+  - `randomQa`：`prompt` 是问题，`answer` 是参考答案（当前 40 条均已补齐；仍可留空，界面会提示「参考答案待补充」）。
   - `guidePractice`：与本篇讲解共用 `gd.*` id，答案即讲解稿全文。
   - `itinerary`：`profile` 承载 `days / pax / startCity / interests / diet / budget`，`budget` 是
     `经济 / 中等 / 较高` 档位不是数字，避免把马币换算写死进内容。
@@ -102,7 +102,7 @@ python tools/tts_build.py --force --provider edge
 
 ## 已知缺口
 
-1. 31 条警告：29 条随机问答参考答案仍是 `[draft]`（界面显示「待教研确认」），2 条银行为换汇语境的「人民币」货币警告。
+1. 2 条警告：银行为换汇语境的「人民币」货币警告（口径统一为 RM）；63 条口语任务示例答案已补齐，仍待教研人工定稿。
 2. 723 条示范音是 Edge TTS 演示版，音质仅供内测；正式发布前按 `MATERIALS.md` 第 2 节替换。
 3. 10 张讲解配图来自 Wikimedia Commons（CC0 / CC BY / CC BY-SA），逐张出处见 `docs/IMAGE_CREDITS.md`；14 篇新讲解暂无专题配图。
 4. 讲解未覆盖所有州属；诗巫、怡保等城市尚未入库。

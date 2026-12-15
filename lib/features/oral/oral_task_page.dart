@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../audio/audio_port.dart';
 import '../../audio/audio_scope.dart';
+import '../../audio/recognizer_port.dart';
 import '../../audio/scoring/oral_scorer.dart';
 import '../../core/app_scope.dart';
 
@@ -74,7 +75,7 @@ class OralTaskPage extends StatelessWidget {
                     children: <Widget>[
                       AppTag(
                         label: '${context.t('oral.targetSec')} '
-                            '${task.targetSec}${context.t('oral.second')}',
+                            '${OralScorer.expectedSeconds(task)}${context.t('oral.second')}',
                         tone: AppTagTone.sand,
                         dense: true,
                       ),
@@ -356,7 +357,11 @@ class _PracticePanelState extends State<_PracticePanel> {
   Timer? _ticker;
   int _elapsed = 0;
   RecorderPort? _recorder;
+  RecognizerPort? _recognizer;
   StreamSubscription<RecorderState>? _sub;
+  String _transcript = '';
+  bool _asrStarted = false;
+  bool _asrFailed = false;
   RecordingClip? _clip;
   OralScore? _score;
   bool _analyzing = false;
@@ -371,6 +376,7 @@ class _PracticePanelState extends State<_PracticePanel> {
     }
     final AudioScope scope = AudioScope.of(context);
     _recorder = scope.recorder;
+    _recognizer = scope.recognizer;
     _sub = _recorder!.state.listen((RecorderState state) {
       if (!mounted) {
         return;
@@ -387,8 +393,35 @@ class _PracticePanelState extends State<_PracticePanel> {
   void dispose() {
     _ticker?.cancel();
     _sub?.cancel();
+    unawaited(_recognizer?.cancel());
     _recorder?.stopPlayback();
     super.dispose();
+  }
+
+  Future<void> _startAsr() async {
+    final RecognizerPort? recognizer = _recognizer;
+    _transcript = '';
+    _asrStarted = false;
+    _asrFailed = false;
+    if (recognizer == null || !recognizer.supported) {
+      _asrFailed = true;
+      return;
+    }
+    try {
+      final bool ok = await recognizer.start(
+        onText: (String text, bool isFinal) {
+          if (mounted) {
+            setState(() => _transcript = text);
+          }
+        },
+      );
+      _asrStarted = ok;
+      if (!ok) {
+        _asrFailed = true;
+      }
+    } on Object {
+      _asrFailed = true;
+    }
   }
 
   Future<void> _start() async {
@@ -412,6 +445,9 @@ class _PracticePanelState extends State<_PracticePanel> {
       _score = null;
       _analyzing = false;
       _denied = false;
+      _transcript = '';
+      _asrStarted = false;
+      _asrFailed = false;
     });
     if (recorder != null) {
       try {
@@ -434,6 +470,7 @@ class _PracticePanelState extends State<_PracticePanel> {
     if (!mounted) {
       return;
     }
+    unawaited(_startAsr());
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 1), (Timer _) {
       if (mounted) {
@@ -458,6 +495,20 @@ class _PracticePanelState extends State<_PracticePanel> {
     if (!mounted) {
       return;
     }
+    if (_recognizer != null && _asrStarted) {
+      try {
+        final String? finalText = await _recognizer!.stop();
+        if (finalText != null && finalText.trim().isNotEmpty) {
+          _transcript = finalText.trim();
+        }
+      } on Object {
+        // 识别失败不影响录音与评分
+      }
+      _asrStarted = false;
+      if (!mounted) {
+        return;
+      }
+    }
     if (clip != null) {
       learning.addRecordedSeconds(
         seconds > 0 ? seconds : clip.duration.inSeconds,
@@ -479,7 +530,7 @@ class _PracticePanelState extends State<_PracticePanel> {
       try {
         return OralScorer.score(
           wavBytes: Uint8List.fromList(clip!.bytes),
-          targetSec: widget.task.targetSec,
+          targetSec: OralScorer.expectedSeconds(widget.task),
         );
       } on Object {
         return null;
@@ -543,7 +594,35 @@ class _PracticePanelState extends State<_PracticePanel> {
       _score = null;
       _analyzing = false;
       _denied = false;
+      _transcript = '';
+      _asrStarted = false;
+      _asrFailed = false;
     });
+  }
+
+  Widget _transcriptCard(BuildContext context) {
+    final AppPalette p = context.palette;
+    if (_transcript.trim().isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return AppCard(
+      tone: AppCardTone.muted,
+      padding: const EdgeInsets.all(AppSpace.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            context.t('practice.asrTitle'),
+            style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+          ),
+          const SizedBox(height: AppSpace.xs),
+          Text(
+            _transcript.trim(),
+            style: context.tt.bodyMedium?.copyWith(height: 1.5),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -606,7 +685,7 @@ class _PracticePanelState extends State<_PracticePanel> {
 
   Widget _running(BuildContext context) {
     final AppPalette p = context.palette;
-    final int target = widget.task.targetSec;
+    final int target = OralScorer.expectedSeconds(widget.task);
     final double progress =
         target <= 0 ? 0 : (_elapsed / target).clamp(0.0, 1.0);
     final bool recording = _recorder?.current == RecorderState.recording;
@@ -669,6 +748,22 @@ class _PracticePanelState extends State<_PracticePanel> {
                 ),
               ],
             ),
+          if (_transcript.trim().isNotEmpty) ...<Widget>[
+            const SizedBox(height: AppSpace.md),
+            _transcriptCard(context),
+          ] else if (_asrStarted && !_denied) ...<Widget>[
+            const SizedBox(height: AppSpace.md),
+            Text(
+              context.t('practice.recognizing'),
+              style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+            ),
+          ] else if (_asrFailed && !_denied) ...<Widget>[
+            const SizedBox(height: AppSpace.md),
+            Text(
+              context.t('practice.asrOff'),
+              style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+            ),
+          ],
           const SizedBox(height: AppSpace.lg),
           AppButton(
             label: context.t('oral.practiceStop'),
@@ -721,6 +816,10 @@ class _PracticePanelState extends State<_PracticePanel> {
               ),
             ),
           ),
+        if (_transcript.trim().isNotEmpty) ...<Widget>[
+          const SizedBox(height: AppSpace.md),
+          _transcriptCard(context),
+        ],
         const SizedBox(height: AppSpace.md),
         Wrap(
           spacing: AppSpace.sm,

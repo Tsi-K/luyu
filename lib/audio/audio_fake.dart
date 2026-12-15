@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import 'audio_port.dart';
+import 'recognizer_port.dart';
 
 /// ============================================================================
 /// 录音器的 Fake 实现
@@ -167,5 +168,67 @@ class FakeSpeechPlayer implements SpeechPlayer {
     _stopped = true;
     _token += 1;
     _playing.value = false;
+  }
+}
+
+/// 语音识别 Fake：默认立刻给一句话；测试可控制是否支持与逐段输出。
+class FakeRecognizer implements RecognizerPort {
+  FakeRecognizer({
+    this.supported = true,
+    this.transcripts = const <String>['欢迎来到吉隆坡'],
+    this.failOnStart = false,
+  });
+
+  @override
+  final bool supported;
+
+  final List<String> transcripts;
+  final bool failOnStart;
+
+  bool _listening = false;
+  String _last = '';
+  void Function(String text, bool isFinal)? _onText;
+
+  @override
+  bool get listening => _listening;
+
+  @override
+  Future<bool> start({
+    required void Function(String text, bool isFinal) onText,
+  }) async {
+    if (!supported || failOnStart) {
+      return false;
+    }
+    _listening = true;
+    _last = '';
+    _onText = onText;
+    if (transcripts.isNotEmpty) {
+      emit(transcripts.first, isFinal: true);
+    }
+    return true;
+  }
+
+  /// 测试模拟中间/最终识别结果。
+  void emit(String text, {bool isFinal = true}) {
+    _last = text;
+    _onText?.call(text, isFinal);
+  }
+
+  @override
+  Future<String?> stop() async {
+    _listening = false;
+    final String text = _last.trim();
+    return text.isEmpty ? null : text;
+  }
+
+  @override
+  Future<void> cancel() async {
+    _listening = false;
+    _last = '';
+  }
+
+  @override
+  Future<void> dispose() async {
+    _listening = false;
   }
 }

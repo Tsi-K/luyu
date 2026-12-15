@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 
 import 'audio/audio_factory.dart';
 import 'audio/audio_port.dart';
+import 'audio/audio_recognizer_factory.dart';
+import 'audio/audio_route_observer.dart';
+import 'audio/recognizer_port.dart';
 import 'audio/audio_scope.dart';
 import 'content/content_repository.dart';
 import 'content/content_scope.dart';
@@ -30,6 +33,7 @@ class LuyuApp extends StatefulWidget {
     this.repository,
     this.recorder,
     this.player,
+    this.recognizer,
     this.onboardingStore,
     this.askProfile = true,
   });
@@ -40,6 +44,7 @@ class LuyuApp extends StatefulWidget {
   /// 测试可注入 Fake 录音器与语音合成器；生产环境按平台自动选择。
   final RecorderPort? recorder;
   final SpeechPlayer? player;
+  final RecognizerPort? recognizer;
 
   /// 测试可注入「已看过引导」的状态，跳过启动页。
   final OnboardingStore? onboardingStore;
@@ -63,6 +68,10 @@ class _LuyuAppState extends State<LuyuApp> {
       widget.repository ?? ContentRepository.bundle();
   late final RecorderPort _recorder = widget.recorder ?? createRecorder();
   late final SpeechPlayer _player = widget.player ?? createSpeechPlayer();
+  late final RecognizerPort _recognizer =
+      widget.recognizer ?? createRecognizer();
+  late final AudioRouteObserver _audioObserver =
+      AudioRouteObserver(_player, _recorder);
   late final OnboardingStore _onboarding =
       widget.onboardingStore ?? PrefsOnboardingStore();
   late final Future<bool> _onboarded = _onboarding.isDone();
@@ -102,6 +111,7 @@ class _LuyuAppState extends State<LuyuApp> {
       child: AudioScope(
         recorder: _recorder,
         player: _player,
+        recognizer: _recognizer,
         child: AnimatedBuilder(
           animation: _settings,
           builder: (BuildContext context, Widget? child) {
@@ -162,6 +172,7 @@ class _LuyuAppState extends State<LuyuApp> {
       theme: AppTheme.forPreset(_settings.themePreset, Brightness.light),
       darkTheme: AppTheme.forPreset(_settings.themePreset, Brightness.dark),
       themeMode: _settings.themeMode,
+      navigatorObservers: <NavigatorObserver>[_audioObserver],
       scrollBehavior: const AppScrollBehavior(),
       // 桌面 / 平板浏览器里把整个应用收进一台手机，窄屏则原样全屏。
       builder: (BuildContext context, Widget? child) =>

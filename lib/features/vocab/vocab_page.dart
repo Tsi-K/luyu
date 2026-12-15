@@ -16,6 +16,7 @@ import '../../design/widgets/app_empty_state.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_progress.dart';
 import '../../design/widgets/app_tag.dart';
+import '../follow_read/follow_read_bar.dart';
 
 /// 生词卡：翻牌记忆，一次一张，进度可见。
 ///
@@ -222,7 +223,26 @@ class _VocabPageState extends State<VocabPage>
                                     context.learning.isSaved(cards[_index].id),
                               ),
                             ),
-                            const SizedBox(height: AppSpace.lg),
+                            const SizedBox(height: AppSpace.md),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                context.t('follow.training'),
+                                style: context.tt.labelSmall?.copyWith(
+                                  color: p.inkMuted,
+                                  letterSpacing: 1.2,
+                                ),
+                              ),
+                            ),
+                            FollowReadBar(
+                              key: ValueKey<String>('vocab-${cards[_index].id}'),
+                              target: cards[_index].zh,
+                              mediaId: cards[_index].id,
+                              sample: cards[_index].zh,
+                              showTarget: false,
+                              dense: true,
+                            ),
+                            const SizedBox(height: AppSpace.xs),
                             Center(
                               child: Text(
                                 context.t('vocab.tap'),
