@@ -6,6 +6,7 @@ import '../../audio/scoring/oral_scorer.dart';
 import '../../content/content_models.dart';
 import '../../content/content_scope.dart';
 import '../../content/guide_photo.dart';
+import '../../content/learning_relations.dart';
 import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
@@ -15,6 +16,7 @@ import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/playing_bars.dart';
 import 'widgets/practice_recorder.dart';
 import 'widgets/rubric_panel.dart';
+import 'widgets/script_link_card.dart';
 
 String _kindLabel(String kind) {
   switch (kind) {
@@ -42,7 +44,6 @@ class GuidePracticePage extends StatefulWidget {
 
 class _GuidePracticePageState extends State<GuidePracticePage> {
   List<OralTask>? _tasks;
-  List<GuideScript>? _scripts;
   int _index = 0;
   int _round = 0;
   String? _playingSentenceId;
@@ -63,7 +64,6 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
     }
     final ContentBundle bundle = ContentScope.of(context).bundle;
     _tasks = bundle.oral.byType('guidePractice');
-    _scripts = bundle.guide.scripts;
     _index =
         _tasks!.isEmpty ? 0 : widget.initialIndex.clamp(0, _tasks!.length - 1);
   }
@@ -257,6 +257,10 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
                     ),
                   ),
                   const SizedBox(height: AppSpace.xl),
+                  if (script != null) ...<Widget>[
+                    ScriptLinkCard(script: script),
+                    const SizedBox(height: AppSpace.lg),
+                  ],
                   PracticeRecorder(
                     key: ValueKey<String>('gp-${task.id}-$_round'),
                     targetSeconds: expected,
@@ -351,13 +355,10 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
   }
 
   GuideScript? _scriptFor(OralTask task) {
-    final String wanted = task.id.replaceFirst('gp.', 'gd.');
-    for (final GuideScript script in _scripts ?? const <GuideScript>[]) {
-      if (script.id == wanted) {
-        return script;
-      }
-    }
-    return null;
+    return LearningRelations.scriptForGuidePractice(
+      ContentScope.of(context).bundle,
+      task,
+    );
   }
 }
 

@@ -1,0 +1,194 @@
+import 'package:flutter/material.dart';
+
+import '../../content/content_models.dart';
+import '../../content/content_scope.dart';
+import '../../content/content_schema.dart';
+import '../../core/app_scope.dart';
+import '../../core/router.dart';
+import '../../design/tokens.dart';
+import '../../design/widgets/app_card.dart';
+
+/// 学习路线：把四个板块收成一条「学 → 练 → 用」的路径。
+///
+/// 不是新的内容模块，只负责导航与进度展示；点击每一步仍然进入原来的
+/// [BoardPage]，内容与学习记录保持同一条数据链。
+class LearningRoute extends StatelessWidget {
+  const LearningRoute({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final ContentBundle bundle = ContentScope.of(context).bundle;
+    final LearningController learning = context.learning;
+
+    int countWhere(Iterable<String> ids) =>
+        ids.where(learning.isItemDone).length;
+
+    final List<_RouteStep> steps = <_RouteStep>[
+      _RouteStep(
+        board: BoardId.expressions,
+        stepKey: 'home.route.step1',
+        done: countWhere(<String>[
+          for (final ExpressionGroup group in bundle.expressions.groups)
+            for (final ContentItem item in group.items) item.id,
+        ]),
+        total: bundle.expressions.itemCount,
+        unitKey: 'board.unit.items',
+      ),
+      _RouteStep(
+        board: BoardId.guide,
+        stepKey: 'home.route.step2',
+        done: countWhere(
+          bundle.guide.scripts.map((GuideScript s) => s.id),
+        ),
+        total: bundle.guide.scripts.length,
+        unitKey: 'board.unit.scripts',
+      ),
+      _RouteStep(
+        board: BoardId.dialogue,
+        stepKey: 'home.route.step3',
+        done: countWhere(
+          bundle.dialogue.scenes.map((DialogueScene s) => s.id),
+        ),
+        total: bundle.dialogue.scenes.length,
+        unitKey: 'board.unit.scenes',
+      ),
+      _RouteStep(
+        board: BoardId.oral,
+        stepKey: 'home.route.step4',
+        done: countWhere(bundle.oral.tasks.map((OralTask t) => t.id)),
+        total: bundle.oral.tasks.length,
+        unitKey: 'board.unit.tasks',
+      ),
+    ];
+
+    return AppCard(
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+      child: Column(
+        children: <Widget>[
+          for (int i = 0; i < steps.length; i++) ...<Widget>[
+            if (i > 0)
+              Padding(
+                padding: const EdgeInsets.only(left: 66),
+                child: Container(height: AppStroke.hair, color: p.lineSoft),
+              ),
+            _RouteRow(index: i + 1, step: steps[i]),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _RouteStep {
+  const _RouteStep({
+    required this.board,
+    required this.stepKey,
+    required this.done,
+    required this.total,
+    required this.unitKey,
+  });
+
+  final BoardId board;
+  final String stepKey;
+  final int done;
+  final int total;
+  final String unitKey;
+}
+
+class _RouteRow extends StatelessWidget {
+  const _RouteRow({required this.index, required this.step});
+
+  final int index;
+  final _RouteStep step;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final String doneText = context
+        .t('home.route.done')
+        .replaceAll('{done}', '${step.done}')
+        .replaceAll('{total}', '${step.total}');
+    return InkWell(
+      onTap: () => Routes.openBoard(context, step.board),
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.md,
+          vertical: AppSpace.md + 2,
+        ),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: 42,
+              height: 42,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: p.primarySoft,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Text(
+                '$index'.padLeft(2, '0'),
+                style: context.tt.titleSmall?.copyWith(
+                  color: p.primary,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    context.t(step.stepKey),
+                    style: context.tt.labelSmall?.copyWith(
+                      color: p.inkMuted,
+                      letterSpacing: 0.6,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    context.t('${step.board.l10nKey}.title'),
+                    style: context.tt.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: AppSpace.sm,
+                    runSpacing: 2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        '${context.t('${step.board.l10nKey}.kicker')} · '
+                        '${step.total} ${context.t(step.unitKey)}',
+                        style: context.tt.bodySmall?.copyWith(
+                          color: p.inkSecondary,
+                        ),
+                      ),
+                      Text(
+                        doneText,
+                        style: context.tt.labelSmall?.copyWith(
+                          color: p.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpace.sm),
+            Icon(
+              Icons.arrow_forward_rounded,
+              size: 18,
+              color: p.inkMuted,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -8,6 +8,7 @@ import '../../content/content_models.dart';
 import '../../content/content_schema.dart';
 import '../../content/content_scope.dart';
 import '../../content/guide_photo.dart';
+import '../../content/learning_relations.dart';
 import '../../core/router.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
@@ -186,6 +187,7 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
         ),
         const SizedBox(height: AppSpace.section),
         _RelatedExpressions(item: item!),
+        ..._nextStep(context),
       ];
     }
     if (script != null) {
@@ -201,6 +203,7 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
             script!.sentences[index].text.zh,
           ),
         ),
+        ..._nextStep(context),
       ];
     }
     return <Widget>[
@@ -209,6 +212,98 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
         scene: scene!,
         playingId: _playingMediaId,
         onPlay: (String id, String text) => _play(context, id, text),
+      ),
+      ..._nextStep(context),
+    ];
+  }
+
+  /// 把这一页接到下一站：表达 → 场景对话，讲解 → 口语训练，
+  /// 对话 → 这个场景里会反复用到的表达。没有对应关系时什么也不加。
+  List<Widget> _nextStep(BuildContext context) {
+    final ContentBundle bundle = ContentScope.of(context).bundle;
+    if (item != null) {
+      final ExpressionGroup? group =
+          LearningRelations.expressionGroupOf(bundle, item!.id);
+      if (group == null) {
+        return const <Widget>[];
+      }
+      final DialogueScene? nextScene =
+          LearningRelations.dialogueAfterExpressionGroup(bundle, group.id);
+      if (nextScene != null) {
+        return <Widget>[
+          const SizedBox(height: AppSpace.section),
+          _PracticeLinkCard(
+            kicker: context.t('detail.useIt'),
+            title: nextScene.title.zh,
+            body: context.t('detail.useItHint'),
+            icon: Icons.forum_outlined,
+            onTap: () => Routes.openDialogue(context, nextScene),
+          ),
+        ];
+      }
+      if (group.id == 'tour') {
+        final GuideScript? nextScript =
+            LearningRelations.guideAfterExpressionGroup(bundle, group.id);
+        if (nextScript != null) {
+          return <Widget>[
+            const SizedBox(height: AppSpace.section),
+            _PracticeLinkCard(
+              kicker: context.t('board.next'),
+              title: nextScript.title.zh,
+              body: context.t('detail.useItHint'),
+              icon: Icons.headphones_rounded,
+              onTap: () => Routes.openGuide(context, nextScript),
+            ),
+          ];
+        }
+      }
+      return const <Widget>[];
+    }
+    if (script != null) {
+      final int? index =
+          LearningRelations.guidePracticeIndexForScript(bundle, script!);
+      if (index != null) {
+        return <Widget>[
+          const SizedBox(height: AppSpace.section),
+          _PracticeLinkCard(
+            kicker: context.t('oral.guide'),
+            title: context.t('detail.practiceScript'),
+            body: '《${script!.title.zh}》 · '
+                '${context.t('detail.practiceScriptHint')}',
+            icon: Icons.mic_none_rounded,
+            onTap: () async {
+              await Routes.openGuidePractice(context, initialIndex: index);
+            },
+          ),
+        ];
+      }
+      return const <Widget>[];
+    }
+    final List<ContentItem> sentences = LearningRelations.expressionsForDialogue(
+      bundle,
+      scene!.topic,
+    );
+    if (sentences.isEmpty) {
+      return const <Widget>[];
+    }
+    return <Widget>[
+      const SizedBox(height: AppSpace.section),
+      _SubHeader(labelKey: 'detail.relatedInContext'),
+      AppCard(
+        clip: true,
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
+        child: Column(
+          children: <Widget>[
+            for (final ContentItem e in sentences)
+              AppListTile(
+                title: e.text.zh,
+                subtitle: e.text.pinyin.isEmpty ? null : e.text.pinyin,
+                showDivider: e != sentences.last,
+                trailing: AppTag(label: e.level, dense: true),
+                onTap: () => Routes.openExpression(context, e),
+              ),
+          ],
+        ),
       ),
     ];
   }
@@ -806,6 +901,86 @@ class _RelatedExpressions extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// 详情页末尾的「下一站」卡片：一句话说明为什么练、点了去哪。
+class _PracticeLinkCard extends StatelessWidget {
+  const _PracticeLinkCard({
+    required this.kicker,
+    required this.title,
+    required this.body,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String kicker;
+  final String title;
+  final String body;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Material(
+      color: p.primarySoft,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.lg),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: p.surface,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(icon, size: 19, color: p.primary),
+              ),
+              const SizedBox(width: AppSpace.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      kicker,
+                      style: context.tt.labelSmall?.copyWith(
+                        color: p.inkSecondary,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      title,
+                      style: context.tt.titleMedium?.copyWith(
+                        color: p.ink,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpace.xs),
+                    Text(
+                      body,
+                      style: context.tt.bodySmall?.copyWith(
+                        color: p.inkSecondary,
+                        height: 1.6,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpace.sm),
+              Icon(Icons.arrow_forward_rounded, size: 20, color: p.primary),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -45,15 +45,26 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// 首页用学习路线进入四个板块，不再并排铺四个入口。
+  Future<void> openBoard(WidgetTester tester, String stepLabel) async {
+    final Finder step = find.text(stepLabel);
+    await tester.ensureVisible(step);
+    await tester.pumpAndSettle();
+    await tester.tap(step);
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('点讲解稿句子会播放 media.json 里登记的示范音', (WidgetTester tester) async {
     final FakeSpeechPlayer player = FakeSpeechPlayer();
     await pumpApp(tester, player);
 
     await tester.tap(find.text('暂时跳过'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('循声入胜'));
+    await openBoard(tester, '第二步 · 讲一段');
+    final Finder script = find.text('国油双峰塔').first;
+    await tester.ensureVisible(script);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('国油双峰塔'));
+    await tester.tap(script);
     await tester.pumpAndSettle();
 
     expect(find.text('我们现在来到的是石油双塔'), findsOneWidget);
@@ -76,9 +87,11 @@ void main() {
 
     await tester.tap(find.text('暂时跳过'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('循声入胜'));
+    await openBoard(tester, '第二步 · 讲一段');
+    final Finder script = find.text('国油双峰塔').first;
+    await tester.ensureVisible(script);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('国油双峰塔'));
+    await tester.tap(script);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('我们现在来到的是石油双塔'));
@@ -96,9 +109,11 @@ void main() {
 
     await tester.tap(find.text('暂时跳过'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('对答如流'));
+    await openBoard(tester, '第三步 · 进场景');
+    final Finder scene = find.text('问路').first;
+    await tester.ensureVisible(scene);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('问路').first);
+    await tester.tap(scene);
     await tester.pumpAndSettle();
 
     final Finder firstAnswer = find.textContaining('一直走').first;

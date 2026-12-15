@@ -10,6 +10,8 @@ import '../../audio/scoring/oral_scorer.dart';
 import '../../core/app_scope.dart';
 
 import '../../content/content_models.dart';
+import '../../content/content_scope.dart';
+import '../../content/learning_relations.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_card.dart';
@@ -17,6 +19,7 @@ import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/playing_bars.dart';
+import '../practice/widgets/script_link_card.dart';
 
 /// 口语题详情：先看清「要说什么」，再决定怎么练。
 ///
@@ -29,6 +32,10 @@ class OralTaskPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final ContentBundle bundle = ContentScope.of(context).bundle;
+    final GuideScript? script = task.type == 'guidePractice'
+        ? LearningRelations.scriptForGuidePractice(bundle, task)
+        : null;
     return Scaffold(
       backgroundColor: p.canvas,
       body: SafeArea(
@@ -83,6 +90,10 @@ class OralTaskPage extends StatelessWidget {
                         AppTag(label: task.level, dense: true),
                     ],
                   ),
+                  if (script != null) ...<Widget>[
+                    const SizedBox(height: AppSpace.lg),
+                    ScriptLinkCard(script: script),
+                  ],
                   if (!task.constraints.isEmpty) ...<Widget>[
                     const SizedBox(height: AppSpace.xl),
                     _ConstraintsBlock(constraints: task.constraints),

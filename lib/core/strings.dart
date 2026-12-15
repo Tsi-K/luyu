@@ -167,6 +167,58 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'All done for today',
     'Semua tugasan hari ini selesai'
   ],
+  'home.todayLine': <String>[
+    '今日开口一句',
+    'One line for today',
+    'Satu ayat hari ini'
+  ],
+  'home.todayLineHint': <String>[
+    '听示范 · 跟读 · 在场景里用出去',
+    'Listen, shadow, then use it in a scene',
+    'Dengar, ikut, kemudian guna dalam senario'
+  ],
+
+  // 学习路线
+  'home.route.kicker': <String>[
+    '学习路线',
+    'Learning path',
+    'Laluan belajar'
+  ],
+  'home.route.title': <String>[
+    '从一句，到开口',
+    'From a line to real talk',
+    'Dari satu ayat ke perbualan'
+  ],
+  'home.route.lead': <String>[
+    '四步走：学一句、讲一段、进场景、开口闯关。',
+    'Four steps: learn a line, tell a story, enter a scene, speak up.',
+    'Empat langkah: belajar ayat, bercerita, masuk senario, bertutur.'
+  ],
+  'home.route.step1': <String>[
+    '第一步 · 学表达',
+    'Step 1 · Learn a line',
+    'Langkah 1 · Belajar ayat'
+  ],
+  'home.route.step2': <String>[
+    '第二步 · 讲一段',
+    'Step 2 · Tell a story',
+    'Langkah 2 · Bercerita'
+  ],
+  'home.route.step3': <String>[
+    '第三步 · 进场景',
+    'Step 3 · Enter a scene',
+    'Langkah 3 · Masuk senario'
+  ],
+  'home.route.step4': <String>[
+    '第四步 · 开口说',
+    'Step 4 · Speak up',
+    'Langkah 4 · Bercakap'
+  ],
+  'home.route.done': <String>[
+    '已学 {done}/{total}',
+    '{done}/{total} done',
+    '{done}/{total} siap'
+  ],
 
   // 课程
   'course.clearFilter': <String>['清空筛选', 'Clear filters', 'Kosongkan penapis'],
@@ -610,9 +662,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Ungkapan harian'
   ],
   'board.expressions.lead': <String>[
-    '三组高频开场句，先声夺人',
-    'Three sets of openers that hold the room',
-    'Tiga set pembuka yang menenangkan',
+    '九组高频句，从打招呼到应急',
+    'Nine sets of everyday lines, from greetings to emergencies',
+    'Sembilan set ayat harian, daripada sapaan hingga kecemasan',
   ],
   'board.guide.title': <String>[
     '循声入胜',
@@ -621,9 +673,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
   'board.guide.kicker': <String>['导览讲解', 'Guided narration', 'Naratif pemandu'],
   'board.guide.lead': <String>[
-    '十篇讲解稿，跟读成段',
-    'Ten scripts, read them into paragraphs',
-    'Sepuluh skrip, baca hingga berperenggan',
+    '二十四篇讲解稿，跟读成段',
+    'Twenty-four scripts, read them into paragraphs',
+    'Dua puluh empat skrip, baca hingga berperenggan',
   ],
   'board.dialogue.title': <String>['对答如流', 'Give and Take', 'Soal Jawab'],
   'board.dialogue.kicker': <String>[
@@ -632,9 +684,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Dialog situasi'
   ],
   'board.dialogue.lead': <String>[
-    '四类场景，一问多答',
-    'Four scenes, many ways to answer',
-    'Empat situasi, pelbagai jawapan',
+    '十二个场景，一问多答',
+    'Twelve scenes, many ways to answer',
+    'Dua belas senario, pelbagai jawapan',
   ],
   'board.oral.title': <String>['声入人心', 'Voiced Confidence', 'Keyakinan Suara'],
   'board.oral.kicker': <String>['口语闯关', 'Speaking drills', 'Latihan bertutur'],
@@ -647,6 +699,46 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'board.unit.scripts': <String>['篇', 'scripts', 'skrip'],
   'board.unit.exchanges': <String>['回合', 'turns', 'pusingan'],
   'board.unit.tasks': <String>['题', 'tasks', 'tugasan'],
+  'board.unit.scenes': <String>['个场景', 'scenes', 'senario'],
+  'board.next': <String>['接下来', 'Next step', 'Seterusnya'],
+  'board.next.cta': <String>[
+    '去下一站',
+    'Go to next step',
+    'Pergi ke langkah seterusnya'
+  ],
+
+  // 内容类型与对话主题
+  'guide.kind.attraction': <String>['景点', 'Attractions', 'Tarikan'],
+  'guide.kind.specialty': <String>[
+    '特产',
+    'Local specialties',
+    'Produk tempatan'
+  ],
+  'guide.kind.food': <String>['美食', 'Food', 'Makanan'],
+  'guide.kind.craft': <String>['手工艺', 'Crafts', 'Kraf tangan'],
+  'guide.kind.service': <String>['服务', 'Service', 'Perkhidmatan'],
+  'topic.directions': <String>['问路', 'Directions', 'Arah tuju'],
+  'topic.payment': <String>['付款', 'Payment', 'Bayaran'],
+  'topic.time': <String>['时间', 'Time', 'Masa'],
+  'topic.food': <String>['点菜', 'Ordering food', 'Memesan makanan'],
+  'topic.checkin': <String>['入住', 'Check-in', 'Daftar masuk'],
+  'topic.room': <String>['客房', 'Room', 'Bilik'],
+  'topic.dining': <String>['用餐', 'Dining', 'Makan'],
+  'topic.shopping': <String>['购物', 'Shopping', 'Membeli-belah'],
+  'topic.pickup': <String>['接送', 'Pickup', 'Ambil'],
+  'topic.taxi': <String>['打车', 'Taxi', 'Teksi'],
+  'topic.clinic': <String>['看诊', 'Clinic', 'Klinik'],
+  'topic.bank': <String>['银行', 'Bank', 'Bank'],
+  'board.dialogue.group.a1': <String>[
+    'A1 · 日常开口',
+    'A1 · Everyday',
+    'A1 · Harian'
+  ],
+  'board.dialogue.group.a2': <String>[
+    'A2 · 进阶应对',
+    'A2 · Advanced',
+    'A2 · Lanjutan'
+  ],
 
   // --- 详情页 ---------------------------------------------------------------
   'detail.meaningEn': <String>['英文', 'English', 'Bahasa Inggeris'],
@@ -771,9 +863,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
   'practice.guide': <String>['讲解练习', 'Narration practice', 'Latihan naratif'],
   'practice.guideHint': <String>[
-    '照着讲解稿说满 75 秒',
-    'Narrate the script for 75 seconds',
-    'Naratif skrip selama 75 saat',
+    '照着讲解稿，说成一段',
+    'Narrate the script as one piece',
+    'Naratif skrip sebagai satu perenggan',
   ],
   'practice.itinerary': <String>[
     '行程规划',
@@ -870,9 +962,35 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'detail.scriptTitle': <String>['讲解稿', 'Narration', 'Skrip naratif'],
   'detail.dialogueTitle': <String>['实战对话', 'Dialogue', 'Dialog'],
   'detail.related': <String>['同类表达', 'Similar phrases', 'Ungkapan serupa'],
+  'detail.useIt': <String>['学完，用出去', 'Put it to use', 'Gunakan'],
+  'detail.useItHint': <String>[
+    '把这一句带到接下来的内容里，换一种方式再练一遍。',
+    'Carry this line into what comes next and practise it another way.',
+    'Bawa ayat ini ke langkah seterusnya dan latih dengan cara lain.'
+  ],
+  'detail.relatedInContext': <String>[
+    '这个场景里会用到的句子',
+    'Lines you will use here',
+    'Ayat yang akan digunakan di sini'
+  ],
+  'detail.practiceScript': <String>[
+    '去练这一篇',
+    'Practise this script',
+    'Latih skrip ini'
+  ],
+  'detail.practiceScriptHint': <String>[
+    '把这一篇讲解，在口语闯关里说成一段。',
+    'Turn this script into a spoken answer in the drill.',
+    'Jadikan skrip ini jawapan lisan dalam latihan.'
+  ],
   'oral.questionNo': <String>['第 {n} 题', 'Question {n}', 'Soalan {n}'],
   'oral.practiceStart': <String>['开始练习', 'Start practice', 'Mula latihan'],
   'oral.practiceStop': <String>['结束练习', 'Finish', 'Tamat'],
+  'oral.scriptLink': <String>[
+    '这一题来自讲解',
+    'From the script',
+    'Daripada skrip'
+  ],
   'oral.practiceRate': <String>[
     '练习完，给自己打分',
     'Rate your own attempt',

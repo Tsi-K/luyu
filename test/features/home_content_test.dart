@@ -29,7 +29,8 @@ void main() {
     );
   }
 
-  testWidgets('首页使用真实内容：讲解封面与对话推荐，且无旧占位音频', (WidgetTester tester) async {
+  testWidgets('首页使用真实内容：今日一句、讲解封面与场景推荐，且无旧占位音频',
+      (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -37,13 +38,20 @@ void main() {
     await tester.pumpWidget(appUnderTest());
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('国油双峰塔'), findsWidgets);
+    expect(find.text('今日开口一句'), findsOneWidget);
+    expect(find.textContaining('请大家跟紧我'), findsOneWidget);
     expect(find.byType(GuidePhoto), findsWidgets);
     expect(find.text('音频素材待接入'), findsNothing);
-    expect(find.textContaining('回合'), findsWidgets);
 
-    await tester.tap(find.textContaining('国油双峰塔').first);
+    await tester.scrollUntilVisible(
+      find.text('问路'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('问路'), findsOneWidget);
+
+    await tester.tap(find.text('问路'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('讲解稿'), findsWidgets);
+    expect(find.textContaining('一直走'), findsWidgets);
   });
 }

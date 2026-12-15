@@ -15,12 +15,12 @@ import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_tag.dart';
-import '../../design/widgets/section_header.dart';
 
-/// 板块页：一个板块 = 一组同类练习，入口在首页四宫格。
+/// 板块页：一个板块 = 一组同类练习。
 ///
-/// 页面只负责「列出来」，具体的一条内容交给详情页；这样四板块共用一套
-/// 导航与版式，后面加板块时不用复制页面。
+/// 页首是这一站的「封面」：编号、口号、一段导语与完成进度；
+/// 下面把内容按主题分组列出来，页尾指到下一站，形成
+/// 「先声夺人 → 循声入胜 → 对答如流 → 声入人心」的学习路径。
 class BoardPage extends StatelessWidget {
   const BoardPage({super.key, required this.board});
 
@@ -29,20 +29,31 @@ class BoardPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ContentBundle bundle = ContentScope.of(context).bundle;
+    final LearningController learning = context.learning;
+    final _Progress progress = _progressOf(learning, bundle);
     return Scaffold(
       backgroundColor: context.palette.canvas,
       body: SafeArea(
         bottom: false,
         child: Column(
           children: <Widget>[
-            AppTopBar(
-              back: true,
-              eyebrow: context.t('${board.l10nKey}.kicker'),
-              title: context.t('${board.l10nKey}.title'),
-              subtitle: _countLine(context, bundle),
-            ),
+            // 页首封面自带标题，这里只留返回键。
+            const AppTopBar(back: true, border: false),
             Expanded(
-              child: AppScrollView(children: _sections(context, bundle)),
+              child: AppScrollView(
+                children: <Widget>[
+                  _BoardHero(
+                    board: board,
+                    countLine: _countLine(context, bundle),
+                    done: progress.done,
+                    total: progress.total,
+                  ),
+                  const SizedBox(height: AppSpace.xl),
+                  ..._sections(context, bundle, learning),
+                  const SizedBox(height: AppSpace.xl),
+                  _NextStepCard(board: board),
+                ],
+              ),
             ),
           ],
         ),
@@ -57,39 +68,65 @@ class BoardPage extends StatelessWidget {
       case BoardId.guide:
         return '${bundle.guide.scripts.length} ${context.t('board.unit.scripts')}';
       case BoardId.dialogue:
-        return '${bundle.dialogue.exchangeCount} ${context.t('board.unit.exchanges')}';
+        return '${bundle.dialogue.scenes.length} ${context.t('board.unit.scenes')}';
       case BoardId.oral:
         return '${bundle.oral.tasks.length} ${context.t('board.unit.tasks')}';
     }
   }
 
-  List<Widget> _sections(BuildContext context, ContentBundle bundle) {
-    final List<Widget> lead = <Widget>[
-      Text(
-        context.t('${board.l10nKey}.lead'),
-        style: context.tt.bodyMedium?.copyWith(
-          color: context.palette.inkSecondary,
-          height: 1.6,
-        ),
-      ),
-      const SizedBox(height: AppSpace.lg),
-    ];
-
+  /// 已看过 / 总数：与进度页使用同一套 doneItems 前缀。
+  _Progress _progressOf(LearningController learning, ContentBundle bundle) {
     switch (board) {
       case BoardId.expressions:
-        return <Widget>[...lead, _expressions(context, bundle.expressions)];
+        final int total = bundle.expressions.itemCount;
+        final int done = bundle.expressions.groups
+            .expand((ExpressionGroup g) => g.items)
+            .where((ContentItem i) => learning.isItemDone(i.id))
+            .length;
+        return _Progress(done.clamp(0, total), total);
       case BoardId.guide:
-        return <Widget>[...lead, _guide(context, bundle.guide)];
+        final int total = bundle.guide.scripts.length;
+        return _Progress(
+          learning.doneItemsUnder('gd.').clamp(0, total),
+          total,
+        );
       case BoardId.dialogue:
-        return <Widget>[...lead, _dialogue(context, bundle.dialogue)];
+        final int total = bundle.dialogue.scenes.length;
+        return _Progress(
+          learning.doneItemsUnder('dlg.').clamp(0, total),
+          total,
+        );
       case BoardId.oral:
-        return <Widget>[...lead, ..._oral(context, bundle.oral)];
+        final Set<String> ids = bundle.oral.tasks.map((OralTask t) => t.id).toSet();
+        final int done = ids.where(learning.isItemDone).length;
+        return _Progress(done, ids.length);
+    }
+  }
+
+  List<Widget> _sections(
+    BuildContext context,
+    ContentBundle bundle,
+    LearningController learning,
+  ) {
+    switch (board) {
+      case BoardId.expressions:
+        return <Widget>[_expressions(context, bundle.expressions, learning)];
+      case BoardId.guide:
+        return <Widget>[_guide(context, bundle.guide)];
+      case BoardId.dialogue:
+        return <Widget>[_dialogue(context, bundle.dialogue)];
+      case BoardId.oral:
+        return _oral(context, bundle.oral);
     }
   }
 
   // --- 先声夺人 -------------------------------------------------------------
 
-  Widget _expressions(BuildContext context, ExpressionModule module) {
+  Widget _expressions(
+    BuildContext context,
+    ExpressionModule module,
+    LearningController learning,
+  ) {
     final List<ExpressionGroup> groups = module.groups.toList(growable: false)
       ..sort((ExpressionGroup a, ExpressionGroup b) => a.order - b.order);
     return Column(
@@ -97,7 +134,12 @@ class BoardPage extends StatelessWidget {
       children: <Widget>[
         for (int i = 0; i < groups.length; i++) ...<Widget>[
           if (i > 0) const SizedBox(height: AppSpace.md),
-          _ExpressionGroupCard(index: i + 1, group: groups[i]),
+          _ExpressionGroupCard(
+            index: i + 1,
+            group: groups[i],
+            done: groups[i].items.where((ContentItem it) =>
+                learning.isItemDone(it.id)).length,
+          ),
         ],
       ],
     );
@@ -108,17 +150,49 @@ class BoardPage extends StatelessWidget {
   Widget _guide(BuildContext context, GuideModule module) {
     final List<GuideScript> scripts = module.scripts.toList(growable: false)
       ..sort((GuideScript a, GuideScript b) => a.order - b.order);
-    return AppCard(
-      padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
-      child: Column(
-        children: <Widget>[
-          for (int i = 0; i < scripts.length; i++)
-            _GuideRow(
-              script: scripts[i],
-              showDivider: i < scripts.length - 1,
+    const List<String> kindOrder = <String>[
+      'attraction',
+      'specialty',
+      'food',
+      'craft',
+      'service',
+    ];
+    final List<String> kinds = <String>[
+      ...kindOrder.where((String k) => scripts.any((GuideScript s) => s.kind == k)),
+      ...scripts
+          .map((GuideScript s) => s.kind)
+          .where((String k) => !kindOrder.contains(k))
+          .toSet(),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        for (int k = 0; k < kinds.length; k++) ...<Widget>[
+          if (k > 0) const SizedBox(height: AppSpace.lg),
+          _GroupHeader(
+            title: _guideKindLabel(context, kinds[k]),
+            trailing: '${scripts.where((GuideScript s) => s.kind == kinds[k]).length} '
+                '${context.t('board.unit.scripts')}',
+          ),
+          const SizedBox(height: AppSpace.sm),
+          AppCard(
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
+            child: Column(
+              children: <Widget>[
+                for (final (int i, GuideScript script)
+                    in scripts
+                        .where((GuideScript s) => s.kind == kinds[k])
+                        .indexed)
+                  _GuideRow(
+                    script: script,
+                    showDivider: i <
+                        scripts.where((GuideScript s) => s.kind == kinds[k]).length - 1,
+                  ),
+              ],
             ),
+          ),
         ],
-      ),
+      ],
     );
   }
 
@@ -127,21 +201,37 @@ class BoardPage extends StatelessWidget {
   Widget _dialogue(BuildContext context, DialogueModule module) {
     final List<DialogueScene> scenes = module.scenes.toList(growable: false)
       ..sort((DialogueScene a, DialogueScene b) => a.order - b.order);
+    final List<String> levels = scenes.map((DialogueScene s) => s.level).toSet().toList()
+      ..sort();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        AppCard(
-          padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
-          child: Column(
-            children: <Widget>[
-              for (int i = 0; i < scenes.length; i++)
-                _DialogueRow(
-                  scene: scenes[i],
-                  showDivider: i < scenes.length - 1,
-                ),
-            ],
+        for (int l = 0; l < levels.length; l++) ...<Widget>[
+          if (l > 0) const SizedBox(height: AppSpace.lg),
+          _GroupHeader(
+            title: _dialogueLevelLabel(context, levels[l]),
+            trailing:
+                '${scenes.where((DialogueScene s) => s.level == levels[l]).length} '
+                '${context.t('board.unit.scenes')}',
           ),
-        ),
+          const SizedBox(height: AppSpace.sm),
+          AppCard(
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
+            child: Column(
+              children: <Widget>[
+                for (final (int i, DialogueScene scene)
+                    in scenes
+                        .where((DialogueScene s) => s.level == levels[l])
+                        .indexed)
+                  _DialogueRow(
+                    scene: scene,
+                    showDivider: i <
+                        scenes.where((DialogueScene s) => s.level == levels[l]).length - 1,
+                  ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpace.md),
         _NoteCard(
           icon: Icons.swap_horiz_rounded,
@@ -162,24 +252,289 @@ class BoardPage extends StatelessWidget {
     final List<OralTask> itinerary = module.byType('itinerary');
 
     return <Widget>[
-      SectionHeader(
+      _GroupHeader(
         title: context.t('oral.random'),
-        subtitle: '${random.length} ${context.t('board.unit.tasks')}',
+        trailing: '${random.length} ${context.t('board.unit.tasks')}',
       ),
+      const SizedBox(height: AppSpace.sm),
       _OralCard(tasks: random),
-      const SizedBox(height: AppSpace.section),
-      SectionHeader(
+      const SizedBox(height: AppSpace.lg),
+      _GroupHeader(
         title: context.t('oral.guide'),
-        subtitle: '${guide.length} ${context.t('board.unit.tasks')}',
+        trailing: '${guide.length} ${context.t('board.unit.tasks')}',
       ),
+      const SizedBox(height: AppSpace.sm),
       _OralCard(tasks: guide),
-      const SizedBox(height: AppSpace.section),
-      SectionHeader(
+      const SizedBox(height: AppSpace.lg),
+      _GroupHeader(
         title: context.t('oral.itinerary'),
-        subtitle: '${itinerary.length} ${context.t('board.unit.tasks')}',
+        trailing: '${itinerary.length} ${context.t('board.unit.tasks')}',
       ),
+      const SizedBox(height: AppSpace.sm),
       _OralCard(tasks: itinerary),
     ];
+  }
+}
+
+class _Progress {
+  const _Progress(this.done, this.total);
+
+  final int done;
+  final int total;
+}
+
+// ---------------------------------------------------------------------------
+// 页首封面与站点衔接
+// ---------------------------------------------------------------------------
+
+class _BoardHero extends StatelessWidget {
+  const _BoardHero({
+    required this.board,
+    required this.countLine,
+    required this.done,
+    required this.total,
+  });
+
+  final BoardId board;
+  final String countLine;
+  final int done;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final double ratio = total == 0 ? 0 : (done / total).clamp(0.0, 1.0);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: Container(
+        decoration: BoxDecoration(color: p.primary),
+        child: Stack(
+          children: <Widget>[
+            Positioned(
+              right: -10,
+              top: -28,
+              child: ExcludeSemantics(
+                child: Text(
+                  '${board.index + 1}'.padLeft(2, '0'),
+                  style: const TextStyle(
+                    fontSize: 118,
+                    height: 1,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -4,
+                    color: Color(0x1AFFFFFF),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(AppSpace.xl),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: p.onPrimary.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          _boardIcon(board),
+                          size: 18,
+                          color: p.onPrimary,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpace.sm),
+                      Expanded(
+                        child: Text(
+                          context.t('${board.l10nKey}.kicker'),
+                          style: context.tt.labelSmall?.copyWith(
+                            color: p.onPrimary.withValues(alpha: 0.9),
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.9,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpace.lg),
+                  Text(
+                    context.t('${board.l10nKey}.title'),
+                    style: context.tt.headlineLarge?.copyWith(
+                      color: p.onPrimary,
+                      fontWeight: FontWeight.w700,
+                      height: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.sm),
+                  Text(
+                    context.t('${board.l10nKey}.lead'),
+                    style: context.tt.bodyMedium?.copyWith(
+                      color: p.onPrimary.withValues(alpha: 0.86),
+                      height: 1.65,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.lg),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          countLine,
+                          style: context.tt.labelSmall?.copyWith(
+                            color: p.onPrimary.withValues(alpha: 0.9),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        context
+                            .t('home.route.done')
+                            .replaceAll('{done}', '$done')
+                            .replaceAll('{total}', '$total'),
+                        style: context.tt.labelSmall?.copyWith(
+                          color: p.onPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpace.sm),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    child: SizedBox(
+                      height: 5,
+                      child: Stack(
+                        children: <Widget>[
+                          Container(
+                            color: p.onPrimary.withValues(alpha: 0.22),
+                          ),
+                          FractionallySizedBox(
+                            widthFactor: ratio,
+                            child: Container(color: p.onPrimary),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NextStepCard extends StatelessWidget {
+  const _NextStepCard({required this.board});
+
+  final BoardId board;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final BoardId next =
+        BoardId.values[(board.index + 1) % BoardId.values.length];
+    return Material(
+      color: p.primarySoft,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Routes.openBoard(context, next),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.lg),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: p.surface,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(_boardIcon(next), size: 19, color: p.primary),
+              ),
+              const SizedBox(width: AppSpace.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      context.t('board.next'),
+                      style: context.tt.labelSmall?.copyWith(
+                        color: p.inkSecondary,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      context.t('${next.l10nKey}.title'),
+                      style: context.tt.titleMedium?.copyWith(
+                        color: p.ink,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.arrow_forward_rounded, size: 20, color: p.primary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+IconData _boardIcon(BoardId board) {
+  switch (board) {
+    case BoardId.expressions:
+      return Icons.chat_bubble_outline_rounded;
+    case BoardId.guide:
+      return Icons.headphones_rounded;
+    case BoardId.dialogue:
+      return Icons.forum_outlined;
+    case BoardId.oral:
+      return Icons.mic_none_rounded;
+  }
+}
+
+class _GroupHeader extends StatelessWidget {
+  const _GroupHeader({required this.title, required this.trailing});
+
+  final String title;
+  final String trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Row(
+      children: <Widget>[
+        Flexible(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.tt.titleSmall?.copyWith(
+              color: p.ink,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpace.sm),
+        Expanded(
+          child: Container(height: 1, color: p.lineSoft),
+        ),
+        const SizedBox(width: AppSpace.sm),
+        Text(
+          trailing,
+          style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+        ),
+      ],
+    );
   }
 }
 
@@ -188,10 +543,15 @@ class BoardPage extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _ExpressionGroupCard extends StatelessWidget {
-  const _ExpressionGroupCard({required this.index, required this.group});
+  const _ExpressionGroupCard({
+    required this.index,
+    required this.group,
+    required this.done,
+  });
 
   final int index;
   final ExpressionGroup group;
+  final int done;
 
   @override
   Widget build(BuildContext context) {
@@ -229,8 +589,13 @@ class _ExpressionGroupCard extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(width: AppSpace.xs),
+              AppTag(label: group.level, dense: true),
+              const SizedBox(width: AppSpace.xs),
               Text(
-                '${items.length} ${context.t('board.unit.items')}',
+                done > 0
+                    ? '$done/${items.length}'
+                    : '${items.length} ${context.t('board.unit.items')}',
                 style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
               ),
             ],
@@ -312,12 +677,14 @@ class _GuideRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final List<String> parts = <String>[
+      if (_placeLabel(script.city).isNotEmpty) _placeLabel(script.city),
+      '${script.sentences.length} ${context.t('board.unit.items')}',
+      if (script.level.isNotEmpty) script.level,
+    ];
     return AppListTile(
       title: script.title.zh,
-      subtitle:
-          '${script.kind != 'attraction' ? context.t('board.guide.title') : context.t('detail.scriptOf')}'
-          ' · ${_cityLabel(context, script.city)} · '
-          '${script.sentences.length} ${context.t('board.unit.items')}',
+      subtitle: parts.join(' · '),
       showDivider: showDivider,
       leading: GuideThumb(id: script.id, size: 48),
       trailing: Icon(
@@ -327,19 +694,6 @@ class _GuideRow extends StatelessWidget {
       ),
       onTap: () => Routes.openGuide(context, script),
     );
-  }
-
-  String _cityLabel(BuildContext context, String city) {
-    switch (city) {
-      case 'kualalumpur':
-        return '吉隆坡';
-      case 'penang':
-        return '槟城';
-      case 'melaka':
-        return '马六甲';
-      default:
-        return city;
-    }
   }
 }
 
@@ -353,8 +707,8 @@ class _DialogueRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppListTile(
       title: scene.title.zh,
-      subtitle: '${scene.exchanges.length} '
-          '${context.t('board.unit.exchanges')}',
+      subtitle: '${_dialogueTopicLabel(context, scene.topic)} · '
+          '${scene.exchanges.length} ${context.t('board.unit.exchanges')}',
       showDivider: showDivider,
       leading: SceneThumb(topic: scene.topic, size: 48),
       trailing: Icon(
@@ -365,6 +719,56 @@ class _DialogueRow extends StatelessWidget {
       onTap: () => Routes.openDialogue(context, scene),
     );
   }
+}
+
+String _placeLabel(String city) {
+  switch (city.toLowerCase()) {
+    case 'kualalumpur':
+    case 'kuala lumpur':
+      return '吉隆坡';
+    case 'penang':
+      return '槟城';
+    case 'melaka':
+      return '马六甲';
+    case 'sabah':
+      return '沙巴';
+    case 'sarawak':
+      return '砂拉越';
+    case 'terengganu':
+      return '登嘉楼';
+    case 'kelantan':
+      return '吉兰丹';
+    default:
+      return city;
+  }
+}
+
+String _guideKindLabel(BuildContext context, String kind) {
+  switch (kind) {
+    case 'attraction':
+    case 'specialty':
+    case 'food':
+    case 'craft':
+    case 'service':
+      return context.t('guide.kind.$kind');
+    default:
+      return kind;
+  }
+}
+
+String _dialogueLevelLabel(BuildContext context, String level) {
+  switch (level) {
+    case 'A1':
+      return context.t('board.dialogue.group.a1');
+    case 'A2':
+      return context.t('board.dialogue.group.a2');
+    default:
+      return level;
+  }
+}
+
+String _dialogueTopicLabel(BuildContext context, String topic) {
+  return dialogueTopicLabel(topic) == topic ? topic : context.t('topic.$topic');
 }
 
 /// 对话主题的中文标签。主题是内容契约里的固定枚举，所以写在 UI 侧即可。
@@ -378,6 +782,22 @@ String dialogueTopicLabel(String topic) {
       return '时间';
     case 'food':
       return '点菜';
+    case 'checkin':
+      return '入住';
+    case 'room':
+      return '客房';
+    case 'dining':
+      return '用餐';
+    case 'shopping':
+      return '购物';
+    case 'pickup':
+      return '接送';
+    case 'taxi':
+      return '打车';
+    case 'clinic':
+      return '看诊';
+    case 'bank':
+      return '银行';
     default:
       return topic;
   }

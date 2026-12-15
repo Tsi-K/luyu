@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/app_language.dart';
 import '../../core/router.dart';
 import '../../content/content_models.dart';
 import '../../content/guide_photo.dart';
@@ -10,11 +11,12 @@ import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_list_tile.dart';
+import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/placeholders.dart';
 import '../../design/widgets/section_header.dart';
-import 'board_grid.dart';
+import 'learning_route.dart';
 
-/// 首页：今日任务 + 继续学习 + 场景推荐。
+/// 首页：先给一句能马上用的中文，再沿着「学 → 练 → 用」的路线往下走。
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -33,6 +35,58 @@ class HomePage extends StatelessWidget {
     return name == null || name.isEmpty ? '你好' : '你好，$name';
   }
 
+  _TodayLine? _pickTodayLine(
+    ContentBundle content,
+    LearningController learning,
+    String roleId,
+  ) {
+    final List<ExpressionGroup> groups =
+        content.expressions.groups.toList(growable: false)
+          ..sort((ExpressionGroup a, ExpressionGroup b) => a.order - b.order);
+    final List<ExpressionGroup> ordered = <ExpressionGroup>[
+      ...groups.where((ExpressionGroup g) =>
+          _preferredGroupsForRole(roleId).contains(_groupKey(g.id))),
+      ...groups.where(
+          (ExpressionGroup g) =>
+              !_preferredGroupsForRole(roleId).contains(_groupKey(g.id))),
+    ];
+    _TodayLine? first;
+    for (final ExpressionGroup group in ordered) {
+      final List<ContentItem> items = group.items.toList(growable: false)
+        ..sort((ContentItem a, ContentItem b) => a.order - b.order);
+      for (final ContentItem item in items) {
+        first ??= _TodayLine(item: item, groupTitle: group.title.zh);
+        if (!learning.isItemDone(item.id)) {
+          return _TodayLine(item: item, groupTitle: group.title.zh);
+        }
+      }
+    }
+    return first;
+  }
+
+  /// 内容里的组 id 带 `exp.` 前缀，偏好表里只写语义名。
+  String _groupKey(String id) =>
+      id.startsWith('exp.') ? id.substring(4) : id;
+
+  /// 岗位相关的表达组排在前面，但不是只给这几组——其余照常往后排。
+  List<String> _preferredGroupsForRole(String roleId) {
+    switch (roleId) {
+      case 'guide':
+      case 'interpreter':
+        return <String>['tour', 'dining', 'shopping'];
+      case 'frontdesk':
+      case 'housekeeping':
+      case 'homestay':
+        return <String>['checkin', 'room', 'emergency'];
+      case 'fnb':
+        return <String>['dining', 'service'];
+      case 'retail':
+        return <String>['shopping', 'service'];
+      default:
+        return const <String>[];
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
@@ -40,6 +94,8 @@ class HomePage extends StatelessWidget {
     final ContentBundle content = ContentScope.of(context).bundle;
 
     final GuideScript resumeScript = content.guide.scripts.first;
+    final _TodayLine? todayLine =
+        _pickTodayLine(content, learning, context.settings.onboardingRoleId);
     final List<DialogueScene> recommended =
         content.dialogue.scenes.take(6).toList(growable: false);
     final int doneScenes = content.dialogue.scenes
@@ -56,34 +112,30 @@ class HomePage extends StatelessWidget {
         bottom: false,
         child: AppScrollView(
           children: <Widget>[
-            // --- 顶部问候 -------------------------------------------------
+            // --- 品牌刊头 -------------------------------------------------
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
+                const BrandMark(size: 34),
+                const SizedBox(width: AppSpace.sm + 2),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        dateLine,
+                        context.t('app.name'),
+                        style: context.tt.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.4,
+                          height: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        context.t('app.subtitle'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: context.tt.labelSmall?.copyWith(
                           color: p.inkMuted,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpace.xs),
-                      Text(
-                        _greeting(context),
-                        style: context.tt.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '${context.t('home.streak')} '
-                        '${learning.streakDays} ${context.t('home.days')}',
-                        style: context.tt.bodySmall?.copyWith(
-                          color: p.inkSecondary,
                         ),
                       ),
                     ],
@@ -97,7 +149,7 @@ class HomePage extends StatelessWidget {
                             .take(2)
                             .toString() ??
                         '旅',
-                    size: 48,
+                    size: 44,
                     toneIndex: 1,
                   ),
                 ),
@@ -105,16 +157,68 @@ class HomePage extends StatelessWidget {
             ),
             const SizedBox(height: AppSpace.xl),
 
+            // --- 问候 -----------------------------------------------------
+            Text(
+              dateLine,
+              style: context.tt.labelSmall?.copyWith(
+                color: p.inkMuted,
+                letterSpacing: 1.2,
+              ),
+            ),
+            const SizedBox(height: AppSpace.xs),
+            Text(
+              _greeting(context),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: context.tt.headlineLarge?.copyWith(
+                fontWeight: FontWeight.w600,
+                height: 1.15,
+              ),
+            ),
+            const SizedBox(height: AppSpace.sm),
+            Row(
+              children: <Widget>[
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: p.clay,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: AppSpace.sm),
+                Text(
+                  '${context.t('home.streak')} '
+                  '${learning.streakDays} ${context.t('home.days')}',
+                  style: context.tt.bodySmall?.copyWith(
+                    color: p.inkSecondary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpace.lg),
+
             // --- 继续上次的课 ---------------------------------------------
             _ResumeCard(script: resumeScript),
-            const SizedBox(height: AppSpace.section),
+            const SizedBox(height: AppSpace.xl + 4),
 
-            // --- 四板块 ---------------------------------------------------
+            // --- 今日开口一句 ---------------------------------------------
+            if (todayLine != null) ...<Widget>[
+              _TodayLineCard(
+                item: todayLine.item,
+                groupTitle: todayLine.groupTitle,
+              ),
+              const SizedBox(height: AppSpace.section),
+            ],
+
+            // --- 学习路线 -------------------------------------------------
             SectionHeader(
-              title: context.t('board.section'),
-              subtitle: '${content.itemCount} 条内容',
+              kicker: context.t('home.route.kicker'),
+              title: context.t('home.route.title'),
+              subtitle: context.t('home.route.lead'),
             ),
-            BoardGrid(bundle: content),
+            const LearningRoute(),
             const SizedBox(height: AppSpace.section),
 
             // --- 口语训练台 -----------------------------------------------
@@ -183,60 +287,10 @@ class HomePage extends StatelessWidget {
             ),
             const SizedBox(height: AppSpace.section),
 
-            // --- 今日学习 -------------------------------------------------
-            SectionHeader(
-              title: context.t('home.todayTask'),
-              kicker: context.t('common.today'),
-              subtitle: context.t('home.localOnly'),
-            ),
-            AppCard(
-              padding: const EdgeInsets.all(AppSpace.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: MetricBlock(
-                          value: '${learning.todayMinutes}',
-                          unit: context.t('common.minutes'),
-                          label: context.t('home.todayMinutes'),
-                          color: p.primary,
-                        ),
-                      ),
-                      Container(
-                        width: AppStroke.hair,
-                        height: 34,
-                        color: p.line,
-                      ),
-                      Expanded(
-                        child: Center(
-                          child: MetricBlock(
-                            value: '${learning.todayActions}',
-                            unit: context.t('common.times'),
-                            label: context.t('home.todayActions'),
-                            color: p.clay,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpace.md),
-                  Text(
-                    context.t('home.recordHint'),
-                    style: context.tt.labelSmall?.copyWith(
-                      color: p.inkMuted,
-                      height: 1.6,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpace.section),
-
             // --- 场景推荐 -------------------------------------------------
             SectionHeader(
               title: context.t('home.recommend'),
+              subtitle: context.t('board.dialogue.kicker'),
               actionLabel: context.t('common.viewAll'),
               onAction: () => Routes.openCourses(context),
             ),
@@ -254,35 +308,64 @@ class HomePage extends StatelessWidget {
             ),
             const SizedBox(height: AppSpace.section),
 
-            // --- 本周目标 -------------------------------------------------
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: AppCard(
-                    tone: AppCardTone.muted,
-                    padding: const EdgeInsets.all(AppSpace.lg),
-                    child: MetricBlock(
-                      value: '${learning.weeklyMinutes}',
-                      unit: context.t('common.minutes'),
-                      label: context.t('home.weekGoal'),
-                      color: p.primary,
+            // --- 今日学习 -------------------------------------------------
+            SectionHeader(
+              title: context.t('home.todayTask'),
+              kicker: context.t('common.today'),
+              subtitle: context.t('home.localOnly'),
+            ),
+            AppCard(
+              tone: AppCardTone.muted,
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.lg,
+                AppSpace.lg,
+                AppSpace.lg,
+                AppSpace.md,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Expanded(
+                        child: MetricBlock(
+                          value: '${learning.todayMinutes}',
+                          unit: '/ ${context.settings.dailyGoalMinutes}',
+                          label: context.t('home.todayMinutes'),
+                          color: p.primary,
+                        ),
+                      ),
+                      _MetricDivider(color: p.line),
+                      Expanded(
+                        child: MetricBlock(
+                          value: '${learning.weeklyMinutes}',
+                          unit: context.t('common.minutes'),
+                          label: context.t('home.weekGoal'),
+                          color: p.primary,
+                        ),
+                      ),
+                      _MetricDivider(color: p.line),
+                      Expanded(
+                        child: MetricBlock(
+                          value: '$doneScenes',
+                          unit: '/ ${content.dialogue.scenes.length}',
+                          label: context.t('progress.scenesDone'),
+                          color: p.clay,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpace.md),
+                  Text(
+                    context.t('home.recordHint'),
+                    style: context.tt.labelSmall?.copyWith(
+                      color: p.inkMuted,
+                      height: 1.5,
                     ),
                   ),
-                ),
-                const SizedBox(width: AppSpace.md),
-                Expanded(
-                  child: AppCard(
-                    tone: AppCardTone.muted,
-                    padding: const EdgeInsets.all(AppSpace.lg),
-                    child: MetricBlock(
-                      value: '$doneScenes',
-                      unit: '/ ${content.dialogue.scenes.length}',
-                      label: context.t('progress.scenesDone'),
-                      color: p.clay,
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: AppSpace.x2l),
             Center(
@@ -296,7 +379,139 @@ class HomePage extends StatelessWidget {
       ),
     );
   }
+}
 
+class _TodayLine {
+  const _TodayLine({required this.item, required this.groupTitle});
+
+  final ContentItem item;
+  final String groupTitle;
+}
+
+class _MetricDivider extends StatelessWidget {
+  const _MetricDivider({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: AppStroke.hair,
+      height: 34,
+      margin: const EdgeInsets.symmetric(horizontal: AppSpace.xs),
+      color: color,
+    );
+  }
+}
+
+/// 今日开口一句：挑一句还没学过的表达，直接从「听」进入跟读。
+class _TodayLineCard extends StatelessWidget {
+  const _TodayLineCard({required this.item, required this.groupTitle});
+
+  final ContentItem item;
+  final String groupTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final String aux = switch (context.language) {
+      AppLanguage.zh => item.text.en.isNotEmpty ? item.text.en : item.text.ms,
+      AppLanguage.en => item.text.en.isNotEmpty ? item.text.en : item.text.ms,
+      AppLanguage.ms => item.text.ms.isNotEmpty ? item.text.ms : item.text.en,
+    };
+    return AppCard(
+      padding: EdgeInsets.zero,
+      clip: true,
+      onTap: () => Routes.openExpression(context, item),
+      child: Stack(
+        children: <Widget>[
+          Positioned(
+            right: 6,
+            top: -30,
+            child: IgnorePointer(
+              child: Text(
+                '“',
+                style: TextStyle(
+                  fontSize: 132,
+                  height: 1,
+                  fontWeight: FontWeight.w700,
+                  color: p.accentSoft,
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(AppSpace.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    AppTag(
+                      label: context.t('home.todayLine'),
+                      tone: AppTagTone.sand,
+                      icon: Icons.wb_sunny_outlined,
+                    ),
+                    const Spacer(),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 18,
+                      color: p.primary,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpace.lg),
+                Text(
+                  item.text.zh,
+                  style: context.tt.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    height: 1.35,
+                  ),
+                ),
+                if (item.text.pinyin.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 6),
+                  Text(
+                    item.text.pinyin,
+                    style: context.tt.bodyMedium?.copyWith(
+                      color: p.inkMuted,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                ],
+                if (aux.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 4),
+                  Text(
+                    aux,
+                    style: context.tt.bodySmall?.copyWith(
+                      color: p.inkSecondary,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpace.lg),
+                Row(
+                  children: <Widget>[
+                    Icon(Icons.graphic_eq_rounded, size: 16, color: p.primary),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        context.t('home.todayLineHint'),
+                        style: context.tt.labelSmall?.copyWith(
+                          color: p.inkMuted,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpace.sm),
+                    AppTag(label: groupTitle, dense: true),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// 继续学习卡片：真实讲解稿封面 + 标题。
@@ -314,12 +529,12 @@ class _ResumeCard extends StatelessWidget {
       clip: true,
       onTap: () => Routes.openGuide(context, script),
       child: SizedBox(
-        height: 196,
+        height: 204,
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
             if (hasImage)
-              GuidePhoto(id: script.id, height: 196, borderRadius: 0)
+              GuidePhoto(id: script.id, height: 204, borderRadius: 0)
             else
               ColoredBox(color: p.primary),
             const DecoratedBox(
@@ -327,7 +542,34 @@ class _ResumeCard extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: <Color>[Colors.transparent, Color(0xB3000000)],
+                  stops: <double>[0, 0.45, 1],
+                  colors: <Color>[
+                    Color(0x66000000),
+                    Color(0x1A000000),
+                    Color(0xCC000000),
+                  ],
+                ),
+              ),
+            ),
+            Positioned(
+              left: AppSpace.md,
+              top: AppSpace.md,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.sm + 2,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.42),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                child: Text(
+                  context.t('board.guide.kicker'),
+                  style: context.tt.labelSmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.4,
+                  ),
                 ),
               ),
             ),

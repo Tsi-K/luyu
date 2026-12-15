@@ -25,7 +25,16 @@ python tools/migrate_docx.py             # 原 docx 变了就重跑这一步，�
 | `media.json` | 媒体清单：`items` 里带 `audio` / `image` 字段的路径 | — |
 | `manifest.json` | 内容版本号 + 各模块 id 列表（加载校验锚点） | — |
 
-合计 **642 条**。构建报告在 `content/report/content_report.md`，当前 `0 错误 / 2 警告`（2 条换汇语境的人民币货币提醒；63 条口语示例答案已补齐）。分批新增语料可用 `python tools/import_v03.py` 幂等合入 xlsx。
+合计 **642 条条目**：四个学习板块共 342 条（90 + 129 + 60 + 63），词表 300 词。构建报告在 `content/report/content_report.md`，当前 `0 错误 / 2 警告`（2 条换汇语境的人民币货币提醒；63 条口语示例答案已补齐）。分批新增语料可用 `python tools/import_v03.py` 幂等合入 xlsx。
+
+### 跨板块关系（不写入内容 JSON）
+
+四个板块之间有教学先后，但内容模块本身不互相复制。关系全部集中在 `lib/content/learning_relations.dart` 的纯函数里，页面只负责展示入口：
+
+- **常用表达 → 情景对话 / 导览讲解**：`checkin` / `room` / `dining` / `shopping` 四组表达对应同名话题对话；`tour`（导游带团）对应第一篇景点讲解。真实分组 id 带 `exp.` 前缀，关系函数会先归一为语义名。
+- **情景对话 → 常用表达**：同主题对话会推荐该组表达的前 3 句。
+- **导览讲解 → 口语闯关**：用讲解稿 slug 与 `guidePractice` 任务的 `sourceRef` 末尾片段对齐（当前 24 篇讲解中 20 篇有对应练习题）；`GuidePracticePage` 与 `OralTaskPage` 互相给出「去练这一篇 / 这一题来自讲解」入口。
+- **内容种子用量**：首页「今日开口一句」从岗位推荐分组里取一句未完成的表达；岗位 / 水平 / 每日目标由引导页写入 `SettingsController` 并持久化。不改内容 JSON 结构，也不需要迁移学习记录。
 
 ## 字段约定（写 xlsx 时对照）
 

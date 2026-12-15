@@ -1,9 +1,10 @@
 # 素材清单 · MATERIALS
 
-首版**没有任何外链图片、字体文件或音频**。所有视觉元素都是代码绘制（`CustomPainter` + 色块 + Material 图标），
-因此包体最小、离线可用、也不存在版权不明的素材。
+当前已接入 **22 张授权照片**（10 张讲解配图 + 12 张情景配图，来源与许可见 `docs/IMAGE_CREDITS.md`）、
+**723 条 Edge TTS 演示音**与 **300 词词表**；其余封面、引导页配图、空状态插画与品牌插画仍是代码绘制占位
+（`CustomPainter` + 色块 + Material 图标），不嵌字体文件。包体离线可用，已有素材均登记来源。
 
-下面是接入真实素材时需要补齐的清单。每条都写了**规格**和**落位**，交付时按此验收。
+下面仍是需要继续补齐 / 替换的素材清单。每条都写了**规格**和**落位**，交付时按此验收。
 
 ---
 
@@ -16,7 +17,7 @@
 | 1.3 | 空状态插画（无收藏 / 无结果 / 完成） | 3 | 1:1，≥800×800，单色可换 | `assets/illustrations/empty_*.webp` |
 | 1.4 | 品牌标记 | 1 | SVG 矢量，44×44 与 1024×1024 两版 | 替换 `BrandMark` |
 
-| 1.5 | 内容插图：景点/美食/手工艺/服务 24 篇 | 10 已有 + 14 待补 | 16:9，≥1600×900（美食/手工艺 1:1 亦可） | 已有：`gd_klcc` / `gd_merdeka` / `gd_tanjungaru` / `gd_tunkuabdulrahman` / `gd_peranakan` / `gd_bakkutteh` / `gd_satay` / `gd_nyonya` / `gd_musangking` / `gd_pewter`；待补：`gd_penanghill` / `gd_georgetown` / `gd_kekloksi` / `gd_stadthuys` / `gd_jonker` / `gd_kinabalu` / `gd_kuching` / `gd_nasilemak` / `gd_laksa` / `gd_tehtarik` / `gd_batik` / `gd_songket` / `gd_batuferringhi` / `gd_afamosa`，media.json `images` 键为脚本 id |
+| 1.5 | 内容插图：景点/美食/手工艺/服务 24 篇 | 10 已有 + 14 待补 | 16:9，≥1600×900（美食/手工艺 1:1 亦可） | 已有：`gd_klcc` / `gd_merdeka` / `gd_tanjungaru` / `gd_tunkuabdulrahman` / `gd_peranakan` / `gd_bakkutteh` / `gd_satay` / `gd_nyonya` / `gd_musangking` / `gd_pewter`；待补：`gd_penanghill` / `gd_georgetown` / `gd_kekloksi` / `gd_stadthuys` / `gd_jonker` / `gd_kinabalu` / `gd_kuching` / `gd_nasilemak` / `gd_laksa` / `gd_tehtarik` / `gd_batik` / `gd_songket` / `gd_batuferringhi` / `gd_afamosa`，media.json `images` 键为脚本 id。已有图片的来源与许可逐张记在 `docs/IMAGE_CREDITS.md` |
 | 1.6 | 情景对话场景配图（12 个话题） | 12 已有 | 16:9，≥1200×800，JPEG，单张 ≤ 350 KB | 已有：`assets/images/scene/<topic>.jpg`（directions / payment / time / food / checkin / room / dining / shopping / pickup / taxi / clinic / bank）；来源与许可见 `docs/IMAGE_CREDITS.md` 情景配图一节 |
 
 > 风格要求：与现有 tokens 同一色系（绿松石 + 暖砂 + 赭红点缀），扁平 + 轻微肌理，
@@ -25,7 +26,7 @@
 
 ## 2. 音频（优先级 P0）
 
-当前 642 条内容里，可配音的句子共 **723 条**：常用表达 90 句 + 对话 164 条（60 问句 + 104 答句）
+当前 642 条条目（342 条板块内容 + 300 词词表）里，可配音的句子共 **723 条**：常用表达 90 句 + 对话 164 条（60 问句 + 104 答句）
 + 讲解句 129 句 + 随机问答 40 题 + 词表 300 词。命名与映射写在 `assets/content/media.json`：
 
 ```json
@@ -60,7 +61,7 @@
 
 ## 4. 字体授权（优先级 P1）
 
-首版用系统字体栈，零字体文件。正式版若要统一多端字形：
+目前用系统字体栈，零字体文件。正式版若要统一多端字形：
 
 | 用途 | 建议 | 授权 | 注意事项 |
 | --- | --- | --- | --- |

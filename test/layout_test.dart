@@ -8,7 +8,6 @@ import 'package:luyu/design/tokens.dart';
 import 'package:luyu/design/widgets/app_card.dart';
 import 'package:luyu/design/widgets/app_chrome.dart';
 import 'package:luyu/design/widgets/app_device_frame.dart';
-import 'package:luyu/design/widgets/placeholders.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 两档视口的冒烟 + 对齐测试。
@@ -92,7 +91,7 @@ void main() {
     expect(find.textContaining('跳过'), findsOneWidget);
     final double pageLeft = contentLeftFor(viewport);
     expect(
-      tester.getTopLeft(find.byType(SceneCover).first).dx,
+      tester.getTopLeft(find.byKey(const Key('onboarding.hero')).first).dx,
       moreOrLessEquals(pageLeft),
       reason: '引导页横幅应与正文左边界对齐（不再被拉到整屏宽）',
     );

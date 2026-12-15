@@ -42,6 +42,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   void _goNext() {
     if (_index >= _pageCount - 1) {
+      context.settings.saveOnboardingProfile(
+        roleId: _roleId,
+        level: _level.code,
+        goalMinutes: _goalMinutes,
+      );
       Routes.enterApp(context);
       return;
     }
@@ -103,6 +108,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   _IntroSlide(
                     title: context.t('onboard.title1'),
                     body: context.t('onboard.body1'),
+                    asset: 'assets/images/guide/klcc.jpg',
                     toneIndex: 0,
                     variant: 3,
                     icon: Icons.account_balance_outlined,
@@ -115,6 +121,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   _IntroSlide(
                     title: context.t('onboard.title2'),
                     body: context.t('onboard.body2'),
+                    asset: 'assets/images/scene/checkin.jpg',
                     toneIndex: 1,
                     variant: 2,
                     icon: Icons.public_rounded,
@@ -131,6 +138,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   _IntroSlide(
                     title: context.t('onboard.title3'),
                     body: context.t('onboard.body3'),
+                    asset: 'assets/images/scene/dining.jpg',
                     toneIndex: 3,
                     variant: 0,
                     icon: Icons.trending_up_rounded,
@@ -202,6 +210,7 @@ class _IntroSlide extends StatelessWidget {
   const _IntroSlide({
     required this.title,
     required this.body,
+    required this.asset,
     required this.toneIndex,
     required this.variant,
     required this.icon,
@@ -210,6 +219,7 @@ class _IntroSlide extends StatelessWidget {
 
   final String title;
   final String body;
+  final String asset;
   final int toneIndex;
   final int variant;
   final IconData icon;
@@ -228,28 +238,11 @@ class _IntroSlide extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          SceneCover(
-            tone: CoverPalette.byIndex(toneIndex),
+          _IntroHero(
+            asset: asset,
+            toneIndex: toneIndex,
             variant: variant,
-            height: 232,
-            width: double.infinity,
-            radius: AppRadius.lg,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpace.xl),
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: fade(Colors.white, 0.2),
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    border: Border.all(color: fade(Colors.white, 0.28)),
-                  ),
-                  child: Icon(icon, color: Colors.white, size: 22),
-                ),
-              ),
-            ),
+            icon: icon,
           ),
           const SizedBox(height: AppSpace.x3l),
           Text(
@@ -272,6 +265,95 @@ class _IntroSlide extends StatelessWidget {
                 .toList(),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _IntroHero extends StatelessWidget {
+  const _IntroHero({
+    required this.asset,
+    required this.toneIndex,
+    required this.variant,
+    required this.icon,
+  });
+
+  final String asset;
+  final int toneIndex;
+  final int variant;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      key: const Key('onboarding.hero'),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: SizedBox(
+        height: 232,
+        width: double.infinity,
+        child: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            Image.asset(
+              asset,
+              fit: BoxFit.cover,
+              errorBuilder:
+                  (BuildContext context, Object error, StackTrace? stack) {
+                return SceneCover(
+                  tone: CoverPalette.byIndex(toneIndex),
+                  variant: variant,
+                  height: 232,
+                  width: double.infinity,
+                  radius: AppRadius.lg,
+                  child: const SizedBox.shrink(),
+                );
+              },
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: <Color>[
+                    Colors.black.withValues(alpha: 0.34),
+                    Colors.transparent,
+                    Colors.black.withValues(alpha: 0.42),
+                  ],
+                  stops: const <double>[0, 0.45, 1],
+                ),
+              ),
+            ),
+            Positioned(
+              left: AppSpace.xl,
+              top: AppSpace.xl,
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: fade(Colors.white, 0.2),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  border: Border.all(color: fade(Colors.white, 0.28)),
+                ),
+                child: Icon(icon, color: Colors.white, size: 22),
+              ),
+            ),
+            Positioned(
+              left: AppSpace.xl,
+              bottom: AppSpace.lg,
+              child: Text(
+                'LUYU · 旅语',
+                style: context.tt.labelSmall?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.6,
+                  shadows: const <Shadow>[
+                    Shadow(color: Colors.black26, blurRadius: 8),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

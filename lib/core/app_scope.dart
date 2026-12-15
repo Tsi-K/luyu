@@ -48,6 +48,9 @@ class SettingsController extends ChangeNotifier {
     double speechRate = 0.9,
     double textScale = AppTextScales.standard,
     bool recognitionEnabled = true,
+    String onboardingRoleId = 'guide',
+    String onboardingLevel = 'A1',
+    int dailyGoalMinutes = 10,
   })  : _store = store,
         _language = language,
         _themeMode = themeMode,
@@ -55,7 +58,10 @@ class SettingsController extends ChangeNotifier {
         _showPinyin = showPinyin,
         _speechRate = speechRate,
         _textScale = AppTextScales.clamp(textScale),
-        _recognitionEnabled = recognitionEnabled;
+        _recognitionEnabled = recognitionEnabled,
+        _onboardingRoleId = onboardingRoleId,
+        _onboardingLevel = onboardingLevel,
+        _dailyGoalMinutes = dailyGoalMinutes.clamp(5, 120);
 
   final JsonStore? _store;
   Future<void> _writeChain = Future<void>.value();
@@ -67,6 +73,9 @@ class SettingsController extends ChangeNotifier {
   double _speechRate;
   double _textScale;
   bool _recognitionEnabled;
+  String _onboardingRoleId;
+  String _onboardingLevel;
+  int _dailyGoalMinutes;
 
   AppLanguage get language => _language;
   ThemeMode get themeMode => _themeMode;
@@ -85,6 +94,11 @@ class SettingsController extends ChangeNotifier {
 
   /// 是否尝试把口头回答识别成文字（只作辅助显示，不参与评分）。
   bool get recognitionEnabled => _recognitionEnabled;
+
+  /// 引导页选择的岗位、自评水平与每日目标；未重新设置时保持不变。
+  String get onboardingRoleId => _onboardingRoleId;
+  String get onboardingLevel => _onboardingLevel;
+  int get dailyGoalMinutes => _dailyGoalMinutes;
 
   Strings get strings => Strings(_language);
 
@@ -127,6 +141,18 @@ class SettingsController extends ChangeNotifier {
       if (recognition is bool) {
         _recognitionEnabled = recognition;
       }
+      final String role = decoded['onboardingRoleId'] as String? ?? '';
+      if (role.isNotEmpty) {
+        _onboardingRoleId = role;
+      }
+      final String level = decoded['onboardingLevel'] as String? ?? '';
+      if (const <String>{'A0', 'A1', 'A2'}.contains(level)) {
+        _onboardingLevel = level;
+      }
+      final Object? goal = decoded['dailyGoalMinutes'];
+      if (goal is num) {
+        _dailyGoalMinutes = goal.toInt().clamp(5, 120);
+      }
       notifyListeners();
     } catch (_) {
       // 存档损坏就忽略，别让启动失败。
@@ -146,6 +172,9 @@ class SettingsController extends ChangeNotifier {
       'speechRate': _speechRate,
       'textScale': _textScale,
       'recognitionEnabled': _recognitionEnabled,
+      'onboardingRoleId': _onboardingRoleId,
+      'onboardingLevel': _onboardingLevel,
+      'dailyGoalMinutes': _dailyGoalMinutes,
     });
     _writeChain =
         _writeChain.then((_) => store.write(encoded)).catchError((Object _) {});
@@ -185,6 +214,28 @@ class SettingsController extends ChangeNotifier {
       return;
     }
     _recognitionEnabled = value;
+    notifyListeners();
+    _persist();
+  }
+
+  /// 引导页结束时的三项初始设置，和其余偏好一起存在本地。
+  void saveOnboardingProfile({
+    required String roleId,
+    required String level,
+    required int goalMinutes,
+  }) {
+    final String role = roleId.trim().isEmpty ? 'guide' : roleId.trim();
+    final String safeLevel =
+        const <String>{'A0', 'A1', 'A2'}.contains(level) ? level : 'A1';
+    final int goal = goalMinutes.clamp(5, 120);
+    if (role == _onboardingRoleId &&
+        safeLevel == _onboardingLevel &&
+        goal == _dailyGoalMinutes) {
+      return;
+    }
+    _onboardingRoleId = role;
+    _onboardingLevel = safeLevel;
+    _dailyGoalMinutes = goal;
     notifyListeners();
     _persist();
   }
