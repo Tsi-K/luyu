@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
-import '../../data/mock_data.dart';
+import '../../content/content_models.dart';
+import '../../content/content_scope.dart';
+import '../../core/router.dart';
 import '../../data/models.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
@@ -20,9 +22,12 @@ import '../../design/widgets/app_tag.dart';
 /// 交互取舍：不做左右滑卡（与返回手势冲突），改为两个明确按钮
 /// 「再练一次 / 认识了」，让非母语学习者每一步都知道会发生什么。
 class VocabPage extends StatefulWidget {
-  const VocabPage({super.key, this.sceneId});
+  const VocabPage({super.key, this.sceneId, this.review = false});
 
   final String? sceneId;
+
+  /// true = 只复习今天到期的生词（SRS 队列）；false = 浏览全部词表。
+  final bool review;
 
   @override
   State<VocabPage> createState() => _VocabPageState();
@@ -39,26 +44,33 @@ class _VocabPageState extends State<VocabPage>
   int _known = 0;
   bool _finished = false;
 
-  List<Vocab> get _cards {
-    if (widget.sceneId == null) {
-      return MockData.vocab;
-    }
-    final Scene? scene = _sceneOrNull();
-    if (scene == null) {
-      return MockData.vocab;
-    }
-    return MockData.vocab
-        .where((Vocab v) => scene.vocabIds.contains(v.id))
+  List<Vocab> _allCards() {
+    final ContentBundle bundle = ContentScope.of(context).bundle;
+    return bundle.lexicon.entries
+        .map((LexiconEntry e) => Vocab(
+              id: e.id,
+              zh: e.zh,
+              pinyin: e.pinyin,
+              pos: e.pos.isEmpty ? '词' : e.pos,
+              en: e.en,
+              ms: e.ms,
+              exampleZh: e.example,
+              exampleEn: '',
+              exampleMs: '',
+              sceneId: e.refId,
+            ))
         .toList(growable: false);
   }
 
-  Scene? _sceneOrNull() {
-    for (final Scene s in MockData.scenes) {
-      if (s.id == widget.sceneId) {
-        return s;
-      }
+  List<Vocab> _cardsOf() {
+    final List<Vocab> all = _allCards();
+    if (!widget.review) {
+      return all;
     }
-    return null;
+    final Set<String> due = context.learning.dueVocabIds.toSet();
+    final List<Vocab> queue =
+        all.where((Vocab v) => due.contains(v.id)).toList(growable: false);
+    return queue.isEmpty ? all : queue;
   }
 
   @override
@@ -79,17 +91,19 @@ class _VocabPageState extends State<VocabPage>
   }
 
   void _next({required bool known}) {
-    if (known) {
-      final List<Vocab> cards = _cards;
-      if (_index < cards.length) {
-        final Vocab v = cards[_index];
-        if (!context.learning.isSaved(v.id)) {
-          context.learning.toggleSaved(v.id);
-        }
+    final List<Vocab> cards = _cardsOf();
+    if (_index < cards.length) {
+      final Vocab v = cards[_index];
+      if (widget.review) {
+        context.learning.reviewVocab(v.id, known: known);
+      } else if (known) {
+        context.learning.saveVocab(v.id);
       }
+    }
+    if (known) {
       _known += 1;
     }
-    if (_index >= _cards.length - 1) {
+    if (_index >= cards.length - 1) {
       setState(() => _finished = true);
       return;
     }
@@ -119,7 +133,7 @@ class _VocabPageState extends State<VocabPage>
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    final List<Vocab> cards = _cards;
+    final List<Vocab> cards = _cardsOf();
 
     return Scaffold(
       backgroundColor: p.canvas,
@@ -129,11 +143,25 @@ class _VocabPageState extends State<VocabPage>
             AppTopBar(
               title: context.t('vocab.title'),
               subtitle: widget.sceneId == null
-                  ? '${cards.length} ${context.t('common.words')}'
-                  : _sceneOrNull()?.title.of(context.language),
+                  ? (widget.review
+                      ? '${context.learning.dueVocabCount} ${context.t('vocab.dueSuffix')}'
+                      : '${cards.length} ${context.t('common.words')}')
+                  : null,
               back: true,
               border: false,
               actions: <Widget>[
+                if (!widget.review && context.learning.dueVocabCount > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpace.sm),
+                    child: AppButton(
+                      label:
+                          '${context.t('vocab.reviewStart')} ${context.learning.dueVocabCount}',
+                      icon: Icons.replay_circle_filled_rounded,
+                      variant: AppButtonVariant.outline,
+                      size: AppButtonSize.sm,
+                      onPressed: () => Routes.openVocabReview(context),
+                    ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpace.sm),
                   child: AppButton(
@@ -470,11 +498,28 @@ class _VocabPickerSheetState extends State<_VocabPickerSheet> {
   }
 
   List<Vocab> _filtered() {
+    final List<Vocab> all = ContentScope.of(context)
+        .bundle
+        .lexicon
+        .entries
+        .map((LexiconEntry e) => Vocab(
+              id: e.id,
+              zh: e.zh,
+              pinyin: e.pinyin,
+              pos: e.pos.isEmpty ? '词' : e.pos,
+              en: e.en,
+              ms: e.ms,
+              exampleZh: e.example,
+              exampleEn: '',
+              exampleMs: '',
+              sceneId: e.refId,
+            ))
+        .toList(growable: false);
     final String q = _controller.text.trim().toLowerCase();
     if (q.isEmpty) {
-      return MockData.vocab;
+      return all;
     }
-    return MockData.vocab
+    return all
         .where((Vocab v) =>
             v.zh.contains(q) ||
             v.en.toLowerCase().contains(q) ||

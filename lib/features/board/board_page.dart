@@ -313,7 +313,7 @@ class _GuideRow extends StatelessWidget {
     return AppListTile(
       title: script.title.zh,
       subtitle:
-          '${script.kind == 'specialty' ? context.t('board.guide.title') : context.t('detail.scriptOf')}'
+          '${script.kind != 'attraction' ? context.t('board.guide.title') : context.t('detail.scriptOf')}'
           ' · ${_cityLabel(context, script.city)} · '
           '${script.sentences.length} ${context.t('board.unit.items')}',
       showDivider: showDivider,

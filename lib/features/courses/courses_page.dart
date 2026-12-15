@@ -53,11 +53,19 @@ class _CoursesPageState extends State<CoursesPage> {
     }).toList(growable: false);
   }
 
-  static const List<String> _topics = <String>[
+  static const List<String> _topicOrder = <String>[
     'directions',
-    'payment',
-    'time',
+    'checkin',
+    'room',
+    'dining',
     'food',
+    'shopping',
+    'payment',
+    'pickup',
+    'taxi',
+    'clinic',
+    'bank',
+    'time',
   ];
 
   void _clear() {
@@ -72,6 +80,13 @@ class _CoursesPageState extends State<CoursesPage> {
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     final ContentLoadResult content = ContentScope.of(context);
+    final Set<String> present = <String>{
+      for (final DialogueScene s in content.bundle.dialogue.scenes) s.topic,
+    };
+    final List<String> topics = <String>[
+      for (final String t in _topicOrder)
+        if (present.contains(t)) t,
+    ];
     final List<DialogueScene> scenes = _filter(content.bundle.dialogue.scenes);
 
     return Scaffold(
@@ -85,6 +100,62 @@ class _CoursesPageState extends State<CoursesPage> {
               subtitle: '情景对话 · 点开即可逐句听',
               back: !widget.embedded,
               border: false,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.page,
+                0,
+                AppSpace.page,
+                AppSpace.sm,
+              ),
+              child: AppCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.lg,
+                  vertical: AppSpace.md,
+                ),
+                onTap: () => Routes.openScenarios(context),
+                child: Row(
+                  children: <Widget>[
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: p.primary.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                      ),
+                      child: Icon(
+                        Icons.work_outline_rounded,
+                        size: 19,
+                        color: p.primary,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpace.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            context.t('scenario.title'),
+                            style: context.tt.bodyMedium
+                                ?.copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            context.t('scenario.entry'),
+                            style: context.tt.labelSmall
+                                ?.copyWith(color: p.inkMuted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: p.inkMuted,
+                      size: 20,
+                    ),
+                  ],
+                ),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.page),
@@ -112,7 +183,7 @@ class _CoursesPageState extends State<CoursesPage> {
                       selected: _topic == null,
                       onTap: () => setState(() => _topic = null),
                     ),
-                    for (final String topic in _topics)
+                    for (final String topic in topics)
                       Padding(
                         padding: const EdgeInsets.only(left: AppSpace.sm),
                         child: AppChoiceChip(
@@ -189,6 +260,22 @@ String _topicLabel(String topic) {
       return context_topic('时间');
     case 'food':
       return context_topic('点餐');
+    case 'checkin':
+      return context_topic('前台入住');
+    case 'room':
+      return context_topic('客房服务');
+    case 'dining':
+      return context_topic('餐厅点单');
+    case 'shopping':
+      return context_topic('免税购物');
+    case 'pickup':
+      return context_topic('导游接机');
+    case 'taxi':
+      return context_topic('打车');
+    case 'clinic':
+      return context_topic('就医买药');
+    case 'bank':
+      return context_topic('银行换汇');
     default:
       return context_topic('问路');
   }
@@ -205,6 +292,22 @@ IconData _topicIconData(String topic) {
       return Icons.schedule_rounded;
     case 'food':
       return Icons.restaurant_outlined;
+    case 'checkin':
+      return Icons.badge_outlined;
+    case 'room':
+      return Icons.cleaning_services_outlined;
+    case 'dining':
+      return Icons.menu_book_outlined;
+    case 'shopping':
+      return Icons.shopping_bag_outlined;
+    case 'pickup':
+      return Icons.airport_shuttle_outlined;
+    case 'taxi':
+      return Icons.local_taxi_outlined;
+    case 'clinic':
+      return Icons.local_hospital_outlined;
+    case 'bank':
+      return Icons.account_balance_outlined;
     default:
       return Icons.map_outlined;
   }

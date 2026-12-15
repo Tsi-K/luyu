@@ -1,0 +1,416 @@
+{
+  "dialogues": [
+    {
+      "id": "dlg.pickup",
+      "titleZh": "导游接机",
+      "titleEn": "Airport pickup",
+      "level": "A1",
+      "exchanges": [
+        {
+          "prompt": {
+            "zh": "请问您是来接我们的导游吗？",
+            "en": "Excuse me, are you the tour guide here to pick us up?",
+            "ms": "Maaf, adakah anda pemandu pelancong yang datang menjemput kami?"
+          },
+          "answers": [
+            {
+              "zh": "是的，欢迎来到吉隆坡，我举着您的名字牌。",
+              "en": "Yes, welcome to Kuala Lumpur. I'm holding a sign with your name on it.",
+              "ms": "Ya, selamat datang ke Kuala Lumpur. Saya memegang papan tanda nama anda."
+            },
+            {
+              "zh": "是的，我是本地导游，请跟我来。",
+              "en": "Yes, I'm your local guide. Please come with me.",
+              "ms": "Ya, saya pemandu tempatan anda. Sila ikut saya."
+            }
+          ]
+        },
+        {
+          "prompt": {
+            "zh": "我们的行李放在哪里？",
+            "en": "Where should we put our luggage?",
+            "ms": "Di manakah kami boleh letakkan bagasi kami?"
+          },
+          "answers": [
+            {
+              "zh": "行李请交给司机，他会放进后备箱。",
+              "en": "Please give your luggage to the driver. He'll put it in the boot.",
+              "ms": "Sila serahkan bagasi kepada pemandu. Dia akan memasukkannya ke dalam but kereta."
+            },
+            {
+              "zh": "请把行李放在推车上，我来帮您。",
+              "en": "Please put your luggage on the trolley. Let me help you.",
+              "ms": "Sila letakkan bagasi di atas troli. Biar saya tolong anda."
+            }
+          ]
+        },
+        {
+          "prompt": {
+            "zh": "我们现在直接去酒店吗？",
+            "en": "Are we going straight to the hotel now?",
+            "ms": "Adakah kita terus ke hotel sekarang?"
+          },
+          "answers": [
+            {
+              "zh": "是的，车已经在外面等我们了。",
+              "en": "Yes, the car is already waiting for us outside.",
+              "ms": "Ya, kereta sudah menunggu kita di luar."
+            },
+            {
+              "zh": "对，先送您回酒店休息一下。",
+              "en": "That's right. We'll take you to the hotel first so you can rest.",
+              "ms": "Betul, kami hantar anda ke hotel dahulu untuk berehat."
+            }
+          ]
+        },
+        {
+          "prompt": {
+            "zh": "从机场到酒店要多久？",
+            "en": "How long does it take from the airport to the hotel?",
+            "ms": "Berapa lama perjalanan dari lapangan terbang ke hotel?"
+          },
+          "answers": [
+            {
+              "zh": "不堵车的话，大约40分钟。",
+              "en": "About 40 minutes if there's no traffic.",
+              "ms": "Kira-kira 40 minit kalau tidak sesak."
+            },
+            {
+              "zh": "现在是下班高峰，可能要一个小时。",
+              "en": "It's rush hour now, so it may take an hour.",
+              "ms": "Sekarang waktu puncak selepas kerja, mungkin mengambil masa sejam."
+            }
+          ]
+        },
+        {
+          "prompt": {
+            "zh": "到了酒店以后，您会帮我办入住吗？",
+            "en": "Once we get to the hotel, will you help me check in?",
+            "ms": "Setelah sampai di hotel, adakah anda akan membantu saya mendaftar masuk?"
+          },
+          "answers": [
+            {
+              "zh": "会的，我会陪您到前台办理。",
+              "en": "Yes, I'll go with you to the front desk to handle it.",
+              "ms": "Ya, saya akan menemani anda ke kaunter hadapan untuk mengurusnya."
+            },
+            {
+              "zh": "当然，我会帮您办好入住手续。",
+              "en": "Of course. I'll help you complete the check-in.",
+              "ms": "Sudah tentu, saya akan membantu anda menyelesaikan pendaftaran masuk."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg.taxi",
+      "titleZh": "打车",
+      "titleEn": "Taking a taxi",
+      "level": "A1",
+      "exchanges": [
+        {
+          "prompt": {
+            "zh": "师傅，去双子塔要多少钱？",
+            "en": "Driver, how much is it to the Petronas Twin Towers?",
+            "ms": "Encik, berapa tambang ke Menara Berkembar Petronas?"
+          },
+          "answers": [
+            {
+              "zh": "打表走，大概20马币左右。",
+              "en": "By the meter, about 20 ringgit.",
+              "ms": "Guna meter, kira-kira 20 ringgit."
+            },
+            {
+              "zh": "现在是高峰期，大概25马币。",
+              "en": "It's rush hour now, so about 25 ringgit.",
+              "ms": "Sekarang waktu puncak, kira-kira 25 ringgit."
+            }
+          ]
+        },
+        {
+          "prompt": {
+            "zh": "现在路上堵车厉害吗？",
+            "en": "Is the traffic heavy on the road now?",
+            "ms": "Adakah jalan sesak sekarang?"
+          },
+          "answers": [
+            {
+              "zh": "有一点堵，可能要30分钟。",
+              "en": "A little. It may take 30 minutes.",
+              "ms": "Sesak sedikit, mungkin mengambil masa 30 minit."
+            },
+            {
+              "zh": "前面在修路，我们走小路。",
+              "en": "There's roadwork ahead, so we'll take a side road.",
+              "ms": "Ada kerja jalan di hadapan, kita lalu jalan kecil."
+            }
+          ]
+        },
+        {
+          "prompt": {
+            "zh": "能开快一点吗？我赶时间。",
+            "en": "Could you drive a little faster? I'm in a hurry.",
+            "ms": "Boleh pandu lebih cepat sedikit? Saya tergesa-gesa."
+          },
+          "answers": [
+            {
+              "zh": "我尽量快，安全第一。",
+              "en": "I'll go as fast as I can. Safety first.",
+              "ms": "Saya akan cuba laju, keselamatan diutamakan."
+            },
+            {
+              "zh": "好的，我走高速，会快一些。",
+              "en": "All right, I'll take the expressway. It'll be faster.",
+              "ms": "Baiklah, saya ikut lebuh raya, jadi lebih cepat."
+            }
+          ]
+        },
+        {
+          "prompt": {
+            "zh": "车费一共要多少马币？",
+            "en": "How much is the fare in total?",
+            "ms": "Berapa jumlah tambang?"
+          },
+          "answers": [
+            {
+              "zh": "一共25马币，这是您的小票。",
+              "en": "25 ringgit in total. Here's your receipt.",
+              "ms": "Jumlahnya 25 ringgit. Ini resit anda."
+            },
+            {
+              "zh": "加上过路费，一共要28马币。",
+              "en": "With the toll, it comes to 28 ringgit.",
+              "ms": "Termasuk tol, jumlahnya 28 ringgit."
+            }
+          ]
+        },
+        {
+          "prompt": {
+            "zh": "可以用手机扫码付款吗？",
+            "en": "Can I pay by scanning a QR code with my phone?",
+            "ms": "Bolehkah saya bayar dengan mengimbas kod QR menggunakan telefon?"
+          },
+          "answers": [
+            {
+              "zh": "可以，扫车上的二维码付款。",
+              "en": "Yes, scan the QR code in the car to pay.",
+              "ms": "Boleh, imbas kod QR di dalam kereta untuk bayar."
+            },
+            {
+              "zh": "可以，扫码或者刷卡都行。",
+              "en": "Yes, you can scan or pay by card.",
+              "ms": "Boleh, imbas atau bayar dengan kad juga boleh."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg.clinic",
+      "titleZh": "诊所就医",
+      "titleEn": "At the clinic",
+      "level": "A2",
+      "exchanges": [
+        {
+          "prompt": {
+            "zh": "你好，我有点发烧，想看病。",
+            "en": "Hello, I have a slight fever. I'd like to see a doctor.",
+            "ms": "Helo, saya demam sedikit dan ingin berjumpa doktor."
+          },
+          "answers": [
+            {
+              "zh": "请先量体温，在这边登记。",
+              "en": "Please take your temperature first and register over here.",
+              "ms": "Sila ambil suhu dahulu dan daftar di sini."
+            },
+            {
+              "zh": "请出示护照，我帮您挂号。",
+              "en": "Please show me your passport and I'll register you.",
+              "ms": "Sila tunjukkan pasport, saya bantu anda mendaftar."
+            }
+          ]
+        },
+        {
+          "prompt": {
+            "zh": "你哪里不舒服？多久了？",
+            "en": "Where do you feel unwell? How long has it been?",
+            "ms": "Anda tidak selesa di bahagian mana? Sudah berapa lama?"
+          },
+          "answers": [
+            {
+              "zh": "我从昨天开始咳嗽，喉咙痛。",
+              "en": "I've had a cough and a sore throat since yesterday.",
+              "ms": "Saya batuk dan sakit tekak sejak semalam."
+            },
+            {
+              "zh": "我头有点晕，全身没力气。",
+              "en": "I feel a bit dizzy, and my whole body is weak.",
+              "ms": "Kepala saya rasa pening dan seluruh badan lemah."
+            }
+          ]
+        },
+        {
+          "prompt": {
+            "zh": "你有没有药物过敏？",
+            "en": "Are you allergic to any medicine?",
+            "ms": "Adakah anda alah kepada sebarang ubat?"
+          },
+          "answers": [
+            {
+              "zh": "没有，我对药物不过敏。",
+              "en": "No, I'm not allergic to any medicine.",
+              "ms": "Tidak, saya tidak alah kepada ubat."
+            },
+            {
+              "zh": "有，我对青霉素过敏。",
+              "en": "Yes, I'm allergic to penicillin.",
+              "ms": "Ya, saya alah kepada penisilin."
+            }
+          ]
+        },
+        {
+          "prompt": {
+            "zh": "需要打针吗？还是吃药就行？",
+            "en": "Do I need an injection, or can I just take medicine?",
+            "ms": "Perlukah saya menerima suntikan, atau cukup makan ubat sahaja?"
+          },
+          "answers": [
+            {
+              "zh": "先吃药，每天两次，饭后服用。",
+              "en": "Take medicine first, twice a day, after meals.",
+              "ms": "Makan ubat dahulu, dua kali sehari, selepas makan."
+            },
+            {
+              "zh": "不用打针，按时吃药就会好。",
+              "en": "No injection needed. Take your medicine on time and you'll be fine.",
+              "ms": "Tidak perlu suntikan. Makan ubat ikut masa dan anda akan sembuh."
+            }
+          ]
+        },
+        {
+          "prompt": {
+            "zh": "药在哪里买？需要复诊吗？",
+            "en": "Where can I buy the medicine? Do I need a follow-up visit?",
+            "ms": "Di mana saya boleh beli ubat? Perlu datang semula untuk rawatan susulan?"
+          },
+          "answers": [
+            {
+              "zh": "药在楼下药房买，三天后来复诊。",
+              "en": "You can buy the medicine at the pharmacy downstairs. Come back for a follow-up in three days.",
+              "ms": "Ubat boleh dibeli di farmasi tingkat bawah. Datang semula untuk rawatan susulan tiga hari lagi."
+            },
+            {
+              "zh": "拿这张处方去药房买，三天后复诊。",
+              "en": "Take this prescription to the pharmacy to buy the medicine, and come back in three days.",
+              "ms": "Bawa preskripsi ini ke farmasi untuk beli ubat, dan datang semula tiga hari lagi."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg.bank",
+      "titleZh": "银行换汇",
+      "titleEn": "Currency exchange at the bank",
+      "level": "A2",
+      "exchanges": [
+        {
+          "prompt": {
+            "zh": "你好，我想换一些马币。",
+            "en": "Hello, I'd like to exchange some money into ringgit.",
+            "ms": "Helo, saya ingin menukar sedikit wang kepada ringgit."
+          },
+          "answers": [
+            {
+              "zh": "好的，请问您要换多少？",
+              "en": "Sure. How much would you like to exchange?",
+              "ms": "Baik, berapa banyak yang anda ingin tukar?"
+            },
+            {
+              "zh": "请到右手边的换汇柜台。",
+              "en": "Please go to the currency exchange counter on your right.",
+              "ms": "Sila pergi ke kaunter pertukaran di sebelah kanan."
+            }
+          ]
+        },
+        {
+          "prompt": {
+            "zh": "今天的汇率是多少？",
+            "en": "What's today's exchange rate?",
+            "ms": "Apakah kadar pertukaran hari ini?"
+          },
+          "answers": [
+            {
+              "zh": "今天100人民币可以换62马币。",
+              "en": "Today, 100 yuan can be exchanged for 62 ringgit.",
+              "ms": "Hari ini 100 yuan boleh ditukar kepada 62 ringgit."
+            },
+            {
+              "zh": "汇率每天不同，今天稍微低一点。",
+              "en": "The rate changes every day; it's a little lower today.",
+              "ms": "Kadar berubah setiap hari, hari ini sedikit lebih rendah."
+            }
+          ]
+        },
+        {
+          "prompt": {
+            "zh": "换钱需要出示护照吗？",
+            "en": "Do I need to show my passport to exchange money?",
+            "ms": "Perlukah saya tunjukkan pasport untuk menukar wang?"
+          },
+          "answers": [
+            {
+              "zh": "需要，请把护照给我登记一下。",
+              "en": "Yes, please let me register your passport.",
+              "ms": "Ya, sila berikan pasport untuk saya daftarkan."
+            },
+            {
+              "zh": "是的，护照和签证都要看一下。",
+              "en": "Yes, your passport and visa both need to be checked.",
+              "ms": "Ya, pasport dan visa perlu ditunjukkan."
+            }
+          ]
+        },
+        {
+          "prompt": {
+            "zh": "可以给我一些零钱吗？",
+            "en": "Could you give me some small change?",
+            "ms": "Bolehkah anda beri saya sedikit wang kecil?"
+          },
+          "answers": [
+            {
+              "zh": "可以，我给您换成小面额的。",
+              "en": "Sure, I'll give it to you in smaller notes.",
+              "ms": "Boleh, saya tukarkan kepada wang kertas kecil."
+            },
+            {
+              "zh": "没问题，给您换几张10马币的。",
+              "en": "No problem. Here are some 10-ringgit notes.",
+              "ms": "Tiada masalah, ini beberapa wang kertas 10 ringgit."
+            }
+          ]
+        },
+        {
+          "prompt": {
+            "zh": "可以给我一张收据吗？",
+            "en": "Could I have a receipt, please?",
+            "ms": "Bolehkah saya dapatkan resit?"
+          },
+          "answers": [
+            {
+              "zh": "可以，这是您的收据和现金。",
+              "en": "Sure. Here's your receipt and your cash.",
+              "ms": "Boleh. Ini resit dan wang tunai anda."
+            },
+            {
+              "zh": "可以，收据和现金请一起收好。",
+              "en": "Yes, please keep the receipt and your cash together.",
+              "ms": "Boleh, sila simpan resit dan wang tunai bersama-sama."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

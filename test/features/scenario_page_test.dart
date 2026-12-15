@@ -1,0 +1,92 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:luyu/app.dart';
+import 'package:luyu/audio/audio_fake.dart';
+import 'package:luyu/content/content_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// 岗位场景：四个岗位入口，每岗三个场景，点开就是真实对话。
+const String _testAccountJson = '{"name":"阿明","city":"吉隆坡","level":"A1",'
+    '"createdAt":"2026-01-01T00:00:00.000"}';
+
+Widget _app() {
+  SharedPreferences.setMockInitialValues(<String, Object>{
+    'luyu.account.v1': _testAccountJson,
+    'luyu.onboarded.v1': true,
+  });
+  return LuyuApp(
+    askProfile: false,
+    repository: ContentRepository(
+      loader: (String path) async => File(path).readAsStringSync(),
+    ),
+    recorder: FakeRecorder(),
+    player: FakeSpeechPlayer(),
+  );
+}
+
+void main() {
+  testWidgets('四类岗位各三个场景，点进的是真实对话页', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 880);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    // 从「课程」页进入岗位场景
+    await tester.tap(find.text('场景课'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('岗位场景'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('导游 / 领队'), findsOneWidget);
+    expect(find.text('酒店 / 民宿'), findsOneWidget);
+    expect(find.text('餐厅 / 零售'), findsOneWidget);
+    expect(find.text('导游接机'), findsOneWidget);
+
+    await tester.dragUntilVisible(
+      find.text('应急与生活'),
+      find.byType(ListView),
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('应急与生活'), findsOneWidget);
+    expect(find.text('打车出行'), findsWidgets);
+
+    await tester.dragUntilVisible(
+      find.text('导游接机'),
+      find.byType(ListView),
+      const Offset(0, 300),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('导游接机'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('接机'), findsWidgets);
+  });
+
+  testWidgets('生词本有到期词时显示复习入口', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 880);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('我的'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('查看全部'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('收录词语'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('双峰塔').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded).first);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('开始复习'), findsWidgets);
+  });
+}

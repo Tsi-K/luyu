@@ -5,6 +5,7 @@ import '../content/content_schema.dart';
 import '../core/app_scope.dart';
 import '../features/board/board_page.dart';
 import '../features/courses/courses_page.dart';
+import '../features/courses/scenario_page.dart';
 import '../features/detail/content_detail_page.dart';
 import '../features/onboarding/onboarding_page.dart';
 import '../features/oral/oral_task_page.dart';
@@ -75,6 +76,20 @@ class Routes {
   static Future<void> openVocab(BuildContext context, {String? sceneId}) {
     return Navigator.of(context).push<void>(
       _material<void>(VocabPage(sceneId: sceneId), vocab),
+    );
+  }
+
+  /// 生词 SRS 复习队列（只复习今天到期的词）。
+  static Future<void> openVocabReview(BuildContext context) {
+    return Navigator.of(context).push<void>(
+      _material<void>(const VocabPage(review: true), 'vocab-review'),
+    );
+  }
+
+  /// 岗位场景：导游、酒店、餐饮、应急四个岗位入口。
+  static Future<void> openScenarios(BuildContext context) {
+    return Navigator.of(context).push<void>(
+      _material<void>(const ScenarioPage(), 'scenarios'),
     );
   }
 

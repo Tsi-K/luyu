@@ -211,6 +211,36 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     '{n} words saved',
     '{n} perkataan disimpan'
   ],
+  'scenario.title': <String>[
+    '岗位场景',
+    'Work scenarios',
+    'Senario kerja',
+  ],
+  'scenario.subtitle': <String>[
+    '每个岗位三个真实工作场景',
+    'Three real shifts per role',
+    'Tiga senario kerja sebenar',
+  ],
+  'scenario.entry': <String>[
+    '按岗位练：接机、入住、点单',
+    'Practice by role',
+    'Latihan ikut peranan',
+  ],
+  'common.rounds': <String>[
+    '回合',
+    'rounds',
+    'pusingan',
+  ],
+  'vocab.dueSuffix': <String>[
+    '个词待复习',
+    'words due today',
+    'perkataan perlu diulang',
+  ],
+  'vocab.reviewStart': <String>[
+    '开始复习',
+    'Start review',
+    'Mula ulang kaji',
+  ],
   'vocab.tap': <String>[
     '点击卡片查看释义',
     'Tap the card to reveal',

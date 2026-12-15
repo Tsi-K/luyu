@@ -6,11 +6,11 @@
 
 | 模块 | 条目 |
 | --- | ---: |
-| 常用表达（句） | 30 |
-| 导览讲解（跟读句） | 54 |
-| 情景对话（回合） | 20 |
-| 口语练习（题） | 31 |
-| 词表（词） | 40 |
+| 常用表达（句） | 90 |
+| 导览讲解（跟读句） | 129 |
+| 情景对话（回合） | 60 |
+| 口语练习（题） | 63 |
+| 词表（词） | 300 |
 
 **错误 0 条、警告 31 条。**
 
@@ -18,6 +18,8 @@
 
 | 级别 | 代码 | 位置 | 说明 |
 | --- | --- | --- | --- |
+| 警告 | `W_CURRENCY` | 02_导览讲解 第 126 行 F 列 | 含人民币口径金额，应统一为 RM：我们现在来说说在马来西亚的银行换钱，比如把人民币 |
+| 警告 | `W_CURRENCY` | 03_情景对话 第 155 行 E 列 | 含人民币口径金额，应统一为 RM：今天100人民币可以换62马币。 |
 | 警告 | `W_SAMPLE_DRAFT` | oral/qa.001 | 示范答案为 draft 或未写，学生端不显示 |
 | 警告 | `W_SAMPLE_DRAFT` | oral/qa.002 | 示范答案为 draft 或未写，学生端不显示 |
 | 警告 | `W_SAMPLE_DRAFT` | oral/qa.003 | 示范答案为 draft 或未写，学生端不显示 |
@@ -36,8 +38,6 @@
 | 警告 | `W_SAMPLE_DRAFT` | oral/qa.016 | 示范答案为 draft 或未写，学生端不显示 |
 | 警告 | `W_SAMPLE_DRAFT` | oral/qa.017 | 示范答案为 draft 或未写，学生端不显示 |
 | 警告 | `W_SAMPLE_DRAFT` | oral/qa.018 | 示范答案为 draft 或未写，学生端不显示 |
-| 警告 | `W_SAMPLE_DRAFT` | oral/gp.klcc | 示范答案为 draft 或未写，学生端不显示 |
-| 警告 | `W_SAMPLE_DRAFT` | oral/gp.merdeka | 示范答案为 draft 或未写，学生端不显示 |
 | 警告 | `W_SAMPLE_DRAFT` | oral/gp.tanjungaru | 示范答案为 draft 或未写，学生端不显示 |
 | 警告 | `W_SAMPLE_DRAFT` | oral/gp.tunkuabdulrahman | 示范答案为 draft 或未写，学生端不显示 |
 | 警告 | `W_SAMPLE_DRAFT` | oral/gp.peranakan | 示范答案为 draft 或未写，学生端不显示 |

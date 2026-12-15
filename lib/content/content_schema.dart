@@ -22,9 +22,23 @@ class ContentSchema {
     'payment',
     'time',
     'food',
+    'checkin',
+    'room',
+    'dining',
+    'shopping',
+    'pickup',
+    'taxi',
+    'clinic',
+    'bank',
   };
 
-  static const Set<String> guideKinds = <String>{'attraction', 'specialty'};
+  static const Set<String> guideKinds = <String>{
+    'attraction',
+    'specialty',
+    'food',
+    'craft',
+    'service',
+  };
 
   /// 口语练习的三种题型。
   static const Set<String> oralTypes = <String>{

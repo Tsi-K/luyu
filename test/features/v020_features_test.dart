@@ -68,14 +68,14 @@ void main() {
 
     await tester.tap(find.text('收录词语'));
     await tester.pumpAndSettle();
-    expect(find.text('壁画'), findsWidgets);
+    expect(find.text('双峰塔'), findsWidgets);
 
-    await tester.tap(find.text('壁画').last);
+    await tester.tap(find.text('双峰塔').last);
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.check_circle_rounded), findsWidgets);
 
     // 再点一次不会重复收录，图标状态保持不变。
-    await tester.tap(find.text('壁画').last);
+    await tester.tap(find.text('双峰塔').last);
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.check_circle_rounded), findsWidgets);
   });

@@ -19,6 +19,21 @@ import 'widgets/rubric_panel.dart';
 ///
 /// 与「随机问答」的区别在准备量：这里先把整篇稿子摊开，
 /// 一句一句给出拼音，再让你连着讲一遍，最后按关键词自评。
+String _kindLabel(String kind) {
+  switch (kind) {
+    case 'food':
+      return '美食';
+    case 'craft':
+      return '手工艺';
+    case 'service':
+      return '服务';
+    case 'specialty':
+      return '特产';
+    default:
+      return '景点';
+  }
+}
+
 class GuidePracticePage extends StatefulWidget {
   const GuidePracticePage({super.key, this.initialIndex = 0});
 
@@ -204,7 +219,7 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
                             const SizedBox(width: AppSpace.sm),
                             if (script != null)
                               AppTag(
-                                label: script.kind == 'specialty' ? '特产' : '景点',
+                                label: _kindLabel(script.kind),
                                 dense: true,
                                 tone: AppTagTone.sand,
                               ),

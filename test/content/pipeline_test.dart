@@ -46,24 +46,36 @@ void main() {
     );
   });
 
-  test('条目数量与资料一致', () {
-    expect(bundle.expressions.itemCount, 30);
-    expect(bundle.guide.sentenceCount, 54);
-    expect(bundle.dialogue.exchangeCount, 20);
-    expect(bundle.oral.tasks.length, 31);
-    expect(bundle.lexicon.entries.length, 40);
+  test('条目数量与 v0.3 内容包一致', () {
+    expect(bundle.expressions.itemCount, 90);
+    expect(bundle.guide.sentenceCount, 129);
+    expect(bundle.dialogue.exchangeCount, 60);
+    expect(bundle.oral.tasks.length, 63);
+    expect(bundle.lexicon.entries.length, 300);
   });
 
-  test('四大板块齐全，对话四话题各 5 回合', () {
-    expect(bundle.expressions.groups.map((ExpressionGroup g) => g.id),
-        <String>['exp.polite', 'exp.intro', 'exp.service']);
-    expect(bundle.guide.scripts.length, 10);
-    expect(bundle.dialogue.scenes.length, 4);
+  test('四大板块齐全，12 个场景各 5 回合', () {
+    expect(bundle.expressions.groups.map((ExpressionGroup g) => g.id), <String>[
+      'exp.polite',
+      'exp.intro',
+      'exp.service',
+      'exp.checkin',
+      'exp.room',
+      'exp.tour',
+      'exp.dining',
+      'exp.shopping',
+      'exp.emergency',
+    ]);
+    expect(bundle.guide.scripts.length, 24);
+    expect(bundle.dialogue.scenes.length, 12);
     for (final DialogueScene scene in bundle.dialogue.scenes) {
       expect(scene.exchanges, hasLength(5), reason: scene.id);
     }
-    expect(bundle.oral.tasks.where((OralTask t) => t.type == 'itinerary'),
-        hasLength(3));
+    final List<OralTask> tasks = bundle.oral.tasks;
+    expect(tasks.where((OralTask t) => t.type == 'randomQa'), hasLength(40));
+    expect(
+        tasks.where((OralTask t) => t.type == 'guidePractice'), hasLength(20));
+    expect(tasks.where((OralTask t) => t.type == 'itinerary'), hasLength(3));
   });
 
   test('一问多答在导入后仍然保留（资料里共 6 组）', () {
@@ -71,12 +83,20 @@ void main() {
       for (final DialogueScene scene in bundle.dialogue.scenes)
         ...scene.exchanges.where((DialogueExchange e) => e.hasMultipleAnswers),
     ];
-    expect(multi, hasLength(6));
+    expect(multi, hasLength(44));
   });
 
-  test('讲解练习的关键词回填到了讲解稿上', () {
+  test('讲解练习的关键词回填到了讲解稿上（gp.<slug> → gd.<slug>）', () {
+    final Set<String> practised = <String>{
+      for (final OralTask t in bundle.oral.tasks)
+        if (t.type == 'guidePractice' && t.id.startsWith('gp.'))
+          'gd.${t.id.substring(3)}',
+    };
+    expect(practised, hasLength(20));
     for (final GuideScript script in bundle.guide.scripts) {
-      expect(script.keywords, isNotEmpty, reason: '${script.id} 缺关键词');
+      if (practised.contains(script.id)) {
+        expect(script.keywords, isNotEmpty, reason: '${script.id} 缺关键词');
+      }
     }
   });
 

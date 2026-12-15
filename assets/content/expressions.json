@@ -372,6 +372,750 @@
           "sourceRef": "docx:express"
         }
       ]
+    },
+    {
+      "id": "exp.checkin",
+      "board": "expressions",
+      "title": {
+        "zh": "酒店入住",
+        "pinyin": "jiǔ diàn rù zhù",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "order": 4,
+      "items": [
+        {
+          "id": "exp.checkin.01",
+          "order": 1,
+          "zh": "您好，请问您有预订吗？",
+          "pinyin": "nín hǎo，qǐng wèn nín yǒu yù dìng ma？",
+          "en": "Hello, do you have a reservation?",
+          "ms": "Helo, adakah anda ada tempahan?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.checkin.02",
+          "order": 2,
+          "zh": "请出示您的护照，谢谢。",
+          "pinyin": "qǐng chū shì nín de hù zhào，xiè xiè。",
+          "en": "Please show me your passport, thank you.",
+          "ms": "Sila tunjukkan pasport anda, terima kasih.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.checkin.03",
+          "order": 3,
+          "zh": "麻烦您填写这张入住登记表。",
+          "pinyin": "má fán nín tián xiě zhè zhāng rù zhù dēng jì biǎo。",
+          "en": "Please fill in this check-in form.",
+          "ms": "Sila isi borang pendaftaran masuk ini.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.checkin.04",
+          "order": 4,
+          "zh": "请问您要住几晚？",
+          "pinyin": "qǐng wèn nín yào zhù jǐ wǎn？",
+          "en": "How many nights will you be staying?",
+          "ms": "Berapa malam anda akan menginap?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.checkin.05",
+          "order": 5,
+          "zh": "您的房间在8楼，这是您的房卡。",
+          "pinyin": "nín de fáng jiān zài 8 lóu，zhè shì nín de fáng kǎ。",
+          "en": "Your room is on the 8th floor, and here is your key card.",
+          "ms": "Bilik anda di tingkat 8, ini kad kunci anda.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.checkin.06",
+          "order": 6,
+          "zh": "早餐在二楼餐厅，早上7点开始。",
+          "pinyin": "zǎo cān zài èr lóu cān tīng，zǎo shàng 7 diǎn kāi shǐ。",
+          "en": "Breakfast is at the restaurant on the second floor, starting at 7 a.m.",
+          "ms": "Sarapan di restoran tingkat dua, bermula pukul 7 pagi.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.checkin.07",
+          "order": 7,
+          "zh": "退房时间是中午12点。",
+          "pinyin": "tuì fáng shí jiān shì zhōng wǔ 12 diǎn。",
+          "en": "Check-out time is 12 noon.",
+          "ms": "Waktu daftar keluar ialah pukul 12 tengah hari.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.checkin.08",
+          "order": 8,
+          "zh": "需要我帮您叫一辆出租车吗？",
+          "pinyin": "xū yào wǒ bāng nín jiào yī liàng chū zū chē ma？",
+          "en": "Would you like me to call a taxi for you?",
+          "ms": "Perlukah saya panggilkan teksi untuk anda?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.checkin.09",
+          "order": 9,
+          "zh": "麻烦您在这里签个名。",
+          "pinyin": "má fán nín zài zhè lǐ qiān gè míng。",
+          "en": "Please sign here.",
+          "ms": "Sila tandatangan di sini.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.checkin.10",
+          "order": 10,
+          "zh": "如果房间有问题，请打前台电话。",
+          "pinyin": "rú guǒ fáng jiān yǒu wèn tí，qǐng dǎ qián tái diàn huà。",
+          "en": "If there is any problem with the room, please call the front desk.",
+          "ms": "Jika ada masalah dengan bilik, sila hubungi kaunter hadapan.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        }
+      ]
+    },
+    {
+      "id": "exp.room",
+      "board": "expressions",
+      "title": {
+        "zh": "客房服务",
+        "pinyin": "kè fáng fú wù",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "order": 5,
+      "items": [
+        {
+          "id": "exp.room.01",
+          "order": 1,
+          "zh": "麻烦您再给我两条毛巾。",
+          "pinyin": "má fán nín zài gěi wǒ liǎng tiáo máo jīn。",
+          "en": "Could you bring me two more towels, please?",
+          "ms": "Boleh saya minta dua helai tuala lagi?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.room.02",
+          "order": 2,
+          "zh": "好的，我这就给您送过去。",
+          "pinyin": "hǎo de，wǒ zhè jiù gěi nín sòng guò qù。",
+          "en": "Sure, I'll bring them to you right away.",
+          "ms": "Baik, saya hantar sekarang juga.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.room.03",
+          "order": 3,
+          "zh": "房间的空调坏了，麻烦来修一下。",
+          "pinyin": "fáng jiān de kōng tiáo huài le，má fán lái xiū yī xià。",
+          "en": "The air conditioner in my room is broken; please come and fix it.",
+          "ms": "Penghawa dingin di bilik rosak, sila datang baiki.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.room.04",
+          "order": 4,
+          "zh": "请问您需要补充什么物品？",
+          "pinyin": "qǐng wèn nín xū yào bǔ chōng shén me wù pǐn？",
+          "en": "What items would you like us to replenish?",
+          "ms": "Barang apa yang perlu kami tambah?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.room.05",
+          "order": 5,
+          "zh": "请问您什么时候方便打扫？",
+          "pinyin": "qǐng wèn nín shén me shí hòu fāng biàn dǎ sǎo？",
+          "en": "When would be a convenient time for us to clean the room?",
+          "ms": "Bilakah masa yang sesuai untuk kami membersihkan bilik?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.room.06",
+          "order": 6,
+          "zh": "我想延迟退房到下午2点。",
+          "pinyin": "wǒ xiǎng yán chí tuì fáng dào xià wǔ 2 diǎn。",
+          "en": "I'd like to check out late at 2 p.m.",
+          "ms": "Saya ingin daftar keluar lewat pada pukul 2 petang.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.room.07",
+          "order": 7,
+          "zh": "延迟退房需要加收半天房费。",
+          "pinyin": "yán chí tuì fáng xū yào jiā shōu bàn tiān fáng fèi。",
+          "en": "A late check-out will be charged half a day's room rate.",
+          "ms": "Caj separuh hari dikenakan untuk daftar keluar lewat.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.room.08",
+          "order": 8,
+          "zh": "淋浴没有热水，麻烦您看一下。",
+          "pinyin": "lín yù méi yǒu rè shuǐ，má fán nín kàn yī xià。",
+          "en": "There is no hot water in the shower; please take a look.",
+          "ms": "Pancuran mandi tidak ada air panas, sila periksa.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.room.09",
+          "order": 9,
+          "zh": "早餐可以送到房间吗？",
+          "pinyin": "zǎo cān kě yǐ sòng dào fáng jiān ma？",
+          "en": "Could breakfast be sent to my room?",
+          "ms": "Bolehkah sarapan dihantar ke bilik?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.room.10",
+          "order": 10,
+          "zh": "麻烦您帮我加一个枕头。",
+          "pinyin": "má fán nín bāng wǒ jiā yí gè zhěn tou。",
+          "en": "Please bring me an extra pillow.",
+          "ms": "Sila tambah satu bantal untuk saya.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        }
+      ]
+    },
+    {
+      "id": "exp.tour",
+      "board": "expressions",
+      "title": {
+        "zh": "导游带团",
+        "pinyin": "dǎo yóu dài tuán",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "order": 6,
+      "items": [
+        {
+          "id": "exp.tour.01",
+          "order": 1,
+          "zh": "请大家跟紧我，不要走散。",
+          "pinyin": "qǐng dà jiā gēn jǐn wǒ，bú yào zǒu sàn。",
+          "en": "Please follow me closely and don't get separated.",
+          "ms": "Sila ikut saya rapat, jangan tersesat.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.tour.02",
+          "order": 2,
+          "zh": "我们现在出发去下一站。",
+          "pinyin": "wǒ men xiàn zài chū fā qù xià yī zhàn。",
+          "en": "We are leaving for the next stop now.",
+          "ms": "Sekarang kita bertolak ke perhentian seterusnya.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.tour.03",
+          "order": 3,
+          "zh": "请在这里集合，3点准时上车。",
+          "pinyin": "qǐng zài zhè lǐ jí hé，3 diǎn zhǔn shí shàng chē。",
+          "en": "Please gather here and get on the bus at 3 o'clock on time.",
+          "ms": "Sila berkumpul di sini dan naik bas tepat pukul 3.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.tour.04",
+          "order": 4,
+          "zh": "请大家注意安全，小心台阶。",
+          "pinyin": "qǐng dà jiā zhù yì ān quán，xiǎo xīn tái jiē。",
+          "en": "Please be careful and watch your step.",
+          "ms": "Harap berhati-hati, awasi langkah anda.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.tour.05",
+          "order": 5,
+          "zh": "这边请，我带大家去参观。",
+          "pinyin": "zhè biān qǐng，wǒ dài dà jiā qù cān guān。",
+          "en": "This way please; I'll take you around.",
+          "ms": "Sila ikut sebelah sini, saya bawa anda melawat.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.tour.06",
+          "order": 6,
+          "zh": "请把贵重物品随身带好。",
+          "pinyin": "qǐng bǎ guì zhòng wù pǐn suí shēn dài hǎo。",
+          "en": "Please keep your valuables with you.",
+          "ms": "Sila simpan barang berharga bersama anda.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.tour.07",
+          "order": 7,
+          "zh": "大家有什么问题可以问我。",
+          "pinyin": "dà jiā yǒu shén me wèn tí kě yǐ wèn wǒ。",
+          "en": "Feel free to ask me any questions.",
+          "ms": "Jika ada sebarang soalan, boleh tanya saya.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.tour.08",
+          "order": 8,
+          "zh": "请不要在景区里吸烟。",
+          "pinyin": "qǐng bú yào zài jǐng qū lǐ xī yān。",
+          "en": "Please do not smoke in the scenic area.",
+          "ms": "Sila jangan merokok di kawasan pelancongan.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.tour.09",
+          "order": 9,
+          "zh": "这是今天的行程单，请看一下。",
+          "pinyin": "zhè shì jīn tiān de xíng chéng dān，qǐng kàn yī xià。",
+          "en": "This is today's itinerary; please take a look.",
+          "ms": "Ini jadual perjalanan hari ini, sila lihat.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.tour.10",
+          "order": 10,
+          "zh": "我们大概还要走10分钟。",
+          "pinyin": "wǒ men dà gài hái yào zǒu 10 fēn zhōng。",
+          "en": "We still have about 10 minutes to walk.",
+          "ms": "Kita perlu berjalan kira-kira 10 minit lagi.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        }
+      ]
+    },
+    {
+      "id": "exp.dining",
+      "board": "expressions",
+      "title": {
+        "zh": "餐厅点单",
+        "pinyin": "cān tīng diǎn dān",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "order": 7,
+      "items": [
+        {
+          "id": "exp.dining.01",
+          "order": 1,
+          "zh": "您好，请问现在可以点菜吗？",
+          "pinyin": "nín hǎo，qǐng wèn xiàn zài kě yǐ diǎn cài ma？",
+          "en": "Hello, may we order now?",
+          "ms": "Helo, boleh kami memesan sekarang?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.dining.02",
+          "order": 2,
+          "zh": "请给我看一下菜单，谢谢。",
+          "pinyin": "qǐng gěi wǒ kàn yī xià cài dān，xiè xiè。",
+          "en": "Please show me the menu, thank you.",
+          "ms": "Sila tunjukkan menu, terima kasih.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.dining.03",
+          "order": 3,
+          "zh": "请问你们的招牌菜是什么？",
+          "pinyin": "qǐng wèn nǐ men de zhāo pái cài shì shén me？",
+          "en": "What is your signature dish?",
+          "ms": "Apakah hidangan istimewa di sini?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.dining.04",
+          "order": 4,
+          "zh": "我不吃辣，麻烦少放辣椒。",
+          "pinyin": "wǒ bù chī là，má fán shǎo fàng là jiāo。",
+          "en": "I don't eat spicy food; please use less chili.",
+          "ms": "Saya tidak makan pedas, sila kurangkan cili.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.dining.05",
+          "order": 5,
+          "zh": "我对花生过敏，请帮我备注。",
+          "pinyin": "wǒ duì huā shēng guò mǐn，qǐng bāng wǒ bèi zhù。",
+          "en": "I am allergic to peanuts; please make a note.",
+          "ms": "Saya alah kepada kacang tanah, sila catatkan.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.dining.06",
+          "order": 6,
+          "zh": "麻烦给我一杯冰水，谢谢。",
+          "pinyin": "má fán gěi wǒ yī bēi bīng shuǐ，xiè xiè。",
+          "en": "Please give me a glass of iced water, thank you.",
+          "ms": "Sila beri saya segelas air ais, terima kasih.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.dining.07",
+          "order": 7,
+          "zh": "这个菜辣不辣，请介绍一下。",
+          "pinyin": "zhè ge cài là bù là，qǐng jiè shào yī xià。",
+          "en": "Is this dish spicy? Please tell me about it.",
+          "ms": "Adakah hidangan ini pedas? Sila terangkan.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.dining.08",
+          "order": 8,
+          "zh": "请再给我加一份米饭。",
+          "pinyin": "qǐng zài gěi wǒ jiā yī fèn mǐ fàn。",
+          "en": "Please add one more serving of rice.",
+          "ms": "Sila tambah satu hidangan nasi lagi.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.dining.09",
+          "order": 9,
+          "zh": "麻烦买单，一共多少马币？",
+          "pinyin": "má fán mǎi dān，yī gòng duō shǎo mǎ bì？",
+          "en": "The bill, please. How much is it in ringgit?",
+          "ms": "Sila beri bil, berapa jumlahnya dalam ringgit?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.dining.10",
+          "order": 10,
+          "zh": "请帮我打包剩下的菜，谢谢。",
+          "pinyin": "qǐng bāng wǒ dǎ bāo shèng xià de cài，xiè xiè。",
+          "en": "Please pack the leftover food for me, thank you.",
+          "ms": "Sila bungkus baki makanan ini, terima kasih.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        }
+      ]
+    },
+    {
+      "id": "exp.shopping",
+      "board": "expressions",
+      "title": {
+        "zh": "免税购物",
+        "pinyin": "miǎn shuì gòu wù",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "order": 8,
+      "items": [
+        {
+          "id": "exp.shopping.01",
+          "order": 1,
+          "zh": "请问可以试一下这款香水吗？",
+          "pinyin": "qǐng wèn kě yǐ shì yī xià zhè kuǎn xiāng shuǐ ma？",
+          "en": "May I try this perfume?",
+          "ms": "Boleh saya cuba wangian ini?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.shopping.02",
+          "order": 2,
+          "zh": "请问买满多少可以退税？",
+          "pinyin": "qǐng wèn mǎi mǎn duō shǎo kě yǐ tuì shuì？",
+          "en": "How much do I need to spend to get a tax refund?",
+          "ms": "Berapa jumlah pembelian untuk layak mendapat bayaran balik cukai?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.shopping.03",
+          "order": 3,
+          "zh": "麻烦您开一张退税单。",
+          "pinyin": "má fán nín kāi yī zhāng tuì shuì dān。",
+          "en": "Please issue a tax refund form for me.",
+          "ms": "Sila sediakan borang bayaran balik cukai.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.shopping.04",
+          "order": 4,
+          "zh": "请问退税柜台在哪里？",
+          "pinyin": "qǐng wèn tuì shuì guì tái zài nǎ lǐ？",
+          "en": "Where is the tax refund counter?",
+          "ms": "Di manakah kaunter bayaran balik cukai?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.shopping.05",
+          "order": 5,
+          "zh": "请问这件衣服有其他尺码吗？",
+          "pinyin": "qǐng wèn zhè jiàn yī fú yǒu qí tā chǐ mǎ ma？",
+          "en": "Do you have other sizes for this piece of clothing?",
+          "ms": "Adakah saiz lain untuk pakaian ini?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.shopping.06",
+          "order": 6,
+          "zh": "可以刷信用卡或者扫码吗？",
+          "pinyin": "kě yǐ shuā xìn yòng kǎ huò zhě sǎo mǎ ma？",
+          "en": "Can I pay by credit card or scan a QR code?",
+          "ms": "Bolehkah saya bayar dengan kad kredit atau imbas kod QR?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.shopping.07",
+          "order": 7,
+          "zh": "请问一共多少马币？",
+          "pinyin": "qǐng wèn yī gòng duō shǎo mǎ bì？",
+          "en": "How much is it in total in ringgit?",
+          "ms": "Berapa jumlah keseluruhannya dalam ringgit?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.shopping.08",
+          "order": 8,
+          "zh": "麻烦帮我包装一下。",
+          "pinyin": "má fán bāng wǒ bāo zhuāng yī xià。",
+          "en": "Please wrap it up for me.",
+          "ms": "Sila bungkuskan untuk saya.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.shopping.09",
+          "order": 9,
+          "zh": "这个可以带上飞机吗？",
+          "pinyin": "zhè ge kě yǐ dài shàng fēi jī ma？",
+          "en": "Can I take this on the plane?",
+          "ms": "Bolehkah saya bawa ini naik ke kapal terbang?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.shopping.10",
+          "order": 10,
+          "zh": "请问有其他颜色可以选吗？",
+          "pinyin": "qǐng wèn yǒu qí tā yán sè kě yǐ xuǎn ma？",
+          "en": "Are there other colours to choose from?",
+          "ms": "Adakah warna lain untuk dipilih?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        }
+      ]
+    },
+    {
+      "id": "exp.emergency",
+      "board": "expressions",
+      "title": {
+        "zh": "应急求助",
+        "pinyin": "yìng jí qiú zhù",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "order": 9,
+      "items": [
+        {
+          "id": "exp.emergency.01",
+          "order": 1,
+          "zh": "麻烦帮帮我，我迷路了。",
+          "pinyin": "má fán bāng bāng wǒ，wǒ mí lù le。",
+          "en": "Please help me; I'm lost.",
+          "ms": "Tolong saya, saya sesat.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.emergency.02",
+          "order": 2,
+          "zh": "请帮我叫救护车，谢谢。",
+          "pinyin": "qǐng bāng wǒ jiào jiù hù chē，xiè xiè。",
+          "en": "Please call an ambulance for me, thank you.",
+          "ms": "Sila panggilkan ambulans untuk saya, terima kasih.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.emergency.03",
+          "order": 3,
+          "zh": "我的护照不见了，怎么办？",
+          "pinyin": "wǒ de hù zhào bú jiàn le，zěn me bàn？",
+          "en": "My passport is missing; what should I do?",
+          "ms": "Pasport saya hilang, apa yang perlu saya lakukan?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.emergency.04",
+          "order": 4,
+          "zh": "请问最近的警察局在哪里？",
+          "pinyin": "qǐng wèn zuì jìn de jǐng chá jú zài nǎ lǐ？",
+          "en": "Where is the nearest police station?",
+          "ms": "Di manakah balai polis terdekat?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.emergency.05",
+          "order": 5,
+          "zh": "我的手机没电了，可以借充电器吗？",
+          "pinyin": "wǒ de shǒu jī méi diàn le，kě yǐ jiè chōng diàn qì ma？",
+          "en": "My phone is out of battery; may I borrow a charger?",
+          "ms": "Telefon saya kehabisan bateri, boleh saya pinjam pengecas?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.emergency.06",
+          "order": 6,
+          "zh": "我身体不舒服，需要看医生。",
+          "pinyin": "wǒ shēn tǐ bù shū fú，xū yào kàn yī shēng。",
+          "en": "I'm not feeling well and need to see a doctor.",
+          "ms": "Saya tidak sihat dan perlu berjumpa doktor.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.emergency.07",
+          "order": 7,
+          "zh": "我的行李不见了，请帮我找。",
+          "pinyin": "wǒ de xíng lǐ bú jiàn le，qǐng bāng wǒ zhǎo。",
+          "en": "My luggage is missing; please help me find it.",
+          "ms": "Bagasi saya hilang, tolong cari untuk saya.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.emergency.08",
+          "order": 8,
+          "zh": "请问附近有医院吗？",
+          "pinyin": "qǐng wèn fù jìn yǒu yī yuàn ma？",
+          "en": "Is there a hospital nearby?",
+          "ms": "Adakah hospital berdekatan?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.emergency.09",
+          "order": 9,
+          "zh": "我丢了钱包，需要报警。",
+          "pinyin": "wǒ diū le qián bāo，xū yào bào jǐng。",
+          "en": "I've lost my wallet and need to make a police report.",
+          "ms": "Dompet saya hilang, saya perlu buat laporan polis.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        },
+        {
+          "id": "exp.emergency.10",
+          "order": 10,
+          "zh": "请帮我联系中国大使馆。",
+          "pinyin": "qǐng bāng wǒ lián xì zhōng guó dà shǐ guǎn。",
+          "en": "Please help me contact the Chinese Embassy.",
+          "ms": "Sila bantu saya menghubungi Kedutaan China.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "v03:exp"
+        }
+      ]
     }
   ]
 }

@@ -17,15 +17,15 @@ python tools/migrate_docx.py             # 原 docx 变了就重跑这一步，�
 
 | 文件 | 内容 | 条数 |
 | --- | --- | --- |
-| `expressions.json` | 常用表达（问候 / 自我介绍 / 服务用语） | 30 |
-| `guide.json` | 导览讲解（5 景点 + 5 特产），按句切分 | 10 篇 / 54 句 |
-| `dialogue.json` | 情景对话（问路 / 付款 / 时间 / 用餐） | 4 场景 / 20 回合，6 组一问多答 |
-| `oral.json` | 口语任务：随机问答 18、讲解练习 10、行程规划 3 | 31 |
-| `lexicon.json` | 词表（讲解关键词 / 特产），拼音空格分词 | 40 |
+| `expressions.json` | 常用表达（问候 / 自我介绍 / 服务用语等 9 组） | 90 |
+| `guide.json` | 导览讲解（景点 / 美食 / 手工艺 / 服务，按句切分） | 24 篇 / 129 句 |
+| `dialogue.json` | 情景对话（问路 / 付款 / 时间 / 用餐 / 入住 / 房间 / 餐饮 / 购物 / 接机 / 打车 / 就医 / 银行） | 12 场景 / 60 回合，44 组一问多答 |
+| `oral.json` | 口语任务：随机问答 40、讲解练习 20、行程规划 3 | 63 |
+| `lexicon.json` | 词表（HSK 1–2 词汇 + 讲解关键词），拼音空格分词 | 300 |
 | `media.json` | 媒体清单：`items` 里带 `audio` / `image` 字段的路径 | — |
 | `manifest.json` | 内容版本号 + 各模块 id 列表（加载校验锚点） | — |
 
-合计 **175 条**。构建报告在 `content/report/content_report.md`，当前 `0 错误 / 69 警告`。
+合计 **642 条**。构建报告在 `content/report/content_report.md`，当前 `0 错误 / 31 警告`（29 条草稿答案 + 2 条货币语境）。分批新增语料可用 `python tools/import_v03.py` 幂等合入 xlsx。
 
 ## 字段约定（写 xlsx 时对照）
 
@@ -95,9 +95,7 @@ python tools/tts_build.py --force --provider edge
 
 ## 已知缺口
 
-1. 69 条条目缺 `en` / `ms` 译文（`content_report.md` 末尾有完整清单）。
-2. 18 条随机问答里 14 条参考答案是 `[draft]`，界面会显示「待教研确认」。
-3. 188 条示范音是 Edge TTS 演示版，音质仅供内测；正式发布前按 `MATERIALS.md` 第 2 节替换。
-4. 10 张讲解配图来自 Wikimedia Commons（CC0 / CC BY / CC BY-SA），逐张出处见 `docs/IMAGE_CREDITS.md`；
-   图片只用于讲解练习页顶部的专题配图，不用于商业宣传物料前请再核对许可条款。
-4. 讲解只覆盖 5 个景点 + 5 个特产，槟城只进了「极乐寺」相关的讲解一句，城市维度尚不完整。
+1. 31 条警告：29 条随机问答参考答案仍是 `[draft]`（界面显示「待教研确认」），2 条银行为换汇语境的「人民币」货币警告。
+2. 723 条示范音是 Edge TTS 演示版，音质仅供内测；正式发布前按 `MATERIALS.md` 第 2 节替换。
+3. 10 张讲解配图来自 Wikimedia Commons（CC0 / CC BY / CC BY-SA），逐张出处见 `docs/IMAGE_CREDITS.md`；14 篇新讲解暂无专题配图。
+4. 讲解未覆盖所有州属；诗巫、怡保等城市尚未入库。

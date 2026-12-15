@@ -45,6 +45,14 @@ TOPIC_TITLES = {
     "payment": ("支付", "zhī fù", "Payment"),
     "time": ("时间", "shí jiān", "Time"),
     "food": ("饮食", "yǐn shí", "Food"),
+    "checkin": ("酒店入住", "jiǔ diàn rù zhù", "Hotel check-in"),
+    "room": ("客房服务", "kè fáng fú wù", "Housekeeping"),
+    "dining": ("餐厅点单", "cān tīng diǎn dān", "Restaurant orders"),
+    "shopping": ("免税购物", "miǎn shuì gòu wù", "Duty-free shopping"),
+    "pickup": ("导游接机", "dǎo yóu jiē jī", "Airport pickup"),
+    "taxi": ("打车出行", "dǎ chē chū xíng", "Taxis"),
+    "clinic": ("就医买药", "jiù yī mǎi yào", "Clinic and pharmacy"),
+    "bank": ("银行换汇", "yín háng huàn huì", "Money exchange"),
 }
 RUBRIC = {
     "randomQa": {
@@ -483,13 +491,15 @@ def main() -> int:
     }
 
     # 讲解页的关键词来自同名的讲解练习，构建时对齐，避免两处各写一份
-    keyword_by_title = {
-        task["prompt"]["zh"]: task["keywords"]
+    # 以 gp.<slug> 与 gd.<slug> 的后缀对齐，改标题文案不会丢关键词
+    keyword_by_slug = {
+        task["id"][3:]: task["keywords"]
         for task in oral["tasks"]
-        if task["type"] == "guidePractice"
+        if task["type"] == "guidePractice" and task["id"].startswith("gp.")
     }
     for script in guide["scripts"]:
-        script["keywords"] = keyword_by_title.get(script["title"]["zh"], [])
+        slug = script["id"][3:] if script["id"].startswith("gd.") else script["id"]
+        script["keywords"] = keyword_by_slug.get(slug, [])
 
     # 未翻译与缺答案统一进警告，别让教研以为「构建通过 = 内容齐了」
     for module_name, module in modules.items():

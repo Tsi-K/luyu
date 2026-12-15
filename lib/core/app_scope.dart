@@ -163,6 +163,8 @@ class LearningController extends ChangeNotifier {
   final Set<String> _doneTasks = <String>{};
   final Set<String> _doneScenes = <String>{};
   final Set<String> _savedVocab = <String>{};
+  final Map<String, int> _vocabBox = <String, int>{};
+  final Map<String, DateTime> _vocabDue = <String, DateTime>{};
   final Map<String, QuizResult> _results = <String, QuizResult>{};
 
   // --- 任务 -----------------------------------------------------------------
@@ -233,12 +235,60 @@ class LearningController extends ChangeNotifier {
     _persist();
   }
 
-  /// 幂等收录（生词本里的「收录词语」用）。
+  /// 幂等收录（生词本里的「收录词语」用）。新词当天到期，进入复习队列。
   void saveVocab(String vocabId) {
     if (_savedVocab.add(vocabId)) {
+      _vocabBox[vocabId] = 0;
+      _vocabDue[vocabId] = _today;
       notifyListeners();
       _persist();
     }
+  }
+
+  // --- 生词间隔重复（SRS） ---------------------------------------------------
+  /// 熟练度等级 0–5，对应复习间隔 0/1/2/4/7/15/30 天；0 级为「今天要复习」。
+  static const List<int> _reviewIntervals = <int>[0, 1, 2, 4, 7, 15, 30];
+
+  static DateTime get _today {
+    final DateTime now = DateTime.now();
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  int boxFor(String vocabId) => _vocabBox[vocabId] ?? 0;
+
+  DateTime? dueFor(String vocabId) => _vocabDue[vocabId];
+
+  bool isDue(String vocabId) {
+    final DateTime? due = _vocabDue[vocabId];
+    if (due == null) {
+      return false;
+    }
+    return !due.isAfter(_today);
+  }
+
+  /// 今天该复习的生词（新收录的也算），按熟练度低者优先。
+  List<String> get dueVocabIds {
+    final List<String> ids = _savedVocab.where(isDue).toList();
+    ids.sort((String a, String b) => boxFor(a).compareTo(boxFor(b)));
+    return ids;
+  }
+
+  int get dueVocabCount => _savedVocab.where(isDue).length;
+
+  int get masteredVocabCount =>
+      _savedVocab.where((String id) => boxFor(id) >= 4).length;
+
+  /// 记住了就把间隔拉长，没记住退回 0 级、明天重来。
+  void reviewVocab(String vocabId, {required bool known}) {
+    if (!_savedVocab.contains(vocabId)) {
+      _savedVocab.add(vocabId);
+    }
+    final int box = boxFor(vocabId);
+    final int next = known ? (box + 1).clamp(0, 5) : 0;
+    _vocabBox[vocabId] = next;
+    _vocabDue[vocabId] = _today.add(Duration(days: _reviewIntervals[next]));
+    notifyListeners();
+    _persist();
   }
 
   // --- 小测 -----------------------------------------------------------------
@@ -370,6 +420,8 @@ class LearningController extends ChangeNotifier {
     _doneTasks.clear();
     _doneScenes.clear();
     _savedVocab.clear();
+    _vocabBox.clear();
+    _vocabDue.clear();
     _results.clear();
     _practised.clear();
     _selfScores.clear();
@@ -387,6 +439,11 @@ class LearningController extends ChangeNotifier {
         'doneTasks': _doneTasks.toList()..sort(),
         'doneScenes': _doneScenes.toList()..sort(),
         'savedVocab': _savedVocab.toList()..sort(),
+        'vocabBox': _vocabBox,
+        'vocabDue': <String, String>{
+          for (final MapEntry<String, DateTime> e in _vocabDue.entries)
+            e.key: e.value.toIso8601String(),
+        },
         'results': <String, Object?>{
           for (final MapEntry<String, QuizResult> e in _results.entries)
             e.key: <String, Object?>{
@@ -433,6 +490,19 @@ class LearningController extends ChangeNotifier {
       _savedVocab
         ..clear()
         ..addAll(_stringList(map['savedVocab']));
+      _vocabBox
+        ..clear()
+        ..addAll(_intMap(map['vocabBox']));
+      _vocabDue.clear();
+      final Object? due = map['vocabDue'];
+      if (due is Map) {
+        for (final MapEntry<dynamic, dynamic> e in due.entries) {
+          final DateTime? at = DateTime.tryParse('${e.value}');
+          if (at != null) {
+            _vocabDue['${e.key}'] = at;
+          }
+        }
+      }
       _doneItems
         ..clear()
         ..addAll(_stringList(map['doneItems']));

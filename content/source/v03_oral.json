@@ -1,0 +1,316 @@
+{
+  "qa": [
+    {
+      "zh": "请问接机的司机在哪里等我？怎么联系他？",
+      "en": "Where will the airport pickup driver wait for me? How can I contact him?",
+      "ms": "Di manakah pemandu jemputan lapangan terbang menunggu saya? Bagaimana saya boleh menghubunginya?",
+      "mustInclude": "出口、牌子、电话",
+      "targetSec": 45,
+      "level": "A1",
+      "sampleAnswer": "接机的司机在到达出口等我，他手里举着写有我名字的牌子。找不到的话，可以打他的电话。"
+    },
+    {
+      "zh": "我想办理入住，需要出示什么证件？要交押金吗？",
+      "en": "I'd like to check in. What documents should I show? Do I need to pay a deposit?",
+      "ms": "Saya ingin mendaftar masuk. Dokumen apa yang perlu ditunjukkan? Perlukah saya membayar deposit?",
+      "mustInclude": "护照、预订、押金",
+      "targetSec": 45,
+      "level": "A1",
+      "sampleAnswer": "请出示护照和预订确认单，另外需要交一点押金。"
+    },
+    {
+      "zh": "几点可以办理入住和退房？",
+      "en": "What time can I check in and check out?",
+      "ms": "Pukul berapa saya boleh mendaftar masuk dan mendaftar keluar?",
+      "mustInclude": "下午、中午",
+      "targetSec": 45,
+      "level": "A1",
+      "sampleAnswer": "通常下午 2 点可以入住，第二天中午 12 点前退房。"
+    },
+    {
+      "zh": "房间的 Wi-Fi 密码是多少？",
+      "en": "What is the Wi-Fi password for the room?",
+      "ms": "Apakah kata laluan Wi-Fi untuk bilik ini?",
+      "mustInclude": "房卡套、前台",
+      "targetSec": 45,
+      "level": "A1",
+      "sampleAnswer": "Wi-Fi 密码印在房卡套上，找不到也可以问前台。"
+    },
+    {
+      "zh": "房间里可以抽烟吗？",
+      "en": "Can I smoke in the room?",
+      "ms": "Bolehkah saya merokok di dalam bilik?",
+      "mustInclude": "不可以、吸烟区",
+      "targetSec": 45,
+      "level": "A1",
+      "sampleAnswer": "房间里不可以抽烟，您可以到楼下指定的吸烟区。"
+    },
+    {
+      "zh": "请问您今天想点些什么？",
+      "en": "What would you like to order today?",
+      "ms": "Apa yang anda ingin tempah hari ini?",
+      "mustInclude": "椰浆饭、拉茶",
+      "targetSec": 45,
+      "level": "A1",
+      "sampleAnswer": "我要一份椰浆饭和一杯拉茶，谢谢。"
+    },
+    {
+      "zh": "请问您要分开付还是一起付？要怎么付款？",
+      "en": "Would you like to pay separately or together? How would you like to pay?",
+      "ms": "Anda mahu bayar berasingan atau sekali? Bagaimana anda mahu membayar?",
+      "mustInclude": "一起付、扫码、账单",
+      "targetSec": 45,
+      "level": "A2",
+      "sampleAnswer": "我们一起付，扫码付款可以吗？麻烦给我一张账单。"
+    },
+    {
+      "zh": "请问最近的轻轨站在哪里？",
+      "en": "Where is the nearest LRT station?",
+      "ms": "Di manakah stesen LRT yang terdekat?",
+      "mustInclude": "前面、左转",
+      "targetSec": 45,
+      "level": "A1",
+      "sampleAnswer": "轻轨站就在前面，走到路口左转就到了。"
+    },
+    {
+      "zh": "您好，请问您要去哪里？几位？",
+      "en": "Hello, where would you like to go? How many of you?",
+      "ms": "Helo, anda mahu pergi ke mana? Berapa orang?",
+      "mustInclude": "国油双峰塔、两个人",
+      "targetSec": 45,
+      "level": "A1",
+      "sampleAnswer": "我要去国油双峰塔，我们两个人。"
+    },
+    {
+      "zh": "请问在哪里可以办理退税？",
+      "en": "Where can I apply for a tax refund?",
+      "ms": "Di manakah saya boleh memohon bayaran balik cukai?",
+      "mustInclude": "机场、退税柜台",
+      "targetSec": 45,
+      "level": "A1",
+      "sampleAnswer": "退税要在机场办理，您可以到出发层的退税柜台。"
+    },
+    {
+      "zh": "购物要满多少马币才可以退税？",
+      "en": "How much must I spend to be eligible for a tax refund?",
+      "ms": "Berapa ringgit yang perlu saya belanja untuk layak mendapat bayaran balik cukai?",
+      "mustInclude": "300 马币、同一家店",
+      "targetSec": 45,
+      "level": "A2",
+      "sampleAnswer": "通常在同一家店买满 300 马币，就可以申请退税。"
+    },
+    {
+      "zh": "请问哪里可以换马币？",
+      "en": "Where can I exchange money into ringgit?",
+      "ms": "Di manakah saya boleh menukar wang kepada ringgit?",
+      "mustInclude": "银行、兑换点",
+      "targetSec": 45,
+      "level": "A1",
+      "sampleAnswer": "您可以去附近的银行，或者商场里的兑换点。"
+    },
+    {
+      "zh": "我有点发烧，请问药店在哪里？",
+      "en": "I have a slight fever. Where is the pharmacy?",
+      "ms": "Saya demam sedikit. Di manakah kedai farmasi?",
+      "mustInclude": "对面、退烧药",
+      "targetSec": 45,
+      "level": "A1",
+      "sampleAnswer": "药店就在马路对面，那里有退烧药，我可以带您去。"
+    },
+    {
+      "zh": "请问医院几点开门？晚上有急诊吗？",
+      "en": "What time does the hospital open? Is there an emergency department at night?",
+      "ms": "Pukul berapa hospital dibuka? Adakah jabatan kecemasan pada waktu malam?",
+      "mustInclude": "早上、急诊",
+      "targetSec": 45,
+      "level": "A1",
+      "sampleAnswer": "门诊通常早上 8 点开门，晚上有急诊，是 24 小时都开。"
+    },
+    {
+      "zh": "双峰塔观景台的门票多少马币？",
+      "en": "How much is a ticket to the Twin Towers observation deck?",
+      "ms": "Berapa ringgit tiket ke dek pemerhatian Menara Berkembar?",
+      "mustInclude": "大概、售票处",
+      "targetSec": 45,
+      "level": "A2",
+      "sampleAnswer": "观景台门票大概是 100 马币一张，建议您到售票处或者网上确认一下。"
+    },
+    {
+      "zh": "请问学生买门票有优惠吗？要带什么？",
+      "en": "Is there a discount on tickets for students? What should I bring?",
+      "ms": "Adakah diskaun tiket untuk pelajar? Apa yang perlu saya bawa?",
+      "mustInclude": "有、学生证",
+      "targetSec": 45,
+      "level": "A1",
+      "sampleAnswer": "有的，学生买票有优惠，记得带上学生证。"
+    },
+    {
+      "zh": "吉隆坡这几天的天气怎么样？要带伞吗？",
+      "en": "What is the weather like in Kuala Lumpur these days? Should I bring an umbrella?",
+      "ms": "Bagaimana cuaca di Kuala Lumpur beberapa hari ini? Perlukah saya membawa payung?",
+      "mustInclude": "很热、下雨、带伞",
+      "targetSec": 45,
+      "level": "A1",
+      "sampleAnswer": "吉隆坡这几天很热，下午经常下雨，出门记得带伞。"
+    },
+    {
+      "zh": "请问现在几点钟了？",
+      "en": "Excuse me, what time is it now?",
+      "ms": "Maaf, pukul berapa sekarang?",
+      "mustInclude": "下午、3 点、15 分",
+      "targetSec": 45,
+      "level": "A1",
+      "sampleAnswer": "现在下午 3 点 15 分，时间还早。"
+    },
+    {
+      "zh": "可以推荐一道槟城的特色美食吗？",
+      "en": "Could you recommend a specialty dish from Penang?",
+      "ms": "Bolehkah anda cadangkan satu makanan istimewa dari Pulau Pinang?",
+      "mustInclude": "叻沙、鱼汤、米线",
+      "targetSec": 45,
+      "level": "A2",
+      "sampleAnswer": "我推荐槟城叻沙，它的鱼汤又酸又辣，配米线特别好吃。"
+    },
+    {
+      "zh": "请问我每天大概要花多少马币？",
+      "en": "About how much will I spend each day in ringgit?",
+      "ms": "Kira-kira berapa ringgit yang perlu saya belanja setiap hari?",
+      "mustInclude": "大概、一天、马币",
+      "targetSec": 45,
+      "level": "A2",
+      "sampleAnswer": "通常一天大概 150 马币，吃饭和交通都够了。"
+    },
+    {
+      "zh": "请问行李可以寄存在前台到几点？",
+      "en": "Until what time can I store my luggage at the front desk?",
+      "ms": "Sehingga pukul berapa saya boleh menyimpan bagasi di kaunter penerimaan tetamu?",
+      "mustInclude": "前台、晚上",
+      "targetSec": 45,
+      "level": "A1",
+      "sampleAnswer": "行李可以寄存在前台，通常到晚上 10 点。"
+    },
+    {
+      "zh": "我想把去马六甲的票改到明天，可以吗？要手续费吗？",
+      "en": "I'd like to change my ticket to Malacca to tomorrow. Is that possible? Is there a fee?",
+      "ms": "Saya ingin menukar tiket ke Melaka kepada esok. Bolehkah? Adakah dikenakan caj?",
+      "mustInclude": "改到明天、手续费",
+      "targetSec": 45,
+      "level": "A2",
+      "sampleAnswer": "可以改到明天，不过可能要收一点手续费。"
+    }
+  ],
+  "guidePractice": [
+    {
+      "zh": "请用 40 秒介绍国油双峰塔。",
+      "en": "Please introduce the Petronas Twin Towers in 40 seconds.",
+      "ms": "Sila perkenalkan Menara Berkembar Petronas dalam 40 saat.",
+      "mustInclude": "452 米、双塔、观景台",
+      "targetSec": 60,
+      "level": "A2",
+      "sampleAnswer": "国油双峰塔是吉隆坡的标志，高度 452 米，是世界最高的双塔楼。您可以到观景台看整个城市的景色，晚上的夜景特别漂亮。"
+    },
+    {
+      "zh": "请用 40 秒介绍独立广场。",
+      "en": "Please introduce Merdeka Square in 40 seconds.",
+      "ms": "Sila perkenalkan Dataran Merdeka dalam 40 saat.",
+      "mustInclude": "8.2 公顷、历史、国家庆典",
+      "targetSec": 60,
+      "level": "A2",
+      "sampleAnswer": "独立广场在吉隆坡市中心，面积有 8.2 公顷。这里见证了马来西亚独立的历史，现在经常在这里举行国家庆典。"
+    },
+    {
+      "zh": "请用 40 秒介绍槟城的壁画街。",
+      "en": "Please introduce Penang's mural street in 40 seconds.",
+      "ms": "Sila perkenalkan kawasan mural di Pulau Pinang dalam 40 saat.",
+      "mustInclude": "壁画、拍照、老街",
+      "targetSec": 60,
+      "level": "A2",
+      "sampleAnswer": "槟城的壁画街在乔治市的老街里，墙上画着很多有趣的壁画。很多游客会来这里拍照，慢慢走可以逛一个下午。"
+    },
+    {
+      "zh": "请用 40 秒介绍槟城的极乐寺。",
+      "en": "Please introduce Kek Lok Si Temple in Penang in 40 seconds.",
+      "ms": "Sila perkenalkan Kuil Kek Lok Si di Pulau Pinang dalam 40 saat.",
+      "mustInclude": "一百多年、万佛塔、观音像",
+      "targetSec": 60,
+      "level": "A2",
+      "sampleAnswer": "极乐寺在槟城亚依淡，是马来西亚很有名的佛教寺庙，已经有一百多年的历史。寺里的万佛塔和观音像值得一看，来这里参观的人很多。"
+    },
+    {
+      "zh": "请用 40 秒介绍马六甲的红屋。",
+      "en": "Please introduce the Stadthuys (Red Square) in Malacca in 40 seconds.",
+      "ms": "Sila perkenalkan Bangunan Merah di Melaka dalam 40 saat.",
+      "mustInclude": "红色、荷兰、广场",
+      "targetSec": 60,
+      "level": "A2",
+      "sampleAnswer": "马六甲的红屋在市中心，是荷兰殖民时期留下的建筑，墙面都是红色的。红屋旁边就是广场，很多人来这里拍照，晚上的灯光也很漂亮。"
+    },
+    {
+      "zh": "请用 40 秒介绍马六甲的鸡场街。",
+      "en": "Please introduce Jonker Street in Malacca in 40 seconds.",
+      "ms": "Sila perkenalkan Jalan Jonker di Melaka dalam 40 saat.",
+      "mustInclude": "夜市、老街、美食",
+      "targetSec": 60,
+      "level": "A2",
+      "sampleAnswer": "鸡场街是马六甲很有名的老街，两边都是老房子和小店。每到周末晚上这里会变成夜市，可以吃到很多当地美食。"
+    },
+    {
+      "zh": "请用 40 秒介绍马来西亚的椰浆饭。",
+      "en": "Please introduce Malaysia's nasi lemak in 40 seconds.",
+      "ms": "Sila perkenalkan nasi lemak Malaysia dalam 40 saat.",
+      "mustInclude": "椰浆、辣酱、花生",
+      "targetSec": 60,
+      "level": "A2",
+      "sampleAnswer": "椰浆饭是马来西亚的国民美食，米饭用椰浆煮，香味很浓。通常配辣酱、花生、鸡蛋和黄瓜，很多人的早餐就是它。"
+    },
+    {
+      "zh": "请用 40 秒介绍槟城的叻沙。",
+      "en": "Please introduce Penang laksa in 40 seconds.",
+      "ms": "Sila perkenalkan laksa Pulau Pinang dalam 40 saat.",
+      "mustInclude": "鱼汤、酸辣、米线",
+      "targetSec": 60,
+      "level": "A2",
+      "sampleAnswer": "槟城叻沙的汤底是鱼汤，味道酸辣，非常开胃。里面放的是米线，加上洋葱和薄荷，吃起来很香。"
+    },
+    {
+      "zh": "请用 40 秒介绍马来西亚的拉茶。",
+      "en": "Please introduce Malaysia's teh tarik (pulled tea) in 40 seconds.",
+      "ms": "Sila perkenalkan teh tarik Malaysia dalam 40 saat.",
+      "mustInclude": "拉茶、红茶、炼乳",
+      "targetSec": 60,
+      "level": "A2",
+      "sampleAnswer": "拉茶是马来西亚茶室常见的饮料，用红茶和炼乳调成。师傅会把茶在两个杯子之间来回拉，倒出来的茶有很多泡沫，喝起来又香又滑。"
+    },
+    {
+      "zh": "请用 40 秒介绍马来西亚的峇迪。",
+      "en": "Please introduce Malaysian batik in 40 seconds.",
+      "ms": "Sila perkenalkan batik Malaysia dalam 40 saat.",
+      "mustInclude": "蜡染、花纹、布料",
+      "targetSec": 60,
+      "level": "A2",
+      "sampleAnswer": "峇迪是马来西亚传统的蜡染布料，上面有很多漂亮的花纹。它可以做成衬衫、围巾和裙子，颜色鲜艳，很有当地特色。"
+    },
+    {
+      "zh": "请用 40 秒介绍槟城的峇都丁宜海滩。",
+      "en": "Please introduce Batu Ferringhi Beach in Penang in 40 seconds.",
+      "ms": "Sila perkenalkan Pantai Batu Ferringhi di Pulau Pinang dalam 40 saat.",
+      "mustInclude": "最热闹、沙滩、日落、水上活动",
+      "targetSec": 60,
+      "level": "A2",
+      "sampleAnswer": "峇都丁宜海滩是槟城最热闹的海滩之一。这里的海水和沙滩很适合休闲，傍晚可以看日落、吹海风，也可以散步。海滩边有水上活动，晚上的夜市也值得逛一逛。玩水时请留意安全标志，贵重物品最好留在酒店。",
+      "sampleAnswerEn": "Batu Ferringhi is one of the liveliest beaches in Penang. The sea and sand are great for relaxing; in the evening you can watch the sunset, enjoy the sea breeze, or take a walk. There are water activities by the beach, and the night market is worth a visit. Watch the safety signs when swimming and leave valuables at the hotel.",
+      "sampleAnswerMs": "Pantai Batu Ferringhi ialah salah satu pantai paling meriah di Pulau Pinang. Laut dan pantainya sesuai untuk bersantai; pada waktu petang anda boleh melihat matahari terbenam, menikmati bayu laut atau berjalan-jalan. Ada aktiviti air di tepi pantai, dan pasar malam juga patut dilawati. Perhatikan papan tanda keselamatan semasa bermain air dan simpan barang berharga di hotel."
+    },
+    {
+      "zh": "请用 40 秒介绍马六甲的法摩沙堡。",
+      "en": "Please introduce A Famosa in Melaka in 40 seconds.",
+      "ms": "Sila perkenalkan A Famosa di Melaka dalam 40 saat.",
+      "mustInclude": "16世纪、葡萄牙人、圣地亚哥城门、圣保罗教堂",
+      "targetSec": 60,
+      "level": "A2",
+      "sampleAnswer": "我们现在来到的是马六甲的法摩沙堡。这座城堡是16世纪葡萄牙人建造的，现在只留下一座古城门，叫圣地亚哥城门。从城门往山上走，就是圣保罗教堂的遗址。上山要爬台阶，记得穿舒服的鞋。",
+      "sampleAnswerEn": "We are now at A Famosa in Melaka. The fortress was built by the Portuguese in the 16th century; today only the old gate remains, called the Porta de Santiago. Walking up the hill from the gate leads to the ruins of St Paul's Church. It is a climb, so wear comfortable shoes.",
+      "sampleAnswerMs": "Kami sekarang berada di A Famosa, Melaka. Kubu ini dibina oleh orang Portugis pada abad ke-16; kini hanya tinggal sebuah gerbang lama yang dipanggil Porta de Santiago. Berjalan menaiki bukit dari gerbang itu membawa anda ke runtuhan Gereja St Paul. Perjalanan mendaki memerlukan kasut yang selesa."
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+{
+  "expressions": [
+    {
+      "id": "exp.checkin",
+      "title": "酒店入住",
+      "level": "A1",
+      "items": [
+        {"zh": "您好，请问您有预订吗？", "en": "Hello, do you have a reservation?", "ms": "Helo, adakah anda ada tempahan?"},
+        {"zh": "请出示您的护照，谢谢。", "en": "Please show me your passport, thank you.", "ms": "Sila tunjukkan pasport anda, terima kasih."},
+        {"zh": "麻烦您填写这张入住登记表。", "en": "Please fill in this check-in form.", "ms": "Sila isi borang pendaftaran masuk ini."},
+        {"zh": "请问您要住几晚？", "en": "How many nights will you be staying?", "ms": "Berapa malam anda akan menginap?"},
+        {"zh": "您的房间在8楼，这是您的房卡。", "en": "Your room is on the 8th floor, and here is your key card.", "ms": "Bilik anda di tingkat 8, ini kad kunci anda."},
+        {"zh": "早餐在二楼餐厅，早上7点开始。", "en": "Breakfast is at the restaurant on the second floor, starting at 7 a.m.", "ms": "Sarapan di restoran tingkat dua, bermula pukul 7 pagi."},
+        {"zh": "退房时间是中午12点。", "en": "Check-out time is 12 noon.", "ms": "Waktu daftar keluar ialah pukul 12 tengah hari."},
+        {"zh": "需要我帮您叫一辆出租车吗？", "en": "Would you like me to call a taxi for you?", "ms": "Perlukah saya panggilkan teksi untuk anda?"},
+        {"zh": "麻烦您在这里签个名。", "en": "Please sign here.", "ms": "Sila tandatangan di sini."},
+        {"zh": "如果房间有问题，请打前台电话。", "en": "If there is any problem with the room, please call the front desk.", "ms": "Jika ada masalah dengan bilik, sila hubungi kaunter hadapan."}
+      ]
+    },
+    {
+      "id": "exp.room",
+      "title": "客房服务",
+      "level": "A1",
+      "items": [
+        {"zh": "麻烦您再给我两条毛巾。", "en": "Could you bring me two more towels, please?", "ms": "Boleh saya minta dua helai tuala lagi?"},
+        {"zh": "好的，我这就给您送过去。", "en": "Sure, I'll bring them to you right away.", "ms": "Baik, saya hantar sekarang juga."},
+        {"zh": "房间的空调坏了，麻烦来修一下。", "en": "The air conditioner in my room is broken; please come and fix it.", "ms": "Penghawa dingin di bilik rosak, sila datang baiki."},
+        {"zh": "请问您需要补充什么物品？", "en": "What items would you like us to replenish?", "ms": "Barang apa yang perlu kami tambah?"},
+        {"zh": "请问您什么时候方便打扫？", "en": "When would be a convenient time for us to clean the room?", "ms": "Bilakah masa yang sesuai untuk kami membersihkan bilik?"},
+        {"zh": "我想延迟退房到下午2点。", "en": "I'd like to check out late at 2 p.m.", "ms": "Saya ingin daftar keluar lewat pada pukul 2 petang."},
+        {"zh": "延迟退房需要加收半天房费。", "en": "A late check-out will be charged half a day's room rate.", "ms": "Caj separuh hari dikenakan untuk daftar keluar lewat."},
+        {"zh": "淋浴没有热水，麻烦您看一下。", "en": "There is no hot water in the shower; please take a look.", "ms": "Pancuran mandi tidak ada air panas, sila periksa."},
+        {"zh": "早餐可以送到房间吗？", "en": "Could breakfast be sent to my room?", "ms": "Bolehkah sarapan dihantar ke bilik?"},
+        {"zh": "麻烦您帮我加一个枕头。", "en": "Please bring me an extra pillow.", "ms": "Sila tambah satu bantal untuk saya."}
+      ]
+    },
+    {
+      "id": "exp.tour",
+      "title": "导游带团",
+      "level": "A1",
+      "items": [
+        {"zh": "请大家跟紧我，不要走散。", "en": "Please follow me closely and don't get separated.", "ms": "Sila ikut saya rapat, jangan tersesat."},
+        {"zh": "我们现在出发去下一站。", "en": "We are leaving for the next stop now.", "ms": "Sekarang kita bertolak ke perhentian seterusnya."},
+        {"zh": "请在这里集合，3点准时上车。", "en": "Please gather here and get on the bus at 3 o'clock on time.", "ms": "Sila berkumpul di sini dan naik bas tepat pukul 3."},
+        {"zh": "请大家注意安全，小心台阶。", "en": "Please be careful and watch your step.", "ms": "Harap berhati-hati, awasi langkah anda."},
+        {"zh": "这边请，我带大家去参观。", "en": "This way please; I'll take you around.", "ms": "Sila ikut sebelah sini, saya bawa anda melawat."},
+        {"zh": "请把贵重物品随身带好。", "en": "Please keep your valuables with you.", "ms": "Sila simpan barang berharga bersama anda."},
+        {"zh": "大家有什么问题可以问我。", "en": "Feel free to ask me any questions.", "ms": "Jika ada sebarang soalan, boleh tanya saya."},
+        {"zh": "请不要在景区里吸烟。", "en": "Please do not smoke in the scenic area.", "ms": "Sila jangan merokok di kawasan pelancongan."},
+        {"zh": "这是今天的行程单，请看一下。", "en": "This is today's itinerary; please take a look.", "ms": "Ini jadual perjalanan hari ini, sila lihat."},
+        {"zh": "我们大概还要走10分钟。", "en": "We still have about 10 minutes to walk.", "ms": "Kita perlu berjalan kira-kira 10 minit lagi."}
+      ]
+    },
+    {
+      "id": "exp.dining",
+      "title": "餐厅点单",
+      "level": "A1",
+      "items": [
+        {"zh": "您好，请问现在可以点菜吗？", "en": "Hello, may we order now?", "ms": "Helo, boleh kami memesan sekarang?"},
+        {"zh": "请给我看一下菜单，谢谢。", "en": "Please show me the menu, thank you.", "ms": "Sila tunjukkan menu, terima kasih."},
+        {"zh": "请问你们的招牌菜是什么？", "en": "What is your signature dish?", "ms": "Apakah hidangan istimewa di sini?"},
+        {"zh": "我不吃辣，麻烦少放辣椒。", "en": "I don't eat spicy food; please use less chili.", "ms": "Saya tidak makan pedas, sila kurangkan cili."},
+        {"zh": "我对花生过敏，请帮我备注。", "en": "I am allergic to peanuts; please make a note.", "ms": "Saya alah kepada kacang tanah, sila catatkan."},
+        {"zh": "麻烦给我一杯冰水，谢谢。", "en": "Please give me a glass of iced water, thank you.", "ms": "Sila beri saya segelas air ais, terima kasih."},
+        {"zh": "这个菜辣不辣，请介绍一下。", "en": "Is this dish spicy? Please tell me about it.", "ms": "Adakah hidangan ini pedas? Sila terangkan."},
+        {"zh": "请再给我加一份米饭。", "en": "Please add one more serving of rice.", "ms": "Sila tambah satu hidangan nasi lagi."},
+        {"zh": "麻烦买单，一共多少马币？", "en": "The bill, please. How much is it in ringgit?", "ms": "Sila beri bil, berapa jumlahnya dalam ringgit?"},
+        {"zh": "请帮我打包剩下的菜，谢谢。", "en": "Please pack the leftover food for me, thank you.", "ms": "Sila bungkus baki makanan ini, terima kasih."}
+      ]
+    },
+    {
+      "id": "exp.shopping",
+      "title": "免税购物",
+      "level": "A1",
+      "items": [
+        {"zh": "请问可以试一下这款香水吗？", "en": "May I try this perfume?", "ms": "Boleh saya cuba wangian ini?"},
+        {"zh": "请问买满多少可以退税？", "en": "How much do I need to spend to get a tax refund?", "ms": "Berapa jumlah pembelian untuk layak mendapat bayaran balik cukai?"},
+        {"zh": "麻烦您开一张退税单。", "en": "Please issue a tax refund form for me.", "ms": "Sila sediakan borang bayaran balik cukai."},
+        {"zh": "请问退税柜台在哪里？", "en": "Where is the tax refund counter?", "ms": "Di manakah kaunter bayaran balik cukai?"},
+        {"zh": "请问这件衣服有其他尺码吗？", "en": "Do you have other sizes for this piece of clothing?", "ms": "Adakah saiz lain untuk pakaian ini?"},
+        {"zh": "可以刷信用卡或者扫码吗？", "en": "Can I pay by credit card or scan a QR code?", "ms": "Bolehkah saya bayar dengan kad kredit atau imbas kod QR?"},
+        {"zh": "请问一共多少马币？", "en": "How much is it in total in ringgit?", "ms": "Berapa jumlah keseluruhannya dalam ringgit?"},
+        {"zh": "麻烦帮我包装一下。", "en": "Please wrap it up for me.", "ms": "Sila bungkuskan untuk saya."},
+        {"zh": "这个可以带上飞机吗？", "en": "Can I take this on the plane?", "ms": "Bolehkah saya bawa ini naik ke kapal terbang?"},
+        {"zh": "请问有其他颜色可以选吗？", "en": "Are there other colours to choose from?", "ms": "Adakah warna lain untuk dipilih?"}
+      ]
+    },
+    {
+      "id": "exp.emergency",
+      "title": "应急求助",
+      "level": "A1",
+      "items": [
+        {"zh": "麻烦帮帮我，我迷路了。", "en": "Please help me; I'm lost.", "ms": "Tolong saya, saya sesat."},
+        {"zh": "请帮我叫救护车，谢谢。", "en": "Please call an ambulance for me, thank you.", "ms": "Sila panggilkan ambulans untuk saya, terima kasih."},
+        {"zh": "我的护照不见了，怎么办？", "en": "My passport is missing; what should I do?", "ms": "Pasport saya hilang, apa yang perlu saya lakukan?"},
+        {"zh": "请问最近的警察局在哪里？", "en": "Where is the nearest police station?", "ms": "Di manakah balai polis terdekat?"},
+        {"zh": "我的手机没电了，可以借充电器吗？", "en": "My phone is out of battery; may I borrow a charger?", "ms": "Telefon saya kehabisan bateri, boleh saya pinjam pengecas?"},
+        {"zh": "我身体不舒服，需要看医生。", "en": "I'm not feeling well and need to see a doctor.", "ms": "Saya tidak sihat dan perlu berjumpa doktor."},
+        {"zh": "我的行李不见了，请帮我找。", "en": "My luggage is missing; please help me find it.", "ms": "Bagasi saya hilang, tolong cari untuk saya."},
+        {"zh": "请问附近有医院吗？", "en": "Is there a hospital nearby?", "ms": "Adakah hospital berdekatan?"},
+        {"zh": "我丢了钱包，需要报警。", "en": "I've lost my wallet and need to make a police report.", "ms": "Dompet saya hilang, saya perlu buat laporan polis."},
+        {"zh": "请帮我联系中国大使馆。", "en": "Please help me contact the Chinese Embassy.", "ms": "Sila bantu saya menghubungi Kedutaan China."}
+      ]
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "dlg.checkin",
+      "titleZh": "前台入住",
+      "titleEn": "Hotel check-in",
+      "level": "A1",
+      "exchanges": [
+        {
+          "prompt": {"zh": "您好，我有预订，现在可以办入住吗？", "en": "Hello, I have a reservation. Can I check in now?", "ms": "Helo, saya ada tempahan. Boleh saya daftar masuk sekarang?"},
+          "answers": [
+            {"zh": "可以的，请出示您的护照，我帮您查一下预订。", "en": "Certainly. Please show me your passport and I'll check your reservation.", "ms": "Boleh, sila tunjukkan pasport anda, saya semak tempahan anda."}
+          ]
+        },
+        {
+          "prompt": {"zh": "请问房间在几楼？早餐几点开始？", "en": "Which floor is the room on? What time does breakfast start?", "ms": "Bilik di tingkat berapa? Sarapan bermula pukul berapa?"},
+          "answers": [
+            {"zh": "您的房间在8楼，早餐在二楼餐厅，早上7点开始。", "en": "Your room is on the 8th floor. Breakfast is at the second-floor restaurant and starts at 7 a.m.", "ms": "Bilik anda di tingkat 8. Sarapan di restoran tingkat dua, bermula pukul 7 pagi."}
+          ]
+        },
+        {
+          "prompt": {"zh": "可以帮我们安排一间安静的房间吗？", "en": "Could you arrange a quiet room for us?", "ms": "Bolehkah anda sediakan bilik yang tenang untuk kami?"},
+          "answers": [
+            {"zh": "好的，我帮您换到靠里面的房间，可以吗？", "en": "Sure. May I move you to a room further inside?", "ms": "Baik, boleh saya tukarkan anda ke bilik yang lebih ke dalam?"},
+            {"zh": "没问题，我给您安排一间不靠电梯的房间。", "en": "No problem. I'll arrange a room away from the lift for you.", "ms": "Tiada masalah, saya akan sediakan bilik yang jauh dari lif untuk anda."}
+          ]
+        },
+        {
+          "prompt": {"zh": "请问退房时间是什么时候？可以延迟吗？", "en": "What time is check-out? Can we check out later?", "ms": "Pukul berapa waktu daftar keluar? Bolehkah kami daftar keluar lewat?"},
+          "answers": [
+            {"zh": "退房时间是中午12点，延迟退房需要另外收费。", "en": "Check-out is at 12 noon, and a late check-out costs extra.", "ms": "Waktu daftar keluar ialah pukul 12 tengah hari, daftar keluar lewat dikenakan caj tambahan."},
+            {"zh": "退房是中午12点，如果需要延迟，请提前告诉我们。", "en": "Check-out is at 12 noon. If you need to stay later, please let us know in advance.", "ms": "Daftar keluar pukul 12 tengah hari. Jika perlu lewat, sila beritahu kami lebih awal."}
+          ]
+        },
+        {
+          "prompt": {"zh": "请问酒店有免费接送的车吗？", "en": "Does the hotel have a free shuttle?", "ms": "Adakah hotel menyediakan bas ulang-alik percuma?"},
+          "answers": [
+            {"zh": "有的，每天早上8点有一班车去市中心。", "en": "Yes, there is a shuttle to the city centre every morning at 8.", "ms": "Ada, terdapat satu perkhidmatan bas ke pusat bandar setiap pagi pukul 8."},
+            {"zh": "不好意思，酒店没有接送车，您可以叫出租车。", "en": "Sorry, the hotel doesn't have a shuttle, but you can call a taxi.", "ms": "Maaf, hotel tiada bas ulang-alik, anda boleh panggil teksi."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg.room",
+      "titleZh": "客房服务",
+      "titleEn": "Housekeeping service",
+      "level": "A1",
+      "exchanges": [
+        {
+          "prompt": {"zh": "你好，可以再给我们两条毛巾吗？", "en": "Hello, could we have two more towels?", "ms": "Helo, boleh kami minta dua tuala lagi?"},
+          "answers": [
+            {"zh": "好的，我马上给您送过去。", "en": "Sure, I'll bring them right away.", "ms": "Baik, saya hantar sekarang juga."},
+            {"zh": "可以，请问您的房间号是多少？", "en": "Sure. May I have your room number?", "ms": "Boleh, boleh saya tahu nombor bilik anda?"}
+          ]
+        },
+        {
+          "prompt": {"zh": "我们房间的空调坏了，可以来修一下吗？", "en": "The air conditioner in our room is broken. Could someone come and fix it?", "ms": "Penghawa dingin di bilik kami rosak, boleh datang baiki?"},
+          "answers": [
+            {"zh": "好的，我马上通知维修师傅过去。", "en": "Sure, I'll send the maintenance staff right away.", "ms": "Baik, saya akan maklumkan kepada juruteknik sekarang."},
+            {"zh": "不好意思，我们这就派人上去看一下。", "en": "Sorry about that; we'll send someone up to take a look.", "ms": "Maaf, kami akan hantar orang naik untuk memeriksanya."}
+          ]
+        },
+        {
+          "prompt": {"zh": "今天可以帮我们打扫一下房间吗？", "en": "Could you clean our room today?", "ms": "Boleh kami minta bilik dibersihkan hari ini?"},
+          "answers": [
+            {"zh": "好的，请问现在方便进去打扫吗？", "en": "Sure. Is it convenient for us to clean now?", "ms": "Baik, boleh kami masuk membersihkan sekarang?"},
+            {"zh": "可以，我们下午3点来打扫，可以吗？", "en": "Yes. We can come to clean at 3 p.m. — does that suit you?", "ms": "Baik, kami datang membersihkan pukul 3 petang, sesuai untuk anda?"}
+          ]
+        },
+        {
+          "prompt": {"zh": "我们想延迟退房到下午2点，可以吗？", "en": "We'd like to check out late at 2 p.m. Is that possible?", "ms": "Kami ingin daftar keluar lewat pukul 2 petang, bolehkah?"},
+          "answers": [
+            {"zh": "可以的，延迟退房需要加收半天房费。", "en": "Yes, that's fine. A late check-out will be charged half a day's room rate.", "ms": "Boleh, daftar keluar lewat dikenakan caj separuh harga bilik."},
+            {"zh": "我帮您问一下前台，请您稍等。", "en": "Let me check with the front desk. Please wait a moment.", "ms": "Saya tanya kaunter hadapan dulu, sila tunggu sebentar."}
+          ]
+        },
+        {
+          "prompt": {"zh": "请问有没有电源转换插头可以借？", "en": "Do you have a power adapter I could borrow?", "ms": "Adakah anda mempunyai penukar palam yang boleh saya pinjam?"},
+          "answers": [
+            {"zh": "有的，我给您送一个过去，请稍等。", "en": "Yes, I'll bring one to your room. Please wait a moment.", "ms": "Ada, saya hantar satu ke bilik anda, sila tunggu sebentar."},
+            {"zh": "有，您需要几个？我帮您拿过去。", "en": "Yes, how many do you need? I'll bring them over.", "ms": "Ada, anda perlukan berapa? Saya hantar sekarang."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg.dining",
+      "titleZh": "餐厅点单",
+      "titleEn": "Ordering at a restaurant",
+      "level": "A2",
+      "exchanges": [
+        {
+          "prompt": {"zh": "请问现在可以点菜吗？有什么推荐？", "en": "Can we order now? What do you recommend?", "ms": "Boleh kami memesan sekarang? Apa yang anda cadangkan?"},
+          "answers": [
+            {"zh": "可以的，推荐您尝尝海南鸡饭和沙爹。", "en": "Yes. I recommend the Hainanese chicken rice and satay.", "ms": "Boleh, saya cadangkan anda cuba nasi ayam Hainan dan satay."},
+            {"zh": "现在可以点，今天的特色菜是仁当牛肉。", "en": "You can order now. Today's special is beef rendang.", "ms": "Boleh pesan sekarang, hidangan istimewa hari ini ialah rendang daging."}
+          ]
+        },
+        {
+          "prompt": {"zh": "我对花生过敏，哪些菜不能吃？", "en": "I'm allergic to peanuts. Which dishes should I avoid?", "ms": "Saya alah kepada kacang tanah. Hidangan mana yang tidak boleh saya makan?"},
+          "answers": [
+            {"zh": "沙爹配花生酱，建议您换别的菜。", "en": "Satay comes with peanut sauce, so I'd suggest choosing something else.", "ms": "Satay disertakan dengan sos kacang, lebih baik anda pilih hidangan lain."},
+            {"zh": "椰浆饭和沙爹可能有花生，我帮您问一下厨房。", "en": "Nasi lemak and satay may contain peanuts. Let me check with the kitchen.", "ms": "Nasi lemak dan satay mungkin mengandungi kacang, saya tanya dapur sebentar."}
+          ]
+        },
+        {
+          "prompt": {"zh": "请给我们两份海南鸡饭，少放辣椒。", "en": "Please give us two Hainanese chicken rice dishes, with less chili.", "ms": "Tolong beri kami dua nasi ayam Hainan, kurangkan cili."},
+          "answers": [
+            {"zh": "好的，两份海南鸡饭，辣椒另外放。", "en": "Sure, two Hainanese chicken rice dishes, with the chili on the side.", "ms": "Baik, dua nasi ayam Hainan, cili diletakkan berasingan."},
+            {"zh": "好的，请稍等，大概15分钟上菜。", "en": "Sure, please wait about 15 minutes for your food.", "ms": "Baik, sila tunggu, hidangan akan siap dalam kira-kira 15 minit."}
+          ]
+        },
+        {
+          "prompt": {"zh": "麻烦买单，请问一共多少马币？", "en": "The bill, please. How much is it in ringgit?", "ms": "Sila beri bil. Berapa jumlahnya dalam ringgit?"},
+          "answers": [
+            {"zh": "账单在这里，您看一下，可以刷卡或者扫码。", "en": "Here is your bill; please take a look. You can pay by card or by scanning a QR code.", "ms": "Ini bilnya, sila lihat, boleh bayar dengan kad atau imbas kod QR."},
+            {"zh": "好的，我马上把账单拿给您。", "en": "Sure, I'll bring you the bill right away.", "ms": "Baik, saya bawakan bil sekarang."}
+          ]
+        },
+        {
+          "prompt": {"zh": "请问可以打包吗？我们需要一个盒子。", "en": "Could we have this packed? We need a box.", "ms": "Bolehkah dibungkus? Kami perlukan satu kotak."},
+          "answers": [
+            {"zh": "可以的，我帮您拿打包盒。", "en": "Sure, I'll get you a takeaway box.", "ms": "Boleh, saya ambilkan kotak bungkus."},
+            {"zh": "可以，打包盒需要另外收费。", "en": "Yes, but the takeaway box costs extra.", "ms": "Boleh, kotak bungkus dikenakan caj tambahan."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg.shopping",
+      "titleZh": "免税购物",
+      "titleEn": "Duty-free shopping",
+      "level": "A2",
+      "exchanges": [
+        {
+          "prompt": {"zh": "你好，我想看一下这款香水，可以试试吗？", "en": "Hello, I'd like to see this perfume. May I try it?", "ms": "Helo, saya ingin lihat wangian ini, boleh cuba?"},
+          "answers": [
+            {"zh": "可以的，这边有试香纸，您先闻一下。", "en": "Sure. Here are some testing strips; please have a smell first.", "ms": "Boleh, ini kertas ujian, sila cuba hidu dahulu."},
+            {"zh": "好的，我给您拿试香纸，这款味道比较清新。", "en": "Sure, I'll get you a testing strip. This one has a fresh scent.", "ms": "Baik, saya ambilkan kertas ujian, wangian ini lebih segar."}
+          ]
+        },
+        {
+          "prompt": {"zh": "请问这件衣服有没有大一号的？", "en": "Do you have this item in one size larger?", "ms": "Adakah pakaian ini ada saiz yang lebih besar?"},
+          "answers": [
+            {"zh": "有的，我帮您找一下，请稍等。", "en": "Yes, let me find one for you. Please wait a moment.", "ms": "Ada, saya carikan, sila tunggu sebentar."},
+            {"zh": "不好意思，最大只有这个尺码了。", "en": "Sorry, this is the largest size we have.", "ms": "Maaf, ini saiz paling besar yang ada."}
+          ]
+        },
+        {
+          "prompt": {"zh": "请问买多少可以退税？怎么办理？", "en": "How much do I need to spend to get a tax refund? How does it work?", "ms": "Berapa jumlah pembelian untuk mendapat bayaran balik cukai? Bagaimana caranya?"},
+          "answers": [
+            {"zh": "消费满一定金额就可以退税，请出示护照。", "en": "You can get a tax refund once you spend over a certain amount. Please show your passport.", "ms": "Pembelian melebihi jumlah tertentu layak untuk bayaran balik cukai. Sila tunjukkan pasport."},
+            {"zh": "您可以在收银台开退税单，到机场办理退税。", "en": "You can get a tax refund form at the cashier and claim the refund at the airport.", "ms": "Anda boleh dapatkan borang di kaunter bayaran dan buat tuntutan di lapangan terbang."}
+          ]
+        },
+        {
+          "prompt": {"zh": "我要两瓶香水，一共多少马币？", "en": "I'll take two bottles of perfume. How much in total in ringgit?", "ms": "Saya mahu dua botol wangian. Berapa jumlahnya dalam ringgit?"},
+          "answers": [
+            {"zh": "我帮您结一下，可以刷卡、扫码或者付现金。", "en": "I'll total it up for you. You can pay by card, QR code or cash.", "ms": "Saya kirakan untuk anda, boleh bayar dengan kad, imbas kod QR atau tunai."},
+            {"zh": "我帮您算一下，请问需要分开付款吗？", "en": "Let me add it up for you. Would you like to pay separately?", "ms": "Saya kirakan dulu, adakah anda mahu bayar berasingan?"}
+          ]
+        },
+        {
+          "prompt": {"zh": "请帮我包装一下，我要带回国送人。", "en": "Please gift-wrap it for me; I'm taking it home as a present.", "ms": "Sila bungkuskan, saya mahu bawa balik sebagai hadiah."},
+          "answers": [
+            {"zh": "好的，我帮您包装好，这是您的退税单。", "en": "Sure, I'll wrap it for you. Here is your tax refund form.", "ms": "Baik, saya bungkuskan, ini borang bayaran balik cukai anda."},
+            {"zh": "没问题，包装好后我给您一个袋子。", "en": "No problem. I'll give you a bag once it's wrapped.", "ms": "Tiada masalah, selepas dibungkus saya beri anda satu beg."}
+          ]
+        }
+      ]
+    }
+  ]
+}

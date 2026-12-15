@@ -430,7 +430,7 @@
         "ms": "Menara Berkembar Petronas"
       },
       "level": "A2",
-      "sampleAnswer": "",
+      "sampleAnswer": "国油双峰塔是吉隆坡的标志，高度 452 米，是世界最高的双塔楼。您可以到观景台看整个城市的景色，晚上的夜景特别漂亮。",
       "mustInclude": [
         "标志",
         "452米",
@@ -439,7 +439,7 @@
         "城市夜景"
       ],
       "targetSec": 75,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "按关键词讲全要点，顺序合理",
         "language": "景点/菜品术语与量词准确",
@@ -465,14 +465,14 @@
         "ms": "Dataran Merdeka"
       },
       "level": "A2",
-      "sampleAnswer": "",
+      "sampleAnswer": "独立广场在吉隆坡市中心，面积有 8.2 公顷。这里见证了马来西亚独立的历史，现在经常在这里举行国家庆典。",
       "mustInclude": [
         "8.2公顷",
         "历史",
         "国家庆典"
       ],
       "targetSec": 75,
-      "draft": true,
+      "draft": false,
       "rubric": {
         "content": "按关键词讲全要点，顺序合理",
         "language": "景点/菜品术语与量词准确",
@@ -868,6 +868,899 @@
         ],
         "budget": "中等"
       }
+    },
+    {
+      "id": "qa.019",
+      "type": "randomQa",
+      "order": 19,
+      "prompt": {
+        "zh": "请问接机的司机在哪里等我？怎么联系他？",
+        "pinyin": "qǐng wèn jiē jī de sī jī zài nǎ lǐ děng wǒ？zěn me lián xì tā？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "接机的司机在到达出口等我，他手里举着写有我名字的牌子。找不到的话，可以打他的电话。",
+      "mustInclude": [
+        "出口",
+        "牌子",
+        "电话"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.020",
+      "type": "randomQa",
+      "order": 20,
+      "prompt": {
+        "zh": "我想办理入住，需要出示什么证件？要交押金吗？",
+        "pinyin": "wǒ xiǎng bàn lǐ rù zhù，xū yào chū shì shén me zhèng jiàn？yào jiāo yā jīn ma？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "请出示护照和预订确认单，另外需要交一点押金。",
+      "mustInclude": [
+        "护照",
+        "预订",
+        "押金"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.021",
+      "type": "randomQa",
+      "order": 21,
+      "prompt": {
+        "zh": "几点可以办理入住和退房？",
+        "pinyin": "jǐ diǎn kě yǐ bàn lǐ rù zhù hé tuì fáng？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "通常下午 2 点可以入住，第二天中午 12 点前退房。",
+      "mustInclude": [
+        "下午",
+        "中午"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.022",
+      "type": "randomQa",
+      "order": 22,
+      "prompt": {
+        "zh": "房间的 Wi-Fi 密码是多少？",
+        "pinyin": "fáng jiān de Wi-Fi mì mǎ shì duō shǎo？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "Wi-Fi 密码印在房卡套上，找不到也可以问前台。",
+      "mustInclude": [
+        "房卡套",
+        "前台"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.023",
+      "type": "randomQa",
+      "order": 23,
+      "prompt": {
+        "zh": "房间里可以抽烟吗？",
+        "pinyin": "fáng jiān lǐ kě yǐ chōu yān ma？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "房间里不可以抽烟，您可以到楼下指定的吸烟区。",
+      "mustInclude": [
+        "不可以",
+        "吸烟区"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.024",
+      "type": "randomQa",
+      "order": 24,
+      "prompt": {
+        "zh": "请问您今天想点些什么？",
+        "pinyin": "qǐng wèn nín jīn tiān xiǎng diǎn xiē shén me？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "我要一份椰浆饭和一杯拉茶，谢谢。",
+      "mustInclude": [
+        "椰浆饭",
+        "拉茶"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.025",
+      "type": "randomQa",
+      "order": 25,
+      "prompt": {
+        "zh": "请问您要分开付还是一起付？要怎么付款？",
+        "pinyin": "qǐng wèn nín yào fēn kāi fù hái shì yì qǐ fù？yào zěn me fù kuǎn？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "我们一起付，扫码付款可以吗？麻烦给我一张账单。",
+      "mustInclude": [
+        "一起付",
+        "扫码",
+        "账单"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.026",
+      "type": "randomQa",
+      "order": 26,
+      "prompt": {
+        "zh": "请问最近的轻轨站在哪里？",
+        "pinyin": "qǐng wèn zuì jìn de qīng guǐ zhàn zài nǎ lǐ？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "轻轨站就在前面，走到路口左转就到了。",
+      "mustInclude": [
+        "前面",
+        "左转"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.027",
+      "type": "randomQa",
+      "order": 27,
+      "prompt": {
+        "zh": "您好，请问您要去哪里？几位？",
+        "pinyin": "nín hǎo，qǐng wèn nín yào qù nǎ lǐ？jǐ wèi？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "我要去国油双峰塔，我们两个人。",
+      "mustInclude": [
+        "国油双峰塔",
+        "两个人"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.028",
+      "type": "randomQa",
+      "order": 28,
+      "prompt": {
+        "zh": "请问在哪里可以办理退税？",
+        "pinyin": "qǐng wèn zài nǎ lǐ kě yǐ bàn lǐ tuì shuì？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "退税要在机场办理，您可以到出发层的退税柜台。",
+      "mustInclude": [
+        "机场",
+        "退税柜台"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.029",
+      "type": "randomQa",
+      "order": 29,
+      "prompt": {
+        "zh": "购物要满多少马币才可以退税？",
+        "pinyin": "gòu wù yào mǎn duō shǎo mǎ bì cái kě yǐ tuì shuì？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "通常在同一家店买满 300 马币，就可以申请退税。",
+      "mustInclude": [
+        "300 马币",
+        "同一家店"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.030",
+      "type": "randomQa",
+      "order": 30,
+      "prompt": {
+        "zh": "请问哪里可以换马币？",
+        "pinyin": "qǐng wèn nǎ lǐ kě yǐ huàn mǎ bì？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "您可以去附近的银行，或者商场里的兑换点。",
+      "mustInclude": [
+        "银行",
+        "兑换点"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.031",
+      "type": "randomQa",
+      "order": 31,
+      "prompt": {
+        "zh": "我有点发烧，请问药店在哪里？",
+        "pinyin": "wǒ yǒu diǎn fā shāo，qǐng wèn yào diàn zài nǎ lǐ？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "药店就在马路对面，那里有退烧药，我可以带您去。",
+      "mustInclude": [
+        "对面",
+        "退烧药"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.032",
+      "type": "randomQa",
+      "order": 32,
+      "prompt": {
+        "zh": "请问医院几点开门？晚上有急诊吗？",
+        "pinyin": "qǐng wèn yī yuàn jǐ diǎn kāi mén？wǎn shàng yǒu jí zhěn ma？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "门诊通常早上 8 点开门，晚上有急诊，是 24 小时都开。",
+      "mustInclude": [
+        "早上",
+        "急诊"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.033",
+      "type": "randomQa",
+      "order": 33,
+      "prompt": {
+        "zh": "双峰塔观景台的门票多少马币？",
+        "pinyin": "shuāng fēng tǎ guān jǐng tái de mén piào duō shǎo mǎ bì？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "观景台门票大概是 100 马币一张，建议您到售票处或者网上确认一下。",
+      "mustInclude": [
+        "大概",
+        "售票处"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.034",
+      "type": "randomQa",
+      "order": 34,
+      "prompt": {
+        "zh": "请问学生买门票有优惠吗？要带什么？",
+        "pinyin": "qǐng wèn xué shēng mǎi mén piào yǒu yōu huì ma？yào dài shén me？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "有的，学生买票有优惠，记得带上学生证。",
+      "mustInclude": [
+        "有",
+        "学生证"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.035",
+      "type": "randomQa",
+      "order": 35,
+      "prompt": {
+        "zh": "吉隆坡这几天的天气怎么样？要带伞吗？",
+        "pinyin": "jí lóng pō zhè jǐ tiān de tiān qì zěn me yàng？yào dài sǎn ma？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "吉隆坡这几天很热，下午经常下雨，出门记得带伞。",
+      "mustInclude": [
+        "很热",
+        "下雨",
+        "带伞"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.036",
+      "type": "randomQa",
+      "order": 36,
+      "prompt": {
+        "zh": "请问现在几点钟了？",
+        "pinyin": "qǐng wèn xiàn zài jǐ diǎn zhōng le？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "现在下午 3 点 15 分，时间还早。",
+      "mustInclude": [
+        "下午",
+        "3 点",
+        "15 分"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.037",
+      "type": "randomQa",
+      "order": 37,
+      "prompt": {
+        "zh": "可以推荐一道槟城的特色美食吗？",
+        "pinyin": "kě yǐ tuī jiàn yī dào bīn chéng de tè sè měi shí ma？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "我推荐槟城叻沙，它的鱼汤又酸又辣，配米线特别好吃。",
+      "mustInclude": [
+        "叻沙",
+        "鱼汤",
+        "米线"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.038",
+      "type": "randomQa",
+      "order": 38,
+      "prompt": {
+        "zh": "请问我每天大概要花多少马币？",
+        "pinyin": "qǐng wèn wǒ měi tiān dà gài yào huā duō shǎo mǎ bì？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "通常一天大概 150 马币，吃饭和交通都够了。",
+      "mustInclude": [
+        "大概",
+        "一天",
+        "马币"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.039",
+      "type": "randomQa",
+      "order": 39,
+      "prompt": {
+        "zh": "请问行李可以寄存在前台到几点？",
+        "pinyin": "qǐng wèn xíng lǐ kě yǐ jì cún zài qián tái dào jǐ diǎn？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A1",
+      "sampleAnswer": "行李可以寄存在前台，通常到晚上 10 点。",
+      "mustInclude": [
+        "前台",
+        "晚上"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "qa.040",
+      "type": "randomQa",
+      "order": 40,
+      "prompt": {
+        "zh": "我想把去马六甲的票改到明天，可以吗？要手续费吗？",
+        "pinyin": "wǒ xiǎng bǎ qù mǎ liù jiǎ de piào gǎi dào míng tiān，kě yǐ ma？yào shǒu xù fèi ma？",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "可以改到明天，不过可能要收一点手续费。",
+      "mustInclude": [
+        "改到明天",
+        "手续费"
+      ],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v03:qa"
+    },
+    {
+      "id": "gp.georgetown",
+      "type": "guidePractice",
+      "order": 11,
+      "prompt": {
+        "zh": "请用 40 秒介绍槟城的壁画街。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào bīn chéng de bì huà jiē。",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "槟城的壁画街在乔治市的老街里，墙上画着很多有趣的壁画。很多游客会来这里拍照，慢慢走可以逛一个下午。",
+      "mustInclude": [
+        "壁画",
+        "拍照",
+        "老街"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "壁画",
+        "拍照",
+        "老街"
+      ],
+      "sourceRef": "v03:practice:georgetown"
+    },
+    {
+      "id": "gp.kekloksi",
+      "type": "guidePractice",
+      "order": 12,
+      "prompt": {
+        "zh": "请用 40 秒介绍槟城的极乐寺。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào bīn chéng de jí lè sì。",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "极乐寺在槟城亚依淡，是马来西亚很有名的佛教寺庙，已经有一百多年的历史。寺里的万佛塔和观音像值得一看，来这里参观的人很多。",
+      "mustInclude": [
+        "一百多年",
+        "万佛塔",
+        "观音像"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "一百多年",
+        "万佛塔",
+        "观音像"
+      ],
+      "sourceRef": "v03:practice:kekloksi"
+    },
+    {
+      "id": "gp.stadthuys",
+      "type": "guidePractice",
+      "order": 13,
+      "prompt": {
+        "zh": "请用 40 秒介绍马六甲的红屋。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào mǎ liù jiǎ de hóng wū。",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "马六甲的红屋在市中心，是荷兰殖民时期留下的建筑，墙面都是红色的。红屋旁边就是广场，很多人来这里拍照，晚上的灯光也很漂亮。",
+      "mustInclude": [
+        "红色",
+        "荷兰",
+        "广场"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "红色",
+        "荷兰",
+        "广场"
+      ],
+      "sourceRef": "v03:practice:stadthuys"
+    },
+    {
+      "id": "gp.jonker",
+      "type": "guidePractice",
+      "order": 14,
+      "prompt": {
+        "zh": "请用 40 秒介绍马六甲的鸡场街。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào mǎ liù jiǎ de jī chǎng jiē。",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "鸡场街是马六甲很有名的老街，两边都是老房子和小店。每到周末晚上这里会变成夜市，可以吃到很多当地美食。",
+      "mustInclude": [
+        "夜市",
+        "老街",
+        "美食"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "夜市",
+        "老街",
+        "美食"
+      ],
+      "sourceRef": "v03:practice:jonker"
+    },
+    {
+      "id": "gp.nasilemak",
+      "type": "guidePractice",
+      "order": 15,
+      "prompt": {
+        "zh": "请用 40 秒介绍马来西亚的椰浆饭。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào mǎ lái xī yà de yē jiāng fàn。",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "椰浆饭是马来西亚的国民美食，米饭用椰浆煮，香味很浓。通常配辣酱、花生、鸡蛋和黄瓜，很多人的早餐就是它。",
+      "mustInclude": [
+        "椰浆",
+        "辣酱",
+        "花生"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "椰浆",
+        "辣酱",
+        "花生"
+      ],
+      "sourceRef": "v03:practice:nasilemak"
+    },
+    {
+      "id": "gp.laksa",
+      "type": "guidePractice",
+      "order": 16,
+      "prompt": {
+        "zh": "请用 40 秒介绍槟城的叻沙。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào bīn chéng de lè shā。",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "槟城叻沙的汤底是鱼汤，味道酸辣，非常开胃。里面放的是米线，加上洋葱和薄荷，吃起来很香。",
+      "mustInclude": [
+        "鱼汤",
+        "酸辣",
+        "米线"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "鱼汤",
+        "酸辣",
+        "米线"
+      ],
+      "sourceRef": "v03:practice:laksa"
+    },
+    {
+      "id": "gp.tehtarik",
+      "type": "guidePractice",
+      "order": 17,
+      "prompt": {
+        "zh": "请用 40 秒介绍马来西亚的拉茶。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào mǎ lái xī yà de lā chá。",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "拉茶是马来西亚茶室常见的饮料，用红茶和炼乳调成。师傅会把茶在两个杯子之间来回拉，倒出来的茶有很多泡沫，喝起来又香又滑。",
+      "mustInclude": [
+        "拉茶",
+        "红茶",
+        "炼乳"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "拉茶",
+        "红茶",
+        "炼乳"
+      ],
+      "sourceRef": "v03:practice:tehtarik"
+    },
+    {
+      "id": "gp.batik",
+      "type": "guidePractice",
+      "order": 18,
+      "prompt": {
+        "zh": "请用 40 秒介绍马来西亚的峇迪。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào mǎ lái xī yà de bā dí。",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "峇迪是马来西亚传统的蜡染布料，上面有很多漂亮的花纹。它可以做成衬衫、围巾和裙子，颜色鲜艳，很有当地特色。",
+      "mustInclude": [
+        "蜡染",
+        "花纹",
+        "布料"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "蜡染",
+        "花纹",
+        "布料"
+      ],
+      "sourceRef": "v03:practice:batik"
+    },
+    {
+      "id": "gp.batuferringhi",
+      "type": "guidePractice",
+      "order": 19,
+      "prompt": {
+        "zh": "请用 40 秒介绍槟城的峇都丁宜海滩。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào bīn chéng de bā dōu dīng yí hǎi tān。",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "峇都丁宜海滩是槟城最热闹的海滩之一。这里的海水和沙滩很适合休闲，傍晚可以看日落、吹海风，也可以散步。海滩边有水上活动，晚上的夜市也值得逛一逛。玩水时请留意安全标志，贵重物品最好留在酒店。",
+      "mustInclude": [
+        "最热闹",
+        "沙滩",
+        "日落",
+        "水上活动"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "最热闹",
+        "沙滩",
+        "日落",
+        "水上活动"
+      ],
+      "sourceRef": "v03:practice:batuferringhi"
+    },
+    {
+      "id": "gp.afamosa",
+      "type": "guidePractice",
+      "order": 20,
+      "prompt": {
+        "zh": "请用 40 秒介绍马六甲的法摩沙堡。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào mǎ liù jiǎ de fǎ mó shā bǎo。",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A2",
+      "sampleAnswer": "我们现在来到的是马六甲的法摩沙堡。这座城堡是16世纪葡萄牙人建造的，现在只留下一座古城门，叫圣地亚哥城门。从城门往山上走，就是圣保罗教堂的遗址。上山要爬台阶，记得穿舒服的鞋。",
+      "mustInclude": [
+        "16世纪",
+        "葡萄牙人",
+        "圣地亚哥城门",
+        "圣保罗教堂"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "16世纪",
+        "葡萄牙人",
+        "圣地亚哥城门",
+        "圣保罗教堂"
+      ],
+      "sourceRef": "v03:practice:afamosa"
     }
   ]
 }

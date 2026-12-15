@@ -10,10 +10,10 @@
     "media"
   ],
   "counts": {
-    "expressions": 30,
-    "guideSentences": 54,
-    "dialogues": 20,
-    "oralTasks": 31,
-    "lexicon": 40
+    "expressions": 90,
+    "guideSentences": 129,
+    "dialogues": 60,
+    "oralTasks": 63,
+    "lexicon": 300
   }
 }

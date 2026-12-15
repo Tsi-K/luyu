@@ -636,6 +636,1538 @@
           ]
         }
       ]
+    },
+    {
+      "id": "dlg.checkin",
+      "topic": "checkin",
+      "title": {
+        "zh": "酒店入住",
+        "pinyin": "jiǔ diàn rù zhù",
+        "en": "Hotel check-in",
+        "ms": ""
+      },
+      "order": 5,
+      "level": "A1",
+      "exchanges": [
+        {
+          "id": "dlg.checkin.01",
+          "order": 1,
+          "prompt": {
+            "zh": "您好，我有预订，现在可以办入住吗？",
+            "pinyin": "nín hǎo，wǒ yǒu yù dìng，xiàn zài kě yǐ bàn rù zhù ma？",
+            "en": "Hello, I have a reservation. Can I check in now?",
+            "ms": "Helo, saya ada tempahan. Boleh saya daftar masuk sekarang?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.checkin.01.q"
+          },
+          "answers": [
+            {
+              "zh": "可以的，请出示您的护照，我帮您查一下预订。",
+              "pinyin": "kě yǐ de，qǐng chū shì nín de hù zhào，wǒ bāng nín chá yī xià yù dìng。",
+              "en": "Certainly. Please show me your passport and I'll check your reservation.",
+              "ms": "Boleh, sila tunjukkan pasport anda, saya semak tempahan anda.",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.checkin.01.a1"
+            }
+          ]
+        },
+        {
+          "id": "dlg.checkin.02",
+          "order": 2,
+          "prompt": {
+            "zh": "请问房间在几楼？早餐几点开始？",
+            "pinyin": "qǐng wèn fáng jiān zài jǐ lóu？zǎo cān jǐ diǎn kāi shǐ？",
+            "en": "Which floor is the room on? What time does breakfast start?",
+            "ms": "Bilik di tingkat berapa? Sarapan bermula pukul berapa?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.checkin.02.q"
+          },
+          "answers": [
+            {
+              "zh": "您的房间在8楼，早餐在二楼餐厅，早上7点开始。",
+              "pinyin": "nín de fáng jiān zài 8 lóu，zǎo cān zài èr lóu cān tīng，zǎo shàng 7 diǎn kāi shǐ。",
+              "en": "Your room is on the 8th floor. Breakfast is at the second-floor restaurant and starts at 7 a.m.",
+              "ms": "Bilik anda di tingkat 8. Sarapan di restoran tingkat dua, bermula pukul 7 pagi.",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.checkin.02.a1"
+            }
+          ]
+        },
+        {
+          "id": "dlg.checkin.03",
+          "order": 3,
+          "prompt": {
+            "zh": "可以帮我们安排一间安静的房间吗？",
+            "pinyin": "kě yǐ bāng wǒ men ān pái yī jiān ān jìng de fáng jiān ma？",
+            "en": "Could you arrange a quiet room for us?",
+            "ms": "Bolehkah anda sediakan bilik yang tenang untuk kami?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.checkin.03.q"
+          },
+          "answers": [
+            {
+              "zh": "好的，我帮您换到靠里面的房间，可以吗？",
+              "pinyin": "hǎo de，wǒ bāng nín huàn dào kào lǐ miàn de fáng jiān，kě yǐ ma？",
+              "en": "Sure. May I move you to a room further inside?",
+              "ms": "Baik, boleh saya tukarkan anda ke bilik yang lebih ke dalam?",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.checkin.03.a1"
+            },
+            {
+              "zh": "没问题，我给您安排一间不靠电梯的房间。",
+              "pinyin": "méi wèn tí，wǒ gěi nín ān pái yī jiān bù kào diàn tī de fáng jiān。",
+              "en": "No problem. I'll arrange a room away from the lift for you.",
+              "ms": "Tiada masalah, saya akan sediakan bilik yang jauh dari lif untuk anda.",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.checkin.03.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.checkin.04",
+          "order": 4,
+          "prompt": {
+            "zh": "请问退房时间是什么时候？可以延迟吗？",
+            "pinyin": "qǐng wèn tuì fáng shí jiān shì shén me shí hòu？kě yǐ yán chí ma？",
+            "en": "What time is check-out? Can we check out later?",
+            "ms": "Pukul berapa waktu daftar keluar? Bolehkah kami daftar keluar lewat?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.checkin.04.q"
+          },
+          "answers": [
+            {
+              "zh": "退房时间是中午12点，延迟退房需要另外收费。",
+              "pinyin": "tuì fáng shí jiān shì zhōng wǔ 12 diǎn，yán chí tuì fáng xū yào lìng wài shōu fèi。",
+              "en": "Check-out is at 12 noon, and a late check-out costs extra.",
+              "ms": "Waktu daftar keluar ialah pukul 12 tengah hari, daftar keluar lewat dikenakan caj tambahan.",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.checkin.04.a1"
+            },
+            {
+              "zh": "退房是中午12点，如果需要延迟，请提前告诉我们。",
+              "pinyin": "tuì fáng shì zhōng wǔ 12 diǎn，rú guǒ xū yào yán chí，qǐng tí qián gào sù wǒ men。",
+              "en": "Check-out is at 12 noon. If you need to stay later, please let us know in advance.",
+              "ms": "Daftar keluar pukul 12 tengah hari. Jika perlu lewat, sila beritahu kami lebih awal.",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.checkin.04.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.checkin.05",
+          "order": 5,
+          "prompt": {
+            "zh": "请问酒店有免费接送的车吗？",
+            "pinyin": "qǐng wèn jiǔ diàn yǒu miǎn fèi jiē sòng de chē ma？",
+            "en": "Does the hotel have a free shuttle?",
+            "ms": "Adakah hotel menyediakan bas ulang-alik percuma?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.checkin.05.q"
+          },
+          "answers": [
+            {
+              "zh": "有的，每天早上8点有一班车去市中心。",
+              "pinyin": "yǒu de，měi tiān zǎo shàng 8 diǎn yǒu yī bān chē qù shì zhōng xīn。",
+              "en": "Yes, there is a shuttle to the city centre every morning at 8.",
+              "ms": "Ada, terdapat satu perkhidmatan bas ke pusat bandar setiap pagi pukul 8.",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.checkin.05.a1"
+            },
+            {
+              "zh": "不好意思，酒店没有接送车，您可以叫出租车。",
+              "pinyin": "bù hǎo yì sī，jiǔ diàn méi yǒu jiē sòng chē，nín kě yǐ jiào chū zū chē。",
+              "en": "Sorry, the hotel doesn't have a shuttle, but you can call a taxi.",
+              "ms": "Maaf, hotel tiada bas ulang-alik, anda boleh panggil teksi.",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.checkin.05.a2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg.room",
+      "topic": "room",
+      "title": {
+        "zh": "客房服务",
+        "pinyin": "kè fáng fú wù",
+        "en": "Housekeeping",
+        "ms": ""
+      },
+      "order": 6,
+      "level": "A1",
+      "exchanges": [
+        {
+          "id": "dlg.room.01",
+          "order": 1,
+          "prompt": {
+            "zh": "你好，可以再给我们两条毛巾吗？",
+            "pinyin": "nǐ hǎo，kě yǐ zài gěi wǒ men liǎng tiáo máo jīn ma？",
+            "en": "Hello, could we have two more towels?",
+            "ms": "Helo, boleh kami minta dua tuala lagi?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.room.01.q"
+          },
+          "answers": [
+            {
+              "zh": "好的，我马上给您送过去。",
+              "pinyin": "hǎo de，wǒ mǎ shàng gěi nín sòng guò qù。",
+              "en": "Sure, I'll bring them right away.",
+              "ms": "Baik, saya hantar sekarang juga.",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.room.01.a1"
+            },
+            {
+              "zh": "可以，请问您的房间号是多少？",
+              "pinyin": "kě yǐ，qǐng wèn nín de fáng jiān hào shì duō shǎo？",
+              "en": "Sure. May I have your room number?",
+              "ms": "Boleh, boleh saya tahu nombor bilik anda?",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.room.01.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.room.02",
+          "order": 2,
+          "prompt": {
+            "zh": "我们房间的空调坏了，可以来修一下吗？",
+            "pinyin": "wǒ men fáng jiān de kōng tiáo huài le，kě yǐ lái xiū yī xià ma？",
+            "en": "The air conditioner in our room is broken. Could someone come and fix it?",
+            "ms": "Penghawa dingin di bilik kami rosak, boleh datang baiki?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.room.02.q"
+          },
+          "answers": [
+            {
+              "zh": "好的，我马上通知维修师傅过去。",
+              "pinyin": "hǎo de，wǒ mǎ shàng tōng zhī wéi xiū shī fù guò qù。",
+              "en": "Sure, I'll send the maintenance staff right away.",
+              "ms": "Baik, saya akan maklumkan kepada juruteknik sekarang.",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.room.02.a1"
+            },
+            {
+              "zh": "不好意思，我们这就派人上去看一下。",
+              "pinyin": "bù hǎo yì sī，wǒ men zhè jiù pài rén shàng qù kàn yī xià。",
+              "en": "Sorry about that; we'll send someone up to take a look.",
+              "ms": "Maaf, kami akan hantar orang naik untuk memeriksanya.",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.room.02.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.room.03",
+          "order": 3,
+          "prompt": {
+            "zh": "今天可以帮我们打扫一下房间吗？",
+            "pinyin": "jīn tiān kě yǐ bāng wǒ men dǎ sǎo yī xià fáng jiān ma？",
+            "en": "Could you clean our room today?",
+            "ms": "Boleh kami minta bilik dibersihkan hari ini?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.room.03.q"
+          },
+          "answers": [
+            {
+              "zh": "好的，请问现在方便进去打扫吗？",
+              "pinyin": "hǎo de，qǐng wèn xiàn zài fāng biàn jìn qù dǎ sǎo ma？",
+              "en": "Sure. Is it convenient for us to clean now?",
+              "ms": "Baik, boleh kami masuk membersihkan sekarang?",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.room.03.a1"
+            },
+            {
+              "zh": "可以，我们下午3点来打扫，可以吗？",
+              "pinyin": "kě yǐ，wǒ men xià wǔ 3 diǎn lái dǎ sǎo，kě yǐ ma？",
+              "en": "Yes. We can come to clean at 3 p.m. — does that suit you?",
+              "ms": "Baik, kami datang membersihkan pukul 3 petang, sesuai untuk anda?",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.room.03.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.room.04",
+          "order": 4,
+          "prompt": {
+            "zh": "我们想延迟退房到下午2点，可以吗？",
+            "pinyin": "wǒ men xiǎng yán chí tuì fáng dào xià wǔ 2 diǎn，kě yǐ ma？",
+            "en": "We'd like to check out late at 2 p.m. Is that possible?",
+            "ms": "Kami ingin daftar keluar lewat pukul 2 petang, bolehkah?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.room.04.q"
+          },
+          "answers": [
+            {
+              "zh": "可以的，延迟退房需要加收半天房费。",
+              "pinyin": "kě yǐ de，yán chí tuì fáng xū yào jiā shōu bàn tiān fáng fèi。",
+              "en": "Yes, that's fine. A late check-out will be charged half a day's room rate.",
+              "ms": "Boleh, daftar keluar lewat dikenakan caj separuh harga bilik.",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.room.04.a1"
+            },
+            {
+              "zh": "我帮您问一下前台，请您稍等。",
+              "pinyin": "wǒ bāng nín wèn yī xià qián tái，qǐng nín shāo děng。",
+              "en": "Let me check with the front desk. Please wait a moment.",
+              "ms": "Saya tanya kaunter hadapan dulu, sila tunggu sebentar.",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.room.04.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.room.05",
+          "order": 5,
+          "prompt": {
+            "zh": "请问有没有电源转换插头可以借？",
+            "pinyin": "qǐng wèn yǒu méi yǒu diàn yuán zhuǎn huàn chā tóu kě yǐ jiè？",
+            "en": "Do you have a power adapter I could borrow?",
+            "ms": "Adakah anda mempunyai penukar palam yang boleh saya pinjam?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.room.05.q"
+          },
+          "answers": [
+            {
+              "zh": "有的，我给您送一个过去，请稍等。",
+              "pinyin": "yǒu de，wǒ gěi nín sòng yí gè guò qù，qǐng shāo děng。",
+              "en": "Yes, I'll bring one to your room. Please wait a moment.",
+              "ms": "Ada, saya hantar satu ke bilik anda, sila tunggu sebentar.",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.room.05.a1"
+            },
+            {
+              "zh": "有，您需要几个？我帮您拿过去。",
+              "pinyin": "yǒu，nín xū yào jǐ gè？wǒ bāng nín ná guò qù。",
+              "en": "Yes, how many do you need? I'll bring them over.",
+              "ms": "Ada, anda perlukan berapa? Saya hantar sekarang.",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.room.05.a2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg.dining",
+      "topic": "dining",
+      "title": {
+        "zh": "餐厅点单",
+        "pinyin": "cān tīng diǎn dān",
+        "en": "Restaurant orders",
+        "ms": ""
+      },
+      "order": 7,
+      "level": "A2",
+      "exchanges": [
+        {
+          "id": "dlg.dining.01",
+          "order": 1,
+          "prompt": {
+            "zh": "请问现在可以点菜吗？有什么推荐？",
+            "pinyin": "qǐng wèn xiàn zài kě yǐ diǎn cài ma？yǒu shén me tuī jiàn？",
+            "en": "Can we order now? What do you recommend?",
+            "ms": "Boleh kami memesan sekarang? Apa yang anda cadangkan?",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.dining.01.q"
+          },
+          "answers": [
+            {
+              "zh": "可以的，推荐您尝尝海南鸡饭和沙爹。",
+              "pinyin": "kě yǐ de，tuī jiàn nín cháng cháng hǎi nán jī fàn hé shā diē。",
+              "en": "Yes. I recommend the Hainanese chicken rice and satay.",
+              "ms": "Boleh, saya cadangkan anda cuba nasi ayam Hainan dan satay.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.dining.01.a1"
+            },
+            {
+              "zh": "现在可以点，今天的特色菜是仁当牛肉。",
+              "pinyin": "xiàn zài kě yǐ diǎn，jīn tiān de tè sè cài shì rén dāng niú ròu。",
+              "en": "You can order now. Today's special is beef rendang.",
+              "ms": "Boleh pesan sekarang, hidangan istimewa hari ini ialah rendang daging.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.dining.01.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.dining.02",
+          "order": 2,
+          "prompt": {
+            "zh": "我对花生过敏，哪些菜不能吃？",
+            "pinyin": "wǒ duì huā shēng guò mǐn，nǎ xiē cài bù néng chī？",
+            "en": "I'm allergic to peanuts. Which dishes should I avoid?",
+            "ms": "Saya alah kepada kacang tanah. Hidangan mana yang tidak boleh saya makan?",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.dining.02.q"
+          },
+          "answers": [
+            {
+              "zh": "沙爹配花生酱，建议您换别的菜。",
+              "pinyin": "shā diē pèi huā shēng jiàng，jiàn yì nín huàn bié de cài。",
+              "en": "Satay comes with peanut sauce, so I'd suggest choosing something else.",
+              "ms": "Satay disertakan dengan sos kacang, lebih baik anda pilih hidangan lain.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.dining.02.a1"
+            },
+            {
+              "zh": "椰浆饭和沙爹可能有花生，我帮您问一下厨房。",
+              "pinyin": "yē jiāng fàn hé shā diē kě néng yǒu huā shēng，wǒ bāng nín wèn yī xià chú fáng。",
+              "en": "Nasi lemak and satay may contain peanuts. Let me check with the kitchen.",
+              "ms": "Nasi lemak dan satay mungkin mengandungi kacang, saya tanya dapur sebentar.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.dining.02.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.dining.03",
+          "order": 3,
+          "prompt": {
+            "zh": "请给我们两份海南鸡饭，少放辣椒。",
+            "pinyin": "qǐng gěi wǒ men liǎng fèn hǎi nán jī fàn，shǎo fàng là jiāo。",
+            "en": "Please give us two Hainanese chicken rice dishes, with less chili.",
+            "ms": "Tolong beri kami dua nasi ayam Hainan, kurangkan cili.",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.dining.03.q"
+          },
+          "answers": [
+            {
+              "zh": "好的，两份海南鸡饭，辣椒另外放。",
+              "pinyin": "hǎo de，liǎng fèn hǎi nán jī fàn，là jiāo lìng wài fàng。",
+              "en": "Sure, two Hainanese chicken rice dishes, with the chili on the side.",
+              "ms": "Baik, dua nasi ayam Hainan, cili diletakkan berasingan.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.dining.03.a1"
+            },
+            {
+              "zh": "好的，请稍等，大概15分钟上菜。",
+              "pinyin": "hǎo de，qǐng shāo děng，dà gài 15 fēn zhōng shàng cài。",
+              "en": "Sure, please wait about 15 minutes for your food.",
+              "ms": "Baik, sila tunggu, hidangan akan siap dalam kira-kira 15 minit.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.dining.03.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.dining.04",
+          "order": 4,
+          "prompt": {
+            "zh": "麻烦买单，请问一共多少马币？",
+            "pinyin": "má fán mǎi dān，qǐng wèn yī gòng duō shǎo mǎ bì？",
+            "en": "The bill, please. How much is it in ringgit?",
+            "ms": "Sila beri bil. Berapa jumlahnya dalam ringgit?",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.dining.04.q"
+          },
+          "answers": [
+            {
+              "zh": "账单在这里，您看一下，可以刷卡或者扫码。",
+              "pinyin": "zhàng dān zài zhè lǐ，nín kàn yī xià，kě yǐ shuā kǎ huò zhě sǎo mǎ。",
+              "en": "Here is your bill; please take a look. You can pay by card or by scanning a QR code.",
+              "ms": "Ini bilnya, sila lihat, boleh bayar dengan kad atau imbas kod QR.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.dining.04.a1"
+            },
+            {
+              "zh": "好的，我马上把账单拿给您。",
+              "pinyin": "hǎo de，wǒ mǎ shàng bǎ zhàng dān ná gěi nín。",
+              "en": "Sure, I'll bring you the bill right away.",
+              "ms": "Baik, saya bawakan bil sekarang.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.dining.04.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.dining.05",
+          "order": 5,
+          "prompt": {
+            "zh": "请问可以打包吗？我们需要一个盒子。",
+            "pinyin": "qǐng wèn kě yǐ dǎ bāo ma？wǒ men xū yào yí gè hé zi。",
+            "en": "Could we have this packed? We need a box.",
+            "ms": "Bolehkah dibungkus? Kami perlukan satu kotak.",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.dining.05.q"
+          },
+          "answers": [
+            {
+              "zh": "可以的，我帮您拿打包盒。",
+              "pinyin": "kě yǐ de，wǒ bāng nín ná dǎ bāo hé。",
+              "en": "Sure, I'll get you a takeaway box.",
+              "ms": "Boleh, saya ambilkan kotak bungkus.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.dining.05.a1"
+            },
+            {
+              "zh": "可以，打包盒需要另外收费。",
+              "pinyin": "kě yǐ，dǎ bāo hé xū yào lìng wài shōu fèi。",
+              "en": "Yes, but the takeaway box costs extra.",
+              "ms": "Boleh, kotak bungkus dikenakan caj tambahan.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.dining.05.a2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg.shopping",
+      "topic": "shopping",
+      "title": {
+        "zh": "免税购物",
+        "pinyin": "miǎn shuì gòu wù",
+        "en": "Duty-free shopping",
+        "ms": ""
+      },
+      "order": 8,
+      "level": "A2",
+      "exchanges": [
+        {
+          "id": "dlg.shopping.01",
+          "order": 1,
+          "prompt": {
+            "zh": "你好，我想看一下这款香水，可以试试吗？",
+            "pinyin": "nǐ hǎo，wǒ xiǎng kàn yī xià zhè kuǎn xiāng shuǐ，kě yǐ shì shì ma？",
+            "en": "Hello, I'd like to see this perfume. May I try it?",
+            "ms": "Helo, saya ingin lihat wangian ini, boleh cuba?",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.shopping.01.q"
+          },
+          "answers": [
+            {
+              "zh": "可以的，这边有试香纸，您先闻一下。",
+              "pinyin": "kě yǐ de，zhè biān yǒu shì xiāng zhǐ，nín xiān wén yī xià。",
+              "en": "Sure. Here are some testing strips; please have a smell first.",
+              "ms": "Boleh, ini kertas ujian, sila cuba hidu dahulu.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.shopping.01.a1"
+            },
+            {
+              "zh": "好的，我给您拿试香纸，这款味道比较清新。",
+              "pinyin": "hǎo de，wǒ gěi nín ná shì xiāng zhǐ，zhè kuǎn wèi dào bǐ jiào qīng xīn。",
+              "en": "Sure, I'll get you a testing strip. This one has a fresh scent.",
+              "ms": "Baik, saya ambilkan kertas ujian, wangian ini lebih segar.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.shopping.01.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.shopping.02",
+          "order": 2,
+          "prompt": {
+            "zh": "请问这件衣服有没有大一号的？",
+            "pinyin": "qǐng wèn zhè jiàn yī fú yǒu méi yǒu dà yī hào de？",
+            "en": "Do you have this item in one size larger?",
+            "ms": "Adakah pakaian ini ada saiz yang lebih besar?",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.shopping.02.q"
+          },
+          "answers": [
+            {
+              "zh": "有的，我帮您找一下，请稍等。",
+              "pinyin": "yǒu de，wǒ bāng nín zhǎo yī xià，qǐng shāo děng。",
+              "en": "Yes, let me find one for you. Please wait a moment.",
+              "ms": "Ada, saya carikan, sila tunggu sebentar.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.shopping.02.a1"
+            },
+            {
+              "zh": "不好意思，最大只有这个尺码了。",
+              "pinyin": "bù hǎo yì sī，zuì dà zhǐ yǒu zhè ge chǐ mǎ le。",
+              "en": "Sorry, this is the largest size we have.",
+              "ms": "Maaf, ini saiz paling besar yang ada.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.shopping.02.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.shopping.03",
+          "order": 3,
+          "prompt": {
+            "zh": "请问买多少可以退税？怎么办理？",
+            "pinyin": "qǐng wèn mǎi duō shǎo kě yǐ tuì shuì？zěn me bàn lǐ？",
+            "en": "How much do I need to spend to get a tax refund? How does it work?",
+            "ms": "Berapa jumlah pembelian untuk mendapat bayaran balik cukai? Bagaimana caranya?",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.shopping.03.q"
+          },
+          "answers": [
+            {
+              "zh": "消费满一定金额就可以退税，请出示护照。",
+              "pinyin": "xiāo fèi mǎn yí dìng jīn é jiù kě yǐ tuì shuì，qǐng chū shì hù zhào。",
+              "en": "You can get a tax refund once you spend over a certain amount. Please show your passport.",
+              "ms": "Pembelian melebihi jumlah tertentu layak untuk bayaran balik cukai. Sila tunjukkan pasport.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.shopping.03.a1"
+            },
+            {
+              "zh": "您可以在收银台开退税单，到机场办理退税。",
+              "pinyin": "nín kě yǐ zài shōu yín tái kāi tuì shuì dān，dào jī chǎng bàn lǐ tuì shuì。",
+              "en": "You can get a tax refund form at the cashier and claim the refund at the airport.",
+              "ms": "Anda boleh dapatkan borang di kaunter bayaran dan buat tuntutan di lapangan terbang.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.shopping.03.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.shopping.04",
+          "order": 4,
+          "prompt": {
+            "zh": "我要两瓶香水，一共多少马币？",
+            "pinyin": "wǒ yào liǎng píng xiāng shuǐ，yī gòng duō shǎo mǎ bì？",
+            "en": "I'll take two bottles of perfume. How much in total in ringgit?",
+            "ms": "Saya mahu dua botol wangian. Berapa jumlahnya dalam ringgit?",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.shopping.04.q"
+          },
+          "answers": [
+            {
+              "zh": "我帮您结一下，可以刷卡、扫码或者付现金。",
+              "pinyin": "wǒ bāng nín jié yī xià，kě yǐ shuā kǎ、sǎo mǎ huò zhě fù xiàn jīn。",
+              "en": "I'll total it up for you. You can pay by card, QR code or cash.",
+              "ms": "Saya kirakan untuk anda, boleh bayar dengan kad, imbas kod QR atau tunai.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.shopping.04.a1"
+            },
+            {
+              "zh": "我帮您算一下，请问需要分开付款吗？",
+              "pinyin": "wǒ bāng nín suàn yī xià，qǐng wèn xū yào fēn kāi fù kuǎn ma？",
+              "en": "Let me add it up for you. Would you like to pay separately?",
+              "ms": "Saya kirakan dulu, adakah anda mahu bayar berasingan?",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.shopping.04.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.shopping.05",
+          "order": 5,
+          "prompt": {
+            "zh": "请帮我包装一下，我要带回国送人。",
+            "pinyin": "qǐng bāng wǒ bāo zhuāng yī xià，wǒ yào dài huí guó sòng rén。",
+            "en": "Please gift-wrap it for me; I'm taking it home as a present.",
+            "ms": "Sila bungkuskan, saya mahu bawa balik sebagai hadiah.",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.shopping.05.q"
+          },
+          "answers": [
+            {
+              "zh": "好的，我帮您包装好，这是您的退税单。",
+              "pinyin": "hǎo de，wǒ bāng nín bāo zhuāng hǎo，zhè shì nín de tuì shuì dān。",
+              "en": "Sure, I'll wrap it for you. Here is your tax refund form.",
+              "ms": "Baik, saya bungkuskan, ini borang bayaran balik cukai anda.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.shopping.05.a1"
+            },
+            {
+              "zh": "没问题，包装好后我给您一个袋子。",
+              "pinyin": "méi wèn tí，bāo zhuāng hǎo hòu wǒ gěi nín yí gè dài zi。",
+              "en": "No problem. I'll give you a bag once it's wrapped.",
+              "ms": "Tiada masalah, selepas dibungkus saya beri anda satu beg.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.shopping.05.a2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg.pickup",
+      "topic": "pickup",
+      "title": {
+        "zh": "导游接机",
+        "pinyin": "dǎo yóu jiē jī",
+        "en": "Airport pickup",
+        "ms": ""
+      },
+      "order": 9,
+      "level": "A1",
+      "exchanges": [
+        {
+          "id": "dlg.pickup.01",
+          "order": 1,
+          "prompt": {
+            "zh": "请问您是来接我们的导游吗？",
+            "pinyin": "qǐng wèn nín shì lái jiē wǒ men de dǎo yóu ma？",
+            "en": "Excuse me, are you the tour guide here to pick us up?",
+            "ms": "Maaf, adakah anda pemandu pelancong yang datang menjemput kami?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.pickup.01.q"
+          },
+          "answers": [
+            {
+              "zh": "是的，欢迎来到吉隆坡，我举着您的名字牌。",
+              "pinyin": "shì de，huān yíng lái dào jí lóng pō，wǒ jǔ zhe nín de míng zì pái。",
+              "en": "Yes, welcome to Kuala Lumpur. I'm holding a sign with your name on it.",
+              "ms": "Ya, selamat datang ke Kuala Lumpur. Saya memegang papan tanda nama anda.",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.pickup.01.a1"
+            },
+            {
+              "zh": "是的，我是本地导游，请跟我来。",
+              "pinyin": "shì de，wǒ shì běn dì dǎo yóu，qǐng gēn wǒ lái。",
+              "en": "Yes, I'm your local guide. Please come with me.",
+              "ms": "Ya, saya pemandu tempatan anda. Sila ikut saya.",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.pickup.01.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.pickup.02",
+          "order": 2,
+          "prompt": {
+            "zh": "我们的行李放在哪里？",
+            "pinyin": "wǒ men de xíng lǐ fàng zài nǎ lǐ？",
+            "en": "Where should we put our luggage?",
+            "ms": "Di manakah kami boleh letakkan bagasi kami?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.pickup.02.q"
+          },
+          "answers": [
+            {
+              "zh": "行李请交给司机，他会放进后备箱。",
+              "pinyin": "xíng lǐ qǐng jiāo gěi sī jī，tā huì fàng jìn hòu bèi xiāng。",
+              "en": "Please give your luggage to the driver. He'll put it in the boot.",
+              "ms": "Sila serahkan bagasi kepada pemandu. Dia akan memasukkannya ke dalam but kereta.",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.pickup.02.a1"
+            },
+            {
+              "zh": "请把行李放在推车上，我来帮您。",
+              "pinyin": "qǐng bǎ xíng lǐ fàng zài tuī chē shàng，wǒ lái bāng nín。",
+              "en": "Please put your luggage on the trolley. Let me help you.",
+              "ms": "Sila letakkan bagasi di atas troli. Biar saya tolong anda.",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.pickup.02.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.pickup.03",
+          "order": 3,
+          "prompt": {
+            "zh": "我们现在直接去酒店吗？",
+            "pinyin": "wǒ men xiàn zài zhí jiē qù jiǔ diàn ma？",
+            "en": "Are we going straight to the hotel now?",
+            "ms": "Adakah kita terus ke hotel sekarang?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.pickup.03.q"
+          },
+          "answers": [
+            {
+              "zh": "是的，车已经在外面等我们了。",
+              "pinyin": "shì de，chē yǐ jīng zài wài miàn děng wǒ men le。",
+              "en": "Yes, the car is already waiting for us outside.",
+              "ms": "Ya, kereta sudah menunggu kita di luar.",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.pickup.03.a1"
+            },
+            {
+              "zh": "对，先送您回酒店休息一下。",
+              "pinyin": "duì，xiān sòng nín huí jiǔ diàn xiū xī yī xià。",
+              "en": "That's right. We'll take you to the hotel first so you can rest.",
+              "ms": "Betul, kami hantar anda ke hotel dahulu untuk berehat.",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.pickup.03.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.pickup.04",
+          "order": 4,
+          "prompt": {
+            "zh": "从机场到酒店要多久？",
+            "pinyin": "cóng jī chǎng dào jiǔ diàn yào duō jiǔ？",
+            "en": "How long does it take from the airport to the hotel?",
+            "ms": "Berapa lama perjalanan dari lapangan terbang ke hotel?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.pickup.04.q"
+          },
+          "answers": [
+            {
+              "zh": "不堵车的话，大约40分钟。",
+              "pinyin": "bù dǔ chē de huà，dà yuē 40 fēn zhōng。",
+              "en": "About 40 minutes if there's no traffic.",
+              "ms": "Kira-kira 40 minit kalau tidak sesak.",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.pickup.04.a1"
+            },
+            {
+              "zh": "现在是下班高峰，可能要一个小时。",
+              "pinyin": "xiàn zài shì xià bān gāo fēng，kě néng yào yí gè xiǎo shí。",
+              "en": "It's rush hour now, so it may take an hour.",
+              "ms": "Sekarang waktu puncak selepas kerja, mungkin mengambil masa sejam.",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.pickup.04.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.pickup.05",
+          "order": 5,
+          "prompt": {
+            "zh": "到了酒店以后，您会帮我办入住吗？",
+            "pinyin": "dào le jiǔ diàn yǐ hòu，nín huì bāng wǒ bàn rù zhù ma？",
+            "en": "Once we get to the hotel, will you help me check in?",
+            "ms": "Setelah sampai di hotel, adakah anda akan membantu saya mendaftar masuk?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.pickup.05.q"
+          },
+          "answers": [
+            {
+              "zh": "会的，我会陪您到前台办理。",
+              "pinyin": "huì de，wǒ huì péi nín dào qián tái bàn lǐ。",
+              "en": "Yes, I'll go with you to the front desk to handle it.",
+              "ms": "Ya, saya akan menemani anda ke kaunter hadapan untuk mengurusnya.",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.pickup.05.a1"
+            },
+            {
+              "zh": "当然，我会帮您办好入住手续。",
+              "pinyin": "dāng rán，wǒ huì bāng nín bàn hǎo rù zhù shǒu xù。",
+              "en": "Of course. I'll help you complete the check-in.",
+              "ms": "Sudah tentu, saya akan membantu anda menyelesaikan pendaftaran masuk.",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.pickup.05.a2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg.taxi",
+      "topic": "taxi",
+      "title": {
+        "zh": "打车出行",
+        "pinyin": "dǎ chē chū xíng",
+        "en": "Taxis",
+        "ms": ""
+      },
+      "order": 10,
+      "level": "A1",
+      "exchanges": [
+        {
+          "id": "dlg.taxi.01",
+          "order": 1,
+          "prompt": {
+            "zh": "师傅，去双子塔要多少钱？",
+            "pinyin": "shī fù，qù shuāng zi tǎ yào duō shǎo qián？",
+            "en": "Driver, how much is it to the Petronas Twin Towers?",
+            "ms": "Encik, berapa tambang ke Menara Berkembar Petronas?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.taxi.01.q"
+          },
+          "answers": [
+            {
+              "zh": "打表走，大概20马币左右。",
+              "pinyin": "dǎ biǎo zǒu，dà gài 20 mǎ bì zuǒ yòu。",
+              "en": "By the meter, about 20 ringgit.",
+              "ms": "Guna meter, kira-kira 20 ringgit.",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.taxi.01.a1"
+            },
+            {
+              "zh": "现在是高峰期，大概25马币。",
+              "pinyin": "xiàn zài shì gāo fēng qī，dà gài 25 mǎ bì。",
+              "en": "It's rush hour now, so about 25 ringgit.",
+              "ms": "Sekarang waktu puncak, kira-kira 25 ringgit.",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.taxi.01.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.taxi.02",
+          "order": 2,
+          "prompt": {
+            "zh": "现在路上堵车厉害吗？",
+            "pinyin": "xiàn zài lù shàng dǔ chē lì hài ma？",
+            "en": "Is the traffic heavy on the road now?",
+            "ms": "Adakah jalan sesak sekarang?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.taxi.02.q"
+          },
+          "answers": [
+            {
+              "zh": "有一点堵，可能要30分钟。",
+              "pinyin": "yǒu yì diǎn dǔ，kě néng yào 30 fēn zhōng。",
+              "en": "A little. It may take 30 minutes.",
+              "ms": "Sesak sedikit, mungkin mengambil masa 30 minit.",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.taxi.02.a1"
+            },
+            {
+              "zh": "前面在修路，我们走小路。",
+              "pinyin": "qián miàn zài xiū lù，wǒ men zǒu xiǎo lù。",
+              "en": "There's roadwork ahead, so we'll take a side road.",
+              "ms": "Ada kerja jalan di hadapan, kita lalu jalan kecil.",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.taxi.02.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.taxi.03",
+          "order": 3,
+          "prompt": {
+            "zh": "能开快一点吗？我赶时间。",
+            "pinyin": "néng kāi kuài yì diǎn ma？wǒ gǎn shí jiān。",
+            "en": "Could you drive a little faster? I'm in a hurry.",
+            "ms": "Boleh pandu lebih cepat sedikit? Saya tergesa-gesa.",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.taxi.03.q"
+          },
+          "answers": [
+            {
+              "zh": "我尽量快，安全第一。",
+              "pinyin": "wǒ jǐn liàng kuài，ān quán dì yī。",
+              "en": "I'll go as fast as I can. Safety first.",
+              "ms": "Saya akan cuba laju, keselamatan diutamakan.",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.taxi.03.a1"
+            },
+            {
+              "zh": "好的，我走高速，会快一些。",
+              "pinyin": "hǎo de，wǒ zǒu gāo sù，huì kuài yī xiē。",
+              "en": "All right, I'll take the expressway. It'll be faster.",
+              "ms": "Baiklah, saya ikut lebuh raya, jadi lebih cepat.",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.taxi.03.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.taxi.04",
+          "order": 4,
+          "prompt": {
+            "zh": "车费一共要多少马币？",
+            "pinyin": "chē fèi yī gòng yào duō shǎo mǎ bì？",
+            "en": "How much is the fare in total?",
+            "ms": "Berapa jumlah tambang?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.taxi.04.q"
+          },
+          "answers": [
+            {
+              "zh": "一共25马币，这是您的小票。",
+              "pinyin": "yī gòng 25 mǎ bì，zhè shì nín de xiǎo piào。",
+              "en": "25 ringgit in total. Here's your receipt.",
+              "ms": "Jumlahnya 25 ringgit. Ini resit anda.",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.taxi.04.a1"
+            },
+            {
+              "zh": "加上过路费，一共要28马币。",
+              "pinyin": "jiā shàng guò lù fèi，yī gòng yào 28 mǎ bì。",
+              "en": "With the toll, it comes to 28 ringgit.",
+              "ms": "Termasuk tol, jumlahnya 28 ringgit.",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.taxi.04.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.taxi.05",
+          "order": 5,
+          "prompt": {
+            "zh": "可以用手机扫码付款吗？",
+            "pinyin": "kě yǐ yòng shǒu jī sǎo mǎ fù kuǎn ma？",
+            "en": "Can I pay by scanning a QR code with my phone?",
+            "ms": "Bolehkah saya bayar dengan mengimbas kod QR menggunakan telefon?",
+            "order": 1,
+            "level": "A1",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.taxi.05.q"
+          },
+          "answers": [
+            {
+              "zh": "可以，扫车上的二维码付款。",
+              "pinyin": "kě yǐ，sǎo chē shàng de èr wéi mǎ fù kuǎn。",
+              "en": "Yes, scan the QR code in the car to pay.",
+              "ms": "Boleh, imbas kod QR di dalam kereta untuk bayar.",
+              "order": 1,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.taxi.05.a1"
+            },
+            {
+              "zh": "可以，扫码或者刷卡都行。",
+              "pinyin": "kě yǐ，sǎo mǎ huò zhě shuā kǎ dōu xíng。",
+              "en": "Yes, you can scan or pay by card.",
+              "ms": "Boleh, imbas atau bayar dengan kad juga boleh.",
+              "order": 2,
+              "level": "A1",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.taxi.05.a2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg.clinic",
+      "topic": "clinic",
+      "title": {
+        "zh": "就医买药",
+        "pinyin": "jiù yī mǎi yào",
+        "en": "Clinic and pharmacy",
+        "ms": ""
+      },
+      "order": 11,
+      "level": "A2",
+      "exchanges": [
+        {
+          "id": "dlg.clinic.01",
+          "order": 1,
+          "prompt": {
+            "zh": "你好，我有点发烧，想看病。",
+            "pinyin": "nǐ hǎo，wǒ yǒu diǎn fā shāo，xiǎng kàn bìng。",
+            "en": "Hello, I have a slight fever. I'd like to see a doctor.",
+            "ms": "Helo, saya demam sedikit dan ingin berjumpa doktor.",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.clinic.01.q"
+          },
+          "answers": [
+            {
+              "zh": "请先量体温，在这边登记。",
+              "pinyin": "qǐng xiān liáng tǐ wēn，zài zhè biān dēng jì。",
+              "en": "Please take your temperature first and register over here.",
+              "ms": "Sila ambil suhu dahulu dan daftar di sini.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.clinic.01.a1"
+            },
+            {
+              "zh": "请出示护照，我帮您挂号。",
+              "pinyin": "qǐng chū shì hù zhào，wǒ bāng nín guà hào。",
+              "en": "Please show me your passport and I'll register you.",
+              "ms": "Sila tunjukkan pasport, saya bantu anda mendaftar.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.clinic.01.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.clinic.02",
+          "order": 2,
+          "prompt": {
+            "zh": "你哪里不舒服？多久了？",
+            "pinyin": "nǐ nǎ lǐ bù shū fú？duō jiǔ le？",
+            "en": "Where do you feel unwell? How long has it been?",
+            "ms": "Anda tidak selesa di bahagian mana? Sudah berapa lama?",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.clinic.02.q"
+          },
+          "answers": [
+            {
+              "zh": "我从昨天开始咳嗽，喉咙痛。",
+              "pinyin": "wǒ cóng zuó tiān kāi shǐ ké sòu，hóu lóng tòng。",
+              "en": "I've had a cough and a sore throat since yesterday.",
+              "ms": "Saya batuk dan sakit tekak sejak semalam.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.clinic.02.a1"
+            },
+            {
+              "zh": "我头有点晕，全身没力气。",
+              "pinyin": "wǒ tóu yǒu diǎn yūn，quán shēn méi lì qì。",
+              "en": "I feel a bit dizzy, and my whole body is weak.",
+              "ms": "Kepala saya rasa pening dan seluruh badan lemah.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.clinic.02.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.clinic.03",
+          "order": 3,
+          "prompt": {
+            "zh": "你有没有药物过敏？",
+            "pinyin": "nǐ yǒu méi yǒu yào wù guò mǐn？",
+            "en": "Are you allergic to any medicine?",
+            "ms": "Adakah anda alah kepada sebarang ubat?",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.clinic.03.q"
+          },
+          "answers": [
+            {
+              "zh": "没有，我对药物不过敏。",
+              "pinyin": "méi yǒu，wǒ duì yào wù bù guò mǐn。",
+              "en": "No, I'm not allergic to any medicine.",
+              "ms": "Tidak, saya tidak alah kepada ubat.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.clinic.03.a1"
+            },
+            {
+              "zh": "有，我对青霉素过敏。",
+              "pinyin": "yǒu，wǒ duì qīng méi sù guò mǐn。",
+              "en": "Yes, I'm allergic to penicillin.",
+              "ms": "Ya, saya alah kepada penisilin.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.clinic.03.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.clinic.04",
+          "order": 4,
+          "prompt": {
+            "zh": "需要打针吗？还是吃药就行？",
+            "pinyin": "xū yào dǎ zhēn ma？hái shì chī yào jiù xíng？",
+            "en": "Do I need an injection, or can I just take medicine?",
+            "ms": "Perlukah saya menerima suntikan, atau cukup makan ubat sahaja?",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.clinic.04.q"
+          },
+          "answers": [
+            {
+              "zh": "先吃药，每天两次，饭后服用。",
+              "pinyin": "xiān chī yào，měi tiān liǎng cì，fàn hòu fú yòng。",
+              "en": "Take medicine first, twice a day, after meals.",
+              "ms": "Makan ubat dahulu, dua kali sehari, selepas makan.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.clinic.04.a1"
+            },
+            {
+              "zh": "不用打针，按时吃药就会好。",
+              "pinyin": "bù yòng dǎ zhēn，àn shí chī yào jiù huì hǎo。",
+              "en": "No injection needed. Take your medicine on time and you'll be fine.",
+              "ms": "Tidak perlu suntikan. Makan ubat ikut masa dan anda akan sembuh.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.clinic.04.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.clinic.05",
+          "order": 5,
+          "prompt": {
+            "zh": "药在哪里买？需要复诊吗？",
+            "pinyin": "yào zài nǎ lǐ mǎi？xū yào fù zhěn ma？",
+            "en": "Where can I buy the medicine? Do I need a follow-up visit?",
+            "ms": "Di mana saya boleh beli ubat? Perlu datang semula untuk rawatan susulan?",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.clinic.05.q"
+          },
+          "answers": [
+            {
+              "zh": "药在楼下药房买，三天后来复诊。",
+              "pinyin": "yào zài lóu xià yào fáng mǎi，sān tiān hòu lái fù zhěn。",
+              "en": "You can buy the medicine at the pharmacy downstairs. Come back for a follow-up in three days.",
+              "ms": "Ubat boleh dibeli di farmasi tingkat bawah. Datang semula untuk rawatan susulan tiga hari lagi.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.clinic.05.a1"
+            },
+            {
+              "zh": "拿这张处方去药房买，三天后复诊。",
+              "pinyin": "ná zhè zhāng chǔ fāng qù yào fáng mǎi，sān tiān hòu fù zhěn。",
+              "en": "Take this prescription to the pharmacy to buy the medicine, and come back in three days.",
+              "ms": "Bawa preskripsi ini ke farmasi untuk beli ubat, dan datang semula tiga hari lagi.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.clinic.05.a2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlg.bank",
+      "topic": "bank",
+      "title": {
+        "zh": "银行换汇",
+        "pinyin": "yín háng huàn huì",
+        "en": "Money exchange",
+        "ms": ""
+      },
+      "order": 12,
+      "level": "A2",
+      "exchanges": [
+        {
+          "id": "dlg.bank.01",
+          "order": 1,
+          "prompt": {
+            "zh": "你好，我想换一些马币。",
+            "pinyin": "nǐ hǎo，wǒ xiǎng huàn yī xiē mǎ bì。",
+            "en": "Hello, I'd like to exchange some money into ringgit.",
+            "ms": "Helo, saya ingin menukar sedikit wang kepada ringgit.",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.bank.01.q"
+          },
+          "answers": [
+            {
+              "zh": "好的，请问您要换多少？",
+              "pinyin": "hǎo de，qǐng wèn nín yào huàn duō shǎo？",
+              "en": "Sure. How much would you like to exchange?",
+              "ms": "Baik, berapa banyak yang anda ingin tukar?",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.bank.01.a1"
+            },
+            {
+              "zh": "请到右手边的换汇柜台。",
+              "pinyin": "qǐng dào yòu shǒu biān de huàn huì guì tái。",
+              "en": "Please go to the currency exchange counter on your right.",
+              "ms": "Sila pergi ke kaunter pertukaran di sebelah kanan.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.bank.01.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.bank.02",
+          "order": 2,
+          "prompt": {
+            "zh": "今天的汇率是多少？",
+            "pinyin": "jīn tiān de huì lǜ shì duō shǎo？",
+            "en": "What's today's exchange rate?",
+            "ms": "Apakah kadar pertukaran hari ini?",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.bank.02.q"
+          },
+          "answers": [
+            {
+              "zh": "今天100人民币可以换62马币。",
+              "pinyin": "jīn tiān 100 rén mín bì kě yǐ huàn 62 mǎ bì。",
+              "en": "Today, 100 yuan can be exchanged for 62 ringgit.",
+              "ms": "Hari ini 100 yuan boleh ditukar kepada 62 ringgit.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.bank.02.a1"
+            },
+            {
+              "zh": "汇率每天不同，今天稍微低一点。",
+              "pinyin": "huì lǜ měi tiān bù tóng，jīn tiān shāo wēi dī yì diǎn。",
+              "en": "The rate changes every day; it's a little lower today.",
+              "ms": "Kadar berubah setiap hari, hari ini sedikit lebih rendah.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.bank.02.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.bank.03",
+          "order": 3,
+          "prompt": {
+            "zh": "换钱需要出示护照吗？",
+            "pinyin": "huàn qián xū yào chū shì hù zhào ma？",
+            "en": "Do I need to show my passport to exchange money?",
+            "ms": "Perlukah saya tunjukkan pasport untuk menukar wang?",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.bank.03.q"
+          },
+          "answers": [
+            {
+              "zh": "需要，请把护照给我登记一下。",
+              "pinyin": "xū yào，qǐng bǎ hù zhào gěi wǒ dēng jì yī xià。",
+              "en": "Yes, please let me register your passport.",
+              "ms": "Ya, sila berikan pasport untuk saya daftarkan.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.bank.03.a1"
+            },
+            {
+              "zh": "是的，护照和签证都要看一下。",
+              "pinyin": "shì de，hù zhào hé qiān zhèng dōu yào kàn yī xià。",
+              "en": "Yes, your passport and visa both need to be checked.",
+              "ms": "Ya, pasport dan visa perlu ditunjukkan.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.bank.03.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.bank.04",
+          "order": 4,
+          "prompt": {
+            "zh": "可以给我一些零钱吗？",
+            "pinyin": "kě yǐ gěi wǒ yī xiē líng qián ma？",
+            "en": "Could you give me some small change?",
+            "ms": "Bolehkah anda beri saya sedikit wang kecil?",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.bank.04.q"
+          },
+          "answers": [
+            {
+              "zh": "可以，我给您换成小面额的。",
+              "pinyin": "kě yǐ，wǒ gěi nín huàn chéng xiǎo miàn é de。",
+              "en": "Sure, I'll give it to you in smaller notes.",
+              "ms": "Boleh, saya tukarkan kepada wang kertas kecil.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.bank.04.a1"
+            },
+            {
+              "zh": "没问题，给您换几张10马币的。",
+              "pinyin": "méi wèn tí，gěi nín huàn jǐ zhāng 10 mǎ bì de。",
+              "en": "No problem. Here are some 10-ringgit notes.",
+              "ms": "Tiada masalah, ini beberapa wang kertas 10 ringgit.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.bank.04.a2"
+            }
+          ]
+        },
+        {
+          "id": "dlg.bank.05",
+          "order": 5,
+          "prompt": {
+            "zh": "可以给我一张收据吗？",
+            "pinyin": "kě yǐ gěi wǒ yī zhāng shōu jù ma？",
+            "en": "Could I have a receipt, please?",
+            "ms": "Bolehkah saya dapatkan resit?",
+            "order": 1,
+            "level": "A2",
+            "sourceRef": "v03:dlg",
+            "id": "dlg.bank.05.q"
+          },
+          "answers": [
+            {
+              "zh": "可以，这是您的收据和现金。",
+              "pinyin": "kě yǐ，zhè shì nín de shōu jù hé xiàn jīn。",
+              "en": "Sure. Here's your receipt and your cash.",
+              "ms": "Boleh. Ini resit dan wang tunai anda.",
+              "order": 1,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.bank.05.a1"
+            },
+            {
+              "zh": "可以，收据和现金请一起收好。",
+              "pinyin": "kě yǐ，shōu jù hé xiàn jīn qǐng yì qǐ shōu hǎo。",
+              "en": "Yes, please keep the receipt and your cash together.",
+              "ms": "Boleh, sila simpan resit dan wang tunai bersama-sama.",
+              "order": 2,
+              "level": "A2",
+              "sourceRef": "v03:dlg",
+              "id": "dlg.bank.05.a2"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

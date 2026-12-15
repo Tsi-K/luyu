@@ -766,6 +766,1036 @@
           "sourceRef": "docx:guide:pewter"
         }
       ]
+    },
+    {
+      "id": "gd.georgetown",
+      "kind": "attraction",
+      "city": "槟城",
+      "title": {
+        "zh": "乔治市壁画街",
+        "pinyin": "qiáo zhì shì bì huà jiē",
+        "en": "",
+        "ms": ""
+      },
+      "order": 11,
+      "level": "A2",
+      "mediaId": "img.georgetown",
+      "keywords": [
+        "壁画",
+        "拍照",
+        "老街"
+      ],
+      "sentences": [
+        {
+          "id": "gd.georgetown.p1",
+          "order": 1,
+          "zh": "我们现在来到的是槟城的乔治市壁画街。",
+          "pinyin": "wǒ men xiàn zài lái dào de shì bīn chéng de qiáo zhì shì bì huà jiē。",
+          "en": "We are now at the street art area of George Town in Penang.",
+          "ms": "Sekarang kita berada di kawasan lukisan mural di George Town, Pulau Pinang.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.georgetown.p2",
+          "order": 2,
+          "zh": "这一带的老店屋墙上画着许多有趣的壁画和铁线画。",
+          "pinyin": "zhè yī dài de lǎo diàn wū qiáng shàng huà zhe xǔ duō yǒu qù de bì huà hé tiě xiàn huà。",
+          "en": "Many interesting murals and wire sculptures can be found on the walls of the old shophouses around here.",
+          "ms": "Banyak mural dan ukiran dawai yang menarik terdapat di dinding rumah kedai lama di kawasan ini.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.georgetown.p3",
+          "order": 3,
+          "zh": "最出名的是2012年画的《姐弟共骑》，很多游客都会在这里拍照。",
+          "pinyin": "zuì chū míng de shì 2012 nián huà de《jiě dì gòng qí》，hěn duō yóu kè dū huì zài zhè lǐ pāi zhào。",
+          "en": "The most famous one is “Kids on a Bicycle”, painted in 2012, and many visitors take photos here.",
+          "ms": "Yang paling terkenal ialah mural “Kanak-kanak Menunggang Basikal” yang dilukis pada tahun 2012, dan ramai pelancong bergambar di sini.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.georgetown.p4",
+          "order": 4,
+          "zh": "壁画分布在几条街里，您可以边走边找，慢慢欣赏。",
+          "pinyin": "bì huà fēn bù zài jǐ tiáo jiē lǐ，nín kě yǐ biān zǒu biān zhǎo，màn màn xīn shǎng。",
+          "en": "The artworks are spread over several streets, so you can walk around, look for them and enjoy them at a relaxed pace.",
+          "ms": "Mural-mural ini tersebar di beberapa jalan, jadi anda boleh berjalan sambil mencarinya dan menikmatinya dengan santai.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.georgetown.p5",
+          "order": 5,
+          "zh": "乔治市老城区在2008年被列入世界文化遗产，很适合散步。",
+          "pinyin": "qiáo zhì shì lǎo chéng qū zài 2008 nián bèi liè rù shì jiè wén huà yí chǎn，hěn shì hé sàn bù。",
+          "en": "The old town of George Town was listed as a UNESCO World Heritage Site in 2008 and is great for a walk.",
+          "ms": "Bandar lama George Town telah diiktiraf sebagai Tapak Warisan Dunia UNESCO pada tahun 2008 dan sangat sesuai untuk berjalan kaki.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.georgetown.p6",
+          "order": 6,
+          "zh": "建议您在早上或傍晚来，天气比较凉，光线也更好。",
+          "pinyin": "jiàn yì nín zài zǎo shàng huò bàng wǎn lái，tiān qì bǐ jiào liáng，guāng xiàn yě gèng hǎo。",
+          "en": "I suggest you come in the morning or evening, when the weather is cooler and the light is better.",
+          "ms": "Saya cadangkan anda datang pada waktu pagi atau petang kerana cuaca lebih sejuk dan cahayanya juga lebih baik.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        }
+      ]
+    },
+    {
+      "id": "gd.kekloksi",
+      "kind": "attraction",
+      "city": "槟城",
+      "title": {
+        "zh": "极乐寺",
+        "pinyin": "jí lè sì",
+        "en": "",
+        "ms": ""
+      },
+      "order": 12,
+      "level": "A2",
+      "mediaId": "img.kekloksi",
+      "keywords": [
+        "一百多年",
+        "万佛塔",
+        "观音像"
+      ],
+      "sentences": [
+        {
+          "id": "gd.kekloksi.p1",
+          "order": 1,
+          "zh": "我们现在来到的是槟城亚依淡的极乐寺。",
+          "pinyin": "wǒ men xiàn zài lái dào de shì bīn chéng yà yī dàn de jí lè sì。",
+          "en": "We are now at Kek Lok Si Temple in Air Itam, Penang.",
+          "ms": "Sekarang kita berada di Tokong Kek Lok Si di Air Itam, Pulau Pinang.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.kekloksi.p2",
+          "order": 2,
+          "zh": "极乐寺建于1891年，是马来西亚规模最大的佛教寺庙之一。",
+          "pinyin": "jí lè sì jiàn yú 1891 nián，shì mǎ lái xī yà guī mó zuì dà de fó jiào sì miào zhī yī。",
+          "en": "Kek Lok Si was built in 1891 and is one of the largest Buddhist temples in Malaysia.",
+          "ms": "Tokong Kek Lok Si dibina pada tahun 1891 dan merupakan salah sebuah tokong Buddha terbesar di Malaysia.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.kekloksi.p3",
+          "order": 3,
+          "zh": "寺庙依山而建，您可以看到中式、泰式和缅甸式三种建筑风格。",
+          "pinyin": "sì miào yī shān ér jiàn，nín kě yǐ kàn dào zhōng shì、tài shì hé miǎn diān shì sān zhǒng jiàn zhù fēng gé。",
+          "en": "The temple is built on a hillside, and you can see Chinese, Thai and Burmese architectural styles.",
+          "ms": "Tokong ini dibina di atas bukit, dan anda dapat melihat seni bina Cina, Siam dan Burma.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.kekloksi.p4",
+          "order": 4,
+          "zh": "山上的万佛宝塔有7层，附近还有一尊很高的观音像。",
+          "pinyin": "shān shàng de wàn fú bǎo tǎ yǒu 7 céng，fù jìn hái yǒu yī zūn hěn gāo de guān yīn xiàng。",
+          "en": "The Pagoda of Ten Thousand Buddhas on the hill has 7 storeys, and a very tall statue of Guanyin stands nearby.",
+          "ms": "Pagoda Sepuluh Ribu Buddha di atas bukit itu mempunyai 7 tingkat, dan berdekatan dengannya terdapat sebuah patung Guanyin yang sangat tinggi.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.kekloksi.p5",
+          "order": 5,
+          "zh": "沿着台阶慢慢往上走，还能看到池塘、花园和槟城的景色。",
+          "pinyin": "yán zhe tái jiē màn màn wǎng shàng zǒu，hái néng kàn dào chí táng、huā yuán hé bīn chéng de jǐng sè。",
+          "en": "As you walk slowly up the steps, you can also see ponds, gardens and a view of Penang.",
+          "ms": "Semasa menaiki tangga perlahan-lahan, anda juga dapat melihat kolam, taman dan pemandangan Pulau Pinang.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.kekloksi.p6",
+          "order": 6,
+          "zh": "寺庙一般从早上开放到傍晚，进殿时请保持安静，穿着也要得体。",
+          "pinyin": "sì miào yì bān cóng zǎo shàng kāi fàng dào bàng wǎn，jìn diàn shí qǐng bǎo chí ān jìng，chuān zhe yě yào de tǐ。",
+          "en": "The temple is usually open from morning until evening; please keep quiet and dress modestly when you enter the halls.",
+          "ms": "Tokong ini biasanya dibuka dari pagi hingga petang; sila bercakap perlahan dan berpakaian sopan semasa masuk ke dewan.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        }
+      ]
+    },
+    {
+      "id": "gd.batuferringhi",
+      "kind": "attraction",
+      "city": "槟城",
+      "title": {
+        "zh": "峇都丁宜海滩",
+        "pinyin": "bā dōu dīng yí hǎi tān",
+        "en": "",
+        "ms": ""
+      },
+      "order": 13,
+      "level": "A2",
+      "mediaId": "img.batuferringhi",
+      "keywords": [
+        "最热闹",
+        "沙滩",
+        "日落",
+        "水上活动"
+      ],
+      "sentences": [
+        {
+          "id": "gd.batuferringhi.p1",
+          "order": 1,
+          "zh": "我们现在来到的是槟城的峇都丁宜海滩。",
+          "pinyin": "wǒ men xiàn zài lái dào de shì bīn chéng de bā dōu dīng yí hǎi tān。",
+          "en": "We are now at Batu Ferringhi Beach in Penang.",
+          "ms": "Sekarang kita berada di Pantai Batu Ferringhi, Pulau Pinang.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.batuferringhi.p2",
+          "order": 2,
+          "zh": "这里是槟城最热闹的海滩之一，海水和沙滩都很适合休闲。",
+          "pinyin": "zhè lǐ shì bīn chéng zuì rè nào de hǎi tān zhī yī，hǎi shuǐ hé shā tān dōu hěn shì hé xiū xián。",
+          "en": "This is one of the liveliest beaches in Penang, and the sea and sand are great for relaxing.",
+          "ms": "Ini ialah salah satu pantai yang paling meriah di Pulau Pinang, dan laut serta pantainya sesuai untuk bersantai.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.batuferringhi.p3",
+          "order": 3,
+          "zh": "傍晚的时候，很多人会在这里看日落、吹海风，或者在沙滩上散步。",
+          "pinyin": "bàng wǎn de shí hòu，hěn duō rén huì zài zhè lǐ kàn rì luò、chuī hǎi fēng，huò zhě zài shā tān shàng sàn bù。",
+          "en": "In the evening, many people come here to watch the sunset, enjoy the sea breeze or walk along the beach.",
+          "ms": "Pada waktu petang, ramai orang datang ke sini untuk melihat matahari terbenam, menikmati angin laut atau berjalan di tepi pantai.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.batuferringhi.p4",
+          "order": 4,
+          "zh": "海滩边有一些水上活动，晚上的夜市您也可以逛一逛。",
+          "pinyin": "hǎi tān biān yǒu yī xiē shuǐ shàng huó dòng，wǎn shàng de yè shì nín yě kě yǐ guàng yī guàng。",
+          "en": "There are some water sports along the beach, and you can also visit the night market in the evening.",
+          "ms": "Terdapat beberapa aktiviti air di tepi pantai, dan anda juga boleh melawat pasar malam pada waktu malam.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.batuferringhi.p5",
+          "order": 5,
+          "zh": "玩水时请留意安全标志，贵重物品最好留在酒店，不要放在沙滩上。",
+          "pinyin": "wán shuǐ shí qǐng liú yì ān quán biāo zhì，guì zhòng wù pǐn zuì hǎo liú zài jiǔ diàn，bú yào fàng zài shā tān shàng。",
+          "en": "Please pay attention to safety signs in the water, and it is best to leave valuables at the hotel rather than on the beach.",
+          "ms": "Sila perhatikan papan tanda keselamatan semasa bermain air, dan sebaiknya tinggalkan barang berharga di hotel, bukan di pantai.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        }
+      ]
+    },
+    {
+      "id": "gd.stadthuys",
+      "kind": "attraction",
+      "city": "马六甲",
+      "title": {
+        "zh": "荷兰红屋",
+        "pinyin": "hé lán hóng wū",
+        "en": "",
+        "ms": ""
+      },
+      "order": 14,
+      "level": "A2",
+      "mediaId": "img.stadthuys",
+      "keywords": [
+        "红色",
+        "荷兰",
+        "广场"
+      ],
+      "sentences": [
+        {
+          "id": "gd.stadthuys.p1",
+          "order": 1,
+          "zh": "我们现在来到的是马六甲的荷兰红屋。",
+          "pinyin": "wǒ men xiàn zài lái dào de shì mǎ liù jiǎ de hé lán hóng wū。",
+          "en": "We are now at the Stadthuys, the red building in Melaka.",
+          "ms": "Sekarang kita berada di Stadthuys, bangunan merah di Melaka.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.stadthuys.p2",
+          "order": 2,
+          "zh": "红屋建于17世纪，是荷兰殖民时期留下来的老建筑。",
+          "pinyin": "hóng wū jiàn yú 17 shì jì，shì hé lán zhí mín shí qī liú xià lái de lǎo jiàn zhù。",
+          "en": "The Stadthuys was built in the 17th century and is an old building left from the Dutch colonial period.",
+          "ms": "Stadthuys dibina pada abad ke-17 dan merupakan bangunan lama peninggalan zaman penjajahan Belanda.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.stadthuys.p3",
+          "order": 3,
+          "zh": "一整片红色的墙面和钟楼非常醒目，很多人会在这里拍照。",
+          "pinyin": "yī zhěng piàn hóng sè de qiáng miàn hé zhōng lóu fēi cháng xǐng mù，hěn duō rén huì zài zhè lǐ pāi zhào。",
+          "en": "The stretch of red walls and the clock tower are very eye-catching, and many people take photos here.",
+          "ms": "Deretan dinding merah dan menara jam di sini sangat menonjol, dan ramai orang bergambar di sini.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.stadthuys.p4",
+          "order": 4,
+          "zh": "红屋里面是博物馆，您可以看到马六甲不同时期的历史文物。",
+          "pinyin": "hóng wū lǐ miàn shì bó wù guǎn，nín kě yǐ kàn dào mǎ liù jiǎ bù tóng shí qī de lì shǐ wén wù。",
+          "en": "Inside the Stadthuys is a museum where you can see historical objects from different periods of Melaka.",
+          "ms": "Di dalam Stadthuys terdapat muzium, dan anda dapat melihat barang-barang sejarah Melaka dari pelbagai zaman.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.stadthuys.p5",
+          "order": 5,
+          "zh": "广场附近还有教堂和喷泉，建议您在傍晚来，没那么晒。",
+          "pinyin": "guǎng chǎng fù jìn hái yǒu jiào táng hé pēn quán，jiàn yì nín zài bàng wǎn lái，méi nà me shài。",
+          "en": "There is a church and a fountain near the square; I suggest coming in the evening when it is less hot.",
+          "ms": "Berdekatan dataran ini terdapat sebuah gereja dan air pancut; saya cadangkan anda datang pada waktu petang kerana cuaca tidak begitu panas.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        }
+      ]
+    },
+    {
+      "id": "gd.afamosa",
+      "kind": "attraction",
+      "city": "马六甲",
+      "title": {
+        "zh": "法摩沙堡与圣保罗教堂",
+        "pinyin": "fǎ mó shā bǎo yǔ shèng bǎo luó jiào táng",
+        "en": "",
+        "ms": ""
+      },
+      "order": 15,
+      "level": "A2",
+      "mediaId": "img.afamosa",
+      "keywords": [
+        "16世纪",
+        "葡萄牙人",
+        "圣地亚哥城门",
+        "圣保罗教堂"
+      ],
+      "sentences": [
+        {
+          "id": "gd.afamosa.p1",
+          "order": 1,
+          "zh": "我们现在来到的是马六甲的法摩沙堡。",
+          "pinyin": "wǒ men xiàn zài lái dào de shì mǎ liù jiǎ de fǎ mó shā bǎo。",
+          "en": "We are now at A Famosa in Melaka.",
+          "ms": "Sekarang kita berada di A Famosa, Melaka.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.afamosa.p2",
+          "order": 2,
+          "zh": "这座城堡是16世纪葡萄牙人建造的，现在只留下一座古城门。",
+          "pinyin": "zhè zuò chéng bǎo shì 16 shì jì pú táo yá rén jiàn zào de，xiàn zài zhǐ liú xià yī zuò gǔ chéng mén。",
+          "en": "This fortress was built by the Portuguese in the 16th century, and only one old gate remains today.",
+          "ms": "Kubu ini dibina oleh orang Portugis pada abad ke-16, dan sekarang hanya sebuah pintu gerbang lama yang masih tinggal.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.afamosa.p3",
+          "order": 3,
+          "zh": "城门叫圣地亚哥城门，是马六甲很有代表性的历史地标，您可以在城门下拍照。",
+          "pinyin": "chéng mén jiào shèng dì yà gē chéng mén，shì mǎ liù jiǎ hěn yǒu dài biǎo xìng de lì shǐ dì biāo，nín kě yǐ zài chéng mén xià pāi zhào。",
+          "en": "The gate is called the Porta de Santiago and is one of Melaka’s most representative historical landmarks; you can take photos under the gate.",
+          "ms": "Pintu gerbang itu dipanggil Porta de Santiago dan merupakan salah satu mercu tanda sejarah Melaka yang paling terkenal; anda boleh bergambar di bawah pintu gerbang ini.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.afamosa.p4",
+          "order": 4,
+          "zh": "从城门往山上走，就是圣保罗教堂的遗址，可以看到古老的石碑和城墙。",
+          "pinyin": "cóng chéng mén wǎng shān shàng zǒu，jiù shì shèng bǎo luó jiào táng de yí zhǐ，kě yǐ kàn dào gǔ lǎo de shí bēi hé chéng qiáng。",
+          "en": "If you walk up the hill from the gate, you will reach the ruins of St. Paul’s Church, where you can see old tombstones and city walls.",
+          "ms": "Jika anda berjalan menaiki bukit dari pintu gerbang, anda akan sampai ke runtuhan Gereja St. Paul, tempat anda dapat melihat batu nisan lama dan tembok kota.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.afamosa.p5",
+          "order": 5,
+          "zh": "上山要爬台阶，记得穿舒服的鞋，傍晚来看日落也很不错。",
+          "pinyin": "shàng shān yào pá tái jiē，jì de chuān shū fú de xié，bàng wǎn lái kàn rì luò yě hěn bú cuò。",
+          "en": "There are steps up the hill, so remember to wear comfortable shoes; it is also lovely to watch the sunset here in the evening.",
+          "ms": "Terdapat tangga untuk mendaki bukit, jadi pakailah kasut yang selesa; waktu petang juga sesuai untuk melihat matahari terbenam di sini.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        }
+      ]
+    },
+    {
+      "id": "gd.jonker",
+      "kind": "attraction",
+      "city": "马六甲",
+      "title": {
+        "zh": "鸡场街",
+        "pinyin": "jī chǎng jiē",
+        "en": "",
+        "ms": ""
+      },
+      "order": 16,
+      "level": "A2",
+      "mediaId": "img.jonker",
+      "keywords": [
+        "夜市",
+        "老街",
+        "美食"
+      ],
+      "sentences": [
+        {
+          "id": "gd.jonker.p1",
+          "order": 1,
+          "zh": "我们现在来到的是马六甲的鸡场街。",
+          "pinyin": "wǒ men xiàn zài lái dào de shì mǎ liù jiǎ de jī chǎng jiē。",
+          "en": "We are now at Jonker Street in Melaka.",
+          "ms": "Sekarang kita berada di Jonker Street, Melaka.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.jonker.p2",
+          "order": 2,
+          "zh": "鸡场街是马六甲的老街，两旁都是保存得很好的老店屋。",
+          "pinyin": "jī chǎng jiē shì mǎ liù jiǎ de lǎo jiē，liǎng páng dōu shì bǎo cún dé hěn hǎo de lǎo diàn wū。",
+          "en": "Jonker Street is an old street in Melaka, with well-preserved old shophouses on both sides.",
+          "ms": "Jonker Street ialah jalan lama di Melaka, dan di kedua-dua belahnya terdapat rumah kedai lama yang terpelihara dengan baik.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.jonker.p3",
+          "order": 3,
+          "zh": "这里以前是华人聚居的地方，现在有很多小店、餐厅和博物馆。",
+          "pinyin": "zhè lǐ yǐ qián shì huá rén jù jū de dì fāng，xiàn zài yǒu hěn duō xiǎo diàn、cān tīng hé bó wù guǎn。",
+          "en": "It used to be a Chinese neighbourhood, and today there are many small shops, restaurants and museums.",
+          "ms": "Dahulu kawasan ini didiami oleh masyarakat Cina, dan kini terdapat banyak kedai kecil, restoran dan muzium di sini.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.jonker.p4",
+          "order": 4,
+          "zh": "每逢周五到周日晚上，这里会有夜市，卖各种小吃和纪念品。",
+          "pinyin": "měi féng zhōu wǔ dào zhōu rì wǎn shàng，zhè lǐ huì yǒu yè shì，mài gè zhǒng xiǎo chī hé jì niàn pǐn。",
+          "en": "Every Friday to Sunday evening, there is a night market selling all kinds of snacks and souvenirs.",
+          "ms": "Setiap malam Jumaat hingga Ahad, terdapat pasar malam yang menjual pelbagai makanan ringan dan cenderamata.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.jonker.p5",
+          "order": 5,
+          "zh": "您可以尝尝鸡饭粒、煎蕊等当地小吃，也可以买一些手信。",
+          "pinyin": "nín kě yǐ cháng cháng jī fàn lì、jiān ruǐ děng dāng dì xiǎo chī，yě kě yǐ mǎi yī xiē shǒu xìn。",
+          "en": "You can try local snacks such as chicken rice balls and cendol, and buy some souvenirs.",
+          "ms": "Anda boleh mencuba makanan tempatan seperti nasi ayam bebola dan cendol, serta membeli beberapa cenderamata.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.jonker.p6",
+          "order": 6,
+          "zh": "夜市人很多，请看好随身物品，有些摊位只收现金，最好带些零钱。",
+          "pinyin": "yè shì rén hěn duō，qǐng kàn hǎo suí shēn wù pǐn，yǒu xiē tān wèi zhǐ shōu xiàn jīn，zuì hǎo dài xiē líng qián。",
+          "en": "The night market is crowded, so please look after your belongings; some stalls only accept cash, so it is best to bring some small notes.",
+          "ms": "Pasar malam ini sangat sesak, jadi jagalah barang-barang anda; sesetengah gerai hanya menerima tunai, jadi eloklah membawa wang kecil.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        }
+      ]
+    },
+    {
+      "id": "gd.nasilemak",
+      "kind": "food",
+      "city": "全马",
+      "title": {
+        "zh": "椰浆饭",
+        "pinyin": "yē jiāng fàn",
+        "en": "",
+        "ms": ""
+      },
+      "order": 17,
+      "level": "A2",
+      "mediaId": "img.nasilemak",
+      "keywords": [
+        "椰浆",
+        "辣酱",
+        "花生"
+      ],
+      "sentences": [
+        {
+          "id": "gd.nasilemak.p1",
+          "order": 1,
+          "zh": "我们现在来尝一尝马来西亚的国民美食：椰浆饭。",
+          "pinyin": "wǒ men xiàn zài lái cháng yī cháng mǎ lái xī yà de guó mín měi shí：yē jiāng fàn。",
+          "en": "Now let’s try Malaysia’s national dish: nasi lemak.",
+          "ms": "Sekarang mari kita cuba hidangan kebangsaan Malaysia: nasi lemak.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.nasilemak.p2",
+          "order": 2,
+          "zh": "椰浆饭是用椰浆煮的米饭，通常配辣椒酱、花生、江鱼仔和鸡蛋。",
+          "pinyin": "yē jiāng fàn shì yòng yē jiāng zhǔ de mǐ fàn，tōng cháng pèi là jiāo jiàng、huā shēng、jiāng yú zǎi hé jī dàn。",
+          "en": "Nasi lemak is rice cooked in coconut milk, usually served with sambal, peanuts, anchovies and an egg.",
+          "ms": "Nasi lemak ialah nasi yang dimasak dengan santan, biasanya dihidangkan dengan sambal, kacang, ikan bilis dan telur.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.nasilemak.p3",
+          "order": 3,
+          "zh": "有些店家还会加上炸鸡、仁当牛肉或者黄瓜，吃起来更丰富。",
+          "pinyin": "yǒu xiē diàn jiā hái huì jiā shàng zhà jī、rén dāng niú ròu huò zhě huáng guā，chī qǐ lái gèng fēng fù。",
+          "en": "Some shops also add fried chicken, beef rendang or cucumber, which makes it even richer.",
+          "ms": "Sesetengah kedai juga menambah ayam goreng, rendang daging atau timun, jadi rasanya lebih lazat.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.nasilemak.p4",
+          "order": 4,
+          "zh": "当地人常常把它当作早餐，也喜欢用香蕉叶包着带走。",
+          "pinyin": "dāng dì rén cháng cháng bǎ tā dàng zuò zǎo cān，yě xǐ huān yòng xiāng jiāo yè bāo zhe dài zǒu。",
+          "en": "Local people often eat it for breakfast and like to have it wrapped in banana leaf to take away.",
+          "ms": "Orang tempatan sering menjadikannya sarapan dan suka membungkusnya dengan daun pisang untuk dibawa pergi.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.nasilemak.p5",
+          "order": 5,
+          "zh": "如果您不能吃辣，点餐时可以说“辣椒放旁边”，也可以请店家少放一点。",
+          "pinyin": "rú guǒ nín bù néng chī là，diǎn cān shí kě yǐ shuō“là jiāo fàng páng biān”，yě kě yǐ qǐng diàn jiā shǎo fàng yì diǎn。",
+          "en": "If you cannot eat spicy food, you can say “sambal on the side” when ordering, or ask the shop to put in less chilli.",
+          "ms": "Jika anda tidak boleh makan pedas, anda boleh berkata “sambal berasingan” semasa memesan, atau meminta kedai mengurangkan cili.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        }
+      ]
+    },
+    {
+      "id": "gd.laksa",
+      "kind": "food",
+      "city": "槟城",
+      "title": {
+        "zh": "亚参叻沙",
+        "pinyin": "yà cān lè shā",
+        "en": "",
+        "ms": ""
+      },
+      "order": 18,
+      "level": "A2",
+      "mediaId": "img.laksa",
+      "keywords": [
+        "鱼汤",
+        "酸辣",
+        "米线"
+      ],
+      "sentences": [
+        {
+          "id": "gd.laksa.p1",
+          "order": 1,
+          "zh": "我们现在来尝一尝槟城最有名的美食之一：亚参叻沙。",
+          "pinyin": "wǒ men xiàn zài lái cháng yī cháng bīn chéng zuì yǒu míng de měi shí zhī yī：yà cān lè shā。",
+          "en": "Now let’s try one of Penang’s most famous dishes: asam laksa.",
+          "ms": "Sekarang mari kita cuba salah satu makanan paling terkenal di Pulau Pinang: asam laksa.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.laksa.p2",
+          "order": 2,
+          "zh": "叻沙的汤是用鱼、罗望子和香料熬成的，味道酸辣，非常开胃。",
+          "pinyin": "lè shā de tāng shì yòng yú、luó wàng zi hé xiāng liào áo chéng de，wèi dào suān là，fēi cháng kāi wèi。",
+          "en": "The soup is made by simmering fish, tamarind and spices, and it tastes sour and spicy, very appetising.",
+          "ms": "Kuahnya diperbuat daripada ikan, asam dan rempah yang direneh, dan rasanya masam serta pedas, sangat menyelerakan.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.laksa.p3",
+          "order": 3,
+          "zh": "碗里通常有米粉、黄瓜、洋葱和薄荷叶，上桌前还会加一勺虾膏。",
+          "pinyin": "wǎn lǐ tōng cháng yǒu mǐ fěn、huáng guā、yáng cōng hé bò hé yè，shàng zhuō qián hái huì jiā yī sháo xiā gāo。",
+          "en": "The bowl usually has rice noodles, cucumber, onion and mint leaves, and a spoonful of shrimp paste is added before serving.",
+          "ms": "Dalam mangkuk biasanya terdapat mee beras, timun, bawang dan daun pudina, dan sebelum dihidangkan ia ditambah sesudu petis udang.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.laksa.p4",
+          "order": 4,
+          "zh": "吃的时候可以把虾膏拌进汤里，味道会更浓。",
+          "pinyin": "chī de shí hòu kě yǐ bǎ xiā gāo bàn jìn tāng lǐ，wèi dào huì gèng nóng。",
+          "en": "When eating, you can mix the shrimp paste into the soup for a stronger flavour.",
+          "ms": "Semasa makan, anda boleh gaulkan petis udang ke dalam kuah supaya rasanya lebih pekat.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.laksa.p5",
+          "order": 5,
+          "zh": "它曾被国际媒体评为世界50大美食之一，很多游客专门来槟城品尝。",
+          "pinyin": "tā céng bèi guó jì méi tǐ píng wèi shì jiè 50 dà měi shí zhī yī，hěn duō yóu kè zhuān mén lái bīn chéng pǐn cháng。",
+          "en": "It was once chosen by international media as one of the world’s 50 most delicious foods, and many visitors come to Penang just to try it.",
+          "ms": "Ia pernah dipilih oleh media antarabangsa sebagai salah satu daripada 50 makanan paling sedap di dunia, dan ramai pelancong datang ke Pulau Pinang khas untuk mencubanya.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.laksa.p6",
+          "order": 6,
+          "zh": "如果您不太能吃辣，可以先请店家把辣椒放少一点。",
+          "pinyin": "rú guǒ nín bù tài néng chī là，kě yǐ xiān qǐng diàn jiā bǎ là jiāo fàng shǎo yì diǎn。",
+          "en": "If you are not good with spicy food, you can ask the shop to put in less chilli first.",
+          "ms": "Jika anda tidak begitu tahan pedas, anda boleh meminta kedai mengurangkan cili terlebih dahulu.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        }
+      ]
+    },
+    {
+      "id": "gd.tehtarik",
+      "kind": "food",
+      "city": "全马",
+      "title": {
+        "zh": "拉茶",
+        "pinyin": "lā chá",
+        "en": "",
+        "ms": ""
+      },
+      "order": 19,
+      "level": "A2",
+      "mediaId": "img.tehtarik",
+      "keywords": [
+        "拉茶",
+        "红茶",
+        "炼乳"
+      ],
+      "sentences": [
+        {
+          "id": "gd.tehtarik.p1",
+          "order": 1,
+          "zh": "我们现在来喝一杯马来西亚人很喜欢的拉茶。",
+          "pinyin": "wǒ men xiàn zài lái hē yī bēi mǎ lái xī yà rén hěn xǐ huān de lā chá。",
+          "en": "Now let’s have a cup of teh tarik, a drink that Malaysians love.",
+          "ms": "Sekarang mari kita minum teh tarik, minuman yang sangat digemari oleh rakyat Malaysia.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.tehtarik.p2",
+          "order": 2,
+          "zh": "拉茶是印度穆斯林茶档的招牌饮料，用红茶和炼奶冲成。",
+          "pinyin": "lā chá shì yìn dù mù sī lín chá dàng de zhāo pái yǐn liào，yòng hóng chá hé liàn nǎi chōng chéng。",
+          "en": "Teh tarik is the signature drink at Indian Muslim tea stalls, made with black tea and condensed milk.",
+          "ms": "Teh tarik ialah minuman istimewa di gerai teh orang India Muslim, diperbuat daripada teh hitam dan susu pekat manis.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.tehtarik.p3",
+          "order": 3,
+          "zh": "店员会把茶从高处倒进另一个杯子，来回几次，茶面就会起泡。",
+          "pinyin": "diàn yuán huì bǎ chá cóng gāo chù dào jìn lìng yí gè bēi zi，lái huí jǐ cì，chá miàn jiù huì qǐ pào。",
+          "en": "The staff pour the tea from high up into another cup, back and forth several times, until the surface becomes frothy.",
+          "ms": "Pekerja akan menuangkan teh dari tempat tinggi ke dalam cawan lain, berulang kali, sehingga permukaannya berbuih.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.tehtarik.p4",
+          "order": 4,
+          "zh": "这个动作能把茶放凉，也让口感更滑、更香。",
+          "pinyin": "zhè ge dòng zuò néng bǎ chá fàng liáng，yě ràng kǒu gǎn gèng huá、gèng xiāng。",
+          "en": "This action cools the tea and also makes it smoother and more fragrant.",
+          "ms": "Perbuatan ini menyejukkan teh dan menjadikan rasanya lebih lembut serta lebih harum.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.tehtarik.p5",
+          "order": 5,
+          "zh": "拉茶一般偏甜，您可以说“少糖”，也可以点一杯冰的试试。",
+          "pinyin": "lā chá yì bān piān tián，nín kě yǐ shuō“shǎo táng”，yě kě yǐ diǎn yī bēi bīng de shì shì。",
+          "en": "Teh tarik is usually quite sweet; you can ask for “less sugar”, or try an iced one.",
+          "ms": "Teh tarik biasanya agak manis; anda boleh meminta “kurang manis”, atau mencuba teh tarik ais.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        }
+      ]
+    },
+    {
+      "id": "gd.roticanai",
+      "kind": "food",
+      "city": "全马",
+      "title": {
+        "zh": "印度煎饼",
+        "pinyin": "yìn dù jiān bǐng",
+        "en": "",
+        "ms": ""
+      },
+      "order": 20,
+      "level": "A2",
+      "mediaId": "img.roticanai",
+      "keywords": [],
+      "sentences": [
+        {
+          "id": "gd.roticanai.p1",
+          "order": 1,
+          "zh": "我们现在来尝一尝马来西亚很常见的早餐：印度煎饼。",
+          "pinyin": "wǒ men xiàn zài lái cháng yī cháng mǎ lái xī yà hěn cháng jiàn de zǎo cān：yìn dù jiān bǐng。",
+          "en": "Now let’s try a very common breakfast in Malaysia: roti canai, or Indian flatbread.",
+          "ms": "Sekarang mari kita cuba satu sarapan yang sangat biasa di Malaysia: roti canai.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.roticanai.p2",
+          "order": 2,
+          "zh": "印度煎饼是一种用面粉做的薄饼，师傅会先把面团甩开、折叠，再放到铁板上煎。",
+          "pinyin": "yìn dù jiān bǐng shì yī zhǒng yòng miàn fěn zuò de báo bǐng，shī fù huì xiān bǎ miàn tuán shuǎi kāi、zhé dié，zài fàng dào tiě bǎn shàng jiān。",
+          "en": "Roti canai is a thin flatbread made from flour; the seller first stretches and folds the dough, then cooks it on a griddle.",
+          "ms": "Roti canai ialah roti nipis yang diperbuat daripada tepung; penjualnya akan melemparkan dan melipat doh, kemudian memasaknya di atas papan besi panas.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.roticanai.p3",
+          "order": 3,
+          "zh": "煎好的饼外面脆、里面软，通常配咖喱汁或者白糖一起吃。",
+          "pinyin": "jiān hǎo de bǐng wài miàn cuì、lǐ miàn ruǎn，tōng cháng pèi gā lí zhī huò zhě bái táng yì qǐ chī。",
+          "en": "The finished bread is crispy outside and soft inside, and it is usually eaten with curry or with white sugar.",
+          "ms": "Roti yang sudah siap rangup di luar dan lembut di dalam, biasanya dimakan dengan kuah kari atau gula putih.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.roticanai.p4",
+          "order": 4,
+          "zh": "您可以点原味的，也可以加鸡蛋，做成鸡蛋煎饼。",
+          "pinyin": "nín kě yǐ diǎn yuán wèi de，yě kě yǐ jiā jī dàn，zuò chéng jī dàn jiān bǐng。",
+          "en": "You can order it plain or add an egg to make egg roti.",
+          "ms": "Anda boleh memesan roti kosong atau menambah telur untuk mendapatkan roti telur.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.roticanai.p5",
+          "order": 5,
+          "zh": "印度煎饼一般很便宜，配上一杯拉茶，就是很地道的一餐。",
+          "pinyin": "yìn dù jiān bǐng yì bān hěn pián yi，pèi shàng yī bēi lā chá，jiù shì hěn dì dào de yī cān。",
+          "en": "Roti canai is usually cheap, and with a cup of teh tarik it makes a very local meal.",
+          "ms": "Roti canai biasanya murah, dan dimakan bersama secawan teh tarik ia menjadi satu hidangan yang cukup tradisi.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        }
+      ]
+    },
+    {
+      "id": "gd.batik",
+      "kind": "craft",
+      "city": "吉兰丹",
+      "title": {
+        "zh": "峇迪蜡染",
+        "pinyin": "bā dí là rǎn",
+        "en": "",
+        "ms": ""
+      },
+      "order": 21,
+      "level": "A2",
+      "mediaId": "img.batik",
+      "keywords": [
+        "蜡染",
+        "花纹",
+        "布料"
+      ],
+      "sentences": [
+        {
+          "id": "gd.batik.p1",
+          "order": 1,
+          "zh": "我们现在来认识马来西亚的传统工艺：峇迪蜡染。",
+          "pinyin": "wǒ men xiàn zài lái rèn shí mǎ lái xī yà de chuán tǒng gōng yì：bā dí là rǎn。",
+          "en": "Now let’s learn about a traditional Malaysian craft: batik.",
+          "ms": "Sekarang mari kita kenali satu kraf tradisional Malaysia: batik.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.batik.p2",
+          "order": 2,
+          "zh": "峇迪的做法是先用蜡画出图案，再染上颜色，最后把蜡去掉。",
+          "pinyin": "bā dí de zuò fǎ shì xiān yòng là huà chū tú àn，zài rǎn shàng yán sè，zuì hòu bǎ là qù diào。",
+          "en": "Batik is made by drawing patterns with wax, then dyeing the cloth, and finally removing the wax.",
+          "ms": "Batik dibuat dengan melukis corak menggunakan lilin, kemudian mencelupnya ke dalam pewarna, dan akhirnya menanggalkan lilin.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.batik.p3",
+          "order": 3,
+          "zh": "蜡会挡住颜色，所以染完后会留下漂亮的线条和花纹。",
+          "pinyin": "là huì dǎng zhù yán sè，suǒ yǐ rǎn wán hòu huì liú xià piào liàng de xiàn tiáo hé huā wén。",
+          "en": "The wax keeps the dye out, so beautiful lines and patterns remain after dyeing.",
+          "ms": "Lilin menghalang warna daripada meresap, jadi garis dan corak yang cantik akan kekal selepas dicelup.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.batik.p4",
+          "order": 4,
+          "zh": "马来西亚的峇迪以吉兰丹和登嘉楼的工坊最有名，您可以看到很多花草和鸟的图案。",
+          "pinyin": "mǎ lái xī yà de bā dí yǐ jí lán dān hé dēng jiā lóu de gōng fāng zuì yǒu míng，nín kě yǐ kàn dào hěn duō huā cǎo hé niǎo de tú àn。",
+          "en": "Malaysian batik is best known from workshops in Kelantan and Terengganu, where you can see many patterns of flowers, leaves and birds.",
+          "ms": "Batik Malaysia paling terkenal dari bengkel di Kelantan dan Terengganu, dan di situ anda dapat melihat banyak corak bunga, daun dan burung.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.batik.p5",
+          "order": 5,
+          "zh": "除了手绘峇迪，也有用木模印出来的峇迪，价格比较便宜。",
+          "pinyin": "chú le shǒu huì bā dí，yě yǒu yòng mù mú yìn chū lái de bā dí，jià gé bǐ jiào pián yi。",
+          "en": "Besides hand-drawn batik, there is also batik printed with wooden blocks, which is usually cheaper.",
+          "ms": "Selain batik tulis tangan, terdapat juga batik yang dicetak dengan acuan kayu, dan harganya biasanya lebih murah.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.batik.p6",
+          "order": 6,
+          "zh": "清洗峇迪时最好用手洗，不要长时间在太阳下暴晒。",
+          "pinyin": "qīng xǐ bā dí shí zuì hǎo yòng shǒu xǐ，bú yào zhǎng shí jiān zài tài yáng xià pù shài。",
+          "en": "When washing batik, it is best to hand-wash it and not leave it in the sun for too long.",
+          "ms": "Semasa mencuci batik, sebaiknya basuh dengan tangan dan jangan biarkan terlalu lama di bawah matahari.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        }
+      ]
+    },
+    {
+      "id": "gd.songket",
+      "kind": "craft",
+      "city": "登嘉楼",
+      "title": {
+        "zh": "宋吉织锦",
+        "pinyin": "sòng jí zhī jǐn",
+        "en": "",
+        "ms": ""
+      },
+      "order": 22,
+      "level": "A2",
+      "mediaId": "img.songket",
+      "keywords": [],
+      "sentences": [
+        {
+          "id": "gd.songket.p1",
+          "order": 1,
+          "zh": "我们现在来看马来西亚的传统织锦：宋吉。",
+          "pinyin": "wǒ men xiàn zài lái kàn mǎ lái xī yà de chuán tǒng zhī jǐn：sòng jí。",
+          "en": "Now let’s look at a traditional Malaysian woven fabric: songket.",
+          "ms": "Sekarang mari kita lihat kain tenunan tradisional Malaysia: songket.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.songket.p2",
+          "order": 2,
+          "zh": "宋吉是用金线或银线织成的布料，通常用手工织布机慢慢织出来。",
+          "pinyin": "sòng jí shì yòng jīn xiàn huò yín xiàn zhī chéng de bù liào，tōng cháng yòng shǒu gōng zhī bù jī màn màn zhī chū lái。",
+          "en": "Songket is cloth woven with gold or silver thread, usually made slowly on a handloom.",
+          "ms": "Songket ialah kain yang ditenun dengan benang emas atau perak, biasanya ditenun perlahan-lahan menggunakan alat tenun tangan.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.songket.p3",
+          "order": 3,
+          "zh": "因为做工很细，一块宋吉往往要花上好几个星期才能完成。",
+          "pinyin": "yīn wèi zuò gōng hěn xì，yī kuài sòng jí wǎng wǎng yào huā shàng hǎo jǐ gè xīng qī cái néng wán chéng。",
+          "en": "Because the work is so fine, a piece of songket often takes several weeks to complete.",
+          "ms": "Kerana buatannya sangat halus, sehelai songket selalunya mengambil masa beberapa minggu untuk disiapkan.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.songket.p4",
+          "order": 4,
+          "zh": "宋吉的图案多是花草和几何纹样，过去只有皇室和贵族才能穿。",
+          "pinyin": "sòng jí de tú àn duō shì huā cǎo hé jǐ hé wén yàng，guò qù zhǐ yǒu huáng shì hé guì zú cái néng chuān。",
+          "en": "Songket patterns are mostly flowers, leaves and geometric designs, and in the past only royals and nobles could wear it.",
+          "ms": "Corak songket kebanyakannya bunga, daun dan corak geometri, dan pada masa dahulu hanya raja serta bangsawan yang boleh memakainya.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.songket.p5",
+          "order": 5,
+          "zh": "现在人们会在婚礼和重要节日穿上宋吉，您在登嘉楼的工坊可以看到织布的过程。",
+          "pinyin": "xiàn zài rén men huì zài hūn lǐ hé zhòng yào jié rì chuān shàng sòng jí，nín zài dēng jiā lóu de gōng fāng kě yǐ kàn dào zhī bù de guò chéng。",
+          "en": "Today people wear songket at weddings and important festivals, and you can see the weaving process at workshops in Terengganu.",
+          "ms": "Kini orang memakai songket semasa majlis perkahwinan dan perayaan penting, dan anda dapat melihat proses menenun di bengkel di Terengganu.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        }
+      ]
+    },
+    {
+      "id": "gd.clinic",
+      "kind": "service",
+      "city": "全马",
+      "title": {
+        "zh": "诊所就诊",
+        "pinyin": "zhěn suǒ jiù zhěn",
+        "en": "",
+        "ms": ""
+      },
+      "order": 23,
+      "level": "A2",
+      "mediaId": "img.clinic",
+      "keywords": [],
+      "sentences": [
+        {
+          "id": "gd.clinic.p1",
+          "order": 1,
+          "zh": "我们现在来说说在马来西亚去诊所看病的流程。",
+          "pinyin": "wǒ men xiàn zài lái shuō shuō zài mǎ lái xī yà qù zhěn suǒ kàn bìng de liú chéng。",
+          "en": "Now let’s talk about how to see a doctor at a clinic in Malaysia.",
+          "ms": "Sekarang mari kita bincangkan cara berjumpa doktor di klinik di Malaysia.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.clinic.p2",
+          "order": 2,
+          "zh": "到了诊所，先到柜台挂号，出示护照，告诉护士您哪里不舒服。",
+          "pinyin": "dào le zhěn suǒ，xiān dào guì tái guà hào，chū shì hù zhào，gào sù hù shì nín nǎ lǐ bù shū fú。",
+          "en": "When you arrive at the clinic, register at the counter, show your passport and tell the nurse where you feel unwell.",
+          "ms": "Apabila anda tiba di klinik, daftarlah di kaunter, tunjukkan pasport dan beritahu jururawat bahagian mana yang tidak selesa.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.clinic.p3",
+          "order": 3,
+          "zh": "登记后一般会拿到一个号码，等叫号后就可以进诊室看医生。",
+          "pinyin": "dēng jì hòu yì bān huì ná dào yí gè hào mǎ，děng jiào hào hòu jiù kě yǐ jìn zhěn shì kàn yī shēng。",
+          "en": "After registering, you will usually get a number, and when your number is called you can go into the consultation room.",
+          "ms": "Selepas mendaftar, anda biasanya akan mendapat nombor, dan apabila nombor anda dipanggil, anda boleh masuk ke bilik rawatan.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.clinic.p4",
+          "order": 4,
+          "zh": "医生看完会给您处方，您可以在诊所药房拿药，然后到柜台付钱。",
+          "pinyin": "yī shēng kàn wán huì gěi nín chǔ fāng，nín kě yǐ zài zhěn suǒ yào fáng ná yào，rán hòu dào guì tái fù qián。",
+          "en": "After the doctor sees you, you will get a prescription; you can collect your medicine at the clinic pharmacy and then pay at the counter.",
+          "ms": "Selepas doktor memeriksa anda, anda akan diberi preskripsi; anda boleh mengambil ubat di farmasi klinik dan kemudian membayar di kaunter.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.clinic.p5",
+          "order": 5,
+          "zh": "记得保留收据，买了旅游保险的话可以申请理赔；情况紧急请直接去医院急诊。",
+          "pinyin": "jì de bǎo liú shōu jù，mǎi le lǚ yóu bǎo xiǎn de huà kě yǐ shēn qǐng lǐ péi；qíng kuàng jǐn jí qǐng zhí jiē qù yī yuàn jí zhěn。",
+          "en": "Remember to keep the receipt so you can claim on your travel insurance if you have one; in an emergency, go straight to the hospital emergency department.",
+          "ms": "Ingat untuk menyimpan resit supaya anda boleh membuat tuntutan insurans perjalanan jika ada; dalam keadaan kecemasan, pergilah terus ke jabatan kecemasan hospital.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        }
+      ]
+    },
+    {
+      "id": "gd.bank",
+      "kind": "service",
+      "city": "全马",
+      "title": {
+        "zh": "银行换汇",
+        "pinyin": "yín háng huàn huì",
+        "en": "",
+        "ms": ""
+      },
+      "order": 24,
+      "level": "A2",
+      "mediaId": "img.bank",
+      "keywords": [],
+      "sentences": [
+        {
+          "id": "gd.bank.p1",
+          "order": 1,
+          "zh": "我们现在来说说在马来西亚的银行换钱，比如把人民币换成马币。",
+          "pinyin": "wǒ men xiàn zài lái shuō shuō zài mǎ lái xī yà de yín háng huàn qián，bǐ rú bǎ rén mín bì huàn chéng mǎ bì。",
+          "en": "Now let’s talk about changing money at a bank in Malaysia, for example changing renminbi into ringgit.",
+          "ms": "Sekarang mari kita bincangkan cara menukar wang di bank di Malaysia, contohnya menukar renminbi kepada ringgit.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.bank.p2",
+          "order": 2,
+          "zh": "进银行前先准备好护照，有些地方还需要填一张换汇表格。",
+          "pinyin": "jìn yín háng qián xiān zhǔn bèi hǎo hù zhào，yǒu xiē dì fāng hái xū yào tián yī zhāng huàn huì biǎo gé。",
+          "en": "Before you go into the bank, have your passport ready; in some places you also need to fill in an exchange form.",
+          "ms": "Sebelum masuk ke bank, sediakan pasport anda; di sesetengah tempat anda juga perlu mengisi borang pertukaran wang.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.bank.p3",
+          "order": 3,
+          "zh": "您可以到柜台或换汇窗口取号，等号码到了再去办理。",
+          "pinyin": "nín kě yǐ dào guì tái huò huàn huì chuāng kǒu qǔ hào，děng hào mǎ dào le zài qù bàn lǐ。",
+          "en": "You can take a queue number at the counter or the exchange window, and go to the teller when your number is called.",
+          "ms": "Anda boleh mengambil nombor giliran di kaunter atau di tingkap pertukaran wang, dan pergi ke kaunter apabila nombor anda dipanggil.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.bank.p4",
+          "order": 4,
+          "zh": "办理前先看清楚当天的汇率，问清楚手续费怎么算。",
+          "pinyin": "bàn lǐ qián xiān kàn qīng chǔ dàng tiān de huì lǜ，wèn qīng chǔ shǒu xù fèi zěn me suàn。",
+          "en": "Before the transaction, check the exchange rate for the day and ask how the service fee is calculated.",
+          "ms": "Sebelum urusan dibuat, periksa kadar pertukaran hari itu dan tanyakan bagaimana caj perkhidmatan dikira.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        },
+        {
+          "id": "gd.bank.p5",
+          "order": 5,
+          "zh": "换好后请点清现金并收好收据，机场的汇率一般不如市区划算，可以多比较几家。",
+          "pinyin": "huàn hǎo hòu qǐng diǎn qīng xiàn jīn bìng shōu hǎo shōu jù，jī chǎng de huì lǜ yì bān bù rú shì qū huá suàn，kě yǐ duō bǐ jiào jǐ jiā。",
+          "en": "After changing money, count your cash and keep the receipt; the rate at the airport is usually not as good as in the city, so it is worth comparing a few places.",
+          "ms": "Selepas menukar wang, kira semula wang tunai anda dan simpan resit; kadar di lapangan terbang biasanya tidak sebaik di bandar, jadi eloklah membandingkan beberapa tempat.",
+          "level": "A2",
+          "sourceRef": "v03:guide"
+        }
+      ]
     }
   ]
 }

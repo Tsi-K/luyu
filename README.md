@@ -1,7 +1,7 @@
 # 旅语 Luyu — 职业中文学习 App（框架版）
 
 > 面向马来西亚文旅一线从业者（导游 / 领队、酒店前台与客房、民宿、景点讲解、餐饮、免税零售）的**职业中文**学习应用。
-> 设计系统、四个学习板块（175 条内容）、188 条示范音、本机跟读打分与发布流水线都已就位；仓库里是能直接装、直接用的成品，不是演示稿。
+> 设计系统、四个学习板块（642 条内容）、723 条示范音、本机跟读打分与发布流水线都已就位；仓库里是能直接装、直接用的成品，不是演示稿。
 
 <p align="center">
   <a href="https://github.com/Tsi-K/luyu/actions/workflows/flutter.yml"><img src="https://github.com/Tsi-K/luyu/actions/workflows/flutter.yml/badge.svg" alt="CI"></a>
@@ -48,11 +48,12 @@
 | --- | --- | --- |
 | 引导页（价值说明 + 岗位/等级/目标） | ✅ | 3 页价值卡 + 1 页设置（含界面语言切换），选完直接进主框架 |
 | 首页（今日任务 + 四个板块入口） | ✅ | 四宫格进入 常用表达 / 导览讲解 / 情景对话 / 口语闯关，任务可勾选 |
-| 四板块内容浏览 | ✅ | 内容来自真实课本数据（175 条，见 1.1），不是假数据 |
+| 四板块内容浏览 | ✅ | 内容来自真实课本数据（642 条，见 1.1），不是假数据 |
 | 内容详情页 | ✅ | 讲解稿逐句（拼音/英/马、生词命中）、对话逐回合（一问多答并列）、表达同类句 |
 | 口语闯关 | ✅ | 目标时长计时、三档自评 + 必说要点勾选、总分与及格判断、参考答案收起 |
 | 口语训练台 | ✅ | 随机问答 / 讲解练习 / 行程规划三页：计时环、示范音、逐句跟读打分、四线行程骨架（见 6 节 2.4） |
-| 场景课列表 | ✅ | 读 `dialogue.json` 的 4 组情景对话，主题（问路/付款/时间/点餐）× 等级筛选 + 搜索，点开即逐句听 |
+| 场景课列表 | ✅ | 读 `dialogue.json` 的 12 组情景对话（问路/付款/时间/点餐/入住/房间/餐饮/购物/接机/打车/就医/银行）× 等级与主题筛选 + 搜索，点开即逐句听 |
+| 岗位场景 | ✅ | 四个岗位视角（导游领队/酒店民宿/餐厅零售/应急生活）各 3 个真实工作场景，点开即进入对应情景对话 |
 | 情景对话详情 | ✅ | 一问多答分列、拼音可隐藏、逐句示范音、重点句与译文 |
 | 小测 / 进度 / 我的 / 设置 | ✅ | 流程完整；小测仍用假数据，进度与我的连真实学习记录 |
 | 明暗双主题 | ✅ | 全部颜色与阴影来自 tokens，逐组件手工适配 |
@@ -60,14 +61,15 @@
 | 三语混排 | ✅ | 中文为主轴，英文/马来文为辅助释义，字号与行高按非母语阅读调校；引导页与设置可切换界面语言 |
 | 三语对照 | ✅ | 讲解逐句、对话气泡、表达与口语题头都带英文与马来文对照（由内置译文表回填，机翻待校对） |
 | 拼音标注 | ✅ | 拼音随句保留标点，原文里的数字（`452`、`RM 35`）在拼音中原样保留 |
-| 生词本收录 | ✅ | 生词卡顶部「收录词语」可从全词表搜索并收录，已收录不重复 |
+| 生词本收录 | ✅ | 300 词 HSK 1–2 词表；生词卡顶部「收录词语」可从全词表搜索并收录，已收录不重复 |
+| 间隔重复复习 | ✅ | 收录的词按 1/2/4/7 天间隔排期，忘了回到第 0 级；词本顶栏「开始复习 N」进入复习模式并持久化进度 |
 | 引导记忆 | ✅ | 引导页完成即记住，下次启动直接进主框架（存储不可用时退回重新展示） |
 | 学习档案 | ✅ | 我的 → 学习档案：称呼 / 城市 / 水平，只存本机（Web localStorage / 原生 shared_preferences） |
 | 检查更新 | ✅ | 读 GitHub Releases 最新版本；Android 给 APK 直链、Windows 给 zip 直链，网页版提示刷新 |
 | 持久化 | ✅ | 学习档案、设置与全部学习记录（完成项／跟读最佳分／自评／小测）写入本机，设置页可重置 |
-| 示范音 | ✅ | 188 条预制 mp3（TTS 演示版，3.2 MB），讲解句/对话/表达点句即播；Web 走 `luyu_audio.js`，Android 走 `audioplayers` + `flutter_tts` 兜底 |
-| 跟读评分 | ✅ 本机 | Web（PCM 采集）与 Android / Windows（WAV 录音）录完即在本机打分：发音 / 完整 / 流利 + 逐音节条，188 条示范音按原文自动匹配；其它页面保留三档自评；录音只在本机，不上传 |
-| 内容管线 | ✅ | docx → Excel → JSON 可重复构建，175 条内容 0 错误；改内容只动 `content/source/`，见 `docs/CONTENT.md` |
+| 示范音 | ✅ | 723 条预制 mp3（TTS 演示版，12.6 MB），讲解句/对话/表达点句即播；Web 走 `luyu_audio.js`，Android 走 `audioplayers` + `flutter_tts` 兜底 |
+| 跟读评分 | ✅ 本机 | Web（PCM 采集）与 Android / Windows（WAV 录音）录完即在本机打分：发音 / 完整 / 流利 + 逐音节条，723 条示范音按原文自动匹配；其它页面保留三档自评；录音只在本机，不上传 |
+| 内容管线 | ✅ | docx → Excel → JSON 可重复构建，642 条内容 0 错误（31 条警告为草稿答案与货币语境）；`tools/import_v03.py` 可幂等导入分批语料，见 `docs/CONTENT.md` |
 
 ### 1.1 内容从哪里来（docx → xlsx → JSON）
 
@@ -84,7 +86,7 @@ python tools/content_build.py     # 产物：assets/content/*.json + content/rep
 python tools/content_build.py --check
 ```
 
-构建结果（当前 xlsx）：**175 条内容、0 错误、31 条警告**。警告都是「待补充」而不是「错」：
+构建结果（当前 xlsx）：**642 条内容、0 错误、31 条警告**（新增语料由 `python tools/import_v03.py` 幂等合入 xlsx 后重建）。警告都是「待补充」而不是「错」：
 示例答案仍是草稿（`[draft]` 前缀，界面显示提示而非假答案）；英文与马来文对照由 `content/source/translations_en.json` / `translations_ms.json` 按中文回填（机翻，待校对）。
 报告在 `content/report/content_report.md`，`content/source/README.md` 说明表格每列的写法。
 
@@ -92,7 +94,7 @@ python tools/content_build.py --check
 > 改文案可以，改 ID 会让学习记录对不上。规则由 `lib/content/content_schema.dart` 定义，
 > `flutter test` 里的 schema 测试会拦住不合规的 ID。
 >
-> 讲解专题的 10 张配图来自 Wikimedia Commons，逐张出处、作者与许可见 `docs/IMAGE_CREDITS.md`；
+> 讲解专题的 10 张配图来自 Wikimedia Commons（另有 14 篇新讲解待补配图，见 `MATERIALS.md`），逐张出处、作者与许可见 `docs/IMAGE_CREDITS.md`；
 > 跟读评分的口径与限制见 `docs/scoring.md`（练习参考分，不是考试分）。
 
 ---
@@ -142,7 +144,7 @@ flutter build windows --release
 | push main | 通过后自动部署 GitHub Pages 在线版（需在仓库设置里把 Pages 来源选成 Actions） |
 | push tag `v*` | 额外构建 Windows exe 与 Android APK，自动创建 Release 并附三个安装包 |
 
-打 tag 即发布：`git tag -a v0.2.1 -m "v0.2.1" && git push origin v0.2.1`。
+打 tag 即发布：`git tag -a v0.3.0 -m "v0.3.0" && git push origin v0.3.0`。
 第一次配置（Pages / Actions 权限 / 凭据）的完整步骤见 [docs/PUBLISH.md](docs/PUBLISH.md)。
 
 ---
@@ -347,17 +349,18 @@ app-dev/
 **v0.2 — 让它有声音**
 - [x] 浏览器端示范音（TTS）与录音回放（MediaRecorder），逐句跟读 + 本机打分（MFCC + DTW）
 - [x] 移动端接 `just_audio` / `record`，把同一套 `RecorderPort` / `SpeechPlayer` 换成真实实现
-- [x] 真实配音入库（演示版）：188 条由 Edge TTS 合成并登记进 `media.json`，`tools/tts_build.py` 可一键重跑
+- [x] 真实配音入库（演示版）：723 条由 Edge TTS 合成并登记进 `media.json`，`tools/tts_build.py` 可一键重跑
 - [ ] 把演示音换成真人 / Azure 神经音（1.0 前维持 TTS 演示版，换音流程见 `MATERIALS.md` 第 2 节）
 - [x] `shared_preferences` 启用（学习档案、设置与练习记录持久化）
 
 **v0.3 — 让它有内容**
-- [x] 真实课本内容入库：`assets/content/` JSON 包 + `tools/` 构建管线（175 条）
+- [x] 真实课本内容入库：`assets/content/` JSON 包 + `tools/` 构建管线（642 条）
+- [x] 内容扩容：讲解 24 篇 129 句、对话 12 场景 60 回合、口语 63 题、词表 300 词
 - [x] 英文与马来文对照已由 `translations_en.json` / `translations_ms.json` 回填（机翻）；后续人工校对即可
 - [ ] 示例答案由教研定稿（当前 `[draft]` 状态界面会提示「待教研确认」）
 - [x] 口语练习的录音与回放（Web / Android / Windows 已完成）
-- [ ] HSK 1–2 词表对齐，生词卡按间隔重复（SRS）排期
-- [ ] 每个岗位 3 个真实工作场景（导游接机、前台入住、餐厅点单）
+- [x] HSK 1–2 词表对齐，生词卡按间隔重复（SRS）排期
+- [x] 每个岗位 3 个真实工作场景（导游接机、前台入住、餐厅点单）
 
 **v0.4 — 让它有反馈**
 - [x] 本机跟读练习分（`lib/audio/scoring/`，MFCC + DTW，见 `docs/scoring.md`）
@@ -378,10 +381,9 @@ app-dev/
 - **Android 缺 `gradle-wrapper.jar`**：同理，`flutter build apk` 前由 Gradle 自动补齐，或执行一次 `flutter create --platforms=android .`。
 - **Windows 音频依赖系统解码与 TTS**：示范音用 `audioplayers` 播 mp3，朗读走系统 `flutter_tts`；极精简的 Windows 镜像若缺 Media Foundation 组件，播放会静默失败并回退为文字提示。
 - **Windows 本机构建需开启「开发者模式」**：`flutter build windows` 要创建插件符号链接，否则报 `Building with plugins requires symlink support`；CI 的 windows-latest 不受影响。
-- **示范音是 TTS 演示版**：188 条 Edge TTS，仅供内测；正式发布前按 `MATERIALS.md` 第 2 节换真人或 Azure 音。
-- **内容仍有待补**：示例答案多数为草稿；英文与马来文对照由内置译文表回填，尚未经人工校对；口语练习不做语音识别，只做本机跟读对照分。
-- **四个板块里只有「常用表达 / 导览讲解 / 情景对话 / 口语闯关」有真实内容**：讲解目前只有 5 个景点 + 5 个特产，
-  槟城与马六甲的部分景点、医院/药房/银行等生活场景尚未入库。
+- **示范音是 TTS 演示版**：723 条 Edge TTS，仅供内测；正式发布前按 `MATERIALS.md` 第 2 节换真人或 Azure 音。
+- **内容仍有待补**：29 条示例答案仍是草稿（界面会显示「待教研确认」）；英文与马来文对照由内置译文表回填（机翻），尚未经人工校对；口语练习不做语音识别，只做本机跟读对照分；14 篇新讲解暂无专题配图。
+- **讲解覆盖**：22 个景点 + 美食 + 手工艺 + 服务类共 24 篇（含槟城、马六甲、沙巴、砂拉越、吉兰丹、登嘉楼等）；医院/药房/银行等生活场景已作为情景对话入库，但讲解尚未覆盖全部州属。
 - **未做无障碍与动态字号测试**：已按大字号设计，但尚未跑 `MediaQuery.textScaler` 极端值。
 
 ---

@@ -1,0 +1,1564 @@
+{
+  "words": [
+    {
+      "zh": "爱",
+      "pos": "动",
+      "en": "to love",
+      "ms": "mencintai; suka"
+    },
+    {
+      "zh": "八",
+      "pos": "数",
+      "en": "eight",
+      "ms": "lapan"
+    },
+    {
+      "zh": "爸爸",
+      "pos": "名",
+      "en": "father; dad",
+      "ms": "ayah"
+    },
+    {
+      "zh": "杯子",
+      "pos": "名",
+      "en": "cup; glass",
+      "ms": "cawan; gelas"
+    },
+    {
+      "zh": "北京",
+      "pos": "名",
+      "en": "Beijing",
+      "ms": "Beijing"
+    },
+    {
+      "zh": "本",
+      "pos": "量",
+      "en": "classifier for books",
+      "ms": "buah (buku)"
+    },
+    {
+      "zh": "不客气",
+      "pos": "短语",
+      "en": "you're welcome",
+      "ms": "sama-sama"
+    },
+    {
+      "zh": "不",
+      "pos": "副",
+      "en": "not",
+      "ms": "tidak; bukan"
+    },
+    {
+      "zh": "菜",
+      "pos": "名",
+      "en": "dish; vegetable",
+      "ms": "lauk; sayur"
+    },
+    {
+      "zh": "茶",
+      "pos": "名",
+      "en": "tea",
+      "ms": "teh"
+    },
+    {
+      "zh": "吃",
+      "pos": "动",
+      "en": "to eat",
+      "ms": "makan"
+    },
+    {
+      "zh": "出租车",
+      "pos": "名",
+      "en": "taxi",
+      "ms": "teksi"
+    },
+    {
+      "zh": "打电话",
+      "pos": "短语",
+      "en": "to make a phone call",
+      "ms": "menelefon"
+    },
+    {
+      "zh": "大",
+      "pos": "形",
+      "en": "big; large",
+      "ms": "besar"
+    },
+    {
+      "zh": "的",
+      "pos": "助",
+      "en": "possessive particle",
+      "ms": "partikel de"
+    },
+    {
+      "zh": "点",
+      "pos": "量",
+      "en": "o'clock; a little",
+      "ms": "pukul; sedikit"
+    },
+    {
+      "zh": "电脑",
+      "pos": "名",
+      "en": "computer",
+      "ms": "komputer"
+    },
+    {
+      "zh": "电视",
+      "pos": "名",
+      "en": "television",
+      "ms": "televisyen"
+    },
+    {
+      "zh": "电影",
+      "pos": "名",
+      "en": "movie; film",
+      "ms": "filem"
+    },
+    {
+      "zh": "东西",
+      "pos": "名",
+      "en": "thing; stuff",
+      "ms": "barang; benda"
+    },
+    {
+      "zh": "都",
+      "pos": "副",
+      "en": "all; both",
+      "ms": "semua; kedua-duanya"
+    },
+    {
+      "zh": "读",
+      "pos": "动",
+      "en": "to read",
+      "ms": "membaca"
+    },
+    {
+      "zh": "对不起",
+      "pos": "短语",
+      "en": "sorry",
+      "ms": "maaf"
+    },
+    {
+      "zh": "多",
+      "pos": "形",
+      "en": "many; much",
+      "ms": "banyak"
+    },
+    {
+      "zh": "多少",
+      "pos": "代",
+      "en": "how many; how much",
+      "ms": "berapa"
+    },
+    {
+      "zh": "儿子",
+      "pos": "名",
+      "en": "son",
+      "ms": "anak lelaki"
+    },
+    {
+      "zh": "二",
+      "pos": "数",
+      "en": "two",
+      "ms": "dua"
+    },
+    {
+      "zh": "饭店",
+      "pos": "名",
+      "en": "restaurant; hotel",
+      "ms": "restoran; hotel"
+    },
+    {
+      "zh": "飞机",
+      "pos": "名",
+      "en": "airplane",
+      "ms": "kapal terbang"
+    },
+    {
+      "zh": "分钟",
+      "pos": "量",
+      "en": "minute",
+      "ms": "minit"
+    },
+    {
+      "zh": "高兴",
+      "pos": "形",
+      "en": "happy; glad",
+      "ms": "gembira; seronok"
+    },
+    {
+      "zh": "个",
+      "pos": "量",
+      "en": "general classifier",
+      "ms": "kata bantu bilangan"
+    },
+    {
+      "zh": "工作",
+      "pos": "动",
+      "en": "to work; job",
+      "ms": "bekerja; pekerjaan"
+    },
+    {
+      "zh": "狗",
+      "pos": "名",
+      "en": "dog",
+      "ms": "anjing"
+    },
+    {
+      "zh": "汉语",
+      "pos": "名",
+      "en": "Chinese language",
+      "ms": "bahasa Cina"
+    },
+    {
+      "zh": "好",
+      "pos": "形",
+      "en": "good",
+      "ms": "baik; bagus"
+    },
+    {
+      "zh": "号",
+      "pos": "名",
+      "en": "number; date",
+      "ms": "nombor; tarikh"
+    },
+    {
+      "zh": "喝",
+      "pos": "动",
+      "en": "to drink",
+      "ms": "minum"
+    },
+    {
+      "zh": "和",
+      "pos": "连",
+      "en": "and",
+      "ms": "dan; dengan"
+    },
+    {
+      "zh": "很",
+      "pos": "副",
+      "en": "very",
+      "ms": "sangat"
+    },
+    {
+      "zh": "后面",
+      "pos": "名",
+      "en": "behind; back",
+      "ms": "belakang"
+    },
+    {
+      "zh": "回",
+      "pos": "动",
+      "en": "to return",
+      "ms": "balik; pulang"
+    },
+    {
+      "zh": "会",
+      "pos": "动",
+      "en": "can; know how to",
+      "ms": "boleh; tahu"
+    },
+    {
+      "zh": "几",
+      "pos": "代",
+      "en": "how many; several",
+      "ms": "berapa; beberapa"
+    },
+    {
+      "zh": "家",
+      "pos": "名",
+      "en": "home; family",
+      "ms": "rumah; keluarga"
+    },
+    {
+      "zh": "叫",
+      "pos": "动",
+      "en": "to be called; to call",
+      "ms": "dipanggil; memanggil"
+    },
+    {
+      "zh": "今天",
+      "pos": "名",
+      "en": "today",
+      "ms": "hari ini"
+    },
+    {
+      "zh": "九",
+      "pos": "数",
+      "en": "nine",
+      "ms": "sembilan"
+    },
+    {
+      "zh": "开",
+      "pos": "动",
+      "en": "to open; to drive",
+      "ms": "membuka; memandu"
+    },
+    {
+      "zh": "看",
+      "pos": "动",
+      "en": "to look; to watch",
+      "ms": "melihat; menonton"
+    },
+    {
+      "zh": "看见",
+      "pos": "动",
+      "en": "to see",
+      "ms": "nampak; melihat"
+    },
+    {
+      "zh": "块",
+      "pos": "量",
+      "en": "yuan; piece",
+      "ms": "yuan; ketul"
+    },
+    {
+      "zh": "来",
+      "pos": "动",
+      "en": "to come",
+      "ms": "datang"
+    },
+    {
+      "zh": "老师",
+      "pos": "名",
+      "en": "teacher",
+      "ms": "guru"
+    },
+    {
+      "zh": "了",
+      "pos": "助",
+      "en": "completed action particle",
+      "ms": "partikel le"
+    },
+    {
+      "zh": "冷",
+      "pos": "形",
+      "en": "cold",
+      "ms": "sejuk"
+    },
+    {
+      "zh": "里",
+      "pos": "名",
+      "en": "inside",
+      "ms": "dalam"
+    },
+    {
+      "zh": "六",
+      "pos": "数",
+      "en": "six",
+      "ms": "enam"
+    },
+    {
+      "zh": "妈妈",
+      "pos": "名",
+      "en": "mother; mom",
+      "ms": "ibu"
+    },
+    {
+      "zh": "吗",
+      "pos": "助",
+      "en": "question particle",
+      "ms": "partikel tanya ma"
+    },
+    {
+      "zh": "买",
+      "pos": "动",
+      "en": "to buy",
+      "ms": "membeli"
+    },
+    {
+      "zh": "猫",
+      "pos": "名",
+      "en": "cat",
+      "ms": "kucing"
+    },
+    {
+      "zh": "没关系",
+      "pos": "短语",
+      "en": "it's all right; never mind",
+      "ms": "tidak apa-apa"
+    },
+    {
+      "zh": "没有",
+      "pos": "动",
+      "en": "not have; there is no",
+      "ms": "tiada; tidak ada"
+    },
+    {
+      "zh": "米饭",
+      "pos": "名",
+      "en": "cooked rice",
+      "ms": "nasi"
+    },
+    {
+      "zh": "名字",
+      "pos": "名",
+      "en": "name",
+      "ms": "nama"
+    },
+    {
+      "zh": "明天",
+      "pos": "名",
+      "en": "tomorrow",
+      "ms": "esok"
+    },
+    {
+      "zh": "哪",
+      "pos": "代",
+      "en": "which",
+      "ms": "yang mana"
+    },
+    {
+      "zh": "哪儿",
+      "pos": "代",
+      "en": "where",
+      "ms": "di mana"
+    },
+    {
+      "zh": "那",
+      "pos": "代",
+      "en": "that",
+      "ms": "itu"
+    },
+    {
+      "zh": "呢",
+      "pos": "助",
+      "en": "question particle",
+      "ms": "partikel tanya ne"
+    },
+    {
+      "zh": "能",
+      "pos": "动",
+      "en": "can; be able to",
+      "ms": "boleh; mampu"
+    },
+    {
+      "zh": "你",
+      "pos": "代",
+      "en": "you",
+      "ms": "awak"
+    },
+    {
+      "zh": "年",
+      "pos": "名",
+      "en": "year",
+      "ms": "tahun"
+    },
+    {
+      "zh": "女儿",
+      "pos": "名",
+      "en": "daughter",
+      "ms": "anak perempuan"
+    },
+    {
+      "zh": "朋友",
+      "pos": "名",
+      "en": "friend",
+      "ms": "kawan; rakan"
+    },
+    {
+      "zh": "漂亮",
+      "pos": "形",
+      "en": "pretty; beautiful",
+      "ms": "cantik"
+    },
+    {
+      "zh": "苹果",
+      "pos": "名",
+      "en": "apple",
+      "ms": "epal"
+    },
+    {
+      "zh": "七",
+      "pos": "数",
+      "en": "seven",
+      "ms": "tujuh"
+    },
+    {
+      "zh": "前面",
+      "pos": "名",
+      "en": "front; ahead",
+      "ms": "hadapan; depan"
+    },
+    {
+      "zh": "钱",
+      "pos": "名",
+      "en": "money",
+      "ms": "wang"
+    },
+    {
+      "zh": "请",
+      "pos": "动",
+      "en": "please; to invite",
+      "ms": "sila; menjemput"
+    },
+    {
+      "zh": "去",
+      "pos": "动",
+      "en": "to go",
+      "ms": "pergi"
+    },
+    {
+      "zh": "热",
+      "pos": "形",
+      "en": "hot",
+      "ms": "panas"
+    },
+    {
+      "zh": "人",
+      "pos": "名",
+      "en": "person; people",
+      "ms": "orang"
+    },
+    {
+      "zh": "认识",
+      "pos": "动",
+      "en": "to know; to recognize",
+      "ms": "kenal; mengenali"
+    },
+    {
+      "zh": "三",
+      "pos": "数",
+      "en": "three",
+      "ms": "tiga"
+    },
+    {
+      "zh": "商店",
+      "pos": "名",
+      "en": "shop; store",
+      "ms": "kedai"
+    },
+    {
+      "zh": "上",
+      "pos": "名",
+      "en": "on; above",
+      "ms": "atas; di atas"
+    },
+    {
+      "zh": "上午",
+      "pos": "名",
+      "en": "morning (before noon)",
+      "ms": "pagi (sebelum tengah hari)"
+    },
+    {
+      "zh": "少",
+      "pos": "形",
+      "en": "few; little",
+      "ms": "sedikit"
+    },
+    {
+      "zh": "谁",
+      "pos": "代",
+      "en": "who",
+      "ms": "siapa"
+    },
+    {
+      "zh": "什么",
+      "pos": "代",
+      "en": "what",
+      "ms": "apa"
+    },
+    {
+      "zh": "十",
+      "pos": "数",
+      "en": "ten",
+      "ms": "sepuluh"
+    },
+    {
+      "zh": "时候",
+      "pos": "名",
+      "en": "time; moment",
+      "ms": "masa; ketika"
+    },
+    {
+      "zh": "是",
+      "pos": "动",
+      "en": "to be",
+      "ms": "ialah; adalah"
+    },
+    {
+      "zh": "书",
+      "pos": "名",
+      "en": "book",
+      "ms": "buku"
+    },
+    {
+      "zh": "水",
+      "pos": "名",
+      "en": "water",
+      "ms": "air"
+    },
+    {
+      "zh": "水果",
+      "pos": "名",
+      "en": "fruit",
+      "ms": "buah-buahan"
+    },
+    {
+      "zh": "睡觉",
+      "pos": "动",
+      "en": "to sleep",
+      "ms": "tidur"
+    },
+    {
+      "zh": "说",
+      "pos": "动",
+      "en": "to speak; to say",
+      "ms": "bercakap; berkata"
+    },
+    {
+      "zh": "四",
+      "pos": "数",
+      "en": "four",
+      "ms": "empat"
+    },
+    {
+      "zh": "岁",
+      "pos": "量",
+      "en": "year (of age)",
+      "ms": "tahun (umur)"
+    },
+    {
+      "zh": "他",
+      "pos": "代",
+      "en": "he; him",
+      "ms": "dia (lelaki)"
+    },
+    {
+      "zh": "她",
+      "pos": "代",
+      "en": "she; her",
+      "ms": "dia (perempuan)"
+    },
+    {
+      "zh": "太",
+      "pos": "副",
+      "en": "too; extremely",
+      "ms": "terlalu; amat"
+    },
+    {
+      "zh": "天气",
+      "pos": "名",
+      "en": "weather",
+      "ms": "cuaca"
+    },
+    {
+      "zh": "听",
+      "pos": "动",
+      "en": "to listen",
+      "ms": "mendengar"
+    },
+    {
+      "zh": "同学",
+      "pos": "名",
+      "en": "classmate",
+      "ms": "rakan sekelas"
+    },
+    {
+      "zh": "喂",
+      "pos": "短语",
+      "en": "hello (on the phone)",
+      "ms": "helo (telefon)"
+    },
+    {
+      "zh": "我",
+      "pos": "代",
+      "en": "I; me",
+      "ms": "saya"
+    },
+    {
+      "zh": "我们",
+      "pos": "代",
+      "en": "we; us",
+      "ms": "kami; kita"
+    },
+    {
+      "zh": "五",
+      "pos": "数",
+      "en": "five",
+      "ms": "lima"
+    },
+    {
+      "zh": "喜欢",
+      "pos": "动",
+      "en": "to like",
+      "ms": "suka"
+    },
+    {
+      "zh": "下",
+      "pos": "名",
+      "en": "under; below",
+      "ms": "bawah; di bawah"
+    },
+    {
+      "zh": "下午",
+      "pos": "名",
+      "en": "afternoon",
+      "ms": "petang"
+    },
+    {
+      "zh": "下雨",
+      "pos": "动",
+      "en": "to rain",
+      "ms": "hujan turun"
+    },
+    {
+      "zh": "先生",
+      "pos": "名",
+      "en": "Mr.; sir",
+      "ms": "Encik; tuan"
+    },
+    {
+      "zh": "现在",
+      "pos": "名",
+      "en": "now",
+      "ms": "sekarang"
+    },
+    {
+      "zh": "想",
+      "pos": "动",
+      "en": "to want; to think",
+      "ms": "mahu; fikir"
+    },
+    {
+      "zh": "小",
+      "pos": "形",
+      "en": "small",
+      "ms": "kecil"
+    },
+    {
+      "zh": "小姐",
+      "pos": "名",
+      "en": "Miss; young lady",
+      "ms": "Cik"
+    },
+    {
+      "zh": "些",
+      "pos": "量",
+      "en": "some; several",
+      "ms": "beberapa; sedikit"
+    },
+    {
+      "zh": "写",
+      "pos": "动",
+      "en": "to write",
+      "ms": "menulis"
+    },
+    {
+      "zh": "谢谢",
+      "pos": "动",
+      "en": "to thank; thanks",
+      "ms": "terima kasih"
+    },
+    {
+      "zh": "星期",
+      "pos": "名",
+      "en": "week",
+      "ms": "minggu"
+    },
+    {
+      "zh": "学生",
+      "pos": "名",
+      "en": "student",
+      "ms": "pelajar; murid"
+    },
+    {
+      "zh": "学习",
+      "pos": "动",
+      "en": "to study; to learn",
+      "ms": "belajar"
+    },
+    {
+      "zh": "学校",
+      "pos": "名",
+      "en": "school",
+      "ms": "sekolah"
+    },
+    {
+      "zh": "一",
+      "pos": "数",
+      "en": "one",
+      "ms": "satu"
+    },
+    {
+      "zh": "一点儿",
+      "pos": "量",
+      "en": "a little",
+      "ms": "sedikit"
+    },
+    {
+      "zh": "衣服",
+      "pos": "名",
+      "en": "clothes",
+      "ms": "pakaian"
+    },
+    {
+      "zh": "医生",
+      "pos": "名",
+      "en": "doctor",
+      "ms": "doktor"
+    },
+    {
+      "zh": "医院",
+      "pos": "名",
+      "en": "hospital",
+      "ms": "hospital"
+    },
+    {
+      "zh": "椅子",
+      "pos": "名",
+      "en": "chair",
+      "ms": "kerusi"
+    },
+    {
+      "zh": "有",
+      "pos": "动",
+      "en": "to have; there is",
+      "ms": "ada; mempunyai"
+    },
+    {
+      "zh": "月",
+      "pos": "名",
+      "en": "month; moon",
+      "ms": "bulan"
+    },
+    {
+      "zh": "再见",
+      "pos": "短语",
+      "en": "goodbye",
+      "ms": "selamat tinggal; jumpa lagi"
+    },
+    {
+      "zh": "在",
+      "pos": "介",
+      "en": "at; in",
+      "ms": "di; pada"
+    },
+    {
+      "zh": "怎么",
+      "pos": "代",
+      "en": "how; why",
+      "ms": "bagaimana; kenapa"
+    },
+    {
+      "zh": "怎么样",
+      "pos": "代",
+      "en": "how about; how is it",
+      "ms": "bagaimana"
+    },
+    {
+      "zh": "这",
+      "pos": "代",
+      "en": "this",
+      "ms": "ini"
+    },
+    {
+      "zh": "中国",
+      "pos": "名",
+      "en": "China",
+      "ms": "China"
+    },
+    {
+      "zh": "中午",
+      "pos": "名",
+      "en": "noon; midday",
+      "ms": "tengah hari"
+    },
+    {
+      "zh": "住",
+      "pos": "动",
+      "en": "to live; to stay",
+      "ms": "tinggal; menginap"
+    },
+    {
+      "zh": "桌子",
+      "pos": "名",
+      "en": "table; desk",
+      "ms": "meja"
+    },
+    {
+      "zh": "字",
+      "pos": "名",
+      "en": "character; word",
+      "ms": "aksara; perkataan"
+    },
+    {
+      "zh": "昨天",
+      "pos": "名",
+      "en": "yesterday",
+      "ms": "semalam"
+    },
+    {
+      "zh": "坐",
+      "pos": "动",
+      "en": "to sit; to ride",
+      "ms": "duduk; menaiki"
+    },
+    {
+      "zh": "做",
+      "pos": "动",
+      "en": "to do; to make",
+      "ms": "membuat; melakukan"
+    },
+    {
+      "zh": "吧",
+      "pos": "助",
+      "en": "modal particle",
+      "ms": "partikel ba"
+    },
+    {
+      "zh": "百",
+      "pos": "数",
+      "en": "hundred",
+      "ms": "ratus"
+    },
+    {
+      "zh": "帮助",
+      "pos": "动",
+      "en": "to help",
+      "ms": "membantu"
+    },
+    {
+      "zh": "比",
+      "pos": "介",
+      "en": "than; compared with",
+      "ms": "daripada; berbanding"
+    },
+    {
+      "zh": "别",
+      "pos": "副",
+      "en": "don't",
+      "ms": "jangan"
+    },
+    {
+      "zh": "宾馆",
+      "pos": "名",
+      "en": "hotel; guesthouse",
+      "ms": "hotel; penginapan"
+    },
+    {
+      "zh": "长",
+      "pos": "形",
+      "en": "long",
+      "ms": "panjang"
+    },
+    {
+      "zh": "出",
+      "pos": "动",
+      "en": "to go out; to exit",
+      "ms": "keluar"
+    },
+    {
+      "zh": "穿",
+      "pos": "动",
+      "en": "to wear",
+      "ms": "memakai"
+    },
+    {
+      "zh": "次",
+      "pos": "量",
+      "en": "time (frequency)",
+      "ms": "kali"
+    },
+    {
+      "zh": "从",
+      "pos": "介",
+      "en": "from",
+      "ms": "dari"
+    },
+    {
+      "zh": "错",
+      "pos": "形",
+      "en": "wrong",
+      "ms": "salah"
+    },
+    {
+      "zh": "到",
+      "pos": "动",
+      "en": "to arrive; to reach",
+      "ms": "sampai; tiba"
+    },
+    {
+      "zh": "得",
+      "pos": "助",
+      "en": "complement particle",
+      "ms": "partikel pelengkap de"
+    },
+    {
+      "zh": "等",
+      "pos": "动",
+      "en": "to wait",
+      "ms": "menunggu"
+    },
+    {
+      "zh": "懂",
+      "pos": "动",
+      "en": "to understand",
+      "ms": "faham; memahami"
+    },
+    {
+      "zh": "对",
+      "pos": "介",
+      "en": "to; towards; for",
+      "ms": "kepada; terhadap"
+    },
+    {
+      "zh": "房间",
+      "pos": "名",
+      "en": "room",
+      "ms": "bilik"
+    },
+    {
+      "zh": "非常",
+      "pos": "副",
+      "en": "very; extremely",
+      "ms": "sangat; amat"
+    },
+    {
+      "zh": "服务员",
+      "pos": "名",
+      "en": "waiter; attendant",
+      "ms": "pelayan; petugas"
+    },
+    {
+      "zh": "高",
+      "pos": "形",
+      "en": "tall; high",
+      "ms": "tinggi"
+    },
+    {
+      "zh": "告诉",
+      "pos": "动",
+      "en": "to tell",
+      "ms": "memberitahu"
+    },
+    {
+      "zh": "给",
+      "pos": "动",
+      "en": "to give; for",
+      "ms": "memberi; untuk"
+    },
+    {
+      "zh": "公共汽车",
+      "pos": "名",
+      "en": "bus",
+      "ms": "bas"
+    },
+    {
+      "zh": "公司",
+      "pos": "名",
+      "en": "company",
+      "ms": "syarikat"
+    },
+    {
+      "zh": "贵",
+      "pos": "形",
+      "en": "expensive",
+      "ms": "mahal"
+    },
+    {
+      "zh": "过",
+      "pos": "助",
+      "en": "experience particle",
+      "ms": "partikel pengalaman guo"
+    },
+    {
+      "zh": "还",
+      "pos": "副",
+      "en": "still; also",
+      "ms": "masih; lagi"
+    },
+    {
+      "zh": "好吃",
+      "pos": "形",
+      "en": "delicious",
+      "ms": "sedap; lazat"
+    },
+    {
+      "zh": "火车站",
+      "pos": "名",
+      "en": "train station",
+      "ms": "stesen kereta api"
+    },
+    {
+      "zh": "件",
+      "pos": "量",
+      "en": "piece; item",
+      "ms": "helai; perkara"
+    },
+    {
+      "zh": "介绍",
+      "pos": "动",
+      "en": "to introduce",
+      "ms": "memperkenalkan"
+    },
+    {
+      "zh": "进",
+      "pos": "动",
+      "en": "to enter",
+      "ms": "masuk"
+    },
+    {
+      "zh": "近",
+      "pos": "形",
+      "en": "near; close",
+      "ms": "dekat"
+    },
+    {
+      "zh": "就",
+      "pos": "副",
+      "en": "then; right away",
+      "ms": "terus; kemudian"
+    },
+    {
+      "zh": "觉得",
+      "pos": "动",
+      "en": "to feel; to think",
+      "ms": "merasa; fikir"
+    },
+    {
+      "zh": "开始",
+      "pos": "动",
+      "en": "to start; to begin",
+      "ms": "mula; bermula"
+    },
+    {
+      "zh": "可能",
+      "pos": "副",
+      "en": "maybe; possibly",
+      "ms": "mungkin"
+    },
+    {
+      "zh": "可以",
+      "pos": "动",
+      "en": "can; may",
+      "ms": "boleh"
+    },
+    {
+      "zh": "快",
+      "pos": "形",
+      "en": "fast; quick",
+      "ms": "cepat"
+    },
+    {
+      "zh": "累",
+      "pos": "形",
+      "en": "tired",
+      "ms": "letih; penat"
+    },
+    {
+      "zh": "离",
+      "pos": "介",
+      "en": "away from",
+      "ms": "jauh dari"
+    },
+    {
+      "zh": "两",
+      "pos": "数",
+      "en": "two",
+      "ms": "dua"
+    },
+    {
+      "zh": "零",
+      "pos": "数",
+      "en": "zero",
+      "ms": "sifar"
+    },
+    {
+      "zh": "路",
+      "pos": "名",
+      "en": "road; route",
+      "ms": "jalan; laluan"
+    },
+    {
+      "zh": "旅游",
+      "pos": "动",
+      "en": "to travel; to tour",
+      "ms": "melancong"
+    },
+    {
+      "zh": "慢",
+      "pos": "形",
+      "en": "slow",
+      "ms": "lambat; perlahan"
+    },
+    {
+      "zh": "忙",
+      "pos": "形",
+      "en": "busy",
+      "ms": "sibuk"
+    },
+    {
+      "zh": "每",
+      "pos": "代",
+      "en": "every; each",
+      "ms": "setiap"
+    },
+    {
+      "zh": "门",
+      "pos": "名",
+      "en": "door; gate",
+      "ms": "pintu; gerbang"
+    },
+    {
+      "zh": "男",
+      "pos": "形",
+      "en": "male",
+      "ms": "lelaki"
+    },
+    {
+      "zh": "您",
+      "pos": "代",
+      "en": "you (polite)",
+      "ms": "anda"
+    },
+    {
+      "zh": "女",
+      "pos": "形",
+      "en": "female",
+      "ms": "perempuan"
+    },
+    {
+      "zh": "旁边",
+      "pos": "名",
+      "en": "beside; next to",
+      "ms": "sebelah; di sisi"
+    },
+    {
+      "zh": "便宜",
+      "pos": "形",
+      "en": "cheap",
+      "ms": "murah"
+    },
+    {
+      "zh": "票",
+      "pos": "名",
+      "en": "ticket",
+      "ms": "tiket"
+    },
+    {
+      "zh": "起床",
+      "pos": "动",
+      "en": "to get up",
+      "ms": "bangun tidur"
+    },
+    {
+      "zh": "千",
+      "pos": "数",
+      "en": "thousand",
+      "ms": "ribu"
+    },
+    {
+      "zh": "晴",
+      "pos": "形",
+      "en": "sunny; clear",
+      "ms": "cerah"
+    },
+    {
+      "zh": "去年",
+      "pos": "名",
+      "en": "last year",
+      "ms": "tahun lepas"
+    },
+    {
+      "zh": "让",
+      "pos": "动",
+      "en": "to let; to make",
+      "ms": "membiarkan; membenarkan"
+    },
+    {
+      "zh": "日",
+      "pos": "名",
+      "en": "day; date",
+      "ms": "hari; tarikh"
+    },
+    {
+      "zh": "上班",
+      "pos": "动",
+      "en": "to go to work",
+      "ms": "pergi kerja"
+    },
+    {
+      "zh": "生病",
+      "pos": "动",
+      "en": "to fall ill",
+      "ms": "jatuh sakit"
+    },
+    {
+      "zh": "时间",
+      "pos": "名",
+      "en": "time",
+      "ms": "masa"
+    },
+    {
+      "zh": "事情",
+      "pos": "名",
+      "en": "matter; thing",
+      "ms": "perkara; hal"
+    },
+    {
+      "zh": "手机",
+      "pos": "名",
+      "en": "mobile phone",
+      "ms": "telefon bimbit"
+    },
+    {
+      "zh": "说话",
+      "pos": "动",
+      "en": "to speak; to talk",
+      "ms": "bercakap"
+    },
+    {
+      "zh": "送",
+      "pos": "动",
+      "en": "to give; to deliver; to see off",
+      "ms": "memberi; menghantar"
+    },
+    {
+      "zh": "所以",
+      "pos": "连",
+      "en": "so; therefore",
+      "ms": "jadi; oleh itu"
+    },
+    {
+      "zh": "它",
+      "pos": "代",
+      "en": "it",
+      "ms": "ia (benda)"
+    },
+    {
+      "zh": "玩",
+      "pos": "动",
+      "en": "to play; to have fun",
+      "ms": "bermain; berseronok"
+    },
+    {
+      "zh": "晚上",
+      "pos": "名",
+      "en": "evening; night",
+      "ms": "malam"
+    },
+    {
+      "zh": "往",
+      "pos": "介",
+      "en": "towards; to",
+      "ms": "ke; menuju"
+    },
+    {
+      "zh": "为什么",
+      "pos": "代",
+      "en": "why",
+      "ms": "kenapa; mengapa"
+    },
+    {
+      "zh": "问",
+      "pos": "动",
+      "en": "to ask",
+      "ms": "bertanya"
+    },
+    {
+      "zh": "问题",
+      "pos": "名",
+      "en": "question; problem",
+      "ms": "soalan; masalah"
+    },
+    {
+      "zh": "希望",
+      "pos": "动",
+      "en": "to hope; to wish",
+      "ms": "harap; berharap"
+    },
+    {
+      "zh": "洗",
+      "pos": "动",
+      "en": "to wash",
+      "ms": "mencuci; membasuh"
+    },
+    {
+      "zh": "小时",
+      "pos": "名",
+      "en": "hour",
+      "ms": "jam"
+    },
+    {
+      "zh": "新",
+      "pos": "形",
+      "en": "new",
+      "ms": "baharu; baru"
+    },
+    {
+      "zh": "姓",
+      "pos": "动",
+      "en": "to be surnamed; surname",
+      "ms": "nama keluarga"
+    },
+    {
+      "zh": "休息",
+      "pos": "动",
+      "en": "to rest",
+      "ms": "berehat"
+    },
+    {
+      "zh": "药",
+      "pos": "名",
+      "en": "medicine",
+      "ms": "ubat"
+    },
+    {
+      "zh": "要",
+      "pos": "动",
+      "en": "to want; to need",
+      "ms": "mahu; perlu"
+    },
+    {
+      "zh": "也",
+      "pos": "副",
+      "en": "also; too",
+      "ms": "juga"
+    },
+    {
+      "zh": "一起",
+      "pos": "副",
+      "en": "together",
+      "ms": "bersama-sama"
+    },
+    {
+      "zh": "一下",
+      "pos": "量",
+      "en": "a while; a bit",
+      "ms": "sekejap; sedikit"
+    },
+    {
+      "zh": "已经",
+      "pos": "副",
+      "en": "already",
+      "ms": "sudah; telah"
+    },
+    {
+      "zh": "意思",
+      "pos": "名",
+      "en": "meaning",
+      "ms": "makna; maksud"
+    },
+    {
+      "zh": "因为",
+      "pos": "连",
+      "en": "because",
+      "ms": "kerana; sebab"
+    },
+    {
+      "zh": "阴",
+      "pos": "形",
+      "en": "overcast; cloudy",
+      "ms": "mendung"
+    },
+    {
+      "zh": "右边",
+      "pos": "名",
+      "en": "right side",
+      "ms": "sebelah kanan"
+    },
+    {
+      "zh": "远",
+      "pos": "形",
+      "en": "far",
+      "ms": "jauh"
+    },
+    {
+      "zh": "再",
+      "pos": "副",
+      "en": "again; then",
+      "ms": "lagi; kemudian"
+    },
+    {
+      "zh": "早上",
+      "pos": "名",
+      "en": "early morning",
+      "ms": "pagi awal"
+    },
+    {
+      "zh": "找",
+      "pos": "动",
+      "en": "to look for",
+      "ms": "mencari"
+    },
+    {
+      "zh": "着",
+      "pos": "助",
+      "en": "continuous aspect particle",
+      "ms": "partikel aspek zhe"
+    },
+    {
+      "zh": "真",
+      "pos": "副",
+      "en": "really; truly",
+      "ms": "sungguh; benar-benar"
+    },
+    {
+      "zh": "正在",
+      "pos": "副",
+      "en": "in the process of",
+      "ms": "sedang"
+    },
+    {
+      "zh": "知道",
+      "pos": "动",
+      "en": "to know",
+      "ms": "tahu; mengetahui"
+    },
+    {
+      "zh": "准备",
+      "pos": "动",
+      "en": "to prepare",
+      "ms": "bersedia; menyediakan"
+    },
+    {
+      "zh": "走",
+      "pos": "动",
+      "en": "to walk; to go",
+      "ms": "berjalan; pergi"
+    },
+    {
+      "zh": "最",
+      "pos": "副",
+      "en": "most",
+      "ms": "paling"
+    },
+    {
+      "zh": "左边",
+      "pos": "名",
+      "en": "left side",
+      "ms": "sebelah kiri"
+    },
+    {
+      "zh": "结束",
+      "pos": "动",
+      "en": "to end; to finish",
+      "ms": "tamat; berakhir"
+    },
+    {
+      "zh": "酒店",
+      "pos": "名",
+      "en": "hotel",
+      "ms": "hotel"
+    },
+    {
+      "zh": "餐厅",
+      "pos": "名",
+      "en": "restaurant",
+      "ms": "restoran"
+    },
+    {
+      "zh": "左",
+      "pos": "名",
+      "en": "left",
+      "ms": "kiri"
+    },
+    {
+      "zh": "右",
+      "pos": "名",
+      "en": "right",
+      "ms": "kanan"
+    }
+  ]
+}

@@ -400,6 +400,2606 @@
       "ms": "bayar dengan kad",
       "example": "",
       "refId": ""
+    },
+    {
+      "id": "vocab.v041",
+      "zh": "爱",
+      "pinyin": "ài",
+      "pos": "动",
+      "en": "to love",
+      "ms": "mencintai; suka",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v042",
+      "zh": "八",
+      "pinyin": "bā",
+      "pos": "数",
+      "en": "eight",
+      "ms": "lapan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v043",
+      "zh": "爸爸",
+      "pinyin": "bà bà",
+      "pos": "名",
+      "en": "father; dad",
+      "ms": "ayah",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v044",
+      "zh": "杯子",
+      "pinyin": "bēi zi",
+      "pos": "名",
+      "en": "cup; glass",
+      "ms": "cawan; gelas",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v045",
+      "zh": "北京",
+      "pinyin": "běi jīng",
+      "pos": "名",
+      "en": "Beijing",
+      "ms": "Beijing",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v046",
+      "zh": "本",
+      "pinyin": "běn",
+      "pos": "量",
+      "en": "classifier for books",
+      "ms": "buah (buku)",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v047",
+      "zh": "不客气",
+      "pinyin": "bú kè qì",
+      "pos": "短语",
+      "en": "you're welcome",
+      "ms": "sama-sama",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v048",
+      "zh": "不",
+      "pinyin": "bù",
+      "pos": "副",
+      "en": "not",
+      "ms": "tidak; bukan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v049",
+      "zh": "菜",
+      "pinyin": "cài",
+      "pos": "名",
+      "en": "dish; vegetable",
+      "ms": "lauk; sayur",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v050",
+      "zh": "茶",
+      "pinyin": "chá",
+      "pos": "名",
+      "en": "tea",
+      "ms": "teh",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v051",
+      "zh": "吃",
+      "pinyin": "chī",
+      "pos": "动",
+      "en": "to eat",
+      "ms": "makan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v052",
+      "zh": "出租车",
+      "pinyin": "chū zū chē",
+      "pos": "名",
+      "en": "taxi",
+      "ms": "teksi",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v053",
+      "zh": "打电话",
+      "pinyin": "dǎ diàn huà",
+      "pos": "短语",
+      "en": "to make a phone call",
+      "ms": "menelefon",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v054",
+      "zh": "大",
+      "pinyin": "dà",
+      "pos": "形",
+      "en": "big; large",
+      "ms": "besar",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v055",
+      "zh": "的",
+      "pinyin": "de",
+      "pos": "助",
+      "en": "possessive particle",
+      "ms": "partikel de",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v056",
+      "zh": "点",
+      "pinyin": "diǎn",
+      "pos": "量",
+      "en": "o'clock; a little",
+      "ms": "pukul; sedikit",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v057",
+      "zh": "电脑",
+      "pinyin": "diàn nǎo",
+      "pos": "名",
+      "en": "computer",
+      "ms": "komputer",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v058",
+      "zh": "电视",
+      "pinyin": "diàn shì",
+      "pos": "名",
+      "en": "television",
+      "ms": "televisyen",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v059",
+      "zh": "电影",
+      "pinyin": "diàn yǐng",
+      "pos": "名",
+      "en": "movie; film",
+      "ms": "filem",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v060",
+      "zh": "东西",
+      "pinyin": "dōng xī",
+      "pos": "名",
+      "en": "thing; stuff",
+      "ms": "barang; benda",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v061",
+      "zh": "都",
+      "pinyin": "dōu",
+      "pos": "副",
+      "en": "all; both",
+      "ms": "semua; kedua-duanya",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v062",
+      "zh": "读",
+      "pinyin": "dú",
+      "pos": "动",
+      "en": "to read",
+      "ms": "membaca",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v063",
+      "zh": "对不起",
+      "pinyin": "duì bù qǐ",
+      "pos": "短语",
+      "en": "sorry",
+      "ms": "maaf",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v064",
+      "zh": "多",
+      "pinyin": "duō",
+      "pos": "形",
+      "en": "many; much",
+      "ms": "banyak",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v065",
+      "zh": "多少",
+      "pinyin": "duō shǎo",
+      "pos": "代",
+      "en": "how many; how much",
+      "ms": "berapa",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v066",
+      "zh": "儿子",
+      "pinyin": "ér zi",
+      "pos": "名",
+      "en": "son",
+      "ms": "anak lelaki",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v067",
+      "zh": "二",
+      "pinyin": "èr",
+      "pos": "数",
+      "en": "two",
+      "ms": "dua",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v068",
+      "zh": "饭店",
+      "pinyin": "fàn diàn",
+      "pos": "名",
+      "en": "restaurant; hotel",
+      "ms": "restoran; hotel",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v069",
+      "zh": "飞机",
+      "pinyin": "fēi jī",
+      "pos": "名",
+      "en": "airplane",
+      "ms": "kapal terbang",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v070",
+      "zh": "分钟",
+      "pinyin": "fēn zhōng",
+      "pos": "量",
+      "en": "minute",
+      "ms": "minit",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v071",
+      "zh": "高兴",
+      "pinyin": "gāo xìng",
+      "pos": "形",
+      "en": "happy; glad",
+      "ms": "gembira; seronok",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v072",
+      "zh": "个",
+      "pinyin": "gè",
+      "pos": "量",
+      "en": "general classifier",
+      "ms": "kata bantu bilangan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v073",
+      "zh": "工作",
+      "pinyin": "gōng zuò",
+      "pos": "动",
+      "en": "to work; job",
+      "ms": "bekerja; pekerjaan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v074",
+      "zh": "狗",
+      "pinyin": "gǒu",
+      "pos": "名",
+      "en": "dog",
+      "ms": "anjing",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v075",
+      "zh": "汉语",
+      "pinyin": "hàn yǔ",
+      "pos": "名",
+      "en": "Chinese language",
+      "ms": "bahasa Cina",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v076",
+      "zh": "好",
+      "pinyin": "hǎo",
+      "pos": "形",
+      "en": "good",
+      "ms": "baik; bagus",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v077",
+      "zh": "号",
+      "pinyin": "hào",
+      "pos": "名",
+      "en": "number; date",
+      "ms": "nombor; tarikh",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v078",
+      "zh": "喝",
+      "pinyin": "hē",
+      "pos": "动",
+      "en": "to drink",
+      "ms": "minum",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v079",
+      "zh": "和",
+      "pinyin": "hé",
+      "pos": "连",
+      "en": "and",
+      "ms": "dan; dengan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v080",
+      "zh": "很",
+      "pinyin": "hěn",
+      "pos": "副",
+      "en": "very",
+      "ms": "sangat",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v081",
+      "zh": "后面",
+      "pinyin": "hòu miàn",
+      "pos": "名",
+      "en": "behind; back",
+      "ms": "belakang",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v082",
+      "zh": "回",
+      "pinyin": "huí",
+      "pos": "动",
+      "en": "to return",
+      "ms": "balik; pulang",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v083",
+      "zh": "会",
+      "pinyin": "huì",
+      "pos": "动",
+      "en": "can; know how to",
+      "ms": "boleh; tahu",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v084",
+      "zh": "几",
+      "pinyin": "jǐ",
+      "pos": "代",
+      "en": "how many; several",
+      "ms": "berapa; beberapa",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v085",
+      "zh": "家",
+      "pinyin": "jiā",
+      "pos": "名",
+      "en": "home; family",
+      "ms": "rumah; keluarga",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v086",
+      "zh": "叫",
+      "pinyin": "jiào",
+      "pos": "动",
+      "en": "to be called; to call",
+      "ms": "dipanggil; memanggil",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v087",
+      "zh": "今天",
+      "pinyin": "jīn tiān",
+      "pos": "名",
+      "en": "today",
+      "ms": "hari ini",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v088",
+      "zh": "九",
+      "pinyin": "jiǔ",
+      "pos": "数",
+      "en": "nine",
+      "ms": "sembilan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v089",
+      "zh": "开",
+      "pinyin": "kāi",
+      "pos": "动",
+      "en": "to open; to drive",
+      "ms": "membuka; memandu",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v090",
+      "zh": "看",
+      "pinyin": "kàn",
+      "pos": "动",
+      "en": "to look; to watch",
+      "ms": "melihat; menonton",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v091",
+      "zh": "看见",
+      "pinyin": "kàn jiàn",
+      "pos": "动",
+      "en": "to see",
+      "ms": "nampak; melihat",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v092",
+      "zh": "块",
+      "pinyin": "kuài",
+      "pos": "量",
+      "en": "yuan; piece",
+      "ms": "yuan; ketul",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v093",
+      "zh": "来",
+      "pinyin": "lái",
+      "pos": "动",
+      "en": "to come",
+      "ms": "datang",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v094",
+      "zh": "老师",
+      "pinyin": "lǎo shī",
+      "pos": "名",
+      "en": "teacher",
+      "ms": "guru",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v095",
+      "zh": "了",
+      "pinyin": "le",
+      "pos": "助",
+      "en": "completed action particle",
+      "ms": "partikel le",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v096",
+      "zh": "冷",
+      "pinyin": "lěng",
+      "pos": "形",
+      "en": "cold",
+      "ms": "sejuk",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v097",
+      "zh": "里",
+      "pinyin": "lǐ",
+      "pos": "名",
+      "en": "inside",
+      "ms": "dalam",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v098",
+      "zh": "六",
+      "pinyin": "liù",
+      "pos": "数",
+      "en": "six",
+      "ms": "enam",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v099",
+      "zh": "妈妈",
+      "pinyin": "mā mā",
+      "pos": "名",
+      "en": "mother; mom",
+      "ms": "ibu",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v100",
+      "zh": "吗",
+      "pinyin": "ma",
+      "pos": "助",
+      "en": "question particle",
+      "ms": "partikel tanya ma",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v101",
+      "zh": "买",
+      "pinyin": "mǎi",
+      "pos": "动",
+      "en": "to buy",
+      "ms": "membeli",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v102",
+      "zh": "猫",
+      "pinyin": "māo",
+      "pos": "名",
+      "en": "cat",
+      "ms": "kucing",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v103",
+      "zh": "没关系",
+      "pinyin": "méi guān xì",
+      "pos": "短语",
+      "en": "it's all right; never mind",
+      "ms": "tidak apa-apa",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v104",
+      "zh": "没有",
+      "pinyin": "méi yǒu",
+      "pos": "动",
+      "en": "not have; there is no",
+      "ms": "tiada; tidak ada",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v105",
+      "zh": "米饭",
+      "pinyin": "mǐ fàn",
+      "pos": "名",
+      "en": "cooked rice",
+      "ms": "nasi",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v106",
+      "zh": "名字",
+      "pinyin": "míng zì",
+      "pos": "名",
+      "en": "name",
+      "ms": "nama",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v107",
+      "zh": "明天",
+      "pinyin": "míng tiān",
+      "pos": "名",
+      "en": "tomorrow",
+      "ms": "esok",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v108",
+      "zh": "哪",
+      "pinyin": "nǎ",
+      "pos": "代",
+      "en": "which",
+      "ms": "yang mana",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v109",
+      "zh": "哪儿",
+      "pinyin": "nǎ ér",
+      "pos": "代",
+      "en": "where",
+      "ms": "di mana",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v110",
+      "zh": "那",
+      "pinyin": "nà",
+      "pos": "代",
+      "en": "that",
+      "ms": "itu",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v111",
+      "zh": "呢",
+      "pinyin": "ne",
+      "pos": "助",
+      "en": "question particle",
+      "ms": "partikel tanya ne",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v112",
+      "zh": "能",
+      "pinyin": "néng",
+      "pos": "动",
+      "en": "can; be able to",
+      "ms": "boleh; mampu",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v113",
+      "zh": "你",
+      "pinyin": "nǐ",
+      "pos": "代",
+      "en": "you",
+      "ms": "awak",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v114",
+      "zh": "年",
+      "pinyin": "nián",
+      "pos": "名",
+      "en": "year",
+      "ms": "tahun",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v115",
+      "zh": "女儿",
+      "pinyin": "nǚ ér",
+      "pos": "名",
+      "en": "daughter",
+      "ms": "anak perempuan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v116",
+      "zh": "朋友",
+      "pinyin": "péng yǒu",
+      "pos": "名",
+      "en": "friend",
+      "ms": "kawan; rakan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v117",
+      "zh": "漂亮",
+      "pinyin": "piào liàng",
+      "pos": "形",
+      "en": "pretty; beautiful",
+      "ms": "cantik",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v118",
+      "zh": "苹果",
+      "pinyin": "píng guǒ",
+      "pos": "名",
+      "en": "apple",
+      "ms": "epal",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v119",
+      "zh": "七",
+      "pinyin": "qī",
+      "pos": "数",
+      "en": "seven",
+      "ms": "tujuh",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v120",
+      "zh": "前面",
+      "pinyin": "qián miàn",
+      "pos": "名",
+      "en": "front; ahead",
+      "ms": "hadapan; depan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v121",
+      "zh": "钱",
+      "pinyin": "qián",
+      "pos": "名",
+      "en": "money",
+      "ms": "wang",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v122",
+      "zh": "请",
+      "pinyin": "qǐng",
+      "pos": "动",
+      "en": "please; to invite",
+      "ms": "sila; menjemput",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v123",
+      "zh": "去",
+      "pinyin": "qù",
+      "pos": "动",
+      "en": "to go",
+      "ms": "pergi",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v124",
+      "zh": "热",
+      "pinyin": "rè",
+      "pos": "形",
+      "en": "hot",
+      "ms": "panas",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v125",
+      "zh": "人",
+      "pinyin": "rén",
+      "pos": "名",
+      "en": "person; people",
+      "ms": "orang",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v126",
+      "zh": "认识",
+      "pinyin": "rèn shí",
+      "pos": "动",
+      "en": "to know; to recognize",
+      "ms": "kenal; mengenali",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v127",
+      "zh": "三",
+      "pinyin": "sān",
+      "pos": "数",
+      "en": "three",
+      "ms": "tiga",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v128",
+      "zh": "商店",
+      "pinyin": "shāng diàn",
+      "pos": "名",
+      "en": "shop; store",
+      "ms": "kedai",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v129",
+      "zh": "上",
+      "pinyin": "shàng",
+      "pos": "名",
+      "en": "on; above",
+      "ms": "atas; di atas",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v130",
+      "zh": "上午",
+      "pinyin": "shàng wǔ",
+      "pos": "名",
+      "en": "morning (before noon)",
+      "ms": "pagi (sebelum tengah hari)",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v131",
+      "zh": "少",
+      "pinyin": "shǎo",
+      "pos": "形",
+      "en": "few; little",
+      "ms": "sedikit",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v132",
+      "zh": "谁",
+      "pinyin": "shuí",
+      "pos": "代",
+      "en": "who",
+      "ms": "siapa",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v133",
+      "zh": "什么",
+      "pinyin": "shén me",
+      "pos": "代",
+      "en": "what",
+      "ms": "apa",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v134",
+      "zh": "十",
+      "pinyin": "shí",
+      "pos": "数",
+      "en": "ten",
+      "ms": "sepuluh",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v135",
+      "zh": "时候",
+      "pinyin": "shí hòu",
+      "pos": "名",
+      "en": "time; moment",
+      "ms": "masa; ketika",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v136",
+      "zh": "是",
+      "pinyin": "shì",
+      "pos": "动",
+      "en": "to be",
+      "ms": "ialah; adalah",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v137",
+      "zh": "书",
+      "pinyin": "shū",
+      "pos": "名",
+      "en": "book",
+      "ms": "buku",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v138",
+      "zh": "水",
+      "pinyin": "shuǐ",
+      "pos": "名",
+      "en": "water",
+      "ms": "air",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v139",
+      "zh": "水果",
+      "pinyin": "shuǐ guǒ",
+      "pos": "名",
+      "en": "fruit",
+      "ms": "buah-buahan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v140",
+      "zh": "睡觉",
+      "pinyin": "shuì jiào",
+      "pos": "动",
+      "en": "to sleep",
+      "ms": "tidur",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v141",
+      "zh": "说",
+      "pinyin": "shuō",
+      "pos": "动",
+      "en": "to speak; to say",
+      "ms": "bercakap; berkata",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v142",
+      "zh": "四",
+      "pinyin": "sì",
+      "pos": "数",
+      "en": "four",
+      "ms": "empat",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v143",
+      "zh": "岁",
+      "pinyin": "suì",
+      "pos": "量",
+      "en": "year (of age)",
+      "ms": "tahun (umur)",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v144",
+      "zh": "他",
+      "pinyin": "tā",
+      "pos": "代",
+      "en": "he; him",
+      "ms": "dia (lelaki)",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v145",
+      "zh": "她",
+      "pinyin": "tā",
+      "pos": "代",
+      "en": "she; her",
+      "ms": "dia (perempuan)",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v146",
+      "zh": "太",
+      "pinyin": "tài",
+      "pos": "副",
+      "en": "too; extremely",
+      "ms": "terlalu; amat",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v147",
+      "zh": "天气",
+      "pinyin": "tiān qì",
+      "pos": "名",
+      "en": "weather",
+      "ms": "cuaca",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v148",
+      "zh": "听",
+      "pinyin": "tīng",
+      "pos": "动",
+      "en": "to listen",
+      "ms": "mendengar",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v149",
+      "zh": "同学",
+      "pinyin": "tóng xué",
+      "pos": "名",
+      "en": "classmate",
+      "ms": "rakan sekelas",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v150",
+      "zh": "喂",
+      "pinyin": "wèi",
+      "pos": "短语",
+      "en": "hello (on the phone)",
+      "ms": "helo (telefon)",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v151",
+      "zh": "我",
+      "pinyin": "wǒ",
+      "pos": "代",
+      "en": "I; me",
+      "ms": "saya",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v152",
+      "zh": "我们",
+      "pinyin": "wǒ men",
+      "pos": "代",
+      "en": "we; us",
+      "ms": "kami; kita",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v153",
+      "zh": "五",
+      "pinyin": "wǔ",
+      "pos": "数",
+      "en": "five",
+      "ms": "lima",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v154",
+      "zh": "喜欢",
+      "pinyin": "xǐ huān",
+      "pos": "动",
+      "en": "to like",
+      "ms": "suka",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v155",
+      "zh": "下",
+      "pinyin": "xià",
+      "pos": "名",
+      "en": "under; below",
+      "ms": "bawah; di bawah",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v156",
+      "zh": "下午",
+      "pinyin": "xià wǔ",
+      "pos": "名",
+      "en": "afternoon",
+      "ms": "petang",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v157",
+      "zh": "下雨",
+      "pinyin": "xià yǔ",
+      "pos": "动",
+      "en": "to rain",
+      "ms": "hujan turun",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v158",
+      "zh": "先生",
+      "pinyin": "xiān shēng",
+      "pos": "名",
+      "en": "Mr.; sir",
+      "ms": "Encik; tuan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v159",
+      "zh": "现在",
+      "pinyin": "xiàn zài",
+      "pos": "名",
+      "en": "now",
+      "ms": "sekarang",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v160",
+      "zh": "想",
+      "pinyin": "xiǎng",
+      "pos": "动",
+      "en": "to want; to think",
+      "ms": "mahu; fikir",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v161",
+      "zh": "小",
+      "pinyin": "xiǎo",
+      "pos": "形",
+      "en": "small",
+      "ms": "kecil",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v162",
+      "zh": "小姐",
+      "pinyin": "xiǎo jiě",
+      "pos": "名",
+      "en": "Miss; young lady",
+      "ms": "Cik",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v163",
+      "zh": "些",
+      "pinyin": "xiē",
+      "pos": "量",
+      "en": "some; several",
+      "ms": "beberapa; sedikit",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v164",
+      "zh": "写",
+      "pinyin": "xiě",
+      "pos": "动",
+      "en": "to write",
+      "ms": "menulis",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v165",
+      "zh": "谢谢",
+      "pinyin": "xiè xiè",
+      "pos": "动",
+      "en": "to thank; thanks",
+      "ms": "terima kasih",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v166",
+      "zh": "星期",
+      "pinyin": "xīng qī",
+      "pos": "名",
+      "en": "week",
+      "ms": "minggu",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v167",
+      "zh": "学生",
+      "pinyin": "xué shēng",
+      "pos": "名",
+      "en": "student",
+      "ms": "pelajar; murid",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v168",
+      "zh": "学习",
+      "pinyin": "xué xí",
+      "pos": "动",
+      "en": "to study; to learn",
+      "ms": "belajar",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v169",
+      "zh": "学校",
+      "pinyin": "xué xiào",
+      "pos": "名",
+      "en": "school",
+      "ms": "sekolah",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v170",
+      "zh": "一",
+      "pinyin": "yī",
+      "pos": "数",
+      "en": "one",
+      "ms": "satu",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v171",
+      "zh": "一点儿",
+      "pinyin": "yì diǎn ér",
+      "pos": "量",
+      "en": "a little",
+      "ms": "sedikit",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v172",
+      "zh": "衣服",
+      "pinyin": "yī fú",
+      "pos": "名",
+      "en": "clothes",
+      "ms": "pakaian",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v173",
+      "zh": "医生",
+      "pinyin": "yī shēng",
+      "pos": "名",
+      "en": "doctor",
+      "ms": "doktor",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v174",
+      "zh": "医院",
+      "pinyin": "yī yuàn",
+      "pos": "名",
+      "en": "hospital",
+      "ms": "hospital",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v175",
+      "zh": "椅子",
+      "pinyin": "yǐ zi",
+      "pos": "名",
+      "en": "chair",
+      "ms": "kerusi",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v176",
+      "zh": "有",
+      "pinyin": "yǒu",
+      "pos": "动",
+      "en": "to have; there is",
+      "ms": "ada; mempunyai",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v177",
+      "zh": "月",
+      "pinyin": "yuè",
+      "pos": "名",
+      "en": "month; moon",
+      "ms": "bulan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v178",
+      "zh": "再见",
+      "pinyin": "zài jiàn",
+      "pos": "短语",
+      "en": "goodbye",
+      "ms": "selamat tinggal; jumpa lagi",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v179",
+      "zh": "在",
+      "pinyin": "zài",
+      "pos": "介",
+      "en": "at; in",
+      "ms": "di; pada",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v180",
+      "zh": "怎么",
+      "pinyin": "zěn me",
+      "pos": "代",
+      "en": "how; why",
+      "ms": "bagaimana; kenapa",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v181",
+      "zh": "怎么样",
+      "pinyin": "zěn me yàng",
+      "pos": "代",
+      "en": "how about; how is it",
+      "ms": "bagaimana",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v182",
+      "zh": "这",
+      "pinyin": "zhè",
+      "pos": "代",
+      "en": "this",
+      "ms": "ini",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v183",
+      "zh": "中国",
+      "pinyin": "zhōng guó",
+      "pos": "名",
+      "en": "China",
+      "ms": "China",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v184",
+      "zh": "中午",
+      "pinyin": "zhōng wǔ",
+      "pos": "名",
+      "en": "noon; midday",
+      "ms": "tengah hari",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v185",
+      "zh": "住",
+      "pinyin": "zhù",
+      "pos": "动",
+      "en": "to live; to stay",
+      "ms": "tinggal; menginap",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v186",
+      "zh": "桌子",
+      "pinyin": "zhuō zi",
+      "pos": "名",
+      "en": "table; desk",
+      "ms": "meja",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v187",
+      "zh": "字",
+      "pinyin": "zì",
+      "pos": "名",
+      "en": "character; word",
+      "ms": "aksara; perkataan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v188",
+      "zh": "昨天",
+      "pinyin": "zuó tiān",
+      "pos": "名",
+      "en": "yesterday",
+      "ms": "semalam",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v189",
+      "zh": "坐",
+      "pinyin": "zuò",
+      "pos": "动",
+      "en": "to sit; to ride",
+      "ms": "duduk; menaiki",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v190",
+      "zh": "做",
+      "pinyin": "zuò",
+      "pos": "动",
+      "en": "to do; to make",
+      "ms": "membuat; melakukan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v191",
+      "zh": "吧",
+      "pinyin": "ba",
+      "pos": "助",
+      "en": "modal particle",
+      "ms": "partikel ba",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v192",
+      "zh": "百",
+      "pinyin": "bǎi",
+      "pos": "数",
+      "en": "hundred",
+      "ms": "ratus",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v193",
+      "zh": "帮助",
+      "pinyin": "bāng zhù",
+      "pos": "动",
+      "en": "to help",
+      "ms": "membantu",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v194",
+      "zh": "比",
+      "pinyin": "bǐ",
+      "pos": "介",
+      "en": "than; compared with",
+      "ms": "daripada; berbanding",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v195",
+      "zh": "别",
+      "pinyin": "bié",
+      "pos": "副",
+      "en": "don't",
+      "ms": "jangan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v196",
+      "zh": "宾馆",
+      "pinyin": "bīn guǎn",
+      "pos": "名",
+      "en": "hotel; guesthouse",
+      "ms": "hotel; penginapan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v197",
+      "zh": "长",
+      "pinyin": "zhǎng",
+      "pos": "形",
+      "en": "long",
+      "ms": "panjang",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v198",
+      "zh": "出",
+      "pinyin": "chū",
+      "pos": "动",
+      "en": "to go out; to exit",
+      "ms": "keluar",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v199",
+      "zh": "穿",
+      "pinyin": "chuān",
+      "pos": "动",
+      "en": "to wear",
+      "ms": "memakai",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v200",
+      "zh": "次",
+      "pinyin": "cì",
+      "pos": "量",
+      "en": "time (frequency)",
+      "ms": "kali",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v201",
+      "zh": "从",
+      "pinyin": "cóng",
+      "pos": "介",
+      "en": "from",
+      "ms": "dari",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v202",
+      "zh": "错",
+      "pinyin": "cuò",
+      "pos": "形",
+      "en": "wrong",
+      "ms": "salah",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v203",
+      "zh": "到",
+      "pinyin": "dào",
+      "pos": "动",
+      "en": "to arrive; to reach",
+      "ms": "sampai; tiba",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v204",
+      "zh": "得",
+      "pinyin": "dé",
+      "pos": "助",
+      "en": "complement particle",
+      "ms": "partikel pelengkap de",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v205",
+      "zh": "等",
+      "pinyin": "děng",
+      "pos": "动",
+      "en": "to wait",
+      "ms": "menunggu",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v206",
+      "zh": "懂",
+      "pinyin": "dǒng",
+      "pos": "动",
+      "en": "to understand",
+      "ms": "faham; memahami",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v207",
+      "zh": "对",
+      "pinyin": "duì",
+      "pos": "介",
+      "en": "to; towards; for",
+      "ms": "kepada; terhadap",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v208",
+      "zh": "房间",
+      "pinyin": "fáng jiān",
+      "pos": "名",
+      "en": "room",
+      "ms": "bilik",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v209",
+      "zh": "非常",
+      "pinyin": "fēi cháng",
+      "pos": "副",
+      "en": "very; extremely",
+      "ms": "sangat; amat",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v210",
+      "zh": "服务员",
+      "pinyin": "fú wù yuán",
+      "pos": "名",
+      "en": "waiter; attendant",
+      "ms": "pelayan; petugas",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v211",
+      "zh": "高",
+      "pinyin": "gāo",
+      "pos": "形",
+      "en": "tall; high",
+      "ms": "tinggi",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v212",
+      "zh": "告诉",
+      "pinyin": "gào sù",
+      "pos": "动",
+      "en": "to tell",
+      "ms": "memberitahu",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v213",
+      "zh": "给",
+      "pinyin": "gěi",
+      "pos": "动",
+      "en": "to give; for",
+      "ms": "memberi; untuk",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v214",
+      "zh": "公共汽车",
+      "pinyin": "gōng gòng qì chē",
+      "pos": "名",
+      "en": "bus",
+      "ms": "bas",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v215",
+      "zh": "公司",
+      "pinyin": "gōng sī",
+      "pos": "名",
+      "en": "company",
+      "ms": "syarikat",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v216",
+      "zh": "贵",
+      "pinyin": "guì",
+      "pos": "形",
+      "en": "expensive",
+      "ms": "mahal",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v217",
+      "zh": "过",
+      "pinyin": "guò",
+      "pos": "助",
+      "en": "experience particle",
+      "ms": "partikel pengalaman guo",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v218",
+      "zh": "还",
+      "pinyin": "hái",
+      "pos": "副",
+      "en": "still; also",
+      "ms": "masih; lagi",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v219",
+      "zh": "好吃",
+      "pinyin": "hǎo chī",
+      "pos": "形",
+      "en": "delicious",
+      "ms": "sedap; lazat",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v220",
+      "zh": "火车站",
+      "pinyin": "huǒ chē zhàn",
+      "pos": "名",
+      "en": "train station",
+      "ms": "stesen kereta api",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v221",
+      "zh": "件",
+      "pinyin": "jiàn",
+      "pos": "量",
+      "en": "piece; item",
+      "ms": "helai; perkara",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v222",
+      "zh": "介绍",
+      "pinyin": "jiè shào",
+      "pos": "动",
+      "en": "to introduce",
+      "ms": "memperkenalkan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v223",
+      "zh": "进",
+      "pinyin": "jìn",
+      "pos": "动",
+      "en": "to enter",
+      "ms": "masuk",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v224",
+      "zh": "近",
+      "pinyin": "jìn",
+      "pos": "形",
+      "en": "near; close",
+      "ms": "dekat",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v225",
+      "zh": "就",
+      "pinyin": "jiù",
+      "pos": "副",
+      "en": "then; right away",
+      "ms": "terus; kemudian",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v226",
+      "zh": "觉得",
+      "pinyin": "jué de",
+      "pos": "动",
+      "en": "to feel; to think",
+      "ms": "merasa; fikir",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v227",
+      "zh": "开始",
+      "pinyin": "kāi shǐ",
+      "pos": "动",
+      "en": "to start; to begin",
+      "ms": "mula; bermula",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v228",
+      "zh": "可能",
+      "pinyin": "kě néng",
+      "pos": "副",
+      "en": "maybe; possibly",
+      "ms": "mungkin",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v229",
+      "zh": "可以",
+      "pinyin": "kě yǐ",
+      "pos": "动",
+      "en": "can; may",
+      "ms": "boleh",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v230",
+      "zh": "快",
+      "pinyin": "kuài",
+      "pos": "形",
+      "en": "fast; quick",
+      "ms": "cepat",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v231",
+      "zh": "累",
+      "pinyin": "lèi",
+      "pos": "形",
+      "en": "tired",
+      "ms": "letih; penat",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v232",
+      "zh": "离",
+      "pinyin": "lí",
+      "pos": "介",
+      "en": "away from",
+      "ms": "jauh dari",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v233",
+      "zh": "两",
+      "pinyin": "liǎng",
+      "pos": "数",
+      "en": "two",
+      "ms": "dua",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v234",
+      "zh": "零",
+      "pinyin": "líng",
+      "pos": "数",
+      "en": "zero",
+      "ms": "sifar",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v235",
+      "zh": "路",
+      "pinyin": "lù",
+      "pos": "名",
+      "en": "road; route",
+      "ms": "jalan; laluan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v236",
+      "zh": "旅游",
+      "pinyin": "lǚ yóu",
+      "pos": "动",
+      "en": "to travel; to tour",
+      "ms": "melancong",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v237",
+      "zh": "慢",
+      "pinyin": "màn",
+      "pos": "形",
+      "en": "slow",
+      "ms": "lambat; perlahan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v238",
+      "zh": "忙",
+      "pinyin": "máng",
+      "pos": "形",
+      "en": "busy",
+      "ms": "sibuk",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v239",
+      "zh": "每",
+      "pinyin": "měi",
+      "pos": "代",
+      "en": "every; each",
+      "ms": "setiap",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v240",
+      "zh": "门",
+      "pinyin": "mén",
+      "pos": "名",
+      "en": "door; gate",
+      "ms": "pintu; gerbang",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v241",
+      "zh": "男",
+      "pinyin": "nán",
+      "pos": "形",
+      "en": "male",
+      "ms": "lelaki",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v242",
+      "zh": "您",
+      "pinyin": "nín",
+      "pos": "代",
+      "en": "you (polite)",
+      "ms": "anda",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v243",
+      "zh": "女",
+      "pinyin": "nǚ",
+      "pos": "形",
+      "en": "female",
+      "ms": "perempuan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v244",
+      "zh": "旁边",
+      "pinyin": "páng biān",
+      "pos": "名",
+      "en": "beside; next to",
+      "ms": "sebelah; di sisi",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v245",
+      "zh": "便宜",
+      "pinyin": "pián yi",
+      "pos": "形",
+      "en": "cheap",
+      "ms": "murah",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v246",
+      "zh": "票",
+      "pinyin": "piào",
+      "pos": "名",
+      "en": "ticket",
+      "ms": "tiket",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v247",
+      "zh": "起床",
+      "pinyin": "qǐ chuáng",
+      "pos": "动",
+      "en": "to get up",
+      "ms": "bangun tidur",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v248",
+      "zh": "千",
+      "pinyin": "qiān",
+      "pos": "数",
+      "en": "thousand",
+      "ms": "ribu",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v249",
+      "zh": "晴",
+      "pinyin": "qíng",
+      "pos": "形",
+      "en": "sunny; clear",
+      "ms": "cerah",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v250",
+      "zh": "去年",
+      "pinyin": "qù nián",
+      "pos": "名",
+      "en": "last year",
+      "ms": "tahun lepas",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v251",
+      "zh": "让",
+      "pinyin": "ràng",
+      "pos": "动",
+      "en": "to let; to make",
+      "ms": "membiarkan; membenarkan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v252",
+      "zh": "日",
+      "pinyin": "rì",
+      "pos": "名",
+      "en": "day; date",
+      "ms": "hari; tarikh",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v253",
+      "zh": "上班",
+      "pinyin": "shàng bān",
+      "pos": "动",
+      "en": "to go to work",
+      "ms": "pergi kerja",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v254",
+      "zh": "生病",
+      "pinyin": "shēng bìng",
+      "pos": "动",
+      "en": "to fall ill",
+      "ms": "jatuh sakit",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v255",
+      "zh": "时间",
+      "pinyin": "shí jiān",
+      "pos": "名",
+      "en": "time",
+      "ms": "masa",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v256",
+      "zh": "事情",
+      "pinyin": "shì qíng",
+      "pos": "名",
+      "en": "matter; thing",
+      "ms": "perkara; hal",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v257",
+      "zh": "手机",
+      "pinyin": "shǒu jī",
+      "pos": "名",
+      "en": "mobile phone",
+      "ms": "telefon bimbit",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v258",
+      "zh": "说话",
+      "pinyin": "shuō huà",
+      "pos": "动",
+      "en": "to speak; to talk",
+      "ms": "bercakap",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v259",
+      "zh": "送",
+      "pinyin": "sòng",
+      "pos": "动",
+      "en": "to give; to deliver; to see off",
+      "ms": "memberi; menghantar",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v260",
+      "zh": "所以",
+      "pinyin": "suǒ yǐ",
+      "pos": "连",
+      "en": "so; therefore",
+      "ms": "jadi; oleh itu",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v261",
+      "zh": "它",
+      "pinyin": "tā",
+      "pos": "代",
+      "en": "it",
+      "ms": "ia (benda)",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v262",
+      "zh": "玩",
+      "pinyin": "wán",
+      "pos": "动",
+      "en": "to play; to have fun",
+      "ms": "bermain; berseronok",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v263",
+      "zh": "晚上",
+      "pinyin": "wǎn shàng",
+      "pos": "名",
+      "en": "evening; night",
+      "ms": "malam",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v264",
+      "zh": "往",
+      "pinyin": "wǎng",
+      "pos": "介",
+      "en": "towards; to",
+      "ms": "ke; menuju",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v265",
+      "zh": "为什么",
+      "pinyin": "wèi shén me",
+      "pos": "代",
+      "en": "why",
+      "ms": "kenapa; mengapa",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v266",
+      "zh": "问",
+      "pinyin": "wèn",
+      "pos": "动",
+      "en": "to ask",
+      "ms": "bertanya",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v267",
+      "zh": "问题",
+      "pinyin": "wèn tí",
+      "pos": "名",
+      "en": "question; problem",
+      "ms": "soalan; masalah",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v268",
+      "zh": "希望",
+      "pinyin": "xī wàng",
+      "pos": "动",
+      "en": "to hope; to wish",
+      "ms": "harap; berharap",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v269",
+      "zh": "洗",
+      "pinyin": "xǐ",
+      "pos": "动",
+      "en": "to wash",
+      "ms": "mencuci; membasuh",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v270",
+      "zh": "小时",
+      "pinyin": "xiǎo shí",
+      "pos": "名",
+      "en": "hour",
+      "ms": "jam",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v271",
+      "zh": "新",
+      "pinyin": "xīn",
+      "pos": "形",
+      "en": "new",
+      "ms": "baharu; baru",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v272",
+      "zh": "姓",
+      "pinyin": "xìng",
+      "pos": "动",
+      "en": "to be surnamed; surname",
+      "ms": "nama keluarga",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v273",
+      "zh": "休息",
+      "pinyin": "xiū xī",
+      "pos": "动",
+      "en": "to rest",
+      "ms": "berehat",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v274",
+      "zh": "药",
+      "pinyin": "yào",
+      "pos": "名",
+      "en": "medicine",
+      "ms": "ubat",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v275",
+      "zh": "要",
+      "pinyin": "yào",
+      "pos": "动",
+      "en": "to want; to need",
+      "ms": "mahu; perlu",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v276",
+      "zh": "也",
+      "pinyin": "yě",
+      "pos": "副",
+      "en": "also; too",
+      "ms": "juga",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v277",
+      "zh": "一起",
+      "pinyin": "yì qǐ",
+      "pos": "副",
+      "en": "together",
+      "ms": "bersama-sama",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v278",
+      "zh": "一下",
+      "pinyin": "yī xià",
+      "pos": "量",
+      "en": "a while; a bit",
+      "ms": "sekejap; sedikit",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v279",
+      "zh": "已经",
+      "pinyin": "yǐ jīng",
+      "pos": "副",
+      "en": "already",
+      "ms": "sudah; telah",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v280",
+      "zh": "意思",
+      "pinyin": "yì si",
+      "pos": "名",
+      "en": "meaning",
+      "ms": "makna; maksud",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v281",
+      "zh": "因为",
+      "pinyin": "yīn wèi",
+      "pos": "连",
+      "en": "because",
+      "ms": "kerana; sebab",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v282",
+      "zh": "阴",
+      "pinyin": "yīn",
+      "pos": "形",
+      "en": "overcast; cloudy",
+      "ms": "mendung",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v283",
+      "zh": "右边",
+      "pinyin": "yòu biān",
+      "pos": "名",
+      "en": "right side",
+      "ms": "sebelah kanan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v284",
+      "zh": "远",
+      "pinyin": "yuǎn",
+      "pos": "形",
+      "en": "far",
+      "ms": "jauh",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v285",
+      "zh": "再",
+      "pinyin": "zài",
+      "pos": "副",
+      "en": "again; then",
+      "ms": "lagi; kemudian",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v286",
+      "zh": "早上",
+      "pinyin": "zǎo shàng",
+      "pos": "名",
+      "en": "early morning",
+      "ms": "pagi awal",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v287",
+      "zh": "找",
+      "pinyin": "zhǎo",
+      "pos": "动",
+      "en": "to look for",
+      "ms": "mencari",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v288",
+      "zh": "着",
+      "pinyin": "zhe",
+      "pos": "助",
+      "en": "continuous aspect particle",
+      "ms": "partikel aspek zhe",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v289",
+      "zh": "真",
+      "pinyin": "zhēn",
+      "pos": "副",
+      "en": "really; truly",
+      "ms": "sungguh; benar-benar",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v290",
+      "zh": "正在",
+      "pinyin": "zhèng zài",
+      "pos": "副",
+      "en": "in the process of",
+      "ms": "sedang",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v291",
+      "zh": "知道",
+      "pinyin": "zhī dào",
+      "pos": "动",
+      "en": "to know",
+      "ms": "tahu; mengetahui",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v292",
+      "zh": "准备",
+      "pinyin": "zhǔn bèi",
+      "pos": "动",
+      "en": "to prepare",
+      "ms": "bersedia; menyediakan",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v293",
+      "zh": "走",
+      "pinyin": "zǒu",
+      "pos": "动",
+      "en": "to walk; to go",
+      "ms": "berjalan; pergi",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v294",
+      "zh": "最",
+      "pinyin": "zuì",
+      "pos": "副",
+      "en": "most",
+      "ms": "paling",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v295",
+      "zh": "左边",
+      "pinyin": "zuǒ biān",
+      "pos": "名",
+      "en": "left side",
+      "ms": "sebelah kiri",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v296",
+      "zh": "结束",
+      "pinyin": "jié shù",
+      "pos": "动",
+      "en": "to end; to finish",
+      "ms": "tamat; berakhir",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v297",
+      "zh": "酒店",
+      "pinyin": "jiǔ diàn",
+      "pos": "名",
+      "en": "hotel",
+      "ms": "hotel",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v298",
+      "zh": "餐厅",
+      "pinyin": "cān tīng",
+      "pos": "名",
+      "en": "restaurant",
+      "ms": "restoran",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v299",
+      "zh": "左",
+      "pinyin": "zuǒ",
+      "pos": "名",
+      "en": "left",
+      "ms": "kiri",
+      "example": "",
+      "refId": ""
+    },
+    {
+      "id": "vocab.v300",
+      "zh": "右",
+      "pinyin": "yòu",
+      "pos": "名",
+      "en": "right",
+      "ms": "kanan",
+      "example": "",
+      "refId": ""
     }
   ]
 }

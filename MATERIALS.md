@@ -16,8 +16,7 @@
 | 1.3 | 空状态插画（无收藏 / 无结果 / 完成） | 3 | 1:1，≥800×800，单色可换 | `assets/illustrations/empty_*.webp` |
 | 1.4 | 品牌标记 | 1 | SVG 矢量，44×44 与 1024×1024 两版 | 替换 `BrandMark` |
 
-| 1.5 | 内容插图：景点 5 张 | 5 | 16:9，≥1600×900 | `assets/images/gd_klcc.webp` / `gd_merdeka` / `gd_tanjungaru` / `gd_tunkuabdulrahman` / `gd_peranakan`，media.json `images` 键为脚本 id |
-| 1.6 | 内容插图：特产/美食 5 张 | 5 | 1:1，≥1000×1000 | `assets/images/gd_bakkutteh.webp` / `gd_satay` / `gd_nyonya` / `gd_musangking` / `gd_pewter` |
+| 1.5 | 内容插图：景点/美食/手工艺/服务 24 篇 | 10 已有 + 14 待补 | 16:9，≥1600×900（美食/手工艺 1:1 亦可） | 已有：`gd_klcc` / `gd_merdeka` / `gd_tanjungaru` / `gd_tunkuabdulrahman` / `gd_peranakan` / `gd_bakkutteh` / `gd_satay` / `gd_nyonya` / `gd_musangking` / `gd_pewter`；待补：`gd_penanghill` / `gd_georgetown` / `gd_kekloksi` / `gd_stadthuys` / `gd_jonker` / `gd_kinabalu` / `gd_kuching` / `gd_nasilemak` / `gd_laksa` / `gd_tehtarik` / `gd_batik` / `gd_songket` / `gd_batuferringhi` / `gd_afamosa`，media.json `images` 键为脚本 id |
 
 > 风格要求：与现有 tokens 同一色系（绿松石 + 暖砂 + 赭红点缀），扁平 + 轻微肌理，
 > **不要**卡通人物大特写、不要 3D 渲染、不要写实照片堆叠 —— 会立刻破坏「专业文旅」的定位。
@@ -25,8 +24,8 @@
 
 ## 2. 音频（优先级 P0）
 
-当前 175 条内容里，可配音的句子共 **130 条**：常用表达 30 句 + 对话 46 条（20 问句 + 26 答句）
-+ 讲解句 54 句。命名与映射写在 `assets/content/media.json`：
+当前 642 条内容里，可配音的句子共 **723 条**：常用表达 90 句 + 对话 164 条（60 问句 + 104 答句）
++ 讲解句 129 句 + 随机问答 40 题 + 词表 300 词。命名与映射写在 `assets/content/media.json`：
 
 ```json
 { "audio": { "exp.polite.01": "assets/audio/exp_polite_01.mp3" } }
@@ -34,15 +33,17 @@
 
 | # | 素材 | 数量 | 规格 | 落位 |
 | --- | --- | --- | --- | --- |
-| 2.1 | 常用表达示范音 | 30 | 24kHz mono MP3，单条 ≤ 8s | `assets/audio/exp_<group>_<nn>.mp3`，键 = 内容 id |
-| 2.2 | 对话示范音 | 46 | 同上；问句与每个答句各一条 | `assets/audio/dlg_<scene>_<exchange>_<q-a1-a2>.mp3` |
-| 2.3 | 讲解句示范音 | 54 | 同上；语速 0.95×，句间留 350ms | `assets/audio/gd_<slug>_p<n>.mp3` |
-| 2.4 | 交互音效（可选） | 3 | ≤ 300ms，归一化到 −18 LUFS | 答对 / 答错 / 完成 |
+| 2.1 | 常用表达示范音 | 90 | 24kHz mono MP3，单条 ≤ 8s | `assets/audio/exp_<group>_<nn>.mp3`，键 = 内容 id |
+| 2.2 | 对话示范音 | 164 | 同上；问句与每个答句各一条 | `assets/audio/dlg_<scene>_<exchange>_<q-a1-a2>.mp3` |
+| 2.3 | 讲解句示范音 | 129 | 同上；语速 0.95×，句间留 350ms | `assets/audio/gd_<slug>_p<n>.mp3` |
+| 2.4 | 随机问答题干示范音 | 40 | 同上 | `assets/audio/qa_<id>.mp3`，键 = 内容 id |
+| 2.5 | 词表读音 | 300 | 同上，单条 ≤ 4s | `assets/audio/vocab_v<nnn>.mp3` |
+| 2.6 | 交互音效（可选） | 3 | ≤ 300ms，归一化到 −18 LUFS | 答对 / 答错 / 完成 |
 
 > 落地方式：把音频放进 `assets/audio/`，在 `media.json` 的 `audio` 表登记 id → 路径；
 > 页面按 id 查询，缺条目时回落到浏览器 TTS。录音要求**普通话播音级**，AI 朗读需母语者审听。
 >
-> **当前状态（演示版已生成）**：130 条全部由 Edge TTS 合成，共 3.2 MB，脚本 `tools/tts_build.py`：
+> **当前状态（演示版已生成）**：723 条全部由 Edge TTS 合成，共 12.6 MB，脚本 `tools/tts_build.py`：
 > 表达/问句用 `zh-CN-XiaoxiaoNeural`（女声，-10%），答句/讲解用 `zh-CN-YunxiNeural`（男声）。
 > 详情页已接「点句子即播」，Web 端走 `luyu_audio.js` 的 `Audio`，缺条目回落浏览器 TTS。
 > 这版音质只够内测演示——正式发布前请按上表替换为真人 / Azure 神经音（脚本 `--provider azure` 可直连），
