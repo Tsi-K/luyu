@@ -82,17 +82,34 @@
     audio.play();
   }
 
+  var ttsFinish = null;
+
+  /* 返回 Promise<boolean>：朗读结束 / 出错 / 被 stopTts 取消时才 resolve，
+   * Dart 侧用它来开关「播放中」动效。 */
   function tts(text, rate) {
-    if (!('speechSynthesis' in window)) return;
-    var utter = new SpeechSynthesisUtterance(String(text));
-    utter.lang = 'zh-CN';
-    utter.rate = rate || 1.0;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utter);
+    if (!('speechSynthesis' in window)) return Promise.resolve(false);
+    return new Promise(function (resolve) {
+      var done = false;
+      var finish = function (ok) {
+        if (done) return;
+        done = true;
+        if (ttsFinish === finish) ttsFinish = null;
+        resolve(ok);
+      };
+      ttsFinish = finish;
+      var utter = new SpeechSynthesisUtterance(String(text));
+      utter.lang = 'zh-CN';
+      utter.rate = rate || 1.0;
+      utter.onend = function () { finish(true); };
+      utter.onerror = function () { finish(false); };
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+    });
   }
 
   function stopTts() {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (ttsFinish) ttsFinish(false);
   }
 
   /* 播放一条 assets/audio 下的示范音（media.json 登记过的 mp3）。
@@ -264,6 +281,7 @@
     tts: tts,
     stopTts: stopTts,
     playUrl: playUrl,
+    stopAsset: stopAsset,
     startPcm: startPcm,
     stopPcm: stopPcm,
     supported: {

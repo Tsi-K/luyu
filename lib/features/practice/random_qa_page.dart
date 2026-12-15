@@ -13,6 +13,7 @@ import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/timer_ring.dart';
+import '../../design/widgets/playing_bars.dart';
 import '../follow_read/follow_read_bar.dart';
 import 'widgets/answer_reveal.dart';
 import 'widgets/rubric_panel.dart';
@@ -191,12 +192,20 @@ class _RandomQaPageState extends State<RandomQaPage> {
                             const SizedBox(width: AppSpace.sm),
                             AppTag(label: task.level, dense: true),
                             const Spacer(),
-                            IconButton(
-                              tooltip: context.t('detail.listen'),
-                              visualDensity: VisualDensity.compact,
-                              icon: Icon(Icons.volume_up_rounded,
-                                  size: 18, color: p.primary),
-                              onPressed: _play,
+                            ValueListenableBuilder<bool>(
+                              valueListenable: context.speech.playing,
+                              builder: (BuildContext context, bool speaking,
+                                  Widget? _) {
+                                return IconButton(
+                                  tooltip: context.t('detail.listen'),
+                                  visualDensity: VisualDensity.compact,
+                                  icon: speaking
+                                      ? const PlayingBars(size: 14)
+                                      : Icon(Icons.volume_up_rounded,
+                                          size: 18, color: p.primary),
+                                  onPressed: _play,
+                                );
+                              },
                             ),
                             if (practised)
                               AppTag(

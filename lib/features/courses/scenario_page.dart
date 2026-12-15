@@ -165,7 +165,7 @@ class _SceneRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    final bool done = context.learning.isItemDone('dlg.${scene.id}');
+    final bool done = context.learning.isItemDone(scene.id);
     return InkWell(
       onTap: () => Routes.openDialogue(context, scene),
       child: Container(

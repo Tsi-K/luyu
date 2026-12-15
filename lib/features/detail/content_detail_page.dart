@@ -15,13 +15,14 @@ import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/playing_bars.dart';
 import '../../design/widgets/section_header.dart';
 
 /// 通用详情页：表达 / 讲解稿 / 对话共用。
 ///
 /// 三条内容各自的数据形状不同，页面上真正不同的只有「正文块」，
 /// 标题、拼音、难度、译文、占位音这些骨架是共用的。
-class ContentDetailPage extends StatelessWidget {
+class ContentDetailPage extends StatefulWidget {
   const ContentDetailPage.expression({super.key, required ContentItem item})
       : item = item,
         script = null,
@@ -40,6 +41,18 @@ class ContentDetailPage extends StatelessWidget {
   final ContentItem? item;
   final GuideScript? script;
   final DialogueScene? scene;
+
+  @override
+  State<ContentDetailPage> createState() => _ContentDetailPageState();
+}
+
+class _ContentDetailPageState extends State<ContentDetailPage> {
+  ContentItem? get item => widget.item;
+  GuideScript? get script => widget.script;
+  DialogueScene? get scene => widget.scene;
+
+  /// 正在播放的内容 id（用于只给被点的那一行点亮播放动效）。
+  String? _playingMediaId;
 
   BoardId get _board {
     if (item != null) {
@@ -129,6 +142,7 @@ class ContentDetailPage extends StatelessWidget {
                     title: _title,
                     pinyin: context.settings.showPinyin ? _pinyin : '',
                     level: _level,
+                    playing: item != null && _playingMediaId == item!.id,
                     onPlay: item == null
                         ? null
                         : () => _play(context, item!.id, item!.text.zh),
@@ -162,6 +176,7 @@ class ContentDetailPage extends StatelessWidget {
         const _SubHeader(labelKey: 'detail.sentences'),
         _SentenceList(
           sentences: script!.sentences,
+          playingId: _playingMediaId,
           onPlay: (int index) => _play(
             context,
             script!.sentences[index].id,
@@ -174,6 +189,7 @@ class ContentDetailPage extends StatelessWidget {
       const _SubHeader(labelKey: 'detail.exchanges'),
       _ExchangeList(
         scene: scene!,
+        playingId: _playingMediaId,
         onPlay: (String id, String text) => _play(context, id, text),
       ),
     ];
@@ -251,25 +267,34 @@ class ContentDetailPage extends StatelessWidget {
     final SpeechPlayer speaker = context.speech;
     final String? asset =
         ContentScope.maybeOf(context)?.bundle.media.audioFor(mediaId);
-    if (asset != null && await speaker.playAsset(asset)) {
-      return;
+    if (mounted) {
+      setState(() => _playingMediaId = mediaId);
     }
-    if (speaker.supportsTts) {
-      await speaker.speak(text, rate: context.settings.speechRate);
-      return;
+    try {
+      if (asset != null && await speaker.playAsset(asset)) {
+        return;
+      }
+      if (speaker.supportsTts) {
+        await speaker.speak(text, rate: context.settings.speechRate);
+        return;
+      }
+      if (!context.mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(context.t('detail.playUnavailable')),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 2),
+          ),
+        );
+    } finally {
+      if (mounted && _playingMediaId == mediaId) {
+        setState(() => _playingMediaId = null);
+      }
     }
-    if (!context.mounted) {
-      return;
-    }
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(context.t('detail.playUnavailable')),
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 2),
-        ),
-      );
   }
 }
 
@@ -282,12 +307,14 @@ class _Hero extends StatelessWidget {
     required this.title,
     required this.pinyin,
     required this.level,
+    this.playing = false,
     this.onPlay,
   });
 
   final String title;
   final String pinyin;
   final String level;
+  final bool playing;
   final VoidCallback? onPlay;
 
   @override
@@ -316,7 +343,7 @@ class _Hero extends StatelessWidget {
             if (level.isNotEmpty) AppTag(label: level, dense: true),
             if (onPlay != null) ...<Widget>[
               const Spacer(),
-              _ListenButton(onTap: onPlay!),
+              _ListenButton(onTap: onPlay!, playing: playing),
             ],
           ],
         ),
@@ -328,9 +355,10 @@ class _Hero extends StatelessWidget {
 /// 「听一遍」：详情页唯一一个主动播放入口，用描边胶囊而不是实心按钮，
 /// 免得和页面主按钮抢视觉重量。
 class _ListenButton extends StatelessWidget {
-  const _ListenButton({required this.onTap});
+  const _ListenButton({required this.onTap, this.playing = false});
 
   final VoidCallback onTap;
+  final bool playing;
 
   @override
   Widget build(BuildContext context) {
@@ -340,22 +368,30 @@ class _ListenButton extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        child: Container(
+        child: AnimatedContainer(
+          duration: AppMotion.base,
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpace.md,
             vertical: AppSpace.xs,
           ),
           decoration: BoxDecoration(
+            color: playing ? p.primarySoft : Colors.transparent,
             borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(color: p.lineSoft, width: AppStroke.hair),
+            border: Border.all(
+              color: playing ? p.primary : p.lineSoft,
+              width: AppStroke.hair,
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(Icons.volume_up_outlined, size: 16, color: p.primary),
+              if (playing)
+                PlayingBars(size: 14, color: p.primary)
+              else
+                Icon(Icons.volume_up_outlined, size: 16, color: p.primary),
               const SizedBox(width: AppSpace.xxs),
               Text(
-                context.t('detail.listen'),
+                context.t(playing ? 'detail.playing' : 'detail.listen'),
                 style: context.tt.labelSmall?.copyWith(color: p.primary),
               ),
             ],
@@ -429,10 +465,15 @@ class _TranslationRow extends StatelessWidget {
 }
 
 class _SentenceList extends StatelessWidget {
-  const _SentenceList({required this.sentences, required this.onPlay});
+  const _SentenceList({
+    required this.sentences,
+    required this.onPlay,
+    this.playingId,
+  });
 
   final List<ContentItem> sentences;
   final void Function(int index) onPlay;
+  final String? playingId;
 
   @override
   Widget build(BuildContext context) {
@@ -507,10 +548,15 @@ class _SentenceList extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Icon(
-                      Icons.volume_up_outlined,
-                      size: 18,
-                      color: p.inkMuted,
+                    Padding(
+                      padding: const EdgeInsets.only(left: AppSpace.xs),
+                      child: sentences[i].id == playingId
+                          ? PlayingBars(size: 16, color: p.primary)
+                          : Icon(
+                              Icons.volume_up_outlined,
+                              size: 18,
+                              color: p.inkMuted,
+                            ),
                     ),
                   ],
                 ),
@@ -523,10 +569,15 @@ class _SentenceList extends StatelessWidget {
 }
 
 class _ExchangeList extends StatelessWidget {
-  const _ExchangeList({required this.scene, required this.onPlay});
+  const _ExchangeList({
+    required this.scene,
+    required this.onPlay,
+    this.playingId,
+  });
 
   final DialogueScene scene;
   final void Function(String id, String text) onPlay;
+  final String? playingId;
 
   @override
   Widget build(BuildContext context) {
@@ -543,6 +594,7 @@ class _ExchangeList extends StatelessWidget {
             pinyin: exchanges[i].prompt.text.pinyin,
             en: exchanges[i].prompt.text.en,
             first: true,
+            playing: '${exchanges[i].id}.q' == playingId,
             onTap: () =>
                 onPlay('${exchanges[i].id}.q', exchanges[i].prompt.text.zh),
           ),
@@ -553,6 +605,7 @@ class _ExchangeList extends StatelessWidget {
               pinyin: exchanges[i].answers[j].text.pinyin,
               en: exchanges[i].answers[j].text.en,
               first: j == 0,
+              playing: '${exchanges[i].id}.a${j + 1}' == playingId,
               onTap: () => onPlay(
                 '${exchanges[i].id}.a${j + 1}',
                 exchanges[i].answers[j].text.zh,
@@ -573,6 +626,7 @@ class _Bubble extends StatelessWidget {
     required this.en,
     required this.first,
     required this.onTap,
+    this.playing = false,
   });
 
   /// question / answer：只决定对齐与强调色，不改变语义。
@@ -581,6 +635,7 @@ class _Bubble extends StatelessWidget {
   final String pinyin;
   final String en;
   final bool first;
+  final bool playing;
   final VoidCallback onTap;
 
   @override
@@ -652,6 +707,10 @@ class _Bubble extends StatelessWidget {
                       height: 1.55,
                     ),
                   ),
+                  if (playing) ...<Widget>[
+                    const SizedBox(height: AppSpace.xs),
+                    PlayingBars(size: 14, color: isAsk ? p.primary : p.ink),
+                  ],
                   if (pinyin.isNotEmpty) ...<Widget>[
                     const SizedBox(height: 3),
                     Text(

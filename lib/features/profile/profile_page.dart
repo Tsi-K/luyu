@@ -8,9 +8,10 @@ import '../../core/update_checker.dart';
 
 import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
+import '../../content/content_models.dart';
+import '../../content/content_repository.dart';
+import '../../content/content_scope.dart';
 import '../../core/router.dart';
-import '../../data/mock_data.dart';
-import '../../data/models.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
@@ -34,11 +35,10 @@ class ProfilePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     final LocalAccount? account = context.account.account;
-    final List<Vocab> saved = context.learning.savedVocabIds.isEmpty
-        ? const <Vocab>[]
-        : MockData.vocab
-            .where((Vocab v) => context.learning.isSaved(v.id))
-            .toList(growable: false);
+    final ContentLoadResult content = ContentScope.of(context);
+    final List<LexiconEntry> saved = content.bundle.lexicon.entries
+        .where((LexiconEntry e) => context.learning.isSaved(e.id))
+        .toList(growable: false);
 
     return Scaffold(
       backgroundColor: p.canvas,
@@ -87,7 +87,9 @@ class ProfilePage extends StatelessWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                MockData.learnerRole,
+                                account == null || account.city.isEmpty
+                                    ? context.t('account.missing')
+                                    : '${account.city} · ${account.level}',
                                 style: context.tt.bodySmall?.copyWith(
                                   color: p.inkSecondary,
                                 ),
@@ -98,13 +100,8 @@ class ProfilePage extends StatelessWidget {
                                 runSpacing: AppSpace.xs,
                                 children: <Widget>[
                                   AppTag(
-                                    label: context.t('profile.role'),
+                                    label: account?.level ?? 'A0',
                                     dense: true,
-                                  ),
-                                  AppTag(
-                                    label: 'HSK 1 · A1',
-                                    dense: true,
-                                    tone: AppTagTone.sand,
                                   ),
                                   AppTag(
                                     label:
@@ -190,7 +187,8 @@ class ProfilePage extends StatelessWidget {
                         Expanded(
                           child: Center(
                             child: MetricBlock(
-                              value: '${context.learning.completedSceneCount}',
+                              value:
+                                  '${context.learning.doneItemsUnder('dlg.')}',
                               unit: '',
                               label: context.t('progress.scenesDone'),
                             ),
@@ -202,17 +200,17 @@ class ProfilePage extends StatelessWidget {
 
                   // --- 收藏的生词 ----------------------------------------
                   SectionHeader(
-                    title: '我的生词本',
+                    title: context.t('profile.savedWords'),
                     subtitle: '${saved.length} ${context.t('common.words')}',
                     actionLabel: context.t('common.viewAll'),
                     onAction: () => Routes.openVocab(context),
                   ),
                   if (saved.isEmpty)
                     AppEmptyState(
-                      title: '还没有收藏的生词',
-                      message: '在场景课里点「认识了」，卡片就会收进这里。',
-                      actionLabel: context.t('nav.courses'),
-                      onAction: () => Routes.openCourses(context),
+                      title: context.t('profile.emptyTitle'),
+                      message: context.t('profile.emptyMessage'),
+                      actionLabel: context.t('profile.emptyAction'),
+                      onAction: () => Routes.openVocab(context),
                       illustrationHeight: 104,
                     )
                   else
@@ -225,8 +223,11 @@ class ProfilePage extends StatelessWidget {
                           for (int i = 0; i < saved.length && i < 4; i++)
                             AppListTile(
                               title: saved[i].zh,
-                              subtitle:
-                                  '${saved[i].pinyin} · ${saved[i].meaning(context.language)}',
+                              subtitle: <String>[
+                                if (saved[i].pinyin.isNotEmpty)
+                                  saved[i].pinyin,
+                                _meaning(saved[i], context.language),
+                              ].where((String e) => e.isNotEmpty).join(' · '),
                               leading: AppTileGlyph(
                                 icon: Icons.style_outlined,
                                 size: 36,
@@ -239,17 +240,14 @@ class ProfilePage extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(
                                 vertical: AppSpace.md,
                               ),
-                              onTap: () => Routes.openVocab(
-                                context,
-                                sceneId: saved[i].sceneId,
-                              ),
+                              onTap: () => Routes.openVocab(context),
                             ),
                         ],
                       ),
                     ),
 
                   // --- 设置入口 ------------------------------------------
-                  const SectionHeader(title: '偏好'),
+                  SectionHeader(title: context.t('profile.preferences')),
                   AppCard(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpace.lg,
@@ -268,7 +266,7 @@ class ProfilePage extends StatelessWidget {
                             size: 20,
                           ),
                           showDivider: true,
-                          onTap: () => Routes.openSettings(context),
+                          onTap: () => _pickLanguage(context),
                         ),
                         AppListTile(
                           leading: AppTileGlyph(
@@ -286,14 +284,14 @@ class ProfilePage extends StatelessWidget {
                             size: 20,
                           ),
                           showDivider: false,
-                          onTap: () => Routes.openSettings(context),
+                          onTap: () => _pickTheme(context),
                         ),
                       ],
                     ),
                   ),
 
                   // --- 关于 ---------------------------------------------
-                  const SectionHeader(title: '关于'),
+                  SectionHeader(title: context.t('profile.about')),
                   AppCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,6 +354,112 @@ class ProfilePage extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Future<void> _pickLanguage(BuildContext context) {
+    final AppPalette p = context.palette;
+    final AppLanguage current = context.language;
+    return showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: p.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+      ),
+      builder: (BuildContext ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.lg,
+              AppSpace.lg,
+              AppSpace.lg,
+              AppSpace.md,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  context.t('profile.language'),
+                  style: context.tt.titleSmall,
+                ),
+                const SizedBox(height: AppSpace.xs),
+                for (final AppLanguage lang in AppLanguage.values)
+                  AppListTile(
+                    title: lang.nativeLabel,
+                    trailing: lang == current
+                        ? Icon(
+                            Icons.check_circle_rounded,
+                            size: 20,
+                            color: p.primary,
+                          )
+                        : null,
+                    showDivider: lang != AppLanguage.values.last,
+                    onTap: () {
+                      context.settings.setLanguage(lang);
+                      Navigator.of(ctx).pop();
+                    },
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _pickTheme(BuildContext context) {
+    final AppPalette p = context.palette;
+    final ThemeMode current = context.settings.themeMode;
+    final List<(ThemeMode, String)> options = <(ThemeMode, String)>[
+      (ThemeMode.system, context.t('profile.themeSystem')),
+      (ThemeMode.light, context.t('profile.themeLight')),
+      (ThemeMode.dark, context.t('profile.themeDark')),
+    ];
+    return showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: p.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+      ),
+      builder: (BuildContext ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.lg,
+              AppSpace.lg,
+              AppSpace.lg,
+              AppSpace.md,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(context.t('profile.theme'), style: context.tt.titleSmall),
+                const SizedBox(height: AppSpace.xs),
+                for (int i = 0; i < options.length; i++)
+                  AppListTile(
+                    title: options[i].$2,
+                    trailing: options[i].$1 == current
+                        ? Icon(
+                            Icons.check_circle_rounded,
+                            size: 20,
+                            color: p.primary,
+                          )
+                        : null,
+                    showDivider: i < options.length - 1,
+                    onTap: () {
+                      context.settings.setThemeMode(options[i].$1);
+                      Navigator.of(ctx).pop();
+                    },
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -484,5 +588,18 @@ class _Dash extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(width: AppStroke.hair, height: 36, color: color);
+  }
+}
+
+String _meaning(LexiconEntry entry, AppLanguage language) {
+  switch (language) {
+    case AppLanguage.zh:
+      return entry.en.isNotEmpty ? entry.en : entry.ms;
+    case AppLanguage.en:
+      return entry.en.isNotEmpty ? entry.en : entry.ms;
+    case AppLanguage.ms:
+      return entry.ms.isNotEmpty
+          ? entry.ms
+          : (entry.en.isNotEmpty ? entry.en : entry.zh);
   }
 }

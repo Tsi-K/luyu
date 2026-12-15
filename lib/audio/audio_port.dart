@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 
 /// ============================================================================
 /// 录音与示范音端口
@@ -84,6 +84,12 @@ abstract interface class RecorderPort {
 /// 示范音播放器：首版用浏览器 / 系统的语音合成读句子，音频文件到位后再换。
 abstract interface class SpeechPlayer {
   bool get supportsTts;
+
+  /// 是否正在出声（示范音或朗读）。界面用它显示「播放中」动效。
+  ///
+  /// 句子的播放可能持续数秒，[speak] / [playAsset] 的 Future 在声音播完
+  /// （或失败、被下一次播放打断）时才完成，页面据此点亮动效。
+  ValueListenable<bool> get playing;
 
   Future<void> speak(String text, {double rate = 1.0});
 

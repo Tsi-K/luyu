@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:js_interop';
-import 'dart:typed_data';
 import 'dart:js_interop_unsafe';
+
+import 'package:flutter/foundation.dart';
 
 import 'audio_port.dart';
 
@@ -35,9 +36,16 @@ class _Api {
   /// 浏览器侧拒绝（权限被拒、设备被占用、浏览器不支持）时 JS 会 throw 或
   /// reject Promise；这里统一收敛成 null，由调用方降级成「不可用」状态，
   /// 不让异常冒到 UI 层变成红屏。
-  Future<Object?> call(String name, [JSAny? arg]) async {
+  Future<Object?> call(String name, [JSAny? arg1, JSAny? arg2]) async {
     try {
-      final JSAny? res = raw.callMethod<JSAny?>(name.toJS, arg);
+      final JSAny? res;
+      if (arg2 != null) {
+        res = raw.callMethod<JSAny?>(name.toJS, arg1, arg2);
+      } else if (arg1 != null) {
+        res = raw.callMethod<JSAny?>(name.toJS, arg1);
+      } else {
+        res = raw.callMethod<JSAny?>(name.toJS);
+      }
       if (res is JSPromise<JSAny?>) {
         final JSAny? value = await res.toDart;
         return value?.dartify();
@@ -192,10 +200,27 @@ class WebRecorder implements RecorderPort {
 }
 
 class WebSpeechPlayer implements SpeechPlayer {
+  final ValueNotifier<bool> _playing = ValueNotifier<bool>(false);
+  int _token = 0;
+
+  @override
+  ValueListenable<bool> get playing => _playing;
+
   @override
   bool get supportsTts {
     final JSObject? raw = _apiObject();
     return raw != null && _Api(raw).supported('tts');
+  }
+
+  void _begin() {
+    _token += 1;
+    _playing.value = true;
+  }
+
+  void _end(int token) {
+    if (token == _token) {
+      _playing.value = false;
+    }
   }
 
   @override
@@ -204,7 +229,14 @@ class WebSpeechPlayer implements SpeechPlayer {
     if (raw == null) {
       return;
     }
-    _Api(raw).fire('tts', text.toJS, rate.toJS);
+    final int token = ++_token;
+    _playing.value = true;
+    try {
+      // JS 侧返回 Promise，朗读结束 / 出错 / 被取消时才 resolve。
+      await _Api(raw).call('tts', text.toJS, rate.toJS);
+    } finally {
+      _end(token);
+    }
   }
 
   @override
@@ -216,14 +248,23 @@ class WebSpeechPlayer implements SpeechPlayer {
     // Flutter Web 把声明的 assets 再挂到 `assets/` 下：
     // `assets/audio/x.mp3`（pubspec key）→ 实际 URL `assets/assets/audio/x.mp3`。
     final String url = 'assets/$assetPath';
-    return await _Api(raw).call('playUrl', url.toJS) == true;
+    _begin();
+    final int token = _token;
+    try {
+      return await _Api(raw).call('playUrl', url.toJS) == true;
+    } finally {
+      _end(token);
+    }
   }
 
   @override
   Future<void> stop() async {
+    _token += 1;
+    _playing.value = false;
     final JSObject? raw = _apiObject();
     if (raw != null) {
       _Api(raw).fire('stopTts');
+      _Api(raw).fire('stopAsset');
     }
   }
 }

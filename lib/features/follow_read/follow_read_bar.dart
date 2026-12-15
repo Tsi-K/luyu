@@ -13,6 +13,7 @@ import '../../content/content_scope.dart';
 import '../../content/content_repository.dart';
 import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
+import '../../design/widgets/playing_bars.dart';
 import '../../design/widgets/app_card.dart';
 
 /// ============================================================================
@@ -265,11 +266,19 @@ class _FollowReadBarState extends State<FollowReadBar> {
     final bool playing = state == RecorderState.playing;
     final bool hasClip = _clip != null;
 
-    final Widget demo = TextButton.icon(
-      onPressed: _demo,
-      icon: const Icon(Icons.graphic_eq_rounded, size: 18),
-      label: Text(context.t('follow.demo')),
-      style: TextButton.styleFrom(foregroundColor: p.primary),
+    final SpeechPlayer? speech = _speech;
+    final Widget demo = ValueListenableBuilder<bool>(
+      valueListenable: speech?.playing ?? ValueNotifier<bool>(false),
+      builder: (BuildContext context, bool speaking, Widget? _) {
+        return TextButton.icon(
+          onPressed: _demo,
+          icon: speaking
+              ? const PlayingBars(size: 14)
+              : const Icon(Icons.graphic_eq_rounded, size: 18),
+          label: Text(context.t('follow.demo')),
+          style: TextButton.styleFrom(foregroundColor: p.primary),
+        );
+      },
     );
 
     final Widget recordButton = FilledButton.icon(

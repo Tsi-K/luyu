@@ -1,18 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_scope.dart';
-import '../../core/glyphs.dart';
 import '../../core/router.dart';
 import '../../content/content_models.dart';
 import '../../content/guide_photo.dart';
 import '../../content/content_scope.dart';
-import '../../data/mock_data.dart';
-import '../../data/models.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_list_tile.dart';
-import '../../design/widgets/app_progress.dart';
 import '../../design/widgets/placeholders.dart';
 import '../../design/widgets/section_header.dart';
 import 'board_grid.dart';
@@ -45,6 +41,9 @@ class HomePage extends StatelessWidget {
     final GuideScript resumeScript = content.guide.scripts.first;
     final List<DialogueScene> recommended =
         content.dialogue.scenes.take(6).toList(growable: false);
+    final int doneScenes = content.dialogue.scenes
+        .where((DialogueScene s) => learning.isItemDone(s.id))
+        .length;
 
     final DateTime now = DateTime.now();
     final String dateLine =
@@ -195,56 +194,52 @@ class HomePage extends StatelessWidget {
             ),
             const SizedBox(height: AppSpace.section),
 
-            // --- 今日任务 -------------------------------------------------
+            // --- 今日学习 -------------------------------------------------
             SectionHeader(
               title: context.t('home.todayTask'),
               kicker: context.t('common.today'),
-              subtitle: learning.todayProgress >= 1
-                  ? context.t('home.allDone')
-                  : '${context.t('home.todayProgress')} '
-                      '${(learning.todayProgress * 100).round()}%',
+              subtitle: context.t('home.localOnly'),
             ),
             AppCard(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.lg,
-                AppSpace.lg,
-                AppSpace.lg,
-                AppSpace.xs,
-              ),
+              padding: const EdgeInsets.all(AppSpace.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  AppProgressBar(
-                    value: learning.todayProgress,
-                    height: 6,
-                    label: context.t('home.todayProgress'),
-                    trailing:
-                        '${learning.todayDoneMinutes} / ${_totalTaskMinutes()} '
-                        '${context.t('common.minutes')}',
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: MetricBlock(
+                          value: '${learning.todayMinutes}',
+                          unit: context.t('common.minutes'),
+                          label: context.t('home.todayMinutes'),
+                          color: p.primary,
+                        ),
+                      ),
+                      Container(
+                        width: AppStroke.hair,
+                        height: 34,
+                        color: p.line,
+                      ),
+                      Expanded(
+                        child: Center(
+                          child: MetricBlock(
+                            value: '${learning.todayActions}',
+                            unit: context.t('common.times'),
+                            label: context.t('home.todayActions'),
+                            color: p.clay,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: AppSpace.md),
-                  for (int i = 0; i < MockData.todayTasks.length; i++)
-                    AppListTile(
-                      title: MockData.todayTasks[i].title,
-                      subtitle: MockData.todayTasks[i].meta,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpace.md,
-                      ),
-                      showDivider: i < MockData.todayTasks.length - 1,
-                      leading: AppTileGlyph(
-                        icon: glyphFor(MockData.todayTasks[i].iconKey),
-                        color: learning.isTaskDone(MockData.todayTasks[i].id)
-                            ? p.success
-                            : p.primary,
-                        size: 38,
-                      ),
-                      trailing: _TaskCheck(
-                        done: learning.isTaskDone(MockData.todayTasks[i].id),
-                        onTap: () =>
-                            learning.toggleTask(MockData.todayTasks[i].id),
-                      ),
-                      onTap: () => _openTask(context, MockData.todayTasks[i]),
+                  Text(
+                    context.t('home.recordHint'),
+                    style: context.tt.labelSmall?.copyWith(
+                      color: p.inkMuted,
+                      height: 1.6,
                     ),
+                  ),
                 ],
               ),
             ),
@@ -291,7 +286,7 @@ class HomePage extends StatelessWidget {
                     tone: AppCardTone.muted,
                     padding: const EdgeInsets.all(AppSpace.lg),
                     child: MetricBlock(
-                      value: '${learning.completedSceneCount}',
+                      value: '$doneScenes',
                       unit: '/ ${content.dialogue.scenes.length}',
                       label: context.t('progress.scenesDone'),
                       color: p.clay,
@@ -313,33 +308,6 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  static int _totalTaskMinutes() {
-    int sum = 0;
-    for (final TaskItem t in MockData.todayTasks) {
-      sum += t.minutes;
-    }
-    return sum;
-  }
-
-  static void _openTask(BuildContext context, TaskItem task) {
-    switch (task.id) {
-      case 't_vocab':
-        Routes.openVocab(context);
-        break;
-      case 't_dialogue':
-        Routes.openDialogue(
-          context,
-          ContentScope.of(context).bundle.dialogue.scenes.first,
-        );
-        break;
-      case 't_quiz':
-        Routes.openRandomQa(context);
-        break;
-      default:
-        Routes.openCourses(context);
-        break;
-    }
-  }
 }
 
 /// 继续学习卡片：真实讲解稿封面 + 标题。
@@ -491,39 +459,6 @@ class _DialogueMiniCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// 任务勾选按钮。
-class _TaskCheck extends StatelessWidget {
-  const _TaskCheck({required this.done, required this.onTap});
-
-  final bool done;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: AppMotion.fast,
-        width: 28,
-        height: 28,
-        decoration: BoxDecoration(
-          color: done ? p.success : Colors.transparent,
-          borderRadius: BorderRadius.circular(9),
-          border: Border.all(
-            color: done ? p.success : p.line,
-            width: AppStroke.thick,
-          ),
-        ),
-        child: done
-            ? Icon(Icons.check_rounded, size: 18, color: p.inkInverse)
-            : const SizedBox.shrink(),
       ),
     );
   }

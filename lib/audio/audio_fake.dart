@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import 'audio_port.dart';
 
 /// ============================================================================
@@ -105,21 +107,41 @@ class FakeRecorder implements RecorderPort {
 
 /// 语音合成 Fake：记录读过的句子，方便断言「点示范音确实调了朗读」。
 class FakeSpeechPlayer implements SpeechPlayer {
-  FakeSpeechPlayer({this.supportsTts = true});
+  FakeSpeechPlayer({this.supportsTts = true, this.delay = Duration.zero});
 
   @override
   final bool supportsTts;
 
+  /// 模拟播放时长：测试可用它观察「播放中」状态。
+  final Duration delay;
+
   final List<String> spoken = <String>[];
   final List<String> playedAssets = <String>[];
   bool _stopped = false;
+  final ValueNotifier<bool> _playing = ValueNotifier<bool>(false);
+  int _token = 0;
 
   bool get wasStopped => _stopped;
+
+  @override
+  ValueListenable<bool> get playing => _playing;
+
+  Future<void> _hold(int token) async {
+    if (delay > Duration.zero) {
+      await Future<void>.delayed(delay);
+    }
+    if (token == _token) {
+      _playing.value = false;
+    }
+  }
 
   @override
   Future<bool> playAsset(String assetPath) async {
     playedAssets.add(assetPath);
     _stopped = false;
+    final int token = ++_token;
+    _playing.value = true;
+    await _hold(token);
     return true;
   }
 
@@ -127,10 +149,15 @@ class FakeSpeechPlayer implements SpeechPlayer {
   Future<void> speak(String text, {double rate = 1.0}) async {
     spoken.add(text);
     _stopped = false;
+    final int token = ++_token;
+    _playing.value = true;
+    await _hold(token);
   }
 
   @override
   Future<void> stop() async {
     _stopped = true;
+    _token += 1;
+    _playing.value = false;
   }
 }

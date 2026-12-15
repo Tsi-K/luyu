@@ -28,7 +28,7 @@ class CoursesPage extends StatefulWidget {
 
 class _CoursesPageState extends State<CoursesPage> {
   final TextEditingController _search = TextEditingController();
-  String? _topic;
+  String? _group;
   String? _level;
 
   @override
@@ -38,7 +38,7 @@ class _CoursesPageState extends State<CoursesPage> {
   }
 
   bool get _hasFilter =>
-      _search.text.trim().isNotEmpty || _topic != null || _level != null;
+      _search.text.trim().isNotEmpty || _group != null || _level != null;
 
   List<DialogueScene> _filter(List<DialogueScene> all) {
     final String q = _search.text.trim().toLowerCase();
@@ -47,31 +47,45 @@ class _CoursesPageState extends State<CoursesPage> {
           s.title.zh.toLowerCase().contains(q) ||
           s.title.en.toLowerCase().contains(q) ||
           _topicLabel(s.topic).contains(q);
-      final bool byTopic = _topic == null || s.topic == _topic;
+      final bool byGroup = _group == null || _groupOf(s.topic) == _group;
       final bool byLevel = _level == null || s.level == _level;
-      return byQuery && byTopic && byLevel;
+      return byQuery && byGroup && byLevel;
     }).toList(growable: false);
   }
 
-  static const List<String> _topicOrder = <String>[
-    'directions',
-    'checkin',
-    'room',
+  static const List<String> _groupOrder = <String>[
+    'travel',
+    'stay',
     'dining',
-    'food',
-    'shopping',
-    'payment',
-    'pickup',
-    'taxi',
-    'clinic',
-    'bank',
-    'time',
+    'money',
+    'other',
   ];
+
+  String _groupOf(String topic) {
+    switch (topic) {
+      case 'directions':
+      case 'taxi':
+      case 'pickup':
+        return 'travel';
+      case 'checkin':
+      case 'room':
+        return 'stay';
+      case 'food':
+      case 'dining':
+        return 'dining';
+      case 'shopping':
+      case 'payment':
+      case 'bank':
+        return 'money';
+      default:
+        return 'other';
+    }
+  }
 
   void _clear() {
     setState(() {
       _search.clear();
-      _topic = null;
+      _group = null;
       _level = null;
     });
   }
@@ -81,11 +95,12 @@ class _CoursesPageState extends State<CoursesPage> {
     final AppPalette p = context.palette;
     final ContentLoadResult content = ContentScope.of(context);
     final Set<String> present = <String>{
-      for (final DialogueScene s in content.bundle.dialogue.scenes) s.topic,
+      for (final DialogueScene s in content.bundle.dialogue.scenes)
+        _groupOf(s.topic),
     };
-    final List<String> topics = <String>[
-      for (final String t in _topicOrder)
-        if (present.contains(t)) t,
+    final List<String> groups = <String>[
+      for (final String g in _groupOrder)
+        if (present.contains(g)) g,
     ];
     final List<DialogueScene> scenes = _filter(content.bundle.dialogue.scenes);
 
@@ -97,7 +112,7 @@ class _CoursesPageState extends State<CoursesPage> {
           children: <Widget>[
             AppTopBar(
               title: context.t('course.title'),
-              subtitle: '情景对话 · 点开即可逐句听',
+              subtitle: context.t('course.subtitle'),
               back: !widget.embedded,
               border: false,
             ),
@@ -180,17 +195,17 @@ class _CoursesPageState extends State<CoursesPage> {
                   children: <Widget>[
                     AppChoiceChip(
                       label: context.t('common.all'),
-                      selected: _topic == null,
-                      onTap: () => setState(() => _topic = null),
+                      selected: _group == null,
+                      onTap: () => setState(() => _group = null),
                     ),
-                    for (final String topic in topics)
+                    for (final String group in groups)
                       Padding(
                         padding: const EdgeInsets.only(left: AppSpace.sm),
                         child: AppChoiceChip(
-                          label: _topicLabel(topic),
-                          selected: _topic == topic,
+                          label: context.t('course.group.$group'),
+                          selected: _group == group,
                           onTap: () => setState(
-                            () => _topic = _topic == topic ? null : topic,
+                            () => _group = _group == group ? null : group,
                           ),
                         ),
                       ),
@@ -224,8 +239,9 @@ class _CoursesPageState extends State<CoursesPage> {
               child: scenes.isEmpty
                   ? AppEmptyState(
                       title: context.t('course.empty'),
-                      message: '试试清空筛选，或换一个主题',
-                      actionLabel: _hasFilter ? '清空筛选' : null,
+                      message: context.t('course.emptyHint'),
+                      actionLabel:
+                          _hasFilter ? context.t('course.clearFilter') : null,
                       onAction: _hasFilter ? _clear : null,
                     )
                   : ContentFrame(
@@ -321,7 +337,7 @@ class _DialogueRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    final bool done = context.learning.isItemDone('dlg.${scene.id}');
+    final bool done = context.learning.isItemDone(scene.id);
 
     return AppCard(
       padding: EdgeInsets.zero,
@@ -366,7 +382,7 @@ class _DialogueRow extends StatelessWidget {
                         const Spacer(),
                         if (done)
                           AppTag(
-                            label: '已学',
+                            label: context.t('course.learned'),
                             tone: AppTagTone.success,
                             dense: true,
                           ),
@@ -399,7 +415,7 @@ class _DialogueRow extends StatelessWidget {
                             size: 14, color: p.primary),
                         const SizedBox(width: 4),
                         Text(
-                          '示范音已接入',
+                          context.t('course.audioReady'),
                           style:
                               context.tt.labelSmall?.copyWith(color: p.primary),
                         ),
@@ -408,7 +424,7 @@ class _DialogueRow extends StatelessWidget {
                             size: 13, color: p.inkMuted),
                         const SizedBox(width: 3),
                         Text(
-                          '${scene.exchanges.length} 组',
+                          '${scene.exchanges.length} ${context.t('board.unit.exchanges')}',
                           style: context.tt.labelSmall
                               ?.copyWith(color: p.inkMuted),
                         ),

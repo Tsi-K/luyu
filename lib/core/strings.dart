@@ -56,6 +56,7 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'common.all': <String>['全部', 'All', 'Semua'],
   'common.retry': <String>['重试', 'Retry', 'Cuba lagi'],
   'common.minutes': <String>['分钟', 'min', 'minit'],
+  'common.times': <String>['次', 'times', 'kali'],
   'common.words': <String>['词', 'words', 'perkataan'],
   'common.viewAll': <String>['查看全部', 'View all', 'Lihat semua'],
   'common.learned': <String>['已掌握', 'Learned', 'Dikuasai'],
@@ -138,7 +139,27 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Let’s practise today',
     'Mari berlatih hari ini'
   ],
-  'home.todayTask': <String>['今日任务', 'Today’s tasks', 'Tugasan hari ini'],
+  'home.todayTask': <String>['今日学习', 'Study today', 'Belajar hari ini'],
+  'home.todayMinutes': <String>[
+    '学习时长',
+    'Study time',
+    'Masa belajar'
+  ],
+  'home.todayActions': <String>[
+    '学习动作',
+    'Activities',
+    'Aktiviti'
+  ],
+  'home.recordHint': <String>[
+    '每日学习时长与动作数都来自本机真实学习记录，数据只保存在这台设备上。',
+    'Daily minutes and activities come from real study actions saved on this device only.',
+    'Masa dan aktiviti harian datang daripada rekod sebenar yang disimpan pada peranti ini sahaja.'
+  ],
+  'home.localOnly': <String>[
+    '记录只保存在本机',
+    'Saved on this device',
+    'Disimpan pada peranti ini'
+  ],
   'home.todayProgress': <String>['今日完成度', 'Today', 'Hari ini'],
   'home.resume': <String>[
     '继续上次的课',
@@ -146,7 +167,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Sambung pelajaran'
   ],
   'home.recommend': <String>['为你推荐', 'Recommended', 'Disyorkan'],
-  'home.weekGoal': <String>['本周目标', 'Weekly goal', 'Sasaran mingguan'],
+  'home.weekGoal': <String>[
+    '近七日学习',
+    'Last 7 days',
+    '7 hari lepas'
+  ],
   'home.streak': <String>['连续学习', 'Streak', 'Berturut-turut'],
   'home.days': <String>['天', 'days', 'hari'],
   'home.allDone': <String>[
@@ -156,6 +181,42 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
 
   // 课程
+  'course.clearFilter': <String>[
+    '清空筛选',
+    'Clear filters',
+    'Kosongkan penapis'
+  ],
+  'course.learned': <String>['已学', 'Learned', 'Dipelajari'],
+  'course.audioReady': <String>[
+    '示范音已接入',
+    'Audio ready',
+    'Audio sedia'
+  ],
+  'course.group.travel': <String>[
+    '出行与接送',
+    'Travel & transfers',
+    'Perjalanan & pemindahan'
+  ],
+  'course.group.stay': <String>[
+    '住宿服务',
+    'Stay & hotel',
+    'Penginapan & hotel'
+  ],
+  'course.group.dining': <String>[
+    '餐饮点单',
+    'Food & dining',
+    'Makanan & minuman'
+  ],
+  'course.group.money': <String>[
+    '购物与金融',
+    'Shopping & money',
+    'Membeli-belah & kewangan'
+  ],
+  'course.group.other': <String>[
+    '其他场景',
+    'Other scenes',
+    'Senario lain'
+  ],
   'course.title': <String>['场景课', 'Scene lessons', 'Pelajaran senario'],
   'course.subtitle': <String>[
     '按岗位与主题筛选',
@@ -280,6 +341,16 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Penyiapan senario'
   ],
   'progress.empty': <String>['还没有学习记录', 'No records yet', 'Belum ada rekod'],
+  'progress.notStarted': <String>[
+    '未开始',
+    'Not started',
+    'Belum mula'
+  ],
+  'progress.boardsHint': <String>[
+    '打开详情即计入「已看」',
+    'Opening a detail counts as seen',
+    'Membuka butiran dikira dilihat'
+  ],
   'progress.oral': <String>['口语训练', 'Spoken practice', 'Latihan lisan'],
   'progress.oralPractised': <String>[
     '练过的题',
@@ -382,6 +453,31 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'profile.themeLight': <String>['浅色', 'Light', 'Cerah'],
   'profile.themeDark': <String>['深色', 'Dark', 'Gelap'],
   'profile.textSize': <String>['正文字号', 'Text size', 'Saiz teks'],
+  'profile.savedWords': <String>[
+    '我的生词本',
+    'My wordbook',
+    'Senarai perkataan saya'
+  ],
+  'profile.emptyTitle': <String>[
+    '还没有收录生词',
+    'No words saved yet',
+    'Belum ada perkataan disimpan'
+  ],
+  'profile.emptyMessage': <String>[
+    '在「生词本」里点「收录词语」把想背的词加进来；跟读、复习时点「认识了」也会自动收录。',
+    'Open Wordbook and tap “Add words” to save words to review. Marking a word as known also saves it.',
+    'Buka Senarai perkataan dan tekan “Tambah perkataan” untuk menyimpan perkataan ulang kaji.'
+  ],
+  'profile.emptyAction': <String>[
+    '去生词本',
+    'Open wordbook',
+    'Buka senarai perkataan'
+  ],
+  'profile.preferences': <String>[
+    '偏好设置',
+    'Preferences',
+    'Tetapan pilihan'
+  ],
   'profile.about': <String>['关于旅语', 'About Luyu', 'Tentang Luyu'],
   'profile.aboutBody': <String>[
     '旅语是一个职业中文学习工具：内容按岗位与场景组织，目前为测试版，使用演示语料与合成配音。',
@@ -526,6 +622,7 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Jawapan pilihan'
   ],
   'detail.listen': <String>['听一遍', 'Listen', 'Dengar'],
+  'detail.playing': <String>['播放中', 'Playing', 'Sedang main'],
   'detail.playUnavailable': <String>[
     '当前设备无法播放这段素材',
     'Audio cannot be played on this device',

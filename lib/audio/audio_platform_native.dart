@@ -32,8 +32,13 @@ SpeechPlayer createSpeechPlayer() =>
     _isWidgetTest ? _UnavailableSpeech() : _NativeSpeech();
 
 class _UnavailableSpeech implements SpeechPlayer {
+  final ValueNotifier<bool> _playing = ValueNotifier<bool>(false);
+
   @override
   bool get supportsTts => false;
+
+  @override
+  ValueListenable<bool> get playing => _playing;
 
   @override
   Future<void> speak(String text, {double rate = 1.0}) async {}
@@ -206,6 +211,18 @@ class _NativeSpeech implements SpeechPlayer {
   FlutterTts? _tts;
   AudioPlayer? _player;
   bool _init = false;
+  final ValueNotifier<bool> _playing = ValueNotifier<bool>(false);
+  int _token = 0;
+  Completer<void>? _assetDone;
+
+  @override
+  ValueListenable<bool> get playing => _playing;
+
+  void _setPlaying(bool value, int token) {
+    if (_token == token) {
+      _playing.value = value;
+    }
+  }
 
   Future<void> _ensureTts() async {
     if (_init) {
@@ -228,12 +245,16 @@ class _NativeSpeech implements SpeechPlayer {
   @override
   Future<void> speak(String text, {double rate = 1.0}) async {
     await _ensureTts();
+    final int token = ++_token;
     await stop();
+    _playing.value = true;
     try {
       // FlutterTts 的 rate 是 0–1，0.5 接近自然语速。
       await _tts?.setSpeechRate((0.5 * rate).clamp(0.2, 0.8));
       await _tts?.speak(text);
-    } on Object {}
+    } on Object {} finally {
+      _setPlaying(false, token);
+    }
   }
 
   @override
@@ -243,8 +264,28 @@ class _NativeSpeech implements SpeechPlayer {
       return false;
     }
     try {
+      final int token = ++_token;
       await stop();
-      await (_player ??= AudioPlayer()).play(AssetSource(rel));
+      final AudioPlayer player = _player ??= AudioPlayer();
+      final Completer<void> done = Completer<void>();
+      _assetDone = done;
+      final StreamSubscription<void> sub = player.onPlayerComplete.listen((_) {
+        if (!done.isCompleted) {
+          done.complete();
+        }
+      });
+      _playing.value = true;
+      try {
+        await player.play(AssetSource(rel));
+        // 等播完或被 stop() 打断，播放动效才能跟着声音结束。
+        await done.future;
+      } finally {
+        await sub.cancel();
+        if (identical(_assetDone, done)) {
+          _assetDone = null;
+        }
+        _setPlaying(false, token);
+      }
       return true;
     } on Object {
       return false;
@@ -253,6 +294,13 @@ class _NativeSpeech implements SpeechPlayer {
 
   @override
   Future<void> stop() async {
+    _token += 1;
+    _playing.value = false;
+    final Completer<void>? done = _assetDone;
+    _assetDone = null;
+    if (done != null && !done.isCompleted) {
+      done.complete();
+    }
     try {
       await _tts?.stop();
     } on Object {}

@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../content/content_l10n.dart';
 import '../../content/content_models.dart';
 import '../../content/content_scope.dart';
 import '../../core/app_scope.dart';
-import '../../data/mock_data.dart';
-import '../../data/models.dart';
+import '../../core/router.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_progress.dart';
-import '../../design/widgets/placeholders.dart';
 import '../../design/widgets/section_header.dart';
 
 /// 学习进度：关键指标、四项能力、近七日时长、场景完成情况。
@@ -66,9 +65,23 @@ class ProgressPage extends StatelessWidget {
       ),
     ];
 
-    final bool isEmpty = learning.completedSceneCount == 0 &&
+    final List<DialogueScene> scenes = bundle.dialogue.scenes;
+    final int doneScenes = scenes
+        .where((DialogueScene s) => learning.isItemDone(s.id))
+        .length;
+    final List<int> weekMinutes = learning.lastSevenDayMinutes;
+    final DateTime today = DateTime.now();
+    final List<String> weekLabels = <String>[
+      for (int i = 6; i >= 0; i--)
+        _weekdayLabel(
+          DateTime(today.year, today.month, today.day - i).weekday,
+        ),
+    ];
+
+    final bool isEmpty = learning.doneItems.isEmpty &&
         learning.results.isEmpty &&
-        learning.savedCount == 0;
+        learning.savedCount == 0 &&
+        learning.totalMinutes == 0;
 
     return Scaffold(
       backgroundColor: p.canvas,
@@ -103,7 +116,7 @@ class ProgressPage extends StatelessWidget {
                         Expanded(
                           child: Center(
                             child: MetricBlock(
-                              value: '${learning.weeklyMinutes}',
+                              value: '${learning.totalMinutes}',
                               unit: context.t('common.minutes'),
                               label: context.t('progress.totalTime'),
                               color: p.primary,
@@ -114,8 +127,8 @@ class ProgressPage extends StatelessWidget {
                         Expanded(
                           child: Center(
                             child: MetricBlock(
-                              value: '${learning.completedSceneCount}',
-                              unit: '/ ${MockData.scenes.length}',
+                              value: '$doneScenes',
+                              unit: '/ ${scenes.length}',
                               label: context.t('progress.scenesDone'),
                               color: p.clay,
                             ),
@@ -125,7 +138,7 @@ class ProgressPage extends StatelessWidget {
                         Expanded(
                           child: Center(
                             child: MetricBlock(
-                              value: '${MockData.vocab.length}',
+                              value: '${learning.masteredVocabCount}',
                               unit: context.t('common.words'),
                               label: context.t('progress.wordsLearned'),
                               color: p.success,
@@ -139,7 +152,7 @@ class ProgressPage extends StatelessWidget {
                   // --- 四大板块完成度 ----------------------------------------
                   SectionHeader(
                     title: context.t('progress.boards'),
-                    subtitle: '打开详情即计入「已看」',
+                    subtitle: context.t('progress.boardsHint'),
                   ),
                   AppCard(
                     child: Column(
@@ -242,14 +255,14 @@ class ProgressPage extends StatelessWidget {
                       AppSpace.lg,
                       AppSpace.md,
                     ),
-                    child: _WeekBars(values: MockData.weeklyMinutes),
+                    child: _WeekBars(values: weekMinutes, labels: weekLabels),
                   ),
 
                   // --- 场景完成情况 --------------------------------------------
                   SectionHeader(
                     title: context.t('progress.sceneList'),
-                    subtitle: '${(learning.courseProgress * 100).round()}% · '
-                        '${learning.completedSceneCount}/${MockData.scenes.length}',
+                    subtitle: '${(scenes.isEmpty ? 0 : (doneScenes * 100 / scenes.length).round())}% · '
+                        '$doneScenes/${scenes.length}',
                   ),
                   AppCard(
                     padding: const EdgeInsets.fromLTRB(
@@ -260,33 +273,25 @@ class ProgressPage extends StatelessWidget {
                     ),
                     child: Column(
                       children: <Widget>[
-                        for (int i = 0; i < MockData.scenes.length; i++)
+                        for (int i = 0; i < scenes.length; i++)
                           AppListTile(
-                            title: MockData.scenes[i].title.of(
-                              context.language,
-                            ),
-                            subtitle: MockData.scenes[i].theme.label,
+                            title: scenes[i].title.localized(context.language),
+                            subtitle: '${scenes[i].exchanges.length} '
+                                '${context.t('board.unit.exchanges')} · '
+                                '${scenes[i].level}',
                             padding: const EdgeInsets.symmetric(
                               vertical: AppSpace.sm + 2,
                             ),
-                            showDivider: i < MockData.scenes.length - 1,
-                            leading: SceneCover(
-                              tone: CoverPalette.byIndex(
-                                MockData.scenes[i].toneIndex,
-                              ),
-                              variant: MockData.scenes[i].artVariant,
-                              height: 42,
-                              width: 42,
-                              radius: AppRadius.xs,
+                            showDivider: i < scenes.length - 1,
+                            leading: AppTileGlyph(
+                              icon: _topicIcon(scenes[i].topic),
+                              size: 40,
                             ),
                             trailing: _SceneState(
-                              done: learning.isSceneDone(
-                                MockData.scenes[i].id,
-                              ),
-                              ratio: learning
-                                  .resultFor(MockData.scenes[i].id)
-                                  ?.ratio,
+                              done: learning.isItemDone(scenes[i].id),
                             ),
+                            onTap: () =>
+                                Routes.openDialogue(context, scenes[i]),
                           ),
                       ],
                     ),
@@ -315,10 +320,9 @@ class _VDivider extends StatelessWidget {
 }
 
 class _SceneState extends StatelessWidget {
-  const _SceneState({required this.done, this.ratio});
+  const _SceneState({required this.done});
 
   final bool done;
-  final double? ratio;
 
   @override
   Widget build(BuildContext context) {
@@ -326,14 +330,8 @@ class _SceneState extends StatelessWidget {
     if (done) {
       return Icon(Icons.check_circle_rounded, size: 20, color: p.success);
     }
-    if (ratio != null) {
-      return Text(
-        '${(ratio! * 100).round()}%',
-        style: context.tt.labelSmall?.copyWith(color: p.primary),
-      );
-    }
     return Text(
-      '未开始',
+      context.t('progress.notStarted'),
       style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
     );
   }
@@ -341,19 +339,10 @@ class _SceneState extends StatelessWidget {
 
 /// 近七日柱状图（纯代码绘制，无外链图片）。
 class _WeekBars extends StatelessWidget {
-  const _WeekBars({required this.values});
+  const _WeekBars({required this.values, required this.labels});
 
   final List<int> values;
-
-  static const List<String> _labels = <String>[
-    '一',
-    '二',
-    '三',
-    '四',
-    '五',
-    '六',
-    '日',
-  ];
+  final List<String> labels;
 
   @override
   Widget build(BuildContext context) {
@@ -398,7 +387,7 @@ class _WeekBars extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      _labels[i],
+                      labels[i],
                       style: context.tt.labelSmall?.copyWith(
                         color: i == todayIndex ? p.ink : p.inkMuted,
                       ),
@@ -417,4 +406,38 @@ String _formatSeconds(int seconds) {
   final int m = seconds ~/ 60;
   final int s = seconds % 60;
   return '$m:${s.toString().padLeft(2, '0')}';
+}
+
+IconData _topicIcon(String topic) {
+  switch (topic) {
+    case 'payment':
+      return Icons.payments_outlined;
+    case 'time':
+      return Icons.schedule_outlined;
+    case 'food':
+      return Icons.restaurant_outlined;
+    case 'checkin':
+      return Icons.hotel_outlined;
+    case 'room':
+      return Icons.room_service_outlined;
+    case 'dining':
+      return Icons.dinner_dining_outlined;
+    case 'shopping':
+      return Icons.local_mall_outlined;
+    case 'pickup':
+      return Icons.airport_shuttle_outlined;
+    case 'taxi':
+      return Icons.local_taxi_outlined;
+    case 'clinic':
+      return Icons.local_hospital_outlined;
+    case 'bank':
+      return Icons.account_balance_outlined;
+    default:
+      return Icons.map_outlined;
+  }
+}
+
+String _weekdayLabel(int weekday) {
+  const List<String> labels = <String>['一', '二', '三', '四', '五', '六', '日'];
+  return labels[(weekday - 1).clamp(0, 6)];
 }

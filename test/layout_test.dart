@@ -179,7 +179,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.language_rounded));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+    expect(find.text('English'), findsWidgets);
+    await tester.tap(find.text('English').last);
+    await tester.pumpAndSettle();
 
     // 全程没有 RenderFlex overflow / 其它渲染异常。
     expect(tester.takeException(), isNull);

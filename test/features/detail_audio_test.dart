@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luyu/app.dart';
 import 'package:luyu/audio/audio_fake.dart';
+import 'package:luyu/design/widgets/playing_bars.dart';
 import 'package:luyu/content/content_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -66,6 +67,27 @@ void main() {
       reason: '句子音频应走 media.json 的登记，而不是回退到 TTS',
     );
     expect(player.spoken, isEmpty);
+  });
+
+  testWidgets('播放期间显示「播放中」动效，结束后收起', (WidgetTester tester) async {
+    final FakeSpeechPlayer player =
+        FakeSpeechPlayer(delay: const Duration(milliseconds: 400));
+    await pumpApp(tester, player);
+
+    await tester.tap(find.text('暂时跳过'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('循声入胜'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('国油双峰塔'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('我们现在来到的是石油双塔'));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byType(PlayingBars), findsWidgets);
+
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(find.byType(PlayingBars), findsNothing);
   });
 
   testWidgets('对话页点答句会播放对应答句音频', (WidgetTester tester) async {

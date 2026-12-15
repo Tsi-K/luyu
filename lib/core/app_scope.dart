@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 
 import 'account.dart';
 
-import '../data/mock_data.dart';
 import '../data/models.dart';
 import 'app_language.dart';
 import 'json_store.dart';
@@ -167,6 +166,26 @@ class LearningController extends ChangeNotifier {
   final Map<String, DateTime> _vocabDue = <String, DateTime>{};
   final Map<String, QuizResult> _results = <String, QuizResult>{};
 
+  /// 每个自然日（本地时区 `yyyy-MM-dd`）的学习分钟数与学习动作数。
+  ///
+  /// 首页连续天数、本周/近七日时长与进度页柱状图都从这两张表算出，
+  /// 全部来自真实学习动作（打开内容、跟读、练习、复习生词…），并随存档落盘。
+  final Map<String, int> _dailyMinutes = <String, int>{};
+  final Map<String, int> _dailyActions = <String, int>{};
+
+  static String _dayKey(DateTime day) =>
+      '${day.year.toString().padLeft(4, '0')}-'
+      '${day.month.toString().padLeft(2, '0')}-'
+      '${day.day.toString().padLeft(2, '0')}';
+
+  /// 记一次学习动作；[minutes] 为这次动作折算的练习时长（至少 1 分钟计）。
+  void _recordActivity({int minutes = 1}) {
+    final String key = _dayKey(DateTime.now());
+    _dailyActions.update(key, (int v) => v + 1, ifAbsent: () => 1);
+    final int m = minutes < 1 ? 1 : minutes;
+    _dailyMinutes.update(key, (int v) => v + m, ifAbsent: () => m);
+  }
+
   // --- 任务 -----------------------------------------------------------------
   Set<String> get doneTasks => Set<String>.unmodifiable(_doneTasks);
 
@@ -180,41 +199,14 @@ class LearningController extends ChangeNotifier {
     _persist();
   }
 
-  double get todayProgress {
-    final int total = MockData.todayTasks.length;
-    if (total == 0) {
-      return 0;
-    }
-    final int done = MockData.todayTasks
-        .where((TaskItem t) => _doneTasks.contains(t.id))
-        .length;
-    return done / total;
-  }
-
-  int get todayDoneMinutes {
-    int sum = 0;
-    for (final TaskItem t in MockData.todayTasks) {
-      if (_doneTasks.contains(t.id)) {
-        sum += t.minutes;
-      }
-    }
-    return sum;
-  }
-
   // --- 课程 -----------------------------------------------------------------
   bool isSceneDone(String id) => _doneScenes.contains(id);
 
   int get completedSceneCount => _doneScenes.length;
 
-  double get courseProgress {
-    if (MockData.scenes.isEmpty) {
-      return 0;
-    }
-    return _doneScenes.length / MockData.scenes.length;
-  }
-
   void markSceneDone(String id) {
     if (_doneScenes.add(id)) {
+      _recordActivity(minutes: 2);
       notifyListeners();
       _persist();
     }
@@ -240,6 +232,7 @@ class LearningController extends ChangeNotifier {
     if (_savedVocab.add(vocabId)) {
       _vocabBox[vocabId] = 0;
       _vocabDue[vocabId] = _today;
+      _recordActivity();
       notifyListeners();
       _persist();
     }
@@ -287,6 +280,7 @@ class LearningController extends ChangeNotifier {
     final int next = known ? (box + 1).clamp(0, 5) : 0;
     _vocabBox[vocabId] = next;
     _vocabDue[vocabId] = _today.add(Duration(days: _reviewIntervals[next]));
+    _recordActivity();
     notifyListeners();
     _persist();
   }
@@ -302,6 +296,7 @@ class LearningController extends ChangeNotifier {
     if (previous == null || result.ratio >= previous.ratio) {
       _results[result.sceneId] = result;
     }
+    _recordActivity(minutes: 2);
     notifyListeners();
     _persist();
   }
@@ -332,7 +327,9 @@ class LearningController extends ChangeNotifier {
   }
 
   void markPractised(String id, {int? selfScore}) {
-    _practised.add(id);
+    if (_practised.add(id)) {
+      _recordActivity(minutes: 2);
+    }
     if (selfScore != null) {
       _selfScores[id] = selfScore;
     }
@@ -363,6 +360,7 @@ class LearningController extends ChangeNotifier {
 
   void markItemDone(String id) {
     if (_doneItems.add(id)) {
+      _recordActivity();
       notifyListeners();
       _persist();
     }
@@ -399,6 +397,9 @@ class LearningController extends ChangeNotifier {
     if (grade != null) {
       _followGrades.update(grade, (int v) => v + 1, ifAbsent: () => 1);
     }
+    // 跟读按实际录音时长折算分钟；最少记 1 分钟，跟读太短也不至于漏记。
+    final int minutes = seconds > 0 ? (seconds + 59) ~/ 60 : 1;
+    _recordActivity(minutes: minutes.clamp(1, 60));
     notifyListeners();
     _persist();
   }
@@ -430,6 +431,8 @@ class LearningController extends ChangeNotifier {
     _followReads = 0;
     _followGrades.clear();
     _bestScores.clear();
+    _dailyMinutes.clear();
+    _dailyActions.clear();
     notifyListeners();
     _persist();
   }
@@ -463,6 +466,8 @@ class LearningController extends ChangeNotifier {
             '${e.key}': e.value,
         },
         'bestScores': _bestScores,
+        'dailyMinutes': _dailyMinutes,
+        'dailyActions': _dailyActions,
       };
 
   /// 从本地存档恢复学习记录；字段缺失按空处理，存档损坏时保持内存现状。
@@ -549,6 +554,12 @@ class LearningController extends ChangeNotifier {
       _recordedSeconds = seconds is num ? seconds.toInt() : 0;
       final Object? reads = map['followReads'];
       _followReads = reads is num ? reads.toInt() : 0;
+      _dailyMinutes
+        ..clear()
+        ..addAll(_intMap(map['dailyMinutes']));
+      _dailyActions
+        ..clear()
+        ..addAll(_intMap(map['dailyActions']));
       notifyListeners();
     } catch (_) {
       // 存档损坏就忽略，别让启动失败。
@@ -596,37 +607,47 @@ class LearningController extends ChangeNotifier {
     return sum / _results.length;
   }
 
-  // --- 汇总指标（进度页 / 首页） --------------------------------------------
-  int get weeklyMinutes {
-    int sum = 0;
-    for (final int m in MockData.weeklyMinutes) {
-      sum += m;
+  // --- 每日学习记录（首页 / 进度页的真实数据） -------------------------------
+  /// 今日学习分钟数（由真实动作折算，不是示例数据）。
+  int get todayMinutes => _dailyMinutes[_dayKey(DateTime.now())] ?? 0;
+
+  /// 今日学习动作数（打开内容、跟读、练习、复习生词都会记一次）。
+  int get todayActions => _dailyActions[_dayKey(DateTime.now())] ?? 0;
+
+  /// 累计学习分钟（全部历史）。
+  int get totalMinutes =>
+      _dailyMinutes.values.fold<int>(0, (int sum, int v) => sum + v);
+
+  /// 连续学习天数：从今天（或今天还没学时的昨天）往前数连续有记录的日子。
+  int get streakDays {
+    DateTime day = _today;
+    if ((_dailyMinutes[_dayKey(day)] ?? 0) <= 0) {
+      day = DateTime(day.year, day.month, day.day - 1);
     }
-    return sum + todayDoneMinutes;
+    int streak = 0;
+    while ((_dailyMinutes[_dayKey(day)] ?? 0) > 0) {
+      streak += 1;
+      day = DateTime(day.year, day.month, day.day - 1);
+    }
+    return streak;
   }
 
-  int get streakDays => MockData.streakDays;
+  /// 近七日学习分钟数（最早 → 今天，共 7 项）。
+  List<int> get lastSevenDayMinutes {
+    final DateTime today = _today;
+    return <int>[
+      for (int i = 6; i >= 0; i--)
+        _dailyMinutes[_dayKey(
+              DateTime(today.year, today.month, today.day - i),
+            )] ??
+            0,
+    ];
+  }
+
+  int get weeklyMinutes =>
+      lastSevenDayMinutes.fold<int>(0, (int sum, int v) => sum + v);
 
   int get totalVocabLearned => _savedVocab.length;
-
-  int get totalVocabInCourse => MockData.vocab.length;
-
-  int get achievedBadges {
-    int count = 0;
-    if (_doneScenes.isNotEmpty) {
-      count += 1;
-    }
-    if (_results.isNotEmpty) {
-      count += 1;
-    }
-    if (masteredRatio >= 0.8) {
-      count += 1;
-    }
-    if (todayProgress >= 1) {
-      count += 1;
-    }
-    return count;
-  }
 }
 
 /// 依赖注入 + 变更通知。放在 MaterialApp 之上，Navigator 内的页面都能取到。
