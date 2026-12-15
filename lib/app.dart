@@ -159,8 +159,8 @@ class _LuyuAppState extends State<LuyuApp> {
     return MaterialApp(
       title: '旅语 Luyu',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: AppTheme.forPreset(_settings.themePreset, Brightness.light),
+      darkTheme: AppTheme.forPreset(_settings.themePreset, Brightness.dark),
       themeMode: _settings.themeMode,
       scrollBehavior: const AppScrollBehavior(),
       // 桌面 / 平板浏览器里把整个应用收进一台手机，窄屏则原样全屏。

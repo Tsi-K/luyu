@@ -50,13 +50,13 @@
 | 首页（今日任务 + 四个板块入口） | ✅ | 四宫格进入 常用表达 / 导览讲解 / 情景对话 / 口语闯关，任务可勾选 |
 | 四板块内容浏览 | ✅ | 内容来自真实课本数据（642 条，见 1.1），不是假数据 |
 | 内容详情页 | ✅ | 讲解稿逐句（拼音/英/马、生词命中）、对话逐回合（一问多答并列）、表达同类句 |
-| 口语闯关 | ✅ | 目标时长计时、三档自评 + 必说要点勾选、总分与及格判断、参考答案收起 |
+| 口语闯关 | ✅ | 目标时长计时 + 真实录音与回放、自动本机参考分（时长 / 流利 / 声音稳定）、总分与过关线、示例答案收起 |
 | 口语训练台 | ✅ | 随机问答 / 讲解练习 / 行程规划三页：计时环、示范音、逐句跟读打分、四线行程骨架（见 6 节 2.4） |
 | 场景课列表 | ✅ | 读 `dialogue.json` 的 12 组情景对话（问路/付款/时间/点餐/入住/房间/餐饮/购物/接机/打车/就医/银行）× 等级与主题筛选 + 搜索，点开即逐句听 |
 | 岗位场景 | ✅ | 四个岗位视角（导游领队/酒店民宿/餐厅零售/应急生活）各 3 个真实工作场景，点开即进入对应情景对话 |
 | 情景对话详情 | ✅ | 一问多答分列、拼音可隐藏、逐句示范音、重点句与译文 |
-| 小测 / 进度 / 我的 / 设置 | ✅ | 流程完整；小测仍用假数据，进度与我的连真实学习记录 |
-| 明暗双主题 | ✅ | 全部颜色与阴影来自 tokens，逐组件手工适配 |
+| 进度 / 我的 / 设置 | ✅ | 流程完整；进度与我的连真实学习记录，设置含语言、配色主题、显示拼音、语速与重置 |
+| 四套配色 × 明暗双主题 | ✅ | 海岸绿松 / 暖砂陶土 / 槟城靛蓝 / 扶桑玫红，均可配浅色或深色；全部颜色与阴影来自 tokens，逐组件手工适配 |
 | 桌面响应式外壳 | ✅ | 视口 ≥600 时整个应用（含弹层）收进 420 宽手机框，<600 全屏 |
 | 三语混排 | ✅ | 中文为主轴，英文/马来文为辅助释义，字号与行高按非母语阅读调校；引导页与设置可切换界面语言 |
 | 三语对照 | ✅ | 讲解逐句、对话气泡、表达与口语题头都带英文与马来文对照（由内置译文表回填，机翻待校对） |
@@ -66,9 +66,9 @@
 | 引导记忆 | ✅ | 引导页完成即记住，下次启动直接进主框架（存储不可用时退回重新展示） |
 | 学习档案 | ✅ | 我的 → 学习档案：称呼 / 城市 / 水平，只存本机（Web localStorage / 原生 shared_preferences） |
 | 检查更新 | ✅ | 读 GitHub Releases 最新版本；Android 给 APK 直链、Windows 给 zip 直链，网页版提示刷新 |
-| 持久化 | ✅ | 学习档案、设置与全部学习记录（完成项／跟读最佳分／自评／小测）写入本机，设置页可重置 |
+| 持久化 | ✅ | 学习档案、设置与全部学习记录（完成项／跟读最佳分／口语参考分／生词）写入本机，设置页可重置 |
 | 示范音 | ✅ | 723 条预制 mp3（TTS 演示版，12.6 MB），讲解句/对话/表达点句即播；Web 走 `luyu_audio.js`，Android 走 `audioplayers` + `flutter_tts` 兜底 |
-| 跟读评分 | ✅ 本机 | Web（PCM 采集）与 Android / Windows（WAV 录音）录完即在本机打分：发音 / 完整 / 流利 + 逐音节条，723 条示范音按原文自动匹配；其它页面保留三档自评；录音只在本机，不上传 |
+| 跟读评分 | ✅ 本机 | Web（PCM 采集）与 Android / Windows（WAV 录音）录完即在本机打分：发音 / 完整 / 流利 + 逐音节条，723 条示范音按原文自动匹配；口语闯关不做语音识别，按「时长 / 流利 / 稳定」估算本机参考分；所有录音都可回放，只在本机，不上传 |
 | 内容管线 | ✅ | docx → Excel → JSON 可重复构建，642 条内容 0 错误（31 条警告为草稿答案与货币语境）；`tools/import_v03.py` 可幂等导入分批语料，见 `docs/CONTENT.md` |
 
 ### 1.1 内容从哪里来（docx → xlsx → JSON）
@@ -307,9 +307,7 @@ app-dev/
 | 2.2 | 内容详情（讲解 / 对话 / 表达） | `lib/features/detail/content_detail_page.dart` | `docs/screenshots/detail-guide.png`、`dialogue.png` |
 | 2.3 | 口语闯关 | `lib/features/oral/oral_task_page.dart` | `docs/screenshots/oral-practice.png` |
 | 3 | 场景课程列表（示例课） | `lib/features/courses/courses_page.dart` | `docs/screenshots/courses.png` |
-| 4 | 场景对话学习（示例课） | `lib/features/lesson/lesson_page.dart` | `docs/screenshots/lesson.png` |
 | 5 | 生词卡 | `lib/features/vocab/vocab_page.dart` | `docs/screenshots/vocab.png` |
-| 6 | 小测 | `lib/features/quiz/quiz_page.dart` | `docs/screenshots/quiz.png` |
 | 7 | 学习进度 | `lib/features/progress/progress_page.dart` | `docs/screenshots/progress.png` |
 | 8 | 我的 | `lib/features/profile/profile_page.dart` | `docs/screenshots/profile.png` |
 | 9 | 设置 | `lib/features/settings/settings_page.dart` | `docs/screenshots/settings.png` |
@@ -317,13 +315,12 @@ app-dev/
 
 口语训练台的三页共用 `follow_read_bar.dart`（播放 / 录音 / 回放 / 本机打分；匹配不到参考音频时退回三档自评）与
 `timer_ring.dart`；Web 端由 `web/luyu_audio.js` 提供 TTS 与录音，Android 由 `lib/audio/audio_platform_native.dart`
-提供（`record` + `audioplayers` + `flutter_tts`），桌面端返回“不可用”而不是静默失败。
+提供（`record` + `audioplayers` + `flutter_tts`），桌面端同样走这套 native 实现；录音回放用 `luyu_audio.js` / `audioplayers`，播放中按钮显示跳动音条。
 
 截图取自真实构建（`flutter build web --release` 后在 1280×800 视口实点各页面截取，
 深色主题）：框内是 420 × 752 的手机屏，框外是品牌底色。视口窄于 600 时不出现手机框、
 整屏铺满 —— 这一档由 `test/layout_test.dart` 的 414×896 用例守着（连同两档都不能有
-`RenderFlex overflow`）。`courses` / `lesson` / `quiz` 三张仍是示例课时代截的，内容页以
-`board-expressions` / `detail-guide` / `oral-practice` 为准。
+`RenderFlex overflow`）。`courses` 仍是示例课时代截的，内容页以 `board-expressions` / `detail-guide` / `oral-practice` 为准。
 
 ![首页（1280×800，桌面端手机框）](docs/screenshots/home.png)
 
@@ -382,7 +379,7 @@ app-dev/
 - **Windows 音频依赖系统解码与 TTS**：示范音用 `audioplayers` 播 mp3，朗读走系统 `flutter_tts`；极精简的 Windows 镜像若缺 Media Foundation 组件，播放会静默失败并回退为文字提示。
 - **Windows 本机构建需开启「开发者模式」**：`flutter build windows` 要创建插件符号链接，否则报 `Building with plugins requires symlink support`；CI 的 windows-latest 不受影响。
 - **示范音是 TTS 演示版**：723 条 Edge TTS，仅供内测；正式发布前按 `MATERIALS.md` 第 2 节换真人或 Azure 音。
-- **内容仍有待补**：29 条示例答案仍是草稿（界面会显示「待教研确认」）；英文与马来文对照由内置译文表回填（机翻），尚未经人工校对；口语练习不做语音识别，只做本机跟读对照分；14 篇新讲解暂无专题配图。
+- **内容仍有待补**：29 条示例答案仍是草稿（界面会显示「待教研确认」）；英文与马来文对照由内置译文表回填（机翻），尚未经人工校对；口语练习不做语音识别：跟读按参考音做本机对照分，口语闯关按语音时长、停顿与音量稳定性估算本机参考分；14 篇新讲解暂无专题配图；设置页「正文字号」仍是占位（固定 16.5px / 行高 1.75）。
 - **讲解覆盖**：22 个景点 + 美食 + 手工艺 + 服务类共 24 篇（含槟城、马六甲、沙巴、砂拉越、吉兰丹、登嘉楼等）；医院/药房/银行等生活场景已作为情景对话入库，但讲解尚未覆盖全部州属。
 - **未做无障碍与动态字号测试**：已按大字号设计，但尚未跑 `MediaQuery.textScaler` 极端值。
 

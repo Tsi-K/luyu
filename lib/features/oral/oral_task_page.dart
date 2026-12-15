@@ -1,7 +1,11 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../../audio/audio_port.dart';
+import '../../audio/audio_scope.dart';
+import '../../audio/scoring/oral_scorer.dart';
 import '../../core/app_scope.dart';
 
 import '../../content/content_models.dart';
@@ -11,11 +15,11 @@ import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/playing_bars.dart';
 
-/// 口语题详情：先看清「要说什么」，再决定怎么录。
+/// 口语题详情：先看清「要说什么」，再决定怎么练。
 ///
-/// 录音与评分在 v0.2 接入；这一版把题面、约束、评分维度讲清楚，
-/// 并用一个禁用态按钮明确「功能还没到」，而不是假装能录。
+/// 练习会真实录音、回放，并给出本机声学参考分；不冒充教师评分。
 class OralTaskPage extends StatelessWidget {
   const OralTaskPage({super.key, required this.task});
 
@@ -333,10 +337,9 @@ class _SampleBlock extends StatelessWidget {
   }
 }
 
-/// 一轮口语练习的四个阶段：准备 → 计时 → 自评 → 结果。
+/// 一轮口语练习的四个阶段：准备 → 录音计时 → 参考分与回放 → 看示范。
 ///
-/// v0.1 不做真录音（也不假装能录）：计时 + 自我评分 + 要点勾选，
-/// 能完整走通「说一遍、再回看」的循环；录音与自动评分留给 v0.2。
+/// 录音走 [AudioScope] 注入的 RecorderPort，WAV 只在本机做声学分析，不上传。
 enum _Stage { ready, running, review, done }
 
 class _PracticePanel extends StatefulWidget {
@@ -349,39 +352,179 @@ class _PracticePanel extends StatefulWidget {
 }
 
 class _PracticePanelState extends State<_PracticePanel> {
-  static const List<String> _dimKeys = <String>[
-    'oral.dim.content',
-    'oral.dim.language',
-    'oral.dim.fluency',
-  ];
-
   _Stage _stage = _Stage.ready;
   Timer? _ticker;
   int _elapsed = 0;
-  final List<int?> _scores = <int?>[null, null, null];
-  final Set<String> _hits = <String>{};
+  RecorderPort? _recorder;
+  StreamSubscription<RecorderState>? _sub;
+  RecordingClip? _clip;
+  OralScore? _score;
+  bool _analyzing = false;
+  bool _denied = false;
+  bool _starting = false;
 
-  int get _total => _scores.fold(0, (int sum, int? v) => sum + (v ?? 0));
-  bool get _allScored => _scores.every((int? v) => v != null);
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_recorder != null) {
+      return;
+    }
+    final AudioScope scope = AudioScope.of(context);
+    _recorder = scope.recorder;
+    _sub = _recorder!.state.listen((RecorderState state) {
+      if (!mounted) {
+        return;
+      }
+      if (state == RecorderState.denied || state == RecorderState.error) {
+        setState(() => _denied = true);
+      } else {
+        setState(() {});
+      }
+    });
+  }
 
-  void _start() {
+  @override
+  void dispose() {
     _ticker?.cancel();
+    _sub?.cancel();
+    _recorder?.stopPlayback();
+    super.dispose();
+  }
+
+  Future<void> _start() async {
+    if (_starting) {
+      return;
+    }
+    _starting = true;
+    _ticker?.cancel();
+    final RecorderPort? recorder = _recorder;
+    if (recorder != null && recorder.current == RecorderState.playing) {
+      await recorder.stopPlayback();
+    }
+    if (!mounted) {
+      _starting = false;
+      return;
+    }
     setState(() {
       _stage = _Stage.running;
       _elapsed = 0;
+      _clip = null;
+      _score = null;
+      _analyzing = false;
+      _denied = false;
     });
-    _ticker = Timer.periodic(const Duration(seconds: 1), (Timer _) {
-      setState(() => _elapsed++);
-    });
-  }
-
-  void _stop() {
+    if (recorder != null) {
+      try {
+        await recorder.start();
+      } on Object {
+        if (mounted) {
+          setState(() => _denied = true);
+        }
+      }
+      if (!mounted) {
+        _starting = false;
+        return;
+      }
+      if (recorder.current == RecorderState.denied ||
+          recorder.current == RecorderState.error) {
+        setState(() => _denied = true);
+      }
+    }
+    _starting = false;
+    if (!mounted) {
+      return;
+    }
     _ticker?.cancel();
-    setState(() => _stage = _Stage.review);
+    _ticker = Timer.periodic(const Duration(seconds: 1), (Timer _) {
+      if (mounted) {
+        setState(() => _elapsed += 1);
+      }
+    });
   }
 
-  void _submit() {
-    if (!_allScored) {
+  Future<void> _stop() async {
+    _ticker?.cancel();
+    final RecorderPort? recorder = _recorder;
+    final LearningController learning = context.learning;
+    final int seconds = _elapsed;
+    RecordingClip? clip;
+    if (recorder != null && recorder.current == RecorderState.recording) {
+      try {
+        clip = await recorder.stop();
+      } on Object {
+        clip = null;
+      }
+    }
+    if (!mounted) {
+      return;
+    }
+    if (clip != null) {
+      learning.addRecordedSeconds(
+        seconds > 0 ? seconds : clip.duration.inSeconds,
+      );
+    }
+    setState(() {
+      _stage = _Stage.review;
+      _clip = clip;
+      _score = null;
+      _analyzing = clip != null && clip.bytes.isNotEmpty;
+    });
+    if (clip == null) {
+      return;
+    }
+    if (clip.bytes.isEmpty) {
+      return;
+    }
+    final OralScore? score = await Future<OralScore?>(() {
+      try {
+        return OralScorer.score(
+          wavBytes: Uint8List.fromList(clip!.bytes),
+          targetSec: widget.task.targetSec,
+        );
+      } on Object {
+        return null;
+      }
+    });
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _score = score;
+      _analyzing = false;
+    });
+    if (score != null) {
+      learning
+        ..recordFollowScore(widget.task.id, score.overall)
+        ..markPractised(
+          widget.task.id,
+          selfScore: score.outOf(widget.task.rubric.maxScore),
+        );
+    }
+  }
+
+  Future<void> _recordAgain() async {
+    final RecorderPort? recorder = _recorder;
+    if (recorder != null && recorder.current == RecorderState.playing) {
+      await recorder.stopPlayback();
+    }
+    await _start();
+  }
+
+  Future<void> _togglePlayback() async {
+    final RecorderPort? recorder = _recorder;
+    final RecordingClip? clip = _clip;
+    if (recorder == null || clip == null) {
+      return;
+    }
+    if (recorder.current == RecorderState.playing) {
+      await recorder.stopPlayback();
+    } else {
+      await recorder.play(clip);
+    }
+  }
+
+  void _finish() {
+    if (_score == null) {
       return;
     }
     setState(() => _stage = _Stage.done);
@@ -389,18 +532,18 @@ class _PracticePanelState extends State<_PracticePanel> {
 
   void _reset() {
     _ticker?.cancel();
+    final RecorderPort? recorder = _recorder;
+    if (recorder != null && recorder.current == RecorderState.playing) {
+      unawaited(recorder.stopPlayback());
+    }
     setState(() {
       _stage = _Stage.ready;
       _elapsed = 0;
-      _scores.fillRange(0, _scores.length, null);
-      _hits.clear();
+      _clip = null;
+      _score = null;
+      _analyzing = false;
+      _denied = false;
     });
-  }
-
-  @override
-  void dispose() {
-    _ticker?.cancel();
-    super.dispose();
   }
 
   @override
@@ -432,12 +575,29 @@ class _PracticePanelState extends State<_PracticePanel> {
               height: 1.6,
             ),
           ),
+          const SizedBox(height: AppSpace.sm),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Icon(Icons.mic_none_rounded, size: 16, color: p.inkMuted),
+              const SizedBox(width: AppSpace.xs),
+              Expanded(
+                child: Text(
+                  context.t('oral.auto.recordHint'),
+                  style: context.tt.labelSmall?.copyWith(
+                    color: p.inkMuted,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: AppSpace.lg),
           AppButton(
             label: context.t('oral.practiceStart'),
             icon: Icons.graphic_eq_rounded,
             expand: true,
-            onPressed: _start,
+            onPressed: _starting ? null : _start,
           ),
         ],
       ),
@@ -449,6 +609,7 @@ class _PracticePanelState extends State<_PracticePanel> {
     final int target = widget.task.targetSec;
     final double progress =
         target <= 0 ? 0 : (_elapsed / target).clamp(0.0, 1.0);
+    final bool recording = _recorder?.current == RecorderState.recording;
     return AppCard(
       padding: const EdgeInsets.all(AppSpace.lg),
       child: Column(
@@ -486,6 +647,28 @@ class _PracticePanelState extends State<_PracticePanel> {
               valueColor: AlwaysStoppedAnimation<Color>(p.primary),
             ),
           ),
+          const SizedBox(height: AppSpace.md),
+          if (_denied)
+            Text(
+              context.t('follow.unsupported'),
+              style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+            )
+          else
+            Row(
+              children: <Widget>[
+                if (recording) ...<Widget>[
+                  PlayingBars(size: 16, color: p.clay),
+                  const SizedBox(width: AppSpace.sm),
+                ],
+                Text(
+                  context.t('oral.auto.recording'),
+                  style: context.tt.labelSmall?.copyWith(
+                    color: recording ? p.clay : p.inkMuted,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ],
+            ),
           const SizedBox(height: AppSpace.lg),
           AppButton(
             label: context.t('oral.practiceStop'),
@@ -500,96 +683,77 @@ class _PracticePanelState extends State<_PracticePanel> {
 
   Widget _review(BuildContext context) {
     final AppPalette p = context.palette;
+    final bool playing = _recorder?.current == RecorderState.playing;
+    final bool hasClip = _clip != null && _clip!.bytes.isNotEmpty;
+    final OralScore? score = _score;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        if (widget.task.mustInclude.isNotEmpty) ...<Widget>[
-          Text(
-            context.tn('oral.hitCount', <String, String>{
-              'n': '${_hits.length}',
-              'total': '${widget.task.mustInclude.length}',
-            }),
-            style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-          ),
-          const SizedBox(height: AppSpace.sm),
-          Wrap(
-            spacing: AppSpace.sm,
-            runSpacing: AppSpace.sm,
+        if (_analyzing)
+          Row(
             children: <Widget>[
-              for (final String point in widget.task.mustInclude)
-                GestureDetector(
-                  onTap: () => setState(() {
-                    if (!_hits.remove(point)) {
-                      _hits.add(point);
-                    }
-                  }),
-                  child: AppTag(
-                    label: point,
-                    dense: true,
-                    tone: _hits.contains(point)
-                        ? AppTagTone.primary
-                        : AppTagTone.neutral,
-                  ),
+              SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(
+                  strokeWidth: 1.8,
+                  color: p.primary,
                 ),
+              ),
+              const SizedBox(width: AppSpace.sm),
+              Text(
+                context.t('oral.auto.analyzing'),
+                style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+              ),
             ],
+          )
+        else if (score != null)
+          _AutoScorePanel(score: score)
+        else
+          AppCard(
+            tone: AppCardTone.muted,
+            padding: const EdgeInsets.all(AppSpace.lg),
+            child: Text(
+              context.t('oral.auto.unavailable'),
+              style: context.tt.bodySmall?.copyWith(
+                color: p.inkSecondary,
+                height: 1.6,
+              ),
+            ),
           ),
-          const SizedBox(height: AppSpace.xl),
+        const SizedBox(height: AppSpace.md),
+        Wrap(
+          spacing: AppSpace.sm,
+          runSpacing: AppSpace.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[
+            if (hasClip)
+              OutlinedButton.icon(
+                onPressed: _togglePlayback,
+                icon: playing
+                    ? const PlayingBars(size: 14)
+                    : const Icon(Icons.play_arrow_rounded, size: 18),
+                label: Text(
+                  playing
+                      ? context.t('oral.auto.stopMine')
+                      : context.t('oral.auto.playMine'),
+                ),
+              ),
+            TextButton.icon(
+              onPressed: _recordAgain,
+              icon: const Icon(Icons.mic_none_rounded, size: 18),
+              label: Text(context.t('oral.auto.retry')),
+            ),
+          ],
+        ),
+        if (score != null) ...<Widget>[
+          const SizedBox(height: AppSpace.lg),
+          AppButton(
+            label: context.t('oral.auto.finish'),
+            expand: true,
+            onPressed: _finish,
+          ),
         ],
-        Text(
-          context.t('oral.practiceRate'),
-          style: context.tt.labelSmall?.copyWith(
-            color: p.inkMuted,
-            letterSpacing: 1.2,
-          ),
-        ),
-        const SizedBox(height: AppSpace.sm),
-        AppCard(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.lg,
-            AppSpace.xs,
-            AppSpace.lg,
-            AppSpace.xs,
-          ),
-          child: Column(
-            children: <Widget>[
-              for (int i = 0; i < _dimKeys.length; i++)
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
-                  decoration: BoxDecoration(
-                    border: i < _dimKeys.length - 1
-                        ? Border(
-                            bottom: BorderSide(
-                              color: p.lineSoft,
-                              width: AppStroke.hair,
-                            ),
-                          )
-                        : null,
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          context.t(_dimKeys[i]),
-                          style: context.tt.bodyMedium,
-                        ),
-                      ),
-                      _ScorePicker(
-                        value: _scores[i],
-                        onChanged: (int value) =>
-                            setState(() => _scores[i] = value),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppSpace.lg),
-        AppButton(
-          label: context.t('oral.submit'),
-          expand: true,
-          onPressed: _allScored ? _submit : null,
-        ),
       ],
     );
   }
@@ -597,7 +761,9 @@ class _PracticePanelState extends State<_PracticePanel> {
   Widget _done(BuildContext context) {
     final AppPalette p = context.palette;
     final Rubric rubric = widget.task.rubric;
-    final bool passed = _total >= rubric.passScore;
+    final OralScore? score = _score;
+    final int total = score?.outOf(rubric.maxScore) ?? 0;
+    final bool passed = total >= rubric.passScore;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -615,7 +781,7 @@ class _PracticePanelState extends State<_PracticePanel> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
                   Text(
-                    '$_total',
+                    '$total',
                     style: context.tt.displayMedium?.copyWith(height: 1),
                   ),
                   Padding(
@@ -643,6 +809,10 @@ class _PracticePanelState extends State<_PracticePanel> {
             ],
           ),
         ),
+        if (score != null) ...<Widget>[
+          const SizedBox(height: AppSpace.lg),
+          _AutoScorePanel(score: score),
+        ],
         const SizedBox(height: AppSpace.xl),
         Text(
           context.t('oral.sampleReveal'),
@@ -671,45 +841,144 @@ class _PracticePanelState extends State<_PracticePanel> {
   }
 }
 
-/// 0 / 1 / 2 三档自评。
-class _ScorePicker extends StatelessWidget {
-  const _ScorePicker({required this.value, required this.onChanged});
+/// 本机口语参考分面板：总分 + 三维条 + 一句可执行的提示 + 免责说明。
+class _AutoScorePanel extends StatelessWidget {
+  const _AutoScorePanel({required this.score});
 
-  final int? value;
-  final ValueChanged<int> onChanged;
+  final OralScore score;
+
+  Color _levelColor(AppPalette p, int value) {
+    if (value >= 80) {
+      return p.primary;
+    }
+    if (value >= 60) {
+      return p.warning;
+    }
+    return p.accent;
+  }
 
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    return Row(
-      children: <Widget>[
-        for (int score = 0; score <= 2; score++)
-          Padding(
-            padding: const EdgeInsets.only(left: AppSpace.sm),
-            child: GestureDetector(
-              onTap: () => onChanged(score),
-              child: Container(
-                width: 34,
-                height: 30,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: value == score ? p.primarySoft : p.surfaceMuted,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  border: Border.all(
-                    color: value == score ? p.primary : Colors.transparent,
-                    width: 1.2,
-                  ),
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpace.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              Text(
+                '${score.overall}',
+                style: context.tt.displaySmall?.copyWith(
+                  color: _levelColor(p, score.overall),
+                  fontWeight: FontWeight.w700,
+                  height: 1,
                 ),
+              ),
+              const SizedBox(width: AppSpace.xs),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
                 child: Text(
-                  '$score',
-                  style: context.tt.labelMedium?.copyWith(
-                    color: value == score ? p.primary : p.inkSecondary,
-                  ),
+                  '/ 100 · ${context.t('oral.auto.title')}',
+                  style: context.tt.labelMedium?.copyWith(color: p.inkMuted),
                 ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.sm),
+          _AutoDimBar(
+            label: context.t('oral.auto.duration'),
+            value: score.duration,
+            color: _levelColor(p, score.duration),
+          ),
+          _AutoDimBar(
+            label: context.t('oral.auto.fluency'),
+            value: score.fluency,
+            color: _levelColor(p, score.fluency),
+          ),
+          _AutoDimBar(
+            label: context.t('oral.auto.steadiness'),
+            value: score.steadiness,
+            color: _levelColor(p, score.steadiness),
+          ),
+          const SizedBox(height: AppSpace.sm),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Icon(Icons.lightbulb_outline_rounded, size: 16, color: p.accent),
+              const SizedBox(width: AppSpace.sm),
+              Expanded(
+                child: Text(
+                  context.t(score.hintKey),
+                  style: context.tt.bodySmall?.copyWith(height: 1.55),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.xs),
+          Text(
+            context.t('oral.auto.disclaimer'),
+            style: context.tt.labelSmall?.copyWith(
+              color: p.inkMuted,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AutoDimBar extends StatelessWidget {
+  const _AutoDimBar({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final int value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: <Widget>[
+          SizedBox(
+            width: 64,
+            child: Text(
+              label,
+              style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+            ),
+          ),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              child: LinearProgressIndicator(
+                value: (value / 100).clamp(0.0, 1.0),
+                minHeight: 5,
+                backgroundColor: p.surfaceMuted,
+                valueColor: AlwaysStoppedAnimation<Color>(color),
               ),
             ),
           ),
-      ],
+          SizedBox(
+            width: 34,
+            child: Text(
+              '$value',
+              textAlign: TextAlign.right,
+              style: context.tt.labelSmall?.copyWith(
+                color: p.inkSecondary,
+                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

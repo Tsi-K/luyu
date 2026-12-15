@@ -13,10 +13,17 @@ import 'audio_port.dart';
 /// ============================================================================
 
 class FakeRecorder implements RecorderPort {
-  FakeRecorder({this.grantPermission = true, this.failOnStart = false});
+  FakeRecorder({
+    this.grantPermission = true,
+    this.failOnStart = false,
+    this.clipBytes = const <int>[],
+    this.clipDuration = const Duration(milliseconds: 1200),
+  });
 
   final bool grantPermission;
   final bool failOnStart;
+  final List<int> clipBytes;
+  final Duration clipDuration;
 
   final StreamController<RecorderState> _states =
       StreamController<RecorderState>.broadcast();
@@ -73,7 +80,8 @@ class FakeRecorder implements RecorderPort {
     _lastClip = RecordingClip(
       id: 'fake-$_clipSeq',
       mime: 'audio/fake',
-      duration: const Duration(milliseconds: 1200),
+      duration: clipDuration,
+      bytes: clipBytes,
     );
     _emit(RecorderState.recorded);
     return _lastClip;

@@ -252,7 +252,8 @@ class _NativeSpeech implements SpeechPlayer {
       // FlutterTts 的 rate 是 0–1，0.5 接近自然语速。
       await _tts?.setSpeechRate((0.5 * rate).clamp(0.2, 0.8));
       await _tts?.speak(text);
-    } on Object {} finally {
+    } on Object {
+    } finally {
       _setPlaying(false, token);
     }
   }

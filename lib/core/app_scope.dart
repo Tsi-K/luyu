@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'account.dart';
 
 import '../data/models.dart';
+import '../design/theme_presets.dart';
 import 'app_language.dart';
 import 'json_store.dart';
 import 'strings.dart';
@@ -29,11 +30,13 @@ class SettingsController extends ChangeNotifier {
     JsonStore? store,
     AppLanguage language = AppLanguage.zh,
     ThemeMode themeMode = ThemeMode.system,
+    String themePreset = AppThemePresets.defaultId,
     bool showPinyin = true,
     double speechRate = 0.9,
   })  : _store = store,
         _language = language,
         _themeMode = themeMode,
+        _themePreset = themePreset,
         _showPinyin = showPinyin,
         _speechRate = speechRate;
 
@@ -42,11 +45,15 @@ class SettingsController extends ChangeNotifier {
 
   AppLanguage _language;
   ThemeMode _themeMode;
+  String _themePreset;
   bool _showPinyin;
   double _speechRate;
 
   AppLanguage get language => _language;
   ThemeMode get themeMode => _themeMode;
+
+  /// 配色预设 id，见 [AppThemePresets]；未知值回退到默认绿松石。
+  String get themePreset => _themePreset;
 
   /// 内容区是否显示拼音（阅读页、跟读条共用）。
   bool get showPinyin => _showPinyin;
@@ -79,6 +86,9 @@ class SettingsController extends ChangeNotifier {
         (ThemeMode m) => m.name == modeName,
         orElse: () => ThemeMode.system,
       );
+      _themePreset = AppThemePresets.byId(
+        decoded['themePreset'] as String? ?? _themePreset,
+      ).id;
       _showPinyin = decoded['showPinyin'] as bool? ?? _showPinyin;
       final Object? rate = decoded['speechRate'];
       if (rate is num) {
@@ -98,6 +108,7 @@ class SettingsController extends ChangeNotifier {
     final String encoded = jsonEncode(<String, Object>{
       'language': _language.code,
       'themeMode': _themeMode.name,
+      'themePreset': _themePreset,
       'showPinyin': _showPinyin,
       'speechRate': _speechRate,
     });
@@ -140,6 +151,17 @@ class SettingsController extends ChangeNotifier {
       return;
     }
     _themeMode = value;
+    notifyListeners();
+    _persist();
+  }
+
+  /// 切换整套配色预设（亮 / 暗各自使用预设的对应色板）。
+  void setThemePreset(String id) {
+    final String next = AppThemePresets.byId(id).id;
+    if (_themePreset == next) {
+      return;
+    }
+    _themePreset = next;
     notifyListeners();
     _persist();
   }

@@ -140,16 +140,8 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Mari berlatih hari ini'
   ],
   'home.todayTask': <String>['今日学习', 'Study today', 'Belajar hari ini'],
-  'home.todayMinutes': <String>[
-    '学习时长',
-    'Study time',
-    'Masa belajar'
-  ],
-  'home.todayActions': <String>[
-    '学习动作',
-    'Activities',
-    'Aktiviti'
-  ],
+  'home.todayMinutes': <String>['学习时长', 'Study time', 'Masa belajar'],
+  'home.todayActions': <String>['学习动作', 'Activities', 'Aktiviti'],
   'home.recordHint': <String>[
     '每日学习时长与动作数都来自本机真实学习记录，数据只保存在这台设备上。',
     'Daily minutes and activities come from real study actions saved on this device only.',
@@ -167,11 +159,7 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Sambung pelajaran'
   ],
   'home.recommend': <String>['为你推荐', 'Recommended', 'Disyorkan'],
-  'home.weekGoal': <String>[
-    '近七日学习',
-    'Last 7 days',
-    '7 hari lepas'
-  ],
+  'home.weekGoal': <String>['近七日学习', 'Last 7 days', '7 hari lepas'],
   'home.streak': <String>['连续学习', 'Streak', 'Berturut-turut'],
   'home.days': <String>['天', 'days', 'hari'],
   'home.allDone': <String>[
@@ -181,42 +169,22 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
 
   // 课程
-  'course.clearFilter': <String>[
-    '清空筛选',
-    'Clear filters',
-    'Kosongkan penapis'
-  ],
+  'course.clearFilter': <String>['清空筛选', 'Clear filters', 'Kosongkan penapis'],
   'course.learned': <String>['已学', 'Learned', 'Dipelajari'],
-  'course.audioReady': <String>[
-    '示范音已接入',
-    'Audio ready',
-    'Audio sedia'
-  ],
+  'course.audioReady': <String>['示范音已接入', 'Audio ready', 'Audio sedia'],
   'course.group.travel': <String>[
     '出行与接送',
     'Travel & transfers',
     'Perjalanan & pemindahan'
   ],
-  'course.group.stay': <String>[
-    '住宿服务',
-    'Stay & hotel',
-    'Penginapan & hotel'
-  ],
-  'course.group.dining': <String>[
-    '餐饮点单',
-    'Food & dining',
-    'Makanan & minuman'
-  ],
+  'course.group.stay': <String>['住宿服务', 'Stay & hotel', 'Penginapan & hotel'],
+  'course.group.dining': <String>['餐饮点单', 'Food & dining', 'Makanan & minuman'],
   'course.group.money': <String>[
     '购物与金融',
     'Shopping & money',
     'Membeli-belah & kewangan'
   ],
-  'course.group.other': <String>[
-    '其他场景',
-    'Other scenes',
-    'Senario lain'
-  ],
+  'course.group.other': <String>['其他场景', 'Other scenes', 'Senario lain'],
   'course.title': <String>['场景课', 'Scene lessons', 'Pelajaran senario'],
   'course.subtitle': <String>[
     '按岗位与主题筛选',
@@ -341,11 +309,7 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Penyiapan senario'
   ],
   'progress.empty': <String>['还没有学习记录', 'No records yet', 'Belum ada rekod'],
-  'progress.notStarted': <String>[
-    '未开始',
-    'Not started',
-    'Belum mula'
-  ],
+  'progress.notStarted': <String>['未开始', 'Not started', 'Belum mula'],
   'progress.boardsHint': <String>[
     '打开详情即计入「已看」',
     'Opening a detail counts as seen',
@@ -452,6 +416,31 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'profile.themeSystem': <String>['跟随系统', 'System', 'Ikut sistem'],
   'profile.themeLight': <String>['浅色', 'Light', 'Cerah'],
   'profile.themeDark': <String>['深色', 'Dark', 'Gelap'],
+  'theme.presetTitle': <String>[
+    '配色主题',
+    'Colour palette',
+    'Palet warna',
+  ],
+  'theme.preset.santai': <String>[
+    '海岸绿松',
+    'Coastal teal',
+    'Teal pesisir',
+  ],
+  'theme.preset.terracotta': <String>[
+    '暖砂陶土',
+    'Warm terracotta',
+    'Terakota hangat',
+  ],
+  'theme.preset.indigo': <String>[
+    '槟城靛蓝',
+    'Penang indigo',
+    'Indigo Pulau Pinang',
+  ],
+  'theme.preset.rose': <String>[
+    '扶桑玫红',
+    'Hibiscus rose',
+    'Mawar sepat',
+  ],
   'profile.textSize': <String>['正文字号', 'Text size', 'Saiz teks'],
   'profile.savedWords': <String>[
     '我的生词本',
@@ -473,11 +462,7 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Open wordbook',
     'Buka senarai perkataan'
   ],
-  'profile.preferences': <String>[
-    '偏好设置',
-    'Preferences',
-    'Tetapan pilihan'
-  ],
+  'profile.preferences': <String>['偏好设置', 'Preferences', 'Tetapan pilihan'],
   'profile.about': <String>['关于旅语', 'About Luyu', 'Tentang Luyu'],
   'profile.aboutBody': <String>[
     '旅语是一个职业中文学习工具：内容按岗位与场景组织，目前为测试版，使用演示语料与合成配音。',
@@ -659,6 +644,7 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'follow.record': <String>['跟读', 'Record', 'Rakam'],
   'follow.stop': <String>['停止', 'Stop', 'Henti'],
   'follow.mine': <String>['听我的', 'My take', 'Rakaman saya'],
+  'follow.stopMine': <String>['停止播放', 'Stop', 'Hentikan'],
   'follow.unsupported': <String>[
     '此环境没有麦克风，先听示范音跟读',
     'No microphone here — follow the sample audio',
@@ -809,9 +795,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Nilai cubaan anda'
   ],
   'oral.practiceHint': <String>[
-    '点开始后计时，按目标时长大声说一遍；说完自己评三项，示例答案在评完后再看。',
-    'Start the timer, speak aloud for the target length, then rate yourself. The sample answer unlocks afterwards.',
-    'Mula pemasa, sebut kuat sepanjang tempoh sasaran, kemudian nilai sendiri. Jawapan contoh dibuka selepas itu.',
+    '点开始后计时并录音，按目标时长大声说一遍；说完会自动生成参考分，并可回放自己的录音。',
+    'Start the timer and recording, then speak aloud for the target length. A reference score is generated automatically and you can replay your recording.',
+    'Mula pemasa dan rakaman, kemudian bercakap kuat sepanjang tempoh sasaran. Skor rujukan dijana secara automatik dan rakaman boleh dimain semula.',
   ],
   'oral.dim.content': <String>['内容', 'Content', 'Kandungan'],
   'oral.dim.language': <String>['语言', 'Language', 'Bahasa'],
@@ -831,6 +817,77 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
   'oral.submit': <String>['提交自评', 'Submit rating', 'Hantar penilaian'],
   'oral.sampleReveal': <String>['示例答案', 'Sample answer', 'Jawapan contoh'],
+  'oral.auto.recordHint': <String>[
+    '录音只保存在本机；说完可以回放自己的录音。',
+    'Recordings stay on this device; replay your own take after speaking.',
+    'Rakaman disimpan pada peranti ini; main semula rakaman anda selepas bercakap.',
+  ],
+  'oral.auto.recording': <String>['录音中…', 'Recording…', 'Merakam…'],
+  'oral.auto.analyzing': <String>[
+    '正在分析录音…',
+    'Analysing recording…',
+    'Menganalisis rakaman…',
+  ],
+  'oral.auto.title': <String>[
+    '本机参考分',
+    'On-device reference',
+    'Rujukan pada peranti',
+  ],
+  'oral.auto.disclaimer': <String>[
+    '根据说话时长、停顿与音量稳定度估算，仅供参考，不评判用词与语法。',
+    'Estimated from speaking time, pauses and volume steadiness. For reference only; wording and grammar are not judged.',
+    'Anggaran berdasarkan tempoh, jeda dan kestabilan suara. Untuk rujukan sahaja; perkataan dan tatabahasa tidak dinilai.',
+  ],
+  'oral.auto.duration': <String>['时长匹配', 'Length', 'Tempoh'],
+  'oral.auto.fluency': <String>['流利度', 'Fluency', 'Kefasihan'],
+  'oral.auto.steadiness': <String>['声音稳定', 'Steadiness', 'Kestabilan suara'],
+  'oral.auto.playMine': <String>[
+    '回放我的录音',
+    'Play my recording',
+    'Main rakaman saya',
+  ],
+  'oral.auto.stopMine': <String>['停止播放', 'Stop', 'Hentikan'],
+  'oral.auto.retry': <String>['再录一次', 'Record again', 'Rakam semula'],
+  'oral.auto.finish': <String>[
+    '完成，查看示范',
+    'Done, show sample',
+    'Selesai, tunjuk contoh',
+  ],
+  'oral.auto.unavailable': <String>[
+    '录音太短或无法解析，请再说一次（录音需至少 1 秒）。',
+    'The recording is too short or could not be read. Please try again (at least 1 second).',
+    'Rakaman terlalu pendek atau tidak dapat dibaca. Sila cuba lagi (sekurang-kurangnya 1 saat).',
+  ],
+  'oral.auto.hintGood': <String>[
+    '节奏稳、停顿少，继续保持这个状态。',
+    'Steady pace with few pauses — keep it up.',
+    'Rentak stabil, sedikit jeda — teruskan.',
+  ],
+  'oral.auto.hintShort': <String>[
+    '说得有点短，试着按目标时长把内容展开一些。',
+    'A little short — try speaking closer to the target length.',
+    'Sedikit pendek — cuba bercakap hampir dengan tempoh sasaran.',
+  ],
+  'oral.auto.hintPause': <String>[
+    '中间停顿偏长，可以先把要点连起来说，再补细节。',
+    'There is a long pause — try linking your points first, then add detail.',
+    'Terdapat jeda panjang — cuba sambungkan isi utama dahulu, kemudian tambah butiran.',
+  ],
+  'oral.auto.hintLong': <String>[
+    '说得比较久，看看能不能用更短的时间说明白。',
+    'Longer than target — see if you can say it more concisely.',
+    'Lebih panjang daripada sasaran — cuba nyatakan dengan lebih ringkas.',
+  ],
+  'oral.auto.hintSteady': <String>[
+    '音量不太稳定，靠近麦克风、保持均匀语速试试。',
+    'Volume varies a lot — move closer to the mic and keep an even pace.',
+    'Kelantangan tidak sekata — dekatkan mikrofon dan kekalkan rentak.',
+  ],
+  'oral.auto.hintSilent': <String>[
+    '没有检测到说话声，检查麦克风后再说一遍。',
+    'No speech detected — check your microphone and try again.',
+    'Tiada suara dikesan — semak mikrofon dan cuba lagi.',
+  ],
 };
 
 /// 轻量文案查找器（不引入 intl / flutter_localizations，保持零依赖）。

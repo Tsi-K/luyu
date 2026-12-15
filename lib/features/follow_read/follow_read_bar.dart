@@ -230,12 +230,16 @@ class _FollowReadBarState extends State<FollowReadBar> {
     });
   }
 
-  Future<void> _playMine() async {
+  Future<void> _toggleMine() async {
     final RecordingClip? clip = _clip;
     if (clip == null) {
       return;
     }
-    await _recorder!.play(clip);
+    if (_recorder!.current == RecorderState.playing) {
+      await _recorder!.stopPlayback();
+    } else {
+      await _recorder!.play(clip);
+    }
   }
 
   void _rate(int grade) {
@@ -293,12 +297,13 @@ class _FollowReadBarState extends State<FollowReadBar> {
     );
 
     final Widget playButton = OutlinedButton.icon(
-      onPressed: hasClip && !recording ? _playMine : null,
-      icon: Icon(
-        playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-        size: 18,
+      onPressed: hasClip && !recording ? _toggleMine : null,
+      icon: playing
+          ? const PlayingBars(size: 14)
+          : const Icon(Icons.play_arrow_rounded, size: 18),
+      label: Text(
+        playing ? context.t('follow.stopMine') : context.t('follow.mine'),
       ),
-      label: Text(context.t('follow.mine')),
     );
 
     final List<Widget> children = <Widget>[

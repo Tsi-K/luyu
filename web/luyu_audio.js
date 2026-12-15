@@ -72,14 +72,43 @@
     });
   }
 
+  /* 回放刚录下的片段；同一时间只保留一个回放元素，方便「停止播放」。 */
+  var blobAudio = null;
+  var blobUrl = null;
+
+  function stopBlob() {
+    if (blobAudio) {
+      try { blobAudio.pause(); blobAudio.currentTime = 0; } catch (err) {}
+      blobAudio = null;
+    }
+    if (blobUrl) {
+      try { URL.revokeObjectURL(blobUrl); } catch (err) {}
+      blobUrl = null;
+    }
+  }
+
   function play(id) {
     var blob = state.blobs[id];
     if (!blob) return;
+    stopBlob();
     var url = URL.createObjectURL(blob);
+    blobUrl = url;
     var audio = new Audio(url);
-    audio.onended = function () { URL.revokeObjectURL(url); };
-    audio.onerror = function () { URL.revokeObjectURL(url); };
-    audio.play();
+    blobAudio = audio;
+    audio.onended = function () {
+      if (blobAudio === audio) stopBlob();
+      else URL.revokeObjectURL(url);
+    };
+    audio.onerror = function () {
+      if (blobAudio === audio) stopBlob();
+      else URL.revokeObjectURL(url);
+    };
+    var started = audio.play();
+    if (started && typeof started.catch === 'function') {
+      started.catch(function () {
+        if (blobAudio === audio) stopBlob();
+      });
+    }
   }
 
   var ttsFinish = null;
@@ -278,6 +307,7 @@
     start: start,
     stop: stop,
     play: play,
+    stopBlob: stopBlob,
     tts: tts,
     stopTts: stopTts,
     playUrl: playUrl,

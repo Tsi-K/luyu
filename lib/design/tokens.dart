@@ -162,10 +162,42 @@ class AppPalette {
   );
 
   /// 只在实际 build 中调用（依赖 [Theme]）。
-  static AppPalette of(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? dark : light;
+  ///
+  /// 主题由 [AppTheme] 构建时会把当前色板挂进 `ThemeData.extensions`，
+  /// 这里优先读它，从而支持多套配色预设；直接构造 ThemeData 的场景
+  /// （测试等）回退到默认的明 / 暗两套。
+  static AppPalette of(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final AppPaletteTheme? ext = theme.extension<AppPaletteTheme>();
+    if (ext != null) {
+      return ext.palette;
+    }
+    return theme.brightness == Brightness.dark ? dark : light;
+  }
 
   bool get isDark => brightness == Brightness.dark;
+}
+
+/// 把当前 [AppPalette] 挂到 ThemeData 上，供 [AppPalette.of] 读取。
+///
+/// 切换主题时色板直接落位、不做渐变插值，避免颜色经过发灰的中间态。
+@immutable
+class AppPaletteTheme extends ThemeExtension<AppPaletteTheme> {
+  const AppPaletteTheme({required this.palette});
+
+  final AppPalette palette;
+
+  @override
+  AppPaletteTheme copyWith({AppPalette? palette}) =>
+      AppPaletteTheme(palette: palette ?? this.palette);
+
+  @override
+  AppPaletteTheme lerp(ThemeExtension<AppPaletteTheme>? other, double t) {
+    if (other is! AppPaletteTheme) {
+      return this;
+    }
+    return t < 0.5 ? this : other;
+  }
 }
 
 // ---------------------------------------------------------------------------

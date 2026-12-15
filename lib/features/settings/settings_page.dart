@@ -16,6 +16,7 @@ import '../../design/widgets/app_dialog.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/section_header.dart';
+import '../../design/widgets/theme_preset_picker.dart';
 
 /// 设置：语言、外观、字号（占位）、关于与重置。
 ///
@@ -128,6 +129,27 @@ class SettingsPage extends StatelessWidget {
                           icon: Icons.dark_mode_outlined,
                           selected: settings.themeMode == ThemeMode.dark,
                           onTap: () => settings.setThemeMode(ThemeMode.dark),
+                        ),
+                        const SizedBox(height: AppSpace.sm),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpace.md,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                context.t('theme.presetTitle'),
+                                style: context.tt.labelSmall?.copyWith(
+                                  color: p.inkMuted,
+                                  letterSpacing: 1.2,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpace.sm),
+                              const ThemePresetPicker(),
+                              const SizedBox(height: AppSpace.xs),
+                            ],
+                          ),
                         ),
                       ],
                     ),

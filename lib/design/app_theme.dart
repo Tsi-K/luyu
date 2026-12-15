@@ -3,6 +3,7 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
+import 'theme_presets.dart';
 import 'tokens.dart';
 
 /// 应用主题。只做「把 tokens 翻译成 ThemeData」这一件事，
@@ -10,8 +11,15 @@ import 'tokens.dart';
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get light => _build(AppPalette.light);
-  static ThemeData get dark => _build(AppPalette.dark);
+  static ThemeData get light => forPalette(AppPalette.light);
+  static ThemeData get dark => forPalette(AppPalette.dark);
+
+  /// 按配色预设 id 与明暗生成主题；未知 id 回退到默认绿松石。
+  static ThemeData forPreset(String? presetId, Brightness brightness) =>
+      forPalette(AppThemePresets.paletteFor(presetId, brightness));
+
+  /// 用指定色板生成主题，并把色板挂到 extension 上供页面读取。
+  static ThemeData forPalette(AppPalette p) => _build(p);
 
   static ThemeData _build(AppPalette p) {
     final TextTheme tt = AppType.textTheme(p);
@@ -61,6 +69,9 @@ class AppTheme {
           TargetPlatform.fuchsia: FadeUpwardsPageTransitionsBuilder(),
         },
       ),
+      extensions: <ThemeExtension<dynamic>>[
+        AppPaletteTheme(palette: p),
+      ],
     );
   }
 }

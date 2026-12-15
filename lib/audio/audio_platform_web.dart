@@ -187,6 +187,10 @@ class WebRecorder implements RecorderPort {
   @override
   Future<void> stopPlayback() async {
     _playbackTimer?.cancel();
+    final _Api? api = _api;
+    if (api != null) {
+      api.fire('stopBlob');
+    }
     if (_current == RecorderState.playing) {
       _emit(RecorderState.recorded);
     }
@@ -195,6 +199,10 @@ class WebRecorder implements RecorderPort {
   @override
   Future<void> dispose() async {
     _playbackTimer?.cancel();
+    final _Api? api = _api;
+    if (api != null) {
+      api.fire('stopBlob');
+    }
     await _states.close();
   }
 }

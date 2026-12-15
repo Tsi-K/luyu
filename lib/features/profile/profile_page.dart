@@ -21,6 +21,7 @@ import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/placeholders.dart';
 import '../../design/widgets/section_header.dart';
+import '../../design/widgets/theme_preset_picker.dart';
 
 /// 我的：身份、学习概览、收藏与入口。
 ///
@@ -224,8 +225,7 @@ class ProfilePage extends StatelessWidget {
                             AppListTile(
                               title: saved[i].zh,
                               subtitle: <String>[
-                                if (saved[i].pinyin.isNotEmpty)
-                                  saved[i].pinyin,
+                                if (saved[i].pinyin.isNotEmpty) saved[i].pinyin,
                                 _meaning(saved[i], context.language),
                               ].where((String e) => e.isNotEmpty).join(' · '),
                               leading: AppTileGlyph(
@@ -274,11 +274,9 @@ class ProfilePage extends StatelessWidget {
                             size: 36,
                           ),
                           title: context.t('profile.theme'),
-                          subtitle: context.settings.themeMode == ThemeMode.dark
-                              ? context.t('profile.themeDark')
-                              : context.settings.themeMode == ThemeMode.light
-                                  ? context.t('profile.themeLight')
-                                  : context.t('profile.themeSystem'),
+                          subtitle:
+                              '${context.t('theme.preset.${context.settings.themePreset}')} · '
+                              '${context.settings.themeMode == ThemeMode.dark ? context.t('profile.themeDark') : context.settings.themeMode == ThemeMode.light ? context.t('profile.themeLight') : context.t('profile.themeSystem')}',
                           trailing: const Icon(
                             Icons.chevron_right_rounded,
                             size: 20,
@@ -362,14 +360,14 @@ class ProfilePage extends StatelessWidget {
     final AppLanguage current = context.language;
     return showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: p.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
       ),
       builder: (BuildContext ctx) {
         return SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
               AppSpace.lg,
               AppSpace.lg,
@@ -421,8 +419,7 @@ class ProfilePage extends StatelessWidget {
       context: context,
       backgroundColor: p.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
       ),
       builder: (BuildContext ctx) {
         return SafeArea(
@@ -455,6 +452,16 @@ class ProfilePage extends StatelessWidget {
                       Navigator.of(ctx).pop();
                     },
                   ),
+                const SizedBox(height: AppSpace.md),
+                Text(
+                  context.t('theme.presetTitle'),
+                  style: context.tt.labelSmall?.copyWith(
+                    color: p.inkMuted,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: AppSpace.sm),
+                const ThemePresetPicker(),
               ],
             ),
           ),
