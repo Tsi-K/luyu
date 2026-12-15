@@ -496,10 +496,10 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Jawapan pilihan'
   ],
   'detail.listen': <String>['听一遍', 'Listen', 'Dengar'],
-  'detail.followPending': <String>[
-    '真人示范音与跟读评分在 v0.2 接入',
-    'Native audio and shadowing scores arrive in v0.2',
-    'Audio asli dan skor bayang menyusul v0.2',
+  'detail.playUnavailable': <String>[
+    '当前设备无法播放这段素材',
+    'Audio cannot be played on this device',
+    'Audio tidak dapat dimainkan pada peranti ini',
   ],
 
   // --- 口语练习 -------------------------------------------------------------
@@ -521,11 +521,6 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
   'oral.rubric': <String>['评分维度', 'How you are scored', 'Kriteria penilaian'],
   'oral.start': <String>['开始录音', 'Start recording', 'Mula merakam'],
-  'oral.startPending': <String>[
-    '录音将在 v0.2 接入，现在可以先大声读题',
-    'Recording arrives in v0.2 — read aloud for now',
-    'Rakaman menyusul v0.2 — baca kuat dahulu',
-  ],
   'oral.locked': <String>[
     '先完成一次游客画像',
     'Finish a visitor profile first',
@@ -698,9 +693,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'oral.scorePass': <String>['达到过关线', 'Passed', 'Lulus'],
   'oral.scoreKeep': <String>['再练一次', 'Try again', 'Cuba lagi'],
   'oral.scoreSaved': <String>[
-    '已记录本次练习；录音回放与自动评分在 v0.2 接入。',
-    'Attempt saved. Playback and auto-scoring arrive in v0.2.',
-    'Percubaan disimpan. Main balik dan penilaian automatik menyusul v0.2.',
+    '已记录本次练习。',
+    'Attempt saved.',
+    'Percubaan disimpan.',
   ],
   'oral.hitCount': <String>[
     '说到 {n}/{total} 个要点',

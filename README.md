@@ -58,7 +58,7 @@
 | 明暗双主题 | ✅ | 全部颜色与阴影来自 tokens，逐组件手工适配 |
 | 桌面响应式外壳 | ✅ | 视口 ≥600 时整个应用（含弹层）收进 420 宽手机框，<600 全屏 |
 | 三语混排 | ✅ | 中文为主轴，英文/马来文为辅助释义，字号与行高按非母语阅读调校；引导页与设置可切换界面语言 |
-| 英语对照 | ✅ | 讲解逐句、对话气泡、表达与口语题头都带英文对照；马来文译文留给母语者补 |
+| 三语对照 | ✅ | 讲解逐句、对话气泡、表达与口语题头都带英文与马来文对照（由内置译文表回填，机翻待校对） |
 | 拼音标注 | ✅ | 拼音随句保留标点，原文里的数字（`452`、`RM 35`）在拼音中原样保留 |
 | 生词本收录 | ✅ | 生词卡顶部「收录词语」可从全词表搜索并收录，已收录不重复 |
 | 引导记忆 | ✅ | 引导页完成即记住，下次启动直接进主框架（存储不可用时退回重新展示） |
@@ -85,7 +85,7 @@ python tools/content_build.py --check
 ```
 
 构建结果（当前 xlsx）：**175 条内容、0 错误、31 条警告**。警告都是「待补充」而不是「错」：
-示例答案仍是草稿（`[draft]` 前缀，界面显示提示而非假答案）；英文对照由 `content/source/translations_en.json` 按中文回填（待校对），马来文译文留给母语者。
+示例答案仍是草稿（`[draft]` 前缀，界面显示提示而非假答案）；英文与马来文对照由 `content/source/translations_en.json` / `translations_ms.json` 按中文回填（机翻，待校对）。
 报告在 `content/report/content_report.md`，`content/source/README.md` 说明表格每列的写法。
 
 > 内容 ID 是跨版本契约（`exp.polite.001`、`gd.klcc.03`、`dlg.payment.02`、`qa.011`、`vocab.v021`），
@@ -142,7 +142,7 @@ flutter build windows --release
 | push main | 通过后自动部署 GitHub Pages 在线版（需在仓库设置里把 Pages 来源选成 Actions） |
 | push tag `v*` | 额外构建 Windows exe 与 Android APK，自动创建 Release 并附三个安装包 |
 
-打 tag 即发布：`git tag -a v0.2.0 -m "v0.2.0" && git push origin v0.2.0`。
+打 tag 即发布：`git tag -a v0.2.1 -m "v0.2.1" && git push origin v0.2.1`。
 第一次配置（Pages / Actions 权限 / 凭据）的完整步骤见 [docs/PUBLISH.md](docs/PUBLISH.md)。
 
 ---
@@ -353,7 +353,7 @@ app-dev/
 
 **v0.3 — 让它有内容**
 - [x] 真实课本内容入库：`assets/content/` JSON 包 + `tools/` 构建管线（175 条）
-- [ ] 补齐马来文译文（英文对照已由 `translations_en.json` 回填、待校对；改 xlsx 的 `*_en` / `*_ms` 列可覆盖）
+- [x] 英文与马来文对照已由 `translations_en.json` / `translations_ms.json` 回填（机翻）；后续人工校对即可
 - [ ] 示例答案由教研定稿（当前 `[draft]` 状态界面会提示「待教研确认」）
 - [x] 口语练习的录音与回放（Web / Android / Windows 已完成）
 - [ ] HSK 1–2 词表对齐，生词卡按间隔重复（SRS）排期
@@ -379,7 +379,7 @@ app-dev/
 - **Windows 音频依赖系统解码与 TTS**：示范音用 `audioplayers` 播 mp3，朗读走系统 `flutter_tts`；极精简的 Windows 镜像若缺 Media Foundation 组件，播放会静默失败并回退为文字提示。
 - **Windows 本机构建需开启「开发者模式」**：`flutter build windows` 要创建插件符号链接，否则报 `Building with plugins requires symlink support`；CI 的 windows-latest 不受影响。
 - **示范音是 TTS 演示版**：188 条 Edge TTS，仅供内测；正式发布前按 `MATERIALS.md` 第 2 节换真人或 Azure 音。
-- **内容仍有待补**：马来文译文缺 161 条、示例答案多数为草稿；英文对照由内置译文表回填，尚未经人工校对；口语练习不做语音识别，只做本机跟读对照分。
+- **内容仍有待补**：示例答案多数为草稿；英文与马来文对照由内置译文表回填，尚未经人工校对；口语练习不做语音识别，只做本机跟读对照分。
 - **四个板块里只有「常用表达 / 导览讲解 / 情景对话 / 口语闯关」有真实内容**：讲解目前只有 5 个景点 + 5 个特产，
   槟城与马六甲的部分景点、医院/药房/银行等生活场景尚未入库。
 - **未做无障碍与动态字号测试**：已按大字号设计，但尚未跑 `MediaQuery.textScaler` 极端值。

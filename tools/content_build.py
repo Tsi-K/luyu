@@ -35,6 +35,7 @@ except ModuleNotFoundError:  # pragma: no cover - 依赖缺失时给出可执行
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "content" / "source" / "luyu_content.xlsx"
 TRANSLATIONS = ROOT / "content" / "source" / "translations_en.json"
+TRANSLATIONS_MS = ROOT / "content" / "source" / "translations_ms.json"
 OUT_DIR = ROOT / "assets" / "content"
 REPORT = ROOT / "content" / "report" / "content_report.md"
 
@@ -119,13 +120,14 @@ def to_pinyin(text: str) -> str:
     return "".join(out)
 
 
-def load_english() -> dict[str, str]:
-    if not TRANSLATIONS.exists():
+def load_translations(path: Path) -> dict[str, str]:
+    if not path.exists():
         return {}
-    return json.loads(TRANSLATIONS.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
-ENGLISH = load_english()
+ENGLISH = load_translations(TRANSLATIONS)
+MALAY = load_translations(TRANSLATIONS_MS)
 
 
 def cell(row, column: int) -> str:
@@ -154,6 +156,8 @@ def read_sheet(wb, name: str) -> list[dict[str, str]]:
 def l10n(zh: str, pinyin: str = "", en: str = "", ms: str = "") -> dict:
     if not en:
         en = ENGLISH.get(zh.strip(), "")
+    if not ms:
+        ms = MALAY.get(zh.strip(), "")
     return {
         "zh": zh,
         "pinyin": pinyin or to_pinyin(zh),
@@ -387,7 +391,7 @@ def build_lexicon(wb, issues: list[dict]) -> dict:
                 "pinyin": row["pinyin"] or to_pinyin(zh),
                 "pos": row["pos"],
                 "en": row["en"],
-                "ms": row["ms"],
+                "ms": row["ms"] or MALAY.get(zh, ""),
                 "example": row["example_zh"],
                 "refId": row["ref_id"],
             }

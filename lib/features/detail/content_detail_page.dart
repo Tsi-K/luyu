@@ -139,8 +139,6 @@ class ContentDetailPage extends StatelessWidget {
                   ],
                   const SizedBox(height: AppSpace.lg),
                   ..._body(context),
-                  const SizedBox(height: AppSpace.section),
-                  const _FollowPlaceholder(),
                 ],
               ),
             ),
@@ -267,7 +265,7 @@ class ContentDetailPage extends StatelessWidget {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(context.t('detail.followPending')),
+          content: Text(context.t('detail.playUnavailable')),
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 2),
         ),
@@ -678,31 +676,6 @@ class _Bubble extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _FollowPlaceholder extends StatelessWidget {
-  const _FollowPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    return AppCard(
-      tone: AppCardTone.muted,
-      padding: const EdgeInsets.all(AppSpace.lg),
-      child: Row(
-        children: <Widget>[
-          Icon(Icons.graphic_eq_rounded, size: 18, color: p.inkMuted),
-          const SizedBox(width: AppSpace.sm),
-          Expanded(
-            child: Text(
-              context.t('detail.followPending'),
-              style: context.tt.bodySmall?.copyWith(color: p.inkSecondary),
-            ),
-          ),
-        ],
       ),
     );
   }

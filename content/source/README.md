@@ -47,8 +47,14 @@ PY="/c/Users/Admin/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/python/pyt
 PYTHONIOENCODING=utf-8 "$PY" tools/content_build.py
 ```
 
+## 对照译文（机翻回填）
+
+xlsx 的 `en` / `ms` 列仍可直接填。留空时构建脚本会按中文查
+`translations_en.json`（英文）与 `translations_ms.json`（马来文）回填；
+目前两表均已覆盖全部条目，均为机翻/初稿，待人工校对后可直接改 xlsx 对应列覆盖。
+
 ## 已知待补（构建报告里会持续提示）
 
-1. `en` / `ms` 两列全空，`translationStatus` 记 `pending`，界面按需隐藏。
-2. `04_口语练习` 的 `sample_answer` 未写，`draft=true`，学生端不显示答案。
-3. 价格数字（门票 35、榴莲 13/5）只把单位换成马币，数值仍待教研核实。
+1. `04_口语练习` 的 `sample_answer` 未写，`draft=true`，学生端不显示答案。
+2. 价格数字（门票 35、榴莲 13/5）只把单位换成马币，数值仍待教研核实。
+3. 英文 / 马来文对照为机翻，待校对。

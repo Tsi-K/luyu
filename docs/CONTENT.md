@@ -61,7 +61,7 @@ python tools/migrate_docx.py             # 原 docx 变了就重跑这一步，�
 | `E_PROFILE_EMPTY` | 行程画像缺必填字段 |
 | `E_MEDIA_PATH` | 音频/图片路径不符合 `assets/audio|images/` 约定 |
 | `W_PINYIN_MISSING` / `W_PINYIN_MISMATCH` | 缺拼音 / 拼音音节数与汉字数差 > 1 |
-| `W_EN_MISSING` / `W_MS_MISSING` | 缺英文 / 马来文译文（构建时英文先查 `content/source/translations_en.json` 回填） |
+| `W_EN_MISSING` / `W_MS_MISSING` | 缺英文 / 马来文译文（构建时先查 `content/source/translations_en.json` / `translations_ms.json` 回填） |
 | `W_SOURCE_REF_MISSING` | 没有课本出处（`source_ref`） |
 | `W_CURRENCY` | 检测到「人民币 / 元 / 块钱」等旧口径 |
 | `W_KEYWORDS_FEW` | 讲解稿关键词少于 3 个 |

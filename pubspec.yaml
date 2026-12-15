@@ -1,7 +1,7 @@
 name: luyu
 description: "旅语 Lǚyǔ — 面向马来西亚文旅从业者的职业中文学习 App（Flutter 框架首版，含完整设计系统与页面骨架）。"
 publish_to: "none"
-version: 0.2.0+10
+version: 0.2.1+11
 
 environment:
   sdk: ">=3.3.0 <4.0.0"

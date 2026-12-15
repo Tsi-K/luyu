@@ -8,7 +8,7 @@
         "zh": "礼貌用语",
         "pinyin": "lǐ mào yòng yǔ",
         "en": "Polite expressions",
-        "ms": ""
+        "ms": "Ungkapan sopan"
       },
       "level": "A0",
       "order": 1,
@@ -19,7 +19,7 @@
           "zh": "你好",
           "pinyin": "nǐ hǎo",
           "en": "Hello",
-          "ms": "",
+          "ms": "Helo",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -30,7 +30,7 @@
           "zh": "您好",
           "pinyin": "nín hǎo",
           "en": "Hello (polite)",
-          "ms": "",
+          "ms": "Helo (sopan)",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -41,7 +41,7 @@
           "zh": "你们好",
           "pinyin": "nǐ men hǎo",
           "en": "Hello everyone",
-          "ms": "",
+          "ms": "Helo semua",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -52,7 +52,7 @@
           "zh": "很高兴认识你",
           "pinyin": "hěn gāo xìng rèn shí nǐ",
           "en": "Nice to meet you",
-          "ms": "",
+          "ms": "Gembira berjumpa dengan anda",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -63,7 +63,7 @@
           "zh": "再见",
           "pinyin": "zài jiàn",
           "en": "Goodbye",
-          "ms": "",
+          "ms": "Selamat tinggal",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -74,7 +74,7 @@
           "zh": "谢谢",
           "pinyin": "xiè xiè",
           "en": "Thank you",
-          "ms": "",
+          "ms": "Terima kasih",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -85,7 +85,7 @@
           "zh": "不用谢",
           "pinyin": "bù yòng xiè",
           "en": "You're welcome",
-          "ms": "",
+          "ms": "Sama-sama",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -96,7 +96,7 @@
           "zh": "不客气",
           "pinyin": "bú kè qì",
           "en": "You're welcome",
-          "ms": "",
+          "ms": "Sama-sama",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -107,7 +107,7 @@
           "zh": "对不起",
           "pinyin": "duì bù qǐ",
           "en": "Sorry",
-          "ms": "",
+          "ms": "Maaf",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -118,7 +118,7 @@
           "zh": "不好意思",
           "pinyin": "bù hǎo yì sī",
           "en": "Excuse me / Sorry",
-          "ms": "",
+          "ms": "Maafkan saya",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -129,7 +129,7 @@
           "zh": "非常抱歉",
           "pinyin": "fēi cháng bào qiàn",
           "en": "I'm very sorry",
-          "ms": "",
+          "ms": "Mohon maaf",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -140,7 +140,7 @@
           "zh": "没关系",
           "pinyin": "méi guān xì",
           "en": "It's all right",
-          "ms": "",
+          "ms": "Tidak mengapa",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -154,7 +154,7 @@
         "zh": "自我介绍",
         "pinyin": "zì wǒ jiè shào",
         "en": "Introducing yourself",
-        "ms": ""
+        "ms": "Memperkenalkan diri"
       },
       "level": "A0",
       "order": 2,
@@ -165,7 +165,7 @@
           "zh": "我的名字叫阿明",
           "pinyin": "wǒ de míng zì jiào ā míng",
           "en": "My name is Ah Ming",
-          "ms": "",
+          "ms": "Nama saya Ah Ming",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -176,7 +176,7 @@
           "zh": "您可以叫我阿明",
           "pinyin": "nín kě yǐ jiào wǒ ā míng",
           "en": "You can call me Ah Ming",
-          "ms": "",
+          "ms": "Anda boleh panggil saya Ah Ming",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -187,7 +187,7 @@
           "zh": "我是这里的工作人员",
           "pinyin": "wǒ shì zhè lǐ de gōng zuò rén yuán",
           "en": "I work here",
-          "ms": "",
+          "ms": "Saya pekerja di sini",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -198,7 +198,7 @@
           "zh": "我是这里的导游",
           "pinyin": "wǒ shì zhè lǐ de dǎo yóu",
           "en": "I am a tour guide here",
-          "ms": "",
+          "ms": "Saya pemandu pelancong di sini",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -209,7 +209,7 @@
           "zh": "我是这里的服务员",
           "pinyin": "wǒ shì zhè lǐ de fú wù yuán",
           "en": "I am a waiter here",
-          "ms": "",
+          "ms": "Saya pelayan di sini",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -220,7 +220,7 @@
           "zh": "我是马来西亚人",
           "pinyin": "wǒ shì mǎ lái xī yà rén",
           "en": "I am Malaysian",
-          "ms": "",
+          "ms": "Saya warganegara Malaysia",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -234,7 +234,7 @@
         "zh": "工作服务",
         "pinyin": "gōng zuò fú wù",
         "en": "Workplace service",
-        "ms": ""
+        "ms": "Perkhidmatan kerja"
       },
       "level": "A0",
       "order": 3,
@@ -245,7 +245,7 @@
           "zh": "欢迎来到马来西亚",
           "pinyin": "huān yíng lái dào mǎ lái xī yà",
           "en": "Welcome to Malaysia",
-          "ms": "",
+          "ms": "Selamat datang ke Malaysia",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -256,7 +256,7 @@
           "zh": "欢迎光临",
           "pinyin": "huān yíng guāng lín",
           "en": "Welcome!",
-          "ms": "",
+          "ms": "Selamat datang",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -267,7 +267,7 @@
           "zh": "欢迎下次光临",
           "pinyin": "huān yíng xià cì guāng lín",
           "en": "Please come again",
-          "ms": "",
+          "ms": "Jemput datang lagi",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -278,7 +278,7 @@
           "zh": "我会说中文",
           "pinyin": "wǒ huì shuō zhōng wén",
           "en": "I can speak Chinese",
-          "ms": "",
+          "ms": "Saya boleh bertutur dalam bahasa Cina",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -289,7 +289,7 @@
           "zh": "请跟我来",
           "pinyin": "qǐng gēn wǒ lái",
           "en": "Please follow me",
-          "ms": "",
+          "ms": "Tolong ikut saya",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -300,7 +300,7 @@
           "zh": "请问您需要什么帮助？",
           "pinyin": "qǐng wèn nín xū yào shén me bāng zhù？",
           "en": "How may I help you?",
-          "ms": "",
+          "ms": "Ada apa yang boleh saya bantu?",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -311,7 +311,7 @@
           "zh": "如果需要帮助可以联系我",
           "pinyin": "rú guǒ xū yào bāng zhù kě yǐ lián xì wǒ",
           "en": "If you need help, feel free to contact me",
-          "ms": "",
+          "ms": "Jika perlukan bantuan, hubungi saya",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -322,7 +322,7 @@
           "zh": "我的联系电话是阿明",
           "pinyin": "wǒ de lián xì diàn huà shì ā míng",
           "en": "My contact number is Ah Ming",
-          "ms": "",
+          "ms": "Nombor telefon saya ialah Ah Ming",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -333,7 +333,7 @@
           "zh": "我的工作地点在阿明",
           "pinyin": "wǒ de gōng zuò dì diǎn zài ā míng",
           "en": "I work at Ah Ming",
-          "ms": "",
+          "ms": "Tempat kerja saya di Ah Ming",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -344,7 +344,7 @@
           "zh": "感谢您的配合",
           "pinyin": "gǎn xiè nín de pèi hé",
           "en": "Thank you for your cooperation",
-          "ms": "",
+          "ms": "Terima kasih atas kerjasama anda",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -355,7 +355,7 @@
           "zh": "祝您旅途愉快",
           "pinyin": "zhù nín lǚ tú yú kuài",
           "en": "Have a pleasant journey",
-          "ms": "",
+          "ms": "Semoga perjalanan anda menyeronokkan",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
@@ -366,7 +366,7 @@
           "zh": "请问您对我们的服务满意吗？",
           "pinyin": "qǐng wèn nín duì wǒ men de fú wù mǎn yì ma？",
           "en": "Are you satisfied with our service?",
-          "ms": "",
+          "ms": "Adakah anda berpuas hati dengan perkhidmatan kami?",
           "level": "A0",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
