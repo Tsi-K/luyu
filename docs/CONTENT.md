@@ -44,7 +44,7 @@ python tools/migrate_docx.py             # 原 docx 变了就重跑这一步，�
   并在报告里记 `W_EN_MISSING` / `W_MS_MISSING`。拼音音节数与汉字数差超过 1 会被 `pinyin_check` 标出。
 - **dialogue 回合**：`answer_zh` 允许多条，一条回合出现多个回答即「一问多答」，
   界面上并列展示；没有回答的行报 `E_NO_ANSWER`。
-- **oral 任务**：`type` ∈ `randomQa` / `guidePractice` / `itinerary`；参考时长按 `sampleAnswer` 的汉字 / 字母 / 数字数用 `OralScorer.expectedSeconds` 估算（每分钟约 210 字），不再用固定 `target_sec`，`target_sec` 仅作答案为空时的回退。
+- **oral 任务**：`type` ∈ `randomQa` / `guidePractice` / `itinerary`；参考时长按 `sampleAnswer` 的汉字 / 字母 / 数字数用 `OralScorer.expectedSeconds` 估算（约 2.2 字/秒），并按题型保底（随机问答 10s / 讲解练习 45s / 行程规划 90s），最终不超过 `target_sec`；`target_sec` 仅作答案为空时的回退。
   - `randomQa`：`prompt` 是问题，`answer` 是参考答案（当前 40 条均已补齐；仍可留空，界面会提示「参考答案待补充」）。
   - `guidePractice`：与本篇讲解共用 `gd.*` id，答案即讲解稿全文。
   - `itinerary`：`profile` 承载 `days / pax / startCity / interests / diet / budget`，`budget` 是
@@ -104,5 +104,5 @@ python tools/tts_build.py --force --provider edge
 
 1. 2 条警告：银行为换汇语境的「人民币」货币警告（口径统一为 RM）；63 条口语任务示例答案已补齐，仍待教研人工定稿。
 2. 723 条示范音是 Edge TTS 演示版，音质仅供内测；正式发布前按 `MATERIALS.md` 第 2 节替换。
-3. 10 张讲解配图来自 Wikimedia Commons（CC0 / CC BY / CC BY-SA），逐张出处见 `docs/IMAGE_CREDITS.md`；14 篇新讲解暂无专题配图。
+3. 讲解配图 10 张 + 情景对话场景配图 12 张均来自 Wikimedia Commons（CC0 / CC BY / CC BY-SA），逐张出处见 `docs/IMAGE_CREDITS.md`；另有 14 篇新讲解暂无专题配图。
 4. 讲解未覆盖所有州属；诗巫、怡保等城市尚未入库。

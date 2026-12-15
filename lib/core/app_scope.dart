@@ -25,6 +25,19 @@ import 'strings.dart';
 /// ============================================================================
 
 /// 设置：界面语言 + 主题模式。
+/// 可选的正文字号倍率（标准 / 大 / 特大）。
+class AppTextScales {
+  const AppTextScales._();
+
+  static const double standard = 1.0;
+  static const double large = 1.12;
+  static const double xlarge = 1.25;
+
+  static const List<double> options = <double>[standard, large, xlarge];
+
+  static double clamp(double value) => value.clamp(0.9, 1.35).toDouble();
+}
+
 class SettingsController extends ChangeNotifier {
   SettingsController({
     JsonStore? store,
@@ -33,12 +46,16 @@ class SettingsController extends ChangeNotifier {
     String themePreset = AppThemePresets.defaultId,
     bool showPinyin = true,
     double speechRate = 0.9,
+    double textScale = AppTextScales.standard,
+    bool recognitionEnabled = true,
   })  : _store = store,
         _language = language,
         _themeMode = themeMode,
         _themePreset = themePreset,
         _showPinyin = showPinyin,
-        _speechRate = speechRate;
+        _speechRate = speechRate,
+        _textScale = AppTextScales.clamp(textScale),
+        _recognitionEnabled = recognitionEnabled;
 
   final JsonStore? _store;
   Future<void> _writeChain = Future<void>.value();
@@ -48,6 +65,8 @@ class SettingsController extends ChangeNotifier {
   String _themePreset;
   bool _showPinyin;
   double _speechRate;
+  double _textScale;
+  bool _recognitionEnabled;
 
   AppLanguage get language => _language;
   ThemeMode get themeMode => _themeMode;
@@ -60,6 +79,12 @@ class SettingsController extends ChangeNotifier {
 
   /// 示范音语速（0.8 / 0.9 / 1.0），只影响浏览器语音合成。
   double get speechRate => _speechRate;
+
+  /// 全应用正文字号倍率（见 [AppTextScales]）。
+  double get textScale => _textScale;
+
+  /// 是否尝试把口头回答识别成文字（只作辅助显示，不参与评分）。
+  bool get recognitionEnabled => _recognitionEnabled;
 
   Strings get strings => Strings(_language);
 
@@ -94,6 +119,14 @@ class SettingsController extends ChangeNotifier {
       if (rate is num) {
         _speechRate = rate.toDouble().clamp(0.6, 1.2);
       }
+      final Object? scale = decoded['textScale'];
+      if (scale is num) {
+        _textScale = AppTextScales.clamp(scale.toDouble());
+      }
+      final Object? recognition = decoded['recognitionEnabled'];
+      if (recognition is bool) {
+        _recognitionEnabled = recognition;
+      }
       notifyListeners();
     } catch (_) {
       // 存档损坏就忽略，别让启动失败。
@@ -111,6 +144,8 @@ class SettingsController extends ChangeNotifier {
       'themePreset': _themePreset,
       'showPinyin': _showPinyin,
       'speechRate': _speechRate,
+      'textScale': _textScale,
+      'recognitionEnabled': _recognitionEnabled,
     });
     _writeChain =
         _writeChain.then((_) => store.write(encoded)).catchError((Object _) {});
@@ -131,6 +166,25 @@ class SettingsController extends ChangeNotifier {
       return;
     }
     _speechRate = next;
+    notifyListeners();
+    _persist();
+  }
+
+  void setTextScale(double value) {
+    final double next = AppTextScales.clamp(value);
+    if (_textScale == next) {
+      return;
+    }
+    _textScale = next;
+    notifyListeners();
+    _persist();
+  }
+
+  void setRecognitionEnabled(bool value) {
+    if (_recognitionEnabled == value) {
+      return;
+    }
+    _recognitionEnabled = value;
     notifyListeners();
     _persist();
   }

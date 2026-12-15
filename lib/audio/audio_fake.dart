@@ -177,10 +177,13 @@ class FakeRecognizer implements RecognizerPort {
     this.supported = true,
     this.transcripts = const <String>['欢迎来到吉隆坡'],
     this.failOnStart = false,
+    this.probeResult = true,
   });
 
   @override
   final bool supported;
+
+  final bool probeResult;
 
   final List<String> transcripts;
   final bool failOnStart;
@@ -191,6 +194,9 @@ class FakeRecognizer implements RecognizerPort {
 
   @override
   bool get listening => _listening;
+
+  @override
+  Future<bool> probe() async => supported && probeResult;
 
   @override
   Future<bool> start({

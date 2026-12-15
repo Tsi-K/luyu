@@ -4,8 +4,10 @@ import '../../core/app_scope.dart';
 
 import '../../content/content_models.dart';
 import '../../content/guide_photo.dart';
+import '../../content/scene_photo.dart';
 import '../../content/content_schema.dart';
 import '../../content/content_scope.dart';
+import '../../audio/scoring/oral_scorer.dart';
 import '../../core/router.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
@@ -354,11 +356,7 @@ class _DialogueRow extends StatelessWidget {
       subtitle: '${scene.exchanges.length} '
           '${context.t('board.unit.exchanges')}',
       showDivider: showDivider,
-      leading: AppTag(
-        label: dialogueTopicLabel(scene.topic),
-        tone: AppTagTone.neutral,
-        dense: true,
-      ),
+      leading: SceneThumb(topic: scene.topic, size: 48),
       trailing: Icon(
         Icons.chevron_right_rounded,
         size: 18,
@@ -431,7 +429,7 @@ class _OralCard extends StatelessWidget {
 
   String _subtitle(BuildContext context, OralTask task) {
     final List<String> parts = <String>[
-      '${task.targetSec} ${context.t('oral.second')}',
+      '${OralScorer.expectedSeconds(task)} ${context.t('oral.second')}',
     ];
     if (task.level.isNotEmpty) {
       parts.add(task.level);

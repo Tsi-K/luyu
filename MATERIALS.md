@@ -17,6 +17,7 @@
 | 1.4 | 品牌标记 | 1 | SVG 矢量，44×44 与 1024×1024 两版 | 替换 `BrandMark` |
 
 | 1.5 | 内容插图：景点/美食/手工艺/服务 24 篇 | 10 已有 + 14 待补 | 16:9，≥1600×900（美食/手工艺 1:1 亦可） | 已有：`gd_klcc` / `gd_merdeka` / `gd_tanjungaru` / `gd_tunkuabdulrahman` / `gd_peranakan` / `gd_bakkutteh` / `gd_satay` / `gd_nyonya` / `gd_musangking` / `gd_pewter`；待补：`gd_penanghill` / `gd_georgetown` / `gd_kekloksi` / `gd_stadthuys` / `gd_jonker` / `gd_kinabalu` / `gd_kuching` / `gd_nasilemak` / `gd_laksa` / `gd_tehtarik` / `gd_batik` / `gd_songket` / `gd_batuferringhi` / `gd_afamosa`，media.json `images` 键为脚本 id |
+| 1.6 | 情景对话场景配图（12 个话题） | 12 已有 | 16:9，≥1200×800，JPEG，单张 ≤ 350 KB | 已有：`assets/images/scene/<topic>.jpg`（directions / payment / time / food / checkin / room / dining / shopping / pickup / taxi / clinic / bank）；来源与许可见 `docs/IMAGE_CREDITS.md` 情景配图一节 |
 
 > 风格要求：与现有 tokens 同一色系（绿松石 + 暖砂 + 赭红点缀），扁平 + 轻微肌理，
 > **不要**卡通人物大特写、不要 3D 渲染、不要写实照片堆叠 —— 会立刻破坏「专业文旅」的定位。

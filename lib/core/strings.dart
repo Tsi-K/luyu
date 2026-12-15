@@ -357,6 +357,66 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Browser speech synthesis; 0.8 is easier for beginners',
     'Sintesis suara pelayar; 0.8 lebih mudah untuk pemula',
   ],
+  'settings.recognition': <String>[
+    '语音识别文字',
+    'Speech recognition',
+    'Pengecaman pertuturan',
+  ],
+  'settings.recognitionHint': <String>[
+    '把口头回答转成参考文字，不参与评分；关闭后只录音回放与自评。',
+    'Turns your spoken answer into reference text, not scored. When off, only recording, playback and self-rating remain.',
+    'Tukar jawapan lisan kepada teks rujukan, tidak dinilai. Jika ditutup, hanya rakaman, main semula dan penilaian diri.',
+  ],
+  'settings.asrGuideWeb': <String>[
+    '网页版调用浏览器语音识别。请用 Chrome 或 Edge 在 HTTPS 或 localhost 打开并允许麦克风；Firefox 不支持，Chrome 的识别通常需要联网。',
+    'The web build uses the browser speech API. Open it in Chrome or Edge on HTTPS or localhost and allow the microphone. Firefox is unsupported; Chrome recognition usually needs internet.',
+    'Versi web menggunakan API pertuturan pelayar. Buka dalam Chrome atau Edge melalui HTTPS atau localhost dan benarkan mikrofon. Firefox tidak disokong; pengecaman Chrome biasanya memerlukan internet.',
+  ],
+  'settings.asrGuideAndroid': <String>[
+    'Android 版调用系统语音识别，需要启用 Google 语音服务（或厂商识别服务）并安装中文语言包；部分国内机型没有该服务时不可用。',
+    'Android uses the system speech service. Enable Google speech services (or the vendor recognizer) and install Chinese language data. Some models without it are unsupported.',
+    'Android menggunakan perkhidmatan pertuturan sistem. Aktifkan perkhidmatan suara Google (atau vendor) dan pasang data bahasa Cina. Sesetengah model tanpa perkhidmatan ini tidak disokong.',
+  ],
+  'settings.asrGuideApple': <String>[
+    'iOS / macOS 使用系统听写服务，请在系统设置中启用听写并允许麦克风。',
+    'iOS / macOS use the system dictation service. Enable dictation and microphone access in system settings.',
+    'iOS / macOS menggunakan perkhidmatan imlak sistem. Aktifkan imlak dan akses mikrofon dalam tetapan sistem.',
+  ],
+  'settings.asrGuideDesktop': <String>[
+    'Windows / Linux 桌面版暂不提供语音识别，录音回放与自评不受影响；需要识别文字时请使用网页版（Chrome / Edge）或 Android 版。',
+    'The Windows / Linux desktop build does not provide speech recognition yet; recording, playback and self-rating still work. Use the web build (Chrome / Edge) or Android for transcripts.',
+    'Binaan desktop Windows / Linux belum menyediakan pengecaman pertuturan; rakaman, main semula dan penilaian diri tetap berfungsi. Gunakan versi web (Chrome / Edge) atau Android untuk transkrip.',
+  ],
+  'settings.asrProbe': <String>[
+    '检测本机语音识别',
+    'Check on this device',
+    'Uji pada peranti ini',
+  ],
+  'settings.asrProbing': <String>['检测中…', 'Checking…', 'Menyemak…'],
+  'settings.asrAvailable': <String>[
+    '本机语音识别可用（仍需允许麦克风）',
+    'Speech recognition is available (microphone permission still required)',
+    'Pengecaman pertuturan tersedia (kebenaran mikrofon masih diperlukan)',
+  ],
+  'settings.asrUnavailable': <String>[
+    '本机语音识别不可用',
+    'Speech recognition unavailable on this device',
+    'Pengecaman pertuturan tidak tersedia pada peranti ini',
+  ],
+  'settings.reading': <String>['阅读 · Reading', 'Reading', 'Bacaan'],
+  'settings.textSizeHint': <String>[
+    '调整整个应用的文字大小；设大后卡片和按钮会自动换行。',
+    'Adjust text size across the app; cards and buttons wrap automatically.',
+    'Laraskan saiz teks seluruh aplikasi; kad dan butang akan melipat baris.',
+  ],
+  'settings.textSizeStandard': <String>['标准', 'Standard', 'Standard'],
+  'settings.textSizeLarge': <String>['大', 'Large', 'Besar'],
+  'settings.textSizeXLarge': <String>['特大', 'Extra large', 'Sangat besar'],
+  'settings.textSizePreview': <String>[
+    '预览：您好，请问需要什么帮助？',
+    'Preview: Hello, how can I help you?',
+    'Pratonton: Helo, apa yang boleh saya bantu?',
+  ],
   'settings.mic': <String>['麦克风权限', 'Microphone', 'Mikrofon'],
   'settings.micHint': <String>[
     '录音只留在本机浏览器内存，不上传、不落盘',
@@ -755,6 +815,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     '本机语音识别不可用：仍可录音回放并自评',
     'Speech recognition unavailable: recording, playback and self-rating still work',
     'Pengecaman pertuturan tidak tersedia: rakaman, main balik dan penilaian kendiri masih boleh digunakan',
+  ],
+  'practice.asrDisabled': <String>[
+    '已关闭语音识别文字：仍可录音回放并自评（可在 设置 → 语音 中开启）',
+    'Speech recognition is turned off: recording, playback and self-rating still work (enable it in Settings → Audio)',
+    'Pengecaman pertuturan dimatikan: rakaman, main balik dan penilaian kendiri masih berfungsi (aktifkan dalam Tetapan → Audio)',
   ],
   'practice.guideMeta': <String>[
     '参考约 {sec} 秒 · {chars} 字 · 关键词 {keywords} 个',

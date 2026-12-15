@@ -8,6 +8,9 @@ abstract interface class RecognizerPort {
 
   bool get listening;
 
+  /// 检测本机是否具备可用的识别服务（可能会弹出系统授权）。
+  Future<bool> probe();
+
   /// 开始识别；成功开始返回 true。逐字/逐句结果通过 [onText] 回调。
   Future<bool> start({
     required void Function(String text, bool isFinal) onText,

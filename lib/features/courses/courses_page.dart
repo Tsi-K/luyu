@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../content/content_models.dart';
 import '../../content/content_repository.dart';
+import '../../content/scene_photo.dart';
 import '../../content/content_scope.dart';
 import '../../core/app_scope.dart';
 import '../../core/router.dart';
@@ -131,19 +132,7 @@ class _CoursesPageState extends State<CoursesPage> {
                 onTap: () => Routes.openScenarios(context),
                 child: Row(
                   children: <Widget>[
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: p.primary.withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                      ),
-                      child: Icon(
-                        Icons.work_outline_rounded,
-                        size: 19,
-                        color: p.primary,
-                      ),
-                    ),
+                    SceneThumb(topic: 'directions', size: 42, radius: 10),
                     const SizedBox(width: AppSpace.md),
                     Expanded(
                       child: Column(
@@ -348,15 +337,32 @@ class _DialogueRow extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Container(
-              width: 96,
-              decoration: BoxDecoration(
-                color: p.primary.withValues(alpha: 0.10),
-              ),
-              child: Icon(
-                _topicIconData(scene.topic),
-                size: 34,
-                color: p.primary,
+            SizedBox(
+              width: 104,
+              child: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  ScenePhoto(
+                    topic: scene.topic,
+                    width: 104,
+                    height: 124,
+                    gradient: true,
+                  ),
+                  Positioned(
+                    left: AppSpace.sm,
+                    right: AppSpace.sm,
+                    bottom: AppSpace.sm,
+                    child: Text(
+                      sceneTopicLabel(scene.topic),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.tt.labelSmall?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             Expanded(

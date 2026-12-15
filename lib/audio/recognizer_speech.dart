@@ -22,6 +22,9 @@ class SpeechRecognitionService implements RecognizerPort {
   @override
   bool get listening => _listening;
 
+  @override
+  Future<bool> probe() => _ensureReady();
+
   Future<bool> _ensureReady() async {
     if (_initialized) {
       return _available;

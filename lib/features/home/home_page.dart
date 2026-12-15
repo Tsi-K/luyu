@@ -4,6 +4,7 @@ import '../../core/app_scope.dart';
 import '../../core/router.dart';
 import '../../content/content_models.dart';
 import '../../content/guide_photo.dart';
+import '../../content/scene_photo.dart';
 import '../../content/content_scope.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
@@ -137,11 +138,7 @@ class HomePage extends StatelessWidget {
                       vertical: AppSpace.md,
                     ),
                     showDivider: true,
-                    leading: AppTileGlyph(
-                      icon: Icons.forum_outlined,
-                      color: p.primary,
-                      size: 38,
-                    ),
+                    leading: GuideThumb(id: 'gd.merdeka', size: 44, radius: 12),
                     trailing: Text(
                       '${content.oral.byType('randomQa').length} 题',
                       style: context.tt.labelSmall?.copyWith(
@@ -157,11 +154,7 @@ class HomePage extends StatelessWidget {
                       vertical: AppSpace.md,
                     ),
                     showDivider: true,
-                    leading: AppTileGlyph(
-                      icon: Icons.campaign_outlined,
-                      color: p.clay,
-                      size: 38,
-                    ),
+                    leading: GuideThumb(id: 'gd.klcc', size: 44, radius: 12),
                     trailing: Text(
                       '${content.oral.byType('guidePractice').length} 篇',
                       style: context.tt.labelSmall?.copyWith(
@@ -176,11 +169,7 @@ class HomePage extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                       vertical: AppSpace.md,
                     ),
-                    leading: AppTileGlyph(
-                      icon: Icons.map_outlined,
-                      color: p.success,
-                      size: 38,
-                    ),
+                    leading: GuideThumb(id: 'gd.tanjungaru', size: 44, radius: 12),
                     trailing: Text(
                       '${content.oral.byType('itinerary').length} 份',
                       style: context.tt.labelSmall?.copyWith(
@@ -388,19 +377,6 @@ class _DialogueMiniCard extends StatelessWidget {
 
   final DialogueScene scene;
 
-  static IconData _icon(String topic) {
-    switch (topic) {
-      case 'payment':
-        return Icons.payments_outlined;
-      case 'time':
-        return Icons.schedule_outlined;
-      case 'food':
-        return Icons.restaurant_outlined;
-      default:
-        return Icons.map_outlined;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
@@ -419,13 +395,32 @@ class _DialogueMiniCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: <Widget>[
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: p.primary.withValues(alpha: 0.10),
-                    ),
+                  ScenePhoto(
+                    topic: scene.topic,
+                    width: double.infinity,
+                    height: 104,
+                    gradient: true,
                   ),
-                  Center(
-                    child: Icon(_icon(scene.topic), size: 36, color: p.primary),
+                  Positioned(
+                    left: AppSpace.sm,
+                    top: AppSpace.sm,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpace.sm,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.42),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                      ),
+                      child: Text(
+                        scene.level,
+                        style: context.tt.labelSmall?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),

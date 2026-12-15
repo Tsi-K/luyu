@@ -175,8 +175,21 @@ class _LuyuAppState extends State<LuyuApp> {
       navigatorObservers: <NavigatorObserver>[_audioObserver],
       scrollBehavior: const AppScrollBehavior(),
       // 桌面 / 平板浏览器里把整个应用收进一台手机，窄屏则原样全屏。
-      builder: (BuildContext context, Widget? child) =>
-          AppDeviceFrame(child: child ?? const SizedBox.shrink()),
+      // 字号倍率放在这里统一缩放：所有页面、弹窗与引导页一起生效。
+      builder: (BuildContext context, Widget? child) {
+        final Widget framed =
+            AppDeviceFrame(child: child ?? const SizedBox.shrink());
+        final double scale = _settings.textScale;
+        if (scale == AppTextScales.standard) {
+          return framed;
+        }
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(scale),
+          ),
+          child: framed,
+        );
+      },
       home: home,
     );
   }

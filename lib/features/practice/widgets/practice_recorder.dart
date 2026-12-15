@@ -47,6 +47,7 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
   bool _denied = false;
   bool _asrStarted = false;
   bool _asrFailed = false;
+  bool _asrDisabled = false;
 
   @override
   void didChangeDependencies() {
@@ -119,6 +120,7 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
     _starting = true;
     _denied = false;
     _asrFailed = false;
+    _asrDisabled = false;
     _asrStarted = false;
     _transcript = '';
     _clip = null;
@@ -153,6 +155,12 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
     }
     setState(() {});
     final RecognizerPort? recognizer = _recognizer;
+    if (!context.settings.recognitionEnabled) {
+      if (mounted) {
+        setState(() => _asrDisabled = true);
+      }
+      return;
+    }
     if (recognizer != null && recognizer.supported) {
       try {
         final bool ok = await recognizer.start(onText: _onRecognized);
@@ -308,9 +316,11 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
             label: Text(context.t('practice.start')),
           ),
         const SizedBox(height: AppSpace.md),
-        if (_asrFailed && !hasClip)
+        if ((_asrFailed || _asrDisabled) && !hasClip)
           Text(
-            context.t('practice.asrOff'),
+            context.t(
+              _asrDisabled ? 'practice.asrDisabled' : 'practice.asrOff',
+            ),
             style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
           ),
         if (_transcript.isNotEmpty) ...<Widget>[

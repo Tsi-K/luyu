@@ -1,12 +1,12 @@
 # 图片版权与来源说明（IMAGE CREDITS）
 
-本文件对应 App「景点讲解」条目封面图，记录 `assets/images/guide/` 下 10 张图片的来源与许可。
+本文件对应 App「景点讲解」条目封面图（`assets/images/guide/`，10 张）与「情景对话」场景卡配图（`assets/images/scene/`，12 张），共记录 22 张图片的来源与许可。
 
 - **素材来源**：全部取自 [Wikimedia Commons](https://commons.wikimedia.org/)，许可限定为 CC0 / CC BY / CC BY-SA / Public Domain；未使用来源不明、需付费、含 NC/ND 限制或带水印的图片。
 - **元数据依据**：作者、许可名称与许可链接均抄录自 Commons 文件页的 `extmetadata`（`Artist` / `Credit` / `LicenseShortName` / `LicenseUrl`），未经推断；个别字段为空的处理见该条目说明。
 - **处理方式**：下载原图后用 Pillow 等比缩放至最长边 1200 px，另存为 JPEG（quality 80、progressive、optimize）；未裁剪、未加水印、未改变画面内容。
 - **署名义务**：CC0 与 Public Domain 在法律上无署名要求，此处仍保留出处；CC BY / CC BY-SA 图片在 App 内展示时须保留「作者 + 许可名称 + 许可链接 + 是否修改」，BY-SA 的改编作品须以相同许可发布。本项目只做等比缩放，属于对原图的修改，各条目已注明。
-- **结果**：10 个条目全部找到合格图片，无跳过项。
+- **结果**：10 张讲解配图与 12 张情景配图全部找到合格图片，无跳过项。
 
 ## 一览表
 
@@ -210,3 +210,177 @@
 | `pewter` | ✓ | ✓ | ✓ | ✓ (1200) | ✓ |
 
 > 注：所有图片原始许可均允许商业使用与修改（CC0 / CC BY / CC BY-SA），未包含 NonCommercial 或 NoDerivatives 条款。
+
+
+---
+
+## 情景对话场景配图（`assets/images/scene/`）
+
+| 主题（topic） | 文件 | 许可 | 作者 | 尺寸（保存后） |
+|---|---|---|---|---|
+| 1 | 问路（`directions`） | `directions.jpg` | CC BY-SA 2.0 | IQRemix | 1200×800 |
+| 2 | 付款（`payment`） | `payment.jpg` | CC0 | Apitheart | 1200×542 |
+| 3 | 时间（`time`） | `time.jpg` | CC BY-SA 4.0 | Zakighazali007 | 900×1200 |
+| 4 | 点餐（`food`） | `food.jpg` | CC BY-SA 4.0 | Jpatokal | 1200×900 |
+| 5 | 前台入住（`checkin`） | `checkin.jpg` | CC BY-SA 4.0 | Basile Morin | 1200×675 |
+| 6 | 客房服务（`room`） | `room.jpg` | CC0 | Xandrium | 1200×897 |
+| 7 | 餐厅点单（`dining`） | `dining.jpg` | CC BY 3.0 | Marek Ślusarczyk (Tupungato) Photo portfolio | 1200×800 |
+| 8 | 免税购物（`shopping`） | `shopping.jpg` | CC BY-SA 4.0 | Marcin Konsek | 1200×869 |
+| 9 | 导游接机（`pickup`） | `pickup.jpg` | CC0 | Taufik | 1200×900 |
+| 10 | 打车（`taxi`） | `taxi.jpg` | CC BY-SA 3.0 | Ilya Plekhanov | 1200×800 |
+| 11 | 就医买药（`clinic`） | `clinic.jpg` | CC BY-SA 3.0 | Bearsmalaysia | 1200×900 |
+| 12 | 银行换汇（`bank`） | `bank.jpg` | CC BY-SA 4.0 | Chongkian | 1200×900 |
+
+### 逐张来源
+
+#### S1. 问路（`directions`）
+
+- **对应图片**：`assets/images/scene/directions.jpg`
+- **画面内容**：马来西亚吉隆坡茨厂街（Petaling Street）入口牌楼与街景
+- **处理**：等比缩放至最长边 1200 px（JPEG，质量 80，已优化、未裁剪）
+- **尺寸**：1200 × 800 px（原图 3872 × 2581 px）
+- **Commons 文件名**：`File:Petaling Street, Kuala Lumpur 01.jpg`
+- **Commons 文件页**：https://commons.wikimedia.org/wiki/File%3APetaling_Street%2C_Kuala_Lumpur_01.jpg
+- **作者（Artist）**：IQRemix
+- **许可名称（LicenseShortName）**：CC BY-SA 2.0
+- **许可链接（LicenseUrl）**：https://creativecommons.org/licenses/by-sa/2.0
+
+#### S2. 付款（`payment`）
+
+- **对应图片**：`assets/images/scene/payment.jpg`
+- **画面内容**：马来西亚林吉特 100 元纸币正面
+- **处理**：等比缩放至最长边 1200 px（JPEG，质量 80，已优化、未裁剪）
+- **尺寸**：1200 × 542 px（原图 1764 × 796 px）
+- **Commons 文件名**：`File:Rm100-original.jpg`
+- **Commons 文件页**：https://commons.wikimedia.org/wiki/File%3ARm100-original.jpg
+- **作者（Artist）**：Apitheart
+- **许可名称（LicenseShortName）**：CC0
+- **许可链接（LicenseUrl）**：http://creativecommons.org/publicdomain/zero/1.0/deed.en
+
+#### S3. 时间（`time`）
+
+- **对应图片**：`assets/images/scene/time.jpg`
+- **画面内容**：吉隆坡苏丹阿都沙末大厦钟楼
+- **处理**：等比缩放至最长边 1200 px（JPEG，质量 80，已优化、未裁剪）
+- **尺寸**：900 × 1200 px（原图 3024 × 4032 px）
+- **Commons 文件名**：`File:Kuala Lumpur Clock Tower Large.jpg`
+- **Commons 文件页**：https://commons.wikimedia.org/wiki/File%3AKuala_Lumpur_Clock_Tower_Large.jpg
+- **作者（Artist）**：Zakighazali007
+- **许可名称（LicenseShortName）**：CC BY-SA 4.0
+- **许可链接（LicenseUrl）**：https://creativecommons.org/licenses/by-sa/4.0
+
+#### S4. 点餐（`food`）
+
+- **对应图片**：`assets/images/scene/food.jpg`
+- **画面内容**：香蕉叶上的椰浆饭（Nasi Lemak）配参巴酱、鸡蛋、花生与江鱼仔
+- **处理**：等比缩放至最长边 1200 px（JPEG，质量 80，已优化、未裁剪）
+- **尺寸**：1200 × 900 px（原图 3705 × 2778 px）
+- **Commons 文件名**：`File:Nasi lemak on banana leaf.jpg`
+- **Commons 文件页**：https://commons.wikimedia.org/wiki/File%3ANasi_lemak_on_banana_leaf.jpg
+- **作者（Artist）**：Jpatokal
+- **许可名称（LicenseShortName）**：CC BY-SA 4.0
+- **许可链接（LicenseUrl）**：https://creativecommons.org/licenses/by-sa/4.0
+
+#### S5. 前台入住（`checkin`）
+
+- **对应图片**：`assets/images/scene/checkin.jpg`
+- **画面内容**：酒店大堂沙发区与吊灯
+- **处理**：等比缩放至最长边 1200 px（JPEG，质量 80，已优化、未裁剪）
+- **尺寸**：1200 × 675 px（原图 6217 × 3497 px）
+- **Commons 文件名**：`File:Lobby hall with couches and chandelier at The Fullerton Bay Hotel Singapore.jpg`
+- **Commons 文件页**：https://commons.wikimedia.org/wiki/File%3ALobby_hall_with_couches_and_chandelier_at_The_Fullerton_Bay_Hotel_Singapore.jpg
+- **作者（Artist）**：Basile Morin
+- **许可名称（LicenseShortName）**：CC BY-SA 4.0
+- **许可链接（LicenseUrl）**：https://creativecommons.org/licenses/by-sa/4.0
+
+#### S6. 客房服务（`room`）
+
+- **对应图片**：`assets/images/scene/room.jpg`
+- **画面内容**：五星度假酒店套房卧室
+- **处理**：等比缩放至最长边 1200 px（JPEG，质量 80，已优化、未裁剪）
+- **尺寸**：1200 × 897 px（原图 5493 × 4108 px）
+- **Commons 文件名**：`File:Thiranagama Sri Lanka Riff Hotel 5-star resort Suite bedroom.jpg`
+- **Commons 文件页**：https://commons.wikimedia.org/wiki/File%3AThiranagama_Sri_Lanka_Riff_Hotel_5-star_resort_Suite_bedroom.jpg
+- **作者（Artist）**：Xandrium
+- **许可名称（LicenseShortName）**：CC0
+- **许可链接（LicenseUrl）**：http://creativecommons.org/publicdomain/zero/1.0/deed.en
+
+#### S7. 餐厅点单（`dining`）
+
+- **对应图片**：`assets/images/scene/dining.jpg`
+- **画面内容**：吉隆坡唐人街 Jalan Hang Lekir 夜间餐馆街景
+- **处理**：等比缩放至最长边 1200 px（JPEG，质量 80，已优化、未裁剪）
+- **尺寸**：1200 × 800 px（原图 2400 × 1600 px）
+- **Commons 文件名**：`File:59 Kuala Lumpur Chinatown night - restaurants at Jalan Hang Lekir street.jpg`
+- **Commons 文件页**：https://commons.wikimedia.org/wiki/File%3A59_Kuala_Lumpur_Chinatown_night_-_restaurants_at_Jalan_Hang_Lekir_street.jpg
+- **作者（Artist）**：Marek Ślusarczyk (Tupungato) Photo portfolio
+- **许可名称（LicenseShortName）**：CC BY 3.0
+- **许可链接（LicenseUrl）**：https://creativecommons.org/licenses/by/3.0
+
+#### S8. 免税购物（`shopping`）
+
+- **对应图片**：`assets/images/scene/shopping.jpg`
+- **画面内容**：吉隆坡阳光广场（Suria KLCC）与城中城公园
+- **处理**：等比缩放至最长边 1200 px（JPEG，质量 80，已优化、未裁剪）
+- **尺寸**：1200 × 869 px（原图 4988 × 3611 px）
+- **Commons 文件名**：`File:2016 Kuala Lumpur, Park KLCC i Suria KLCC.jpg`
+- **Commons 文件页**：https://commons.wikimedia.org/wiki/File%3A2016_Kuala_Lumpur%2C_Park_KLCC_i_Suria_KLCC.jpg
+- **作者（Artist）**：Marcin Konsek
+- **许可名称（LicenseShortName）**：CC BY-SA 4.0
+- **许可链接（LicenseUrl）**：https://creativecommons.org/licenses/by-sa/4.0
+
+#### S9. 导游接机（`pickup`）
+
+- **对应图片**：`assets/images/scene/pickup.jpg`
+- **画面内容**：吉隆坡国际机场 T1 航站楼到达大厅
+- **处理**：等比缩放至最长边 1200 px（JPEG，质量 80，已优化、未裁剪）
+- **尺寸**：1200 × 900 px（原图 4000 × 3000 px）
+- **Commons 文件名**：`File:Arrival hall of Kuala Lumpur International Airport Terminal 1 20250828 212245.jpg`
+- **Commons 文件页**：https://commons.wikimedia.org/wiki/File%3AArrival_hall_of_Kuala_Lumpur_International_Airport_Terminal_1_20250828_212245.jpg
+- **作者（Artist）**：Taufik
+- **许可名称（LicenseShortName）**：CC0
+- **许可链接（LicenseUrl）**：http://creativecommons.org/publicdomain/zero/1.0/deed.en
+
+#### S10. 打车（`taxi`）
+
+- **对应图片**：`assets/images/scene/taxi.jpg`
+- **画面内容**：吉隆坡街头的出租车
+- **处理**：等比缩放至最长边 1200 px（JPEG，质量 80，已优化、未裁剪）
+- **尺寸**：1200 × 800 px（原图 2000 × 1333 px）
+- **Commons 文件名**：`File:Taxi in Kuala Lumpur 02.JPG`
+- **Commons 文件页**：https://commons.wikimedia.org/wiki/File%3ATaxi_in_Kuala_Lumpur_02.JPG
+- **作者（Artist）**：Ilya Plekhanov
+- **许可名称（LicenseShortName）**：CC BY-SA 3.0
+- **许可链接（LicenseUrl）**：https://creativecommons.org/licenses/by-sa/3.0
+
+#### S11. 就医买药（`clinic`）
+
+- **对应图片**：`assets/images/scene/clinic.jpg`
+- **画面内容**：吉隆坡 Jalan Tuanku Abdul Rahman 的 Art Deco 风格药房
+- **处理**：等比缩放至最长边 1200 px（JPEG，质量 80，已优化、未裁剪）
+- **尺寸**：1200 × 900 px（原图 3264 × 2448 px）
+- **Commons 文件名**：`File:Art Deco pharmacy, Jalan Tuanku Abdul Rahman, 6 Sep 2013.JPG`
+- **Commons 文件页**：https://commons.wikimedia.org/wiki/File%3AArt_Deco_pharmacy%2C_Jalan_Tuanku_Abdul_Rahman%2C_6_Sep_2013.JPG
+- **作者（Artist）**：Bearsmalaysia
+- **许可名称（LicenseShortName）**：CC BY-SA 3.0
+- **许可链接（LicenseUrl）**：https://creativecommons.org/licenses/by-sa/3.0
+
+#### S12. 银行换汇（`bank`）
+
+- **对应图片**：`assets/images/scene/bank.jpg`
+- **画面内容**：马来西亚联昌国际银行（CIMB）分行
+- **处理**：等比缩放至最长边 1200 px（JPEG，质量 80，已优化、未裁剪）
+- **尺寸**：1200 × 900 px（原图 1984 × 1488 px）
+- **Commons 文件名**：`File:CIMB Bank Bendahara Street Branch.JPG`
+- **Commons 文件页**：https://commons.wikimedia.org/wiki/File%3ACIMB_Bank_Bendahara_Street_Branch.JPG
+- **作者（Artist）**：Chongkian
+- **许可名称（LicenseShortName）**：CC BY-SA 4.0
+- **许可链接（LicenseUrl）**：https://creativecommons.org/licenses/by-sa/4.0
+
+### 情景配图许可汇总
+
+- CC BY 3.0：1 张
+- CC BY-SA 2.0：1 张
+- CC BY-SA 3.0：2 张
+- CC BY-SA 4.0：5 张
+- CC0：3 张

@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../audio/audio_port.dart';
 import '../../audio/audio_scope.dart';
+import '../../audio/recognizer_port.dart';
 import '../../content/content_scope.dart';
 import '../../core/app_language.dart';
 import '../../core/app_meta.dart';
@@ -14,11 +16,11 @@ import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_dialog.dart';
 import '../../design/widgets/app_frame.dart';
-import '../../design/widgets/app_tag.dart';
+
 import '../../design/widgets/section_header.dart';
 import '../../design/widgets/theme_preset_picker.dart';
 
-/// 设置：语言、外观、字号（占位）、关于与重置。
+/// 设置：语言、外观、字号、语音识别与关于。
 ///
 /// 三语文案全部走 [Strings]，切换语言即时重建 —— 没有重启应用这一步。
 class SettingsPage extends StatelessWidget {
@@ -155,36 +157,45 @@ class SettingsPage extends StatelessWidget {
                     ),
                   ),
 
-                  // --- 字号（占位） -------------------------------------------
-                  const SectionHeader(title: '阅读 · Reading'),
+                  // --- 字号 -------------------------------------------------
+                  SectionHeader(
+                    title: context.t('settings.reading'),
+                    subtitle: context.t('settings.textSizeHint'),
+                  ),
                   AppCard(
                     padding: const EdgeInsets.all(AppSpace.lg),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(
-                                context.t('profile.textSize'),
-                                style: context.tt.titleSmall,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '首版固定 16.5px / 行高 1.75，可读性已按非母语读者调过。',
-                                style: context.tt.bodySmall?.copyWith(
-                                  color: p.inkSecondary,
-                                  height: 1.6,
-                                ),
-                              ),
-                            ],
-                          ),
+                        Text(
+                          context.t('profile.textSize'),
+                          style: context.tt.titleSmall,
                         ),
-                        const SizedBox(width: AppSpace.md),
-                        AppTag(
-                          label: context.t('common.pending'),
-                          tone: AppTagTone.sand,
-                          dense: true,
+                        const SizedBox(height: AppSpace.sm),
+                        Wrap(
+                          spacing: AppSpace.sm,
+                          runSpacing: AppSpace.xs,
+                          children: <Widget>[
+                            for (final double scale in AppTextScales.options)
+                              ChoiceChip(
+                                label: Text(_textScaleLabel(context, scale)),
+                                selected: settings.textScale == scale,
+                                onSelected: (_) => settings.setTextScale(scale),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpace.md),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(AppSpace.md),
+                          decoration: BoxDecoration(
+                            color: p.surfaceMuted,
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                          ),
+                          child: Text(
+                            context.t('settings.textSizePreview'),
+                            style: context.tt.bodyMedium,
+                          ),
                         ),
                       ],
                     ),
@@ -237,6 +248,10 @@ class SettingsPage extends StatelessWidget {
                               ),
                           ],
                         ),
+                        const SizedBox(height: AppSpace.md),
+                        Container(height: AppStroke.hair, color: p.line),
+                        const SizedBox(height: AppSpace.md),
+                        const _RecognitionBlock(),
                         const SizedBox(height: AppSpace.md),
                         Container(height: AppStroke.hair, color: p.line),
                         const SizedBox(height: AppSpace.md),
@@ -346,6 +361,16 @@ class SettingsPage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  static String _textScaleLabel(BuildContext context, double scale) {
+    if (scale == AppTextScales.large) {
+      return context.t('settings.textSizeLarge');
+    }
+    if (scale == AppTextScales.xlarge) {
+      return context.t('settings.textSizeXLarge');
+    }
+    return context.t('settings.textSizeStandard');
   }
 
   static String _languageCaption(AppLanguage lang) {
@@ -515,6 +540,123 @@ class _SwitchRow extends StatelessWidget {
           value: value,
           activeThumbColor: p.primary,
           onChanged: onChanged,
+        ),
+      ],
+    );
+  }
+}
+
+/// 语音识别文字：开关 + 平台说明 + 本机检测。
+class _RecognitionBlock extends StatefulWidget {
+  const _RecognitionBlock();
+
+  @override
+  State<_RecognitionBlock> createState() => _RecognitionBlockState();
+}
+
+class _RecognitionBlockState extends State<_RecognitionBlock> {
+  bool _probing = false;
+  bool? _available;
+
+  static String _platformKey() {
+    if (kIsWeb) {
+      return 'settings.asrGuideWeb';
+    }
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.android:
+        return 'settings.asrGuideAndroid';
+      case TargetPlatform.iOS:
+      case TargetPlatform.macOS:
+        return 'settings.asrGuideApple';
+      case TargetPlatform.fuchsia:
+      case TargetPlatform.linux:
+      case TargetPlatform.windows:
+        return 'settings.asrGuideDesktop';
+    }
+  }
+
+  Future<void> _probe() async {
+    final RecognizerPort? recognizer = AudioScope.maybeOf(context)?.recognizer;
+    if (recognizer == null) {
+      setState(() => _available = false);
+      return;
+    }
+    setState(() {
+      _probing = true;
+      _available = null;
+    });
+    final bool ok = await recognizer.probe();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _probing = false;
+      _available = ok;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final SettingsController settings = context.settings;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _SwitchRow(
+          label: context.t('settings.recognition'),
+          caption: context.t('settings.recognitionHint'),
+          value: settings.recognitionEnabled,
+          onChanged: settings.setRecognitionEnabled,
+        ),
+        const SizedBox(height: AppSpace.sm),
+        Text(
+          context.t(_platformKey()),
+          style: context.tt.bodySmall?.copyWith(
+            color: p.inkSecondary,
+            height: 1.6,
+          ),
+        ),
+        const SizedBox(height: AppSpace.sm),
+        Row(
+          children: <Widget>[
+            AppButton(
+              label: context.t(
+                _probing ? 'settings.asrProbing' : 'settings.asrProbe',
+              ),
+              icon: Icons.hearing_rounded,
+              variant: AppButtonVariant.outline,
+              onPressed: _probing ? null : _probe,
+            ),
+            if (_available != null) ...<Widget>[
+              const SizedBox(width: AppSpace.sm),
+              Expanded(
+                child: Row(
+                  children: <Widget>[
+                    Icon(
+                      _available!
+                          ? Icons.check_circle_rounded
+                          : Icons.error_outline_rounded,
+                      size: 18,
+                      color: _available! ? p.success : p.inkMuted,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        context.t(
+                          _available!
+                              ? 'settings.asrAvailable'
+                              : 'settings.asrUnavailable',
+                        ),
+                        style: context.tt.labelSmall?.copyWith(
+                          color: _available! ? p.inkSecondary : p.inkMuted,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
         ),
       ],
     );

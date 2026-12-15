@@ -56,8 +56,31 @@ void main() {
       sampleAnswer: '',
     );
 
-    expect(OralScorer.expectedSeconds(withAnswer), 4);
+    expect(OralScorer.expectedSeconds(withAnswer), 10);
     expect(OralScorer.expectedSeconds(noAnswer), 60);
+
+    final OralTask guideTask = oralTask(
+      'gp.test',
+      type: 'guidePractice',
+      sampleAnswer: '双峰塔高四百五十二米，是吉隆坡最有名的地标。',
+      draft: false,
+    );
+    expect(OralScorer.expectedSeconds(guideTask), 45);
+
+    final OralTask itineraryTask = oralTask(
+      'itin.test',
+      type: 'itinerary',
+      sampleAnswer: '第一天上午去双峰塔，下午逛独立广场，晚上吃肉骨茶。',
+      draft: false,
+    );
+    expect(OralScorer.expectedSeconds(itineraryTask), 90);
+
+    final OralTask slowLong = oralTask(
+      'qa.long',
+      sampleAnswer: '请问去独立广场怎么走？我们想走路过去，大概要多久？您能在地图上指给我们看吗？',
+      draft: false,
+    );
+    expect(OralScorer.expectedSeconds(slowLong), greaterThanOrEqualTo(10));
   });
 
   testWidgets('练习录音条：录音→识别文字→回放→再录一次', (WidgetTester tester) async {

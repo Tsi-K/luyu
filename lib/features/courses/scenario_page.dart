@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../content/content_models.dart';
 import '../../content/content_repository.dart';
+import '../../content/scene_photo.dart';
 import '../../content/content_scope.dart';
 import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
@@ -185,18 +186,32 @@ class _SceneRow extends StatelessWidget {
         ),
         child: Row(
           children: <Widget>[
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: p.primary.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-              child: Icon(
-                done ? Icons.check_rounded : Icons.chat_bubble_outline_rounded,
-                size: 19,
-                color: p.primary,
-              ),
+            Stack(
+              clipBehavior: Clip.none,
+              children: <Widget>[
+                SceneThumb(topic: scene.topic, size: 44, radius: 12),
+                if (done)
+                  Positioned(
+                    right: -3,
+                    bottom: -3,
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        color: p.surface,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: p.line,
+                          width: AppStroke.hair,
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.check_rounded,
+                        size: 12,
+                        color: p.success,
+                      ),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(width: AppSpace.md),
             Expanded(

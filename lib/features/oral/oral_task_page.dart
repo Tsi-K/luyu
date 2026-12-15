@@ -362,6 +362,7 @@ class _PracticePanelState extends State<_PracticePanel> {
   String _transcript = '';
   bool _asrStarted = false;
   bool _asrFailed = false;
+  bool _asrDisabled = false;
   RecordingClip? _clip;
   OralScore? _score;
   bool _analyzing = false;
@@ -403,6 +404,11 @@ class _PracticePanelState extends State<_PracticePanel> {
     _transcript = '';
     _asrStarted = false;
     _asrFailed = false;
+    _asrDisabled = false;
+    if (!context.settings.recognitionEnabled) {
+      _asrDisabled = true;
+      return;
+    }
     if (recognizer == null || !recognizer.supported) {
       _asrFailed = true;
       return;
@@ -448,6 +454,7 @@ class _PracticePanelState extends State<_PracticePanel> {
       _transcript = '';
       _asrStarted = false;
       _asrFailed = false;
+      _asrDisabled = false;
     });
     if (recorder != null) {
       try {
@@ -757,10 +764,12 @@ class _PracticePanelState extends State<_PracticePanel> {
               context.t('practice.recognizing'),
               style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
             ),
-          ] else if (_asrFailed && !_denied) ...<Widget>[
+          ] else if ((_asrFailed || _asrDisabled) && !_denied) ...<Widget>[
             const SizedBox(height: AppSpace.md),
             Text(
-              context.t('practice.asrOff'),
+              context.t(
+                _asrDisabled ? 'practice.asrDisabled' : 'practice.asrOff',
+              ),
               style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
             ),
           ],

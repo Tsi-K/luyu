@@ -56,27 +56,58 @@ class OralScorer {
 
   static const double _frameSeconds = Mfcc.hopLength / Mfcc.sampleRate;
 
+  /// 学习者说中文的自然语速（字/秒）。
+  ///
+  /// 早期按 3.5 字/秒（约 210 字/分钟）估算，那是母语播音的速度，
+  /// 对正在练口语的学员明显偏快，所有题都会显得「给的时间不够」。
+  /// 现在统一按约 132 字/分钟（2.2 字/秒）估算，再按题型保底。
+  static const double charsPerSecond = 2.2;
+
+  /// 不同题型的最短建议时长（秒）。
+  ///
+  /// 随机问答答案短，但需要思考与组织措辞，至少给 10 秒；
+  /// 景点讲解练习需要成段表达，至少 45 秒；
+  /// 行程设计需要交代多天安排，至少 90 秒。
+  static int minimumSecondsFor(String type) {
+    switch (type) {
+      case 'guidePractice':
+        return 45;
+      case 'itinerary':
+        return 90;
+      case 'randomQa':
+      default:
+        return 10;
+    }
+  }
+
   /// 按示例答案估算参考时长（秒）。
   ///
-  /// 只数汉字、字母和数字，标点和空白不计；按每分钟约 210 字
-  /// （3.5 字/秒）折算，并取整、下限 2 秒。这是对「普通人把这段答案
-  /// 自然说完要几秒」的粗略估计，用来替代固定的目标秒数。
+  /// 只数汉字、字母和数字，标点和空白不计；按 [charsPerSecond] 折算，
+  /// 并取整、下限 4 秒。这是对「学员把这段答案自然说完要几秒」的粗略
+  /// 估计，用来替代固定的目标秒数。
   static int estimateSeconds(String text, {int fallback = 30}) {
     final String plain =
         text.replaceAll(RegExp(r'[^\u4e00-\u9fffA-Za-z0-9]'), '');
     if (plain.isEmpty) {
       return fallback <= 0 ? 30 : fallback;
     }
-    final int sec = (plain.length / 3.5).round();
-    return sec < 2 ? 2 : (sec > 300 ? 300 : sec);
+    final int sec = (plain.length / charsPerSecond).round();
+    return sec < 4 ? 4 : (sec > 480 ? 480 : sec);
   }
 
-  /// 题目的参考时长：有示例答案就按示例答案估算，否则退回题目 targetSec。
+  /// 题目的参考时长：有示例答案就按示例答案估算，否则退回题目 targetSec；
+  /// 再按题型保底，且不超过原题 targetSec（若 targetSec 有效）。
   static int expectedSeconds(OralTask task) {
-    if (task.sampleAnswer.trim().isEmpty) {
-      return task.targetSec <= 0 ? 30 : task.targetSec;
+    final int floor = minimumSecondsFor(task.type);
+    final int raw = task.sampleAnswer.trim().isEmpty
+        ? (task.targetSec <= 0 ? floor : task.targetSec)
+        : estimateSeconds(task.sampleAnswer, fallback: task.targetSec);
+    final int lowered = raw < floor ? floor : raw;
+    if (task.targetSec <= 0) {
+      return lowered;
     }
-    return estimateSeconds(task.sampleAnswer, fallback: task.targetSec);
+    final int ceiling = task.targetSec < floor ? floor : task.targetSec;
+    return lowered > ceiling ? ceiling : lowered;
   }
 
   static OralScore? score({
