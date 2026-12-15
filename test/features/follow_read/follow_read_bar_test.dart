@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luyu/audio/audio_fake.dart';
+import 'package:luyu/audio/audio_port.dart';
 import 'package:luyu/audio/audio_scope.dart';
 import 'package:luyu/core/app_language.dart';
 import 'package:luyu/core/app_scope.dart';
@@ -16,7 +17,7 @@ void main() {
       learning: learning,
       child: AudioScope(
           recognizer: FakeRecognizer(supported: false),
-            recorder: recorder,
+          recorder: recorder,
           player: FakeSpeechPlayer(),
           child: MaterialApp(home: Scaffold(body: child))),
     );
@@ -104,5 +105,23 @@ void main() {
     await tester.pump();
 
     expect(player.spoken, <String>['慢慢走']);
+  });
+  testWidgets('离开页面时停止正在进行的录音', (WidgetTester tester) async {
+    final FakeRecorder recorder = FakeRecorder();
+
+    await tester.pumpWidget(wrap(
+      const FollowReadBar(target: '欢迎来到吉隆坡'),
+      recorder: recorder,
+    ));
+    await tester.tap(find.text('跟读'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(recorder.current, RecorderState.recording);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(recorder.current, isNot(RecorderState.recording));
   });
 }

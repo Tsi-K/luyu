@@ -72,6 +72,11 @@ class _FollowReadBarState extends State<FollowReadBar> {
   Timer? _ticker;
   int _seconds = 0;
 
+  /// 这次录音是否由本组件发起且还没结束：dispose / 取消时要由发起方兜底
+  /// 停掉录音器，否则离开页面后麦克风会一直开着。
+  bool _ownsRecording = false;
+  bool _busy = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -86,14 +91,21 @@ class _FollowReadBarState extends State<FollowReadBar> {
         return;
       }
       if (state == RecorderState.denied || state == RecorderState.error) {
+        _ownsRecording = false;
+        _busy = false;
         _stopTicker();
         setState(() => _denied = true);
         return;
       }
       if (state == RecorderState.recording) {
         _startTicker();
+        _busy = false;
       } else {
         _stopTicker();
+        if (state != RecorderState.requestingPermission) {
+          // 录音被本组件、路由切换或生命周期停掉后都清掉归属标记。
+          _ownsRecording = false;
+        }
       }
       setState(() {});
     });
@@ -103,8 +115,14 @@ class _FollowReadBarState extends State<FollowReadBar> {
   void dispose() {
     _sub?.cancel();
     _stopTicker();
-    _recorder?.stopPlayback();
-    _speech?.stop();
+    unawaited(_recorder?.stopPlayback());
+    unawaited(_speech?.stop());
+    if (_ownsRecording) {
+      _ownsRecording = false;
+      // 离开页面/切换卡片时务必把麦克风收掉，不能只停回放。
+      unawaited(_recorder?.stop());
+    }
+    _busy = false;
     super.dispose();
   }
 
@@ -131,6 +149,8 @@ class _FollowReadBarState extends State<FollowReadBar> {
   Future<void> _toggleRecording() async {
     final RecorderPort recorder = _recorder!;
     if (recorder.current == RecorderState.recording) {
+      _ownsRecording = false;
+      _busy = false;
       final RecordingClip? clip = await recorder.stop();
       if (!mounted) {
         return;
@@ -153,7 +173,44 @@ class _FollowReadBarState extends State<FollowReadBar> {
       await recorder.stopPlayback();
       return;
     }
-    await recorder.start();
+    // 等权限/启动的这段时间里重复点击不并发第二次 start。
+    if (_busy || recorder.current == RecorderState.requestingPermission) {
+      return;
+    }
+    _busy = true;
+    _ownsRecording = true;
+    try {
+      unawaited(_speech?.stop());
+      await recorder.start();
+    } on Object {
+      _ownsRecording = false;
+      _busy = false;
+      if (mounted) {
+        setState(() => _denied = true);
+      }
+      return;
+    }
+    final bool recording = recorder.current == RecorderState.recording;
+    if (!mounted) {
+      _busy = false;
+      if (_ownsRecording || recording) {
+        _ownsRecording = false;
+        unawaited(recorder.stop());
+      }
+      return;
+    }
+    _busy = false;
+    if (!recording) {
+      _ownsRecording = false;
+      if (recorder.current == RecorderState.denied ||
+          recorder.current == RecorderState.error) {
+        setState(() => _denied = true);
+      } else {
+        setState(() {});
+      }
+      return;
+    }
+    setState(() {});
   }
 
   Future<void> _runScore(RecordingClip clip) async {
@@ -440,7 +497,8 @@ class _FollowReadBarState extends State<FollowReadBar> {
     }
     // 优先播放内容包里登记的示范音 mp3（声音比系统 TTS 更自然），
     // 找不到或播放失败再退回系统 TTS。
-    final String? mediaId = widget.mediaId ?? _mediaIdFromContent(widget.target);
+    final String? mediaId =
+        widget.mediaId ?? _mediaIdFromContent(widget.target);
     if (mediaId != null) {
       final String? asset =
           ContentScope.maybeOf(context)?.bundle.media.audioFor(mediaId);

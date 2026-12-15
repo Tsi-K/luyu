@@ -6,6 +6,7 @@ import 'package:luyu/audio/audio_fake.dart';
 import 'package:luyu/audio/audio_port.dart';
 import 'package:luyu/audio/audio_route_observer.dart';
 import 'package:luyu/audio/audio_scope.dart';
+import 'package:luyu/audio/recognizer_port.dart';
 import 'package:luyu/audio/scoring/oral_scorer.dart';
 import 'package:luyu/content/content_models.dart';
 import 'package:luyu/core/app_language.dart';
@@ -30,7 +31,7 @@ void main() {
 
   Widget wrap({
     required FakeRecorder recorder,
-    required FakeRecognizer recognizer,
+    required RecognizerPort recognizer,
     required Widget child,
   }) {
     return AppScope(
@@ -165,7 +166,8 @@ void main() {
 
   test('路由切换时停掉正在播放的声音与录音回放', () async {
     final FakeRecorder recorder = FakeRecorder();
-    final FakeSpeechPlayer player = FakeSpeechPlayer(delay: const Duration(seconds: 1));
+    final FakeSpeechPlayer player =
+        FakeSpeechPlayer(delay: const Duration(seconds: 1));
     final AudioRouteObserver observer = AudioRouteObserver(player, recorder);
 
     unawaited(player.speak('测试'));
@@ -182,4 +184,142 @@ void main() {
     expect(player.wasStopped, isTrue);
     expect(player.playing.value, isFalse);
   });
+
+  testWidgets('离开页面时兜底停止正在录制的练习录音', (WidgetTester tester) async {
+    final FakeRecorder recorder = FakeRecorder();
+    final FakeRecognizer recognizer = FakeRecognizer();
+    await tester.pumpWidget(
+      wrap(
+        recorder: recorder,
+        recognizer: recognizer,
+        child: const SingleChildScrollView(
+          child: PracticeRecorder(targetSeconds: 10),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('开始说'));
+    await tester.pump();
+    await tester.pump();
+    expect(recorder.current, RecorderState.recording);
+    expect(recognizer.listening, isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(recorder.current, isNot(RecorderState.recording));
+    expect(recognizer.listening, isFalse);
+  });
+
+  testWidgets('说完了时若识别仍在启动，启动结果会被取消', (WidgetTester tester) async {
+    final FakeRecorder recorder = FakeRecorder(
+      clipBytes: const <int>[1, 2, 3],
+      clipDuration: const Duration(seconds: 2),
+    );
+    final _DelayedRecognizer recognizer = _DelayedRecognizer();
+    await tester.pumpWidget(
+      wrap(
+        recorder: recorder,
+        recognizer: recognizer,
+        child: const SingleChildScrollView(
+          child: PracticeRecorder(targetSeconds: 10),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.text('开始说'));
+    await tester.pump();
+    await tester.pump();
+    expect(recorder.current, RecorderState.recording);
+    expect(recognizer.starting, isTrue);
+
+    await tester.tap(find.text('说完了'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('听我的'), findsOneWidget);
+
+    recognizer.finishStart();
+    await tester.pump();
+    await tester.pump();
+    expect(recognizer.cancelled, isTrue);
+    expect(recognizer.listening, isFalse);
+  });
+
+  test('路由切换时停止录音并取消语音识别', () async {
+    final FakeRecorder recorder = FakeRecorder();
+    final FakeRecognizer recognizer = FakeRecognizer();
+    final FakeSpeechPlayer player = FakeSpeechPlayer();
+    final AudioRouteObserver observer = AudioRouteObserver(
+      player,
+      recognizer: recognizer,
+      recorder,
+    );
+    await recorder.start();
+    await recognizer.start(onText: (String text, bool isFinal) {});
+    expect(recorder.current, RecorderState.recording);
+    expect(recognizer.listening, isTrue);
+
+    observer.didPush(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => const SizedBox.shrink(),
+      ),
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => const SizedBox.shrink(),
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(recorder.current, isNot(RecorderState.recording));
+    expect(recognizer.listening, isFalse);
+  });
+}
+
+/// 启动 Future 一直挂起、由测试手动放行的识别器：模拟“说完了”点得比
+/// 识别服务初始化还快的情况。
+class _DelayedRecognizer implements RecognizerPort {
+  final Completer<bool> _pending = Completer<bool>();
+  bool starting = false;
+  bool cancelled = false;
+  bool _listening = false;
+
+  @override
+  bool get supported => true;
+
+  @override
+  bool get listening => _listening;
+
+  @override
+  Future<bool> probe() async => true;
+
+  @override
+  Future<bool> start({
+    required void Function(String text, bool isFinal) onText,
+  }) async {
+    starting = true;
+    final bool ok = await _pending.future;
+    if (ok) {
+      _listening = true;
+    }
+    return ok;
+  }
+
+  void finishStart() => _pending.complete(true);
+
+  @override
+  Future<String?> stop() async {
+    _listening = false;
+    return null;
+  }
+
+  @override
+  Future<void> cancel() async {
+    cancelled = true;
+    _listening = false;
+  }
+
+  @override
+  Future<void> dispose() async {}
 }

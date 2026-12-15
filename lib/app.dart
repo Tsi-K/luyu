@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -56,7 +58,7 @@ class LuyuApp extends StatefulWidget {
   State<LuyuApp> createState() => _LuyuAppState();
 }
 
-class _LuyuAppState extends State<LuyuApp> {
+class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
   final SettingsController _settings = SettingsController(
     store: const PrefsJsonStore('luyu.settings.v1'),
   );
@@ -71,7 +73,7 @@ class _LuyuAppState extends State<LuyuApp> {
   late final RecognizerPort _recognizer =
       widget.recognizer ?? createRecognizer();
   late final AudioRouteObserver _audioObserver =
-      AudioRouteObserver(_player, _recorder);
+      AudioRouteObserver(_player, _recorder, recognizer: _recognizer);
   late final OnboardingStore _onboarding =
       widget.onboardingStore ?? PrefsOnboardingStore();
   late final Future<bool> _onboarded = _onboarding.isDone();
@@ -80,6 +82,7 @@ class _LuyuAppState extends State<LuyuApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // 读本机学习档案；没有就等「我的」页引导创建，不阻断首屏。
     _account.load();
     // 读回设置与学习记录；读取失败时保持默认值，不阻断首屏。
@@ -89,11 +92,36 @@ class _LuyuAppState extends State<LuyuApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _stopActiveAudio();
     _settings.dispose();
     _learning.dispose();
     _account.dispose();
     _recorder.dispose();
+    unawaited(_recognizer.dispose());
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      return;
+    }
+    // 切到后台、锁屏、来电或任意失焦时立刻收声并停录音/识别，
+    // 避免离开页面后麦克风还一直开着（手机状态栏显示麦克风/通话占用）。
+    // 不打断「等待权限」中的启动：系统权限弹窗本身会让应用短暂失焦，
+    // 此时取消会让用户授权后仍录不上；真正进入后台时录音状态会由
+    // 页面释放、路由切换或再次切后台的录音态兜底收掉。
+    _stopActiveAudio();
+  }
+
+  void _stopActiveAudio() {
+    unawaited(_player.stop());
+    unawaited(_recorder.stopPlayback());
+    if (_recorder.current == RecorderState.recording) {
+      unawaited(_recorder.stop());
+    }
+    unawaited(_recognizer.cancel());
   }
 
   void _retry() {

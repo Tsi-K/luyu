@@ -45,6 +45,12 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
   String _transcript = '';
   bool _starting = false;
   bool _denied = false;
+
+  /// 本次录音是否由本组件发起：dispose 或外部取消时兜底停止麦克风。
+  bool _ownsRecording = false;
+
+  /// start/stop 的会话令牌，防止等待权限的旧 start 回来后又接续识别。
+  int _session = 0;
   bool _asrStarted = false;
   bool _asrFailed = false;
   bool _asrDisabled = false;
@@ -63,6 +69,7 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
         return;
       }
       if (state == RecorderState.denied || state == RecorderState.error) {
+        _ownsRecording = false;
         _stopTicker();
         setState(() {
           _denied = true;
@@ -74,6 +81,9 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
         _startTicker();
       } else {
         _stopTicker();
+        if (state != RecorderState.requestingPermission) {
+          _ownsRecording = false;
+        }
       }
       setState(() {});
     });
@@ -81,12 +91,21 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
 
   @override
   void dispose() {
+    _session++;
+    _starting = false;
     _sub?.cancel();
     _stopTicker();
-    _recorder?.stopPlayback();
-    if (_recorder?.current == RecorderState.recording) {
-      unawaited(_recorder!.stop());
+    final RecorderPort? recorder = _recorder;
+    if (recorder != null) {
+      unawaited(recorder.stopPlayback());
+      if (_ownsRecording ||
+          recorder.current == RecorderState.recording ||
+          recorder.current == RecorderState.requestingPermission) {
+        _ownsRecording = false;
+        unawaited(recorder.stop());
+      }
     }
+    _ownsRecording = false;
     unawaited(_recognizer?.cancel());
     super.dispose();
   }
@@ -117,6 +136,7 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
     if (_starting) {
       return;
     }
+    final int session = ++_session;
     _starting = true;
     _denied = false;
     _asrFailed = false;
@@ -133,24 +153,44 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
     if (recorder.current == RecorderState.playing) {
       await recorder.stopPlayback();
     }
+    if (!mounted) {
+      _starting = false;
+      return;
+    }
+    if (session != _session) {
+      return;
+    }
+    _ownsRecording = true;
     try {
       await recorder.start();
     } on Object {
+      _ownsRecording = false;
+      _starting = false;
       if (mounted) {
-        setState(() {
-          _denied = true;
-          _starting = false;
-        });
+        setState(() => _denied = true);
       }
       return;
     }
     if (!mounted) {
+      _starting = false;
+      if (_ownsRecording) {
+        _ownsRecording = false;
+        unawaited(recorder.stop());
+      }
+      return;
+    }
+    if (session != _session) {
       return;
     }
     _starting = false;
-    if (recorder.current == RecorderState.denied ||
-        recorder.current == RecorderState.error) {
-      setState(() => _denied = true);
+    if (recorder.current != RecorderState.recording) {
+      _ownsRecording = false;
+      final bool denied = recorder.current == RecorderState.denied ||
+          recorder.current == RecorderState.error ||
+          recorder.current == RecorderState.requestingPermission;
+      if (mounted) {
+        setState(() => _denied = denied);
+      }
       return;
     }
     setState(() {});
@@ -162,33 +202,52 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
       return;
     }
     if (recognizer != null && recognizer.supported) {
-      try {
-        final bool ok = await recognizer.start(onText: _onRecognized);
-        if (mounted) {
-          setState(() {
-            _asrStarted = ok;
-            _asrFailed = !ok;
-          });
-        }
-      } catch (_) {
-        if (mounted) {
-          setState(() => _asrFailed = true);
-        }
+      await _startAsr(recognizer, session);
+    } else if (mounted) {
+      setState(() => _asrFailed = true);
+    }
+  }
+
+  Future<void> _startAsr(RecognizerPort recognizer, int session) async {
+    try {
+      final bool ok = await recognizer.start(onText: _onRecognized);
+      if (!mounted) {
+        unawaited(recognizer.cancel());
+        return;
       }
-    } else {
-      _asrFailed = true;
+      if (session != _session) {
+        // 识别启动途中已点了「说完了」：别让后台识别留着。
+        unawaited(recognizer.cancel());
+        return;
+      }
+      setState(() {
+        _asrStarted = ok;
+        _asrFailed = !ok;
+      });
+    } on Object {
+      if (mounted && session == _session) {
+        setState(() => _asrFailed = true);
+      }
     }
   }
 
   Future<void> _stop() async {
+    _session++;
+    _starting = false;
     _stopTicker();
     final RecorderPort recorder = _recorder!;
+    final bool owned = _ownsRecording ||
+        recorder.current == RecorderState.recording ||
+        recorder.current == RecorderState.requestingPermission;
     RecordingClip? clip;
-    try {
-      clip = await recorder.stop();
-    } catch (_) {
-      clip = null;
+    if (owned) {
+      try {
+        clip = await recorder.stop();
+      } catch (_) {
+        clip = null;
+      }
     }
+    _ownsRecording = false;
     int seconds = _elapsed;
     if (seconds <= 0 && clip != null) {
       seconds = clip.duration.inSeconds;

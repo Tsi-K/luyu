@@ -369,6 +369,13 @@ class _PracticePanelState extends State<_PracticePanel> {
   bool _denied = false;
   bool _starting = false;
 
+  /// 本次录音是否由本面板发起：离开页面 / 切路由时兜底关闭麦克风与识别。
+  bool _ownsRecording = false;
+
+  /// start/stop 的会话令牌：等待权限或启动识别期间被停止后，
+  /// 旧流程返回时不能再把识别留在后台。
+  int _session = 0;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -383,23 +390,43 @@ class _PracticePanelState extends State<_PracticePanel> {
         return;
       }
       if (state == RecorderState.denied || state == RecorderState.error) {
-        setState(() => _denied = true);
-      } else {
-        setState(() {});
+        _ownsRecording = false;
+        setState(() {
+          _denied = true;
+          _starting = false;
+        });
+        return;
       }
+      if (state != RecorderState.requestingPermission &&
+          state != RecorderState.recording) {
+        _ownsRecording = false;
+      }
+      setState(() {});
     });
   }
 
   @override
   void dispose() {
+    _session++;
+    _starting = false;
     _ticker?.cancel();
     _sub?.cancel();
     unawaited(_recognizer?.cancel());
-    _recorder?.stopPlayback();
+    final RecorderPort? recorder = _recorder;
+    if (recorder != null) {
+      unawaited(recorder.stopPlayback());
+      if (_ownsRecording ||
+          recorder.current == RecorderState.recording ||
+          recorder.current == RecorderState.requestingPermission) {
+        _ownsRecording = false;
+        unawaited(recorder.stop());
+      }
+    }
+    _ownsRecording = false;
     super.dispose();
   }
 
-  Future<void> _startAsr() async {
+  Future<void> _startAsr(int session) async {
     final RecognizerPort? recognizer = _recognizer;
     _transcript = '';
     _asrStarted = false;
@@ -416,17 +443,29 @@ class _PracticePanelState extends State<_PracticePanel> {
     try {
       final bool ok = await recognizer.start(
         onText: (String text, bool isFinal) {
-          if (mounted) {
+          if (mounted && session == _session) {
             setState(() => _transcript = text);
           }
         },
       );
+      if (!mounted) {
+        unawaited(recognizer.cancel());
+        return;
+      }
+      if (session != _session) {
+        // 识别启动途中用户已经点了「说完了」：别让后台识别留着。
+        unawaited(recognizer.cancel());
+        return;
+      }
       _asrStarted = ok;
       if (!ok) {
         _asrFailed = true;
       }
+      setState(() {});
     } on Object {
-      _asrFailed = true;
+      if (mounted && session == _session) {
+        setState(() => _asrFailed = true);
+      }
     }
   }
 
@@ -434,14 +473,19 @@ class _PracticePanelState extends State<_PracticePanel> {
     if (_starting) {
       return;
     }
+    final int session = ++_session;
     _starting = true;
     _ticker?.cancel();
+    _ticker = null;
     final RecorderPort? recorder = _recorder;
     if (recorder != null && recorder.current == RecorderState.playing) {
       await recorder.stopPlayback();
     }
     if (!mounted) {
       _starting = false;
+      return;
+    }
+    if (session != _session) {
       return;
     }
     setState(() {
@@ -457,64 +501,89 @@ class _PracticePanelState extends State<_PracticePanel> {
       _asrDisabled = false;
     });
     if (recorder != null) {
+      _ownsRecording = true;
       try {
         await recorder.start();
       } on Object {
+        _ownsRecording = false;
+        _starting = false;
         if (mounted) {
           setState(() => _denied = true);
         }
+        return;
       }
       if (!mounted) {
         _starting = false;
+        if (_ownsRecording) {
+          _ownsRecording = false;
+          unawaited(recorder.stop());
+        }
         return;
       }
-      if (recorder.current == RecorderState.denied ||
-          recorder.current == RecorderState.error) {
-        setState(() => _denied = true);
+      if (session != _session) {
+        // _stop() 已经停过录音器，这里不再启动识别。
+        return;
+      }
+      if (recorder.current != RecorderState.recording) {
+        _ownsRecording = false;
+        _starting = false;
+        final bool denied = recorder.current == RecorderState.denied ||
+            recorder.current == RecorderState.error ||
+            recorder.current == RecorderState.requestingPermission;
+        setState(() => _denied = denied);
+        return;
       }
     }
-    _starting = false;
-    if (!mounted) {
+    if (session != _session) {
       return;
     }
-    unawaited(_startAsr());
+    _starting = false;
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 1), (Timer _) {
       if (mounted) {
         setState(() => _elapsed += 1);
       }
     });
+    setState(() {});
+    unawaited(_startAsr(session));
   }
 
   Future<void> _stop() async {
+    _session++;
+    _starting = false;
     _ticker?.cancel();
+    _ticker = null;
     final RecorderPort? recorder = _recorder;
     final LearningController learning = context.learning;
     final int seconds = _elapsed;
     RecordingClip? clip;
-    if (recorder != null && recorder.current == RecorderState.recording) {
+    final bool owned = _ownsRecording ||
+        (recorder != null &&
+            (recorder.current == RecorderState.recording ||
+                recorder.current == RecorderState.requestingPermission));
+    if (recorder != null && owned) {
       try {
         clip = await recorder.stop();
       } on Object {
         clip = null;
       }
     }
+    _ownsRecording = false;
     if (!mounted) {
       return;
     }
-    if (_recognizer != null && _asrStarted) {
-      try {
-        final String? finalText = await _recognizer!.stop();
-        if (finalText != null && finalText.trim().isNotEmpty) {
-          _transcript = finalText.trim();
-        }
-      } on Object {
-        // 识别失败不影响录音与评分
-      }
-      _asrStarted = false;
-      if (!mounted) {
-        return;
-      }
+    String? finalText;
+    try {
+      finalText = await _recognizer?.stop();
+    } on Object {
+      finalText = null;
+    }
+    _asrStarted = false;
+    if (!mounted) {
+      return;
+    }
+    if (finalText != null && finalText.trim().isNotEmpty) {
+      _transcript = finalText.trim();
     }
     if (clip != null) {
       learning.addRecordedSeconds(
@@ -589,7 +658,12 @@ class _PracticePanelState extends State<_PracticePanel> {
   }
 
   void _reset() {
+    _session++;
+    _starting = false;
+    _ownsRecording = false;
     _ticker?.cancel();
+    _ticker = null;
+    unawaited(_recognizer?.cancel());
     final RecorderPort? recorder = _recorder;
     if (recorder != null && recorder.current == RecorderState.playing) {
       unawaited(recorder.stopPlayback());

@@ -56,9 +56,13 @@ class _NativeRecorder implements RecorderPort {
   final Stopwatch _watch = Stopwatch();
   AudioRecorder? _rec;
   AudioPlayer? _player;
-  StreamSubscription<RecordState>? _sub;
   RecorderState _state = RecorderState.idle;
   String? _path;
+
+  /// 每次 start / stop / dispose 都递增。异步的权限返回、目录读取或底层
+  /// `start` 返回后若令牌已变，说明期间被取消，必须立刻回滚底层录音，
+  /// 不能把麦克风留在后台一直占用。
+  int _op = 0;
 
   /// 插件对象按需创建：widget 测试在桌面 VM 上会走到这里，构造时不能碰
   /// platform channel，否则会抛 MissingPluginException。
@@ -68,7 +72,6 @@ class _NativeRecorder implements RecorderPort {
     }
     final AudioRecorder rec = AudioRecorder();
     _rec = rec;
-    _sub = rec.onStateChanged().listen(_onState, onError: (_) {});
     _player = AudioPlayer();
   }
 
@@ -83,12 +86,8 @@ class _NativeRecorder implements RecorderPort {
       return;
     }
     _state = next;
-    _ctl.add(next);
-  }
-
-  void _onState(RecordState s) {
-    if (s == RecordState.record) {
-      _set(RecorderState.recording);
+    if (!_ctl.isClosed) {
+      _ctl.add(next);
     }
   }
 
@@ -98,45 +97,100 @@ class _NativeRecorder implements RecorderPort {
     try {
       _ensure();
       final bool ok = await _rec!.hasPermission();
-      _set(ok ? RecorderState.idle : RecorderState.denied);
+      if (_state == RecorderState.requestingPermission) {
+        _set(ok ? RecorderState.idle : RecorderState.denied);
+      }
       return ok;
     } on Object {
-      _set(RecorderState.denied);
+      if (_state == RecorderState.requestingPermission) {
+        _set(RecorderState.denied);
+      }
       return false;
     }
   }
 
   @override
   Future<void> start() async {
-    if (!await ensurePermission()) {
+    // 已在录或正在等权限时重复点击，不叠加第二次启动。
+    if (_state == RecorderState.recording ||
+        _state == RecorderState.requestingPermission) {
       return;
     }
+    final int op = ++_op;
+    _set(RecorderState.requestingPermission);
     try {
       _ensure();
+      final bool granted = await _rec!.hasPermission();
+      if (op != _op) {
+        return;
+      }
+      if (!granted) {
+        _set(RecorderState.denied);
+        return;
+      }
+      try {
+        await _player?.stop();
+      } on Object {}
+      if (op != _op) {
+        return;
+      }
       final Directory dir = await getTemporaryDirectory();
       final String path =
           '${dir.path}/luyu_${DateTime.now().millisecondsSinceEpoch}.wav';
+      if (op != _op) {
+        return;
+      }
       await _rec!.start(
         const RecordConfig(
           encoder: AudioEncoder.wav,
           sampleRate: 16000,
           numChannels: 1,
+          // 录音期间不申请音频焦点，也不让 record 去拉蓝牙 SCO / 通信设备。
+          // 默认 manageBluetooth=true 会调 startBluetoothSco 或
+          // setCommunicationDevice，一些手机会因此进入通话音频状态；
+          // 停止路径稍有遗漏，麦克风和通话状态就会一直挂着。
+          // 显式指定 mic，避免个别机型把 defaultSource 解析成通话录音源。
+          audioInterruption: AudioInterruptionMode.none,
+          androidConfig: AndroidRecordConfig(
+            manageBluetooth: false,
+            audioSource: AndroidAudioSource.mic,
+          ),
         ),
         path: path,
       );
+      if (op != _op) {
+        // 启动途中被 stop() / dispose() 取消：底层可能已经打开麦克风，
+        // 这里兜底关掉，状态保持取消时设置的 idle。
+        try {
+          await _rec!.stop();
+        } on Object {}
+        return;
+      }
       _path = path;
       _watch
         ..reset()
         ..start();
       _set(RecorderState.recording);
     } on Object {
-      _set(RecorderState.error);
+      if (op == _op) {
+        _watch.stop();
+        _set(RecorderState.error);
+        try {
+          await _rec?.stop();
+        } on Object {}
+      }
     }
   }
 
   @override
   Future<RecordingClip?> stop() async {
-    if (!_watch.isRunning) {
+    // 让仍在等权限 / 启动中的 start() 失效；它恢复后会自行回滚并退出。
+    _op++;
+    if (_state == RecorderState.requestingPermission) {
+      _set(RecorderState.idle);
+      return null;
+    }
+    if (_state != RecorderState.recording) {
       return null;
     }
     _watch.stop();
@@ -144,6 +198,7 @@ class _NativeRecorder implements RecorderPort {
     try {
       final String? path = await _rec!.stop();
       final String id = path ?? _path ?? '';
+      _path = null;
       if (id.isEmpty) {
         _set(RecorderState.idle);
         return null;
@@ -198,8 +253,17 @@ class _NativeRecorder implements RecorderPort {
 
   @override
   Future<void> dispose() async {
-    await _sub?.cancel();
-    await _ctl.close();
+    _op++;
+    if (_state == RecorderState.recording) {
+      _watch.stop();
+      try {
+        await _rec?.stop();
+      } on Object {}
+    }
+    _set(RecorderState.idle);
+    if (!_ctl.isClosed) {
+      await _ctl.close();
+    }
     try {
       await _rec?.dispose();
       await _player?.dispose();
