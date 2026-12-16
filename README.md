@@ -45,7 +45,7 @@
 | --- | --- | --- |
 | **Windows** | **[↓ luyu-windows-setup.exe](https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe)** | 安装版（推荐）：双击安装，默认装在当前用户目录，可创建开始菜单 / 桌面快捷方式。也可以下载 **[免安装版 luyu-windows.zip](https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip)**，解压后双击 `luyu.exe`；首次打开若被 SmartScreen 拦，点「更多信息 → 仍要运行」 |
 | **Android** | **[↓ luyu-android.apk](https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk)** | 手机上点开下载，允许「安装未知应用」，装完即用 |
-| **网页** | **[直接打开在线版](https://tsi-k.github.io/luyu/)** | 浏览器里全功能可用（示范音、录音、跟读打分都在本机跑，不上传）。`luyu-web.zip` 需在解压目录起静态服务（如 `python -m http.server`），双击 `index.html` 打不开是浏览器安全限制 |
+| **网页** | **[直接打开在线版](https://tsi-k.github.io/luyu/)** | 示范音、录音、跟读打分都在本机跑，不上传；若开启「识别文字」，浏览器语音服务通常需要联网（见下方隐私说明）。`luyu-web.zip` 需在解压目录起静态服务（如 `python -m http.server`），双击 `index.html` 打不开是浏览器安全限制 |
 
 ## 1. 它为谁做、做成了什么
 
@@ -59,7 +59,7 @@
 - **等级看得懂，岗位改得了**：源数据里的 `A0` 统一显示为 `Pre-A1 · 起步`，A1 / A2 为入门 / 基础；引导页与学习档案都可查看「等级标准」、随时改岗位与水平。个人页的「岗位短句」按该岗位 6 句话（Pre-A1 / A1 / A2 各 2 句）可听、可跟读；7 个岗位共 42 句，全部配好示范音。
 - **四套配色主题 × 明暗双主题**：海岸绿松 / 暖砂陶土 / 槟城靛蓝 / 扶桑玫红，全部可配浅色或深色；颜色、阴影与圆角来自设计 token，不散落硬编码。
 - **三语混排**：中文为主轴，英文与马来文为辅助释义；拼音随句保留标点与数字；界面可在引导页与设置里切换语言。
-- **本机优先**：没有账号、后端与上传。学习档案、设置、进度、生词和 SRS 排期全部存在本机（Web 为 `localStorage`，原生为 `shared_preferences`）；录音只用于本机评分与回放。唯一主动联网的地方是「检查更新」读取 GitHub Releases，以及点击下载链接。
+- **本机优先**：没有账号、后端与上传。学习档案、设置、进度、生词和 SRS 排期全部存在本机（Web 为 `localStorage`，原生为 `shared_preferences`）；录音只在本机用于评分与回放。应用主动联网仅用于「检查更新」读取 GitHub Releases 和点击下载链接；若你在「设置 → 语音」开启「识别文字」，该段语音会交给设备/浏览器的系统语音服务转写（Chrome / Edge 网页版通常需要联网，可能由浏览器厂商处理音频），关闭后仍可正常录音、回放与自评。识别文字不参与评分，也不写入学习记录。
 
 ### 1.1 现在能做什么
 
