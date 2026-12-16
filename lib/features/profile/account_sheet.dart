@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/account.dart';
 import '../../core/app_scope.dart';
+import '../../core/level_guide.dart';
+import '../../data/mock_data.dart';
 import '../../design/tokens.dart';
 
 /// 学习档案编辑面板；首次启动与「我的 → 学习档案」共用同一份表单。
@@ -41,8 +43,27 @@ class _AccountSheetState extends State<AccountSheet> {
       TextEditingController(text: widget.initial?.name ?? '');
   late final TextEditingController _city =
       TextEditingController(text: widget.initial?.city ?? '吉隆坡');
-  late String _level = widget.initial?.level ?? 'A1';
+  late String _level;
+  late String _roleId;
+  bool _seeded = false;
   bool _saving = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_seeded) {
+      return;
+    }
+    _seeded = true;
+    _level = widget.initial?.level ?? context.settings.onboardingLevel;
+    final String storedRole = widget.initial?.roleId ?? '';
+    _roleId = storedRole.trim().isNotEmpty
+        ? storedRole
+        : context.settings.onboardingRoleId;
+    if (MockData.roleById(_roleId) == null) {
+      _roleId = 'guide';
+    }
+  }
 
   @override
   void dispose() {
@@ -58,7 +79,17 @@ class _AccountSheetState extends State<AccountSheet> {
     }
     setState(() => _saving = true);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    await context.account.save(name: name, city: _city.text, level: _level);
+    await context.account.save(
+      name: name,
+      city: _city.text,
+      level: _level,
+      roleId: _roleId,
+    );
+    context.settings.saveOnboardingProfile(
+      roleId: _roleId,
+      level: _level,
+      goalMinutes: context.settings.dailyGoalMinutes,
+    );
     if (!mounted) {
       return;
     }
@@ -78,12 +109,15 @@ class _AccountSheetState extends State<AccountSheet> {
         top: AppSpace.lg,
         bottom: MediaQuery.of(context).viewInsets.bottom + AppSpace.xl,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
           Text(
-            context.t('account.create'),
+            widget.initial == null
+                ? context.t('account.create')
+                : context.t('account.title'),
             style: context.tt.titleLarge,
           ),
           const SizedBox(height: AppSpace.xs),
@@ -112,6 +146,29 @@ class _AccountSheetState extends State<AccountSheet> {
           ),
           const SizedBox(height: AppSpace.lg),
           Text(
+            context.t('account.role'),
+            style: context.tt.labelMedium?.copyWith(color: p.inkMuted),
+          ),
+          const SizedBox(height: AppSpace.xs),
+          Text(
+            context.t('account.roleHint'),
+            style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+          ),
+          const SizedBox(height: AppSpace.sm),
+          Wrap(
+            spacing: AppSpace.sm,
+            runSpacing: AppSpace.sm,
+            children: <Widget>[
+              for (final role in MockData.roles)
+                ChoiceChip(
+                  label: Text(role.name.of(context.language)),
+                  selected: _roleId == role.id,
+                  onSelected: (_) => setState(() => _roleId = role.id),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.lg),
+          Text(
             context.t('account.level'),
             style: context.tt.labelMedium?.copyWith(color: p.inkMuted),
           ),
@@ -122,11 +179,22 @@ class _AccountSheetState extends State<AccountSheet> {
             children: <Widget>[
               for (final String level in <String>['A0', 'A1', 'A2'])
                 ChoiceChip(
-                  label: Text(level),
+                  label: Text(levelLabel(context, level)),
                   selected: _level == level,
                   onSelected: (_) => setState(() => _level = level),
                 ),
             ],
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => showLevelGuideSheet(context),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(44, 40),
+              ),
+              child: Text(context.t('account.levelGuide')),
+            ),
           ),
           const SizedBox(height: AppSpace.xl),
           SizedBox(
@@ -144,7 +212,8 @@ class _AccountSheetState extends State<AccountSheet> {
                 child: Text(context.t('account.later')),
               ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }

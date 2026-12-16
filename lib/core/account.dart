@@ -16,6 +16,7 @@ class LocalAccount {
     required this.city,
     required this.level,
     required this.createdAt,
+    this.roleId = '',
   });
 
   final String name;
@@ -23,12 +24,16 @@ class LocalAccount {
 
   /// A0 / A1 / A2。
   final String level;
+
+  /// MockData.roles 中的岗位 id；旧档案没有这一项时为空。
+  final String roleId;
   final DateTime createdAt;
 
   Map<String, Object?> toJson() => <String, Object?>{
         'name': name,
         'city': city,
         'level': level,
+        'roleId': roleId,
         'createdAt': createdAt.toIso8601String(),
       };
 
@@ -37,16 +42,23 @@ class LocalAccount {
       name: (json['name'] as String?)?.trim() ?? '',
       city: (json['city'] as String?)?.trim() ?? '',
       level: (json['level'] as String?) ?? 'A1',
+      roleId: (json['roleId'] as String?)?.trim() ?? '',
       createdAt: DateTime.tryParse((json['createdAt'] as String?) ?? '') ??
           DateTime.now(),
     );
   }
 
-  LocalAccount copyWith({String? name, String? city, String? level}) {
+  LocalAccount copyWith({
+    String? name,
+    String? city,
+    String? level,
+    String? roleId,
+  }) {
     return LocalAccount(
       name: name ?? this.name,
       city: city ?? this.city,
       level: level ?? this.level,
+      roleId: roleId ?? this.roleId,
       createdAt: createdAt,
     );
   }
@@ -134,6 +146,7 @@ class AccountController extends ChangeNotifier {
     required String name,
     required String city,
     required String level,
+    String? roleId,
   }) async {
     final String trimmed = name.trim();
     if (trimmed.isEmpty) {
@@ -143,6 +156,7 @@ class AccountController extends ChangeNotifier {
       name: trimmed,
       city: city.trim().isEmpty ? '吉隆坡' : city.trim(),
       level: level,
+      roleId: roleId == null ? (_account?.roleId ?? '') : roleId.trim(),
       createdAt: _account?.createdAt ?? DateTime.now(),
     );
     _loaded = true;

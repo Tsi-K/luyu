@@ -21,7 +21,7 @@
    综合分低于 0.6 秒的录音直接提示「太短」，不硬打分。
 
 5. 参考特征来自 `tools/score_features.py` 离线生成（与 Dart 侧同参数），
-   导出 int8 量化 + base64 到 `assets/content/features/guide_mfcc.json`（723 条，约 4.1 MB）；内容更新后重跑 `python tools/score_features.py`（依赖 `soundfile` + `scipy`）。
+   导出 int8 量化 + base64 到 `assets/content/features/guide_mfcc.json`（765 条，约 4.2 MB）；内容更新后重跑 `python tools/score_features.py`（依赖 `soundfile` + `scipy`）。
    参考音全部来自 Edge TTS，不是真人录音，因此分数是**练习参考分**。
 
 ## 口语闯关的本机参考分（没有参考音频时）

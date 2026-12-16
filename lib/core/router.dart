@@ -13,6 +13,7 @@ import '../features/practice/guide_practice_page.dart';
 import '../features/practice/itinerary_page.dart';
 import '../features/practice/random_qa_page.dart';
 import '../features/profile/profile_page.dart';
+import '../features/role_phrases/role_phrases_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/progress/progress_page.dart';
 import '../features/shell/app_shell.dart';
@@ -42,6 +43,7 @@ class Routes {
   static const String board = '/board';
   static const String contentDetail = '/content';
   static const String oralTask = '/oral';
+  static const String rolePhrases = '/role-phrases';
 
   static Route<T> _material<T>(Widget page, String name) {
     return MaterialPageRoute<T>(
@@ -96,6 +98,13 @@ class Routes {
   static Future<void> openProfile(BuildContext context) {
     return Navigator.of(context).push<void>(
       _material<void>(const ProfilePage(), profile),
+    );
+  }
+
+  /// 岗位短句：默认读取当前档案岗位，也可由内容入口指定岗位。
+  static Future<void> openRolePhrases(BuildContext context, {String? roleId}) {
+    return Navigator.of(context).push<void>(
+      _material<void>(RolePhrasesPage(roleId: roleId), rolePhrases),
     );
   }
 

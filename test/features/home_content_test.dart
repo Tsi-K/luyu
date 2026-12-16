@@ -39,15 +39,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('今日开口一句'), findsOneWidget);
-    expect(find.textContaining('请大家跟紧我'), findsOneWidget);
+    expect(find.text('导游 / 领队 · 岗位短句'), findsWidgets);
+    expect(find.text('按你的岗位'), findsOneWidget);
+    expect(find.text('请跟我走。'), findsWidgets);
     expect(find.byType(GuidePhoto), findsWidgets);
     expect(find.text('音频素材待接入'), findsNothing);
 
     await tester.scrollUntilVisible(
-      find.text('问路'),
+      find.text('为你推荐'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.scrollUntilVisible(
+      find.text('问路'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
     expect(find.text('问路'), findsOneWidget);
 
     await tester.tap(find.text('问路'));

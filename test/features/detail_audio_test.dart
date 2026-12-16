@@ -48,7 +48,11 @@ void main() {
   /// 首页用学习路线进入四个板块，不再并排铺四个入口。
   Future<void> openBoard(WidgetTester tester, String stepLabel) async {
     final Finder step = find.text(stepLabel);
-    await tester.ensureVisible(step);
+    await tester.scrollUntilVisible(
+      step,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(step);
     await tester.pumpAndSettle();

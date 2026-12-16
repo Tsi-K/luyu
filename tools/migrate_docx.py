@@ -682,10 +682,24 @@ def main() -> int:
         "--docx",
         default=str(ROOT.parent / "04_作业文档" / "APP内容开发.docx"),
     )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="覆盖已有 xlsx（会丢弃后来合入的增量内容与 07_岗位短句，仅用于重建原始底稿）",
+    )
     args = parser.parse_args()
     docx_path = Path(args.docx)
     if not docx_path.exists():
         print(f"[迁移失败] 找不到 {docx_path}", file=sys.stderr)
+        return 1
+    out_xlsx = SOURCE_DIR / "luyu_content.xlsx"
+    if out_xlsx.exists() and not args.force:
+        print(
+            f"[迁移已取消] {out_xlsx} 已存在。本脚本只生成 docx 原始底稿，"
+            "直接重跑会覆盖后来合入的增量内容与 07_岗位短句；"
+            "如确需重建底稿请先备份并加 --force。",
+            file=sys.stderr,
+        )
         return 1
 
     m = migrate(docx_path)

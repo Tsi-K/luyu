@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/level_guide.dart';
 
 import '../../content/content_models.dart';
 import '../../content/guide_photo.dart';
@@ -127,8 +128,19 @@ class BoardPage extends StatelessWidget {
     ExpressionModule module,
     LearningController learning,
   ) {
-    final List<ExpressionGroup> groups = module.groups.toList(growable: false)
-      ..sort((ExpressionGroup a, ExpressionGroup b) => a.order - b.order);
+    final String roleId = context.account.account?.roleId.trim().isNotEmpty == true
+        ? context.account.account!.roleId.trim()
+        : context.settings.onboardingRoleId;
+    final List<ExpressionGroup> ordered =
+        module.groups.toList(growable: false)
+          ..sort((ExpressionGroup a, ExpressionGroup b) => a.order - b.order);
+    final List<ExpressionGroup> groups = <ExpressionGroup>[
+      ...ordered.where((ExpressionGroup g) => g.roleId == roleId),
+      ...ordered.where((ExpressionGroup g) => g.roleId == null),
+      ...ordered.where(
+        (ExpressionGroup g) => g.roleId != null && g.roleId != roleId,
+      ),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -137,6 +149,7 @@ class BoardPage extends StatelessWidget {
           _ExpressionGroupCard(
             index: i + 1,
             group: groups[i],
+            roleTag: groups[i].roleId == roleId,
             done: groups[i].items.where((ContentItem it) =>
                 learning.isItemDone(it.id)).length,
           ),
@@ -546,11 +559,13 @@ class _ExpressionGroupCard extends StatelessWidget {
   const _ExpressionGroupCard({
     required this.index,
     required this.group,
+    required this.roleTag,
     required this.done,
   });
 
   final int index;
   final ExpressionGroup group;
+  final bool roleTag;
   final int done;
 
   @override
@@ -590,7 +605,21 @@ class _ExpressionGroupCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpace.xs),
-              AppTag(label: group.level, dense: true),
+              if (roleTag) ...<Widget>[
+                AppTag(
+                  label: context.t('board.expressions.roleTag'),
+                  tone: AppTagTone.primary,
+                  dense: true,
+                ),
+                const SizedBox(width: AppSpace.xs),
+              ],
+              AppTag(
+                label: levelRangeLabel(
+                  context,
+                  items.map((ContentItem it) => it.level),
+                ),
+                dense: true,
+              ),
               const SizedBox(width: AppSpace.xs),
               Text(
                 done > 0

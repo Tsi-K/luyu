@@ -46,8 +46,8 @@ void main() {
     );
   });
 
-  test('条目数量与 v0.3 内容包一致', () {
-    expect(bundle.expressions.itemCount, 90);
+  test('条目数量与 v0.6.1 内容包一致', () {
+    expect(bundle.expressions.itemCount, 132);
     expect(bundle.guide.sentenceCount, 129);
     expect(bundle.dialogue.exchangeCount, 60);
     expect(bundle.oral.tasks.length, 63);
@@ -55,7 +55,11 @@ void main() {
   });
 
   test('四大板块齐全，12 个场景各 5 回合', () {
-    expect(bundle.expressions.groups.map((ExpressionGroup g) => g.id), <String>[
+    expect(
+      bundle.expressions.groups
+          .where((ExpressionGroup g) => g.roleId == null)
+          .map((ExpressionGroup g) => g.id),
+      <String>[
       'exp.polite',
       'exp.intro',
       'exp.service',
@@ -65,7 +69,8 @@ void main() {
       'exp.dining',
       'exp.shopping',
       'exp.emergency',
-    ]);
+    ],
+    );
     expect(bundle.guide.scripts.length, 24);
     expect(bundle.dialogue.scenes.length, 12);
     for (final DialogueScene scene in bundle.dialogue.scenes) {
@@ -76,6 +81,37 @@ void main() {
     expect(
         tasks.where((OralTask t) => t.type == 'guidePractice'), hasLength(20));
     expect(tasks.where((OralTask t) => t.type == 'itinerary'), hasLength(3));
+  });
+
+  test('七个岗位各有 6 句岗位短句，等级覆盖 Pre-A1/A1/A2', () {
+    final List<ExpressionGroup> roleGroups = bundle.expressions.groups
+        .where((ExpressionGroup g) => g.roleId != null)
+        .toList();
+    expect(roleGroups, hasLength(7));
+    expect(
+      roleGroups.map((ExpressionGroup g) => g.roleId),
+      <String>[
+        'guide',
+        'frontdesk',
+        'housekeeping',
+        'homestay',
+        'interpreter',
+        'fnb',
+        'retail',
+      ],
+    );
+    for (final ExpressionGroup group in roleGroups) {
+      expect(group.items, hasLength(6), reason: group.id);
+      expect(
+        group.items.map((ContentItem it) => it.level).toSet(),
+        <String>{'A0', 'A1', 'A2'},
+        reason: group.id,
+      );
+      for (final ContentItem item in group.items) {
+        expect(item.text.pinyin, isNotEmpty, reason: item.id);
+        expect(item.translationStatus, 'ready', reason: item.id);
+      }
+    }
   });
 
   test('一问多答在导入后仍然保留（资料里共 6 组）', () {

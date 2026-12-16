@@ -79,6 +79,7 @@ class ExpressionGroup {
     required this.order,
     required this.items,
     this.level = 'A0',
+    this.roleId,
   });
 
   final String id;
@@ -86,6 +87,9 @@ class ExpressionGroup {
   final int order;
   final List<ContentItem> items;
   final String level;
+
+  /// 岗位专属短句所属的岗位 id；通用表达为空。
+  final String? roleId;
 
   factory ExpressionGroup.fromJson(Object? json, String path) {
     final Map<String, dynamic> map = _obj(json, path);
@@ -95,6 +99,9 @@ class ExpressionGroup {
       title: L10n.fromJson(map['title'], '$path.title'),
       order: _requireInt(map, 'order', path),
       level: _str(map['level'], fallback: 'A0'),
+      roleId: ((map['roleId'] as String?)?.trim().isEmpty ?? true)
+          ? null
+          : (map['roleId'] as String).trim(),
       items: <ContentItem>[
         for (int i = 0; i < rawItems.length; i++)
           ContentItem.fromJson(rawItems[i], '$path.items[$i]'),

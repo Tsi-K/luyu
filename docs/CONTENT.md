@@ -10,14 +10,14 @@ python tools/content_build.py --check
 
 # 从 xlsx 重建 JSON + 校验报告
 python tools/content_build.py            # 读 content/source/luyu_content.xlsx
-python tools/migrate_docx.py             # 原 docx 变了就重跑这一步，再跑上一行
+python tools/migrate_docx.py             # 仅首次生成 docx 原始底稿；已有 xlsx 时默认拒绝覆盖
 ```
 
 ## 现在的规模
 
 | 文件 | 内容 | 条数 |
 | --- | --- | --- |
-| `expressions.json` | 常用表达（问候 / 自我介绍 / 服务用语等 9 组） | 90 |
+| `expressions.json` | 常用表达（问候 / 自我介绍 / 服务用语等 9 组通用 + 7 个岗位各 1 组，共 16 组） | 132（通用 90 + 岗位短句 42） |
 | `guide.json` | 导览讲解（景点 / 美食 / 手工艺 / 服务，按句切分） | 24 篇 / 129 句 |
 | `dialogue.json` | 情景对话（问路 / 付款 / 时间 / 用餐 / 入住 / 房间 / 餐饮 / 购物 / 接机 / 打车 / 就医 / 银行） | 12 场景 / 60 回合，44 组一问多答 |
 | `oral.json` | 口语任务：随机问答 40、讲解练习 20、行程规划 3 | 63 |
@@ -25,7 +25,7 @@ python tools/migrate_docx.py             # 原 docx 变了就重跑这一步，�
 | `media.json` | 媒体清单：`items` 里带 `audio` / `image` 字段的路径 | — |
 | `manifest.json` | 内容版本号 + 各模块 id 列表（加载校验锚点） | — |
 
-合计 **642 条条目**：四个学习板块共 342 条（90 + 129 + 60 + 63），词表 300 词。构建报告在 `content/report/content_report.md`，当前 `0 错误 / 2 警告`（2 条换汇语境的人民币货币提醒；63 条口语示例答案已补齐）。分批新增语料可用 `python tools/import_v03.py` 幂等合入 xlsx。
+合计 **684 条条目**：四个学习板块共 384 条（132 + 129 + 60 + 63），词表 300 词。构建报告在 `content/report/content_report.md`，当前 `0 错误 / 2 警告`（2 条换汇语境的人民币货币提醒；63 条口语示例答案已补齐）。分批新增语料可用 `python tools/import_v03.py` 幂等合入 xlsx。
 
 ### 跨板块关系（不写入内容 JSON）
 
@@ -35,6 +35,13 @@ python tools/migrate_docx.py             # 原 docx 变了就重跑这一步，�
 - **情景对话 → 常用表达**：同主题对话会推荐该组表达的前 3 句。
 - **导览讲解 → 口语闯关**：用讲解稿 slug 与 `guidePractice` 任务的 `sourceRef` 末尾片段对齐（当前 24 篇讲解中 20 篇有对应练习题）；`GuidePracticePage` 与 `OralTaskPage` 互相给出「去练这一篇 / 这一题来自讲解」入口。
 - **内容种子用量**：首页「今日开口一句」从岗位推荐分组里取一句未完成的表达；岗位 / 水平 / 每日目标由引导页写入 `SettingsController` 并持久化。不改内容 JSON 结构，也不需要迁移学习记录。
+- **岗位短句**：`07_岗位短句` 表按 `role_id`（guide / frontdesk / housekeeping / homestay / interpreter / fnb / retail）归组，构建后并入 `expressions.json` 的 16 个分组，组上带 `roleId` 字段、句上带 `sourceRef: role:<role_id>`。每个岗位 6 句（A0 / A1 / A2 各 2 句），同一套卡片、音频与跟读链路，不新增内容模块。
+
+### 岗位短句表（`content/source/luyu_content.xlsx` · `07_岗位短句`）
+
+列：`group_id, group_title, role_id, order, zh, pinyin, en, ms, level, source_ref`。
+`group_id` 省略时按 `exp.role.<role_id>` 生成；`role_id` 不在 7 个岗位内报 `E_ROLE`；
+每组等级由该组首先出现的 `level` 决定，界面按分组内句子的等级区间显示（如 `A0–A2`）。
 
 ## 字段约定（写 xlsx 时对照）
 
@@ -45,9 +52,11 @@ python tools/migrate_docx.py             # 原 docx 变了就重跑这一步，�
   - `A0`：≤ 8 个汉字的单句，能整句跟读即可（问候、自我介绍、固定服务用语）；
   - `A1`：约 9–20 字，含时间 / 数字 / 方位或一问一答，能替换关键词；
   - `A2`：段落级（一段讲解多句连说、需自行组织）或多要素综合任务（行程规划等）。
-  当前分布：常用表达 9 组中 3 组 A0（36 句）/ 6 组 A1（54 句）；导览讲解 24 篇均为 A2；
+  当前分布：通用常用表达 9 组中 3 组 A0（36 句）/ 6 组 A1（54 句），岗位短句 7 组共 42 句（每组 A0 / A1 / A2 各 2 句）；导览讲解 24 篇均为 A2；
   情景对话 A1 8 个 / A2 4 个；口语任务 A1 34 / A2 29；词表 300 条不标等级。
-  界面里的等级只用于筛选和提示，不参与评分或解锁。
+  界面将源数据 `A0` 显示为 `Pre-A1 · 起步`（`levelLabel`），`A1` / `A2` 为 `入门` / `基础`；
+  引导页、档案编辑、个人页与课程页的「查看等级标准」弹层提供对照说明（CEFR 自我评估参考，不代表官方认证）。
+  等级用于筛选、提示与分组展示，不参与评分或解锁。
 - **order**：同一父分组内唯一，重复报 `E_ORDER_DUPLICATE`。
 - **三语**：`zh` 必填；`pinyin` 用空格分音节（`Nǐ hǎo`）；`en` / `ms` 可空，空则界面只显示中文
   并在报告里记 `W_EN_MISSING` / `W_MS_MISSING`。拼音音节数与汉字数差超过 1 会被 `pinyin_check` 标出。
@@ -73,6 +82,7 @@ python tools/migrate_docx.py             # 原 docx 变了就重跑这一步，�
 | `E_GROUP_EMPTY` / `E_SCENE_EMPTY` | 模块或场景没有任何条目 |
 | `E_NO_ANSWER` | 对话回合没有任何一条回答 |
 | `E_KIND_UNKNOWN` / `E_TOPIC_UNKNOWN` | 讲解 kind / 对话 topic 不在约定枚举 |
+| `E_ROLE` | 岗位短句的 `role_id` 不在 7 个岗位内 |
 | `E_ORAL_TYPE` / `E_REF_DANGLING` | 口语类型未知 / 引用的讲解稿不存在 |
 | `E_PROFILE_EMPTY` | 行程画像缺必填字段 |
 | `E_MEDIA_PATH` | 音频/图片路径不符合 `assets/audio|images/` 约定 |
@@ -92,7 +102,8 @@ python tools/migrate_docx.py             # 原 docx 变了就重跑这一步，�
 - 段落里的软换行（`<w:br/>`）会拆成独立行；全角数字先归一化再剥编号。
 - 三个表格按列名认表头，不按列位置；空列补 `None` 而不是 `""`，避免等级落进出处列。
 - 讲解稿按句号/问号切句，超过 46 字再在逗号处切，优先切在「您 / 我们 / 这里」等主语前。
-- 产物：`content/source/raw.json`（解析原文，可 diff）与 `content/source/luyu_content.xlsx`（7 个 sheet，可直接改）。
+- 产物：`content/source/raw.json`（解析原文，可 diff）与基础 `content/source/luyu_content.xlsx`（00–06 共 7 个 sheet）；当前工作簿另有 `07_岗位短句` 表，共 8 个 sheet。
+- **不要对现有 xlsx 重跑 `migrate_docx.py`**：它只解析 docx 的 135 条原始底稿，会覆盖后来用 `import_v03.py` 合入的增量内容与 `07_岗位短句`。脚本检测到已有 xlsx 会直接退出；确需重建底稿时先备份，再加 `--force`。
 
 ## 配音与示范音
 
@@ -112,6 +123,6 @@ python tools/tts_build.py --force --provider edge
 ## 已知缺口
 
 1. 2 条警告：银行为换汇语境的「人民币」货币警告（口径统一为 RM）；63 条口语任务示例答案已补齐，仍待教研人工定稿。
-2. 723 条示范音是 Edge TTS 演示版，音质仅供内测；正式发布前按 `MATERIALS.md` 第 2 节替换。
+2. 765 条示范音是 Edge TTS 演示版，音质仅供内测；正式发布前按 `MATERIALS.md` 第 2 节替换。
 3. 讲解配图 10 张 + 情景对话场景配图 12 张均来自 Wikimedia Commons（CC0 / CC BY / CC BY-SA），逐张出处见 `docs/IMAGE_CREDITS.md`；另有 14 篇新讲解暂无专题配图。
 4. 讲解未覆盖所有州属；诗巫、怡保等城市尚未入库。

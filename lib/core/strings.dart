@@ -1090,6 +1090,93 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'No speech detected — check your microphone and try again.',
     'Tiada suara dikesan — semak mikrofon dan cuba lagi.',
   ],
+
+  // --- 分级与岗位（v0.6.1）---------------------------------------------------
+  'level.guide.title': <String>[
+    '分级标准',
+    'Level guide',
+    'Panduan tahap',
+  ],
+  'level.guide.intro': <String>[
+    '旅语用三个等级标记练习难度，参照 CEFR 自我评估描述，并结合文旅岗位场景写成可以直接开口练的句子。',
+    'Luyu marks practice difficulty with three levels, based on the CEFR self-assessment descriptors and written as ready-to-practise lines for tourism roles.',
+    'Luyu menandakan tahap latihan dengan tiga peringkat, berdasarkan penerangan penilaian kendiri CEFR dan ditulis sebagai ayat sedia untuk dilatih bagi peranan pelancongan.',
+  ],
+  'level.a0.short': <String>['Pre-A1', 'Pre-A1', 'Pra-A1'],
+  'level.a0.name': <String>['起步', 'Getting started', 'Permulaan'],
+  'level.a0.desc': <String>[
+    '能听懂并说出单句、常用服务用语；不认识汉字也可以借助拼音开口。',
+    'Understand and say single sentences and everyday service phrases; pinyin support helps you start before reading characters.',
+    'Memahami dan menyebut ayat tunggal serta frasa perkhidmatan harian; sokongan pinyin membantu anda bermula.',
+  ],
+  'level.a1.short': <String>['A1', 'A1', 'A1'],
+  'level.a1.name': <String>['入门', 'Beginner', 'Permulaan'],
+  'level.a1.desc': <String>[
+    '能围绕熟悉的日常和岗位场景，用完整短句完成简单问答。',
+    'Hold simple question-and-answer exchanges in familiar everyday and workplace situations using short complete sentences.',
+    'Bertanya jawab mudah dalam situasi harian dan tempat kerja yang biasa menggunakan ayat pendek yang lengkap.',
+  ],
+  'level.a2.short': <String>['A2', 'A2', 'A2'],
+  'level.a2.name': <String>['基础', 'Elementary', 'Asas'],
+  'level.a2.desc': <String>[
+    '能就工作与旅行中的常见情境说明情况、提出请求，并听懂稍长的表达。',
+    'Explain situations and make requests in common work and travel settings, and follow slightly longer speech.',
+    'Menjelaskan keadaan dan membuat permintaan dalam situasi kerja dan perjalanan biasa, serta memahami pertuturan yang lebih panjang.',
+  ],
+  'level.guide.footnote': <String>[
+    'Pre-A1 是进入 A1 之前的起步阶段（内容源与旧版代码里记作 A0），不等同于 CEFR 正式等级。CEFR 等级描述参考欧洲委员会（Council of Europe）自我评估表。',
+    'Pre-A1 is a starter stage before A1 (recorded as A0 in the content source and older code) and is not a formal CEFR level. CEFR descriptors follow the Council of Europe self-assessment grid.',
+    'Pre-A1 ialah peringkat permulaan sebelum A1 (direkodkan sebagai A0 dalam sumber kandungan dan kod lama) dan bukan tahap rasmi CEFR. Penerangan CEFR merujuk grid penilaian kendiri Majlis Eropah.',
+  ],
+  'level.guide.close': <String>['知道了', 'Got it', 'Faham'],
+  'account.role': <String>['岗位', 'Role', 'Peranan'],
+  'account.roleHint': <String>[
+    '换岗位后，首页的岗位短句与推荐顺序会跟着调整。',
+    'Changing your role adjusts the job phrases and recommendation order on Home.',
+    'Menukar peranan akan menyesuaikan frasa pekerjaan dan susunan cadangan di Laman Utama.',
+  ],
+  'account.levelGuide': <String>[
+    '查看等级标准',
+    'View level guide',
+    'Lihat panduan tahap',
+  ],
+  'profile.rolePhrases': <String>['岗位短句', 'Job phrases', 'Frasa pekerjaan'],
+  'rolePhrases.title': <String>['岗位短句', 'Job phrases', 'Frasa pekerjaan'],
+  'rolePhrases.lead': <String>[
+    '把最常用的岗位句练顺，遇到客人时不慌。',
+    'Practise the lines you use most so you feel ready when a guest arrives.',
+    'Latih ayat pekerjaan yang paling kerap digunakan supaya anda lebih yakin ketika melayan tetamu.',
+  ],
+  'rolePhrases.count': <String>['{n} 句', '{n} lines', '{n} ayat'],
+  'rolePhrases.empty': <String>[
+    '这个岗位还没有短句',
+    'No job phrases yet',
+    'Belum ada frasa pekerjaan',
+  ],
+  'rolePhrases.emptyHint': <String>[
+    '可以在内容源里为这个岗位补充句子。',
+    'You can add lines for this role in the content source.',
+    'Anda boleh menambah ayat untuk peranan ini dalam sumber kandungan.',
+  ],
+  'rolePhrases.levelDone': <String>[
+    '{done}/{total} 句练过',
+    '{done}/{total} practised',
+    '{done}/{total} dilatih',
+  ],
+  'home.rolePhrases.kicker': <String>['按你的岗位', 'For your role', 'Ikut peranan anda'],
+  'home.rolePhrases.title': <String>[
+    '{role} · 岗位短句',
+    '{role} · Job phrases',
+    '{role} · Frasa pekerjaan',
+  ],
+  'home.rolePhrases.lead': <String>[
+    '先练最常用的现场用语，点开就能听示范。',
+    'Start with the lines you use most — open one to hear a model.',
+    'Mulakan dengan ayat yang paling kerap digunakan — buka untuk mendengar contoh.',
+  ],
+  'home.rolePhrases.action': <String>['去练', 'Practise', 'Latih'],
+  'board.expressions.roleTag': <String>['我的岗位', 'My role', 'Peranan saya'],
+  'courses.levelGuide': <String>['等级说明', 'Level guide', 'Panduan tahap'],
 };
 
 /// 轻量文案查找器（不引入 intl / flutter_localizations，保持零依赖）。

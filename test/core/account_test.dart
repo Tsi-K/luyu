@@ -53,4 +53,28 @@ void main() {
     await controller.clear();
     expect(controller.hasAccount, isFalse);
   });
+
+  test('档案保存岗位，更新时省略岗位会保留旧值', () async {
+    final AccountController controller =
+        AccountController(store: _MemoryStore());
+    await controller.save(
+      name: '阿明',
+      city: '吉隆坡',
+      level: 'A1',
+      roleId: 'frontdesk',
+    );
+    expect(controller.account?.roleId, 'frontdesk');
+
+    await controller.save(name: '阿明', city: '槟城', level: 'A2');
+    expect(controller.account?.roleId, 'frontdesk');
+    expect(controller.account?.city, '槟城');
+
+    await controller.save(
+      name: '阿明',
+      city: '槟城',
+      level: 'A2',
+      roleId: 'retail',
+    );
+    expect(controller.account?.roleId, 'retail');
+  });
 }

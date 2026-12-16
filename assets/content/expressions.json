@@ -1116,6 +1116,573 @@
           "sourceRef": "v03:exp"
         }
       ]
+    },
+    {
+      "id": "exp.role.guide",
+      "board": "expressions",
+      "title": {
+        "zh": "导游 / 领队 · 岗位短句",
+        "pinyin": "dǎo yóu/lǐng duì·gǎng wèi duǎn jù",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A0",
+      "order": 10,
+      "roleId": "guide",
+      "items": [
+        {
+          "id": "exp.role.guide.01",
+          "order": 1,
+          "zh": "请跟我走。",
+          "pinyin": "qǐng gēn wǒ zǒu。",
+          "en": "Please follow me.",
+          "ms": "Sila ikut saya.",
+          "level": "A0",
+          "translationStatus": "ready",
+          "sourceRef": "role:guide"
+        },
+        {
+          "id": "exp.role.guide.02",
+          "order": 2,
+          "zh": "我们在这里集合。",
+          "pinyin": "wǒ men zài zhè lǐ jí hé。",
+          "en": "Let's meet here.",
+          "ms": "Kita berkumpul di sini.",
+          "level": "A0",
+          "translationStatus": "ready",
+          "sourceRef": "role:guide"
+        },
+        {
+          "id": "exp.role.guide.03",
+          "order": 3,
+          "zh": "现在我们去下一个景点。",
+          "pinyin": "xiàn zài wǒ men qù xià yí gè jǐng diǎn。",
+          "en": "Now we'll go to the next attraction.",
+          "ms": "Sekarang kita pergi ke tarikan seterusnya.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "role:guide"
+        },
+        {
+          "id": "exp.role.guide.04",
+          "order": 4,
+          "zh": "这里有二十分钟自由时间。",
+          "pinyin": "zhè lǐ yǒu èr shí fēn zhōng zì yóu shí jiān。",
+          "en": "You have twenty minutes of free time here.",
+          "ms": "Anda ada dua puluh minit masa bebas di sini.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "role:guide"
+        },
+        {
+          "id": "exp.role.guide.05",
+          "order": 5,
+          "zh": "请大家注意安全，不要走出集合范围。",
+          "pinyin": "qǐng dà jiā zhù yì ān quán，bú yào zǒu chū jí hé fàn wéi。",
+          "en": "Please stay safe and don't go beyond the meeting area.",
+          "ms": "Sila jaga keselamatan dan jangan keluar dari kawasan berkumpul.",
+          "level": "A2",
+          "translationStatus": "ready",
+          "sourceRef": "role:guide"
+        },
+        {
+          "id": "exp.role.guide.06",
+          "order": 6,
+          "zh": "如果走散了，请马上给我打电话。",
+          "pinyin": "rú guǒ zǒu sàn le，qǐng mǎ shàng gěi wǒ dǎ diàn huà。",
+          "en": "If you get separated, please call me right away.",
+          "ms": "Jika anda tersesat, sila telefon saya dengan segera.",
+          "level": "A2",
+          "translationStatus": "ready",
+          "sourceRef": "role:guide"
+        }
+      ]
+    },
+    {
+      "id": "exp.role.frontdesk",
+      "board": "expressions",
+      "title": {
+        "zh": "酒店前台 · 岗位短句",
+        "pinyin": "jiǔ diàn qián tái·gǎng wèi duǎn jù",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A0",
+      "order": 11,
+      "roleId": "frontdesk",
+      "items": [
+        {
+          "id": "exp.role.frontdesk.01",
+          "order": 1,
+          "zh": "请出示您的护照。",
+          "pinyin": "qǐng chū shì nín de hù zhào。",
+          "en": "Please show your passport.",
+          "ms": "Sila tunjukkan pasport anda.",
+          "level": "A0",
+          "translationStatus": "ready",
+          "sourceRef": "role:frontdesk"
+        },
+        {
+          "id": "exp.role.frontdesk.02",
+          "order": 2,
+          "zh": "您的房间在五楼。",
+          "pinyin": "nín de fáng jiān zài wǔ lóu。",
+          "en": "Your room is on the fifth floor.",
+          "ms": "Bilik anda di tingkat lima.",
+          "level": "A0",
+          "translationStatus": "ready",
+          "sourceRef": "role:frontdesk"
+        },
+        {
+          "id": "exp.role.frontdesk.03",
+          "order": 3,
+          "zh": "请稍等，我帮您查一下。",
+          "pinyin": "qǐng shāo děng，wǒ bāng nín chá yī xià。",
+          "en": "Please wait a moment; let me check for you.",
+          "ms": "Sila tunggu sebentar, saya semak untuk anda.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "role:frontdesk"
+        },
+        {
+          "id": "exp.role.frontdesk.04",
+          "order": 4,
+          "zh": "早餐是早上七点到十点。",
+          "pinyin": "zǎo cān shì zǎo shàng qī diǎn dào shí diǎn。",
+          "en": "Breakfast is from seven to ten in the morning.",
+          "ms": "Sarapan dari pukul tujuh hingga sepuluh pagi.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "role:frontdesk"
+        },
+        {
+          "id": "exp.role.frontdesk.05",
+          "order": 5,
+          "zh": "如果您需要延迟退房，请提前一天告诉我们。",
+          "pinyin": "rú guǒ nín xū yào yán chí tuì fáng，qǐng tí qián yī tiān gào sù wǒ men。",
+          "en": "If you need a late check-out, please let us know one day in advance.",
+          "ms": "Jika anda perlukan daftar keluar lewat, sila beritahu kami sehari lebih awal.",
+          "level": "A2",
+          "translationStatus": "ready",
+          "sourceRef": "role:frontdesk"
+        },
+        {
+          "id": "exp.role.frontdesk.06",
+          "order": 6,
+          "zh": "这是您的房卡，电梯在走廊尽头。",
+          "pinyin": "zhè shì nín de fáng kǎ，diàn tī zài zǒu láng jìn tóu。",
+          "en": "This is your key card; the lift is at the end of the corridor.",
+          "ms": "Ini kad bilik anda; lif di hujung koridor.",
+          "level": "A2",
+          "translationStatus": "ready",
+          "sourceRef": "role:frontdesk"
+        }
+      ]
+    },
+    {
+      "id": "exp.role.housekeeping",
+      "board": "expressions",
+      "title": {
+        "zh": "客房服务 · 岗位短句",
+        "pinyin": "kè fáng fú wù·gǎng wèi duǎn jù",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A0",
+      "order": 12,
+      "roleId": "housekeeping",
+      "items": [
+        {
+          "id": "exp.role.housekeeping.01",
+          "order": 1,
+          "zh": "请问现在可以打扫房间吗？",
+          "pinyin": "qǐng wèn xiàn zài kě yǐ dǎ sǎo fáng jiān ma？",
+          "en": "May I clean your room now?",
+          "ms": "Boleh saya bersihkan bilik anda sekarang?",
+          "level": "A0",
+          "translationStatus": "ready",
+          "sourceRef": "role:housekeeping"
+        },
+        {
+          "id": "exp.role.housekeeping.02",
+          "order": 2,
+          "zh": "我给您送毛巾。",
+          "pinyin": "wǒ gěi nín sòng máo jīn。",
+          "en": "I'm bringing you some towels.",
+          "ms": "Saya hantar tuala untuk anda.",
+          "level": "A0",
+          "translationStatus": "ready",
+          "sourceRef": "role:housekeeping"
+        },
+        {
+          "id": "exp.role.housekeeping.03",
+          "order": 3,
+          "zh": "我们十分钟后来整理房间。",
+          "pinyin": "wǒ men shí fēn zhōng hòu lái zhěng lǐ fáng jiān。",
+          "en": "We'll come to tidy the room in ten minutes.",
+          "ms": "Kami akan kemas bilik dalam sepuluh minit.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "role:housekeeping"
+        },
+        {
+          "id": "exp.role.housekeeping.04",
+          "order": 4,
+          "zh": "需要多一瓶水吗？",
+          "pinyin": "xū yào duō yī píng shuǐ ma？",
+          "en": "Would you like an extra bottle of water?",
+          "ms": "Perlukah satu botol air tambahan?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "role:housekeeping"
+        },
+        {
+          "id": "exp.role.housekeeping.05",
+          "order": 5,
+          "zh": "如果需要换床单，请把这张卡片放在床上。",
+          "pinyin": "rú guǒ xū yào huàn chuáng dān，qǐng bǎ zhè zhāng kǎ piàn fàng zài chuáng shàng。",
+          "en": "If you need the sheets changed, please put this card on the bed.",
+          "ms": "Jika anda perlu tukar cadar, sila letak kad ini di atas katil.",
+          "level": "A2",
+          "translationStatus": "ready",
+          "sourceRef": "role:housekeeping"
+        },
+        {
+          "id": "exp.role.housekeeping.06",
+          "order": 6,
+          "zh": "维修人员马上上来检查。",
+          "pinyin": "wéi xiū rén yuán mǎ shàng shàng lái jiǎn chá。",
+          "en": "The maintenance staff will come up to check shortly.",
+          "ms": "Kakitangan penyelenggaraan akan naik untuk memeriksa sebentar lagi.",
+          "level": "A2",
+          "translationStatus": "ready",
+          "sourceRef": "role:housekeeping"
+        }
+      ]
+    },
+    {
+      "id": "exp.role.homestay",
+      "board": "expressions",
+      "title": {
+        "zh": "民宿主人 · 岗位短句",
+        "pinyin": "mín sù zhǔ rén·gǎng wèi duǎn jù",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A0",
+      "order": 13,
+      "roleId": "homestay",
+      "items": [
+        {
+          "id": "exp.role.homestay.01",
+          "order": 1,
+          "zh": "欢迎来到我家。",
+          "pinyin": "huān yíng lái dào wǒ jiā。",
+          "en": "Welcome to my home.",
+          "ms": "Selamat datang ke rumah saya.",
+          "level": "A0",
+          "translationStatus": "ready",
+          "sourceRef": "role:homestay"
+        },
+        {
+          "id": "exp.role.homestay.02",
+          "order": 2,
+          "zh": "请把鞋子放在门口。",
+          "pinyin": "qǐng bǎ xié zi fàng zài mén kǒu。",
+          "en": "Please leave your shoes at the door.",
+          "ms": "Sila letak kasut di pintu.",
+          "level": "A0",
+          "translationStatus": "ready",
+          "sourceRef": "role:homestay"
+        },
+        {
+          "id": "exp.role.homestay.03",
+          "order": 3,
+          "zh": "这是厨房，您可以自己泡茶。",
+          "pinyin": "zhè shì chú fáng，nín kě yǐ zì jǐ pào chá。",
+          "en": "This is the kitchen; you can make tea yourself.",
+          "ms": "Ini dapur, anda boleh buat teh sendiri.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "role:homestay"
+        },
+        {
+          "id": "exp.role.homestay.04",
+          "order": 4,
+          "zh": "附近有一家很好吃的早餐店。",
+          "pinyin": "fù jìn yǒu yī jiā hěn hǎo chī de zǎo cān diàn。",
+          "en": "There's a great breakfast shop nearby.",
+          "ms": "Berdekatan ada kedai sarapan yang sangat sedap.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "role:homestay"
+        },
+        {
+          "id": "exp.role.homestay.05",
+          "order": 5,
+          "zh": "垃圾分类放在蓝色和绿色的桶里。",
+          "pinyin": "lā jī fēn lèi fàng zài lán sè hé lǜ sè de tǒng lǐ。",
+          "en": "Please sort the rubbish into the blue and green bins.",
+          "ms": "Sila asingkan sampah dalam tong biru dan hijau.",
+          "level": "A2",
+          "translationStatus": "ready",
+          "sourceRef": "role:homestay"
+        },
+        {
+          "id": "exp.role.homestay.06",
+          "order": 6,
+          "zh": "晚上十点以后请尽量小声一点。",
+          "pinyin": "wǎn shàng shí diǎn yǐ hòu qǐng jǐn liàng xiǎo shēng yì diǎn。",
+          "en": "Please keep your voice down after ten at night.",
+          "ms": "Selepas pukul sepuluh malam, sila rendahkan suara.",
+          "level": "A2",
+          "translationStatus": "ready",
+          "sourceRef": "role:homestay"
+        }
+      ]
+    },
+    {
+      "id": "exp.role.interpreter",
+      "board": "expressions",
+      "title": {
+        "zh": "景点讲解 · 岗位短句",
+        "pinyin": "jǐng diǎn jiǎng jiě·gǎng wèi duǎn jù",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A0",
+      "order": 14,
+      "roleId": "interpreter",
+      "items": [
+        {
+          "id": "exp.role.interpreter.01",
+          "order": 1,
+          "zh": "这个景点很有名。",
+          "pinyin": "zhè ge jǐng diǎn hěn yǒu míng。",
+          "en": "This attraction is very famous.",
+          "ms": "Tarikan ini sangat terkenal.",
+          "level": "A0",
+          "translationStatus": "ready",
+          "sourceRef": "role:interpreter"
+        },
+        {
+          "id": "exp.role.interpreter.02",
+          "order": 2,
+          "zh": "请看左边。",
+          "pinyin": "qǐng kàn zuǒ biān。",
+          "en": "Please look to your left.",
+          "ms": "Sila lihat ke kiri.",
+          "level": "A0",
+          "translationStatus": "ready",
+          "sourceRef": "role:interpreter"
+        },
+        {
+          "id": "exp.role.interpreter.03",
+          "order": 3,
+          "zh": "这座建筑有一百多年的历史。",
+          "pinyin": "zhè zuò jiàn zhù yǒu yì bǎi duō nián de lì shǐ。",
+          "en": "This building is more than a hundred years old.",
+          "ms": "Bangunan ini berusia lebih seratus tahun.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "role:interpreter"
+        },
+        {
+          "id": "exp.role.interpreter.04",
+          "order": 4,
+          "zh": "这里以前是商人做生意的地方。",
+          "pinyin": "zhè lǐ yǐ qián shì shāng rén zuò shēng yì de dì fāng。",
+          "en": "This used to be a place where traders did business.",
+          "ms": "Dahulu ini tempat pedagang berniaga.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "role:interpreter"
+        },
+        {
+          "id": "exp.role.interpreter.05",
+          "order": 5,
+          "zh": "这座桥连接两个不同的社区。",
+          "pinyin": "zhè zuò qiáo lián jiē liǎng gè bù tóng de shè qū。",
+          "en": "This bridge connects two different communities.",
+          "ms": "Jambatan ini menghubungkan dua komuniti yang berbeza.",
+          "level": "A2",
+          "translationStatus": "ready",
+          "sourceRef": "role:interpreter"
+        },
+        {
+          "id": "exp.role.interpreter.06",
+          "order": 6,
+          "zh": "大家可以在这里拍照留念。",
+          "pinyin": "dà jiā kě yǐ zài zhè lǐ pāi zhào liú niàn。",
+          "en": "You're welcome to take photos here as a keepsake.",
+          "ms": "Anda boleh bergambar di sini sebagai kenangan.",
+          "level": "A2",
+          "translationStatus": "ready",
+          "sourceRef": "role:interpreter"
+        }
+      ]
+    },
+    {
+      "id": "exp.role.fnb",
+      "board": "expressions",
+      "title": {
+        "zh": "餐饮服务 · 岗位短句",
+        "pinyin": "cān yǐn fú wù·gǎng wèi duǎn jù",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A0",
+      "order": 15,
+      "roleId": "fnb",
+      "items": [
+        {
+          "id": "exp.role.fnb.01",
+          "order": 1,
+          "zh": "请问几位？",
+          "pinyin": "qǐng wèn jǐ wèi？",
+          "en": "How many people, please?",
+          "ms": "Untuk berapa orang?",
+          "level": "A0",
+          "translationStatus": "ready",
+          "sourceRef": "role:fnb"
+        },
+        {
+          "id": "exp.role.fnb.02",
+          "order": 2,
+          "zh": "请稍等，马上来。",
+          "pinyin": "qǐng shāo děng，mǎ shàng lái。",
+          "en": "Please wait a moment; I'll be right there.",
+          "ms": "Sila tunggu sebentar, saya datang segera.",
+          "level": "A0",
+          "translationStatus": "ready",
+          "sourceRef": "role:fnb"
+        },
+        {
+          "id": "exp.role.fnb.03",
+          "order": 3,
+          "zh": "这是菜单，您先看一下。",
+          "pinyin": "zhè shì cài dān，nín xiān kàn yī xià。",
+          "en": "Here's the menu; please take a look.",
+          "ms": "Ini menu, sila lihat dahulu.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "role:fnb"
+        },
+        {
+          "id": "exp.role.fnb.04",
+          "order": 4,
+          "zh": "您要喝点什么？",
+          "pinyin": "nín yào hē diǎn shén me？",
+          "en": "What would you like to drink?",
+          "ms": "Anda mahu minum apa?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "role:fnb"
+        },
+        {
+          "id": "exp.role.fnb.05",
+          "order": 5,
+          "zh": "这道菜有一点辣，您需要少辣吗？",
+          "pinyin": "zhè dào cài yǒu yì diǎn là，nín xū yào shǎo là ma？",
+          "en": "This dish is a bit spicy — would you like it less spicy?",
+          "ms": "Hidangan ini agak pedas, anda mahu kurang pedas?",
+          "level": "A2",
+          "translationStatus": "ready",
+          "sourceRef": "role:fnb"
+        },
+        {
+          "id": "exp.role.fnb.06",
+          "order": 6,
+          "zh": "如果需要打包，请告诉我。",
+          "pinyin": "rú guǒ xū yào dǎ bāo，qǐng gào sù wǒ。",
+          "en": "If you'd like it to take away, please let me know.",
+          "ms": "Jika anda mahu bungkus, sila beritahu saya.",
+          "level": "A2",
+          "translationStatus": "ready",
+          "sourceRef": "role:fnb"
+        }
+      ]
+    },
+    {
+      "id": "exp.role.retail",
+      "board": "expressions",
+      "title": {
+        "zh": "免税零售 · 岗位短句",
+        "pinyin": "miǎn shuì líng shòu·gǎng wèi duǎn jù",
+        "en": "",
+        "ms": ""
+      },
+      "level": "A0",
+      "order": 16,
+      "roleId": "retail",
+      "items": [
+        {
+          "id": "exp.role.retail.01",
+          "order": 1,
+          "zh": "欢迎光临，请随便看。",
+          "pinyin": "huān yíng guāng lín，qǐng suí biàn kàn。",
+          "en": "Welcome; please feel free to look around.",
+          "ms": "Selamat datang, sila lihat-lihat.",
+          "level": "A0",
+          "translationStatus": "ready",
+          "sourceRef": "role:retail"
+        },
+        {
+          "id": "exp.role.retail.02",
+          "order": 2,
+          "zh": "请到收银台付款。",
+          "pinyin": "qǐng dào shōu yín tái fù kuǎn。",
+          "en": "Please pay at the cashier.",
+          "ms": "Sila bayar di kaunter juruwang.",
+          "level": "A0",
+          "translationStatus": "ready",
+          "sourceRef": "role:retail"
+        },
+        {
+          "id": "exp.role.retail.03",
+          "order": 3,
+          "zh": "这款今天有优惠。",
+          "pinyin": "zhè kuǎn jīn tiān yǒu yōu huì。",
+          "en": "This item is on offer today.",
+          "ms": "Produk ini ada promosi hari ini.",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "role:retail"
+        },
+        {
+          "id": "exp.role.retail.04",
+          "order": 4,
+          "zh": "您要什么尺码？",
+          "pinyin": "nín yào shén me chǐ mǎ？",
+          "en": "What size would you like?",
+          "ms": "Saiz apa yang anda mahu?",
+          "level": "A1",
+          "translationStatus": "ready",
+          "sourceRef": "role:retail"
+        },
+        {
+          "id": "exp.role.retail.05",
+          "order": 5,
+          "zh": "这款商品可以办理退税。",
+          "pinyin": "zhè kuǎn shāng pǐn kě yǐ bàn lǐ tuì shuì。",
+          "en": "This product is eligible for a tax refund.",
+          "ms": "Produk ini layak untuk bayaran balik cukai.",
+          "level": "A2",
+          "translationStatus": "ready",
+          "sourceRef": "role:retail"
+        },
+        {
+          "id": "exp.role.retail.06",
+          "order": 6,
+          "zh": "付款时请出示护照和收据。",
+          "pinyin": "fù kuǎn shí qǐng chū shì hù zhào hé shōu jù。",
+          "en": "Please show your passport and receipt when paying.",
+          "ms": "Sila tunjukkan pasport dan resit semasa membayar.",
+          "level": "A2",
+          "translationStatus": "ready",
+          "sourceRef": "role:retail"
+        }
+      ]
     }
   ]
 }

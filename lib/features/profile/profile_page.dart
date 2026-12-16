@@ -4,7 +4,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/account.dart';
 import 'account_sheet.dart';
 import '../../core/app_meta.dart';
+import '../../core/level_guide.dart';
 import '../../core/update_checker.dart';
+import '../../data/mock_data.dart';
 
 import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
@@ -37,6 +39,14 @@ class ProfilePage extends StatelessWidget {
     final AppPalette p = context.palette;
     final LocalAccount? account = context.account.account;
     final ContentLoadResult content = ContentScope.of(context);
+    final String roleId = account != null && account.roleId.isNotEmpty
+        ? account.roleId
+        : context.settings.onboardingRoleId;
+    final String roleName =
+        MockData.roleById(roleId)?.name.of(context.language) ?? roleId;
+    final int rolePhraseCount = content.bundle.expressions.groups
+        .where((ExpressionGroup g) => g.roleId == roleId)
+        .fold(0, (int sum, ExpressionGroup g) => sum + g.items.length);
     final List<LexiconEntry> saved = content.bundle.lexicon.entries
         .where((LexiconEntry e) => context.learning.isSaved(e.id))
         .toList(growable: false);
@@ -90,7 +100,8 @@ class ProfilePage extends StatelessWidget {
                               Text(
                                 account == null || account.city.isEmpty
                                     ? context.t('account.missing')
-                                    : '${account.city} · ${account.level}',
+                                    : '$roleName · ${account.city} · '
+                                        '${levelLabel(context, account.level)}',
                                 style: context.tt.bodySmall?.copyWith(
                                   color: p.inkSecondary,
                                 ),
@@ -101,7 +112,16 @@ class ProfilePage extends StatelessWidget {
                                 runSpacing: AppSpace.xs,
                                 children: <Widget>[
                                   AppTag(
-                                    label: account?.level ?? 'A0',
+                                    label: roleName,
+                                    tone: AppTagTone.primary,
+                                    dense: true,
+                                  ),
+                                  AppTag(
+                                    label: levelShort(
+                                      context,
+                                      account?.level ??
+                                          context.settings.onboardingLevel,
+                                    ),
                                     dense: true,
                                   ),
                                   AppTag(
@@ -128,13 +148,32 @@ class ProfilePage extends StatelessWidget {
                       children: <Widget>[
                         AppListTile(
                           leading: AppTileGlyph(
+                            icon: Icons.record_voice_over_outlined,
+                            size: 36,
+                          ),
+                          title: context.t('profile.rolePhrases'),
+                          subtitle:
+                              '$roleName · ${context.tn('rolePhrases.count', <String, String>{'n': '$rolePhraseCount'})}',
+                          trailing: const Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                          ),
+                          showDivider: true,
+                          onTap: () => Routes.openRolePhrases(
+                            context,
+                            roleId: roleId,
+                          ),
+                        ),
+                        AppListTile(
+                          leading: AppTileGlyph(
                             icon: Icons.person_outline_rounded,
                             size: 36,
                           ),
                           title: context.t('account.title'),
                           subtitle: account == null
                               ? context.t('account.missing')
-                              : '${account.name} · ${account.city} · ${account.level}',
+                              : '${account.name} · ${account.city} · '
+                                  '${levelShort(context, account.level)}',
                           trailing: const Icon(
                             Icons.chevron_right_rounded,
                             size: 20,

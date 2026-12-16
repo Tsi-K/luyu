@@ -1,0 +1,111 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:luyu/app.dart';
+import 'package:luyu/audio/audio_fake.dart';
+import 'package:luyu/content/content_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// v0.6.1：等级说明可查、岗位可改，岗位短句有独立入口与内容。
+void main() {
+  const String accountJson = '{"name":"阿明","city":"吉隆坡","level":"A1",'
+      '"roleId":"guide","createdAt":"2026-01-01T00:00:00.000"}';
+
+  Widget appUnderTest() {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'luyu.account.v1': accountJson,
+      'luyu.onboarded.v1': true,
+    });
+    return LuyuApp(
+      askProfile: false,
+      repository: ContentRepository(
+        loader: (String path) async => File(path).readAsStringSync(),
+      ),
+      recorder: FakeRecorder(),
+      player: FakeSpeechPlayer(),
+    );
+  }
+
+  Future<void> pumpApp(WidgetTester tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1200, 900);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(appUnderTest());
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('场景课分级筛选旁能打开分级标准和三档说明', (WidgetTester tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('场景课'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pre-A1 · 起步'), findsOneWidget);
+    expect(find.text('等级说明'), findsOneWidget);
+    await tester.tap(find.text('等级说明'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('分级标准'), findsOneWidget);
+    expect(find.text('Pre-A1'), findsWidgets);
+    expect(find.text('起步'), findsOneWidget);
+    expect(find.text('A1'), findsWidgets);
+    expect(find.text('入门'), findsOneWidget);
+    expect(find.text('A2'), findsWidgets);
+    expect(find.text('基础'), findsOneWidget);
+    await tester.tap(find.text('知道了'));
+    await tester.pumpAndSettle();
+    expect(find.text('分级标准'), findsNothing);
+  });
+
+  testWidgets('个人页可改岗位，保存后档案与首页同步更新', (WidgetTester tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('我的'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('导游 / 领队'), findsWidgets);
+    expect(find.textContaining('A1 · 入门'), findsWidgets);
+
+    await tester.tap(find.text('学习档案'));
+    await tester.pumpAndSettle();
+    expect(find.text('岗位'), findsOneWidget);
+    expect(find.text('免税零售'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('免税零售'));
+    await tester.tap(find.text('免税零售'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('保存'));
+    await tester.tap(find.text('保存'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('免税零售'), findsWidgets);
+
+    await tester.tap(find.text('首页'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('按你的岗位'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('免税零售 · 岗位短句'), findsWidgets);
+  });
+
+  testWidgets('岗位短句页按等级分组，点句子进入详情并可听示范', (WidgetTester tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('我的'));
+    await tester.pumpAndSettle();
+    expect(find.text('岗位短句'), findsOneWidget);
+    await tester.tap(find.text('岗位短句'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('导游 / 领队'), findsOneWidget);
+    expect(find.text('Pre-A1 · 起步'), findsOneWidget);
+    expect(find.text('请跟我走。'), findsWidgets);
+    expect(find.text('A1 · 入门'), findsOneWidget);
+    expect(find.text('A2 · 基础'), findsOneWidget);
+
+    await tester.tap(find.text('请跟我走。').first);
+    await tester.pumpAndSettle();
+    expect(find.text('听一遍'), findsWidgets);
+  });
+}

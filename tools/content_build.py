@@ -40,6 +40,15 @@ OUT_DIR = ROOT / "assets" / "content"
 REPORT = ROOT / "content" / "report" / "content_report.md"
 
 LEVELS = {"A0", "A1", "A2"}
+ROLE_IDS = {
+    "guide",
+    "frontdesk",
+    "housekeeping",
+    "homestay",
+    "interpreter",
+    "fnb",
+    "retail",
+}
 TOPIC_TITLES = {
     "directions": ("问路", "wèn lù", "Asking the way"),
     "payment": ("支付", "zhī fù", "Payment"),
@@ -225,7 +234,75 @@ def build_expressions(wb, issues: list[dict]) -> dict:
                 "sourceRef": row["source_ref"] or "",
             }
         )
+    _append_role_phrases(wb, groups, seen, issues)
     return {"schemaVersion": 1, "groups": list(groups.values())}
+
+
+def _append_role_phrases(
+    wb,
+    groups: OrderedDict[str, dict],
+    seen: set[str],
+    issues: list[dict],
+) -> None:
+    """岗位短句并入常用表达：同一套卡片、音频与跟读链路。
+
+    单独成表是为了让教研按岗位填内容；运行时靠 group.roleId 识别岗位专属组。
+    """
+    if "07_岗位短句" not in wb.sheetnames:
+        return
+    for row in read_sheet(wb, "07_岗位短句"):
+        where = f"07_岗位短句 第 {row['__row__']} 行"
+        role_id = row["role_id"].strip()
+        if role_id not in ROLE_IDS:
+            issues.append({
+                "level": "error",
+                "code": "E_ROLE",
+                "where": f"{where} C 列",
+                "message": f"role_id 非法：{role_id or '（空）'}",
+            })
+        zh = row["zh"]
+        check_text(zh, f"{where} E 列", issues)
+        level = row["level"] or "A1"
+        if level not in LEVELS:
+            issues.append({
+                "level": "error",
+                "code": "E_LEVEL",
+                "where": f"{where} I 列",
+                "message": f"难度非法：{level}",
+            })
+        group_id = row["group_id"] or f"exp.role.{role_id}"
+        group = groups.setdefault(
+            group_id,
+            {
+                "id": group_id,
+                "board": "expressions",
+                "title": l10n(row["group_title"] or group_id),
+                "level": level,
+                "order": len(groups) + 1,
+                "roleId": role_id,
+                "items": [],
+            },
+        )
+        order = len(group["items"]) + 1
+        item_id = f"{group_id}.{order:02d}"
+        if item_id in seen:
+            issues.append({
+                "level": "error",
+                "code": "E_ID_DUP",
+                "where": where,
+                "message": f"id 重复：{item_id}",
+            })
+        seen.add(item_id)
+        group["items"].append(
+            {
+                "id": item_id,
+                "order": order,
+                **l10n(zh, row["pinyin"], row["en"], row["ms"]),
+                "level": level,
+                "translationStatus": "ready" if (row["en"] or ENGLISH.get(zh.strip())) else "pending",
+                "sourceRef": row["source_ref"] or f"role:{role_id}",
+            }
+        )
 
 
 def build_guide(wb, issues: list[dict]) -> dict:

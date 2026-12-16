@@ -5,6 +5,7 @@ import '../../content/content_repository.dart';
 import '../../content/scene_photo.dart';
 import '../../content/content_scope.dart';
 import '../../core/app_scope.dart';
+import '../../core/level_guide.dart';
 import '../../core/router.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
@@ -213,7 +214,7 @@ class _CoursesPageState extends State<CoursesPage> {
                     Padding(
                       padding: const EdgeInsets.only(right: AppSpace.sm),
                       child: AppChoiceChip(
-                        label: level,
+                        label: levelLabel(context, level),
                         selected: _level == level,
                         onTap: () => setState(
                           () => _level = _level == level ? null : level,
@@ -221,6 +222,21 @@ class _CoursesPageState extends State<CoursesPage> {
                       ),
                     ),
                 ],
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.only(right: AppSpace.page),
+                child: TextButton(
+                  onPressed: () => showLevelGuideSheet(context),
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(44, 32),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(context.t('courses.levelGuide')),
+                ),
               ),
             ),
             const SizedBox(height: AppSpace.md),

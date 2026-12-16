@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-15",
+  "generatedAt": "2026-12-16",
   "modules": [
     "expressions",
     "guide",
@@ -10,7 +10,7 @@
     "media"
   ],
   "counts": {
-    "expressions": 90,
+    "expressions": 132,
     "guideSentences": 129,
     "dialogues": 60,
     "oralTasks": 63,

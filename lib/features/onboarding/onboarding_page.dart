@@ -4,6 +4,7 @@ import '../../content/content_repository.dart';
 import '../../content/content_scope.dart';
 import '../../core/app_scope.dart';
 import '../../core/app_language.dart';
+import '../../core/level_guide.dart';
 import '../../core/router.dart';
 import '../../data/mock_data.dart';
 import '../../data/models.dart';
@@ -426,13 +427,25 @@ class _SetupSlide extends StatelessWidget {
             context.t('onboard.pickLevel'),
             style: context.tt.headlineSmall,
           ),
+          const SizedBox(height: AppSpace.xs),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => showLevelGuideSheet(context),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(44, 36),
+              ),
+              child: Text(context.t('account.levelGuide')),
+            ),
+          ),
           const SizedBox(height: AppSpace.md),
           Wrap(
             spacing: AppSpace.sm,
             runSpacing: AppSpace.sm,
             children: Level.values.map<Widget>((Level value) {
               return AppChoiceChip(
-                label: '${value.label} · ${value.code}',
+                label: levelLabel(context, value.code),
                 selected: value == level,
                 onTap: () => onLevel(value),
               );

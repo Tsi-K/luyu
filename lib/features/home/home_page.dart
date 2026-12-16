@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/app_language.dart';
+import '../../core/level_guide.dart';
 import '../../core/router.dart';
+import '../../data/mock_data.dart';
 import '../../content/content_models.dart';
 import '../../content/guide_photo.dart';
 import '../../content/scene_photo.dart';
@@ -44,11 +46,15 @@ class HomePage extends StatelessWidget {
         content.expressions.groups.toList(growable: false)
           ..sort((ExpressionGroup a, ExpressionGroup b) => a.order - b.order);
     final List<ExpressionGroup> ordered = <ExpressionGroup>[
+      ...groups.where((ExpressionGroup g) => g.roleId == roleId),
       ...groups.where((ExpressionGroup g) =>
+          g.roleId == null &&
           _preferredGroupsForRole(roleId).contains(_groupKey(g.id))),
       ...groups.where(
           (ExpressionGroup g) =>
-              !_preferredGroupsForRole(roleId).contains(_groupKey(g.id))),
+              g.roleId != null && g.roleId != roleId ||
+              g.roleId == null &&
+                  !_preferredGroupsForRole(roleId).contains(_groupKey(g.id))),
     ];
     _TodayLine? first;
     for (final ExpressionGroup group in ordered) {
@@ -87,6 +93,25 @@ class HomePage extends StatelessWidget {
     }
   }
 
+  List<String> _preferredTopicsForRole(String roleId) {
+    switch (roleId) {
+      case 'guide':
+      case 'interpreter':
+        return <String>['pickup', 'taxi', 'directions', 'dining', 'shopping'];
+      case 'frontdesk':
+      case 'homestay':
+        return <String>['checkin', 'room', 'payment', 'time'];
+      case 'housekeeping':
+        return <String>['room', 'clinic', 'time', 'payment'];
+      case 'fnb':
+        return <String>['dining', 'food', 'shopping'];
+      case 'retail':
+        return <String>['shopping', 'payment', 'time', 'food'];
+      default:
+        return const <String>[];
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
@@ -94,10 +119,38 @@ class HomePage extends StatelessWidget {
     final ContentBundle content = ContentScope.of(context).bundle;
 
     final GuideScript resumeScript = content.guide.scripts.first;
+    final String roleId =
+        context.account.account?.roleId.trim().isNotEmpty == true
+            ? context.account.account!.roleId.trim()
+            : context.settings.onboardingRoleId;
+    final String roleName =
+        MockData.roleById(roleId)?.name.of(context.language) ?? roleId;
+    final List<ExpressionGroup> roleGroups = content.expressions.groups
+        .where((ExpressionGroup g) => g.roleId == roleId)
+        .toList(growable: false)
+      ..sort((ExpressionGroup a, ExpressionGroup b) => a.order - b.order);
+    final List<ContentItem> roleItems = <ContentItem>[
+      for (final ExpressionGroup g in roleGroups)
+        ...g.items.toList(growable: false)
+          ..sort((ContentItem a, ContentItem b) => a.order - b.order),
+    ];
+    final int roleDone = roleItems
+        .where((ContentItem it) => learning.isItemDone(it.id))
+        .length;
     final _TodayLine? todayLine =
-        _pickTodayLine(content, learning, context.settings.onboardingRoleId);
+        _pickTodayLine(content, learning, roleId);
     final List<DialogueScene> recommended =
-        content.dialogue.scenes.take(6).toList(growable: false);
+        content.dialogue.scenes.toList(growable: false)
+          ..sort((DialogueScene a, DialogueScene b) {
+            final List<String> preferred = _preferredTopicsForRole(roleId);
+            final int ai = preferred.indexOf(a.topic);
+            final int bi = preferred.indexOf(b.topic);
+            final int ar = ai < 0 ? preferred.length : ai;
+            final int br = bi < 0 ? preferred.length : bi;
+            return ar != br ? ar - br : a.order - b.order;
+          });
+    final List<DialogueScene> recommendedScenes =
+        recommended.take(6).toList(growable: false);
     final int doneScenes = content.dialogue.scenes
         .where((DialogueScene s) => learning.isItemDone(s.id))
         .length;
@@ -212,6 +265,16 @@ class HomePage extends StatelessWidget {
               const SizedBox(height: AppSpace.section),
             ],
 
+            // --- 岗位短句 -------------------------------------------------
+            _RolePhrasesCard(
+              roleId: roleId,
+              roleName: roleName,
+              items: roleItems.take(2).toList(growable: false),
+              total: roleItems.length,
+              done: roleDone,
+            ),
+            const SizedBox(height: AppSpace.section),
+
             // --- 学习路线 -------------------------------------------------
             SectionHeader(
               kicker: context.t('home.route.kicker'),
@@ -299,11 +362,11 @@ class HomePage extends StatelessWidget {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 clipBehavior: Clip.none,
-                itemCount: recommended.length,
+                itemCount: recommendedScenes.length,
                 separatorBuilder: (BuildContext context, int index) =>
                     const SizedBox(width: AppSpace.md),
                 itemBuilder: (BuildContext context, int index) =>
-                    _DialogueMiniCard(scene: recommended[index]),
+                    _DialogueMiniCard(scene: recommendedScenes[index]),
               ),
             ),
             const SizedBox(height: AppSpace.section),
@@ -386,6 +449,98 @@ class _TodayLine {
 
   final ContentItem item;
   final String groupTitle;
+}
+
+/// 岗位短句卡：只露出当前岗位最靠前的两句，点标题或句子分别进入列表/详情。
+class _RolePhrasesCard extends StatelessWidget {
+  const _RolePhrasesCard({
+    required this.roleId,
+    required this.roleName,
+    required this.items,
+    required this.total,
+    required this.done,
+  });
+
+  final String roleId;
+  final String roleName;
+  final List<ContentItem> items;
+  final int total;
+  final int done;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SectionHeader(
+          kicker: context.t('home.rolePhrases.kicker'),
+          title: context.tn(
+            'home.rolePhrases.title',
+            <String, String>{'role': roleName},
+          ),
+          subtitle: context.t('home.rolePhrases.lead'),
+          actionLabel: context.t('home.rolePhrases.action'),
+          onAction: () => Routes.openRolePhrases(context, roleId: roleId),
+        ),
+        const SizedBox(height: AppSpace.sm),
+        AppCard(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.lg,
+            AppSpace.md,
+            AppSpace.lg,
+            AppSpace.sm,
+          ),
+          child: Column(
+            children: <Widget>[
+              for (int i = 0; i < items.length; i++)
+                AppListTile(
+                  leading: AppTileGlyph(
+                    icon: i == 0
+                        ? Icons.record_voice_over_outlined
+                        : Icons.volume_up_outlined,
+                    size: 40,
+                  ),
+                  title: items[i].text.zh,
+                  subtitle: items[i].text.pinyin.isEmpty
+                      ? null
+                      : items[i].text.pinyin,
+                  trailing: AppTag(
+                    label: levelShort(context, items[i].level),
+                    dense: true,
+                  ),
+                  showDivider: i < items.length - 1,
+                  onTap: () => Routes.openExpression(context, items[i]),
+                ),
+              const SizedBox(height: AppSpace.xs),
+              Row(
+                children: <Widget>[
+                  Text(
+                    context.tn(
+                      'rolePhrases.levelDone',
+                      <String, String>{'done': '$done', 'total': '$total'},
+                    ),
+                    style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+                  ),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: () =>
+                        Routes.openRolePhrases(context, roleId: roleId),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      minimumSize: const Size(44, 36),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(context.t('rolePhrases.title')),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _MetricDivider extends StatelessWidget {
