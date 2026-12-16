@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "my.luyu" "\0"
-            VALUE "FileDescription", "luyu" "\0"
+            VALUE "CompanyName", "Luyu" "\0"
+            VALUE "FileDescription", "Luyu - Chinese for tourism professionals" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "luyu" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 my.luyu. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Luyu contributors." "\0"
             VALUE "OriginalFilename", "luyu.exe" "\0"
-            VALUE "ProductName", "luyu" "\0"
+            VALUE "ProductName", "Luyu" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

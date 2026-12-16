@@ -34,9 +34,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   // 应用
   'app.name': <String>['旅语', 'Luyu', 'Luyu'],
   'app.tagline': <String>[
-    '为马来西亚文旅从业者准备的中文',
-    'Chinese for Malaysian tourism professionals',
-    'Bahasa Cina untuk profesional pelancongan Malaysia',
+    '马来西亚旅游从业者的中文口语课',
+    'Chinese speaking practice for Malaysia’s tourism front line',
+    'Latihan bertutur bahasa Cina untuk barisan hadapan pelancongan Malaysia',
   ],
   'app.subtitle': <String>[
     '导游 · 酒店 · 民宿 · 餐饮 · 零售',
@@ -70,6 +70,12 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'nav.courses': <String>['场景课', 'Scenes', 'Senario'],
   'nav.progress': <String>['进度', 'Progress', 'Kemajuan'],
   'nav.profile': <String>['我的', 'Me', 'Saya'],
+  'nav.railLabel': <String>['学习空间', 'Workspace', 'Ruang belajar'],
+  'nav.railNote': <String>[
+    '学习记录只保存在这台设备',
+    'Progress stays on this device',
+    'Kemajuan disimpan pada peranti ini'
+  ],
 
   // 引导
   'onboard.title1': <String>[
@@ -179,11 +185,7 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
 
   // 学习路线
-  'home.route.kicker': <String>[
-    '学习路线',
-    'Learning path',
-    'Laluan belajar'
-  ],
+  'home.route.kicker': <String>['学习路线', 'Learning path', 'Laluan belajar'],
   'home.route.title': <String>[
     '从一句，到开口',
     'From a line to real talk',
@@ -796,7 +798,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'follow.record': <String>['跟读', 'Record', 'Rakam'],
   'follow.stop': <String>['停止', 'Stop', 'Henti'],
   'follow.mine': <String>['听我的', 'My take', 'Rakaman saya'],
-  'follow.training': <String>['跟读训练', 'Shadowing practice', 'Latihan ikut sebut'],
+  'follow.training': <String>[
+    '跟读训练',
+    'Shadowing practice',
+    'Latihan ikut sebut'
+  ],
   'follow.stopMine': <String>['停止播放', 'Stop', 'Hentikan'],
   'follow.unsupported': <String>[
     '此环境没有麦克风，先听示范音跟读',
@@ -815,6 +821,33 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     '已记录自评：{g}',
     'Self-grade saved: {g}',
     'Gred sendiri: {g}',
+  ],
+  'follow.recordAgain': <String>['再读一遍', 'Read again', 'Baca semula'],
+  'follow.asrTitle': <String>[
+    '你说的话（识别结果）',
+    'What you said (recognized)',
+    'Apa yang anda sebut (dikenali)'
+  ],
+  'follow.asrListening': <String>['正在听写…', 'Listening…', 'Mendengar…'],
+  'follow.asrOff': <String>[
+    '这台设备暂时无法识别语音，仍可录音回放和自评',
+    'Speech recognition is unavailable here — recording, playback and self-rating still work',
+    'Pengecaman pertuturan tidak tersedia di sini — rakaman, main balik dan penilaian kendiri masih berfungsi'
+  ],
+  'follow.asrDisabled': <String>[
+    '语音识别已关闭，可在 设置 → 语音 中开启',
+    'Speech recognition is off — enable it in Settings → Audio',
+    'Pengecaman pertuturan dimatikan — aktifkan dalam Tetapan → Audio'
+  ],
+  'follow.asrEmpty': <String>[
+    '还没有识别到文字，可以靠近麦克风再说一遍',
+    'No words recognized yet — try again a little closer to the microphone',
+    'Belum ada perkataan dikenali — cuba lagi lebih dekat dengan mikrofon'
+  ],
+  'follow.asrNote': <String>[
+    '文字由系统语音服务识别，仅供参考',
+    'Transcribed by your device voice service — reference only',
+    'Ditaip oleh perkhidmatan suara peranti — rujukan sahaja'
   ],
   'score.overall': <String>['综合', 'Overall', 'Keseluruhan'],
   'score.pron': <String>['发音', 'Sounds', 'Sebutan'],
@@ -986,11 +1019,7 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'oral.questionNo': <String>['第 {n} 题', 'Question {n}', 'Soalan {n}'],
   'oral.practiceStart': <String>['开始练习', 'Start practice', 'Mula latihan'],
   'oral.practiceStop': <String>['结束练习', 'Finish', 'Tamat'],
-  'oral.scriptLink': <String>[
-    '这一题来自讲解',
-    'From the script',
-    'Daripada skrip'
-  ],
+  'oral.scriptLink': <String>['这一题来自讲解', 'From the script', 'Daripada skrip'],
   'oral.practiceRate': <String>[
     '练习完，给自己打分',
     'Rate your own attempt',
@@ -1163,7 +1192,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     '{done}/{total} practised',
     '{done}/{total} dilatih',
   ],
-  'home.rolePhrases.kicker': <String>['按你的岗位', 'For your role', 'Ikut peranan anda'],
+  'home.rolePhrases.kicker': <String>[
+    '按你的岗位',
+    'For your role',
+    'Ikut peranan anda'
+  ],
   'home.rolePhrases.title': <String>[
     '{role} · 岗位短句',
     '{role} · Job phrases',

@@ -94,12 +94,32 @@ jobs:
       - name: Build Windows (release)
         run: flutter build windows --release
 
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9]+\.[0-9]+\.[0-9]+)' | Select-Object -First 1).Matches[0].Groups[1].Value
+          $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) { $iscc = 'C:\Program Files\Inno Setup 6\ISCC.exe' }
+          & $iscc "/DAppVersion=$version" 'windows\installer\luyu_setup.iss'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
           name: luyu-windows-x64
           # 整个目录一起上传：exe 依赖同目录的 data/ 与 dll，单独一个 exe 跑不起来
           path: build/windows/x64/runner/Release/
+          retention-days: 7
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: luyu-windows-installer
+          path: dist/luyu-windows-setup.exe
           retention-days: 7
 
 
@@ -164,6 +184,12 @@ jobs:
           name: luyu-windows-x64
           path: dist/windows
 
+      - name: Download Windows installer
+        uses: actions/download-artifact@v4
+        with:
+          name: luyu-windows-installer
+          path: dist/windows-installer
+
       - name: Download APK
         uses: actions/download-artifact@v4
         with:
@@ -175,7 +201,7 @@ jobs:
           cd dist/web && zip -qr ../../luyu-web.zip . && cd ../..
           cd dist/windows && zip -qr ../../luyu-windows.zip . && cd ../..
           mv dist/android/app-release.apk dist/android/luyu-android.apk
-          ls -lh *.zip dist/android/*.apk
+          ls -lh *.zip dist/android/*.apk dist/windows-installer/*.exe
 
       - name: Read release notes
         id: notes
@@ -193,6 +219,7 @@ jobs:
           files: |
             luyu-web.zip
             luyu-windows.zip
+            dist/windows-installer/luyu-windows-setup.exe
             dist/android/luyu-android.apk
           draft: false
           prerelease: false

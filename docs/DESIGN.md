@@ -170,14 +170,16 @@
 正文容器由 `ContentFrame` 收敛宽度，手机上左右留 `AppSpace.page = 20`，
 所以任何页面都不会出现一行 120 字的长句。
 
-真正的宽屏处理不在这层：这是手机 App，视口 ≥600 时由 `AppDeviceFrame`
-（`lib/design/widgets/app_device_frame.dart`）把**整个应用**——引导页、顶栏、
-底部导航、对话框——收进一个 420 ×（视口高 − 48）的居中手机框，圆角 28、
-一发丝描边、投影落在品牌底色上；视口 <600 时直接全屏铺满。
+宽屏处理在应用外壳层，不再使用手机外框：
 
-由此得到一条硬规则：**页面内部不再区分手机/桌面**，一律按 420 宽排版；
-`AppLayout.pagePadding`（= 20）是所有页面唯一的水平边距，`AppTopBar` 也用它，
-所以「页头贴边、正文居中」这类错位在结构上不可能再发生。
+- 视口 ≥900 时由 `AppShell`（`lib/features/shell/app_shell.dart`）显示 232 宽的
+  `AppSideRail`（品牌、四个导航入口、本机学习说明），内容区在右侧；
+- 内容由 `ContentFrame` 居中收敛到 `contentMaxWidth = 1000`，`AppTopBar` 同步使用
+  这一最大宽度；首页使用 `homeMaxWidth = 1080` 并在 ≥900 时切换为两栏；
+- 视口 <900 时保持底部导航与单栏；引导页由 `onboardingMaxWidth = 760` 居中限宽。
+
+`AppLayout.pagePadding`（= 20）仍是所有页面共用的水平边距。页面内部沿用同一套
+间距与字号 token，侧栏模式只改变外壳与内容最大宽度，不做另一套数据。
 
 ---
 
@@ -210,21 +212,16 @@
 - 页头、正文、底部导航共用 `AppLayout.pagePadding`：无返回键的页头**不得**插入
   额外占位，否则标题会退到 24，比正文多让 4px。
 
-### 4.1 外框与断点（`AppLayout`）
+### 4.1 外壳与断点（`AppLayout`）
 
 | Token | 值 | 说明 |
 | --- | --- | --- |
-| `frameWidth` | 420 | 手机框宽度，也是页面的实际可用宽度 |
-| `frameBreakpoint` | 600 | ≥ 此值出现手机框，< 此值全屏 |
-| `frameRadius` | 28 | 手机框圆角（= `AppRadius.xl`） |
-| `frameInset` | 24 | 手机框与视口上下的距离 |
-| `contentMaxWidth` | 600 | `ContentFrame` 的兜底上限（框只有 420，正常用不到） |
+| `sidebarBreakpoint` | 900 | ≥ 此值使用左侧导航栏，< 此值使用底部导航 |
+| `sideRailWidth` | 232 | 左侧导航栏宽度 |
+| `contentMaxWidth` | 1000 | `ContentFrame` 与顶栏的统一居中最大宽度 |
+| `homeMaxWidth` | 1080 | 首页两栏布局的最大宽度 |
+| `onboardingMaxWidth` | 760 | 引导页内容最大宽度 |
 | `pagePadding` | 20 | 所有页面共用的水平边距（= `AppSpace.page`） |
-| 框高上限 | 880 | 1080p 屏上框高封顶（≈ 420 × 2.1），不会被拉成一根长条 |
-
-框外的背景不引入新颜色：底色仍是 `canvas`，叠两团极淡的品牌光（左上 `primary`
-α 0.11/0.17，右下 `accent` α 0.13/0.12，明/暗两档）与一层发丝蜡染同心圆
-（α 0.10/0.09），只是把「桌面留白」变成「一台设备放在桌上」，不抢框内内容。
 
 ---
 

@@ -129,4 +129,25 @@ void main() {
     expect(player.playedAssets.first,
         startsWith('assets/audio/dlg_directions_01'));
   });
+
+  testWidgets('表达详情只保留顶部一个播放入口', (WidgetTester tester) async {
+    final FakeSpeechPlayer player = FakeSpeechPlayer();
+    await pumpApp(tester, player);
+
+    await tester.tap(find.text('暂时跳过'));
+    await tester.pumpAndSettle();
+    await openBoard(tester, '第一步 · 学表达');
+    final Finder row = find.text('请跟我走。').first;
+    await tester.scrollUntilVisible(
+      row,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+
+    expect(find.text('听一遍'), findsOneWidget);
+    expect(find.text('示范音'), findsNothing);
+  });
 }

@@ -118,128 +118,138 @@ class _CoursesPageState extends State<CoursesPage> {
               back: !widget.embedded,
               border: false,
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.page,
-                0,
-                AppSpace.page,
-                AppSpace.sm,
-              ),
-              child: AppCard(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpace.lg,
-                  vertical: AppSpace.md,
-                ),
-                onTap: () => Routes.openScenarios(context),
-                child: Row(
-                  children: <Widget>[
-                    SceneThumb(topic: 'directions', size: 42, radius: 10),
-                    const SizedBox(width: AppSpace.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+            ContentFrame(
+              padding: EdgeInsets.zero,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpace.page,
+                      0,
+                      AppSpace.page,
+                      AppSpace.sm,
+                    ),
+                    child: AppCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpace.lg,
+                        vertical: AppSpace.md,
+                      ),
+                      onTap: () => Routes.openScenarios(context),
+                      child: Row(
                         children: <Widget>[
-                          Text(
-                            context.t('scenario.title'),
-                            style: context.tt.bodyMedium
-                                ?.copyWith(fontWeight: FontWeight.w600),
+                          SceneThumb(topic: 'directions', size: 42, radius: 10),
+                          const SizedBox(width: AppSpace.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  context.t('scenario.title'),
+                                  style: context.tt.bodyMedium
+                                      ?.copyWith(fontWeight: FontWeight.w600),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  context.t('scenario.entry'),
+                                  style: context.tt.labelSmall
+                                      ?.copyWith(color: p.inkMuted),
+                                ),
+                              ],
+                            ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            context.t('scenario.entry'),
-                            style: context.tt.labelSmall
-                                ?.copyWith(color: p.inkMuted),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: p.inkMuted,
+                            size: 20,
                           ),
                         ],
                       ),
                     ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      color: p.inkMuted,
-                      size: 20,
+                  ),
+                  Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: AppSpace.page),
+                    child: _SearchField(
+                      controller: _search,
+                      hint: context.t('course.searchHint'),
+                      onChanged: (_) => setState(() {}),
+                      onClear: () {
+                        _search.clear();
+                        setState(() {});
+                      },
                     ),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpace.page),
-              child: _SearchField(
-                controller: _search,
-                hint: context.t('course.searchHint'),
-                onChanged: (_) => setState(() {}),
-                onClear: () {
-                  _search.clear();
-                  setState(() {});
-                },
-              ),
-            ),
-            const SizedBox(height: AppSpace.md),
-            SizedBox(
-              height: 38,
-              child: _EdgeFade(
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: AppSpace.page),
-                  children: <Widget>[
-                    AppChoiceChip(
-                      label: context.t('common.all'),
-                      selected: _group == null,
-                      onTap: () => setState(() => _group = null),
-                    ),
-                    for (final String group in groups)
-                      Padding(
-                        padding: const EdgeInsets.only(left: AppSpace.sm),
-                        child: AppChoiceChip(
-                          label: context.t('course.group.$group'),
-                          selected: _group == group,
-                          onTap: () => setState(
-                            () => _group = _group == group ? null : group,
+                  ),
+                  const SizedBox(height: AppSpace.md),
+                  SizedBox(
+                    height: 38,
+                    child: _EdgeFade(
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpace.page),
+                        children: <Widget>[
+                          AppChoiceChip(
+                            label: context.t('common.all'),
+                            selected: _group == null,
+                            onTap: () => setState(() => _group = null),
                           ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpace.sm + 2),
-            SizedBox(
-              height: 38,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpace.page),
-                children: <Widget>[
-                  for (final String level in <String>['A0', 'A1', 'A2'])
-                    Padding(
-                      padding: const EdgeInsets.only(right: AppSpace.sm),
-                      child: AppChoiceChip(
-                        label: levelLabel(context, level),
-                        selected: _level == level,
-                        onTap: () => setState(
-                          () => _level = _level == level ? null : level,
-                        ),
+                          for (final String group in groups)
+                            Padding(
+                              padding: const EdgeInsets.only(left: AppSpace.sm),
+                              child: AppChoiceChip(
+                                label: context.t('course.group.$group'),
+                                selected: _group == group,
+                                onTap: () => setState(
+                                  () => _group = _group == group ? null : group,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
+                  ),
+                  const SizedBox(height: AppSpace.sm + 2),
+                  SizedBox(
+                    height: 38,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: AppSpace.page),
+                      children: <Widget>[
+                        for (final String level in <String>['A0', 'A1', 'A2'])
+                          Padding(
+                            padding: const EdgeInsets.only(right: AppSpace.sm),
+                            child: AppChoiceChip(
+                              label: levelLabel(context, level),
+                              selected: _level == level,
+                              onTap: () => setState(
+                                () => _level = _level == level ? null : level,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: AppSpace.page),
+                      child: TextButton(
+                        onPressed: () => showLevelGuideSheet(context),
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(44, 32),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(context.t('courses.levelGuide')),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.md),
                 ],
               ),
             ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.only(right: AppSpace.page),
-                child: TextButton(
-                  onPressed: () => showLevelGuideSheet(context),
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(44, 32),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: Text(context.t('courses.levelGuide')),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpace.md),
             Expanded(
               child: scenes.isEmpty
                   ? AppEmptyState(

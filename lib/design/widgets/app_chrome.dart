@@ -16,6 +16,7 @@ class AppTopBar extends StatelessWidget {
     this.onBack,
     this.border = true,
     this.transparent = false,
+    this.maxWidth = AppLayout.contentMaxWidth,
   });
 
   final String? title;
@@ -26,6 +27,7 @@ class AppTopBar extends StatelessWidget {
   final VoidCallback? onBack;
   final bool border;
   final bool transparent;
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -52,60 +54,65 @@ class AppTopBar extends StatelessWidget {
       ),
       child: SafeArea(
         bottom: false,
-        child: Padding(
-          // 左右内边距与正文完全一致：没有返回键时，标题左边界 == 正文左边界。
-          padding: const EdgeInsets.fromLTRB(
-            AppLayout.pagePadding,
-            AppSpace.sm,
-            AppLayout.pagePadding,
-            AppSpace.sm,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              if (lead != null) lead,
-              if (lead != null) const SizedBox(width: AppSpace.xs),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    if (eyebrow != null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 2),
-                        child: Text(
-                          eyebrow!.toUpperCase(),
-                          style: AppType.eyebrow(p),
-                        ),
-                      ),
-                    if (title != null)
-                      Text(
-                        title!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: subtitle == null
-                            ? context.tt.headlineSmall
-                            : context.tt.titleLarge,
-                      ),
-                    if (subtitle != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 1),
-                        child: Text(
-                          subtitle!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.tt.bodySmall,
-                        ),
-                      ),
-                  ],
-                ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: Padding(
+              // 左右内边距与正文完全一致：没有返回键时，标题左边界 == 正文左边界。
+              padding: const EdgeInsets.fromLTRB(
+                AppLayout.pagePadding,
+                AppSpace.sm,
+                AppLayout.pagePadding,
+                AppSpace.sm,
               ),
-              if (actions != null)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: actions!,
-                ),
-            ],
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  if (lead != null) lead,
+                  if (lead != null) const SizedBox(width: AppSpace.xs),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        if (eyebrow != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 2),
+                            child: Text(
+                              eyebrow!.toUpperCase(),
+                              style: AppType.eyebrow(p),
+                            ),
+                          ),
+                        if (title != null)
+                          Text(
+                            title!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: subtitle == null
+                                ? context.tt.headlineSmall
+                                : context.tt.titleLarge,
+                          ),
+                        if (subtitle != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 1),
+                            child: Text(
+                              subtitle!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.tt.bodySmall,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (actions != null)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: actions!,
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

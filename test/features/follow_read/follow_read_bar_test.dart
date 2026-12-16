@@ -11,12 +11,16 @@ void main() {
   late SettingsController settings;
   late LearningController learning;
 
-  Widget wrap(Widget child, {required FakeRecorder recorder}) {
+  Widget wrap(
+    Widget child, {
+    required FakeRecorder recorder,
+    FakeRecognizer? recognizer,
+  }) {
     return AppScope(
       settings: settings,
       learning: learning,
       child: AudioScope(
-          recognizer: FakeRecognizer(supported: false),
+          recognizer: recognizer ?? FakeRecognizer(supported: false),
           recorder: recorder,
           player: FakeSpeechPlayer(),
           child: MaterialApp(home: Scaffold(body: child))),
@@ -123,5 +127,50 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(recorder.current, isNot(RecorderState.recording));
+  });
+
+  testWidgets('系统识别结果会显示在跟读面板里', (WidgetTester tester) async {
+    final FakeRecorder recorder = FakeRecorder();
+    final FakeRecognizer recognizer = FakeRecognizer(
+      transcripts: const <String>['欢迎光临吉隆坡'],
+    );
+
+    await tester.pumpWidget(wrap(
+      const FollowReadBar(target: '欢迎光临'),
+      recorder: recorder,
+      recognizer: recognizer,
+    ));
+
+    await tester.tap(find.text('跟读'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.text('停止'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('你说的话（识别结果）'), findsOneWidget);
+    expect(find.text('欢迎光临吉隆坡'), findsOneWidget);
+    expect(find.text('文字由系统语音服务识别，仅供参考'), findsOneWidget);
+  });
+
+  testWidgets('关闭语音识别后仍可录音，并说明去哪里开启', (WidgetTester tester) async {
+    settings.setRecognitionEnabled(false);
+    final FakeRecorder recorder = FakeRecorder();
+
+    await tester.pumpWidget(wrap(
+      const FollowReadBar(target: '这边请'),
+      recorder: recorder,
+      recognizer: FakeRecognizer(),
+    ));
+
+    await tester.tap(find.text('跟读'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.text('停止'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.textContaining('语音识别已关闭'), findsOneWidget);
+    expect(find.text('很流利'), findsOneWidget);
   });
 }

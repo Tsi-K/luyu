@@ -4,6 +4,7 @@ import '../../core/account.dart';
 import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_chrome.dart';
+import '../../design/widgets/app_side_rail.dart';
 import '../courses/courses_page.dart';
 import '../home/home_page.dart';
 import '../profile/account_sheet.dart';
@@ -75,22 +76,46 @@ class _AppShellState extends State<AppShell> {
       ),
     ];
 
-    return Scaffold(
-      backgroundColor: context.palette.canvas,
-      body: IndexedStack(
-        index: _index,
-        children: const <Widget>[
-          HomePage(),
-          CoursesPage(embedded: true),
-          ProgressPage(embedded: true),
-          ProfilePage(embedded: true),
-        ],
-      ),
-      bottomNavigationBar: AppBottomNav(
-        items: items,
-        currentIndex: _index,
-        onSelect: (int value) => setState(() => _index = value),
-      ),
+    final Widget pages = IndexedStack(
+      index: _index,
+      children: const <Widget>[
+        HomePage(),
+        CoursesPage(embedded: true),
+        ProgressPage(embedded: true),
+        ProfilePage(embedded: true),
+      ],
+    );
+    final void Function(int) select =
+        (int value) => setState(() => _index = value);
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final bool wide = constraints.maxWidth >= AppLayout.sidebarBreakpoint;
+        if (wide) {
+          return Scaffold(
+            backgroundColor: context.palette.canvas,
+            body: Row(
+              children: <Widget>[
+                AppSideRail(
+                  items: items,
+                  currentIndex: _index,
+                  onSelect: select,
+                ),
+                Expanded(child: pages),
+              ],
+            ),
+          );
+        }
+        return Scaffold(
+          backgroundColor: context.palette.canvas,
+          body: pages,
+          bottomNavigationBar: AppBottomNav(
+            items: items,
+            currentIndex: _index,
+            onSelect: select,
+          ),
+        );
+      },
     );
   }
 }

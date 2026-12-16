@@ -17,7 +17,6 @@ import 'core/json_store.dart';
 import 'core/onboarding_store.dart';
 import 'design/app_theme.dart';
 import 'design/tokens.dart';
-import 'design/widgets/app_device_frame.dart';
 import 'features/content_error/content_error_page.dart';
 import 'features/onboarding/onboarding_page.dart';
 import 'features/shell/app_shell.dart';
@@ -202,20 +201,18 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
       themeMode: _settings.themeMode,
       navigatorObservers: <NavigatorObserver>[_audioObserver],
       scrollBehavior: const AppScrollBehavior(),
-      // 桌面 / 平板浏览器里把整个应用收进一台手机，窄屏则原样全屏。
       // 字号倍率放在这里统一缩放：所有页面、弹窗与引导页一起生效。
       builder: (BuildContext context, Widget? child) {
-        final Widget framed =
-            AppDeviceFrame(child: child ?? const SizedBox.shrink());
+        final Widget app = child ?? const SizedBox.shrink();
         final double scale = _settings.textScale;
         if (scale == AppTextScales.standard) {
-          return framed;
+          return app;
         }
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(scale),
           ),
-          child: framed,
+          child: app,
         );
       },
       home: home,

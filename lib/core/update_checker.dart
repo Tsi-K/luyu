@@ -76,6 +76,15 @@ class ReleaseInfo {
             .map((MapEntry<String, String> e) => e.value)
             .firstOrNull;
       case UpdatePlatform.windows:
+        // 新版 Release 同时提供安装包和免安装压缩包，优先引导下载安装包。
+        final String? setup = assets.entries
+            .where((MapEntry<String, String> e) =>
+                e.key.endsWith('.exe') && e.key.contains('windows'))
+            .map((MapEntry<String, String> e) => e.value)
+            .firstOrNull;
+        if (setup != null) {
+          return setup;
+        }
         return assets.entries
             .where((MapEntry<String, String> e) =>
                 e.key.endsWith('.zip') && e.key.contains('windows'))

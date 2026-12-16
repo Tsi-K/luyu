@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../tokens.dart';
 
-/// 正文容器：统一左右内边距，并给出最后一层最大宽度兜底。
+/// 正文容器：统一左右内边距，并把内容宽度收敛在 [AppLayout.contentMaxWidth]。
 ///
-/// 桌面端由 [AppDeviceFrame] 把整块屏幕收进手机框，正文宽度天然等于手机屏
-/// 宽度；这里的 [maxWidth] 只在极窄视口（600 以下）为防止超宽而存在，
-/// 不再制造「正文被收窄、页头却贴边」的错位。
+/// 手机与平板自然铺满，桌面端居中显示；页头、正文与弹层共用同一套边距，
+/// 避免出现「正文居中、页头贴边」的错位。
 class ContentFrame extends StatelessWidget {
   const ContentFrame({
     super.key,

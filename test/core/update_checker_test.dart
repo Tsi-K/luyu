@@ -55,6 +55,18 @@ void main() {
       expect(info.downloadFor(UpdatePlatform.windows), contains('windows'));
       expect(info.downloadFor(UpdatePlatform.web), isNull);
     });
+
+    test('Windows 同时有安装包与压缩包时优先返回安装包', () {
+      final ReleaseInfo info =
+          ReleaseInfo.fromGitHubJson(_release(assets: <String>[
+        'luyu-windows.zip',
+        'luyu-windows-setup.exe',
+      ]));
+      expect(
+        info.downloadFor(UpdatePlatform.windows),
+        endsWith('luyu-windows-setup.exe'),
+      );
+    });
   });
 
   group('UpdateChecker', () {

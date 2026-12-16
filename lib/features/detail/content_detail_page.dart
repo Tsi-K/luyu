@@ -145,9 +145,11 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
               eyebrow: context.t('${_board.l10nKey}.kicker'),
               title: _topTitle(context),
               subtitle: _topSubtitle(context),
+              maxWidth: 860,
             ),
             Expanded(
               child: AppScrollView(
+                maxWidth: 860,
                 children: <Widget>[
                   _Hero(
                     title: _title,
@@ -184,6 +186,7 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
           mediaId: item!.id,
           sample: item!.text.zh,
           showTarget: false,
+          showDemo: false,
         ),
         const SizedBox(height: AppSpace.section),
         _RelatedExpressions(item: item!),
@@ -279,7 +282,8 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
       }
       return const <Widget>[];
     }
-    final List<ContentItem> sentences = LearningRelations.expressionsForDialogue(
+    final List<ContentItem> sentences =
+        LearningRelations.expressionsForDialogue(
       bundle,
       scene!.topic,
     );
@@ -434,34 +438,91 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          title,
-          style: context.tt.headlineLarge?.copyWith(height: 1.45),
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: p.lineSoft, width: AppStroke.hair),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: p.isDark
+              ? <Color>[p.surface, p.surfaceMuted]
+              : <Color>[p.surface, fade(p.accentSoft, 0.72)],
         ),
-        if (pinyin.isNotEmpty) ...<Widget>[
-          const SizedBox(height: AppSpace.xs),
-          Text(
-            pinyin,
-            style: context.tt.bodyMedium?.copyWith(
-              color: p.inkSecondary,
-              letterSpacing: 0.2,
+      ),
+      child: Stack(
+        children: <Widget>[
+          Positioned(
+            right: -36,
+            top: -44,
+            child: IgnorePointer(
+              child: Container(
+                width: 150,
+                height: 150,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: fade(p.primary, p.isDark ? 0.10 : 0.06),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            right: 8,
+            top: -26,
+            child: IgnorePointer(
+              child: Text(
+                '“',
+                style: TextStyle(
+                  fontSize: 114,
+                  height: 1,
+                  fontWeight: FontWeight.w700,
+                  color: fade(p.accent, p.isDark ? 0.26 : 0.38),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(AppSpace.xl),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    if (level.isNotEmpty)
+                      AppTag(label: level, dense: true)
+                    else
+                      const SizedBox.shrink(),
+                    const Spacer(),
+                    if (onPlay != null)
+                      _ListenButton(onTap: onPlay!, playing: playing),
+                  ],
+                ),
+                const SizedBox(height: AppSpace.lg + 2),
+                Text(
+                  title,
+                  style: context.tt.displaySmall?.copyWith(
+                    height: 1.42,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                if (pinyin.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: AppSpace.sm),
+                  Text(
+                    pinyin,
+                    style: context.tt.bodyMedium?.copyWith(
+                      color: p.inkSecondary,
+                      letterSpacing: 0.4,
+                      height: 1.6,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ],
-        const SizedBox(height: AppSpace.md),
-        Row(
-          children: <Widget>[
-            if (level.isNotEmpty) AppTag(label: level, dense: true),
-            if (onPlay != null) ...<Widget>[
-              const Spacer(),
-              _ListenButton(onTap: onPlay!, playing: playing),
-            ],
-          ],
-        ),
-      ],
+      ),
     );
   }
 }
@@ -489,12 +550,8 @@ class _ListenButton extends StatelessWidget {
             vertical: AppSpace.xs,
           ),
           decoration: BoxDecoration(
-            color: playing ? p.primarySoft : Colors.transparent,
+            color: playing ? p.primarySoft : p.primary,
             borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(
-              color: playing ? p.primary : p.lineSoft,
-              width: AppStroke.hair,
-            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -502,11 +559,14 @@ class _ListenButton extends StatelessWidget {
               if (playing)
                 PlayingBars(size: 14, color: p.primary)
               else
-                Icon(Icons.volume_up_outlined, size: 16, color: p.primary),
+                Icon(Icons.volume_up_outlined, size: 16, color: p.onPrimary),
               const SizedBox(width: AppSpace.xxs),
               Text(
                 context.t(playing ? 'detail.playing' : 'detail.listen'),
-                style: context.tt.labelSmall?.copyWith(color: p.primary),
+                style: context.tt.labelSmall?.copyWith(
+                  color: playing ? p.primary : p.onPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),

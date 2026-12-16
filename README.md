@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/desktop-frame.png" alt="旅语 App 预览（桌面端自动收进手机框）" width="860">
+  <img src="docs/screenshots/desktop-home.png" alt="旅语桌面版首页：左侧导航栏与两栏学习内容" width="860">
 </p>
 
 <p align="center">
@@ -43,7 +43,7 @@
 
 | 平台 | 一键下载 | 怎么用 |
 | --- | --- | --- |
-| **Windows** | **[↓ luyu-windows.zip](https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip)** | 解压到任意文件夹，双击里面的 `luyu.exe`。免安装、不写注册表；首次打开若被 SmartScreen 拦，点「更多信息 → 仍要运行」 |
+| **Windows** | **[↓ luyu-windows-setup.exe](https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe)** | 安装版（推荐）：双击安装，默认装在当前用户目录，可创建开始菜单 / 桌面快捷方式。也可以下载 **[免安装版 luyu-windows.zip](https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip)**，解压后双击 `luyu.exe`；首次打开若被 SmartScreen 拦，点「更多信息 → 仍要运行」 |
 | **Android** | **[↓ luyu-android.apk](https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk)** | 手机上点开下载，允许「安装未知应用」，装完即用 |
 | **网页** | **[直接打开在线版](https://tsi-k.github.io/luyu/)** | 浏览器里全功能可用（示范音、录音、跟读打分都在本机跑，不上传）。`luyu-web.zip` 需在解压目录起静态服务（如 `python -m http.server`），双击 `index.html` 打不开是浏览器安全限制 |
 
@@ -70,15 +70,15 @@
 | 四个学习板块 | ✅ | 常用表达 / 导览讲解 / 情景对话 / 口语闯关；板块页有整幅头图、学习进度、导语和按语义分组的列表 |
 | 岗位短句 | ✅ | 7 个岗位各 6 句（Pre-A1 / A1 / A2 各 2 句），并入常用表达，共用播放 / 跟读 / 记录；个人页「岗位短句」与首页推荐进入 |
 | 内容规模 | ✅ | 384 条板块内容 + 300 词词表：132 句表达（9 个通用组 + 7 个岗位组）、24 篇讲解（129 句）、12 场景对话（60 回合，44 组一问多答）、63 道口语题（40 随机问答 / 20 讲解练习 / 3 行程规划）、300 词 HSK 1–2 词表；765 条示范音（约 15 MB）；22 张授权照片（10 张讲解 + 12 张情景） |
-| 内容详情 | ✅ | 讲解稿逐句（拼音 / 英 / 马、生词命中、逐句播放）、对话逐回合（一问多答并列）、表达同类句；详情页给出下一步练习入口 |
+| 内容详情 | ✅ | 讲解稿逐句（拼音 / 英 / 马、生词命中、逐句播放）、对话逐回合（一问多答并列）、表达同类句；表达与词语的 Hero 只保留一个「听一遍」，下方跟读条不再重复放示范音；页面给出下一步练习入口 |
 | 跨板块关系 | ✅ | 表达↔对话↔讲解↔口语题之间的跳转集中在 `lib/content/learning_relations.dart`，不新增内容字段 |
 | 口语练习 | ✅ | 随机问答 / 讲解练习 / 行程规划：示范音、录音回放条、本机语音识别文字（仅参考）、时长 / 流利 / 稳定三维参考分与三项自评（内容 / 语言 / 流畅） |
-| 跟读评分 | ✅ 本机 | 表达、词卡与讲解稿可听示范、录音、回放并给出本机参考分（MFCC + DTW 对照示范音）；仅作练习参考，不是考试分，口径见 `docs/scoring.md` |
+| 跟读评分 | ✅ 本机 | 表达、词卡与讲解稿可听示范、录音、回放并给出本机参考分（MFCC + DTW 对照示范音）；跟读录音后还会显示系统识别文字（仅参考，不参与评分、不写入记录；不可用时说明原因）；仅作练习参考，不是考试分，口径见 `docs/scoring.md` |
 | 场景课与岗位场景 | ✅ | 12 组情景对话按等级与主题筛选、搜索；四个岗位视角各 3 个真实工作场景，点开进入对应情景对话 |
 | 生词与复习 | ✅ | 300 词表；生词本收录与 1 / 2 / 4 / 7 天间隔重复复习，进度持久化 |
 | 进度 / 我的 / 设置 | ✅ | 连到真实学习记录；学习档案可改称呼 / 城市 / 岗位 / 水平，含等级标准；设置含语言、配色主题、拼音、语速、字号、语音识别、检查更新与重置 |
 | 字号与语音识别设置 | ✅ | 标准 / 大字 / 特大（1.0 / 1.12 / 1.25）三档实时生效并持久化；识别文字开关、按平台的识别服务说明与一键检测，不可用时自动退回「只录音 + 回放」 |
-| 桌面端外壳 | ✅ | 视口 ≥600 时整个应用（含弹层）收进 420 宽手机框，<600 全屏 |
+| 桌面端外壳 | ✅ | 视口 ≥900 使用左侧导航栏，内容居中且正文最大 1000 宽，首页两栏；<900 保持底部导航与单栏。引导页内容最大 760 宽并居中；不再使用手机外框 |
 | 本机持久化 | ✅ | 学习档案、设置与全部学习记录写入本机，设置页可重置；「检查更新」读 GitHub Releases 最新版本 |
 | 内容管线 | ✅ | Word → Excel → JSON 可重复构建；当前 684 条条目（384 板块内容 + 300 词表）、0 错误、2 条货币口径警告；另有 `tools/import_v03.py` 幂等导入分批语料 |
 
@@ -149,11 +149,11 @@ flutter build windows --release   # 需 Visual Studio 工具链；无本地工�
 
 | 触发 | 动作 |
 | --- | --- |
-| push main / PR | `flutter analyze` + `flutter test` + 构建 Web / Windows / Android（PR 只校验，不发布） |
+| push main / PR | `flutter analyze` + `flutter test` + 构建 Web / Windows（含安装包）/ Android（PR 只校验，不发布） |
 | push main | 通过后自动部署 GitHub Pages 在线版（需在仓库设置里把 Pages 来源选成 Actions） |
-| push tag `v*` | 额外打包 Windows zip、Android APK、Web zip，自动创建 Release 并附三个附件 |
+| push tag `v*` | 额外打包 Windows 安装包、Windows zip、Android APK、Web zip，自动创建 Release 并附四个附件 |
 
-打 tag 即发布：`git tag -a v0.6.1 -m "v0.6.1" && git push origin v0.6.1`。首次配置（Pages / Actions 权限 / 凭据）的完整步骤见 [docs/PUBLISH.md](docs/PUBLISH.md)。Release 正文取同名 `docs/release-notes-v0.6.1.md`，附件名固定为 `luyu-android.apk`、`luyu-windows.zip`、`luyu-web.zip`。
+打 tag 即发布：`git tag -a v0.6.2 -m "v0.6.2" && git push origin v0.6.2`。首次配置（Pages / Actions 权限 / 凭据）的完整步骤见 [docs/PUBLISH.md](docs/PUBLISH.md)。Release 正文取同名 `docs/release-notes-v0.6.2.md`，附件名固定为 `luyu-windows-setup.exe`、`luyu-android.apk`、`luyu-windows.zip`、`luyu-web.zip`。
 
 ---
 
@@ -188,7 +188,7 @@ dev_dependencies:
 
 - `SettingsController`：语言、主题、配色预设、拼音、语速、字号、语音识别、引导页保存的岗位 / 水平 / 每日目标。
 - `LearningController`：完成项、跟读 / 口语成绩、学习记录、生词与 SRS 排期，派生值都是 getter，不存冗余状态。
-- `AccountController`：本机学习档案（称呼 / 城市 / 水平）。
+- `AccountController`：本机学习档案（称呼 / 城市 / 岗位 / 水平）。
 
 ---
 
@@ -229,7 +229,7 @@ app-dev/
 │   └── data/                    # 旧的占位数据（不参与主链路）
 ├── test/                        # 单元、组件、布局与内容测试
 ├── web/                         # index.html、download.html、luyu_audio.js
-├── android/ · windows/ · ios/   # 平台工程
+├── android/ · windows/ · ios/   # 平台工程（windows/installer/luyu_setup.iss 为安装包脚本）
 └── tools/                       # 内容、音频与特征构建脚本
 ```
 
@@ -262,7 +262,7 @@ app-dev/
 
 ```bash
 flutter analyze     # No issues
-flutter test        # 129 个测试全部通过（当前）
+flutter test        # 133 个测试全部通过（当前）
 ```
 
 - 覆盖内容 schema / 校验 / 管线报告、学习统计、SRS、主题、设置持久化、跟读与口语评分算法、阅读页录音等本机能力；
@@ -288,6 +288,7 @@ flutter test        # 129 个测试全部通过（当前）
 - [x] v0.5.x 录音可靠性、字号、识别设置与情景配图
 - [x] v0.6.0 首页 / 板块改版、四步学习路线、跨板块「下一步」关系、引导设置持久化
 - [x] v0.6.1 等级标准与 Pre-A1 显示统一、岗位可编辑、7 个岗位 × 6 句短句与示范音
+- [x] v0.6.2 详情页单一播放入口、跟读识别文字、桌面宽屏布局与 Windows 安装版
 - [ ] 替换演示音与补全讲解图片（素材到位后接 `MATERIALS.md` 与 `docs/ASSETS.md`）
 - [ ] 教研定稿译文与货币口径
 - [ ] 真机录音兼容性复测（不同 Android 机型 / 浏览器）

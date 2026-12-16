@@ -70,137 +70,147 @@ class _OnboardingPageState extends State<OnboardingPage> {
     return Scaffold(
       backgroundColor: p.canvas,
       body: SafeArea(
-        child: Column(
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.page,
-                AppSpace.md,
-                AppSpace.sm,
-                0,
-              ),
-              child: Row(
-                children: <Widget>[
-                  const BrandMark(size: 34),
-                  const SizedBox(width: AppSpace.sm + 2),
-                  Text(
-                    context.t('app.name'),
-                    style: context.tt.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.4,
-                    ),
-                  ),
-                  const Spacer(),
-                  if (!isLast)
-                    TextButton(
-                      onPressed: () => Routes.enterApp(context),
-                      child: Text(context.t('common.skip')),
-                    )
-                  else
-                    const SizedBox(height: 40),
-                ],
-              ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppLayout.onboardingMaxWidth,
             ),
-            Expanded(
-              child: PageView(
-                controller: _controller,
-                onPageChanged: (int value) => setState(() => _index = value),
-                children: <Widget>[
-                  _IntroSlide(
-                    title: context.t('onboard.title1'),
-                    body: context.t('onboard.body1'),
-                    asset: 'assets/images/guide/klcc.jpg',
-                    toneIndex: 0,
-                    variant: 3,
-                    icon: Icons.account_balance_outlined,
-                    tags: <String>[
-                      context.t('onboard.tagGuide'),
-                      context.t('onboard.tagFront'),
-                      context.t('onboard.tagServe'),
-                    ],
+            child: Column(
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpace.page,
+                    AppSpace.md,
+                    AppSpace.sm,
+                    0,
                   ),
-                  _IntroSlide(
-                    title: context.t('onboard.title2'),
-                    body: context.t('onboard.body2'),
-                    asset: 'assets/images/scene/checkin.jpg',
-                    toneIndex: 1,
-                    variant: 2,
-                    icon: Icons.public_rounded,
-                    tags: <String>[
-                      context.tn('onboard.tagScenes', <String, String>{
-                        'n': '$sceneCount',
-                      }),
-                      context.tn('onboard.tagRoles', <String, String>{
-                        'n': '${MockData.roles.length}',
-                      }),
-                      context.t('onboard.tagLevels'),
-                    ],
-                  ),
-                  _IntroSlide(
-                    title: context.t('onboard.title3'),
-                    body: context.t('onboard.body3'),
-                    asset: 'assets/images/scene/dining.jpg',
-                    toneIndex: 3,
-                    variant: 0,
-                    icon: Icons.trending_up_rounded,
-                    tags: <String>[
-                      context.t('onboard.tagPinyin'),
-                      context.t('onboard.tagShadow'),
-                      context.t('onboard.tagQuiz'),
-                    ],
-                  ),
-                  _SetupSlide(
-                    roleId: _roleId,
-                    level: _level,
-                    goalMinutes: _goalMinutes,
-                    onRole: (String id) => setState(() => _roleId = id),
-                    onLevel: (Level value) => setState(() => _level = value),
-                    onGoal: (int value) => setState(() => _goalMinutes = value),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.page,
-                AppSpace.sm,
-                AppSpace.page,
-                AppSpace.lg,
-              ),
-              child: Column(
-                children: <Widget>[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List<Widget>.generate(
-                      _pageCount,
-                      (int i) => AnimatedContainer(
-                        duration: AppMotion.base,
-                        curve: AppMotion.emphasized,
-                        width: i == _index ? 22 : 7,
-                        height: 7,
-                        margin: const EdgeInsets.only(right: 6),
-                        decoration: BoxDecoration(
-                          color: i == _index ? p.primary : p.line,
-                          borderRadius: BorderRadius.circular(4),
+                  child: Row(
+                    children: <Widget>[
+                      const BrandMark(size: 34),
+                      const SizedBox(width: AppSpace.sm + 2),
+                      Text(
+                        context.t('app.name'),
+                        style: context.tt.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1.4,
                         ),
                       ),
-                    ),
+                      const Spacer(),
+                      if (!isLast)
+                        TextButton(
+                          onPressed: () => Routes.enterApp(context),
+                          child: Text(context.t('common.skip')),
+                        )
+                      else
+                        const SizedBox(height: 40),
+                    ],
                   ),
-                  const SizedBox(height: AppSpace.lg),
-                  AppButton(
-                    label: isLast
-                        ? context.t('onboard.enter')
-                        : context.t('common.next'),
-                    trailingIcon: isLast
-                        ? Icons.check_rounded
-                        : Icons.arrow_forward_rounded,
-                    expand: true,
-                    onPressed: _goNext,
+                ),
+                Expanded(
+                  child: PageView(
+                    controller: _controller,
+                    onPageChanged: (int value) =>
+                        setState(() => _index = value),
+                    children: <Widget>[
+                      _IntroSlide(
+                        title: context.t('onboard.title1'),
+                        body: context.t('onboard.body1'),
+                        asset: 'assets/images/guide/klcc.jpg',
+                        toneIndex: 0,
+                        variant: 3,
+                        icon: Icons.account_balance_outlined,
+                        tags: <String>[
+                          context.t('onboard.tagGuide'),
+                          context.t('onboard.tagFront'),
+                          context.t('onboard.tagServe'),
+                        ],
+                      ),
+                      _IntroSlide(
+                        title: context.t('onboard.title2'),
+                        body: context.t('onboard.body2'),
+                        asset: 'assets/images/scene/checkin.jpg',
+                        toneIndex: 1,
+                        variant: 2,
+                        icon: Icons.public_rounded,
+                        tags: <String>[
+                          context.tn('onboard.tagScenes', <String, String>{
+                            'n': '$sceneCount',
+                          }),
+                          context.tn('onboard.tagRoles', <String, String>{
+                            'n': '${MockData.roles.length}',
+                          }),
+                          context.t('onboard.tagLevels'),
+                        ],
+                      ),
+                      _IntroSlide(
+                        title: context.t('onboard.title3'),
+                        body: context.t('onboard.body3'),
+                        asset: 'assets/images/scene/dining.jpg',
+                        toneIndex: 3,
+                        variant: 0,
+                        icon: Icons.trending_up_rounded,
+                        tags: <String>[
+                          context.t('onboard.tagPinyin'),
+                          context.t('onboard.tagShadow'),
+                          context.t('onboard.tagQuiz'),
+                        ],
+                      ),
+                      _SetupSlide(
+                        roleId: _roleId,
+                        level: _level,
+                        goalMinutes: _goalMinutes,
+                        onRole: (String id) => setState(() => _roleId = id),
+                        onLevel: (Level value) =>
+                            setState(() => _level = value),
+                        onGoal: (int value) =>
+                            setState(() => _goalMinutes = value),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpace.page,
+                    AppSpace.sm,
+                    AppSpace.page,
+                    AppSpace.lg,
+                  ),
+                  child: Column(
+                    children: <Widget>[
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List<Widget>.generate(
+                          _pageCount,
+                          (int i) => AnimatedContainer(
+                            duration: AppMotion.base,
+                            curve: AppMotion.emphasized,
+                            width: i == _index ? 22 : 7,
+                            height: 7,
+                            margin: const EdgeInsets.only(right: 6),
+                            decoration: BoxDecoration(
+                              color: i == _index ? p.primary : p.line,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpace.lg),
+                      AppButton(
+                        label: isLast
+                            ? context.t('onboard.enter')
+                            : context.t('common.next'),
+                        trailingIcon: isLast
+                            ? Icons.check_rounded
+                            : Icons.arrow_forward_rounded,
+                        expand: true,
+                        onPressed: _goNext,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

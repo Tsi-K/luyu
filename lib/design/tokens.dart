@@ -293,29 +293,28 @@ class AppSpace {
   static const double section = 28;
 }
 
-/// 设备外壳尺寸。
+/// 响应式布局尺寸。
 ///
-/// 这是一个手机 App：桌面浏览器（视口 ≥ [frameBreakpoint]）下，整个应用会被
-/// 收进一台居中、圆角、带投影的手机框里，框外只留品牌底色。因此「正文列」
-/// 永远等于「手机屏宽度」，页头、正文、底栏共用同一套 [pagePadding]，
-/// 不会再出现「正文居中、页头贴边」的错位。
+/// 手机（< 600）和窄平板保留底部导航；桌面与横屏平板（≥ 900）改用左侧
+/// 固定导航栏，内容区最大宽度收敛在 [contentMaxWidth]，既不会把长文拉成
+/// 一整条，也不会出现「页头贴边、正文居中」的错位。
 class AppLayout {
   AppLayout._();
 
-  /// 手机框宽度（逻辑像素）。
-  static const double frameWidth = 420;
+  /// 出现左侧导航栏的视口宽度断点。
+  static const double sidebarBreakpoint = 900;
 
-  /// 出现手机框的视口宽度断点；窄于它时保持全屏。
-  static const double frameBreakpoint = 600;
+  /// 左侧导航栏宽度（逻辑像素）。
+  static const double sideRailWidth = 232;
 
-  /// 手机框圆角。
-  static const double frameRadius = AppRadius.xl;
+  /// 正文最大宽度：宽屏内容居中在这个范围里，手机 / 平板则自然铺满。
+  static const double contentMaxWidth = 1000;
 
-  /// 手机框与视口上下左右的最小留白。
-  static const double frameInset = 24;
+  /// 首页这类双栏页面的最大宽度。
+  static const double homeMaxWidth = 1080;
 
-  /// 正文兜底最大宽度：手机框内永远用不到，只在极窄桌面窗口里兜底。
-  static const double contentMaxWidth = 600;
+  /// 引导页在宽屏上的最大宽度，避免四张卡片被拉成整屏宽。
+  static const double onboardingMaxWidth = 760;
 
   /// 页面左右内边距——页头、列表、底栏、弹层统一用它。
   static const double pagePadding = AppSpace.page;

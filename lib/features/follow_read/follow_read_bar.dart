@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../audio/audio_port.dart';
 import '../../audio/audio_scope.dart';
+import '../../audio/recognizer_port.dart';
 import '../../audio/scoring/follow_score.dart';
 import '../../audio/scoring/follow_scorer.dart';
 import '../../audio/scoring/reference_features.dart';
@@ -36,6 +37,7 @@ class FollowReadBar extends StatefulWidget {
     this.onRated,
     this.mediaId,
     this.showTarget = true,
+    this.showDemo = true,
   });
 
   /// 示范音要读的句子；默认取 [sample]，没有就用 [target]。
@@ -55,6 +57,10 @@ class FollowReadBar extends StatefulWidget {
   /// 传 false 避免上下重复。
   final bool showTarget;
 
+  /// 是否在跟读条里放「示范音」按钮。详情页的上方已经有「听一遍」，
+  /// 传 false 避免同一页出现两个播放同一个音频的入口。
+  final bool showDemo;
+
   @override
   State<FollowReadBar> createState() => _FollowReadBarState();
 }
@@ -62,6 +68,7 @@ class FollowReadBar extends StatefulWidget {
 class _FollowReadBarState extends State<FollowReadBar> {
   RecorderPort? _recorder;
   SpeechPlayer? _speech;
+  RecognizerPort? _recognizer;
   StreamSubscription<RecorderState>? _sub;
   RecordingClip? _clip;
   int? _grade;
@@ -77,6 +84,15 @@ class _FollowReadBarState extends State<FollowReadBar> {
   bool _ownsRecording = false;
   bool _busy = false;
 
+  // --- 语音识别（显示「你说的话」，只作参考） --------------------------------
+  String _transcript = '';
+  int _session = 0;
+  bool _asrAttempted = false;
+  bool _asrStarted = false;
+  bool _asrListening = false;
+  bool _asrFailed = false;
+  bool _asrDisabled = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -86,13 +102,18 @@ class _FollowReadBarState extends State<FollowReadBar> {
     final AudioScope scope = AudioScope.of(context);
     _recorder = scope.recorder;
     _speech = scope.player;
+    _recognizer = scope.recognizer;
     _sub = _recorder!.state.listen((RecorderState state) {
       if (!mounted) {
         return;
       }
       if (state == RecorderState.denied || state == RecorderState.error) {
+        _session += 1;
         _ownsRecording = false;
         _busy = false;
+        _asrStarted = false;
+        _asrListening = false;
+        unawaited(_recognizer?.cancel());
         _stopTicker();
         setState(() => _denied = true);
         return;
@@ -106,6 +127,10 @@ class _FollowReadBarState extends State<FollowReadBar> {
           // 录音被本组件、路由切换或生命周期停掉后都清掉归属标记。
           _ownsRecording = false;
         }
+        if (state == RecorderState.recorded || state == RecorderState.idle) {
+          _asrStarted = false;
+          _asrListening = false;
+        }
       }
       setState(() {});
     });
@@ -113,10 +138,12 @@ class _FollowReadBarState extends State<FollowReadBar> {
 
   @override
   void dispose() {
+    _session += 1;
     _sub?.cancel();
     _stopTicker();
     unawaited(_recorder?.stopPlayback());
     unawaited(_speech?.stop());
+    unawaited(_recognizer?.cancel());
     if (_ownsRecording) {
       _ownsRecording = false;
       // 离开页面/切换卡片时务必把麦克风收掉，不能只停回放。
@@ -151,7 +178,19 @@ class _FollowReadBarState extends State<FollowReadBar> {
     if (recorder.current == RecorderState.recording) {
       _ownsRecording = false;
       _busy = false;
+      final int session = _session;
       final RecordingClip? clip = await recorder.stop();
+      String? finalText;
+      final RecognizerPort? recognizer = _recognizer;
+      if (session == _session &&
+          recognizer != null &&
+          (recognizer.listening || _asrStarted)) {
+        try {
+          finalText = await recognizer.stop();
+        } on Object {
+          finalText = null;
+        }
+      }
       if (!mounted) {
         return;
       }
@@ -163,6 +202,11 @@ class _FollowReadBarState extends State<FollowReadBar> {
         _grade = null;
         _score = null;
         _scoringFailed = false;
+        _asrStarted = false;
+        _asrListening = false;
+        if (finalText != null && finalText.trim().isNotEmpty) {
+          _transcript = finalText.trim();
+        }
       });
       if (clip != null && clip.bytes.isNotEmpty) {
         unawaited(_runScore(clip));
@@ -179,6 +223,7 @@ class _FollowReadBarState extends State<FollowReadBar> {
     }
     _busy = true;
     _ownsRecording = true;
+    final int session = ++_session;
     try {
       unawaited(_speech?.stop());
       await recorder.start();
@@ -210,7 +255,89 @@ class _FollowReadBarState extends State<FollowReadBar> {
       }
       return;
     }
-    setState(() {});
+    setState(() {
+      _clip = null;
+      _grade = null;
+      _score = null;
+      _scoringFailed = false;
+      _transcript = '';
+      _asrAttempted = false;
+      _asrStarted = false;
+      _asrListening = false;
+      _asrFailed = false;
+      _asrDisabled = false;
+    });
+    unawaited(_startAsr(session));
+  }
+
+  /// 在录音开始后并行启动语音识别。识别失败、被关闭或设备不支持都不
+  /// 影响录音 / 回放 / 自评，只把原因写进识别面板里。
+  Future<void> _startAsr(int session) async {
+    if (!mounted || session != _session) {
+      return;
+    }
+    final RecognizerPort? recognizer = _recognizer;
+    setState(() {
+      _asrAttempted = true;
+      _asrFailed = false;
+      _asrDisabled = false;
+      _asrListening = false;
+    });
+    if (recognizer == null) {
+      setState(() => _asrFailed = true);
+      return;
+    }
+    if (!context.settings.recognitionEnabled) {
+      setState(() => _asrDisabled = true);
+      return;
+    }
+    if (!recognizer.supported) {
+      setState(() => _asrFailed = true);
+      return;
+    }
+    setState(() => _asrListening = true);
+    bool started = false;
+    try {
+      started = await recognizer.start(onText: (String text, bool isFinal) {
+        if (!mounted || session != _session) {
+          return;
+        }
+        setState(() {
+          _transcript = text.trim();
+          _asrStarted = true;
+          _asrListening =
+              !isFinal && _recorder?.current == RecorderState.recording;
+        });
+      });
+    } on Object {
+      started = false;
+    }
+    if (!mounted || session != _session) {
+      if (started) {
+        unawaited(recognizer.cancel());
+      }
+      return;
+    }
+    if (!started) {
+      setState(() {
+        _asrFailed = true;
+        _asrListening = false;
+        _asrStarted = false;
+      });
+      return;
+    }
+    if (_recorder?.current != RecorderState.recording) {
+      // 识别还没启动完，录音已经停了：收掉麦克风，避免识别常驻。
+      unawaited(recognizer.cancel());
+      setState(() {
+        _asrListening = false;
+        _asrStarted = false;
+      });
+      return;
+    }
+    if (mounted) {
+      setState(() => _asrStarted = true);
+    }
   }
 
   Future<void> _runScore(RecordingClip clip) async {
@@ -285,11 +412,19 @@ class _FollowReadBarState extends State<FollowReadBar> {
   }
 
   void _retryScore() {
+    _session += 1;
+    unawaited(_recognizer?.cancel());
     setState(() {
       _clip = null;
       _score = null;
       _grade = null;
       _scoringFailed = false;
+      _transcript = '';
+      _asrAttempted = false;
+      _asrStarted = false;
+      _asrListening = false;
+      _asrFailed = false;
+      _asrDisabled = false;
     });
   }
 
@@ -332,6 +467,7 @@ class _FollowReadBarState extends State<FollowReadBar> {
     final bool recording = state == RecorderState.recording;
     final bool playing = state == RecorderState.playing;
     final bool hasClip = _clip != null;
+    final bool showDemo = widget.showDemo;
 
     final SpeechPlayer? speech = _speech;
     final Widget demo = ValueListenableBuilder<bool>(
@@ -355,7 +491,11 @@ class _FollowReadBarState extends State<FollowReadBar> {
         size: 18,
       ),
       label: Text(
-        recording ? context.t('follow.stop') : context.t('follow.record'),
+        recording
+            ? context.t('follow.stop')
+            : hasClip
+                ? context.t('follow.recordAgain')
+                : context.t('follow.record'),
       ),
     );
 
@@ -384,11 +524,13 @@ class _FollowReadBarState extends State<FollowReadBar> {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpace.sm),
-            demo,
+            if (showDemo) ...<Widget>[
+              const SizedBox(width: AppSpace.sm),
+              demo,
+            ],
           ],
         )
-      else
+      else if (showDemo)
         Align(alignment: Alignment.centerRight, child: demo),
       const SizedBox(height: AppSpace.sm),
       if (_denied)
@@ -418,6 +560,18 @@ class _FollowReadBarState extends State<FollowReadBar> {
               ),
           ],
         ),
+      if (_asrAttempted || _transcript.isNotEmpty) ...<Widget>[
+        const SizedBox(height: AppSpace.sm),
+        _AsrPanel(
+          transcript: _transcript,
+          listening: _asrListening,
+          failed: _asrFailed,
+          disabled: _asrDisabled,
+          attempted: _asrAttempted,
+          recording: recording,
+          hasClip: hasClip,
+        ),
+      ],
       if (_scoring) ...<Widget>[
         const SizedBox(height: AppSpace.sm),
         Row(
@@ -531,6 +685,123 @@ class _FollowReadBarState extends State<FollowReadBar> {
         SnackBar(content: Text(context.t('follow.unsupported'))),
       );
     }
+  }
+}
+
+/// 识别结果卡：让「说了什么」有一个安静但明确的落点。
+///
+/// 这里刻意不显示加载动画：识别可能在录音结束后才返回，动画会让界面
+/// 一直处于「正在进行」的紧张感里。状态用一句短文字说清楚就够了。
+class _AsrPanel extends StatelessWidget {
+  const _AsrPanel({
+    required this.transcript,
+    required this.listening,
+    required this.failed,
+    required this.disabled,
+    required this.attempted,
+    required this.recording,
+    required this.hasClip,
+  });
+
+  final String transcript;
+  final bool listening;
+  final bool failed;
+  final bool disabled;
+  final bool attempted;
+  final bool recording;
+  final bool hasClip;
+
+  String? _message(BuildContext context) {
+    if (listening) {
+      return context.t('follow.asrListening');
+    }
+    if (failed) {
+      return context.t('follow.asrOff');
+    }
+    if (disabled) {
+      return context.t('follow.asrDisabled');
+    }
+    if (attempted && hasClip && !recording) {
+      return context.t('follow.asrEmpty');
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final String? message =
+        transcript.trim().isEmpty ? _message(context) : null;
+    if (transcript.trim().isEmpty && message == null) {
+      return const SizedBox.shrink();
+    }
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.md,
+        AppSpace.sm + 2,
+        AppSpace.md,
+        AppSpace.md,
+      ),
+      decoration: BoxDecoration(
+        color: p.primarySoft,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(
+                Icons.record_voice_over_outlined,
+                size: 15,
+                color: p.primary,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  context.t('follow.asrTitle'),
+                  style: context.tt.labelSmall?.copyWith(
+                    color: p.inkSecondary,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+              ),
+              if (listening)
+                Text(
+                  context.t('follow.asrListening'),
+                  style: context.tt.labelSmall?.copyWith(color: p.primary),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.xs + 2),
+          if (transcript.trim().isNotEmpty) ...<Widget>[
+            Text(
+              transcript,
+              style: context.tt.bodyLarge?.copyWith(
+                color: p.ink,
+                height: 1.55,
+              ),
+            ),
+            const SizedBox(height: AppSpace.xs),
+            Text(
+              context.t('follow.asrNote'),
+              style: context.tt.labelSmall?.copyWith(
+                color: p.inkMuted,
+                height: 1.4,
+              ),
+            ),
+          ] else
+            Text(
+              message!,
+              style: context.tt.bodySmall?.copyWith(
+                color: p.inkSecondary,
+                height: 1.5,
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 
