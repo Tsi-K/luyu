@@ -127,3 +127,4 @@ python tools/tts_build.py --force --provider edge
 2. 765 条示范音是 Edge TTS 演示版，音质仅供内测；正式发布前按 `MATERIALS.md` 第 2 节替换。
 3. 讲解配图 10 张 + 情景对话场景配图 12 张均来自 Wikimedia Commons（CC0 / CC BY / CC BY-SA），逐张出处见 `docs/IMAGE_CREDITS.md`；另有 14 篇新讲解暂无专题配图。
 4. 讲解未覆盖所有州属；诗巫、怡保等城市尚未入库。
+5. 交班台（v0.7.0 起）的 3 张值班卡、回应话块与交接单字段位于 `lib/features/handover/shift_catalog.dart`，属于原型内容，尚未进入 Excel 管线与校验报告；后续若扩展为正式内容，应拆出 schema 并纳入 `content_build.py` 的校验与统计口径。

@@ -7,6 +7,9 @@ import '../features/board/board_page.dart';
 import '../features/courses/courses_page.dart';
 import '../features/courses/scenario_page.dart';
 import '../features/detail/content_detail_page.dart';
+import '../features/handover/shift_desk_page.dart';
+import '../features/handover/shift_models.dart';
+import '../features/handover/shift_task_page.dart';
 import '../features/onboarding/onboarding_page.dart';
 import '../features/oral/oral_task_page.dart';
 import '../features/practice/guide_practice_page.dart';
@@ -44,6 +47,8 @@ class Routes {
   static const String contentDetail = '/content';
   static const String oralTask = '/oral';
   static const String rolePhrases = '/role-phrases';
+  static const String shiftDesk = '/handover-desk';
+  static const String shiftTask = '/handover-task';
 
   static Route<T> _material<T>(Widget page, String name) {
     return MaterialPageRoute<T>(
@@ -111,6 +116,27 @@ class Routes {
   static Future<void> openSettings(BuildContext context) {
     return Navigator.of(context).push<void>(
       _material<void>(const SettingsPage(), settings),
+    );
+  }
+
+  /// 交班台：三张值班卡与单张值班卡流程。
+  static Route<void> shiftDeskRoute() =>
+      _material<void>(const ShiftDeskPage(), shiftDesk);
+
+  static Future<void> openShiftDesk(BuildContext context) {
+    return Navigator.of(context).push<void>(shiftDeskRoute());
+  }
+
+  static Future<void> openShiftTask(
+    BuildContext context,
+    ShiftTask task, {
+    ShiftLevel? level,
+  }) {
+    return Navigator.of(context).push<void>(
+      _material<void>(
+        ShiftTaskPage(task: task, initialLevel: level),
+        '$shiftTask/${task.id}',
+      ),
     );
   }
 

@@ -15,6 +15,7 @@ import 'core/account.dart';
 import 'core/app_scope.dart';
 import 'core/json_store.dart';
 import 'core/onboarding_store.dart';
+import 'core/shift_controller.dart';
 import 'design/app_theme.dart';
 import 'design/tokens.dart';
 import 'features/content_error/content_error_page.dart';
@@ -65,6 +66,9 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
     store: const PrefsJsonStore('luyu.learning.v1'),
   );
   final AccountController _account = AccountController();
+  final ShiftController _shifts = ShiftController(
+    store: const PrefsJsonStore('luyu.shifts.v1'),
+  );
   late final ContentRepository _content =
       widget.repository ?? ContentRepository.bundle();
   late final RecorderPort _recorder = widget.recorder ?? createRecorder();
@@ -87,6 +91,7 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
     // 读回设置与学习记录；读取失败时保持默认值，不阻断首屏。
     _settings.load();
     _learning.load();
+    _shifts.load();
   }
 
   @override
@@ -96,6 +101,7 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
     _settings.dispose();
     _learning.dispose();
     _account.dispose();
+    _shifts.dispose();
     _recorder.dispose();
     unawaited(_recognizer.dispose());
     super.dispose();
@@ -135,6 +141,7 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
       settings: _settings,
       learning: _learning,
       account: _account,
+      shifts: _shifts,
       child: AudioScope(
         recorder: _recorder,
         player: _player,

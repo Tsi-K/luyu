@@ -16,6 +16,10 @@ import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/placeholders.dart';
 import '../../design/widgets/section_header.dart';
+import '../handover/handover_copy.dart';
+import '../handover/shift_catalog.dart';
+import '../handover/shift_desk_page.dart';
+import '../handover/shift_models.dart';
 import 'learning_route.dart';
 
 /// 首页：先给一句能马上用的中文，再沿着「学 → 练 → 用」的路线往下走。
@@ -207,6 +211,14 @@ class HomePage extends StatelessWidget {
             groupTitle: todayLine.groupTitle,
           );
     final Widget resume = _ResumeCard(script: resumeScript);
+    final ShiftLevel shiftLevel = ShiftLevel.fromCode(
+      context.account.account?.level ?? context.settings.onboardingLevel,
+    );
+    final Widget shiftSection = _ShiftHomeCard(
+      task: recommendedShiftTask(roleId),
+      level: shiftLevel,
+      roleName: roleName,
+    );
     final Widget roleSection = _RolePhrasesCard(
       roleId: roleId,
       roleName: roleName,
@@ -389,6 +401,8 @@ class HomePage extends StatelessWidget {
                         todayBlock,
                         const SizedBox(height: AppSpace.section),
                       ],
+                      shiftSection,
+                      const SizedBox(height: AppSpace.section),
                       resume,
                       const SizedBox(height: AppSpace.section),
                       roleSection,
@@ -417,6 +431,8 @@ class HomePage extends StatelessWidget {
                             todayBlock,
                             const SizedBox(height: AppSpace.section),
                           ],
+                          shiftSection,
+                          const SizedBox(height: AppSpace.section),
                           resume,
                           const SizedBox(height: AppSpace.section),
                           routeSection,
@@ -1118,6 +1134,262 @@ class _DialogueMiniCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// 首页的「交班台」入口：深色票根卡，让人一眼知道这是另一种练法——
+/// 不考发音、不录音，只看你说的话怎样改变下一班看到的交班条。
+class _ShiftHomeCard extends StatelessWidget {
+  const _ShiftHomeCard({
+    required this.task,
+    required this.level,
+    required this.roleName,
+  });
+
+  final ShiftTask task;
+  final ShiftLevel level;
+  final String roleName;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return ListenableBuilder(
+      listenable: context.shifts,
+      builder: (BuildContext context, Widget? child) {
+        final bool done = context.shifts.isCompleted(task.id, level.code);
+        final bool light = !p.isDark;
+        // 暖纸首页上，交班台用墨色票根；与下方青绿「今日开口」拉开层次。
+        final Color bg1 = light ? p.ink : p.surfaceRaised;
+        final Color bg2 = light
+            ? Color.lerp(p.ink, p.primaryPressed, 0.55)!
+            : Color.lerp(p.surfaceRaised, p.primary, 0.18)!;
+        final Color fg = light ? p.inkInverse : p.ink;
+        return GestureDetector(
+          key: const ValueKey<String>('home.shiftCard'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Routes.openShiftTask(context, task, level: level),
+          child: Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.xl),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: <Color>[bg1, bg2],
+              ),
+              boxShadow: AppShadow.of(context, level: 2),
+            ),
+            child: Stack(
+              children: <Widget>[
+                Positioned(
+                  right: -34,
+                  top: -44,
+                  child: Container(
+                    width: 170,
+                    height: 170,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: fade(fg, 0.09),
+                        width: 24,
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(AppSpace.xl),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: fade(p.accent, 0.22),
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.pill),
+                                border: Border.all(color: fade(p.accent, 0.45)),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Icon(
+                                    Icons.swap_horiz_rounded,
+                                    size: 14,
+                                    color: p.accent,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      handoverText(
+                                        context,
+                                        '交班台 · ${task.roleName}',
+                                        'Handover desk · ${task.roleName}',
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: context.tt.labelSmall?.copyWith(
+                                        color: p.accent,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.6,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpace.sm),
+                          Text(
+                            '${level.code} · ${shiftLevelMood(context, level)}',
+                            style: context.tt.labelSmall?.copyWith(
+                              color: fade(fg, 0.78),
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpace.lg),
+                      Text(
+                        handoverText(
+                          context,
+                          '今晚，换你来交班',
+                          'Tonight, you hand over',
+                        ),
+                        style: context.tt.displaySmall?.copyWith(
+                          color: fg,
+                          fontWeight: FontWeight.w600,
+                          height: 1.25,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpace.sm),
+                      Text(
+                        task.hook,
+                        style: context.tt.bodyLarge?.copyWith(
+                          color: fade(fg, 0.9),
+                          height: 1.6,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpace.sm),
+                      Text(
+                        handoverText(
+                          context,
+                          '${task.title} · $roleName　不录音，只看你怎么接话、怎么交班。',
+                          '${task.title} · $roleName. No recording — just how you reply and hand over.',
+                        ),
+                        style: context.tt.bodySmall?.copyWith(
+                          color: fade(fg, 0.72),
+                          height: 1.6,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpace.lg),
+                      Row(
+                        children: <Widget>[
+                          Icon(
+                            done
+                                ? Icons.check_circle_outline_rounded
+                                : Icons.edit_note_rounded,
+                            size: 17,
+                            color: fade(fg, 0.8),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              done
+                                  ? handoverText(
+                                      context,
+                                      '这一档已交过班 · 可再走一遍',
+                                      'Logged at this level · run it again',
+                                    )
+                                  : handoverText(
+                                      context,
+                                      '3 轮对话 · 1 张交班条 · 约 3 分钟',
+                                      '3 rounds · 1 handover slip · about 3 min',
+                                    ),
+                              style: context.tt.labelMedium?.copyWith(
+                                color: fade(fg, 0.82),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: fade(p.accent, 0.95),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 19,
+                              color: p.onAccent,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpace.md),
+                      GestureDetector(
+                        key: const ValueKey<String>('home.shiftDeskLink'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => Routes.openShiftDesk(context),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: fade(fg, 0.08),
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                            border: Border.all(color: fade(fg, 0.2)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Icon(
+                                Icons.grid_view_rounded,
+                                size: 14,
+                                color: fade(fg, 0.9),
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  handoverText(
+                                    context,
+                                    '值班台 · ${kShiftTasks.length} 张值班卡',
+                                    'Handover desk · ${kShiftTasks.length} cards',
+                                  ),
+                                  style: context.tt.labelSmall?.copyWith(
+                                    color: fade(fg, 0.9),
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 0.3,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 2),
+                              Icon(
+                                Icons.chevron_right_rounded,
+                                size: 16,
+                                color: fade(fg, 0.85),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

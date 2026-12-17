@@ -85,7 +85,12 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('国油双峰塔'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.textContaining('国油双峰塔').first,
+      260,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.textContaining('国油双峰塔').first);
     await tester.pumpAndSettle();
 

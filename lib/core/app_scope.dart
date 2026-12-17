@@ -9,6 +9,7 @@ import '../data/models.dart';
 import '../design/theme_presets.dart';
 import 'app_language.dart';
 import 'json_store.dart';
+import 'shift_controller.dart';
 import 'strings.dart';
 
 /// ============================================================================
@@ -784,15 +785,18 @@ class AppScope extends InheritedNotifier<Listenable> {
     required SettingsController settings,
     required LearningController learning,
     AccountController? account,
+    ShiftController? shifts,
     required Widget child,
   }) {
     // 测试里多数场景不关心账号，省略时给一个空控制器，页面不会崩。
     final AccountController resolved = account ?? AccountController();
+    final ShiftController resolvedShifts = shifts ?? ShiftController();
     return AppScope._(
       key: key,
       settings: settings,
       learning: learning,
       account: resolved,
+      shifts: resolvedShifts,
       child: child,
     );
   }
@@ -802,16 +806,23 @@ class AppScope extends InheritedNotifier<Listenable> {
     required this.settings,
     required this.learning,
     required this.account,
+    required this.shifts,
     required Widget child,
   }) : super(
           key: key,
-          notifier: Listenable.merge(<Listenable>[settings, learning, account]),
+          notifier: Listenable.merge(<Listenable>[
+            settings,
+            learning,
+            account,
+            shifts,
+          ]),
           child: child,
         );
 
   final SettingsController settings;
   final LearningController learning;
   final AccountController account;
+  final ShiftController shifts;
 
   static AppScope of(BuildContext context) {
     final AppScope? scope =
@@ -830,6 +841,8 @@ extension AppScopeContext on BuildContext {
   LearningController get learning => AppScope.of(this).learning;
 
   AccountController get account => AppScope.of(this).account;
+
+  ShiftController get shifts => AppScope.of(this).shifts;
 
   Strings get s => AppScope.of(this).settings.strings;
 
