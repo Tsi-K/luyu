@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_scope.dart';
 import '../tokens.dart';
 import 'app_button.dart';
 
@@ -40,7 +41,7 @@ class AppTopBar extends StatelessWidget {
                 ? Icons.arrow_back_ios_new_rounded
                 : Icons.arrow_back_rounded,
             onPressed: onBack ?? () => Navigator.of(context).maybePop(),
-            tooltip: '返回',
+            tooltip: context.t('common.backButton'),
           )
         : null;
 

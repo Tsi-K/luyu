@@ -18,6 +18,7 @@ import '../../design/widgets/app_dialog.dart';
 import '../../design/widgets/app_frame.dart';
 
 import '../../design/widgets/section_header.dart';
+import '../../design/widgets/text_scale_picker.dart';
 import '../../design/widgets/theme_preset_picker.dart';
 
 /// 设置：语言、外观、字号、语音识别与关于。
@@ -174,31 +175,7 @@ class SettingsPage extends StatelessWidget {
                           style: context.tt.titleSmall,
                         ),
                         const SizedBox(height: AppSpace.sm),
-                        Wrap(
-                          spacing: AppSpace.sm,
-                          runSpacing: AppSpace.xs,
-                          children: <Widget>[
-                            for (final double scale in AppTextScales.options)
-                              ChoiceChip(
-                                label: Text(_textScaleLabel(context, scale)),
-                                selected: settings.textScale == scale,
-                                onSelected: (_) => settings.setTextScale(scale),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpace.md),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(AppSpace.md),
-                          decoration: BoxDecoration(
-                            color: p.surfaceMuted,
-                            borderRadius: BorderRadius.circular(AppRadius.sm),
-                          ),
-                          child: Text(
-                            context.t('settings.textSizePreview'),
-                            style: context.tt.bodyMedium,
-                          ),
-                        ),
+                        const TextScalePicker(showPreview: true),
                       ],
                     ),
                   ),
@@ -341,15 +318,7 @@ class SettingsPage extends StatelessWidget {
 
                   const SizedBox(height: AppSpace.xl),
                   AppButton(
-                    key: const Key('settings.backToProfile'),
-                    label: context.t('settings.backToProfile'),
-                    icon: Icons.arrow_back_rounded,
-                    variant: AppButtonVariant.outline,
-                    expand: true,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
-                  const SizedBox(height: AppSpace.md),
-                  AppButton(
+                    key: const Key('settings.resetAction'),
                     label: context.t('profile.reset'),
                     icon: Icons.restart_alt_rounded,
                     variant: AppButtonVariant.danger,
@@ -372,16 +341,6 @@ class SettingsPage extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  static String _textScaleLabel(BuildContext context, double scale) {
-    if (scale == AppTextScales.large) {
-      return context.t('settings.textSizeLarge');
-    }
-    if (scale == AppTextScales.xlarge) {
-      return context.t('settings.textSizeXLarge');
-    }
-    return context.t('settings.textSizeStandard');
   }
 
   static String _languageCaption(AppLanguage lang) {

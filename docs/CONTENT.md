@@ -5,13 +5,14 @@ App 运行时只读 `assets/content/*.json`，不读 docx / xlsx。JSON 由 `too
 再跑下面的命令。
 
 ```bash
-# 只校验（CI 用；有错误时退出码 1，且不写任何 JSON）
+# 只校验内容包（有错误时退出码 1，不写内容 JSON；会更新校验报告）
 python tools/content_build.py --check
 
-# 从 xlsx 重建 JSON + 校验报告
+# 从 xlsx 重建内容 JSON + 校验报告
 python tools/content_build.py            # 读 content/source/luyu_content.xlsx
-python tools/migrate_docx.py             # 仅首次生成 docx 原始底稿；已有 xlsx 时默认拒绝覆盖
 ```
+
+运行需要 Python 3 及 `openpyxl`、`pypinyin`。`tools/migrate_docx.py` 仅用于早期 Word 底稿的一次性迁移，不属于日常流程，见〈从旧版 Word 底稿迁移〉。
 
 ## 现在的规模
 
@@ -22,7 +23,7 @@ python tools/migrate_docx.py             # 仅首次生成 docx 原始底稿；�
 | `dialogue.json` | 情景对话（问路 / 付款 / 时间 / 用餐 / 入住 / 房间 / 餐饮 / 购物 / 接机 / 打车 / 就医 / 银行） | 12 场景 / 60 回合，44 组一问多答 |
 | `oral.json` | 口语任务：随机问答 40、讲解练习 20、行程规划 3 | 63 |
 | `lexicon.json` | 词表（HSK 1–2 词汇 + 讲解关键词），拼音空格分词 | 300 |
-| `media.json` | 媒体清单：`items` 里带 `audio` / `image` 字段的路径 | — |
+| `media.json` | 媒体清单：`audio` 为内容 ID 到示范音路径的映射（当前 765 条）；`images` 为配图映射（当前为空，界面配图按条目标识由代码内映射读取） | — |
 | `manifest.json` | 内容版本号 + 各模块 id 列表（加载校验锚点） | — |
 
 合计 **684 条条目**：四个学习板块共 384 条（132 + 129 + 60 + 63），词表 300 词。构建报告在 `content/report/content_report.md`，当前 `0 错误 / 2 警告`（2 条换汇语境的人民币货币提醒；63 条口语示例答案已补齐）。分批新增语料可用 `python tools/import_v03.py` 幂等合入 xlsx。
@@ -95,15 +96,15 @@ python tools/migrate_docx.py             # 仅首次生成 docx 原始底稿；�
 | `W_SAMPLE_DRAFT` / `W_NO_SAMPLE` | 参考答案仍是草稿 / 没有参考答案 |
 | `W_RUBRIC_INCOMPLETE` / `W_NO_MUST_INCLUDE` | 评分维度不全 / 随机问答没有必说要点 |
 
-## 从 docx 重新生成
+## 从旧版 Word 底稿迁移（非日常流程）
 
-`04_作业文档/APP内容开发.docx` 的解析规则集中在 `tools/migrate_docx.py`：
+`tools/migrate_docx.py` 只保留用于早期 Word 底稿的一次性迁移，原始底稿不随仓库分发，正常维护不需要运行它；日常内容入口始终是 `content/source/luyu_content.xlsx`。脚本中的解析规则包括：
 
 - 段落里的软换行（`<w:br/>`）会拆成独立行；全角数字先归一化再剥编号。
 - 三个表格按列名认表头，不按列位置；空列补 `None` 而不是 `""`，避免等级落进出处列。
 - 讲解稿按句号/问号切句，超过 46 字再在逗号处切，优先切在「您 / 我们 / 这里」等主语前。
 - 产物：`content/source/raw.json`（解析原文，可 diff）与基础 `content/source/luyu_content.xlsx`（00–06 共 7 个 sheet）；当前工作簿另有 `07_岗位短句` 表，共 8 个 sheet。
-- **不要对现有 xlsx 重跑 `migrate_docx.py`**：它只解析 docx 的 135 条原始底稿，会覆盖后来用 `import_v03.py` 合入的增量内容与 `07_岗位短句`。脚本检测到已有 xlsx 会直接退出；确需重建底稿时先备份，再加 `--force`。
+- **不要对现有 xlsx 重跑 `migrate_docx.py`**：它只解析早期 Word 底稿，会覆盖后来用 `import_v03.py` 合入的增量内容与 `07_岗位短句`。脚本检测到已有 xlsx 会直接退出；确需重建底稿时先备份，并自行准备对应的 Word 底稿，再加 `--force`。
 
 ## 配音与示范音
 

@@ -24,6 +24,7 @@ import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/placeholders.dart';
 import '../../design/widgets/section_header.dart';
+import '../../design/widgets/text_scale_picker.dart';
 import '../../design/widgets/theme_preset_picker.dart';
 
 /// 我的：身份、学习概览、收藏与入口。
@@ -294,7 +295,7 @@ class ProfilePage extends StatelessWidget {
                       ),
                     ),
 
-                  // --- 设置入口 ------------------------------------------
+                  // --- 偏好设置（轻量控件直达，设置页由右上角齿轮进入）---
                   SectionHeader(title: context.t('profile.preferences')),
                   AppCard(
                     padding: const EdgeInsets.symmetric(
@@ -303,19 +304,22 @@ class ProfilePage extends StatelessWidget {
                     child: Column(
                       children: <Widget>[
                         AppListTile(
-                          key: const Key('profile.settingsTile'),
+                          key: const Key('profile.textSizeTile'),
                           leading: AppTileGlyph(
-                            icon: Icons.settings_outlined,
+                            icon: Icons.format_size_rounded,
                             size: 36,
                           ),
-                          title: context.t('settings.title'),
-                          subtitle: context.t('settings.subtitle'),
+                          title: context.t('profile.textSize'),
+                          subtitle: textScaleLabel(
+                            context,
+                            context.settings.textScale,
+                          ),
                           trailing: const Icon(
                             Icons.chevron_right_rounded,
                             size: 20,
                           ),
                           showDivider: true,
-                          onTap: () => Routes.openSettings(context),
+                          onTap: () => _pickTextScale(context),
                         ),
                         AppListTile(
                           leading: AppTileGlyph(
@@ -515,6 +519,58 @@ class ProfilePage extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpace.sm),
                 const ThemePresetPicker(),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// 「正文字号」快捷面板：与设置页共用 [TextScalePicker] 和同一份持久化偏好。
+  Future<void> _pickTextScale(BuildContext context) {
+    final AppPalette p = context.palette;
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: p.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+      ),
+      builder: (BuildContext ctx) {
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.lg,
+              AppSpace.lg,
+              AppSpace.lg,
+              AppSpace.md,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  context.t('profile.textSize'),
+                  style: context.tt.titleSmall,
+                ),
+                const SizedBox(height: AppSpace.xs),
+                Text(
+                  context.t('settings.textSizeHint'),
+                  style: context.tt.bodySmall?.copyWith(
+                    color: p.inkSecondary,
+                    height: 1.6,
+                  ),
+                ),
+                const SizedBox(height: AppSpace.md),
+                const TextScalePicker(showPreview: true),
+                const SizedBox(height: AppSpace.lg),
+                AppButton(
+                  key: const Key('profile.textSizeDone'),
+                  label: context.t('common.done'),
+                  expand: true,
+                  onPressed: () => Navigator.of(ctx).pop(),
+                ),
               ],
             ),
           ),

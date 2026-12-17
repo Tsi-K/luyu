@@ -200,7 +200,10 @@ void main() {
     await tester.scrollUntilVisible(
       find.byIcon(Icons.language_rounded),
       240,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find.descendant(
+        of: find.byType(AppScrollView),
+        matching: find.byType(Scrollable),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.language_rounded));

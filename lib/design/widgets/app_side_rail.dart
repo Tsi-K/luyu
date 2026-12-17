@@ -33,107 +33,121 @@ class AppSideRail extends StatelessWidget {
       ),
       child: SafeArea(
         right: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.xl,
-            AppSpace.xl + 4,
-            AppSpace.lg,
-            AppSpace.xl,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  const BrandMark(size: 38),
-                  const SizedBox(width: AppSpace.sm + 2),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          context.t('app.name'),
-                          style: context.tt.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.4,
-                            height: 1.2,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          context.t('app.subtitle'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.tt.labelSmall?.copyWith(
-                            color: p.inkMuted,
-                            fontSize: 10.5,
-                            letterSpacing: 0.2,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final double minContentHeight =
+                constraints.maxHeight > AppSpace.xl * 2
+                    ? constraints.maxHeight - AppSpace.xl * 2
+                    : 0;
+            return SingleChildScrollView(
+              key: const Key('sideRail.scroll'),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.xl,
+                AppSpace.xl + 4,
+                AppSpace.lg,
+                AppSpace.xl,
               ),
-              const SizedBox(height: AppSpace.x4l),
-              Padding(
-                padding: const EdgeInsets.only(left: AppSpace.sm + 4),
-                child: Text(
-                  context.t('nav.railLabel').toUpperCase(),
-                  style: AppType.eyebrow(p),
-                ),
-              ),
-              const SizedBox(height: AppSpace.md),
-              for (int i = 0; i < items.length; i++) ...<Widget>[
-                _SideRailItem(
-                  item: items[i],
-                  active: i == currentIndex,
-                  onTap: () => onSelect(i),
-                ),
-                const SizedBox(height: AppSpace.xs),
-              ],
-              const Spacer(),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(AppSpace.md),
-                decoration: BoxDecoration(
-                  color: p.surfaceMuted,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Icon(
-                      Icons.lock_outline_rounded,
-                      size: 15,
-                      color: p.primary,
-                    ),
-                    const SizedBox(width: AppSpace.sm),
-                    Expanded(
-                      child: Text(
-                        context.t('nav.railNote'),
-                        style: context.tt.labelSmall?.copyWith(
-                          color: p.inkSecondary,
-                          height: 1.45,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: minContentHeight),
+                child: IntrinsicHeight(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          const BrandMark(size: 38),
+                          const SizedBox(width: AppSpace.sm + 2),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  context.t('app.name'),
+                                  style: context.tt.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 1.4,
+                                    height: 1.2,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  context.t('app.subtitle'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: context.tt.labelSmall?.copyWith(
+                                    color: p.inkMuted,
+                                    fontSize: 10.5,
+                                    letterSpacing: 0.2,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpace.x4l),
+                      Padding(
+                        padding: const EdgeInsets.only(left: AppSpace.sm + 4),
+                        child: Text(
+                          context.t('nav.railLabel').toUpperCase(),
+                          style: AppType.eyebrow(p),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpace.md),
-              Padding(
-                padding: const EdgeInsets.only(left: AppSpace.sm + 4),
-                child: Text(
-                  context.t('app.tagline'),
-                  style: context.tt.labelSmall?.copyWith(
-                    color: p.inkMuted,
-                    height: 1.45,
+                      const SizedBox(height: AppSpace.md),
+                      for (int i = 0; i < items.length; i++) ...<Widget>[
+                        _SideRailItem(
+                          item: items[i],
+                          active: i == currentIndex,
+                          onTap: () => onSelect(i),
+                        ),
+                        const SizedBox(height: AppSpace.xs),
+                      ],
+                      const Spacer(),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(AppSpace.md),
+                        decoration: BoxDecoration(
+                          color: p.surfaceMuted,
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Icon(
+                              Icons.lock_outline_rounded,
+                              size: 15,
+                              color: p.primary,
+                            ),
+                            const SizedBox(width: AppSpace.sm),
+                            Expanded(
+                              child: Text(
+                                context.t('nav.railNote'),
+                                style: context.tt.labelSmall?.copyWith(
+                                  color: p.inkSecondary,
+                                  height: 1.45,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpace.md),
+                      Padding(
+                        padding: const EdgeInsets.only(left: AppSpace.sm + 4),
+                        child: Text(
+                          context.t('app.tagline'),
+                          style: context.tt.labelSmall?.copyWith(
+                            color: p.inkMuted,
+                            height: 1.45,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

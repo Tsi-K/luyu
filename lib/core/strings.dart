@@ -47,6 +47,7 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   // 通用
   'common.next': <String>['下一步', 'Next', 'Seterusnya'],
   'common.back': <String>['上一步', 'Back', 'Kembali'],
+  'common.backButton': <String>['返回', 'Back', 'Kembali'],
   'common.skip': <String>['暂时跳过', 'Skip for now', 'Langkau buat masa ini'],
   'common.start': <String>['开始学习', 'Start learning', 'Mula belajar'],
   'common.continue': <String>['继续', 'Continue', 'Teruskan'],
@@ -399,11 +400,6 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     '语言、外观、字号、语音与学习数据',
     'Language, appearance, text size, speech and data',
     'Bahasa, penampilan, saiz teks, suara dan data',
-  ],
-  'settings.backToProfile': <String>[
-    '返回“我的”',
-    'Back to Me',
-    'Kembali ke Saya',
   ],
   'settings.audio': <String>['语音 · Audio', 'Audio', 'Audio'],
   'settings.pinyin': <String>['显示拼音', 'Show pinyin', 'Tunjuk pinyin'],

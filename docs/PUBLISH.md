@@ -8,11 +8,13 @@
 
 | 触发 | 做什么 |
 | --- | --- |
-| push main | analyze + test + 构建 web；成功后部署 GitHub Pages 在线版 |
-| push tag `v*` | 额外构建 Windows 安装包 / zip、APK，创建 Release 并附四个附件 |
-| PR | 只跑 analyze + test |
+| push 到 `main` / `master` | 运行格式提示、analyze + test，并构建 Web、Windows（含安装包）与 Android；成功后部署 GitHub Pages 在线版 |
+| Pull Request | 运行与上条相同的分析、测试与三端构建校验，不创建 Release、不部署 Pages |
+| push tag `v*` | 三端构建通过后创建 Release 并附四个附件；不部署 Pages |
 
-Release 正文取同名 `docs/release-notes-<tag>.md`，资产名固定（固定下载链接不随版本变化）：
+手动触发 `workflow_dispatch` 会运行分析、测试与三端构建；在 `main` / `master` 上触发时也会部署在线版，但不创建 Release。仓库的 `paths-ignore` 会跳过只改动 `docs/**` 或 `*.md` 的分支 push，因此仅在主分支改文档不会触发重新部署；需要更新在线版时请确认 `main` 上有代码或资源改动并查看 Actions 结果。
+
+Release 正文取对应版本的 `docs/release-notes-<tag>.md`（例如 tag `v0.6.3` 对应 `docs/release-notes-v0.6.3.md`）；发布前请确认同名文件存在。未匹配到时工作流会回退到现有发布说明中字典序最后一份，不能当作目标版本的发布说明。资产名固定（固定下载链接不随版本变化）：
 
 - `luyu-android.apk` — Android 安装包（首次安装需允许「未知来源」）
 - `luyu-windows-setup.exe` — Windows 安装包（Inno Setup，推荐；安装在当前用户目录，可建开始菜单 / 桌面快捷方式）
@@ -29,13 +31,13 @@ Release 正文取同名 `docs/release-notes-<tag>.md`，资产名固定（固定
 ## 2. 发新版本
 
 ```bash
-cd app-dev
-# 1) 改内容：改 content/source/luyu_content.xlsx → python tools/content_build.py
-# 2) 改版本号：pubspec.yaml version 与 lib/core/app_meta.dart version 保持一致
-# 3) 写 docs/release-notes-<tag>.md
-git add -A && git commit -m "feat: v0.2.0 ..."
-git tag -a v0.2.0 -m "v0.2.0"
-git push origin main v0.2.0
+# 在仓库根目录执行；下列 vX.Y.Z 需替换为实际版本号
+# 1) 如需更新内容：编辑 content/source/luyu_content.xlsx，再运行 python tools/content_build.py
+# 2) 同步修改 pubspec.yaml 的 version 与 lib/core/app_meta.dart 的 AppMeta.version
+# 3) 先写好 docs/release-notes-vX.Y.Z.md 并提交，再创建、推送同名标签
+git add -A && git commit -m "release: vX.Y.Z"
+git tag -a vX.Y.Z -m "vX.Y.Z"
+git push origin main vX.Y.Z
 ```
 
 tag 一推，四个附件与 Release 页面都由 Actions 生成，不需要本地 Flutter 环境。Windows 安装包由 CI 在 `windows-latest` 上安装 Inno Setup 后调用 `windows/installer/luyu_setup.iss` 生成（版本号取自 `pubspec.yaml`）。

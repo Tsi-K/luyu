@@ -1,0 +1,160 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:luyu/app.dart';
+import 'package:luyu/content/content_repository.dart';
+import 'package:luyu/core/app_language.dart';
+import 'package:luyu/core/app_scope.dart';
+import 'package:luyu/design/widgets/app_frame.dart';
+import 'package:luyu/design/widgets/app_side_rail.dart';
+import 'package:luyu/features/profile/profile_page.dart';
+import 'package:luyu/features/settings/settings_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// v0.6.4 桌面端健壮性回归：
+///   - 较长译文 + 大字号下，首页岗位短句卡的底部信息不横向溢出；
+///   - 矮窗口 + 大字号下，侧栏整体可滚动且不再纵向溢出；
+///   - 自绘顶栏的返回提示随界面语言切换。
+const String _accountJson = '{"name":"阿明","city":"吉隆坡","level":"A1",'
+    '"createdAt":"2026-01-01T00:00:00.000"}';
+
+Widget _app() {
+  return LuyuApp(
+    askProfile: false,
+    repository: ContentRepository(
+      loader: (String path) async => File(path).readAsStringSync(),
+    ),
+  );
+}
+
+Future<void> _pumpApp(WidgetTester tester, Size size) async {
+  SharedPreferences.setMockInitialValues(<String, Object>{
+    'luyu.account.v1': _accountJson,
+    'luyu.onboarded.v1': true,
+  });
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(_app());
+  await tester.pumpAndSettle();
+}
+
+Future<void> _openProfile(WidgetTester tester) async {
+  final Finder rail = find.byType(AppSideRail);
+  await tester.tap(find.descendant(of: rail, matching: find.text('我的')));
+  await tester.pumpAndSettle();
+}
+
+SettingsController _settingsOf(WidgetTester tester) {
+  return AppScope.of(tester.element(find.byType(ProfilePage))).settings;
+}
+
+void main() {
+  testWidgets('宽屏英文/马来文大字号：首页岗位短句信息完整可见且无溢出', (
+    WidgetTester tester,
+  ) async {
+    await _pumpApp(tester, const Size(1280, 800));
+    await _openProfile(tester);
+    final SettingsController settings = _settingsOf(tester);
+
+    for (final AppLanguage language in <AppLanguage>[
+      AppLanguage.en,
+      AppLanguage.ms,
+    ]) {
+      settings.setLanguage(language);
+      settings.setTextScale(AppTextScales.xlarge);
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppSideRail),
+          matching:
+              find.text(language.nativeLabel == 'English' ? 'Home' : 'Utama'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull,
+          reason: '$language xlarge 首页不应有 RenderFlex 溢出');
+
+      // 岗位短句卡在桌面右栏；滚动后确认底部进度文案与「练」入口都存在。
+      await tester.scrollUntilVisible(
+        find.text(language == AppLanguage.en
+            ? 'Guide · Job phrases'
+            : 'Pemandu · Frasa pekerjaan'),
+        260,
+        scrollable: find
+            .descendant(
+              of: find.byType(AppScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(
+          find.textContaining(
+              language == AppLanguage.en ? '0/6 practised' : '0/6 dilatih'),
+          findsWidgets);
+    }
+  });
+
+  testWidgets('1280×560 马来文特大字号：侧栏可滚动，导航仍可用且无溢出', (
+    WidgetTester tester,
+  ) async {
+    await _pumpApp(tester, const Size(1280, 560));
+    await _openProfile(tester);
+    final SettingsController settings = _settingsOf(tester);
+    settings.setLanguage(AppLanguage.ms);
+    settings.setTextScale(AppTextScales.xlarge);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull, reason: '矮窗口下侧栏根布局不应纵向溢出');
+
+    final Finder railScroll = find.byKey(const Key('sideRail.scroll'));
+    expect(railScroll, findsOneWidget);
+    await tester.drag(railScroll, const Offset(0, 260));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    // 底部被滚动出来后仍能切回首页。
+    await tester.scrollUntilVisible(
+      find.descendant(
+          of: find.byType(AppSideRail), matching: find.text('Utama')),
+      80,
+      scrollable: find.descendant(
+        of: find.byType(AppSideRail),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.tap(
+      find.descendant(
+          of: find.byType(AppSideRail), matching: find.text('Utama')),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('自绘顶栏返回按钮提示使用当前界面语言', (
+    WidgetTester tester,
+  ) async {
+    await _pumpApp(tester, const Size(1280, 800));
+    await _openProfile(tester);
+    await tester.tap(find.byKey(const Key('profile.settingsAction')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsOneWidget);
+    expect(find.byTooltip('返回'), findsOneWidget);
+
+    final SettingsController settings = AppScope.of(
+      tester.element(find.byType(SettingsPage)),
+    ).settings;
+    settings.setLanguage(AppLanguage.en);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Back'), findsOneWidget);
+    expect(find.byTooltip('返回'), findsNothing);
+
+    settings.setLanguage(AppLanguage.ms);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Kembali'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

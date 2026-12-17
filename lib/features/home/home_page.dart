@@ -523,14 +523,16 @@ class _RolePhrasesCard extends StatelessWidget {
               const SizedBox(height: AppSpace.xs),
               Row(
                 children: <Widget>[
-                  Text(
-                    context.tn(
-                      'rolePhrases.levelDone',
-                      <String, String>{'done': '$done', 'total': '$total'},
+                  Expanded(
+                    child: Text(
+                      context.tn(
+                        'rolePhrases.levelDone',
+                        <String, String>{'done': '$done', 'total': '$total'},
+                      ),
+                      style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
                     ),
-                    style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: AppSpace.sm),
                   TextButton(
                     onPressed: () =>
                         Routes.openRolePhrases(context, roleId: roleId),
