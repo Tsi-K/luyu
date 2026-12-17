@@ -394,6 +394,17 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Grades (smooth / okay / again)',
     'Gred (lancar / sederhana / ulang)',
   ],
+  'settings.title': <String>['设置', 'Settings', 'Tetapan'],
+  'settings.subtitle': <String>[
+    '语言、外观、字号、语音与学习数据',
+    'Language, appearance, text size, speech and data',
+    'Bahasa, penampilan, saiz teks, suara dan data',
+  ],
+  'settings.backToProfile': <String>[
+    '返回“我的”',
+    'Back to Me',
+    'Kembali ke Saya',
+  ],
   'settings.audio': <String>['语音 · Audio', 'Audio', 'Audio'],
   'settings.pinyin': <String>['显示拼音', 'Show pinyin', 'Tunjuk pinyin'],
   'settings.pinyinHint': <String>[

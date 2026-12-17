@@ -15,6 +15,7 @@ import '../../content/content_repository.dart';
 import '../../content/content_scope.dart';
 import '../../core/router.dart';
 import '../../design/tokens.dart';
+import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_empty_state.dart';
@@ -62,6 +63,14 @@ class ProfilePage extends StatelessWidget {
               title: account?.name ?? context.t('account.none'),
               border: false,
               back: !embedded,
+              actions: <Widget>[
+                AppIconButton(
+                  key: const Key('profile.settingsAction'),
+                  icon: Icons.settings_outlined,
+                  tooltip: context.t('settings.title'),
+                  onPressed: () => Routes.openSettings(context),
+                ),
+              ],
             ),
             Expanded(
               child: AppScrollView(
@@ -294,6 +303,21 @@ class ProfilePage extends StatelessWidget {
                     child: Column(
                       children: <Widget>[
                         AppListTile(
+                          key: const Key('profile.settingsTile'),
+                          leading: AppTileGlyph(
+                            icon: Icons.settings_outlined,
+                            size: 36,
+                          ),
+                          title: context.t('settings.title'),
+                          subtitle: context.t('settings.subtitle'),
+                          trailing: const Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                          ),
+                          showDivider: true,
+                          onTap: () => Routes.openSettings(context),
+                        ),
+                        AppListTile(
                           leading: AppTileGlyph(
                             icon: Icons.language_rounded,
                             size: 36,
@@ -370,16 +394,6 @@ class ProfilePage extends StatelessWidget {
                           style: context.tt.bodySmall?.copyWith(
                             color: p.inkSecondary,
                             height: 1.75,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpace.md),
-                        GestureDetector(
-                          onTap: () => Routes.openSettings(context),
-                          child: Text(
-                            '${context.t('profile.reset')} →',
-                            style: context.tt.labelMedium?.copyWith(
-                              color: p.danger,
-                            ),
                           ),
                         ),
                       ],

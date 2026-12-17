@@ -71,10 +71,12 @@ class SettingsPage extends StatelessWidget {
         child: Column(
           children: <Widget>[
             AppTopBar(
-              title: context.t('profile.title'),
-              subtitle: '设置 · Settings · Tetapan',
+              eyebrow: context.t('profile.title'),
+              title: context.t('settings.title'),
+              subtitle: context.t('settings.subtitle'),
               back: true,
               border: false,
+              onBack: () => Navigator.of(context).maybePop(),
             ),
             Expanded(
               child: AppScrollView(
@@ -338,6 +340,15 @@ class SettingsPage extends StatelessWidget {
                   ),
 
                   const SizedBox(height: AppSpace.xl),
+                  AppButton(
+                    key: const Key('settings.backToProfile'),
+                    label: context.t('settings.backToProfile'),
+                    icon: Icons.arrow_back_rounded,
+                    variant: AppButtonVariant.outline,
+                    expand: true,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                  const SizedBox(height: AppSpace.md),
                   AppButton(
                     label: context.t('profile.reset'),
                     icon: Icons.restart_alt_rounded,
