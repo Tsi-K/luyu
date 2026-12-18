@@ -995,7 +995,7 @@ String? _androidNativeLibraryDirectory() {
 ///
 /// Android installs extracted native libraries under
 /// `/data/app/.../lib/arm64/libllama.so` (the app sets
-/// `android:extractNativeLibs="true"` so ggml's directory scan can find the
+/// `android.packaging.jniLibs.useLegacyPackaging = true` so ggml's directory scan can find the
 /// CPU backend modules). Entries ending in ` (deleted)` are ignored.
 String? extractAndroidNativeLibDirFromMaps(String mapsText) {
   final RegExp mapLine = RegExp(r'^\S+\s+\S+\s+\S+\s+\S+\s+\S+\s+(/.*)$');

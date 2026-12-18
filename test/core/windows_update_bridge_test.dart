@@ -235,10 +235,13 @@ void main() {
       expect(result.ok, isTrue);
       expect(result.code, 'ok');
       expect(result.message, contains('trusted_source'));
-      expect(harness.verifiedPaths, <String>[installerPath()]);
+      // 生产桥会 canonicalize（解析 Windows 8.3 短路径），断言也要与实际一致。
+      final String canonicalInstallerPath =
+          await File(installerPath()).resolveSymbolicLinks();
+      expect(harness.verifiedPaths, <String>[canonicalInstallerPath]);
       expect(harness.events, <String>['verify', 'register', 'launch']);
       expect(harness.launches, hasLength(1));
-      expect(harness.launches.single.executable, installerPath());
+      expect(harness.launches.single.executable, canonicalInstallerPath);
       expect(
         harness.launches.single.arguments,
         WindowsInstallerPolicy.forInAppUpdate().launchArguments,

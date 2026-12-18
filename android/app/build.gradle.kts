@@ -14,6 +14,15 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // 端侧大模型的 Android CPU 后端是独立 .so 插件；legacy packaging 会在安装时
+    // 解压 jniLibs 到 nativeLibraryDir，ggml 才能按目录扫描并 dlopen 最佳后端。
+    // AGP 9 禁止在清单中显式写 android:extractNativeLibs="true"，必须用这里的 DSL。
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "my.luyu.luyu"

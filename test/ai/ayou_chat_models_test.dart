@@ -106,7 +106,7 @@ void main() {
       );
     });
 
-    test('未解压 APK 直接映射时返回 null（因此清单必须 extractNativeLibs=true）', () {
+    test('未解压 APK 直接映射时返回 null（因此需启用 jniLibs.useLegacyPackaging）', () {
       const String maps = '''
 7b10000000-7b10001000 r-xp 00000000 fd:05 7 /data/app/~~abc==/my.luyu.luyu-xyz==/base.apk
 ''';

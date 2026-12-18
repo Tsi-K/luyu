@@ -7,11 +7,10 @@
     <!-- 应用内更新：下载完成的 APK 交给系统安装器；Android 8+ 还需用户在系统设置中
          为本应用开启「安装未知应用」。FileProvider 只暴露缓存目录下的 updates/。 -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
-    <!-- 端侧大模型的 ggml CPU 后端是独立的 libggml-cpu-android_*.so，由 ggml 在
-         nativeLibraryDir 中扫描并 dlopen。必须让安装器把 APK 内的 .so 解压到该目录；
-         若直接从未解压 APK 映射，ggml 的目录扫描找不到 CPU 后端。 -->
+    <!-- 端侧大模型的 ggml CPU 后端是独立的 libggml-cpu-android_*.so，需要安装时解压到
+         nativeLibraryDir。AGP 9 要求用 build.gradle.kts 的 jniLibs.useLegacyPackaging
+         设置，不能在这里显式写 extractNativeLibs=true。 -->
     <application
-        android:extractNativeLibs="true"
         android:label="旅语 Luyu"
         android:name="${applicationName}"
         android:icon="@drawable/launcher_icon">
