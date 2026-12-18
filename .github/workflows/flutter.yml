@@ -177,7 +177,22 @@ jobs:
         run: python tools/verify_android_ai_runtime.py
 
       - name: Build APK (release)
-        run: flutter build apk --release
+        shell: bash
+        run: |
+          set +e
+          flutter build apk --release > "$RUNNER_TEMP/apk-build.log" 2>&1
+          code=$?
+          tail -n 120 "$RUNNER_TEMP/apk-build.log"
+          if [ "$code" -ne 0 ]; then
+            while IFS= read -r line; do
+              line="${line//%/%25}"
+              line="${line//$'\r'/%0D}"
+              if [ -n "$line" ]; then
+                echo "::error title=Android APK build::$line"
+              fi
+            done < <(grep -E "FAILURE:|What went wrong|Execution failed|Caused by:|error:|Could not|> Task .* FAILED|A failure occurred|>: " "$RUNNER_TEMP/apk-build.log" | tail -n 25)
+          fi
+          exit "$code"
 
       # 防回归：APK 必须带齐 arm64-v8a 的 10 个 AI 运行时库（ELF AArch64 /
       # 16KB 对齐 / 依赖仅系统库或同目录库）以及许可证 assets；不得混入其它 ABI。
