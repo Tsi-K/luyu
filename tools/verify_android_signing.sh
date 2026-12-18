@@ -52,14 +52,14 @@ printf '%s\n' "$OUTPUT"
 if [ "$VERIFY_EXIT" -ne 0 ]; then
   fail "apksigner exited ${VERIFY_EXIT}: ${OUTPUT}"
 fi
-# apksigner --print-certs 的 SHA-256 是证书 DER 的指纹（小写十六进制）；忽略大小写比较。
-if ! printf '%s\n' "$OUTPUT" | grep -qiE "^Signer #[0-9]+ certificate SHA-256 digest: ${EXPECTED_SHA256}$"; then
-  ACTUAL="$(printf '%s\n' "$OUTPUT" | grep -iE '^Signer #[0-9]+ certificate SHA-256 digest:' | tr '\n' ';' || true)"
-  fail "APK signer does not match pinned Luyu certificate. Expected=${EXPECTED_SHA256}; actual=${ACTUAL:-none}"
-fi
-# 只要有一个 signer 不是期望证书也拒绝（防止多签名包混入）。
-SIGNER_COUNT="$(printf '%s\n' "$OUTPUT" | grep -cE '^Signer #[0-9]+ certificate SHA-256 digest:' || true)"
-if [ "$SIGNER_COUNT" -ne 1 ]; then
-  fail "expected exactly 1 APK signer, found ${SIGNER_COUNT}. ${OUTPUT}"
+# apksigner --print-certs 的 SHA-256 是证书 DER 的指纹。不同 build-tools
+# 版本的行前缀 / 空格略有差异，因此只匹配证书摘要字段并提取 64 位十六进制，
+# 不依赖整行格式；仍须有且仅有一个 256 位摘要（防止多签名包混入）。
+SIGNER_LINES="$(printf '%s\n' "$OUTPUT" | grep -iE 'certificate SHA-256 digest' || true)"
+SIGNER_COUNT="$(printf '%s\n' "$SIGNER_LINES" | grep -c '[0-9a-fA-F]\{64\}' || true)"
+ACTUAL="$(printf '%s\n' "$SIGNER_LINES" | grep -oE '[0-9a-fA-F]{64}' | tr 'A-F' 'a-f' | sort -u | tr '\n' ';' || true)"
+ACTUAL="${ACTUAL%;}"
+if [ "$SIGNER_COUNT" -ne 1 ] || [ "$ACTUAL" != "$EXPECTED_SHA256" ]; then
+  fail "APK signer does not match pinned Luyu certificate. Expected=${EXPECTED_SHA256}; signers=${SIGNER_COUNT}; actual=${ACTUAL:-none}; apksigner=${APKSIGNER}; output=$(printf '%s' "$OUTPUT" | head -c 1600)"
 fi
 echo "OK: APK signer matches pinned Luyu release certificate (SHA-256 ${EXPECTED_SHA256})."
