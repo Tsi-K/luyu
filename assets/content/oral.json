@@ -34,7 +34,7 @@
         "en": "I'd like two adult tickets; how much in ringgit?",
         "ms": "Saya nak beli dua tiket dewasa, berapa ringgit?"
       },
-      "level": "A1",
+      "level": "A2",
       "sampleAnswer": "大人的门票一张二十马币，两张一共四十马币。",
       "mustInclude": [],
       "targetSec": 45,
@@ -57,7 +57,7 @@
         "en": "Could you make this souvenir a bit cheaper?",
         "ms": "Bolehkah cenderamata ini harga lebih murah sedikit?"
       },
-      "level": "A1",
+      "level": "A2",
       "sampleAnswer": "不好意思，这个价格已经很便宜了，不能再便宜了。",
       "mustInclude": [],
       "targetSec": 45,
@@ -103,7 +103,7 @@
         "en": "How much is a bowl of bak kut teh and two portions of satay in ringgit?",
         "ms": "Berapa ringgit semangkuk bak kut teh dan dua hidangan satay?"
       },
-      "level": "A1",
+      "level": "A2",
       "sampleAnswer": "一碗肉骨茶十五马币，两份沙爹二十马币，一共三十五马币。",
       "mustInclude": [],
       "targetSec": 45,
@@ -222,7 +222,7 @@
         "en": "Excuse me, what time does the next train to Kuala Lumpur leave?",
         "ms": "Maaf, pukul berapa kereta api terawal ke Kuala Lumpur bertolak?"
       },
-      "level": "A1",
+      "level": "A2",
       "sampleAnswer": "最近的一趟火车是早上九点半出发。",
       "mustInclude": [],
       "targetSec": 45,
@@ -360,7 +360,7 @@
         "en": "Could you recommend some local drinks?",
         "ms": "Bolehkah cadangkan beberapa minuman tempatan?"
       },
-      "level": "A1",
+      "level": "A2",
       "sampleAnswer": "我推荐拉茶、白咖啡和椰子水，都很好喝。",
       "mustInclude": [],
       "targetSec": 45,
@@ -383,7 +383,7 @@
         "en": "I like seafood; could you recommend a seafood restaurant?",
         "ms": "Saya suka makanan laut, bolehkah cadangkan restoran makanan laut?"
       },
-      "level": "A1",
+      "level": "A2",
       "sampleAnswer": "我知道一家海鲜餐厅，他们的螃蟹和烤鱼特别好吃。",
       "mustInclude": [],
       "targetSec": 45,
@@ -406,7 +406,7 @@
         "en": "Excuse me, is there a good Nyonya restaurant?",
         "ms": "Maaf, adakah restoran masakan Nyonya yang sedap?"
       },
-      "level": "A1",
+      "level": "A2",
       "sampleAnswer": "前面那家娘惹菜餐厅很好吃，环境也不错。",
       "mustInclude": [],
       "targetSec": 45,
@@ -464,7 +464,7 @@
         "en": "Merdeka Square",
         "ms": "Dataran Merdeka"
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "独立广场在吉隆坡市中心，面积有 8.2 公顷。这里见证了马来西亚独立的历史，现在经常在这里举行国家庆典。",
       "mustInclude": [
         "8.2公顷",
@@ -567,7 +567,7 @@
         "en": "Pinang Peranakan Mansion",
         "ms": "Rumah Agam Peranakan Pulau Pinang"
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "欢迎来到槟城侨生博物馆！。这里是《小娘惹》等影视作品的取景地。这座博物馆已经有一百多年的历史了，建筑融合了中式、西式和马来风格。您可以看到西式的地砖、玻璃窗、中式的屏风和马来的木雕。房子保存得很好，还有很多传统的衣服、首饰和碗盘，还展示了食物和点心。参观以后，您会更加了解南洋华人的历史。",
       "mustInclude": [
         "取景地",
@@ -600,7 +600,7 @@
         "en": "Bak Kut Teh",
         "ms": "Bak kut teh"
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "肉骨茶是马来西亚很有名的一道菜，虽然名字里有“茶”，但其实是一道汤。它的主要材料是排骨，加上多种药材和香料，慢慢煮成汤。汤的味道有一点甜，也有药香，很多人说喝了身体很舒服。吃的时候，可以配油条和米饭，也可以喝一杯热茶。早上吃肉骨茶最好，很多当地人喜欢一家人在早上一起吃。如果你来到马来西亚，一定要尝一尝这道传统美食。",
       "mustInclude": [
         "汤",
@@ -635,7 +635,7 @@
         "en": "Satay",
         "ms": "Satay"
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "沙爹是马来西亚非常受欢迎的烤肉串，在夜市和路边摊都能看到。它的香味很远就能闻到。做法是把鸡肉、牛肉或羊肉切成小块，用竹签串起来，放在炭火上烤。烤好以后，外面有一点焦，里面还是很嫩。吃的时候要蘸花生酱，味道又香又甜，还有一点辣。很多人喜欢一边吃沙爹，一边喝冰水。沙爹不贵，做得也快，可以在夜市买几串尝尝。",
       "mustInclude": [
         "烤肉串",
@@ -670,7 +670,7 @@
         "en": "Nyonya cuisine",
         "ms": "Masakan Nyonya"
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "娘惹菜是马来西亚很有特色的菜，融合了中国菜和马来菜，形成了自己的味道。娘惹指的是华人和马来人结婚后生的女儿。娘惹菜常用的材料有椰浆、辣椒和香料，所以味道又酸又辣，也很香。比如椰浆饭、叻沙，都是大家喜欢的娘惹菜。在槟城和马六甲，你可以吃到最传统的娘惹菜。如果你喜欢口味丰富的菜，娘惹菜一定不会让你失望。",
       "mustInclude": [
         "融合菜",
@@ -705,7 +705,7 @@
         "en": "Musang King durian",
         "ms": "Durian Musang King"
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "猫山王榴莲是马来西亚最有名的水果，很多人叫它“水果之王”。它主要长在彭亨州，个头不算大，但是果肉很厚，颜色黄黄的。猫山王的味道很香，也很甜，吃一口就很难忘记。不过，它的气味很重，坐飞机和坐地铁的时候不能带。新鲜猫山王的价格比较高，一年里只有几个月能吃到最好的。如果你喜欢水果，一定要在马来西亚尝一尝猫山王。",
       "mustInclude": [
         "水果之王",
@@ -738,7 +738,7 @@
         "en": "Pewter",
         "ms": "Barang timah"
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "锡器是马来西亚有名的手工艺品，其中最出名的是雪兰莪的锡器。锡是一种亮亮的金属，不容易生锈，所以做出来的杯子、盘子和花瓶可以用很久。马来西亚的锡器很有名，工人会把花纹刻在上面，看起来很漂亮，也很有当地特色。锡器不便宜，但是很实用，适合买回家送给家人和朋友。在吉隆坡的商店里，你可以看到很多锡器。如果你喜欢特别又实用的礼物，锡器是一个很好的选择。",
       "mustInclude": [
         "手工艺品",
@@ -771,7 +771,7 @@
         "en": "We are two people on a one-week holiday in Malaysia. We both love diving and water activities and enjoy spicy food. We'd like to visit Semporna or Kota Kinabalu and spend a day or two shopping at malls. Starting from Kuala Lumpur.",
         "ms": "Kami berdua bercuti seminggu di Malaysia. Kami sangat suka menyelam dan aktiviti air, serta suka makanan pedas. Kami ingin ke Semporna atau Kota Kinabalu dan ingin membeli-belah di pusat beli-belah selama satu dua hari. Bertolak dari Kuala Lumpur."
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "你们好！根据两位的需求，我为你们安排了七天的行程。第一天，从吉隆坡飞往亚庇，下午在丹绒亚路海滩看日落。第二天，去东姑阿都拉曼国家公园浮潜，体验水上项目。第三天，参加跳岛游，看看珊瑚和鱼群。第四天，飞往仙本那，为潜水做准备。第五天，在仙本那出海深潜。第六天，返回吉隆坡，去商场购物。第七天，自由活动后送机。饮食方面，我会推荐一些辣的本地美食。全程住宿和交通按照中等预算安排。",
       "mustInclude": [],
       "targetSec": 120,
@@ -808,7 +808,7 @@
         "en": "We are three history majors; two of us are allergic to seafood. We want to learn about Malaysia's history but have a limited budget. Three days in Malaysia in total, starting from Kuala Lumpur.",
         "ms": "Kami tiga pelajar jurusan sejarah, dua rakan alah kepada makanan laut. Kami ingin mengetahui sejarah Malaysia tetapi bajet terhad. Melancong selama 3 hari di Malaysia, bertolak dari Kuala Lumpur."
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "同学们好！我为你们安排了三天的吉隆坡历史文化之旅。第一天，参观国家博物馆，了解马来西亚的历史。第二天，上午去独立广场和苏丹阿都沙末大厦，下午参观占美清真寺。第三天，逛茨厂街和中央艺术坊，然后送机。考虑到预算不多，我们住经济型酒店，多坐公共交通。因为有两位同学对海鲜过敏，我会避开海鲜，推荐海南鸡饭、肉骨茶和印度煎饼等平价美食。",
       "mustInclude": [],
       "targetSec": 120,
@@ -844,7 +844,7 @@
         "en": "We are two adults and one child, mainly here to taste Malaysian food; the child loves sweets. Five days in Malaysia in total, starting from Kota Kinabalu.",
         "ms": "Kami dua orang dewasa dan seorang kanak-kanak, tujuan utama mencuba makanan Malaysia; kanak-kanak suka makanan manis. Kami berada di Malaysia selama 5 hari, bertolak dari Kota Kinabalu."
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "你们好！我给你们一家三口安排了五天的亚庇美食之旅。第一天，到达亚庇后休息，晚上去加雅街夜市品尝沙爹和烤海鲜。第二天，带孩子去巧克力店和甜品店，尝尝榴莲雪糕和甜点。第三天，去市场买新鲜水果，中午吃海南鸡饭和肉骨茶。第四天，参加娘惹糕点制作体验。第五天，自由购物后送机。因为带着小朋友，行程安排得比较轻松，也会多准备一些甜食。全程按照中等预算安排。",
       "mustInclude": [],
       "targetSec": 120,
@@ -879,7 +879,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A1",
+      "level": "A2",
       "sampleAnswer": "接机的司机在到达出口等我，他手里举着写有我名字的牌子。找不到的话，可以打他的电话。",
       "mustInclude": [
         "出口",
@@ -906,7 +906,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A1",
+      "level": "A2",
       "sampleAnswer": "请出示护照和预订确认单，另外需要交一点押金。",
       "mustInclude": [
         "护照",
@@ -933,7 +933,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A1",
+      "level": "A2",
       "sampleAnswer": "通常下午 2 点可以入住，第二天中午 12 点前退房。",
       "mustInclude": [
         "下午",
@@ -1194,7 +1194,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A1",
+      "level": "A2",
       "sampleAnswer": "药店就在马路对面，那里有退烧药，我可以带您去。",
       "mustInclude": [
         "对面",
@@ -1220,7 +1220,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A1",
+      "level": "A2",
       "sampleAnswer": "门诊通常早上 8 点开门，晚上有急诊，是 24 小时都开。",
       "mustInclude": [
         "早上",
@@ -1246,7 +1246,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A2",
+      "level": "A1",
       "sampleAnswer": "观景台门票大概是 100 马币一张，建议您到售票处或者网上确认一下。",
       "mustInclude": [
         "大概",
@@ -1272,7 +1272,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A1",
+      "level": "A2",
       "sampleAnswer": "有的，学生买票有优惠，记得带上学生证。",
       "mustInclude": [
         "有",
@@ -1298,7 +1298,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A1",
+      "level": "A2",
       "sampleAnswer": "吉隆坡这几天很热，下午经常下雨，出门记得带伞。",
       "mustInclude": [
         "很热",
@@ -1432,7 +1432,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "可以改到明天，不过可能要收一点手续费。",
       "mustInclude": [
         "改到明天",
@@ -1458,7 +1458,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "槟城的壁画街在乔治市的老街里，墙上画着很多有趣的壁画。很多游客会来这里拍照，慢慢走可以逛一个下午。",
       "mustInclude": [
         "壁画",
@@ -1489,7 +1489,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "极乐寺在槟城亚依淡，是马来西亚很有名的佛教寺庙，已经有一百多年的历史。寺里的万佛塔和观音像值得一看，来这里参观的人很多。",
       "mustInclude": [
         "一百多年",
@@ -1520,7 +1520,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "马六甲的红屋在市中心，是荷兰殖民时期留下的建筑，墙面都是红色的。红屋旁边就是广场，很多人来这里拍照，晚上的灯光也很漂亮。",
       "mustInclude": [
         "红色",
@@ -1551,7 +1551,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "鸡场街是马六甲很有名的老街，两边都是老房子和小店。每到周末晚上这里会变成夜市，可以吃到很多当地美食。",
       "mustInclude": [
         "夜市",
@@ -1582,7 +1582,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "椰浆饭是马来西亚的国民美食，米饭用椰浆煮，香味很浓。通常配辣酱、花生、鸡蛋和黄瓜，很多人的早餐就是它。",
       "mustInclude": [
         "椰浆",
@@ -1613,7 +1613,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "槟城叻沙的汤底是鱼汤，味道酸辣，非常开胃。里面放的是米线，加上洋葱和薄荷，吃起来很香。",
       "mustInclude": [
         "鱼汤",
@@ -1644,7 +1644,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "拉茶是马来西亚茶室常见的饮料，用红茶和炼乳调成。师傅会把茶在两个杯子之间来回拉，倒出来的茶有很多泡沫，喝起来又香又滑。",
       "mustInclude": [
         "拉茶",
@@ -1675,7 +1675,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "峇迪是马来西亚传统的蜡染布料，上面有很多漂亮的花纹。它可以做成衬衫、围巾和裙子，颜色鲜艳，很有当地特色。",
       "mustInclude": [
         "蜡染",
@@ -1706,7 +1706,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "峇都丁宜海滩是槟城最热闹的海滩之一。这里的海水和沙滩很适合休闲，傍晚可以看日落、吹海风，也可以散步。海滩边有水上活动，晚上的夜市也值得逛一逛。玩水时请留意安全标志，贵重物品最好留在酒店。",
       "mustInclude": [
         "最热闹",
@@ -1739,7 +1739,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A2",
+      "level": "B1",
       "sampleAnswer": "我们现在来到的是马六甲的法摩沙堡。这座城堡是16世纪葡萄牙人建造的，现在只留下一座古城门，叫圣地亚哥城门。从城门往山上走，就是圣保罗教堂的遗址。上山要爬台阶，记得穿舒服的鞋。",
       "mustInclude": [
         "16世纪",

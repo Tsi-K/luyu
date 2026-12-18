@@ -40,18 +40,19 @@ void main() {
     await tester.tap(find.text('场景课'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Pre-A1 · 起步'), findsOneWidget);
+    expect(find.text('A1 · 入门'), findsOneWidget);
     expect(find.text('等级说明'), findsOneWidget);
     await tester.tap(find.text('等级说明'));
     await tester.pumpAndSettle();
 
     expect(find.text('分级标准'), findsOneWidget);
-    expect(find.text('Pre-A1'), findsWidgets);
-    expect(find.text('起步'), findsOneWidget);
     expect(find.text('A1'), findsWidgets);
     expect(find.text('入门'), findsOneWidget);
     expect(find.text('A2'), findsWidgets);
     expect(find.text('基础'), findsOneWidget);
+    expect(find.text('B1'), findsWidgets);
+    expect(find.text('进阶'), findsOneWidget);
+    expect(find.text('Pre-A1'), findsNothing);
     await tester.tap(find.text('知道了'));
     await tester.pumpAndSettle();
     expect(find.text('分级标准'), findsNothing);
@@ -99,10 +100,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('导游 / 领队'), findsOneWidget);
-    expect(find.text('Pre-A1 · 起步'), findsOneWidget);
-    expect(find.text('请跟我走。'), findsWidgets);
     expect(find.text('A1 · 入门'), findsOneWidget);
+    expect(find.text('请跟我走。'), findsWidgets);
     expect(find.text('A2 · 基础'), findsOneWidget);
+    expect(find.text('B1 · 进阶'), findsOneWidget);
 
     await tester.tap(find.text('请跟我走。').first);
     await tester.pumpAndSettle();

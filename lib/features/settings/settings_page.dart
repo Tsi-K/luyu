@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../audio/asr/clip_recognizer.dart';
 import '../../audio/audio_port.dart';
 import '../../audio/audio_scope.dart';
 import '../../audio/recognizer_port.dart';
+import 'asr_model_panel.dart';
 import '../../content/content_scope.dart';
 import '../../core/app_language.dart';
 import '../../core/app_meta.dart';
@@ -183,7 +185,7 @@ class SettingsPage extends StatelessWidget {
                   // --- 语音 -------------------------------------------------
                   SectionHeader(
                     title: context.t('settings.audio'),
-                    subtitle: '跟读只在本机浏览器内完成，不上传',
+                    subtitle: '朗读、识别与录音练习',
                   ),
                   AppCard(
                     padding: const EdgeInsets.all(AppSpace.lg),
@@ -569,6 +571,9 @@ class _RecognitionBlockState extends State<_RecognitionBlock> {
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     final SettingsController settings = context.settings;
+    final RecognizerPort? recognizer = AudioScope.maybeOf(context)?.recognizer;
+    final ClipRecognizer? clipRecognizer =
+        recognizer is ClipRecognizer ? recognizer : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -587,47 +592,53 @@ class _RecognitionBlockState extends State<_RecognitionBlock> {
           ),
         ),
         const SizedBox(height: AppSpace.sm),
-        Row(
-          children: <Widget>[
-            AppButton(
-              label: context.t(
-                _probing ? 'settings.asrProbing' : 'settings.asrProbe',
+        if (clipRecognizer != null) ...<Widget>[
+          // 端侧离线识别：模型下载 / 切换 / 进度 / 错误都在这一块里。
+          OnDeviceAsrModelPanel(recognizer: clipRecognizer),
+        ] else ...<Widget>[
+          // 旧系统识别实现（Fake / 兼容路径）：保留原来的本机检测按钮。
+          Row(
+            children: <Widget>[
+              AppButton(
+                label: context.t(
+                  _probing ? 'settings.asrProbing' : 'settings.asrProbe',
+                ),
+                icon: Icons.hearing_rounded,
+                variant: AppButtonVariant.outline,
+                onPressed: _probing ? null : _probe,
               ),
-              icon: Icons.hearing_rounded,
-              variant: AppButtonVariant.outline,
-              onPressed: _probing ? null : _probe,
-            ),
-            if (_available != null) ...<Widget>[
-              const SizedBox(width: AppSpace.sm),
-              Expanded(
-                child: Row(
-                  children: <Widget>[
-                    Icon(
-                      _available!
-                          ? Icons.check_circle_rounded
-                          : Icons.error_outline_rounded,
-                      size: 18,
-                      color: _available! ? p.success : p.inkMuted,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        context.t(
-                          _available!
-                              ? 'settings.asrAvailable'
-                              : 'settings.asrUnavailable',
-                        ),
-                        style: context.tt.labelSmall?.copyWith(
-                          color: _available! ? p.inkSecondary : p.inkMuted,
+              if (_available != null) ...<Widget>[
+                const SizedBox(width: AppSpace.sm),
+                Expanded(
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        _available!
+                            ? Icons.check_circle_rounded
+                            : Icons.error_outline_rounded,
+                        size: 18,
+                        color: _available! ? p.success : p.inkMuted,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          context.t(
+                            _available!
+                                ? 'settings.asrAvailable'
+                                : 'settings.asrUnavailable',
+                          ),
+                          style: context.tt.labelSmall?.copyWith(
+                            color: _available! ? p.inkSecondary : p.inkMuted,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
-        ),
+          ),
+        ],
       ],
     );
   }

@@ -94,6 +94,11 @@ jobs:
       - name: Build Windows (release)
         run: flutter build windows --release
 
+      # 0.8.0 起桌面端带端侧语音识别运行时，缺 DLL / 资源时在 CI 直接失败
+      - name: Verify Windows bundle
+        shell: pwsh
+        run: ./tools/verify_windows_bundle.ps1
+
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup -y --no-progress
@@ -201,6 +206,8 @@ jobs:
           cd dist/web && zip -qr ../../luyu-web.zip . && cd ../..
           cd dist/windows && zip -qr ../../luyu-windows.zip . && cd ../..
           mv dist/android/app-release.apk dist/android/luyu-android.apk
+          unzip -l luyu-windows.zip | grep -q 'sherpa-onnx-c-api.dll'
+          unzip -l luyu-windows.zip | grep -q 'onnxruntime.dll'
           ls -lh *.zip dist/android/*.apk dist/windows-installer/*.exe
 
       - name: Read release notes

@@ -7,11 +7,14 @@ import 'package:luyu/app.dart';
 import 'package:luyu/content/content_repository.dart';
 import 'package:luyu/core/app_scope.dart';
 import 'package:luyu/design/widgets/app_chrome.dart';
+import 'package:luyu/features/academy/academy_catalog.dart';
+import 'package:luyu/features/academy/academy_models.dart';
 import 'package:luyu/features/handover/shift_catalog.dart';
 import 'package:luyu/features/handover/shift_desk_page.dart';
 import 'package:luyu/features/handover/shift_engine.dart';
 import 'package:luyu/features/handover/shift_models.dart';
 import 'package:luyu/features/handover/shift_task_page.dart';
+import 'package:luyu/features/academy/stage_player_page.dart';
 import 'package:luyu/features/home/home_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -121,7 +124,7 @@ List<ShiftChunk> _solveRound(ShiftSession session) {
 }
 
 void main() {
-  testWidgets('手机端：首页进入交班台，三轮回话、交班条与档案完整走通', (
+  testWidgets('手机端：经典交班任务（旧版直接入口）三轮回话、交班条与档案完整走通', (
     WidgetTester tester,
   ) async {
     await _pumpApp(tester, const Size(414, 896));
@@ -149,13 +152,15 @@ void main() {
     }
     expect(shadow.submitHandover().accepted, isTrue);
 
-    final Finder homeCard =
-        find.byKey(const ValueKey<String>('home.shiftCard'));
-    await _reveal(tester, homeCard, _homeScroll());
-    await tester.tap(homeCard);
+    // 0.8.0 起首页交班卡进入新通关体系；旧版值班卡页面保留为历史实战界面，
+    // 这里直接推入以继续保护三轮回话、交接单与旧档案兼容性。
+    Navigator.of(tester.element(find.byType(HomePage))).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => ShiftTaskPage(task: task, initialLevel: level),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.byType(ShiftTaskPage), findsOneWidget);
-    expect(find.byType(ShiftDeskPage), findsNothing);
 
     for (int r = 0; r < roundPicks.length; r++) {
       for (final String id in roundPicks[r]) {
@@ -221,19 +226,15 @@ void main() {
     await tester.tap(backToDesk);
     await tester.pumpAndSettle();
     expect(find.byType(ShiftDeskPage), findsOneWidget);
-    expect(find.textContaining('已交出去 1 张交班条'), findsOneWidget);
-    final Finder doneCard = find.byKey(
-      ValueKey<String>('shift.task.${task.id}'),
-    );
-    await _reveal(tester, doneCard, _deskScroll());
-    expect(
-      find.descendant(of: doneCard, matching: find.text('再走一遍')),
-      findsOneWidget,
-    );
+    final Finder archive = find.textContaining('已交出去 1 张交班条');
+    await _reveal(tester, archive, _deskScroll());
+    expect(archive, findsOneWidget);
+    // 旧交班条仍是可回看的历史；新的星级进度由 AcademyController 管理。
+    expect(find.byType(ShiftDeskPage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('宽屏：首页交班卡可进值班台，切换档位会换掉可用话块', (
+  testWidgets('宽屏：首页卡片直达推荐阶段，值班图入口可打开双线地图', (
     WidgetTester tester,
   ) async {
     await _pumpApp(tester, const Size(1280, 800), account: _accountA0);
@@ -245,19 +246,41 @@ void main() {
     );
     await _reveal(tester, deskLink, _homeScroll());
     expect(homeCard, findsOneWidget);
-    expect(find.textContaining('3 张值班卡'), findsWidgets);
+    expect(find.textContaining('打开通关图'), findsWidgets);
 
     await tester.tap(deskLink);
     await tester.pumpAndSettle();
     expect(find.byType(ShiftDeskPage), findsOneWidget);
-    for (final ShiftTask task in kShiftTasks) {
-      final Finder card = find.byKey(ValueKey<String>('shift.task.${task.id}'));
-      await _reveal(tester, card, _deskScroll());
-      expect(
-        card,
-        findsOneWidget,
+    // 双线地图：岗位线八个站点与地点线五座城都在同一张图里。
+    for (final JourneyNode node in kJobNodes) {
+      final Finder chip = find.byKey(
+        ValueKey<String>('desk.job.${node.id.split('.').last}'),
       );
+      await _reveal(tester, chip, _deskScroll());
+      expect(chip, findsOneWidget);
     }
+    // 首访只有各自路线的第一站解锁；其余站可以点开看目标与解锁条件。
+    expect(
+        find.byKey(const ValueKey<String>('shift.deskStart')), findsOneWidget);
+    final Finder dining = find.byKey(const ValueKey<String>('desk.job.dining'));
+    await _reveal(tester, dining, _deskScroll(), up: true);
+    await tester.tap(dining);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('desk.station.job.dining')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('先通过「酒店入住」'), findsOneWidget);
+    final Finder penang =
+        find.byKey(const ValueKey<String>('desk.place.penang'));
+    await _reveal(tester, penang, _deskScroll(), up: true);
+    await tester.tap(penang);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('desk.station.place.penang')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('先通过「吉隆坡」'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.tap(
@@ -269,28 +292,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ShiftDeskPage), findsNothing);
 
+    // 0.8.0：首页整张深色卡直接进入阿游推荐的下一阶段，而不是先停在节点目录。
     await _reveal(tester, homeCard, _homeScroll(), up: true);
+    expect(find.textContaining('南洋通关'), findsWidgets);
     await tester.tap(homeCard);
     await tester.pumpAndSettle();
-    expect(find.byType(ShiftTaskPage), findsOneWidget);
-
-    // 账号是 A0；初始只应拿到 tier0 的整句，切到 A2 后换成压缩句与半句。
-    final Finder a0Chip = find.byKey(const ValueKey<String>('shift.level.A0'));
-    await _reveal(tester, a0Chip, _taskScroll());
-    expect(a0Chip, findsOneWidget);
-    final ShiftTask task = _guideTask();
-    final ShiftChunk laterChunk = task.rounds.first.chunks.firstWhere(
-      (ShiftChunk c) => !ShiftLevel.a0.allowsTier(c.tier),
-    );
-    Finder chunkKey(ShiftChunk c) =>
-        find.byKey(ValueKey<String>('shift.chunk.${c.id}'));
-
-    final Finder a2Chip = find.byKey(const ValueKey<String>('shift.level.A2'));
-    await _reveal(tester, a2Chip, _taskScroll());
-    await tester.tap(a2Chip);
-    await tester.pumpAndSettle();
-    await _reveal(tester, chunkKey(laterChunk), _taskScroll());
-    expect(chunkKey(laterChunk), findsOneWidget);
+    expect(find.byType(StagePlayerPage), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('stage.option.0')), findsOneWidget);
+    expect(find.text('六步闯关'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -318,12 +327,14 @@ void main() {
       more: <String, Object>{'luyu.shifts.v1': seeded},
     );
 
-    final Finder homeCard =
-        find.byKey(const ValueKey<String>('home.shiftCard'));
-    await _reveal(tester, homeCard, _homeScroll());
-    expect(find.textContaining('这一档已交过班'), findsOneWidget);
+    // 旧版交班档案仍由 ShiftController 读回，供经典值班卡与旧记录回看；
+    // 新首页卡不再以“是否在旧版交过班”作为主状态。
+    expect(
+      AppScope.of(tester.element(find.byType(HomePage))).shifts.records,
+      hasLength(1),
+    );
+    expect(find.textContaining('下一站'), findsWidgets);
 
-    // 首页值班卡整张仍可直接进这一班；值班台入口单独可点。
     final Finder deskLink = find.byKey(
       const ValueKey<String>('home.shiftDeskLink'),
     );
@@ -331,14 +342,16 @@ void main() {
     await tester.tap(deskLink);
     await tester.pumpAndSettle();
     expect(find.byType(ShiftDeskPage), findsOneWidget);
-    expect(find.textContaining('已交出去 1 张交班条'), findsOneWidget);
-    final Finder doneCard =
-        find.byKey(const ValueKey<String>('shift.task.guide-rain'));
-    await _reveal(tester, doneCard, _deskScroll());
-    expect(
-      find.descendant(of: doneCard, matching: find.text('再走一遍')),
-      findsOneWidget,
+    final Finder archive = find.textContaining('已交出去 1 张交班条');
+    await _reveal(tester, archive, _deskScroll());
+    expect(archive, findsOneWidget);
+    await _reveal(
+      tester,
+      find.byKey(const ValueKey<String>('desk.station.job.pickup')),
+      _deskScroll(),
+      up: true,
     );
+    expect(find.text('机场接机'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

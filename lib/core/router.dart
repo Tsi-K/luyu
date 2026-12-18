@@ -4,6 +4,16 @@ import '../content/content_models.dart';
 import '../content/content_schema.dart';
 import '../core/app_scope.dart';
 import '../features/board/board_page.dart';
+import '../features/academy/academy_home_page.dart';
+import '../features/academy/academy_models.dart';
+import '../features/academy/culture_bridge_page.dart';
+import '../features/academy/foundation_catalog.dart';
+import '../features/academy/foundation_pages.dart';
+import '../features/academy/journey_node_page.dart';
+import '../features/academy/legacy_handover_page.dart';
+import '../features/academy/review_page.dart';
+import '../features/academy/roleplay_pages.dart';
+import '../features/academy/stage_player_page.dart';
 import '../features/courses/courses_page.dart';
 import '../features/courses/scenario_page.dart';
 import '../features/detail/content_detail_page.dart';
@@ -49,6 +59,14 @@ class Routes {
   static const String rolePhrases = '/role-phrases';
   static const String shiftDesk = '/handover-desk';
   static const String shiftTask = '/handover-task';
+  static const String academy = '/academy';
+  static const String academyNode = '/academy/node';
+  static const String academyStage = '/academy/stage';
+  static const String academyRolePlay = '/academy/roleplay';
+  static const String academyCulture = '/academy/culture';
+  static const String academyReview = '/academy/review';
+  static const String academyFoundation = '/academy/foundation';
+  static const String academyLegacyHandover = '/academy/legacy-handover';
 
   static Route<T> _material<T>(Widget page, String name) {
     return MaterialPageRoute<T>(
@@ -125,6 +143,91 @@ class Routes {
 
   static Future<void> openShiftDesk(BuildContext context) {
     return Navigator.of(context).push<void>(shiftDeskRoute());
+  }
+
+  // --- 南洋通关 · 阿游伴学（0.8.0）-------------------------------------------
+  /// 完整学习总览：两条地图线、每日任务、徽章与学习报告。
+  static Future<void> openAcademy(BuildContext context) {
+    return Navigator.of(context).push<void>(
+      _material<void>(const AcademyHomePage(), academy),
+    );
+  }
+
+  /// 错题本空状态里的「去闯关」：回到通关图/总览。
+  static Future<void> openJourney(BuildContext context) =>
+      openAcademy(context);
+
+  static Future<void> openJourneyNode(BuildContext context, JourneyNode node) {
+    return Navigator.of(context).push<void>(
+      _material<void>(JourneyNodePage(node: node), '$academyNode/${node.id}'),
+    );
+  }
+
+  static Future<void> openStage(
+    BuildContext context,
+    JourneyNode node,
+    JourneyStage stage,
+  ) {
+    return Navigator.of(context).push<void>(
+      _material<void>(
+        StagePlayerPage(node: node, stage: stage),
+        '$academyStage/${stage.id}',
+      ),
+    );
+  }
+
+  static Future<void> openRolePlay(BuildContext context) {
+    return Navigator.of(context).push<void>(
+      _material<void>(const RolePlayPage(), academyRolePlay),
+    );
+  }
+
+  static Future<void> openRolePlayMission(
+    BuildContext context,
+    RolePlayMission mission,
+  ) {
+    return Navigator.of(context).push<void>(
+      _material<void>(
+        RolePlayMissionPage(mission: mission),
+        '$academyRolePlay/${mission.id}',
+      ),
+    );
+  }
+
+  static Future<void> openCultureBridge(BuildContext context) {
+    return Navigator.of(context).push<void>(
+      _material<void>(const CultureBridgePage(), academyCulture),
+    );
+  }
+
+  static Future<void> openReview(BuildContext context) {
+    return Navigator.of(context).push<void>(
+      _material<void>(const ReviewPage(), academyReview),
+    );
+  }
+
+  /// 经典交班台：0.7.0 三张值班卡的综合实战回访入口。
+  static Future<void> openLegacyHandover(BuildContext context) {
+    return Navigator.of(context).push<void>(
+      _material<void>(const LegacyHandoverPage(), academyLegacyHandover),
+    );
+  }
+
+  static Future<void> openFoundation(
+    BuildContext context, {
+    FoundationLesson? lesson,
+  }) {
+    if (lesson == null) {
+      return Navigator.of(context).push<void>(
+        _material<void>(const FoundationPage(), academyFoundation),
+      );
+    }
+    return Navigator.of(context).push<void>(
+      _material<void>(
+        FoundationLessonPage(lesson: lesson),
+        '$academyFoundation/${lesson.id}',
+      ),
+    );
   }
 
   static Future<void> openShiftTask(

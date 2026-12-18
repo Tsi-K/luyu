@@ -35,7 +35,7 @@ class ShiftLevelPicker extends StatelessWidget {
             for (final ShiftLevel item in ShiftLevel.values)
               AppChoiceChip(
                 key: ValueKey<String>('shift.level.${item.code}'),
-                label: '${item.code} · ${shiftLevelMood(context, item)}',
+                label: '${item.cefrCode} · ${shiftLevelMood(context, item)}',
                 selected: item == level,
                 onTap: () => onChanged(item),
               ),
@@ -155,7 +155,8 @@ class ShiftBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     if (fromGuest) {
-      final String initial = guestName.isEmpty ? '客' : guestName.substring(0, 1);
+      final String initial =
+          guestName.isEmpty ? '客' : guestName.substring(0, 1);
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -345,7 +346,8 @@ class ShiftSeal extends StatelessWidget {
         width: size,
         height: size,
         child: CustomPaint(
-          painter: _SealPainter(ink: ink, fill: p.isDark ? p.surface : p.surface),
+          painter:
+              _SealPainter(ink: ink, fill: p.isDark ? p.surface : p.surface),
           child: Center(
             child: Text(
               handoverText(context, '交\n班', 'DONE'),
@@ -353,7 +355,8 @@ class ShiftSeal extends StatelessWidget {
               style: context.tt.titleMedium?.copyWith(
                 color: ink,
                 fontWeight: FontWeight.w700,
-                height: handoverText(context, '1.15', '1.0') == '1.15' ? 1.15 : 1.0,
+                height:
+                    handoverText(context, '1.15', '1.0') == '1.15' ? 1.15 : 1.0,
                 letterSpacing: 2,
               ),
             ),

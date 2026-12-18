@@ -6,6 +6,7 @@ import '../../content/scene_photo.dart';
 import '../../content/content_scope.dart';
 import '../../core/app_scope.dart';
 import '../../core/level_guide.dart';
+import '../../core/proficiency.dart';
 import '../../core/router.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
@@ -217,7 +218,8 @@ class _CoursesPageState extends State<CoursesPage> {
                       padding:
                           const EdgeInsets.symmetric(horizontal: AppSpace.page),
                       children: <Widget>[
-                        for (final String level in <String>['A0', 'A1', 'A2'])
+                        for (final String level
+                            in CefrLevel.ordered.map((CefrLevel l) => l.code))
                           Padding(
                             padding: const EdgeInsets.only(right: AppSpace.sm),
                             child: AppChoiceChip(

@@ -42,6 +42,27 @@ git push origin main vX.Y.Z
 
 tag 一推，四个附件与 Release 页面都由 Actions 生成，不需要本地 Flutter 环境。Windows 安装包由 CI 在 `windows-latest` 上安装 Inno Setup 后调用 `windows/installer/luyu_setup.iss` 生成（版本号取自 `pubspec.yaml`）。
 
+### Windows 桌面包校验（0.8.0 起）
+
+端侧语音识别依赖 `sherpa_onnx_windows` 随插件提供的两枚原生库：`sherpa-onnx-c-api.dll`（C API）与 `onnxruntime.dll`（推理运行时，2.0.4 包内为 1.28.2）。Flutter 的 Windows 插件 CMake 会把它们拷到 `luyu.exe` 同目录，安装版与免安装压缩包都会带上；**不能只分发 exe**。两枚 DLL 必须与 exe 同目录，Windows 才不会加载 `System32` 里可能存在的旧版 `onnxruntime.dll`。
+
+CI 在 `flutter build windows --release` 之后、Inno Setup 之前运行 `tools/verify_windows_bundle.ps1`，检查：
+
+- 可执行文件、Flutter 引擎、AOT 快照与 Flutter 资源齐全；
+- `sherpa-onnx-c-api.dll`、`onnxruntime.dll` 存在且大小正常，并打印运行时文件版本；
+- `data/flutter_assets/assets/audio` 至少 700 条示范音、`assets/images` 至少 20 张配图随包；
+- `luyu-windows.zip` 打包后再次确认两枚识别运行时 DLL 在压缩包内。
+
+本地复现（需要 Windows + Visual Studio C++ 工具链）：
+
+```powershell
+flutter pub get
+flutter build windows --release
+pwsh -File tools/verify_windows_bundle.ps1
+```
+
+识别**模型**（默认 Paraformer-small 约 82 MB，可选 SenseVoice 约 240 MB）不随安装包、不进 git，首次使用时由 App 流式下载并做 SHA-256 校验，保存在 `%APPDATA%\Luyu\Luyu\asr_models\<模型 id>\`；下载一次后可离线识别，覆盖升级与卸载应用都不会清掉模型。可通过 `--dart-define=LUYU_ASR_MIRROR=https://your.mirror` 指定自建镜像。
+
 ## 3. 仓库设置（一次配好即可）
 
 - Settings → Pages：Source 选「GitHub Actions」。
@@ -55,5 +76,6 @@ tag 一推，四个附件与 Release 页面都由 Actions 生成，不需要本�
 | Release 作业失败 `Resource not accessible by integration` | Actions 权限只读 | 第 3 节改为读写 |
 | Pages 作业失败 `Get Pages site failed` | Pages 没启用或 Source 不是 Actions | 第 3 节设置 |
 | Windows 本地 `flutter build windows` 报 symlink 权限 | 未开开发者模式 | 设置 → 隐私和安全性 → 开发者选项；或直接用 CI 产物 |
+| `Verify Windows bundle` 报缺少 `sherpa-onnx-c-api.dll` / `onnxruntime.dll` | 依赖未拉取、生成插件列表过期，或运行时未随包 | 删除 `build/windows` 后重新 `flutter pub get` + `flutter build windows --release`；确认 `windows/flutter/generated_plugins.cmake` 的 `FLUTTER_FFI_PLUGIN_LIST` 含 `sherpa_onnx_windows` 后重跑校验脚本 |
 | Windows 安装包没有生成 | 本机未安装 Inno Setup 6，或 `ISCC.exe` 不在默认目录 | 安装 Inno Setup 6 后运行 `ISCC.exe /DAppVersion=<版本> windows\installer\luyu_setup.iss`；或直接用 CI 产物 |
 | 下载页仍指向旧版本 | Pages 未重新部署或浏览器缓存 | 等 main 分支 Pages 作业结束后强刷下载页；下载按钮始终指向 `releases/latest` |

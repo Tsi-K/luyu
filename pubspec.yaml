@@ -1,17 +1,18 @@
 name: luyu
 description: "旅语 Lǚyǔ — 面向马来西亚文旅从业者的职业中文学习 App（离线优先，含学习路线、内容练习与发布流水线）。"
 publish_to: "none"
-version: 0.7.0+23
+version: 0.8.0+24
 
 environment:
-  sdk: ">=3.3.0 <4.0.0"
-  flutter: ">=3.19.0"
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
 
 # 依赖策略：状态管理用 ChangeNotifier + InheritedWidget（零第三方状态库）；
 # 仅引入录音、播放、识别、持久化等能力插件，测试通过端口接口注入 Fake。
 # 详见 README「依赖策略」。
 dependencies:
   audioplayers: ^6.8.1
+  crypto: ^3.0.6
   flutter:
     sdk: flutter
   flutter_tts: ^4.2.5
@@ -19,6 +20,9 @@ dependencies:
   path_provider: ^2.1.6
   record: ^7.2.0
   shared_preferences: ^2.5.3
+  # 端侧离线语音识别：sherpa-onnx 官方 Dart/Flutter 绑定（Windows/Android/iOS/Web 等）。
+  # 原生库随插件分发，识别模型不随包内置，首次使用时由 App 下载到本机。
+  sherpa_onnx: 2.0.4
   speech_to_text: 7.5.0
   url_launcher: ^6.3.1
 

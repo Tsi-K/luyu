@@ -7,8 +7,9 @@ class ContentSchema {
 
   static const int version = 1;
 
-  /// 三档难度。A0 单句跟读 / A1 问答 / A2 段落讲解。
-  static const Set<String> levels = <String>{'A0', 'A1', 'A2'};
+  /// CEFR 三级任务难度：A1 入门 / A2 基础 / B1 进阶。定级依据见
+  /// docs/LEVEL_FRAMEWORK.md；零基础启蒙内容在 A1 入门营内，不另设等级。
+  static const Set<String> levels = <String>{'A1', 'A2', 'B1'};
 
   static const Set<String> boardIds = <String>{
     'expressions',

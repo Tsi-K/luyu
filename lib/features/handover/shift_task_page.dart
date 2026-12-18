@@ -244,16 +244,6 @@ class _ShiftTaskPageState extends State<ShiftTaskPage> {
           );
         },
       ),
-      if (_session.awaitingHandover) ...<Widget>[
-        const SizedBox(height: AppSpace.lg),
-        _SavedNote(
-          text: handoverText(
-            context,
-            '交班条只保存在这台设备里，不会上传。',
-            'Handover slips stay on this device and are never uploaded.',
-          ),
-        ),
-      ],
     ];
   }
 
@@ -619,22 +609,6 @@ class _ShiftTaskPageState extends State<ShiftTaskPage> {
   }
 }
 
-class _SavedNote extends StatelessWidget {
-  const _SavedNote({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    return Text(
-      text,
-      textAlign: TextAlign.center,
-      style: context.tt.bodySmall?.copyWith(color: p.inkMuted, height: 1.5),
-    );
-  }
-}
-
 /// 记住「为什么这张值班卡在这里」：客人和场景事实先摆出来，再进对话。
 class _BriefCard extends StatelessWidget {
   const _BriefCard({
@@ -738,8 +712,8 @@ class _BriefCard extends StatelessWidget {
             Text(
               handoverText(
                 context,
-                '已按 ${level.code} 重新开始这一班；之前的对话和交班条不会记入档案。',
-                'Restarted this shift at ${level.code}; the earlier run was not logged.',
+                '已按 ${level.cefrCode} 重新开始这一班；之前的对话和交班条不会记入档案。',
+                'Restarted this shift at ${level.cefrCode}; the earlier run was not logged.',
               ),
               key: const ValueKey<String>('shift.levelResetHint'),
               style: context.tt.bodySmall?.copyWith(color: p.clay),
@@ -1261,7 +1235,7 @@ class _DoneHero extends StatelessWidget {
                         border: Border.all(color: fade(fg, 0.22)),
                       ),
                       child: Text(
-                        '${level.code} · ${shiftLevelMood(context, level)}',
+                        '${level.cefrCode} · ${shiftLevelMood(context, level)}',
                         style: context.tt.labelSmall?.copyWith(
                           color: fg,
                           fontWeight: FontWeight.w600,

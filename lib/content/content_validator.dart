@@ -268,7 +268,7 @@ class ContentValidator {
   static void _checkLevel(
       String level, String path, List<ContentIssue> issues) {
     if (!ContentSchema.isValidLevel(level)) {
-      _error(issues, 'E_LEVEL_UNKNOWN', path, '难度只能是 A0/A1/A2，实际是 $level');
+      _error(issues, 'E_LEVEL_UNKNOWN', path, '难度只能是 A1/A2/B1，实际是 $level');
     }
   }
 

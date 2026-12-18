@@ -92,10 +92,14 @@ ShiftTask _testTask() {
       ),
     ],
     handoverFields: <ShiftHandoverField>[
-      _field('f0', '行李', when: 'luggage', whenText: '已帮客人送行李。', unlessText: '客人自己提行李。'),
-      _field('f1', '行李备注', when: 'luggage', whenText: '行李送上五楼。', unlessText: '行李没有送上楼。'),
-      _field('f2', '叫醒', when: 'wake', whenText: '明早七点叫醒。', unlessText: '没有约叫醒。'),
-      _field('f3', '叫醒备注', when: 'wake', whenText: '已登记七点叫醒。', unlessText: '不用登记叫醒。'),
+      _field('f0', '行李',
+          when: 'luggage', whenText: '已帮客人送行李。', unlessText: '客人自己提行李。'),
+      _field('f1', '行李备注',
+          when: 'luggage', whenText: '行李送上五楼。', unlessText: '行李没有送上楼。'),
+      _field('f2', '叫醒',
+          when: 'wake', whenText: '明早七点叫醒。', unlessText: '没有约叫醒。'),
+      _field('f3', '叫醒备注',
+          when: 'wake', whenText: '已登记七点叫醒。', unlessText: '不用登记叫醒。'),
     ],
     completionLine: '这一班交出去了。',
   );
@@ -155,7 +159,8 @@ List<ShiftChunk>? _solveRound(ShiftSession session) {
     final Set<String> tags = <String>{
       for (final ShiftChunk c in combo) ...c.tags,
     };
-    if (round.requiredTags.every((ShiftRequirement r) => tags.contains(r.tag))) {
+    if (round.requiredTags
+        .every((ShiftRequirement r) => tags.contains(r.tag))) {
       return combo;
     }
   }
@@ -169,9 +174,12 @@ void main() {
     final ShiftSession a1 = ShiftSession(task: task, level: ShiftLevel.a1);
     final ShiftSession a2 = ShiftSession(task: task, level: ShiftLevel.a2);
 
-    expect(a0.availableChunks.map((ShiftChunk c) => c.id), <String>['a0', 'x0', 'c0']);
-    expect(a1.availableChunks.map((ShiftChunk c) => c.id), containsAll(<String>['a0', 'g1', 'x0', 'c0', 'c1']));
-    expect(a2.availableChunks.map((ShiftChunk c) => c.id), <String>['g1', 'c1']);
+    expect(a0.availableChunks.map((ShiftChunk c) => c.id),
+        <String>['a0', 'x0', 'c0']);
+    expect(a1.availableChunks.map((ShiftChunk c) => c.id),
+        containsAll(<String>['a0', 'g1', 'x0', 'c0', 'c1']));
+    expect(
+        a2.availableChunks.map((ShiftChunk c) => c.id), <String>['g1', 'c1']);
     expect(ShiftLevel.fromCode('A0'), ShiftLevel.a0);
     expect(ShiftLevel.fromCode('a2'), ShiftLevel.a2);
     expect(ShiftLevel.fromCode('A1'), ShiftLevel.a1);
@@ -182,7 +190,8 @@ void main() {
   });
 
   test('组合上限与取消选择', () {
-    final ShiftSession session = ShiftSession(task: _testTask(), level: ShiftLevel.a0);
+    final ShiftSession session =
+        ShiftSession(task: _testTask(), level: ShiftLevel.a0);
     expect(session.toggleChunk('a0'), isTrue);
     expect(session.toggleChunk('x0'), isTrue);
     expect(session.toggleChunk('c0'), isFalse);
@@ -196,7 +205,8 @@ void main() {
   });
 
   test('禁止标签整轮不通过，撤销后顾问提示清空', () {
-    final ShiftSession session = ShiftSession(task: _testTask(), level: ShiftLevel.a1);
+    final ShiftSession session =
+        ShiftSession(task: _testTask(), level: ShiftLevel.a1);
     session.toggleChunk('a0');
     session.toggleChunk('x0');
     final ShiftSubmitResult bad = session.submitRound();
@@ -217,12 +227,14 @@ void main() {
     expect(session.messages[2].text, '麻烦你了。');
     expect(session.messages[3].text, '还有别的事吗？');
     expect(session.messages.length, 4);
-    expect(session.notes, containsAll(<String>['已问候客人。', '客人明天赶早班机。', '客人自己提行李。']));
+    expect(session.notes,
+        containsAll(<String>['已问候客人。', '客人明天赶早班机。', '客人自己提行李。']));
     expect(session.pathTags, <String>{'greet'});
   });
 
   test('缺少必需功能会给出缺项并留在本轮', () {
-    final ShiftSession session = ShiftSession(task: _testTask(), level: ShiftLevel.a1);
+    final ShiftSession session =
+        ShiftSession(task: _testTask(), level: ShiftLevel.a1);
     session.toggleChunk('c1');
     final ShiftSubmitResult result = session.submitRound();
     expect(result.accepted, isFalse);
@@ -236,7 +248,8 @@ void main() {
   });
 
   test('带可选动作的路径会改变客人回答、便笺和交班条', () {
-    final ShiftSession session = ShiftSession(task: _testTask(), level: ShiftLevel.a1);
+    final ShiftSession session =
+        ShiftSession(task: _testTask(), level: ShiftLevel.a1);
     session.toggleChunk('g1');
     expect(session.submitRound().accepted, isTrue);
     expect(session.notes, contains('已安排行李。'));
@@ -276,7 +289,8 @@ void main() {
   });
 
   test('没有做过的可选动作会让交班条对应栏变成「对不上」', () {
-    final ShiftSession session = ShiftSession(task: _testTask(), level: ShiftLevel.a0);
+    final ShiftSession session =
+        ShiftSession(task: _testTask(), level: ShiftLevel.a0);
     session.toggleChunk('a0');
     expect(session.submitRound().accepted, isTrue);
     session.toggleChunk('bye0');
@@ -309,7 +323,8 @@ void main() {
   });
 
   test('A2 不能碰 tier0 的起步句', () {
-    final ShiftSession session = ShiftSession(task: _testTask(), level: ShiftLevel.a2);
+    final ShiftSession session =
+        ShiftSession(task: _testTask(), level: ShiftLevel.a2);
     expect(session.toggleChunk('a0'), isFalse);
     expect(session.toggleChunk('bye0'), isFalse);
     expect(session.toggleChunk('g1'), isTrue);
@@ -325,12 +340,15 @@ void main() {
         final ShiftSession session = ShiftSession(task: task, level: level);
         for (int r = 0; r < task.rounds.length; r++) {
           final List<ShiftChunk>? combo = _solveRound(session);
-          expect(combo, isNotNull, reason: '${task.id} ${level.code} 第 ${r + 1} 轮无解');
+          expect(combo, isNotNull,
+              reason: '${task.id} ${level.code} 第 ${r + 1} 轮无解');
           for (final ShiftChunk chunk in combo!) {
             expect(session.toggleChunk(chunk.id), isTrue);
           }
           final ShiftSubmitResult result = session.submitRound();
-          expect(result.accepted, isTrue, reason: '${task.id} ${level.code} 第 ${r + 1} 轮：${result.message}');
+          expect(result.accepted, isTrue,
+              reason:
+                  '${task.id} ${level.code} 第 ${r + 1} 轮：${result.message}');
         }
         expect(session.awaitingHandover, isTrue);
 
@@ -339,7 +357,8 @@ void main() {
               .where((ShiftHandoverOption o) => o.matches(session.pathTags))
               .toList();
           expect(matches.length, 1,
-              reason: '${task.id} ${level.code} / ${field.id} 正确选项数量 ${matches.length}');
+              reason:
+                  '${task.id} ${level.code} / ${field.id} 正确选项数量 ${matches.length}');
           session.selectHandover(field.id, matches.single.id);
         }
         final ShiftSubmitResult handover = session.submitHandover();
@@ -347,10 +366,14 @@ void main() {
             reason: '${task.id} ${level.code} 交班条：${handover.wrongFields}');
         expect(session.completed, isTrue);
         expect(session.handoverFields.length, 4, reason: task.id);
-        expect(session.handoverFields.every((ShiftHandoverField f) => f.options.length >= 2), isTrue);
+        expect(
+            session.handoverFields
+                .every((ShiftHandoverField f) => f.options.length >= 2),
+            isTrue);
         final record = session.buildRecord();
         expect(record.fields.length, 4);
-        expect(record.fields.every((ShiftRecordField f) => f.text.isNotEmpty), isTrue);
+        expect(record.fields.every((ShiftRecordField f) => f.text.isNotEmpty),
+            isTrue);
         expect(session.notes, isNotEmpty, reason: task.id);
         expect(session.messages.length, 9, reason: '${task.id} 应有三轮完整对话');
       }

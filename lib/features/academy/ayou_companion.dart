@@ -1,0 +1,187 @@
+import 'academy_catalog.dart';
+import 'academy_controller.dart';
+import 'academy_models.dart';
+
+/// 阿游的引导动作：桌宠与首页卡片共用。
+enum AyouAction { journey, review, roleplay, culture, foundation }
+
+class AyouDailyItem {
+  const AyouDailyItem({
+    required this.key,
+    required this.zh,
+    required this.en,
+    required this.ms,
+    required this.done,
+    required this.action,
+  });
+
+  final String key;
+  final String zh;
+  final String en;
+  final String ms;
+  final bool done;
+  final AyouAction action;
+}
+
+class AyouAdvice {
+  const AyouAdvice({
+    required this.zh,
+    required this.en,
+    required this.ms,
+    required this.action,
+    required this.actionZh,
+    required this.actionEn,
+    required this.actionMs,
+  });
+
+  final String zh;
+  final String en;
+  final String ms;
+  final AyouAction action;
+  final String actionZh;
+  final String actionEn;
+  final String actionMs;
+}
+
+String ayouDailyLabel(AyouDailyItem item, String languageCode) {
+  if (languageCode == 'en') return item.en;
+  if (languageCode == 'ms') return item.ms;
+  return item.zh;
+}
+
+List<AyouDailyItem> ayouDailyItems(AcademyController c) {
+  return <AyouDailyItem>[
+    AyouDailyItem(
+      key: 'vocab',
+      zh: '3 分钟词汇：过一次词汇桥或回炉词汇错题',
+      en: '3 min vocabulary: clear a word bridge or review word mistakes',
+      ms: '3 minit kosa kata: selesaikan jambatan perkataan atau ulang kaji kesilapan',
+      done: c.dailyDone('vocab'),
+      action: AyouAction.journey,
+    ),
+    AyouDailyItem(
+      key: 'dialogue',
+      zh: '1 个情景对话：角色对话、Boss 关或「游客来了」',
+      en: 'One dialogue: role-play a turn, a boss stage or a visitor mission',
+      ms: 'Satu dialog: dialog watak, peringkat bos atau misi pelawat',
+      done: c.dailyDone('dialogue'),
+      action: AyouAction.roleplay,
+    ),
+    AyouDailyItem(
+      key: 'speaking',
+      zh: '1 次语音打卡：完成任意一关的语音挑战',
+      en: 'One speaking check-in: finish any speaking challenge',
+      ms: 'Satu daftar bertutur: selesaikan cabaran bertutur mana-mana',
+      done: c.dailyDone('speaking'),
+      action: AyouAction.journey,
+    ),
+  ];
+}
+
+AyouAdvice ayouAdvice(AcademyController c) {
+  final int due = c.dueReviewCount();
+  if (due > 0) {
+    return AyouAdvice(
+      zh: '有 $due 道错题到点回炉啦。别怕错，把它们变成你的拿手题。',
+      en: '$due review item(s) are due. Mistakes are just questions waiting to become strengths.',
+      ms: '$due soalan ulang kaji sudah tiba masanya. Kesilapan akan menjadi kekuatan anda.',
+      action: AyouAction.review,
+      actionZh: '去回炉',
+      actionEn: 'Review now',
+      actionMs: 'Ulang kaji',
+    );
+  }
+  if (c.allDailyDone) {
+    return AyouAdvice(
+      zh: '今天的词汇、对话、语音打卡都完成啦！要不要挑一站文化桥，或者去地点线逛逛？',
+      en: 'All three daily check-ins are done! Try a Culture Bridge case or explore a place route.',
+      ms: 'Ketiga-tiga daftar harian selesai! Cuba jambatan budaya atau terokai laluan tempat.',
+      action: AyouAction.culture,
+      actionZh: '去文化桥',
+      actionEn: 'Culture Bridge',
+      actionMs: 'Jambatan Budaya',
+    );
+  }
+  if (c.foundationCleared == 0 && c.totalStars == 0) {
+    return AyouAdvice(
+      zh: '完全零基础也没关系。先跟我读拼音、练四声，十分钟就敢开口。',
+      en: 'Starting from zero is fine. Learn pinyin and four tones with me first — ten minutes and you can speak.',
+      ms: 'Mula dari sifar tidak mengapa. Belajar pinyin dan empat nada dengan saya dahulu.',
+      action: AyouAction.foundation,
+      actionZh: '去启蒙营',
+      actionEn: 'Start camp',
+      actionMs: 'Kem permulaan',
+    );
+  }
+  final JourneyNode? node = c.recommendedNode;
+  final String title = node?.title ?? '岗位线';
+  final int done = c.dailyDoneCount;
+  return AyouAdvice(
+    zh: '今天已完成 $done/3 项打卡。下一站推荐「$title」，我陪你一句一句来。',
+    en: '$done/3 check-ins done today. Next stop: $title. I will go one line at a time with you.',
+    ms: '$done/3 daftar selesai hari ini. Perhentian seterusnya: $title. Saya temani anda ayat demi ayat.',
+    action: AyouAction.journey,
+    actionZh: '继续闯关',
+    actionEn: 'Continue',
+    actionMs: 'Teruskan',
+  );
+}
+
+class AyouReport {
+  const AyouReport({
+    required this.clearedStages,
+    required this.speakingStars,
+    required this.rolePlayCleared,
+    required this.cultureCorrect,
+    required this.reviewSessions,
+    required this.weakestNodeTitle,
+    required this.suggestion,
+  });
+
+  final int clearedStages;
+  final int speakingStars;
+  final int rolePlayCleared;
+  final int cultureCorrect;
+  final int reviewSessions;
+  final String weakestNodeTitle;
+  final String suggestion;
+}
+
+AyouReport ayouReport(AcademyController c) {
+  int clearedStages = 0;
+  int speakingStars = 0;
+  for (final JourneyNode n in kJourneyNodes) {
+    for (final JourneyStage s in n.stages) {
+      final int stars = c.starsFor(s.id);
+      if (stars > 0) {
+        clearedStages += 1;
+        if (s.kind == JourneyStageKind.speaking) {
+          speakingStars += stars;
+        }
+      }
+    }
+  }
+  final JourneyNode? weak = c.weakestNode;
+  final ReviewCategory? weakCat = c.weakestCategory;
+  final JourneyStage? next = c.nextStage;
+  final JourneyNode? nextNode = next == null ? null : nodeOfStage(next.id);
+  String suggestion;
+  if (weak != null) {
+    suggestion = '薄弱场景：${weak.title}。阿游建议先回炉错题，再去「${weak.title}」重拿三星。';
+  } else if (weakCat != null) {
+    suggestion = '最近「${weakCat.label}」错得较多，先到错题回炉把这类题清掉。';
+  } else if (nextNode != null && next != null) {
+    suggestion = '下一步推荐「${nextNode.title}」的${next.kind.label}，约 2 分钟。';
+  } else {
+    suggestion = '全部关卡都练过了，挑一站拿满三星，或者去「游客来了」稳一次现场。';
+  }
+  return AyouReport(
+    clearedStages: clearedStages,
+    speakingStars: speakingStars,
+    rolePlayCleared: c.rolePlayClearedCount,
+    cultureCorrect: c.cultureCorrect,
+    reviewSessions: c.reviewSessions,
+    weakestNodeTitle: weak?.title ?? '暂无',
+    suggestion: suggestion,
+  );
+}

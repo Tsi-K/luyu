@@ -5,7 +5,7 @@ import '../tokens.dart';
 import 'app_chrome.dart';
 import 'placeholders.dart';
 
-/// 桌面 / 横屏平板的左侧导航栏：品牌、四个学习入口与本机存储说明。
+/// 桌面 / 横屏平板的左侧导航栏：品牌、四个学习入口与一句学习鼓励。
 ///
 /// 手机宽度下不创建它；由 [AppShell] 根据视口断点切换为底部导航。
 class AppSideRail extends StatelessWidget {
@@ -114,7 +114,7 @@ class AppSideRail extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Icon(
-                              Icons.lock_outline_rounded,
+                              Icons.lightbulb_outline_rounded,
                               size: 15,
                               color: p.primary,
                             ),

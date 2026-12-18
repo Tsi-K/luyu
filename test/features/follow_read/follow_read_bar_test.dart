@@ -150,7 +150,7 @@ void main() {
 
     expect(find.text('你说的话（识别结果）'), findsOneWidget);
     expect(find.text('欢迎光临吉隆坡'), findsOneWidget);
-    expect(find.text('文字由系统语音服务识别，仅供参考'), findsOneWidget);
+    expect(find.text('文字由本机离线模型识别，仅供参考，可能有误'), findsOneWidget);
   });
 
   testWidgets('关闭语音识别后仍可录音，并说明去哪里开启', (WidgetTester tester) async {

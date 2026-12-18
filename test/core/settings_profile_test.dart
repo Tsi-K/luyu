@@ -36,11 +36,11 @@ void main() {
 
     settings.saveOnboardingProfile(
       roleId: 'fnb',
-      level: 'A0',
+      level: 'B1',
       goalMinutes: 1,
     );
     expect(settings.onboardingRoleId, 'fnb');
-    expect(settings.onboardingLevel, 'A0');
+    expect(settings.onboardingLevel, 'B1');
     expect(settings.dailyGoalMinutes, 5);
   });
 }

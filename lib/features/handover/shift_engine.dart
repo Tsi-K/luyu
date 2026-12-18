@@ -66,8 +66,8 @@ class ShiftSession {
   int get totalRounds => task.rounds.length;
   int get roundNumber => roundIndex + 1;
   ShiftRound get currentRound => task.rounds[roundIndex];
-  bool get allHandoverFilled => handoverFields
-      .every((ShiftHandoverField f) => handover[f.id] != null);
+  bool get allHandoverFilled =>
+      handoverFields.every((ShiftHandoverField f) => handover[f.id] != null);
 
   List<ShiftChunk> get availableChunks => task.rounds[roundIndex].chunks
       .where((ShiftChunk c) => level.allowsTier(c.tier))
@@ -90,8 +90,7 @@ class ShiftSession {
       _clearRoundFeedback();
       return true;
     }
-    final bool exists =
-        availableChunks.any((ShiftChunk c) => c.id == id);
+    final bool exists = availableChunks.any((ShiftChunk c) => c.id == id);
     if (!exists || selectedIds.length >= level.maxPicks) return false;
     selectedIds.add(id);
     _clearRoundFeedback();
@@ -170,7 +169,8 @@ class ShiftSession {
 
     // 3) 同一条客人回应由本轮实际选中的功能标签决定。
     String guestReply = round.guestReply;
-    for (final MapEntry<String, String> entry in round.guestReplyByTag.entries) {
+    for (final MapEntry<String, String> entry
+        in round.guestReplyByTag.entries) {
       if (tags.contains(entry.key)) {
         guestReply = entry.value;
         break;
@@ -206,8 +206,8 @@ class ShiftSession {
 
   void selectHandover(String fieldId, String optionId) {
     if (!awaitingHandover || completed) return;
-    final ShiftHandoverField field = handoverFields
-        .firstWhere((ShiftHandoverField f) => f.id == fieldId);
+    final ShiftHandoverField field =
+        handoverFields.firstWhere((ShiftHandoverField f) => f.id == fieldId);
     if (!field.options.any((ShiftHandoverOption o) => o.id == optionId)) return;
     handover[fieldId] = optionId;
     wrongFields = <String>[];
@@ -219,7 +219,8 @@ class ShiftSession {
       return const ShiftSubmitResult(accepted: false, message: '先把客人的事接完。');
     }
     if (completed) {
-      return const ShiftSubmitResult(accepted: false, message: '这张交班条已经交给下一班了。');
+      return const ShiftSubmitResult(
+          accepted: false, message: '这张交班条已经交给下一班了。');
     }
     final List<ShiftHandoverField> blank = handoverFields
         .where((ShiftHandoverField f) => handover[f.id] == null)

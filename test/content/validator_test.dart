@@ -59,11 +59,11 @@ void main() {
     expect(issue!.path, contains('refId'));
   });
 
-  test('难度不在 A0/A1/A2 报 E_LEVEL_UNKNOWN', () {
+  test('难度不在 A1/A2/B1 报 E_LEVEL_UNKNOWN', () {
     final ContentBundle bundle = buildBundle(
       groups: <ExpressionGroup>[
         groupWith(
-            'exp.polite', <ContentItem>[item('exp.polite.01', level: 'B1')]),
+            'exp.polite', <ContentItem>[item('exp.polite.01', level: 'C2')]),
       ],
     );
     expect(

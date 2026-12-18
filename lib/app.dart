@@ -19,6 +19,7 @@ import 'core/shift_controller.dart';
 import 'design/app_theme.dart';
 import 'design/tokens.dart';
 import 'features/content_error/content_error_page.dart';
+import 'features/academy/academy_controller.dart';
 import 'features/onboarding/onboarding_page.dart';
 import 'features/shell/app_shell.dart';
 
@@ -69,6 +70,9 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
   final ShiftController _shifts = ShiftController(
     store: const PrefsJsonStore('luyu.shifts.v1'),
   );
+  final AcademyController _academy = AcademyController(
+    store: const PrefsJsonStore('luyu.academy.v1'),
+  );
   late final ContentRepository _content =
       widget.repository ?? ContentRepository.bundle();
   late final RecorderPort _recorder = widget.recorder ?? createRecorder();
@@ -92,6 +96,7 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
     _settings.load();
     _learning.load();
     _shifts.load();
+    _academy.load();
   }
 
   @override
@@ -102,6 +107,7 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
     _learning.dispose();
     _account.dispose();
     _shifts.dispose();
+    _academy.dispose();
     _recorder.dispose();
     unawaited(_recognizer.dispose());
     super.dispose();
@@ -142,6 +148,7 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
       learning: _learning,
       account: _account,
       shifts: _shifts,
+      academy: _academy,
       child: AudioScope(
         recorder: _recorder,
         player: _player,

@@ -13,6 +13,20 @@ enum ShiftLevel {
 
   final String code;
 
+  /// 0.8.0 起界面对外显示 CEFR 三级：起步版→A1 入门、标准版→A2 基础、
+  /// 挑战版→B1 进阶。`.code` 仍是旧档案 `luyu.shifts.v1` 里的存储代码，
+  /// 不改写历史记录，只在界面层换算成统一标尺。
+  String get cefrCode {
+    switch (this) {
+      case ShiftLevel.a0:
+        return 'A1';
+      case ShiftLevel.a1:
+        return 'A2';
+      case ShiftLevel.a2:
+        return 'B1';
+    }
+  }
+
   static ShiftLevel fromCode(String? code) {
     switch ((code ?? '').toUpperCase()) {
       case 'A0':

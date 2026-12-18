@@ -7,8 +7,10 @@ import 'account.dart';
 
 import '../data/models.dart';
 import '../design/theme_presets.dart';
+import '../features/academy/academy_controller.dart';
 import 'app_language.dart';
 import 'json_store.dart';
+import 'proficiency.dart';
 import 'shift_controller.dart';
 import 'strings.dart';
 
@@ -147,8 +149,8 @@ class SettingsController extends ChangeNotifier {
         _onboardingRoleId = role;
       }
       final String level = decoded['onboardingLevel'] as String? ?? '';
-      if (const <String>{'A0', 'A1', 'A2'}.contains(level)) {
-        _onboardingLevel = level;
+      if (level.isNotEmpty) {
+        _onboardingLevel = CefrLevel.migrateStoredCode(level);
       }
       final Object? goal = decoded['dailyGoalMinutes'];
       if (goal is num) {
@@ -227,7 +229,7 @@ class SettingsController extends ChangeNotifier {
   }) {
     final String role = roleId.trim().isEmpty ? 'guide' : roleId.trim();
     final String safeLevel =
-        const <String>{'A0', 'A1', 'A2'}.contains(level) ? level : 'A1';
+        CefrLevel.codes.contains(level) ? level : 'A1';
     final int goal = goalMinutes.clamp(5, 120);
     if (role == _onboardingRoleId &&
         safeLevel == _onboardingLevel &&
@@ -786,17 +788,20 @@ class AppScope extends InheritedNotifier<Listenable> {
     required LearningController learning,
     AccountController? account,
     ShiftController? shifts,
+    AcademyController? academy,
     required Widget child,
   }) {
     // 测试里多数场景不关心账号，省略时给一个空控制器，页面不会崩。
     final AccountController resolved = account ?? AccountController();
     final ShiftController resolvedShifts = shifts ?? ShiftController();
+    final AcademyController resolvedAcademy = academy ?? AcademyController();
     return AppScope._(
       key: key,
       settings: settings,
       learning: learning,
       account: resolved,
       shifts: resolvedShifts,
+      academy: resolvedAcademy,
       child: child,
     );
   }
@@ -807,6 +812,7 @@ class AppScope extends InheritedNotifier<Listenable> {
     required this.learning,
     required this.account,
     required this.shifts,
+    required this.academy,
     required Widget child,
   }) : super(
           key: key,
@@ -815,6 +821,7 @@ class AppScope extends InheritedNotifier<Listenable> {
             learning,
             account,
             shifts,
+            academy,
           ]),
           child: child,
         );
@@ -823,6 +830,7 @@ class AppScope extends InheritedNotifier<Listenable> {
   final LearningController learning;
   final AccountController account;
   final ShiftController shifts;
+  final AcademyController academy;
 
   static AppScope of(BuildContext context) {
     final AppScope? scope =
@@ -843,6 +851,8 @@ extension AppScopeContext on BuildContext {
   AccountController get account => AppScope.of(this).account;
 
   ShiftController get shifts => AppScope.of(this).shifts;
+
+  AcademyController get academy => AppScope.of(this).academy;
 
   Strings get s => AppScope.of(this).settings.strings;
 

@@ -8,7 +8,7 @@ ContentItem item(
   String pinyin = 'nǐ hǎo',
   String en = 'Hello',
   String ms = 'Helo',
-  String level = 'A0',
+  String level = 'A1',
   String sourceRef = 'docx:L16',
 }) {
   return ContentItem(
@@ -26,7 +26,7 @@ ExpressionGroup groupWith(
   List<ContentItem> items, {
   int order = 1,
   String titleZh = '礼貌用语',
-  String level = 'A0',
+  String level = 'A1',
 }) {
   return ExpressionGroup(
     id: id,

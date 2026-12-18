@@ -36,28 +36,27 @@ python tools/content_build.py            # 读 content/source/luyu_content.xlsx
 - **情景对话 → 常用表达**：同主题对话会推荐该组表达的前 3 句。
 - **导览讲解 → 口语闯关**：用讲解稿 slug 与 `guidePractice` 任务的 `sourceRef` 末尾片段对齐（当前 24 篇讲解中 20 篇有对应练习题）；`GuidePracticePage` 与 `OralTaskPage` 互相给出「去练这一篇 / 这一题来自讲解」入口。
 - **内容种子用量**：首页「今日开口一句」从岗位推荐分组里取一句未完成的表达；岗位 / 水平 / 每日目标由引导页写入 `SettingsController` 并持久化。不改内容 JSON 结构，也不需要迁移学习记录。
-- **岗位短句**：`07_岗位短句` 表按 `role_id`（guide / frontdesk / housekeeping / homestay / interpreter / fnb / retail）归组，构建后并入 `expressions.json` 的 16 个分组，组上带 `roleId` 字段、句上带 `sourceRef: role:<role_id>`。每个岗位 6 句（A0 / A1 / A2 各 2 句），同一套卡片、音频与跟读链路，不新增内容模块。
+- **岗位短句**：`07_岗位短句` 表按 `role_id`（guide / frontdesk / housekeeping / homestay / interpreter / fnb / retail）归组，构建后并入 `expressions.json` 的 16 个分组，组上带 `roleId` 字段、句上带 `sourceRef: role:<role_id>`。每个岗位 6 句，覆盖 A1 / A2 / B1 三级，同一套卡片、音频与跟读链路，不新增内容模块。
 
 ### 岗位短句表（`content/source/luyu_content.xlsx` · `07_岗位短句`）
 
 列：`group_id, group_title, role_id, order, zh, pinyin, en, ms, level, source_ref`。
 `group_id` 省略时按 `exp.role.<role_id>` 生成；`role_id` 不在 7 个岗位内报 `E_ROLE`；
-每组等级由该组首先出现的 `level` 决定，界面按分组内句子的等级区间显示（如 `A0–A2`）。
+每组等级由该组首先出现的 `level` 决定，界面按分组内句子的等级区间显示（如 `A1–B1`）。
 
 ## 字段约定（写 xlsx 时对照）
 
 - **id**：`前缀.序号或 slug`，小写字母数字下划线，如 `exp.polite.003`、`gd.klcc`、`dlg.payment`、`qa.007`。
   一级模块 id 在 `manifest.json` 里登记；新增模块要同步 `manifest` 与 `_GROUPS` 映射（见 `tools/content_build.py`）。
-- **level**：`A0` / `A1` / `A2`；未知等级会报 `E_LEVEL_UNKNOWN`。
-  这是本项目按「句长 + 使用场景」自定的输入/跟读难度，**不是 HSK 或 CEFR 官方分级**：
-  - `A0`：≤ 8 个汉字的单句，能整句跟读即可（问候、自我介绍、固定服务用语）；
-  - `A1`：约 9–20 字，含时间 / 数字 / 方位或一问一答，能替换关键词；
-  - `A2`：段落级（一段讲解多句连说、需自行组织）或多要素综合任务（行程规划等）。
-  当前分布：通用常用表达 9 组中 3 组 A0（36 句）/ 6 组 A1（54 句），岗位短句 7 组共 42 句（每组 A0 / A1 / A2 各 2 句）；导览讲解 24 篇均为 A2；
-  情景对话 A1 8 个 / A2 4 个；口语任务 A1 34 / A2 29；词表 300 条不标等级。
-  界面将源数据 `A0` 显示为 `Pre-A1 · 起步`（`levelLabel`），`A1` / `A2` 为 `入门` / `基础`；
-  引导页、档案编辑、个人页与课程页的「查看等级标准」弹层提供对照说明（CEFR 自我评估参考，不代表官方认证）。
-  等级用于筛选、提示与分组展示，不参与评分或解锁。
+- **level**：0.8.0 起为 CEFR 三级 `A1` / `A2` / `B1`（入门 / 基础 / 进阶）；旧 `A0` 或未知值会报 `E_LEVEL_UNKNOWN`。
+  这是**任务难度标注**，按 CEFR 自我评估表与 Companion Volume 的 can-do 描述，从任务复杂度、语言复杂度、熟悉度、独立程度四项证据定级，**不是官方考试或语言能力认证**。完整依据、逐条例子与限制见 [分级依据](LEVEL_FRAMEWORK.md)。
+  - `A1`：固定问候、自我介绍、单一需求与生存短句；零基础从 A1 启蒙营的拼音、声调和首批词句开始。
+  - `A2`：常规事务中带具体信息的短交流，如入住、点餐、购物、问路、求助与简单报修。
+  - `B1`：成段讲解、解释理由、处理投诉/过敏/延误等突发、多约束行程规划。
+  当前分布（以重建后的 JSON 为准）：常用表达 132 句 A1 82 / A2 43 / B1 7；情景对话 60 回合 A1 10 / A2 40 / B1 10（答句 104 条 A1 17 / A2 71 / B1 16）；导览讲解 129 句 A2 12 / B1 117（24 篇中 A2 3 篇、B1 21 篇）；口语任务 63 题 A1 21 / A2 21 / B1 21；词表 300 条不标等级。四个板块按 384 条同口径合计 A1 113 / A2 116 / B1 155。
+  **迁移**：`tools/relevel_v08.py` 保存了逐条显式映射并可幂等重跑；它同时修正了 `exp.service.08/09` 两处把占位人名填进“联系电话/工作地点”的旧模板错误。旧学习档案的 `A0` 在读取时并入 `A1`，`A1/A2/B1` 不变。
+  界面统一显示 `A1 · 入门 / A2 · 基础 / B1 · 进阶`（`lib/core/proficiency.dart` 的 `CefrLevel` 与 `lib/core/level_guide.dart`）；
+  引导页、档案编辑、个人页与课程页的「查看等级标准」弹层说明来源与边界。等级用于筛选、提示与分组展示，不参与评分或解锁。
 - **order**：同一父分组内唯一，重复报 `E_ORDER_DUPLICATE`。
 - **三语**：`zh` 必填；`pinyin` 用空格分音节（`Nǐ hǎo`）；`en` / `ms` 可空，空则界面只显示中文
   并在报告里记 `W_EN_MISSING` / `W_MS_MISSING`。拼音音节数与汉字数差超过 1 会被 `pinyin_check` 标出。
@@ -79,7 +78,7 @@ python tools/content_build.py            # 读 content/source/luyu_content.xlsx
 | 前缀 | 含义 |
 | --- | --- |
 | `E_ID_FORMAT` / `E_ID_DUPLICATE` | id 不符合 `^[a-z0-9_.]+$` / 重复 |
-| `E_LEVEL_UNKNOWN` / `E_ORDER_DUPLICATE` | 等级不在 A0–A2 / 同级排序重复 |
+| `E_LEVEL_UNKNOWN` / `E_ORDER_DUPLICATE` | 等级不在 A1/A2/B1 / 同级排序重复 |
 | `E_GROUP_EMPTY` / `E_SCENE_EMPTY` | 模块或场景没有任何条目 |
 | `E_NO_ANSWER` | 对话回合没有任何一条回答 |
 | `E_KIND_UNKNOWN` / `E_TOPIC_UNKNOWN` | 讲解 kind / 对话 topic 不在约定枚举 |
@@ -127,4 +126,4 @@ python tools/tts_build.py --force --provider edge
 2. 765 条示范音是 Edge TTS 演示版，音质仅供内测；正式发布前按 `MATERIALS.md` 第 2 节替换。
 3. 讲解配图 10 张 + 情景对话场景配图 12 张均来自 Wikimedia Commons（CC0 / CC BY / CC BY-SA），逐张出处见 `docs/IMAGE_CREDITS.md`；另有 14 篇新讲解暂无专题配图。
 4. 讲解未覆盖所有州属；诗巫、怡保等城市尚未入库。
-5. 交班台（v0.7.0 起）的 3 张值班卡、回应话块与交接单字段位于 `lib/features/handover/shift_catalog.dart`，属于原型内容，尚未进入 Excel 管线与校验报告；后续若扩展为正式内容，应拆出 schema 并纳入 `content_build.py` 的校验与统计口径。
+5. 「南洋通关 · 阿游伴学」的关卡、角色扮演、文化桥与启蒙营内容位于 `lib/features/academy/` 的纯 Dart 目录文件；经典交班台的 3 张值班卡、回应话块与交接单字段位于 `lib/features/handover/shift_catalog.dart`。它们独立于 Excel 内容包，不计入 684 条与校验报告；若后续扩为大规模正式内容，可再拆出 schema 纳入 `content_build.py`。

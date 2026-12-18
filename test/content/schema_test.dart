@@ -14,9 +14,12 @@ void main() {
   });
 
   test('难度枚举只有三档', () {
-    expect(ContentSchema.levels, <String>{'A0', 'A1', 'A2'});
+    expect(ContentSchema.levels, <String>{'A1', 'A2', 'B1'});
     expect(ContentSchema.isValidLevel('A1'), isTrue);
-    expect(ContentSchema.isValidLevel('B1'), isFalse);
+    expect(ContentSchema.isValidLevel('B1'), isTrue);
+    expect(ContentSchema.isValidLevel('A0'), isFalse);
+    expect(ContentSchema.isValidLevel('A2'), isTrue);
+    expect(ContentSchema.isValidLevel('B2'), isFalse);
   });
 
   test('音频与图片路径必须在 assets 下且扩展名合法', () {

@@ -10,7 +10,7 @@
         "en": "Polite expressions",
         "ms": "Ungkapan sopan"
       },
-      "level": "A0",
+      "level": "A1",
       "order": 1,
       "items": [
         {
@@ -20,7 +20,7 @@
           "pinyin": "nǐ hǎo",
           "en": "Hello",
           "ms": "Helo",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -31,7 +31,7 @@
           "pinyin": "nín hǎo",
           "en": "Hello (polite)",
           "ms": "Helo (sopan)",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -42,7 +42,7 @@
           "pinyin": "nǐ men hǎo",
           "en": "Hello everyone",
           "ms": "Helo semua",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -53,7 +53,7 @@
           "pinyin": "hěn gāo xìng rèn shí nǐ",
           "en": "Nice to meet you",
           "ms": "Gembira berjumpa dengan anda",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -64,7 +64,7 @@
           "pinyin": "zài jiàn",
           "en": "Goodbye",
           "ms": "Selamat tinggal",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -75,7 +75,7 @@
           "pinyin": "xiè xiè",
           "en": "Thank you",
           "ms": "Terima kasih",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -86,7 +86,7 @@
           "pinyin": "bù yòng xiè",
           "en": "You're welcome",
           "ms": "Sama-sama",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -97,7 +97,7 @@
           "pinyin": "bú kè qì",
           "en": "You're welcome",
           "ms": "Sama-sama",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -108,7 +108,7 @@
           "pinyin": "duì bù qǐ",
           "en": "Sorry",
           "ms": "Maaf",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -119,7 +119,7 @@
           "pinyin": "bù hǎo yì sī",
           "en": "Excuse me / Sorry",
           "ms": "Maafkan saya",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -130,7 +130,7 @@
           "pinyin": "fēi cháng bào qiàn",
           "en": "I'm very sorry",
           "ms": "Mohon maaf",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -141,7 +141,7 @@
           "pinyin": "méi guān xì",
           "en": "It's all right",
           "ms": "Tidak mengapa",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         }
@@ -156,7 +156,7 @@
         "en": "Introducing yourself",
         "ms": "Memperkenalkan diri"
       },
-      "level": "A0",
+      "level": "A1",
       "order": 2,
       "items": [
         {
@@ -166,7 +166,7 @@
           "pinyin": "wǒ de míng zì jiào ā míng",
           "en": "My name is Ah Ming",
           "ms": "Nama saya Ah Ming",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -177,7 +177,7 @@
           "pinyin": "nín kě yǐ jiào wǒ ā míng",
           "en": "You can call me Ah Ming",
           "ms": "Anda boleh panggil saya Ah Ming",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -188,7 +188,7 @@
           "pinyin": "wǒ shì zhè lǐ de gōng zuò rén yuán",
           "en": "I work here",
           "ms": "Saya pekerja di sini",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -199,7 +199,7 @@
           "pinyin": "wǒ shì zhè lǐ de dǎo yóu",
           "en": "I am a tour guide here",
           "ms": "Saya pemandu pelancong di sini",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -210,7 +210,7 @@
           "pinyin": "wǒ shì zhè lǐ de fú wù yuán",
           "en": "I am a waiter here",
           "ms": "Saya pelayan di sini",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -221,7 +221,7 @@
           "pinyin": "wǒ shì mǎ lái xī yà rén",
           "en": "I am Malaysian",
           "ms": "Saya warganegara Malaysia",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         }
@@ -236,7 +236,7 @@
         "en": "Workplace service",
         "ms": "Perkhidmatan kerja"
       },
-      "level": "A0",
+      "level": "A1",
       "order": 3,
       "items": [
         {
@@ -246,7 +246,7 @@
           "pinyin": "huān yíng lái dào mǎ lái xī yà",
           "en": "Welcome to Malaysia",
           "ms": "Selamat datang ke Malaysia",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -257,7 +257,7 @@
           "pinyin": "huān yíng guāng lín",
           "en": "Welcome!",
           "ms": "Selamat datang",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -268,7 +268,7 @@
           "pinyin": "huān yíng xià cì guāng lín",
           "en": "Please come again",
           "ms": "Jemput datang lagi",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -279,7 +279,7 @@
           "pinyin": "wǒ huì shuō zhōng wén",
           "en": "I can speak Chinese",
           "ms": "Saya boleh bertutur dalam bahasa Cina",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -290,7 +290,7 @@
           "pinyin": "qǐng gēn wǒ lái",
           "en": "Please follow me",
           "ms": "Tolong ikut saya",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -301,7 +301,7 @@
           "pinyin": "qǐng wèn nín xū yào shén me bāng zhù？",
           "en": "How may I help you?",
           "ms": "Ada apa yang boleh saya bantu?",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -312,29 +312,29 @@
           "pinyin": "rú guǒ xū yào bāng zhù kě yǐ lián xì wǒ",
           "en": "If you need help, feel free to contact me",
           "ms": "Jika perlukan bantuan, hubungi saya",
-          "level": "A0",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
           "id": "exp.service.08",
           "order": 8,
-          "zh": "我的联系电话是阿明",
-          "pinyin": "wǒ de lián xì diàn huà shì ā míng",
-          "en": "My contact number is Ah Ming",
-          "ms": "Nombor telefon saya ialah Ah Ming",
-          "level": "A0",
+          "zh": "需要帮助请打这个电话。",
+          "pinyin": "xū yào bāng zhù qǐng dǎ zhè ge diàn huà。",
+          "en": "If you need help, please call this number.",
+          "ms": "Jika perlukan bantuan, sila hubungi nombor ini.",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
         {
           "id": "exp.service.09",
           "order": 9,
-          "zh": "我的工作地点在阿明",
-          "pinyin": "wǒ de gōng zuò dì diǎn zài ā míng",
-          "en": "I work at Ah Ming",
-          "ms": "Tempat kerja saya di Ah Ming",
-          "level": "A0",
+          "zh": "我的工作地点在大堂服务台。",
+          "pinyin": "wǒ de gōng zuò dì diǎn zài dà táng fú wù tái。",
+          "en": "My workstation is at the lobby service desk.",
+          "ms": "Tempat kerja saya di kaunter perkhidmatan lobi.",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -345,7 +345,7 @@
           "pinyin": "gǎn xiè nín de pèi hé",
           "en": "Thank you for your cooperation",
           "ms": "Terima kasih atas kerjasama anda",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -356,7 +356,7 @@
           "pinyin": "zhù nín lǚ tú yú kuài",
           "en": "Have a pleasant journey",
           "ms": "Semoga perjalanan anda menyeronokkan",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         },
@@ -367,7 +367,7 @@
           "pinyin": "qǐng wèn nín duì wǒ men de fú wù mǎn yì ma？",
           "en": "Are you satisfied with our service?",
           "ms": "Adakah anda berpuas hati dengan perkhidmatan kami?",
-          "level": "A0",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "docx:express"
         }
@@ -414,7 +414,7 @@
           "pinyin": "má fán nín tián xiě zhè zhāng rù zhù dēng jì biǎo。",
           "en": "Please fill in this check-in form.",
           "ms": "Sila isi borang pendaftaran masuk ini.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -436,7 +436,7 @@
           "pinyin": "nín de fáng jiān zài 8 lóu，zhè shì nín de fáng kǎ。",
           "en": "Your room is on the 8th floor, and here is your key card.",
           "ms": "Bilik anda di tingkat 8, ini kad kunci anda.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -447,7 +447,7 @@
           "pinyin": "zǎo cān zài èr lóu cān tīng，zǎo shàng 7 diǎn kāi shǐ。",
           "en": "Breakfast is at the restaurant on the second floor, starting at 7 a.m.",
           "ms": "Sarapan di restoran tingkat dua, bermula pukul 7 pagi.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -491,7 +491,7 @@
           "pinyin": "rú guǒ fáng jiān yǒu wèn tí，qǐng dǎ qián tái diàn huà。",
           "en": "If there is any problem with the room, please call the front desk.",
           "ms": "Jika ada masalah dengan bilik, sila hubungi kaunter hadapan.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         }
@@ -538,7 +538,7 @@
           "pinyin": "fáng jiān de kōng tiáo huài le，má fán lái xiū yī xià。",
           "en": "The air conditioner in my room is broken; please come and fix it.",
           "ms": "Penghawa dingin di bilik rosak, sila datang baiki.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -549,7 +549,7 @@
           "pinyin": "qǐng wèn nín xū yào bǔ chōng shén me wù pǐn？",
           "en": "What items would you like us to replenish?",
           "ms": "Barang apa yang perlu kami tambah?",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -560,7 +560,7 @@
           "pinyin": "qǐng wèn nín shén me shí hòu fāng biàn dǎ sǎo？",
           "en": "When would be a convenient time for us to clean the room?",
           "ms": "Bilakah masa yang sesuai untuk kami membersihkan bilik?",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -571,7 +571,7 @@
           "pinyin": "wǒ xiǎng yán chí tuì fáng dào xià wǔ 2 diǎn。",
           "en": "I'd like to check out late at 2 p.m.",
           "ms": "Saya ingin daftar keluar lewat pada pukul 2 petang.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -582,7 +582,7 @@
           "pinyin": "yán chí tuì fáng xū yào jiā shōu bàn tiān fáng fèi。",
           "en": "A late check-out will be charged half a day's room rate.",
           "ms": "Caj separuh hari dikenakan untuk daftar keluar lewat.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -593,7 +593,7 @@
           "pinyin": "lín yù méi yǒu rè shuǐ，má fán nín kàn yī xià。",
           "en": "There is no hot water in the shower; please take a look.",
           "ms": "Pancuran mandi tidak ada air panas, sila periksa.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -662,7 +662,7 @@
           "pinyin": "qǐng zài zhè lǐ jí hé，3 diǎn zhǔn shí shàng chē。",
           "en": "Please gather here and get on the bus at 3 o'clock on time.",
           "ms": "Sila berkumpul di sini dan naik bas tepat pukul 3.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -695,7 +695,7 @@
           "pinyin": "qǐng bǎ guì zhòng wù pǐn suí shēn dài hǎo。",
           "en": "Please keep your valuables with you.",
           "ms": "Sila simpan barang berharga bersama anda.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -728,7 +728,7 @@
           "pinyin": "zhè shì jīn tiān de xíng chéng dān，qǐng kàn yī xià。",
           "en": "This is today's itinerary; please take a look.",
           "ms": "Ini jadual perjalanan hari ini, sila lihat.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -739,7 +739,7 @@
           "pinyin": "wǒ men dà gài hái yào zǒu 10 fēn zhōng。",
           "en": "We still have about 10 minutes to walk.",
           "ms": "Kita perlu berjalan kira-kira 10 minit lagi.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         }
@@ -797,7 +797,7 @@
           "pinyin": "wǒ bù chī là，má fán shǎo fàng là jiāo。",
           "en": "I don't eat spicy food; please use less chili.",
           "ms": "Saya tidak makan pedas, sila kurangkan cili.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -808,7 +808,7 @@
           "pinyin": "wǒ duì huā shēng guò mǐn，qǐng bāng wǒ bèi zhù。",
           "en": "I am allergic to peanuts; please make a note.",
           "ms": "Saya alah kepada kacang tanah, sila catatkan.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -830,7 +830,7 @@
           "pinyin": "zhè ge cài là bù là，qǐng jiè shào yī xià。",
           "en": "Is this dish spicy? Please tell me about it.",
           "ms": "Adakah hidangan ini pedas? Sila terangkan.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -899,7 +899,7 @@
           "pinyin": "qǐng wèn mǎi mǎn duō shǎo kě yǐ tuì shuì？",
           "en": "How much do I need to spend to get a tax refund?",
           "ms": "Berapa jumlah pembelian untuk layak mendapat bayaran balik cukai?",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -910,7 +910,7 @@
           "pinyin": "má fán nín kāi yī zhāng tuì shuì dān。",
           "en": "Please issue a tax refund form for me.",
           "ms": "Sila sediakan borang bayaran balik cukai.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -976,7 +976,7 @@
           "pinyin": "zhè ge kě yǐ dài shàng fēi jī ma？",
           "en": "Can I take this on the plane?",
           "ms": "Bolehkah saya bawa ini naik ke kapal terbang?",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -1034,7 +1034,7 @@
           "pinyin": "wǒ de hù zhào bú jiàn le，zěn me bàn？",
           "en": "My passport is missing; what should I do?",
           "ms": "Pasport saya hilang, apa yang perlu saya lakukan?",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -1056,7 +1056,7 @@
           "pinyin": "wǒ de shǒu jī méi diàn le，kě yǐ jiè chōng diàn qì ma？",
           "en": "My phone is out of battery; may I borrow a charger?",
           "ms": "Telefon saya kehabisan bateri, boleh saya pinjam pengecas?",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -1067,7 +1067,7 @@
           "pinyin": "wǒ shēn tǐ bù shū fú，xū yào kàn yī shēng。",
           "en": "I'm not feeling well and need to see a doctor.",
           "ms": "Saya tidak sihat dan perlu berjumpa doktor.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -1078,7 +1078,7 @@
           "pinyin": "wǒ de xíng lǐ bú jiàn le，qǐng bāng wǒ zhǎo。",
           "en": "My luggage is missing; please help me find it.",
           "ms": "Bagasi saya hilang, tolong cari untuk saya.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -1100,7 +1100,7 @@
           "pinyin": "wǒ diū le qián bāo，xū yào bào jǐng。",
           "en": "I've lost my wallet and need to make a police report.",
           "ms": "Dompet saya hilang, saya perlu buat laporan polis.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         },
@@ -1111,7 +1111,7 @@
           "pinyin": "qǐng bāng wǒ lián xì zhōng guó dà shǐ guǎn。",
           "en": "Please help me contact the Chinese Embassy.",
           "ms": "Sila bantu saya menghubungi Kedutaan China.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "v03:exp"
         }
@@ -1126,7 +1126,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A0",
+      "level": "A1",
       "order": 10,
       "roleId": "guide",
       "items": [
@@ -1137,7 +1137,7 @@
           "pinyin": "qǐng gēn wǒ zǒu。",
           "en": "Please follow me.",
           "ms": "Sila ikut saya.",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "role:guide"
         },
@@ -1148,7 +1148,7 @@
           "pinyin": "wǒ men zài zhè lǐ jí hé。",
           "en": "Let's meet here.",
           "ms": "Kita berkumpul di sini.",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "role:guide"
         },
@@ -1170,7 +1170,7 @@
           "pinyin": "zhè lǐ yǒu èr shí fēn zhōng zì yóu shí jiān。",
           "en": "You have twenty minutes of free time here.",
           "ms": "Anda ada dua puluh minit masa bebas di sini.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "role:guide"
         },
@@ -1192,7 +1192,7 @@
           "pinyin": "rú guǒ zǒu sàn le，qǐng mǎ shàng gěi wǒ dǎ diàn huà。",
           "en": "If you get separated, please call me right away.",
           "ms": "Jika anda tersesat, sila telefon saya dengan segera.",
-          "level": "A2",
+          "level": "B1",
           "translationStatus": "ready",
           "sourceRef": "role:guide"
         }
@@ -1207,7 +1207,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A0",
+      "level": "A1",
       "order": 11,
       "roleId": "frontdesk",
       "items": [
@@ -1218,7 +1218,7 @@
           "pinyin": "qǐng chū shì nín de hù zhào。",
           "en": "Please show your passport.",
           "ms": "Sila tunjukkan pasport anda.",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "role:frontdesk"
         },
@@ -1229,7 +1229,7 @@
           "pinyin": "nín de fáng jiān zài wǔ lóu。",
           "en": "Your room is on the fifth floor.",
           "ms": "Bilik anda di tingkat lima.",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "role:frontdesk"
         },
@@ -1262,7 +1262,7 @@
           "pinyin": "rú guǒ nín xū yào yán chí tuì fáng，qǐng tí qián yī tiān gào sù wǒ men。",
           "en": "If you need a late check-out, please let us know one day in advance.",
           "ms": "Jika anda perlukan daftar keluar lewat, sila beritahu kami sehari lebih awal.",
-          "level": "A2",
+          "level": "B1",
           "translationStatus": "ready",
           "sourceRef": "role:frontdesk"
         },
@@ -1288,7 +1288,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A0",
+      "level": "A1",
       "order": 12,
       "roleId": "housekeeping",
       "items": [
@@ -1299,7 +1299,7 @@
           "pinyin": "qǐng wèn xiàn zài kě yǐ dǎ sǎo fáng jiān ma？",
           "en": "May I clean your room now?",
           "ms": "Boleh saya bersihkan bilik anda sekarang?",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "role:housekeeping"
         },
@@ -1310,7 +1310,7 @@
           "pinyin": "wǒ gěi nín sòng máo jīn。",
           "en": "I'm bringing you some towels.",
           "ms": "Saya hantar tuala untuk anda.",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "role:housekeeping"
         },
@@ -1321,7 +1321,7 @@
           "pinyin": "wǒ men shí fēn zhōng hòu lái zhěng lǐ fáng jiān。",
           "en": "We'll come to tidy the room in ten minutes.",
           "ms": "Kami akan kemas bilik dalam sepuluh minit.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "role:housekeeping"
         },
@@ -1343,7 +1343,7 @@
           "pinyin": "rú guǒ xū yào huàn chuáng dān，qǐng bǎ zhè zhāng kǎ piàn fàng zài chuáng shàng。",
           "en": "If you need the sheets changed, please put this card on the bed.",
           "ms": "Jika anda perlu tukar cadar, sila letak kad ini di atas katil.",
-          "level": "A2",
+          "level": "B1",
           "translationStatus": "ready",
           "sourceRef": "role:housekeeping"
         },
@@ -1369,7 +1369,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A0",
+      "level": "A1",
       "order": 13,
       "roleId": "homestay",
       "items": [
@@ -1380,7 +1380,7 @@
           "pinyin": "huān yíng lái dào wǒ jiā。",
           "en": "Welcome to my home.",
           "ms": "Selamat datang ke rumah saya.",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "role:homestay"
         },
@@ -1391,7 +1391,7 @@
           "pinyin": "qǐng bǎ xié zi fàng zài mén kǒu。",
           "en": "Please leave your shoes at the door.",
           "ms": "Sila letak kasut di pintu.",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "role:homestay"
         },
@@ -1402,7 +1402,7 @@
           "pinyin": "zhè shì chú fáng，nín kě yǐ zì jǐ pào chá。",
           "en": "This is the kitchen; you can make tea yourself.",
           "ms": "Ini dapur, anda boleh buat teh sendiri.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "role:homestay"
         },
@@ -1413,7 +1413,7 @@
           "pinyin": "fù jìn yǒu yī jiā hěn hǎo chī de zǎo cān diàn。",
           "en": "There's a great breakfast shop nearby.",
           "ms": "Berdekatan ada kedai sarapan yang sangat sedap.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "role:homestay"
         },
@@ -1435,7 +1435,7 @@
           "pinyin": "wǎn shàng shí diǎn yǐ hòu qǐng jǐn liàng xiǎo shēng yì diǎn。",
           "en": "Please keep your voice down after ten at night.",
           "ms": "Selepas pukul sepuluh malam, sila rendahkan suara.",
-          "level": "A2",
+          "level": "B1",
           "translationStatus": "ready",
           "sourceRef": "role:homestay"
         }
@@ -1450,7 +1450,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A0",
+      "level": "A1",
       "order": 14,
       "roleId": "interpreter",
       "items": [
@@ -1461,7 +1461,7 @@
           "pinyin": "zhè ge jǐng diǎn hěn yǒu míng。",
           "en": "This attraction is very famous.",
           "ms": "Tarikan ini sangat terkenal.",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "role:interpreter"
         },
@@ -1472,7 +1472,7 @@
           "pinyin": "qǐng kàn zuǒ biān。",
           "en": "Please look to your left.",
           "ms": "Sila lihat ke kiri.",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "role:interpreter"
         },
@@ -1483,7 +1483,7 @@
           "pinyin": "zhè zuò jiàn zhù yǒu yì bǎi duō nián de lì shǐ。",
           "en": "This building is more than a hundred years old.",
           "ms": "Bangunan ini berusia lebih seratus tahun.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "role:interpreter"
         },
@@ -1494,7 +1494,7 @@
           "pinyin": "zhè lǐ yǐ qián shì shāng rén zuò shēng yì de dì fāng。",
           "en": "This used to be a place where traders did business.",
           "ms": "Dahulu ini tempat pedagang berniaga.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "role:interpreter"
         },
@@ -1505,7 +1505,7 @@
           "pinyin": "zhè zuò qiáo lián jiē liǎng gè bù tóng de shè qū。",
           "en": "This bridge connects two different communities.",
           "ms": "Jambatan ini menghubungkan dua komuniti yang berbeza.",
-          "level": "A2",
+          "level": "B1",
           "translationStatus": "ready",
           "sourceRef": "role:interpreter"
         },
@@ -1531,7 +1531,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A0",
+      "level": "A1",
       "order": 15,
       "roleId": "fnb",
       "items": [
@@ -1542,7 +1542,7 @@
           "pinyin": "qǐng wèn jǐ wèi？",
           "en": "How many people, please?",
           "ms": "Untuk berapa orang?",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "role:fnb"
         },
@@ -1553,7 +1553,7 @@
           "pinyin": "qǐng shāo děng，mǎ shàng lái。",
           "en": "Please wait a moment; I'll be right there.",
           "ms": "Sila tunggu sebentar, saya datang segera.",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "role:fnb"
         },
@@ -1564,7 +1564,7 @@
           "pinyin": "zhè shì cài dān，nín xiān kàn yī xià。",
           "en": "Here's the menu; please take a look.",
           "ms": "Ini menu, sila lihat dahulu.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "role:fnb"
         },
@@ -1586,7 +1586,7 @@
           "pinyin": "zhè dào cài yǒu yì diǎn là，nín xū yào shǎo là ma？",
           "en": "This dish is a bit spicy — would you like it less spicy?",
           "ms": "Hidangan ini agak pedas, anda mahu kurang pedas?",
-          "level": "A2",
+          "level": "B1",
           "translationStatus": "ready",
           "sourceRef": "role:fnb"
         },
@@ -1612,7 +1612,7 @@
         "en": "",
         "ms": ""
       },
-      "level": "A0",
+      "level": "A1",
       "order": 16,
       "roleId": "retail",
       "items": [
@@ -1623,7 +1623,7 @@
           "pinyin": "huān yíng guāng lín，qǐng suí biàn kàn。",
           "en": "Welcome; please feel free to look around.",
           "ms": "Selamat datang, sila lihat-lihat.",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "role:retail"
         },
@@ -1634,7 +1634,7 @@
           "pinyin": "qǐng dào shōu yín tái fù kuǎn。",
           "en": "Please pay at the cashier.",
           "ms": "Sila bayar di kaunter juruwang.",
-          "level": "A0",
+          "level": "A1",
           "translationStatus": "ready",
           "sourceRef": "role:retail"
         },
@@ -1645,7 +1645,7 @@
           "pinyin": "zhè kuǎn jīn tiān yǒu yōu huì。",
           "en": "This item is on offer today.",
           "ms": "Produk ini ada promosi hari ini.",
-          "level": "A1",
+          "level": "A2",
           "translationStatus": "ready",
           "sourceRef": "role:retail"
         },
@@ -1667,7 +1667,7 @@
           "pinyin": "zhè kuǎn shāng pǐn kě yǐ bàn lǐ tuì shuì。",
           "en": "This product is eligible for a tax refund.",
           "ms": "Produk ini layak untuk bayaran balik cukai.",
-          "level": "A2",
+          "level": "B1",
           "translationStatus": "ready",
           "sourceRef": "role:retail"
         },

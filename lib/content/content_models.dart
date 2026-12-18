@@ -41,7 +41,7 @@ class ContentItem {
     required this.id,
     required this.order,
     required this.text,
-    this.level = 'A0',
+    this.level = 'A1',
     this.translationStatus = 'pending',
     this.sourceRef = '',
   });
@@ -61,7 +61,7 @@ class ContentItem {
       id: _requireId(map, path),
       order: _requireInt(map, 'order', path),
       text: L10n.fromJson(map, path),
-      level: _str(map['level'], fallback: 'A0'),
+      level: _str(map['level'], fallback: 'A1'),
       translationStatus: _str(map['translationStatus'], fallback: 'pending'),
       sourceRef: _str(map['sourceRef']),
     );
@@ -78,7 +78,7 @@ class ExpressionGroup {
     required this.title,
     required this.order,
     required this.items,
-    this.level = 'A0',
+    this.level = 'A1',
     this.roleId,
   });
 
@@ -98,7 +98,7 @@ class ExpressionGroup {
       id: _requireId(map, path),
       title: L10n.fromJson(map['title'], '$path.title'),
       order: _requireInt(map, 'order', path),
-      level: _str(map['level'], fallback: 'A0'),
+      level: _str(map['level'], fallback: 'A1'),
       roleId: ((map['roleId'] as String?)?.trim().isEmpty ?? true)
           ? null
           : (map['roleId'] as String).trim(),
@@ -146,7 +146,7 @@ class GuideScript {
     required this.order,
     required this.sentences,
     this.keywords = const <String>[],
-    this.level = 'A2',
+    this.level = 'B1',
     this.mediaId = '',
   });
 
@@ -172,7 +172,7 @@ class GuideScript {
       city: _str(map['city']),
       title: L10n.fromJson(map['title'], '$path.title'),
       order: _requireInt(map, 'order', path),
-      level: _str(map['level'], fallback: 'A2'),
+      level: _str(map['level'], fallback: 'B1'),
       mediaId: _str(map['mediaId']),
       keywords: <String>[
         for (final Object? k in _rawList(map['keywords']))

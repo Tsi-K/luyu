@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 
 import '../../audio/audio_port.dart';
 import '../../audio/audio_scope.dart';
+import '../../audio/asr/asr_status.dart';
+import '../../audio/asr/clip_recognizer.dart';
 import '../../audio/recognizer_port.dart';
 import '../../audio/scoring/follow_score.dart';
 import '../../audio/scoring/follow_scorer.dart';
@@ -14,6 +16,7 @@ import '../../content/content_scope.dart';
 import '../../content/content_repository.dart';
 import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
+import '../../design/widgets/asr_status_line.dart';
 import '../../design/widgets/playing_bars.dart';
 import '../../design/widgets/app_card.dart';
 
@@ -182,7 +185,9 @@ class _FollowReadBarState extends State<FollowReadBar> {
       final RecordingClip? clip = await recorder.stop();
       String? finalText;
       final RecognizerPort? recognizer = _recognizer;
-      if (session == _session &&
+      final ClipRecognizer? clipAsr = recognizer is ClipRecognizer ? recognizer : null;
+      if (clipAsr == null &&
+          session == _session &&
           recognizer != null &&
           (recognizer.listening || _asrStarted)) {
         try {
@@ -210,6 +215,10 @@ class _FollowReadBarState extends State<FollowReadBar> {
       });
       if (clip != null && clip.bytes.isNotEmpty) {
         unawaited(_runScore(clip));
+      }
+      if (clipAsr != null && clip != null) {
+        // 端侧识别：录音已落成 WAV，先让回放 / 评分跑起来，再离线转写回填。
+        unawaited(_transcribeClip(clipAsr, clip, session));
       }
       return;
     }
@@ -291,6 +300,11 @@ class _FollowReadBarState extends State<FollowReadBar> {
       setState(() => _asrDisabled = true);
       return;
     }
+    if (recognizer is ClipRecognizer) {
+      // 端侧离线识别：不抢麦克风，录音期间只预加载模型；转写在录音结束后进行。
+      unawaited(recognizer.prepare());
+      return;
+    }
     if (!recognizer.supported) {
       setState(() => _asrFailed = true);
       return;
@@ -338,6 +352,41 @@ class _FollowReadBarState extends State<FollowReadBar> {
     if (mounted) {
       setState(() => _asrStarted = true);
     }
+  }
+
+  /// 把录好的 WAV 交给端侧模型离线转写：先部分结果、后终稿，都回填到面板。
+  Future<void> _transcribeClip(
+    ClipRecognizer recognizer,
+    RecordingClip clip,
+    int session,
+  ) async {
+    String? text;
+    try {
+      text = await recognizer.transcribeClip(
+        clip,
+        onText: (String value, bool isFinal) {
+          if (!mounted || session != _session) {
+            return;
+          }
+          setState(() {
+            _transcript = value.trim();
+            _asrAttempted = true;
+          });
+        },
+      );
+    } on Object {
+      text = null;
+    }
+    if (!mounted || session != _session) {
+      return;
+    }
+    setState(() {
+      _asrAttempted = true;
+      _asrListening = false;
+      if (text != null && text.trim().isNotEmpty) {
+        _transcript = text.trim();
+      }
+    });
   }
 
   Future<void> _runScore(RecordingClip clip) async {
@@ -468,6 +517,8 @@ class _FollowReadBarState extends State<FollowReadBar> {
     final bool playing = state == RecorderState.playing;
     final bool hasClip = _clip != null;
     final bool showDemo = widget.showDemo;
+    final ClipRecognizer? clipAsr =
+        _recognizer is ClipRecognizer ? _recognizer as ClipRecognizer : null;
 
     final SpeechPlayer? speech = _speech;
     final Widget demo = ValueListenableBuilder<bool>(
@@ -570,6 +621,7 @@ class _FollowReadBarState extends State<FollowReadBar> {
           attempted: _asrAttempted,
           recording: recording,
           hasClip: hasClip,
+          clip: clipAsr,
         ),
       ],
       if (_scoring) ...<Widget>[
@@ -701,6 +753,7 @@ class _AsrPanel extends StatelessWidget {
     required this.attempted,
     required this.recording,
     required this.hasClip,
+    this.clip,
   });
 
   final String transcript;
@@ -710,6 +763,9 @@ class _AsrPanel extends StatelessWidget {
   final bool attempted;
   final bool recording;
   final bool hasClip;
+
+  /// 端侧离线识别器：面板改为监听它的状态显示加载 / 转写进度与失败原因。
+  final ClipRecognizer? clip;
 
   String? _message(BuildContext context) {
     if (listening) {
@@ -729,6 +785,17 @@ class _AsrPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ClipRecognizer? clipRecognizer = clip;
+    if (clipRecognizer != null) {
+      return _ClipAsrPanel(
+        clip: clipRecognizer,
+        transcript: transcript,
+        disabled: disabled,
+        attempted: attempted,
+        recording: recording,
+        hasClip: hasClip,
+      );
+    }
     final AppPalette p = context.palette;
     final String? message =
         transcript.trim().isEmpty ? _message(context) : null;
@@ -801,6 +868,123 @@ class _AsrPanel extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// 端侧离线识别面板：监听识别器状态，展示加载 / 转写进度、部分结果与失败原因。
+class _ClipAsrPanel extends StatelessWidget {
+  const _ClipAsrPanel({
+    required this.clip,
+    required this.transcript,
+    required this.disabled,
+    required this.attempted,
+    required this.recording,
+    required this.hasClip,
+  });
+
+  final ClipRecognizer clip;
+  final String transcript;
+  final bool disabled;
+  final bool attempted;
+  final bool recording;
+  final bool hasClip;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return ValueListenableBuilder<AsrStatus>(
+      valueListenable: clip.status,
+      builder: (BuildContext context, AsrStatus status, Widget? _) {
+        final String text = transcript.trim();
+        final String? statusMessage = asrStatusMessage(context, status);
+        String? message;
+        if (disabled) {
+          message = context.t('follow.asrDisabled');
+        } else if (text.isEmpty) {
+          if (statusMessage != null) {
+            message = statusMessage;
+          } else if (recording) {
+            message = context.t('follow.asrListening');
+          } else if (attempted && hasClip) {
+            message = context.t('follow.asrEmpty');
+          }
+        }
+        if (text.isEmpty && message == null) {
+          return const SizedBox.shrink();
+        }
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.md,
+            AppSpace.sm + 2,
+            AppSpace.md,
+            AppSpace.md,
+          ),
+          decoration: BoxDecoration(
+            color: p.primarySoft,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Icon(
+                    Icons.record_voice_over_outlined,
+                    size: 15,
+                    color: p.primary,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      context.t('follow.asrTitle'),
+                      style: context.tt.labelSmall?.copyWith(
+                        color: p.inkSecondary,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                  if (status.busy)
+                    Text(
+                      context.t(recording ? 'follow.asrListening' : 'asr.status.transcribing'),
+                      style: context.tt.labelSmall?.copyWith(color: p.primary),
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpace.xs + 2),
+              if (text.isNotEmpty) ...<Widget>[
+                Text(
+                  text,
+                  style: context.tt.bodyLarge?.copyWith(
+                    color: p.ink,
+                    height: 1.55,
+                  ),
+                ),
+                if (statusMessage != null) ...<Widget>[
+                  const SizedBox(height: AppSpace.xs),
+                  AsrStatusLine(recognizer: clip),
+                ],
+                const SizedBox(height: AppSpace.xs),
+                Text(
+                  context.t('follow.asrNote'),
+                  style: context.tt.labelSmall?.copyWith(
+                    color: p.inkMuted,
+                    height: 1.4,
+                  ),
+                ),
+              ] else
+                Text(
+                  message!,
+                  style: context.tt.bodySmall?.copyWith(
+                    color: p.inkSecondary,
+                    height: 1.5,
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

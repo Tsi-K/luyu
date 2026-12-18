@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'asr/asr_models.dart';
+import 'asr/asr_status.dart';
+import 'asr/clip_recognizer.dart';
 import 'audio_port.dart';
 import 'recognizer_port.dart';
 
@@ -236,5 +239,199 @@ class FakeRecognizer implements RecognizerPort {
   @override
   Future<void> dispose() async {
     _listening = false;
+  }
+}
+
+/// 端侧离线识别器的 Fake：走 [ClipRecognizer] 路径，不加载模型、不碰 WASM/FFI。
+///
+/// 供页面测试与上层功能（如语音挑战页的关键词覆盖）使用：
+///   - [installed] 控制哪些模型「已下载」，为空时转写返回 null 并报 noModel；
+///   - [partialReplies] 会先以 `isFinal: false` 逐条回调，再以 [reply] 回调终稿；
+///   - [downloadDelay] / [transcribeDelay] 用来在测试里观察加载中、转写中状态；
+///   - [failDownload] / [failPrepare] 模拟失败分支。
+class FakeClipRecognizer implements ClipRecognizer {
+  FakeClipRecognizer({
+    Iterable<String> installed = const <String>[defaultAsrModelId],
+    String selectedModelId = defaultAsrModelId,
+    this.reply = '欢迎光临吉隆坡',
+    this.partialReplies = const <String>[],
+    this.downloadDelay = Duration.zero,
+    this.transcribeDelay = Duration.zero,
+    this.failDownload = false,
+    this.failPrepare = false,
+    this.supported = true,
+  })  : _installed = <String>{...installed},
+        _selectedModelId = selectedModelId,
+        _status = ValueNotifier<AsrStatus>(
+          AsrStatus(
+            phase: installed.contains(selectedModelId) ? AsrPhase.ready : AsrPhase.idle,
+            modelId: selectedModelId,
+            failure: installed.contains(selectedModelId) ? AsrFailureKind.none : AsrFailureKind.noModel,
+          ),
+        );
+
+  final Set<String> _installed;
+  final ValueNotifier<AsrStatus> _status;
+  String _selectedModelId;
+  bool _listening = false;
+  bool _disposed = false;
+  int _generation = 0;
+  String? _lastFinal;
+
+  final String reply;
+  final List<String> partialReplies;
+  final Duration downloadDelay;
+  final Duration transcribeDelay;
+  final bool failDownload;
+  final bool failPrepare;
+
+  @override
+  final bool supported;
+
+  @override
+  ValueListenable<AsrStatus> get status => _status;
+
+  @override
+  String get selectedModelId => _selectedModelId;
+
+  @override
+  bool get listening => _listening;
+
+  void _set(AsrStatus next) {
+    if (!_disposed) {
+      _status.value = next;
+    }
+  }
+
+  @override
+  Future<void> loadPreferences() async {
+    await Future<void>.delayed(Duration.zero);
+  }
+
+  @override
+  bool isInstalled(String modelId) => _installed.contains(modelId);
+
+  @override
+  Future<bool> probe() => prepare();
+
+  @override
+  Future<bool> prepare() async {
+    if (!_installed.contains(_selectedModelId)) {
+      _set(AsrStatus(modelId: _selectedModelId, failure: AsrFailureKind.noModel));
+      return false;
+    }
+    _set(AsrStatus(phase: AsrPhase.loading, modelId: _selectedModelId));
+    await Future<void>.delayed(Duration.zero);
+    if (failPrepare) {
+      _set(AsrStatus(modelId: _selectedModelId, failure: AsrFailureKind.engineLoad, detail: 'fake load failure'));
+      return false;
+    }
+    _set(AsrStatus(phase: AsrPhase.ready, modelId: _selectedModelId));
+    return true;
+  }
+
+  @override
+  Future<void> selectModel(String modelId) async {
+    _selectedModelId = modelId;
+    if (_installed.contains(modelId)) {
+      await prepare();
+    } else {
+      _set(AsrStatus(modelId: modelId, failure: AsrFailureKind.noModel));
+    }
+  }
+
+  @override
+  Future<void> downloadModel(String modelId, {bool select = true}) async {
+    if (_status.value.phase == AsrPhase.downloading) {
+      return;
+    }
+    _set(AsrStatus(phase: AsrPhase.downloading, modelId: modelId, progress: 0));
+    await Future<void>.delayed(downloadDelay);
+    if (failDownload) {
+      _set(AsrStatus(modelId: modelId, failure: AsrFailureKind.download, detail: 'fake download failure'));
+      return;
+    }
+    _installed.add(modelId);
+    if (select) {
+      _selectedModelId = modelId;
+    }
+    _set(AsrStatus(phase: AsrPhase.ready, modelId: _selectedModelId));
+  }
+
+  @override
+  Future<void> removeModel(String modelId) async {
+    _installed.remove(modelId);
+    if (_selectedModelId == modelId) {
+      _set(AsrStatus(modelId: modelId, failure: AsrFailureKind.noModel));
+    }
+  }
+
+  @override
+  Future<bool> start({
+    required void Function(String text, bool isFinal) onText,
+  }) async {
+    if (!supported) {
+      return false;
+    }
+    _listening = true;
+    return true;
+  }
+
+  @override
+  Future<String?> stop() async {
+    _listening = false;
+    return _lastFinal;
+  }
+
+  @override
+  Future<void> cancel() async {
+    _generation++;
+    _listening = false;
+    if (_status.value.phase == AsrPhase.transcribing || _status.value.phase == AsrPhase.loading) {
+      _set(AsrStatus(
+        phase: _installed.contains(_selectedModelId) ? AsrPhase.ready : AsrPhase.idle,
+        modelId: _selectedModelId,
+      ));
+    }
+  }
+
+  @override
+  Future<String?> transcribeClip(
+    RecordingClip clip, {
+    required void Function(String text, bool isFinal) onText,
+    String? language,
+  }) async {
+    final int token = ++_generation;
+    if (!_installed.contains(_selectedModelId)) {
+      _set(AsrStatus(modelId: _selectedModelId, failure: AsrFailureKind.noModel));
+      return null;
+    }
+    _set(AsrStatus(phase: AsrPhase.transcribing, modelId: _selectedModelId));
+    await Future<void>.delayed(transcribeDelay);
+    if (token != _generation) {
+      return null;
+    }
+    for (final String partial in partialReplies) {
+      onText(partial, false);
+      await Future<void>.delayed(Duration.zero);
+      if (token != _generation) {
+        return null;
+      }
+    }
+    if (reply.isEmpty) {
+      _set(AsrStatus(phase: AsrPhase.ready, modelId: _selectedModelId, failure: AsrFailureKind.noSpeech));
+      return null;
+    }
+    _lastFinal = reply;
+    onText(reply, true);
+    _set(AsrStatus(phase: AsrPhase.ready, modelId: _selectedModelId));
+    return reply;
+  }
+
+  @override
+  Future<void> dispose() async {
+    _disposed = true;
+    _generation++;
+    _status.dispose();
   }
 }

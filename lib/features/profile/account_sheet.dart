@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/account.dart';
 import '../../core/app_scope.dart';
 import '../../core/level_guide.dart';
+import '../../core/proficiency.dart';
 import '../../data/mock_data.dart';
 import '../../design/tokens.dart';
 
@@ -177,7 +178,8 @@ class _AccountSheetState extends State<AccountSheet> {
             spacing: AppSpace.sm,
             runSpacing: AppSpace.sm,
             children: <Widget>[
-              for (final String level in <String>['A0', 'A1', 'A2'])
+              for (final String level
+                  in CefrLevel.ordered.map((CefrLevel l) => l.code))
                 ChoiceChip(
                   label: Text(levelLabel(context, level)),
                   selected: _level == level,

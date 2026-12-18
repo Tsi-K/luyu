@@ -39,7 +39,8 @@ TRANSLATIONS_MS = ROOT / "content" / "source" / "translations_ms.json"
 OUT_DIR = ROOT / "assets" / "content"
 REPORT = ROOT / "content" / "report" / "content_report.md"
 
-LEVELS = {"A0", "A1", "A2"}
+# 0.8.0 起统一为 CEFR 三级任务难度（定级依据 docs/LEVEL_FRAMEWORK.md）。
+LEVELS = {"A1", "A2", "B1"}
 ROLE_IDS = {
     "guide",
     "frontdesk",
@@ -205,7 +206,7 @@ def build_expressions(wb, issues: list[dict]) -> dict:
         zh = row["zh"]
         check_text(zh, f"{where} D 列", issues)
         group_id = row["group_id"] or "exp.polite"
-        level = row["level"] or "A0"
+        level = row["level"] or "A1"
         if level not in LEVELS:
             issues.append({"level": "error", "code": "E_LEVEL", "where": f"{where} H 列", "message": f"难度非法：{level}"})
         group = groups.setdefault(
@@ -322,7 +323,7 @@ def build_guide(wb, issues: list[dict]) -> dict:
                 "city": row["city"],
                 "title": l10n(row["title"]),
                 "order": len(scripts) + 1,
-                "level": row["level"] or "A2",
+                "level": row["level"] or "B1",
                 "mediaId": f"img.{script_id.split('.', 1)[-1]}",
                 "keywords": [],
                 "sentences": [],
@@ -338,7 +339,7 @@ def build_guide(wb, issues: list[dict]) -> dict:
                 "id": item_id,
                 "order": order,
                 **l10n(zh, row["pinyin"], row["en"], row["ms"]),
-                "level": row["level"] or "A2",
+                "level": row["level"] or "B1",
                 "sourceRef": row["source_ref"] or "",
             }
         )
@@ -361,7 +362,7 @@ def build_dialogue(wb, issues: list[dict]) -> dict:
                 "topic": topic,
                 "title": l10n(title_zh, title_pinyin, title_en),
                 "order": len(scenes) + 1,
-                "level": row["level"] or "A1",
+                "level": row["level"] or "A2",
                 "exchanges": [],
             },
         )
@@ -377,7 +378,7 @@ def build_dialogue(wb, issues: list[dict]) -> dict:
         zh = row["zh"]
         check_text(zh, f"{where} E 列", issues)
         payload = {**l10n(zh, row["pinyin"], row["en"], row["ms"]), "order": 1,
-                   "level": row["level"] or "A1", "sourceRef": row["source_ref"] or ""}
+                   "level": row["level"] or "A2", "sourceRef": row["source_ref"] or ""}
         if row["role"] == "answer":
             payload["id"] = f"{key}.a{len(exchanges[key]['answers']) + 1}"
             payload["order"] = len(exchanges[key]["answers"]) + 1
@@ -411,7 +412,7 @@ def build_oral(wb, profiles: dict[str, dict], issues: list[dict]) -> dict:
             "type": task_type,
             "order": int(row["order"]) if row["order"].isdigit() else 0,
             "prompt": l10n(zh),
-            "level": row["level"] or "A1",
+            "level": row["level"] or "A2",
             "sampleAnswer": row["sample_answer"],
             "mustInclude": must,
             "targetSec": int(row["target_sec"]) if row["target_sec"].isdigit() else 60,

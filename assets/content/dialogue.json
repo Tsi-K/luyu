@@ -11,7 +11,7 @@
         "ms": "Bertanya arah"
       },
       "order": 1,
-      "level": "A1",
+      "level": "A2",
       "exchanges": [
         {
           "id": "dlg.directions.01",
@@ -22,7 +22,7 @@
             "en": "Excuse me, how do I get to the Petronas Twin Towers?",
             "ms": "Maaf, bagaimana hendak ke Menara Berkembar Petronas?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "",
             "id": "dlg.directions.01.q"
           },
@@ -33,7 +33,7 @@
               "en": "Walk straight along this road and turn right at the second junction.",
               "ms": "Terus ikut jalan ini, kemudian belok kanan di simpang kedua.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "",
               "id": "dlg.directions.01.a1"
             }
@@ -48,7 +48,7 @@
             "en": "Is Merdeka Square far from here?",
             "ms": "Adakah Dataran Merdeka jauh dari sini?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "",
             "id": "dlg.directions.02.q"
           },
@@ -59,7 +59,7 @@
               "en": "It's far from here; a taxi takes about 40 minutes.",
               "ms": "Jauh dari sini, menaiki teksi kira-kira 40 minit.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "",
               "id": "dlg.directions.02.a1"
             },
@@ -69,7 +69,7 @@
               "en": "It's not far, about one kilometre; you can walk there.",
               "ms": "Tidak jauh, kira-kira satu kilometer, boleh berjalan kaki.",
               "order": 2,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "",
               "id": "dlg.directions.02.a2"
             }
@@ -84,7 +84,7 @@
             "en": "Is there a Nyonya restaurant nearby?",
             "ms": "Adakah restoran masakan Nyonya berdekatan?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "",
             "id": "dlg.directions.03.q"
           },
@@ -95,7 +95,7 @@
               "en": "Walk ahead about 500 metres; there is a Nyonya restaurant at the crossroads.",
               "ms": "Berjalan ke hadapan kira-kira 500 meter, ada sebuah restoran masakan Nyonya di persimpangan.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "",
               "id": "dlg.directions.03.a1"
             }
@@ -175,7 +175,7 @@
         "ms": "Pembayaran"
       },
       "order": 2,
-      "level": "A1",
+      "level": "A2",
       "exchanges": [
         {
           "id": "dlg.payment.01",
@@ -186,7 +186,7 @@
             "en": "How much is admission for two adults and one child in ringgit?",
             "ms": "Berapakah jumlah harga tiket untuk dua orang dewasa dan seorang kanak-kanak dalam ringgit?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "",
             "id": "dlg.payment.01.q"
           },
@@ -197,7 +197,7 @@
               "en": "The tickets come to RM 35 in total.",
               "ms": "Jumlah tiket ialah RM 35.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "",
               "id": "dlg.payment.01.a1"
             }
@@ -212,7 +212,7 @@
             "en": "How much is durian per catty?",
             "ms": "Berapa ringgit sekati durian?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "",
             "id": "dlg.payment.02.q"
           },
@@ -223,7 +223,7 @@
               "en": "Musang King is RM 13 per catty; other durians are RM 5 per catty.",
               "ms": "Musang King RM 13 sekati, durian lain RM 5 sekati.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "",
               "id": "dlg.payment.02.a1"
             }
@@ -238,7 +238,7 @@
             "en": "Excuse me, how can I pay?",
             "ms": "Maaf, bagaimana cara membayar?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "",
             "id": "dlg.payment.03.q"
           },
@@ -249,7 +249,7 @@
               "en": "You can pay by card here.",
               "ms": "Anda boleh membayar dengan kad di sini.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "",
               "id": "dlg.payment.03.a1"
             }
@@ -264,7 +264,7 @@
             "en": "Is this attraction free?",
             "ms": "Adakah tempat tarikan ini percuma?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "",
             "id": "dlg.payment.04.q"
           },
@@ -275,7 +275,7 @@
               "en": "Yes, you can book it for free.",
               "ms": "Ya, anda boleh menempah secara percuma.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "",
               "id": "dlg.payment.04.a1"
             },
@@ -285,7 +285,7 @@
               "en": "No, you need to pay RM 10 for admission.",
               "ms": "Bukan, anda perlu membayar RM 10 untuk tiket masuk.",
               "order": 2,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "",
               "id": "dlg.payment.04.a2"
             }
@@ -300,7 +300,7 @@
             "en": "Can you lower the price of the lacquerware?",
             "ms": "Bolehkah barang lakuer ini diberi harga lebih murah?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "",
             "id": "dlg.payment.05.q"
           },
@@ -311,7 +311,7 @@
               "en": "No problem, I'll give you a discount.",
               "ms": "Tiada masalah, saya beri diskaun.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "",
               "id": "dlg.payment.05.a1"
             },
@@ -321,7 +321,7 @@
               "en": "That is already the lowest price.",
               "ms": "Ini sudah harga paling rendah.",
               "order": 2,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "",
               "id": "dlg.payment.05.a2"
             }
@@ -376,7 +376,7 @@
             "en": "What time does the museum open tomorrow?",
             "ms": "Pukul berapa muzium dibuka esok?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "",
             "id": "dlg.time.02.q"
           },
@@ -387,7 +387,7 @@
               "en": "It opens at 9 a.m. tomorrow",
               "ms": "Dibuka pukul 9 pagi esok",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "",
               "id": "dlg.time.02.a1"
             },
@@ -397,7 +397,7 @@
               "en": "The museum is closed tomorrow and reopens on Tuesday.",
               "ms": "Muzium tutup esok dan dibuka semula pada hari Selasa.",
               "order": 2,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "",
               "id": "dlg.time.02.a2"
             }
@@ -412,7 +412,7 @@
             "en": "How many days will we spend in each of the three cities?",
             "ms": "Berapa hari kita akan berada di setiap tiga bandar?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "",
             "id": "dlg.time.03.q"
           },
@@ -423,7 +423,7 @@
               "en": "Two days in Kuala Lumpur and three days in Kota Kinabalu.",
               "ms": "Dua hari di Kuala Lumpur, tiga hari di Kota Kinabalu.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "",
               "id": "dlg.time.03.a1"
             }
@@ -464,7 +464,7 @@
             "en": "Excuse me, when does the train to Penang depart?",
             "ms": "Maaf, bilakah kereta api ke Pulau Pinang bertolak?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "",
             "id": "dlg.time.05.q"
           },
@@ -475,7 +475,7 @@
               "en": "The train departs in an hour and a half.",
               "ms": "Kereta api bertolak sejam setengah lagi.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "",
               "id": "dlg.time.05.a1"
             },
@@ -485,7 +485,7 @@
               "en": "The train departs at 10:30 this morning.",
               "ms": "Kereta api bertolak pukul 10:30 pagi ini.",
               "order": 2,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "",
               "id": "dlg.time.05.a2"
             }
@@ -503,7 +503,7 @@
         "ms": "Makanan dan minuman"
       },
       "order": 4,
-      "level": "A1",
+      "level": "B1",
       "exchanges": [
         {
           "id": "dlg.food.01",
@@ -514,7 +514,7 @@
             "en": "We like spicy food; could you recommend something?",
             "ms": "Kami suka makan pedas, bolehkah cadangkan makanan?",
             "order": 1,
-            "level": "A1",
+            "level": "B1",
             "sourceRef": "",
             "id": "dlg.food.01.q"
           },
@@ -525,7 +525,7 @@
               "en": "You could try Nyonya cuisine — rich, sweet-and-sour and slightly spicy, such as laksa and ayam buah keluak.",
               "ms": "Anda boleh cuba masakan Nyonya; rasanya pekat, masam manis dan sedikit pedas, seperti laksa dan ayam buah keluak.",
               "order": 1,
-              "level": "A1",
+              "level": "B1",
               "sourceRef": "",
               "id": "dlg.food.01.a1"
             }
@@ -540,7 +540,7 @@
             "en": "We don't like spicy food; could you recommend something else?",
             "ms": "Kami tidak suka makan pedas, bolehkah anda cadangkan makanan lain?",
             "order": 1,
-            "level": "A1",
+            "level": "B1",
             "sourceRef": "",
             "id": "dlg.food.02.q"
           },
@@ -551,7 +551,7 @@
               "en": "You could try bak kut teh, nasi lemak and char kway teow, plus sweeter items like durian and teh tarik.",
               "ms": "Anda boleh cuba bak kut teh, nasi lemak, char kway teow, serta durian dan teh tarik yang lebih manis.",
               "order": 1,
-              "level": "A1",
+              "level": "B1",
               "sourceRef": "",
               "id": "dlg.food.02.a1"
             }
@@ -566,7 +566,7 @@
             "en": "I'm allergic to peanuts and can't eat them; which dishes contain peanuts?",
             "ms": "Saya alah kepada kacang tanah dan tidak boleh makan kacang; makanan manakah mengandungi kacang tanah?",
             "order": 1,
-            "level": "A1",
+            "level": "B1",
             "sourceRef": "",
             "id": "dlg.food.03.q"
           },
@@ -577,7 +577,7 @@
               "en": "Nasi lemak and satay contain peanuts; you could try other specialities such as bak kut teh or laksa.",
               "ms": "Nasi lemak dan satay mengandungi kacang tanah; anda boleh cuba makanan istimewa lain seperti bak kut teh dan laksa.",
               "order": 1,
-              "level": "A1",
+              "level": "B1",
               "sourceRef": "",
               "id": "dlg.food.03.a1"
             }
@@ -592,7 +592,7 @@
             "en": "I have a sweet tooth and would like something sweet.",
             "ms": "Saya suka makanan manis dan ingin makan sesuatu yang manis.",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "",
             "id": "dlg.food.04.q"
           },
@@ -603,7 +603,7 @@
               "en": "You could try durian, teh tarik and satay — all fairly sweet. I hope you enjoy them.",
               "ms": "Anda boleh cuba durian, teh tarik dan satay; semuanya agak manis, semoga anda sukakannya.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "",
               "id": "dlg.food.04.a1"
             }
@@ -618,7 +618,7 @@
             "en": "Could you recommend some Malaysian specialities?",
             "ms": "Bolehkah anda cadangkan beberapa makanan istimewa Malaysia?",
             "order": 1,
-            "level": "A1",
+            "level": "B1",
             "sourceRef": "",
             "id": "dlg.food.05.q"
           },
@@ -629,7 +629,7 @@
               "en": "You could try bak kut teh, a traditional dish locals eat regularly, and Nyonya cuisine, which blends Chinese and Malay cooking with rich, distinctive flavours.",
               "ms": "Anda boleh cuba bak kut teh, makanan tradisional yang sering dimakan penduduk tempatan, serta masakan Nyonya yang menggabungkan masakan Cina dan Melayu, rasanya kaya dan sangat istimewa.",
               "order": 1,
-              "level": "A1",
+              "level": "B1",
               "sourceRef": "",
               "id": "dlg.food.05.a1"
             }
@@ -647,7 +647,7 @@
         "ms": ""
       },
       "order": 5,
-      "level": "A1",
+      "level": "A2",
       "exchanges": [
         {
           "id": "dlg.checkin.01",
@@ -658,7 +658,7 @@
             "en": "Hello, I have a reservation. Can I check in now?",
             "ms": "Helo, saya ada tempahan. Boleh saya daftar masuk sekarang?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "v03:dlg",
             "id": "dlg.checkin.01.q"
           },
@@ -669,7 +669,7 @@
               "en": "Certainly. Please show me your passport and I'll check your reservation.",
               "ms": "Boleh, sila tunjukkan pasport anda, saya semak tempahan anda.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.checkin.01.a1"
             }
@@ -684,7 +684,7 @@
             "en": "Which floor is the room on? What time does breakfast start?",
             "ms": "Bilik di tingkat berapa? Sarapan bermula pukul berapa?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "v03:dlg",
             "id": "dlg.checkin.02.q"
           },
@@ -695,7 +695,7 @@
               "en": "Your room is on the 8th floor. Breakfast is at the second-floor restaurant and starts at 7 a.m.",
               "ms": "Bilik anda di tingkat 8. Sarapan di restoran tingkat dua, bermula pukul 7 pagi.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.checkin.02.a1"
             }
@@ -710,7 +710,7 @@
             "en": "Could you arrange a quiet room for us?",
             "ms": "Bolehkah anda sediakan bilik yang tenang untuk kami?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "v03:dlg",
             "id": "dlg.checkin.03.q"
           },
@@ -721,7 +721,7 @@
               "en": "Sure. May I move you to a room further inside?",
               "ms": "Baik, boleh saya tukarkan anda ke bilik yang lebih ke dalam?",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.checkin.03.a1"
             },
@@ -731,7 +731,7 @@
               "en": "No problem. I'll arrange a room away from the lift for you.",
               "ms": "Tiada masalah, saya akan sediakan bilik yang jauh dari lif untuk anda.",
               "order": 2,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.checkin.03.a2"
             }
@@ -746,7 +746,7 @@
             "en": "What time is check-out? Can we check out later?",
             "ms": "Pukul berapa waktu daftar keluar? Bolehkah kami daftar keluar lewat?",
             "order": 1,
-            "level": "A1",
+            "level": "B1",
             "sourceRef": "v03:dlg",
             "id": "dlg.checkin.04.q"
           },
@@ -757,7 +757,7 @@
               "en": "Check-out is at 12 noon, and a late check-out costs extra.",
               "ms": "Waktu daftar keluar ialah pukul 12 tengah hari, daftar keluar lewat dikenakan caj tambahan.",
               "order": 1,
-              "level": "A1",
+              "level": "B1",
               "sourceRef": "v03:dlg",
               "id": "dlg.checkin.04.a1"
             },
@@ -767,7 +767,7 @@
               "en": "Check-out is at 12 noon. If you need to stay later, please let us know in advance.",
               "ms": "Daftar keluar pukul 12 tengah hari. Jika perlu lewat, sila beritahu kami lebih awal.",
               "order": 2,
-              "level": "A1",
+              "level": "B1",
               "sourceRef": "v03:dlg",
               "id": "dlg.checkin.04.a2"
             }
@@ -782,7 +782,7 @@
             "en": "Does the hotel have a free shuttle?",
             "ms": "Adakah hotel menyediakan bas ulang-alik percuma?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "v03:dlg",
             "id": "dlg.checkin.05.q"
           },
@@ -793,7 +793,7 @@
               "en": "Yes, there is a shuttle to the city centre every morning at 8.",
               "ms": "Ada, terdapat satu perkhidmatan bas ke pusat bandar setiap pagi pukul 8.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.checkin.05.a1"
             },
@@ -803,7 +803,7 @@
               "en": "Sorry, the hotel doesn't have a shuttle, but you can call a taxi.",
               "ms": "Maaf, hotel tiada bas ulang-alik, anda boleh panggil teksi.",
               "order": 2,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.checkin.05.a2"
             }
@@ -821,7 +821,7 @@
         "ms": ""
       },
       "order": 6,
-      "level": "A1",
+      "level": "A2",
       "exchanges": [
         {
           "id": "dlg.room.01",
@@ -832,7 +832,7 @@
             "en": "Hello, could we have two more towels?",
             "ms": "Helo, boleh kami minta dua tuala lagi?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "v03:dlg",
             "id": "dlg.room.01.q"
           },
@@ -843,7 +843,7 @@
               "en": "Sure, I'll bring them right away.",
               "ms": "Baik, saya hantar sekarang juga.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.room.01.a1"
             },
@@ -853,7 +853,7 @@
               "en": "Sure. May I have your room number?",
               "ms": "Boleh, boleh saya tahu nombor bilik anda?",
               "order": 2,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.room.01.a2"
             }
@@ -868,7 +868,7 @@
             "en": "The air conditioner in our room is broken. Could someone come and fix it?",
             "ms": "Penghawa dingin di bilik kami rosak, boleh datang baiki?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "v03:dlg",
             "id": "dlg.room.02.q"
           },
@@ -879,7 +879,7 @@
               "en": "Sure, I'll send the maintenance staff right away.",
               "ms": "Baik, saya akan maklumkan kepada juruteknik sekarang.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.room.02.a1"
             },
@@ -889,7 +889,7 @@
               "en": "Sorry about that; we'll send someone up to take a look.",
               "ms": "Maaf, kami akan hantar orang naik untuk memeriksanya.",
               "order": 2,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.room.02.a2"
             }
@@ -904,7 +904,7 @@
             "en": "Could you clean our room today?",
             "ms": "Boleh kami minta bilik dibersihkan hari ini?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "v03:dlg",
             "id": "dlg.room.03.q"
           },
@@ -915,7 +915,7 @@
               "en": "Sure. Is it convenient for us to clean now?",
               "ms": "Baik, boleh kami masuk membersihkan sekarang?",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.room.03.a1"
             },
@@ -925,7 +925,7 @@
               "en": "Yes. We can come to clean at 3 p.m. — does that suit you?",
               "ms": "Baik, kami datang membersihkan pukul 3 petang, sesuai untuk anda?",
               "order": 2,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.room.03.a2"
             }
@@ -940,7 +940,7 @@
             "en": "We'd like to check out late at 2 p.m. Is that possible?",
             "ms": "Kami ingin daftar keluar lewat pukul 2 petang, bolehkah?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "v03:dlg",
             "id": "dlg.room.04.q"
           },
@@ -951,7 +951,7 @@
               "en": "Yes, that's fine. A late check-out will be charged half a day's room rate.",
               "ms": "Boleh, daftar keluar lewat dikenakan caj separuh harga bilik.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.room.04.a1"
             },
@@ -961,7 +961,7 @@
               "en": "Let me check with the front desk. Please wait a moment.",
               "ms": "Saya tanya kaunter hadapan dulu, sila tunggu sebentar.",
               "order": 2,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.room.04.a2"
             }
@@ -976,7 +976,7 @@
             "en": "Do you have a power adapter I could borrow?",
             "ms": "Adakah anda mempunyai penukar palam yang boleh saya pinjam?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "v03:dlg",
             "id": "dlg.room.05.q"
           },
@@ -987,7 +987,7 @@
               "en": "Yes, I'll bring one to your room. Please wait a moment.",
               "ms": "Ada, saya hantar satu ke bilik anda, sila tunggu sebentar.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.room.05.a1"
             },
@@ -997,7 +997,7 @@
               "en": "Yes, how many do you need? I'll bring them over.",
               "ms": "Ada, anda perlukan berapa? Saya hantar sekarang.",
               "order": 2,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.room.05.a2"
             }
@@ -1292,7 +1292,7 @@
             "en": "How much do I need to spend to get a tax refund? How does it work?",
             "ms": "Berapa jumlah pembelian untuk mendapat bayaran balik cukai? Bagaimana caranya?",
             "order": 1,
-            "level": "A2",
+            "level": "B1",
             "sourceRef": "v03:dlg",
             "id": "dlg.shopping.03.q"
           },
@@ -1303,7 +1303,7 @@
               "en": "You can get a tax refund once you spend over a certain amount. Please show your passport.",
               "ms": "Pembelian melebihi jumlah tertentu layak untuk bayaran balik cukai. Sila tunjukkan pasport.",
               "order": 1,
-              "level": "A2",
+              "level": "B1",
               "sourceRef": "v03:dlg",
               "id": "dlg.shopping.03.a1"
             },
@@ -1313,7 +1313,7 @@
               "en": "You can get a tax refund form at the cashier and claim the refund at the airport.",
               "ms": "Anda boleh dapatkan borang di kaunter bayaran dan buat tuntutan di lapangan terbang.",
               "order": 2,
-              "level": "A2",
+              "level": "B1",
               "sourceRef": "v03:dlg",
               "id": "dlg.shopping.03.a2"
             }
@@ -1558,7 +1558,7 @@
             "en": "Once we get to the hotel, will you help me check in?",
             "ms": "Setelah sampai di hotel, adakah anda akan membantu saya mendaftar masuk?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "v03:dlg",
             "id": "dlg.pickup.05.q"
           },
@@ -1569,7 +1569,7 @@
               "en": "Yes, I'll go with you to the front desk to handle it.",
               "ms": "Ya, saya akan menemani anda ke kaunter hadapan untuk mengurusnya.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.pickup.05.a1"
             },
@@ -1579,7 +1579,7 @@
               "en": "Of course. I'll help you complete the check-in.",
               "ms": "Sudah tentu, saya akan membantu anda menyelesaikan pendaftaran masuk.",
               "order": 2,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.pickup.05.a2"
             }
@@ -1597,7 +1597,7 @@
         "ms": ""
       },
       "order": 10,
-      "level": "A1",
+      "level": "A2",
       "exchanges": [
         {
           "id": "dlg.taxi.01",
@@ -1608,7 +1608,7 @@
             "en": "Driver, how much is it to the Petronas Twin Towers?",
             "ms": "Encik, berapa tambang ke Menara Berkembar Petronas?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "v03:dlg",
             "id": "dlg.taxi.01.q"
           },
@@ -1619,7 +1619,7 @@
               "en": "By the meter, about 20 ringgit.",
               "ms": "Guna meter, kira-kira 20 ringgit.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.taxi.01.a1"
             },
@@ -1629,7 +1629,7 @@
               "en": "It's rush hour now, so about 25 ringgit.",
               "ms": "Sekarang waktu puncak, kira-kira 25 ringgit.",
               "order": 2,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.taxi.01.a2"
             }
@@ -1644,7 +1644,7 @@
             "en": "Is the traffic heavy on the road now?",
             "ms": "Adakah jalan sesak sekarang?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "v03:dlg",
             "id": "dlg.taxi.02.q"
           },
@@ -1655,7 +1655,7 @@
               "en": "A little. It may take 30 minutes.",
               "ms": "Sesak sedikit, mungkin mengambil masa 30 minit.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.taxi.02.a1"
             },
@@ -1665,7 +1665,7 @@
               "en": "There's roadwork ahead, so we'll take a side road.",
               "ms": "Ada kerja jalan di hadapan, kita lalu jalan kecil.",
               "order": 2,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.taxi.02.a2"
             }
@@ -1680,7 +1680,7 @@
             "en": "Could you drive a little faster? I'm in a hurry.",
             "ms": "Boleh pandu lebih cepat sedikit? Saya tergesa-gesa.",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "v03:dlg",
             "id": "dlg.taxi.03.q"
           },
@@ -1691,7 +1691,7 @@
               "en": "I'll go as fast as I can. Safety first.",
               "ms": "Saya akan cuba laju, keselamatan diutamakan.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.taxi.03.a1"
             },
@@ -1701,7 +1701,7 @@
               "en": "All right, I'll take the expressway. It'll be faster.",
               "ms": "Baiklah, saya ikut lebuh raya, jadi lebih cepat.",
               "order": 2,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.taxi.03.a2"
             }
@@ -1716,7 +1716,7 @@
             "en": "How much is the fare in total?",
             "ms": "Berapa jumlah tambang?",
             "order": 1,
-            "level": "A1",
+            "level": "A2",
             "sourceRef": "v03:dlg",
             "id": "dlg.taxi.04.q"
           },
@@ -1727,7 +1727,7 @@
               "en": "25 ringgit in total. Here's your receipt.",
               "ms": "Jumlahnya 25 ringgit. Ini resit anda.",
               "order": 1,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.taxi.04.a1"
             },
@@ -1737,7 +1737,7 @@
               "en": "With the toll, it comes to 28 ringgit.",
               "ms": "Termasuk tol, jumlahnya 28 ringgit.",
               "order": 2,
-              "level": "A1",
+              "level": "A2",
               "sourceRef": "v03:dlg",
               "id": "dlg.taxi.04.a2"
             }
@@ -1838,7 +1838,7 @@
             "en": "Where do you feel unwell? How long has it been?",
             "ms": "Anda tidak selesa di bahagian mana? Sudah berapa lama?",
             "order": 1,
-            "level": "A2",
+            "level": "B1",
             "sourceRef": "v03:dlg",
             "id": "dlg.clinic.02.q"
           },
@@ -1849,7 +1849,7 @@
               "en": "I've had a cough and a sore throat since yesterday.",
               "ms": "Saya batuk dan sakit tekak sejak semalam.",
               "order": 1,
-              "level": "A2",
+              "level": "B1",
               "sourceRef": "v03:dlg",
               "id": "dlg.clinic.02.a1"
             },
@@ -1859,7 +1859,7 @@
               "en": "I feel a bit dizzy, and my whole body is weak.",
               "ms": "Kepala saya rasa pening dan seluruh badan lemah.",
               "order": 2,
-              "level": "A2",
+              "level": "B1",
               "sourceRef": "v03:dlg",
               "id": "dlg.clinic.02.a2"
             }
@@ -1874,7 +1874,7 @@
             "en": "Are you allergic to any medicine?",
             "ms": "Adakah anda alah kepada sebarang ubat?",
             "order": 1,
-            "level": "A2",
+            "level": "B1",
             "sourceRef": "v03:dlg",
             "id": "dlg.clinic.03.q"
           },
@@ -1885,7 +1885,7 @@
               "en": "No, I'm not allergic to any medicine.",
               "ms": "Tidak, saya tidak alah kepada ubat.",
               "order": 1,
-              "level": "A2",
+              "level": "B1",
               "sourceRef": "v03:dlg",
               "id": "dlg.clinic.03.a1"
             },
@@ -1895,7 +1895,7 @@
               "en": "Yes, I'm allergic to penicillin.",
               "ms": "Ya, saya alah kepada penisilin.",
               "order": 2,
-              "level": "A2",
+              "level": "B1",
               "sourceRef": "v03:dlg",
               "id": "dlg.clinic.03.a2"
             }
@@ -1910,7 +1910,7 @@
             "en": "Do I need an injection, or can I just take medicine?",
             "ms": "Perlukah saya menerima suntikan, atau cukup makan ubat sahaja?",
             "order": 1,
-            "level": "A2",
+            "level": "B1",
             "sourceRef": "v03:dlg",
             "id": "dlg.clinic.04.q"
           },
@@ -1921,7 +1921,7 @@
               "en": "Take medicine first, twice a day, after meals.",
               "ms": "Makan ubat dahulu, dua kali sehari, selepas makan.",
               "order": 1,
-              "level": "A2",
+              "level": "B1",
               "sourceRef": "v03:dlg",
               "id": "dlg.clinic.04.a1"
             },
@@ -1931,7 +1931,7 @@
               "en": "No injection needed. Take your medicine on time and you'll be fine.",
               "ms": "Tidak perlu suntikan. Makan ubat ikut masa dan anda akan sembuh.",
               "order": 2,
-              "level": "A2",
+              "level": "B1",
               "sourceRef": "v03:dlg",
               "id": "dlg.clinic.04.a2"
             }
@@ -1946,7 +1946,7 @@
             "en": "Where can I buy the medicine? Do I need a follow-up visit?",
             "ms": "Di mana saya boleh beli ubat? Perlu datang semula untuk rawatan susulan?",
             "order": 1,
-            "level": "A2",
+            "level": "B1",
             "sourceRef": "v03:dlg",
             "id": "dlg.clinic.05.q"
           },
@@ -1957,7 +1957,7 @@
               "en": "You can buy the medicine at the pharmacy downstairs. Come back for a follow-up in three days.",
               "ms": "Ubat boleh dibeli di farmasi tingkat bawah. Datang semula untuk rawatan susulan tiga hari lagi.",
               "order": 1,
-              "level": "A2",
+              "level": "B1",
               "sourceRef": "v03:dlg",
               "id": "dlg.clinic.05.a1"
             },
@@ -1967,7 +1967,7 @@
               "en": "Take this prescription to the pharmacy to buy the medicine, and come back in three days.",
               "ms": "Bawa preskripsi ini ke farmasi untuk beli ubat, dan datang semula tiga hari lagi.",
               "order": 2,
-              "level": "A2",
+              "level": "B1",
               "sourceRef": "v03:dlg",
               "id": "dlg.clinic.05.a2"
             }
@@ -2140,7 +2140,7 @@
             "en": "Could I have a receipt, please?",
             "ms": "Bolehkah saya dapatkan resit?",
             "order": 1,
-            "level": "A2",
+            "level": "A1",
             "sourceRef": "v03:dlg",
             "id": "dlg.bank.05.q"
           },
@@ -2151,7 +2151,7 @@
               "en": "Sure. Here's your receipt and your cash.",
               "ms": "Boleh. Ini resit dan wang tunai anda.",
               "order": 1,
-              "level": "A2",
+              "level": "A1",
               "sourceRef": "v03:dlg",
               "id": "dlg.bank.05.a1"
             },
@@ -2161,7 +2161,7 @@
               "en": "Yes, please keep the receipt and your cash together.",
               "ms": "Boleh, sila simpan resit dan wang tunai bersama-sama.",
               "order": 2,
-              "level": "A2",
+              "level": "A1",
               "sourceRef": "v03:dlg",
               "id": "dlg.bank.05.a2"
             }

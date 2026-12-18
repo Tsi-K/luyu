@@ -786,14 +786,7 @@ String _guideKindLabel(BuildContext context, String kind) {
 }
 
 String _dialogueLevelLabel(BuildContext context, String level) {
-  switch (level) {
-    case 'A1':
-      return context.t('board.dialogue.group.a1');
-    case 'A2':
-      return context.t('board.dialogue.group.a2');
-    default:
-      return level;
-  }
+  return levelLabel(context, level);
 }
 
 String _dialogueTopicLabel(BuildContext context, String topic) {

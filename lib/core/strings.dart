@@ -73,9 +73,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'nav.profile': <String>['我的', 'Me', 'Saya'],
   'nav.railLabel': <String>['学习空间', 'Workspace', 'Ruang belajar'],
   'nav.railNote': <String>[
-    '学习记录只保存在这台设备',
-    'Progress stays on this device',
-    'Kemajuan disimpan pada peranti ini'
+    '今天也练一句，现场更从容',
+    'One line a day, more ease on the floor',
+    'Satu ayat sehari, lebih tenang di tempat kerja'
   ],
 
   // 引导
@@ -150,14 +150,14 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'home.todayMinutes': <String>['学习时长', 'Study time', 'Masa belajar'],
   'home.todayActions': <String>['学习动作', 'Activities', 'Aktiviti'],
   'home.recordHint': <String>[
-    '每日学习时长与动作数都来自本机真实学习记录，数据只保存在这台设备上。',
-    'Daily minutes and activities come from real study actions saved on this device only.',
-    'Masa dan aktiviti harian datang daripada rekod sebenar yang disimpan pada peranti ini sahaja.'
+    '每天练一点，把学过的句子带进下一次值班。',
+    'A little practice each day brings the lines into your next shift.',
+    'Sedikit latihan setiap hari membawa ayat yang dipelajari ke syif seterusnya.'
   ],
   'home.localOnly': <String>[
-    '记录只保存在本机',
-    'Saved on this device',
-    'Disimpan pada peranti ini'
+    '今天，又向前一步',
+    'One step further today',
+    'Satu langkah lagi hari ini'
   ],
   'home.todayProgress': <String>['今日完成度', 'Today', 'Hari ini'],
   'home.resume': <String>[
@@ -414,9 +414,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Kelajuan audio contoh',
   ],
   'settings.speechRateHint': <String>[
-    '浏览器语音合成；0.8 慢速适合刚开始跟读',
-    'Browser speech synthesis; 0.8 is easier for beginners',
-    'Sintesis suara pelayar; 0.8 lebih mudah untuk pemula',
+    '示范音语速；0.8 慢速适合刚开始跟读',
+    'Sample audio speed; 0.8 is easier for beginners',
+    'Kelajuan audio contoh; 0.8 lebih mudah untuk pemula',
   ],
   'settings.recognition': <String>[
     '语音识别文字',
@@ -424,45 +424,45 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Pengecaman pertuturan',
   ],
   'settings.recognitionHint': <String>[
-    '把口头回答转成参考文字，不参与评分；关闭后只录音回放与自评。',
-    'Turns your spoken answer into reference text, not scored. When off, only recording, playback and self-rating remain.',
-    'Tukar jawapan lisan kepada teks rujukan, tidak dinilai. Jika ditutup, hanya rakaman, main semula dan penilaian diri.',
+    '把口头回答转成参考文字，不参与评分；由本机离线模型识别，首次使用需先下载模型。关闭后只录音回放与自评。',
+    'Turns your spoken answer into reference text, not scored. Runs on an offline on-device model — download it once first. When off, only recording, playback and self-rating remain.',
+    'Tukar jawapan lisan kepada teks rujukan, tidak dinilai. Dikenal pasti oleh model luar talian pada peranti — muat turun sekali dahulu. Jika ditutup, hanya rakaman, main semula dan penilaian diri.',
   ],
   'settings.asrGuideWeb': <String>[
-    '网页版调用浏览器语音识别。请用 Chrome 或 Edge 在 HTTPS 或 localhost 打开并允许麦克风；Firefox 不支持，Chrome 的识别通常需要联网。',
-    'The web build uses the browser speech API. Open it in Chrome or Edge on HTTPS or localhost and allow the microphone. Firefox is unsupported; Chrome recognition usually needs internet.',
-    'Versi web menggunakan API pertuturan pelayar. Buka dalam Chrome atau Edge melalui HTTPS atau localhost dan benarkan mikrofon. Firefox tidak disokong; pengecaman Chrome biasanya memerlukan internet.',
+    '网页版在浏览器内离线识别：首次使用会下载所选模型，校验后保存在本次页面内存里（刷新后需重新载入）；请允许麦克风并在 HTTPS 或 localhost 打开。',
+    'The web build recognises speech offline inside the browser. On first use it downloads the chosen model, verifies it and keeps it in this page’s memory (reload after refresh). Allow the microphone and open via HTTPS or localhost.',
+    'Versi web mengenal pasti pertuturan secara luar talian dalam pelayar. Pada penggunaan pertama ia memuat turun model pilihan, mengesahkannya dan menyimpannya dalam memori halaman ini (muat semula selepas muat ulang). Benarkan mikrofon dan buka melalui HTTPS atau localhost.',
   ],
   'settings.asrGuideAndroid': <String>[
-    'Android 版调用系统语音识别，需要启用 Google 语音服务（或厂商识别服务）并安装中文语言包；部分国内机型没有该服务时不可用。',
-    'Android uses the system speech service. Enable Google speech services (or the vendor recognizer) and install Chinese language data. Some models without it are unsupported.',
-    'Android menggunakan perkhidmatan pertuturan sistem. Aktifkan perkhidmatan suara Google (atau vendor) dan pasang data bahasa Cina. Sesetengah model tanpa perkhidmatan ini tidak disokong.',
+    'Android 版在本机离线识别：首次使用需联网下载所选模型到应用私有目录，校验后之后断网也能识别；请允许麦克风。',
+    'Android recognises speech offline on this device. The first use downloads the chosen model into the app’s private storage and verifies it; after that it works without a network. Allow the microphone.',
+    'Android mengenal pasti pertuturan secara luar talian pada peranti ini. Penggunaan pertama memuat turun model pilihan ke storan peribadi aplikasi dan mengesahkannya; selepas itu ia berfungsi tanpa rangkaian. Benarkan mikrofon.',
   ],
   'settings.asrGuideApple': <String>[
-    'iOS / macOS 使用系统听写服务，请在系统设置中启用听写并允许麦克风。',
-    'iOS / macOS use the system dictation service. Enable dictation and microphone access in system settings.',
-    'iOS / macOS menggunakan perkhidmatan imlak sistem. Aktifkan imlak dan akses mikrofon dalam tetapan sistem.',
+    'iOS / macOS 版在本机离线识别：首次使用需联网下载所选模型到应用私有目录，校验后之后可离线使用；请允许麦克风。',
+    'iOS / macOS recognise speech offline on this device. The first use downloads and verifies the chosen model in the app’s private storage; afterwards it works offline. Allow the microphone.',
+    'iOS / macOS mengenal pasti pertuturan secara luar talian pada peranti ini. Penggunaan pertama memuat turun dan mengesahkan model pilihan dalam storan peribadi aplikasi; selepas itu ia berfungsi luar talian. Benarkan mikrofon.',
   ],
   'settings.asrGuideDesktop': <String>[
-    'Windows / Linux 桌面版暂不提供语音识别，录音回放与自评不受影响；需要识别文字时请使用网页版（Chrome / Edge）或 Android 版。',
-    'The Windows / Linux desktop build does not provide speech recognition yet; recording, playback and self-rating still work. Use the web build (Chrome / Edge) or Android for transcripts.',
-    'Binaan desktop Windows / Linux belum menyediakan pengecaman pertuturan; rakaman, main semula dan penilaian diri tetap berfungsi. Gunakan versi web (Chrome / Edge) atau Android untuk transkrip.',
+    'Windows / Linux 桌面版在本机离线识别：首次使用需联网下载所选模型到用户数据目录（不写安装目录），校验后断网也能识别；录音回放与自评不受影响。',
+    'The Windows / Linux desktop build recognises speech offline on this device. The first use downloads and verifies the chosen model in your user data folder (not the install folder); afterwards it works offline. Recording, playback and self-rating still work.',
+    'Binaan desktop Windows / Linux mengenal pasti pertuturan secara luar talian pada peranti ini. Penggunaan pertama memuat turun dan mengesahkan model pilihan dalam folder data pengguna (bukan folder pemasangan); selepas itu ia berfungsi luar talian. Rakaman, main semula dan penilaian diri tetap berfungsi.',
   ],
   'settings.asrProbe': <String>[
-    '检测本机语音识别',
-    'Check on this device',
-    'Uji pada peranti ini',
+    '检测模型是否就绪',
+    'Check model readiness',
+    'Semak kesediaan model',
   ],
   'settings.asrProbing': <String>['检测中…', 'Checking…', 'Menyemak…'],
   'settings.asrAvailable': <String>[
-    '本机语音识别可用（仍需允许麦克风）',
-    'Speech recognition is available (microphone permission still required)',
-    'Pengecaman pertuturan tersedia (kebenaran mikrofon masih diperlukan)',
+    '识别模型已就绪，可以离线转写（仍需允许麦克风）',
+    'Recognition model is ready for offline transcription (microphone permission still required)',
+    'Model pengecaman sedia untuk transkripsi luar talian (kebenaran mikrofon masih diperlukan)',
   ],
   'settings.asrUnavailable': <String>[
-    '本机语音识别不可用',
-    'Speech recognition unavailable on this device',
-    'Pengecaman pertuturan tidak tersedia pada peranti ini',
+    '识别模型尚未就绪：请先在上方下载所选模型',
+    'Recognition model is not ready yet — download the selected model above first',
+    'Model pengecaman belum sedia — muat turun model pilihan di atas dahulu',
   ],
   'settings.reading': <String>['阅读 · Reading', 'Reading', 'Bacaan'],
   'settings.textSizeHint': <String>[
@@ -480,9 +480,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
   'settings.mic': <String>['麦克风权限', 'Microphone', 'Mikrofon'],
   'settings.micHint': <String>[
-    '录音只留在本机浏览器内存，不上传、不落盘',
-    'Audio stays in this browser tab; never uploaded',
-    'Audio kekal dalam pelayar ini; tidak dimuat naik',
+    '录音用于回放与练习反馈，请对着麦克风清楚作答',
+    'Recordings are used for playback and practice feedback',
+    'Rakaman digunakan untuk main semula dan maklum balas latihan',
   ],
   'settings.micRetry': <String>['重新授权', 'Retry', 'Cuba lagi'],
   'settings.micDenied': <String>[
@@ -509,14 +509,14 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'settings.aboutSection': <String>['关于 · About', 'About', 'Tentang'],
   'settings.assets': <String>['素材', 'Assets', 'Aset'],
   'settings.assetsValue': <String>[
-    '代码绘制插图与 Edge TTS 合成配音（可替换）',
-    'Drawn illustrations and Edge TTS synthesised audio (replaceable)',
-    'Ilustrasi lukisan dan audio sintesis Edge TTS (boleh diganti)',
+    '图文并茂的职业中文课程与示范发音',
+    'Illustrated vocational Chinese lessons with model pronunciation',
+    'Pelajaran Bahasa Cina vokasional bergambar dengan sebutan contoh',
   ],
   'settings.persistHint': <String>[
-    '学习记录与设置保存在本机，可随时重置。',
-    'Progress and settings are stored on this device and can be reset.',
-    'Kemajuan dan tetapan disimpan pada peranti ini dan boleh diset semula.',
+    '调整会立即生效；如需重新开始，可在下方重置学习记录。',
+    'Changes apply immediately. If you want a fresh start, reset your progress below.',
+    'Perubahan berkuat kuasa serta-merta. Untuk mula semula, set semula kemajuan di bawah.',
   ],
   'settings.contentVersion': <String>[
     '内容版本',
@@ -586,9 +586,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'profile.preferences': <String>['偏好设置', 'Preferences', 'Tetapan pilihan'],
   'profile.about': <String>['关于旅语', 'About Luyu', 'Tentang Luyu'],
   'profile.aboutBody': <String>[
-    '旅语是一个职业中文学习工具：内容按岗位与场景组织，目前为测试版，使用演示语料与合成配音。',
-    'Luyu is a vocational Chinese learning tool. Content is organised by role and scene; this is a test build with demo material and synthesised audio.',
-    'Luyu ialah alat pembelajaran Bahasa Cina vokasional. Kandungan disusun mengikut peranan dan senario; ini versi ujian dengan bahan demo dan audio sintesis.',
+    '旅语是一个职业中文学习工具：内容按岗位与真实服务场景组织，从零基础到独立兜底，陪你一步步开口。',
+    'Luyu is a vocational Chinese learning tool. Lessons follow real roles and service scenes, from first words to handling difficult moments on your own.',
+    'Luyu ialah alat pembelajaran Bahasa Cina vokasional. Pelajaran mengikut peranan dan senario perkhidmatan sebenar, daripada perkataan pertama hingga menangani situasi sukar.',
   ],
   'profile.reset': <String>['重置学习记录', 'Reset progress', 'Set semula kemajuan'],
   'account.section': <String>[
@@ -606,9 +606,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'account.level': <String>['当前中文水平', 'Chinese level', 'Tahap Cina'],
   'account.save': <String>['保存', 'Save', 'Simpan'],
   'account.saved': <String>[
-    '档案已保存在本机',
-    'Saved on this device',
-    'Disimpan pada peranti ini'
+    '档案已更新',
+    'Profile updated',
+    'Profil dikemas kini'
   ],
   'account.missing': <String>[
     '还没有创建，点这里填写',
@@ -616,9 +616,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Belum dicipta — ketik untuk isi'
   ],
   'account.privacy': <String>[
-    '只保存在本机，不上传、不需要手机号或邮箱。',
-    'Stored on this device only. No phone or email needed.',
-    'Disimpan pada peranti ini sahaja.'
+    '填写后可以随时回来修改，让我们更懂你的学习需要。',
+    'You can come back and change this any time so recommendations fit you better.',
+    'Anda boleh mengubahnya bila-bila masa supaya cadangan sesuai dengan anda.'
   ],
   'update.title': <String>['检查更新', 'Check for updates', 'Semak kemas kini'],
   'update.current': <String>['当前版本', 'Current version', 'Versi semasa'],
@@ -646,9 +646,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
   'update.notes': <String>['更新内容', 'What is new', 'Apa yang baharu'],
   'profile.resetBody': <String>[
-    '将清除本机保存的课程进度、生词、测验与跟读记录，此操作不可恢复。',
-    'Clears saved progress, words, quiz and shadowing records on this device. This cannot be undone.',
-    'Memadam kemajuan, perkataan, kuiz dan rekod ikut yang disimpan pada peranti ini. Tidak boleh dibatalkan.',
+    '将清除课程进度、生词、测验与跟读记录，此操作不可恢复。',
+    'Clears your progress, words, quiz and shadowing records. This cannot be undone.',
+    'Memadam kemajuan, perkataan, kuiz dan rekod ikut anda. Tidak boleh dibatalkan.',
   ],
   'profile.resetDone': <String>[
     '学习记录已重置',
@@ -852,9 +852,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Belum ada perkataan dikenali — cuba lagi lebih dekat dengan mikrofon'
   ],
   'follow.asrNote': <String>[
-    '文字由系统语音服务识别，仅供参考',
-    'Transcribed by your device voice service — reference only',
-    'Ditaip oleh perkhidmatan suara peranti — rujukan sahaja'
+    '文字由本机离线模型识别，仅供参考，可能有误',
+    'Transcribed offline by an on-device model — reference only, may contain errors',
+    'Ditranskrip secara luar talian oleh model pada peranti — rujukan sahaja, mungkin ada kesilapan'
   ],
   'score.overall': <String>['综合', 'Overall', 'Keseluruhan'],
   'score.pron': <String>['发音', 'Sounds', 'Sebutan'],
@@ -1056,9 +1056,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'oral.submit': <String>['提交自评', 'Submit rating', 'Hantar penilaian'],
   'oral.sampleReveal': <String>['示例答案', 'Sample answer', 'Jawapan contoh'],
   'oral.auto.recordHint': <String>[
-    '录音只保存在本机；说完可以回放自己的录音。',
-    'Recordings stay on this device; replay your own take after speaking.',
-    'Rakaman disimpan pada peranti ini; main semula rakaman anda selepas bercakap.',
+    '说完点「说完了」，可以回放自己的录音再调整。',
+    'Tap Done speaking to replay your recording and refine it.',
+    'Tekan Selesai bercakap untuk main semula rakaman anda.',
   ],
   'oral.auto.recording': <String>['录音中…', 'Recording…', 'Merakam…'],
   'oral.auto.analyzing': <String>[
@@ -1134,35 +1134,35 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Panduan tahap',
   ],
   'level.guide.intro': <String>[
-    '旅语用三个等级标记练习难度，参照 CEFR 自我评估描述，并结合文旅岗位场景写成可以直接开口练的句子。',
-    'Luyu marks practice difficulty with three levels, based on the CEFR self-assessment descriptors and written as ready-to-practise lines for tourism roles.',
-    'Luyu menandakan tahap latihan dengan tiga peringkat, berdasarkan penerangan penilaian kendiri CEFR dan ditulis sebagai ayat sedia untuk dilatih bagi peranan pelancongan.',
-  ],
-  'level.a0.short': <String>['Pre-A1', 'Pre-A1', 'Pra-A1'],
-  'level.a0.name': <String>['起步', 'Getting started', 'Permulaan'],
-  'level.a0.desc': <String>[
-    '能听懂并说出单句、常用服务用语；不认识汉字也可以借助拼音开口。',
-    'Understand and say single sentences and everyday service phrases; pinyin support helps you start before reading characters.',
-    'Memahami dan menyebut ayat tunggal serta frasa perkhidmatan harian; sokongan pinyin membantu anda bermula.',
+    '旅语按欧洲语言共同参考框架（CEFR）的 can-do 描述，把练习任务分为 A1 入门、A2 基础、B1 进阶三级；它说明课程难度，不是官方考试或认证。零基础内容放在 A1 的启蒙营里。',
+    'Luyu tags practice tasks as A1, A2 or B1 using CEFR can-do descriptors. These levels describe lesson demand, not an official exam or certificate. Complete-beginner lessons sit inside the A1 starter camp.',
+    'Luyu menandakan tugasan sebagai A1, A2 atau B1 berdasarkan deskriptor can-do CEFR. Tahap ini menerangkan tahap kesukaran pelajaran, bukan peperiksaan rasmi. Pelajaran untuk pemula sepenuhnya berada dalam kem A1.',
   ],
   'level.a1.short': <String>['A1', 'A1', 'A1'],
-  'level.a1.name': <String>['入门', 'Beginner', 'Permulaan'],
+  'level.a1.name': <String>['入门', 'Starter', 'Permulaan'],
   'level.a1.desc': <String>[
-    '能围绕熟悉的日常和岗位场景，用完整短句完成简单问答。',
-    'Hold simple question-and-answer exchanges in familiar everyday and workplace situations using short complete sentences.',
-    'Bertanya jawab mudah dalam situasi harian dan tempat kerja yang biasa menggunakan ayat pendek yang lengkap.',
+    '能听懂并说出熟悉的问候、自我介绍和固定服务短句；在对方放慢语速、愿意重复时完成简单问答。零基础从拼音、声调和第一批生存词句学起。',
+    'Handle familiar greetings, self-introductions and fixed service phrases; answer simple questions when the other person speaks slowly and helps. Complete beginners start with pinyin, tones and first survival words.',
+    'Mengendalikan sapaan, pengenalan diri dan frasa perkhidmatan tetap; menjawab soalan mudah apabila rakan bercakap perlahan. Pemula bermula dengan pinyin, nada dan perkataan asas.',
   ],
   'level.a2.short': <String>['A2', 'A2', 'A2'],
   'level.a2.name': <String>['基础', 'Elementary', 'Asas'],
   'level.a2.desc': <String>[
-    '能就工作与旅行中的常见情境说明情况、提出请求，并听懂稍长的表达。',
-    'Explain situations and make requests in common work and travel settings, and follow slightly longer speech.',
-    'Menjelaskan keadaan dan membuat permintaan dalam situasi kerja dan perjalanan biasa, serta memahami pertuturan yang lebih panjang.',
+    '能就入住、点餐、购物、问路、就医等常规情境完成几步简单交流：说明需要、询问价格时间、处理常见问题并作简短解释。',
+    'Complete short routine exchanges in check-in, ordering, shopping, directions or a clinic: state needs, ask about prices and times, solve everyday problems and give brief explanations.',
+    'Menyelesaikan pertukaran rutin di kaunter, restoran, kedai, arah atau klinik: menyatakan keperluan, bertanya harga dan masa, menangani masalah harian serta memberi penerangan ringkas.',
+  ],
+  'level.b1.short': <String>['B1', 'B1', 'B1'],
+  'level.b1.name': <String>['进阶', 'Intermediate', 'Pertengahan'],
+  'level.b1.desc': <String>[
+    '能连贯介绍一处景点、美食或文化，应对投诉、过敏、航班延误等突发状况，并说明安排的理由；能规划多要素行程并独立兜底。',
+    'Give a connected introduction to a site, dish or tradition, handle unexpected complaints, allergies or delays, explain reasons for a plan, and design an itinerary with several constraints.',
+    'Menerangkan tempat, makanan atau tradisi secara bersambung, menangani aduan, alahan atau kelewatan, menjelaskan sebab sesuatu rancangan dan menyusun itinerari dengan beberapa kekangan.',
   ],
   'level.guide.footnote': <String>[
-    'Pre-A1 是进入 A1 之前的起步阶段（内容源与旧版代码里记作 A0），不等同于 CEFR 正式等级。CEFR 等级描述参考欧洲委员会（Council of Europe）自我评估表。',
-    'Pre-A1 is a starter stage before A1 (recorded as A0 in the content source and older code) and is not a formal CEFR level. CEFR descriptors follow the Council of Europe self-assessment grid.',
-    'Pre-A1 ialah peringkat permulaan sebelum A1 (direkodkan sebagai A0 dalam sumber kandungan dan kod lama) dan bukan tahap rasmi CEFR. Penerangan CEFR merujuk grid penilaian kendiri Majlis Eropah.',
+    '依据：欧洲委员会 CEFR 自我评估表与 Companion Volume 的 can-do 描述；旅语按任务复杂度、语言复杂度、熟悉度与独立程度为每条语料定级。分级只用于推荐与筛选，不是官方测评，也不解锁内容。',
+    'Basis: Council of Europe CEFR self-assessment grid and Companion Volume can-do descriptors. Luyu rates each item by task demand, language complexity, familiarity and independence. Levels guide recommendations only; they are not certification or locks.',
+    'Asas: grid penilaian kendiri CEFR dan deskriptor can-do Companion Volume Majlis Eropah. Luyu menilai setiap item berdasarkan kerumitan tugasan, bahasa, kebiasaan dan kemandirian. Tahap hanya panduan, bukan pensijilan atau kunci.',
   ],
   'level.guide.close': <String>['知道了', 'Got it', 'Faham'],
   'account.role': <String>['岗位', 'Role', 'Peranan'],
@@ -1190,9 +1190,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Belum ada frasa pekerjaan',
   ],
   'rolePhrases.emptyHint': <String>[
-    '可以在内容源里为这个岗位补充句子。',
-    'You can add lines for this role in the content source.',
-    'Anda boleh menambah ayat untuk peranan ini dalam sumber kandungan.',
+    '先从常用表达练起，更多岗位短句正在准备中。',
+    'Start with everyday expressions while more job phrases are being prepared.',
+    'Mulakan dengan ungkapan harian sementara lebih banyak frasa pekerjaan disediakan.',
   ],
   'rolePhrases.levelDone': <String>[
     '{done}/{total} 句练过',
@@ -1217,6 +1217,126 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'home.rolePhrases.action': <String>['去练', 'Practise', 'Latih'],
   'board.expressions.roleTag': <String>['我的岗位', 'My role', 'Peranan saya'],
   'courses.levelGuide': <String>['等级说明', 'Level guide', 'Panduan tahap'],
+
+  // --- 端侧离线语音识别（模型管理 / 加载进度 / 错误提示） ---------------------
+  'asr.model.title': <String>[
+    '离线识别模型',
+    'Offline recognition model',
+    'Model pengecaman luar talian',
+  ],
+  'asr.model.hint': <String>[
+    '选一个模型下载到本机。录音和识别文字只在本机处理，不会上传；首次使用需联网下载模型。',
+    'Pick a model to download to this device. Audio and recognised text stay on-device and are never uploaded; only the model download needs a network connection.',
+    'Pilih model untuk dimuat turun ke peranti ini. Audio dan teks yang dikenali kekal pada peranti dan tidak dimuat naik; hanya muat turun model memerlukan rangkaian.',
+  ],
+  'asr.model.webHint': <String>[
+    '网页版把模型保存在本次页面的内存里，刷新后需重新载入；同一个标签页内切换模型不会重复下载已下载的模型。',
+    'The web build keeps models in this page’s memory, so a refresh needs a reload; within the same tab a downloaded model is not fetched again.',
+    'Versi web menyimpan model dalam memori halaman ini, jadi muat ulang memerlukan pemuatan semula; dalam tab yang sama model yang telah dimuat turun tidak diambil lagi.',
+  ],
+  'asr.model.paraformer.title': <String>[
+    '轻量模型 · Paraformer',
+    'Lightweight · Paraformer',
+    'Ringan · Paraformer',
+  ],
+  'asr.model.paraformer.desc': <String>[
+    '中文为主，约 82 MB，下载快、占用低；适合手机、网页和日常短句。',
+    'Chinese-focused, about 82 MB; quick to download and light to run — good for phones, the web and short answers.',
+    'Fokus bahasa Cina, kira-kira 82 MB; pantas dimuat turun dan ringan — sesuai untuk telefon, web dan jawapan pendek.',
+  ],
+  'asr.model.sensevoice.title': <String>[
+    '高精度模型 · SenseVoice',
+    'Higher accuracy · SenseVoice',
+    'Lebih tepat · SenseVoice',
+  ],
+  'asr.model.sensevoice.desc': <String>[
+    '普通话为主，兼顾英语、粤语等，约 240 MB；自带标点、数字规范化和语种识别，转写稍慢。',
+    'Best for Mandarin with some English and Cantonese, about 240 MB; adds punctuation, number normalisation and language detection, a little slower.',
+    'Terbaik untuk Mandarin serta sedikit bahasa Inggeris dan Kantonis, kira-kira 240 MB; menambah tanda baca, normalisasi nombor dan pengesanan bahasa, sedikit perlahan.',
+  ],
+  'asr.model.approxSize': <String>[
+    '约 {mb} MB',
+    'about {mb} MB',
+    'kira-kira {mb} MB',
+  ],
+  'asr.model.inUse': <String>['当前使用', 'In use', 'Sedang digunakan'],
+  'asr.model.installed': <String>['已下载', 'Downloaded', 'Telah dimuat turun'],
+  'asr.model.notInstalled': <String>['未下载', 'Not downloaded', 'Belum dimuat turun'],
+  'asr.model.recommended': <String>['推荐', 'Recommended', 'Disyorkan'],
+  'asr.action.download': <String>[
+    '下载并使用',
+    'Download and use',
+    'Muat turun dan guna',
+  ],
+  'asr.action.use': <String>['使用此模型', 'Use this model', 'Guna model ini'],
+  'asr.action.redownload': <String>[
+    '重新下载',
+    'Download again',
+    'Muat turun semula',
+  ],
+  'asr.action.remove': <String>['删除模型', 'Remove model', 'Padam model'],
+  'asr.action.cancel': <String>['取消', 'Cancel', 'Batal'],
+  'asr.status.connecting': <String>[
+    '正在连接模型下载源…',
+    'Connecting to the model host…',
+    'Menyambung ke hos model…',
+  ],
+  'asr.status.downloading': <String>[
+    '正在下载识别模型 {pct}%（{received}/{total} MB）',
+    'Downloading recognition model {pct}% ({received}/{total} MB)',
+    'Memuat turun model pengecaman {pct}% ({received}/{total} MB)',
+  ],
+  'asr.status.loading': <String>[
+    '正在加载本地识别模型…',
+    'Loading the on-device model…',
+    'Memuatkan model pada peranti…',
+  ],
+  'asr.status.transcribing': <String>[
+    '正在离线转写…',
+    'Transcribing offline…',
+    'Mentranskrip secara luar talian…',
+  ],
+  'asr.error.noModel': <String>[
+    '还没有下载识别模型：请到 设置 → 语音 下载（约 82 MB 起）。',
+    'No recognition model downloaded yet — get one in Settings → Audio (from about 82 MB).',
+    'Belum ada model pengecaman dimuat turun — dapatkan satu dalam Tetapan → Audio (dari kira-kira 82 MB).',
+  ],
+  'asr.error.download': <String>[
+    '模型下载失败：请检查网络后重试，或在 设置 → 语音 里换个模型。',
+    'Model download failed — check your connection and try again, or pick another model in Settings → Audio.',
+    'Muat turun model gagal — semak sambungan anda dan cuba lagi, atau pilih model lain dalam Tetapan → Audio.',
+  ],
+  'asr.error.checksum': <String>[
+    '模型文件校验未通过，可能下载损坏：请在 设置 → 语音 中重新下载。',
+    'The model file failed its integrity check — download it again in Settings → Audio.',
+    'Fail model gagal semakan integriti — muat turun semula dalam Tetapan → Audio.',
+  ],
+  'asr.error.storage': <String>[
+    '模型文件保存或删除失败：请检查磁盘空间与写入权限。',
+    'Could not save or remove the model file — check disk space and write permission.',
+    'Gagal menyimpan atau memadam fail model — semak ruang cakera dan kebenaran tulis.',
+  ],
+  'asr.error.unsupported': <String>[
+    '这次录音的格式无法离线识别（需要 PCM WAV）；仍可回放与自评。',
+    'This recording’s format cannot be recognised offline (PCM WAV is required); playback and self-rating still work.',
+    'Format rakaman ini tidak boleh dikenali secara luar talian (memerlukan PCM WAV); main semula dan penilaian kendiri tetap berfungsi.',
+  ],
+  'asr.error.engineLoad': <String>[
+    '本地识别引擎加载失败：可在 设置 → 语音 重新下载模型，或继续录音回放与自评。',
+    'The on-device engine failed to load — re-download the model in Settings → Audio, or keep recording, playing back and self-rating.',
+    'Enjin pada peranti gagal dimuatkan — muat turun semula model dalam Tetapan → Audio, atau teruskan rakaman, main semula dan penilaian kendiri.',
+  ],
+  'asr.error.decode': <String>[
+    '识别过程中出错：录音仍可回放与自评，可以再试一次。',
+    'Something went wrong while transcribing — you can still play back and self-rate, or try again.',
+    'Ralat semasa mentranskrip — anda masih boleh main semula dan menilai sendiri, atau cuba lagi.',
+  ],
+  'asr.error.noSpeech': <String>[
+    '没有识别到说话内容：请靠近麦克风、说得清楚一些再试。',
+    'No speech recognised — move closer to the microphone, speak clearly and try again.',
+    'Tiada pertuturan dikenali — dekatkan mikrofon, bercakap dengan jelas dan cuba lagi.',
+  ],
+  'asr.error.cancelled': <String>['已取消。', 'Cancelled.', 'Dibatalkan.'],
 };
 
 /// 轻量文案查找器（不引入 intl / flutter_localizations，保持零依赖）。

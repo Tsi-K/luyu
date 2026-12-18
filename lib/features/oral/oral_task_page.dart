@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../audio/audio_port.dart';
 import '../../audio/audio_scope.dart';
+import '../../audio/asr/clip_recognizer.dart';
 import '../../audio/recognizer_port.dart';
 import '../../audio/scoring/oral_scorer.dart';
 import '../../core/app_scope.dart';
@@ -18,6 +19,7 @@ import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/asr_status_line.dart';
 import '../../design/widgets/playing_bars.dart';
 import '../practice/widgets/script_link_card.dart';
 
@@ -451,6 +453,11 @@ class _PracticePanelState extends State<_PracticePanel> {
       _asrFailed = true;
       return;
     }
+    if (recognizer is ClipRecognizer) {
+      // 端侧离线识别不抢麦克风：录音期间后台预加载模型，结束后再转写 WAV。
+      unawaited(recognizer.prepare());
+      return;
+    }
     try {
       final bool ok = await recognizer.start(
         onText: (String text, bool isFinal) {
@@ -560,7 +567,7 @@ class _PracticePanelState extends State<_PracticePanel> {
   }
 
   Future<void> _stop() async {
-    _session++;
+    final int session = ++_session;
     _starting = false;
     _ticker?.cancel();
     _ticker = null;
@@ -584,16 +591,22 @@ class _PracticePanelState extends State<_PracticePanel> {
       return;
     }
     String? finalText;
-    try {
-      finalText = await _recognizer?.stop();
-    } on Object {
-      finalText = null;
+    final RecognizerPort? recognizer = _recognizer;
+    final ClipRecognizer? clipAsr = recognizer is ClipRecognizer ? recognizer : null;
+    if (clipAsr == null) {
+      try {
+        finalText = await recognizer?.stop();
+      } on Object {
+        finalText = null;
+      }
     }
     _asrStarted = false;
     if (!mounted) {
       return;
     }
-    if (finalText != null && finalText.trim().isNotEmpty) {
+    if (clipAsr != null) {
+      _transcript = '';
+    } else if (finalText != null && finalText.trim().isNotEmpty) {
       _transcript = finalText.trim();
     }
     if (clip != null) {
@@ -607,6 +620,10 @@ class _PracticePanelState extends State<_PracticePanel> {
       _score = null;
       _analyzing = clip != null && clip.bytes.isNotEmpty;
     });
+    if (clipAsr != null && clip != null && context.settings.recognitionEnabled) {
+      // 先把界面切到「回看」态显示「正在离线转写…」，再异步转写并回填文字。
+      unawaited(_transcribeClip(clipAsr, clip, session));
+    }
     if (clip == null) {
       return;
     }
@@ -638,6 +655,36 @@ class _PracticePanelState extends State<_PracticePanel> {
           selfScore: score.outOf(widget.task.rubric.maxScore),
         );
     }
+  }
+
+  /// 把录好的 WAV 交给端侧离线模型：部分结果与终稿都回填到当前面板。
+  Future<void> _transcribeClip(
+    ClipRecognizer recognizer,
+    RecordingClip clip,
+    int session,
+  ) async {
+    String? text;
+    try {
+      text = await recognizer.transcribeClip(
+        clip,
+        onText: (String value, bool isFinal) {
+          if (!mounted || session != _session) {
+            return;
+          }
+          setState(() => _transcript = value.trim());
+        },
+      );
+    } on Object {
+      text = null;
+    }
+    if (!mounted || session != _session) {
+      return;
+    }
+    setState(() {
+      if (text != null && text.trim().isNotEmpty) {
+        _transcript = text.trim();
+      }
+    });
   }
 
   Future<void> _recordAgain() async {
@@ -840,6 +887,19 @@ class _PracticePanelState extends State<_PracticePanel> {
                 ),
               ],
             ),
+          if (_recognizer is ClipRecognizer && !_denied) ...<Widget>[
+            const SizedBox(height: AppSpace.sm),
+            if (_asrDisabled)
+              Text(
+                context.t('practice.asrDisabled'),
+                style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+              )
+            else
+              AsrStatusLine(
+                recognizer: _recognizer as ClipRecognizer,
+                center: true,
+              ),
+          ],
           if (_transcript.trim().isNotEmpty) ...<Widget>[
             const SizedBox(height: AppSpace.md),
             _transcriptCard(context),
@@ -910,6 +970,16 @@ class _PracticePanelState extends State<_PracticePanel> {
               ),
             ),
           ),
+        if (_recognizer is ClipRecognizer && _clip != null) ...<Widget>[
+          const SizedBox(height: AppSpace.md),
+          if (!context.settings.recognitionEnabled)
+            Text(
+              context.t('practice.asrDisabled'),
+              style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+            )
+          else
+            AsrStatusLine(recognizer: _recognizer as ClipRecognizer),
+        ],
         if (_transcript.trim().isNotEmpty) ...<Widget>[
           const SizedBox(height: AppSpace.md),
           _transcriptCard(context),

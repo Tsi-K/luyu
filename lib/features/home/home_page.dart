@@ -9,6 +9,8 @@ import '../../content/content_models.dart';
 import '../../content/guide_photo.dart';
 import '../../content/scene_photo.dart';
 import '../../content/content_scope.dart';
+import '../academy/academy_controller.dart';
+import '../academy/academy_models.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_frame.dart';
@@ -16,10 +18,6 @@ import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/placeholders.dart';
 import '../../design/widgets/section_header.dart';
-import '../handover/handover_copy.dart';
-import '../handover/shift_catalog.dart';
-import '../handover/shift_desk_page.dart';
-import '../handover/shift_models.dart';
 import 'learning_route.dart';
 
 /// 首页：先给一句能马上用的中文，再沿着「学 → 练 → 用」的路线往下走。
@@ -211,14 +209,7 @@ class HomePage extends StatelessWidget {
             groupTitle: todayLine.groupTitle,
           );
     final Widget resume = _ResumeCard(script: resumeScript);
-    final ShiftLevel shiftLevel = ShiftLevel.fromCode(
-      context.account.account?.level ?? context.settings.onboardingLevel,
-    );
-    final Widget shiftSection = _ShiftHomeCard(
-      task: recommendedShiftTask(roleId),
-      level: shiftLevel,
-      roleName: roleName,
-    );
+    final Widget shiftSection = _AcademyHomeCard(roleName: roleName);
     final Widget roleSection = _RolePhrasesCard(
       roleId: roleId,
       roleName: roleName,
@@ -1138,37 +1129,53 @@ class _DialogueMiniCard extends StatelessWidget {
   }
 }
 
-/// 首页的「交班台」入口：深色票根卡，让人一眼知道这是另一种练法——
-/// 不考发音、不录音，只看你说的话怎样改变下一班看到的交班条。
-class _ShiftHomeCard extends StatelessWidget {
-  const _ShiftHomeCard({
-    required this.task,
-    required this.level,
-    required this.roleName,
-  });
+/// 首页的「南洋通关 · 阿游伴学」入口：深色票根卡。
+/// 整张卡直接进入当前推荐关卡；下方小按钮进入双线通关图（交班台）。
+class _AcademyHomeCard extends StatelessWidget {
+  const _AcademyHomeCard({required this.roleName});
 
-  final ShiftTask task;
-  final ShiftLevel level;
   final String roleName;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     return ListenableBuilder(
-      listenable: context.shifts,
+      listenable: context.academy,
       builder: (BuildContext context, Widget? child) {
-        final bool done = context.shifts.isCompleted(task.id, level.code);
+        final AcademyController academy = context.academy;
+        final JourneyNode? node = academy.recommendedNode;
+        final JourneyStage? stage = academy.nextStage;
+        final int due = academy.dueReviewCount();
         final bool light = !p.isDark;
-        // 暖纸首页上，交班台用墨色票根；与下方青绿「今日开口」拉开层次。
         final Color bg1 = light ? p.ink : p.surfaceRaised;
         final Color bg2 = light
             ? Color.lerp(p.ink, p.primaryPressed, 0.55)!
             : Color.lerp(p.surfaceRaised, p.primary, 0.18)!;
         final Color fg = light ? p.inkInverse : p.ink;
+        final String headline = node == null ? '把中文，练成现场的本事' : '下一站，${node.title}';
+        final String hook = node?.hook.isNotEmpty == true
+            ? node!.hook
+            : '两条地图线、情景角色扮演、文化桥与错题回炉，阿游陪你一句一句练。';
+        final String detail = node == null
+            ? '岗位线八关 · 地点线五站 · 零基础也能开始'
+            : '${node.subtitle} · ${node.place}';
+        final String action = node == null
+            ? '从第一关开始'
+            : (stage == null
+                ? '回访这一关'
+                : '${stage.kind.label} · ${stage.title} · 约 2 分钟');
         return GestureDetector(
           key: const ValueKey<String>('home.shiftCard'),
           behavior: HitTestBehavior.opaque,
-          onTap: () => Routes.openShiftTask(context, task, level: level),
+          onTap: () {
+            if (node != null && stage != null) {
+              Routes.openStage(context, node, stage);
+            } else if (node != null) {
+              Routes.openJourneyNode(context, node);
+            } else {
+              Routes.openAcademy(context);
+            }
+          },
           child: Container(
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
@@ -1202,67 +1209,52 @@ class _ShiftHomeCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Row(
+                      Wrap(
+                        spacing: AppSpace.sm,
+                        runSpacing: AppSpace.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: <Widget>[
-                          Flexible(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: fade(p.accent, 0.22),
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.pill),
-                                border: Border.all(color: fade(p.accent, 0.45)),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Icon(
-                                    Icons.swap_horiz_rounded,
-                                    size: 14,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: fade(p.accent, 0.22),
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.pill),
+                              border: Border.all(color: fade(p.accent, 0.45)),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Icon(Icons.explore_rounded,
+                                    size: 14, color: p.accent),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '南洋通关 · 阿游伴学',
+                                  style: context.tt.labelSmall?.copyWith(
                                     color: p.accent,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.6,
                                   ),
-                                  const SizedBox(width: 4),
-                                  Flexible(
-                                    child: Text(
-                                      handoverText(
-                                        context,
-                                        '交班台 · ${task.roleName}',
-                                        'Handover desk · ${task.roleName}',
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: context.tt.labelSmall?.copyWith(
-                                        color: p.accent,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 0.6,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: AppSpace.sm),
                           Text(
-                            '${level.code} · ${shiftLevelMood(context, level)}',
+                            '连续 ${academy.streakDays} 天 · ${academy.totalStars}★ · $roleName',
                             style: context.tt.labelSmall?.copyWith(
                               color: fade(fg, 0.78),
                               fontWeight: FontWeight.w600,
-                              letterSpacing: 0.4,
+                              letterSpacing: 0.3,
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: AppSpace.lg),
                       Text(
-                        handoverText(
-                          context,
-                          '今晚，换你来交班',
-                          'Tonight, you hand over',
-                        ),
+                        headline,
                         style: context.tt.displaySmall?.copyWith(
                           color: fg,
                           fontWeight: FontWeight.w600,
@@ -1271,7 +1263,7 @@ class _ShiftHomeCard extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpace.sm),
                       Text(
-                        task.hook,
+                        hook,
                         style: context.tt.bodyLarge?.copyWith(
                           color: fade(fg, 0.9),
                           height: 1.6,
@@ -1279,11 +1271,7 @@ class _ShiftHomeCard extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpace.sm),
                       Text(
-                        handoverText(
-                          context,
-                          '${task.title} · $roleName　不录音，只看你怎么接话、怎么交班。',
-                          '${task.title} · $roleName. No recording — just how you reply and hand over.',
-                        ),
+                        detail,
                         style: context.tt.bodySmall?.copyWith(
                           color: fade(fg, 0.72),
                           height: 1.6,
@@ -1293,32 +1281,42 @@ class _ShiftHomeCard extends StatelessWidget {
                       Row(
                         children: <Widget>[
                           Icon(
-                            done
-                                ? Icons.check_circle_outline_rounded
-                                : Icons.edit_note_rounded,
-                            size: 17,
+                            stage == null
+                                ? Icons.auto_awesome_rounded
+                                : Icons.play_circle_outline_rounded,
+                            size: 18,
                             color: fade(fg, 0.8),
                           ),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              done
-                                  ? handoverText(
-                                      context,
-                                      '这一档已交过班 · 可再走一遍',
-                                      'Logged at this level · run it again',
-                                    )
-                                  : handoverText(
-                                      context,
-                                      '3 轮对话 · 1 张交班条 · 约 3 分钟',
-                                      '3 rounds · 1 handover slip · about 3 min',
-                                    ),
+                              action,
                               style: context.tt.labelMedium?.copyWith(
-                                color: fade(fg, 0.82),
+                                color: fade(fg, 0.86),
                                 fontWeight: FontWeight.w500,
+                                height: 1.45,
                               ),
                             ),
                           ),
+                          if (due > 0) ...<Widget>[
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 9, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: fade(p.accent, 0.2),
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.pill),
+                              ),
+                              child: Text(
+                                '到期回炉 $due 题',
+                                style: context.tt.labelSmall?.copyWith(
+                                  color: p.accent,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpace.sm),
+                          ],
                           Container(
                             width: 36,
                             height: 36,
@@ -1335,52 +1333,33 @@ class _ShiftHomeCard extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: AppSpace.md),
-                      GestureDetector(
-                        key: const ValueKey<String>('home.shiftDeskLink'),
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => Routes.openShiftDesk(context),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
+                      Wrap(
+                        spacing: AppSpace.sm,
+                        runSpacing: AppSpace.sm,
+                        children: <Widget>[
+                          GestureDetector(
+                            key: const ValueKey<String>('home.shiftDeskLink'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => Routes.openShiftDesk(context),
+                            child: _homeChip(
+                              context,
+                              fg,
+                              Icons.grid_view_rounded,
+                              '打开通关图 · 八岗五站',
+                            ),
                           ),
-                          decoration: BoxDecoration(
-                            color: fade(fg, 0.08),
-                            borderRadius: BorderRadius.circular(AppRadius.pill),
-                            border: Border.all(color: fade(fg, 0.2)),
+                          GestureDetector(
+                            key: const ValueKey<String>('home.academyOverview'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => Routes.openAcademy(context),
+                            child: _homeChip(
+                              context,
+                              fg,
+                              Icons.auto_graph_rounded,
+                              '学习总览与错题本',
+                            ),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Icon(
-                                Icons.grid_view_rounded,
-                                size: 14,
-                                color: fade(fg, 0.9),
-                              ),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  handoverText(
-                                    context,
-                                    '值班台 · ${kShiftTasks.length} 张值班卡',
-                                    'Handover desk · ${kShiftTasks.length} cards',
-                                  ),
-                                  style: context.tt.labelSmall?.copyWith(
-                                    color: fade(fg, 0.9),
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: 0.3,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 2),
-                              Icon(
-                                Icons.chevron_right_rounded,
-                                size: 16,
-                                color: fade(fg, 0.85),
-                              ),
-                            ],
-                          ),
-                        ),
+                        ],
                       ),
                     ],
                   ),
@@ -1390,6 +1369,41 @@ class _ShiftHomeCard extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _homeChip(
+    BuildContext context,
+    Color fg,
+    IconData icon,
+    String label,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: fade(fg, 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(color: fade(fg, 0.2)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(icon, size: 14, color: fade(fg, 0.9)),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              style: context.tt.labelSmall?.copyWith(
+                color: fade(fg, 0.9),
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.3,
+              ),
+            ),
+          ),
+          const SizedBox(width: 2),
+          Icon(Icons.chevron_right_rounded, size: 16, color: fade(fg, 0.85)),
+        ],
+      ),
     );
   }
 }

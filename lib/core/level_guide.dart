@@ -5,22 +5,14 @@ import '../design/widgets/app_button.dart';
 import '../design/widgets/app_card.dart';
 import '../design/widgets/app_tag.dart';
 import 'app_scope.dart';
+import 'proficiency.dart';
 
 /// 分级展示与标准说明。
 ///
-/// 内容源与旧版数据用 A0/A1/A2 存等级（改结构会牵连内容管线），
-/// 界面上统一把 A0 显示为 Pre-A1，并在触手可及的位置解释三个等级的含义。
-String _levelKey(String code) {
-  switch (code.toUpperCase()) {
-    case 'A0':
-      return 'a0';
-    case 'A2':
-      return 'a2';
-    case 'A1':
-    default:
-      return 'a1';
-  }
-}
+/// 0.8.0 起内容源、内容包与界面统一使用 CEFR 三级 A1 入门 / A2 基础 /
+/// B1 进阶（见 [CefrLevel] 与 docs/LEVEL_FRAMEWORK.md）。旧存档里的 A0
+/// 在读取时并入 A1，不再作为界面上的正式等级出现。
+String _levelKey(String code) => CefrLevel.fromCode(code).name;
 
 String levelShort(BuildContext context, String code) =>
     context.t('level.${_levelKey(code)}.short');
@@ -33,13 +25,16 @@ String levelLabel(BuildContext context, String code) =>
 
 /// 一个组里可能混排多个等级；标签显示最短到最高的跨度。
 String levelRangeLabel(BuildContext context, Iterable<String> codes) {
-  const List<String> order = <String>['A0', 'A1', 'A2'];
   final List<String> present = codes
       .map((String c) => c.toUpperCase())
-      .where(order.contains)
+      .where(CefrLevel.codes.contains)
       .toSet()
       .toList()
-    ..sort((String a, String b) => order.indexOf(a).compareTo(order.indexOf(b)));
+    ..sort(
+      (String a, String b) => CefrLevel.fromCode(a)
+          .index
+          .compareTo(CefrLevel.fromCode(b).index),
+    );
   if (present.isEmpty) {
     return levelShort(context, 'A1');
   }
@@ -92,7 +87,7 @@ class _LevelGuideSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpace.lg),
-            for (final String code in <String>['A0', 'A1', 'A2']) ...<Widget>[
+            for (final CefrLevel level in CefrLevel.ordered) ...<Widget>[
               AppCard(
                 tone: AppCardTone.muted,
                 padding: const EdgeInsets.all(AppSpace.md),
@@ -101,7 +96,7 @@ class _LevelGuideSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     AppTag(
-                      label: levelShort(context, code),
+                      label: levelShort(context, level.code),
                       tone: AppTagTone.primary,
                       dense: true,
                     ),
@@ -111,14 +106,14 @@ class _LevelGuideSheet extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            levelName(context, code),
+                            levelName(context, level.code),
                             style: context.tt.titleSmall?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            context.t('level.${_levelKey(code)}.desc'),
+                            context.t('level.${level.name}.desc'),
                             style: context.tt.bodySmall?.copyWith(
                               color: p.inkSecondary,
                               height: 1.6,

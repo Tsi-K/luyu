@@ -1,0 +1,1102 @@
+import 'package:flutter/material.dart';
+
+import '../../audio/audio_scope.dart';
+import '../../core/app_scope.dart';
+import '../../design/tokens.dart';
+import '../../design/widgets/app_button.dart';
+import '../../design/widgets/app_card.dart';
+import '../../design/widgets/app_tag.dart';
+import '../practice/widgets/practice_recorder.dart';
+import 'academy_controller.dart';
+import 'academy_models.dart';
+import 'academy_review.dart';
+import 'academy_widgets.dart';
+
+/// 通用关卡播放器：听辨门 / 词汇桥 / 句型拼图 / 角色对话 / 语音挑战 / Boss 关。
+/// 所有错误自动转成错题种子入库；完成时写入星级与每日任务进度。
+class StagePlayerPage extends StatefulWidget {
+  const StagePlayerPage({super.key, required this.node, required this.stage});
+
+  final JourneyNode node;
+  final JourneyStage stage;
+
+  @override
+  State<StagePlayerPage> createState() => _StagePlayerPageState();
+}
+
+class _StagePlayerPageState extends State<StagePlayerPage> {
+  final Set<String> _reviewRecorded = <String>{};
+  int _wrongAttempts = 0;
+  bool _finished = false;
+  int _stars = 0;
+  int _recorderEpoch = 0;
+
+  // 单选（听辨）
+  final Set<int> _wrongOptions = <int>{};
+  bool _singleSolved = false;
+  String _singleFeedback = '';
+  bool _singleCorrect = false;
+
+  // 词汇配对
+  int? _leftSelected;
+  int? _rightSelected;
+  final Set<int> _matchedPairs = <int>{};
+  String _vocabMessage = '';
+  bool _vocabMessageGood = false;
+
+  // 拼句
+  final List<int> _built = <int>[];
+  final Set<int> _usedTokens = <int>{};
+  bool _sentenceSolved = false;
+  String _sentenceFeedback = '';
+  bool _sentenceGood = false;
+
+  // 对话 / Boss
+  int _beatIndex = 0;
+  bool _beatSolved = false;
+  final Set<int> _beatWrongChoices = <int>{};
+  String _dialogueFeedback = '';
+  bool _dialogueGood = false;
+  final List<_ChatLine> _chat = <_ChatLine>[];
+
+  // 语音
+  bool _hasRecording = false;
+  int _recordedSeconds = 0;
+  String _transcript = '';
+
+  JourneyStage get stage => widget.stage;
+  AcademyController get _academy => context.academy;
+
+  void _recordReview(ReviewItem seed) {
+    if (_reviewRecorded.add(seed.id)) {
+      _academy.recordMistake(seed);
+    }
+  }
+
+  int _attemptStars() {
+    if (_wrongAttempts == 0) return 3;
+    if (_wrongAttempts == 1) return 2;
+    return 1;
+  }
+
+  void _finish([int? forcedStars]) {
+    if (_finished) return;
+    final int stars = (forcedStars ?? _attemptStars()).clamp(1, 3);
+    _academy.recordStage(
+      stageId: stage.id,
+      nodeId: widget.node.id,
+      kind: stage.kind,
+      stars: stars,
+    );
+    setState(() {
+      _finished = true;
+      _stars = stars;
+    });
+  }
+
+  void _resetForRetry() {
+    setState(() {
+      _finished = false;
+      _stars = 0;
+      _wrongAttempts = 0;
+      _reviewRecorded.clear();
+
+      _wrongOptions.clear();
+      _singleSolved = false;
+      _singleFeedback = '';
+      _singleCorrect = false;
+
+      _leftSelected = null;
+      _rightSelected = null;
+      _matchedPairs.clear();
+      _vocabMessage = '';
+      _vocabMessageGood = false;
+
+      _built.clear();
+      _usedTokens.clear();
+      _sentenceSolved = false;
+      _sentenceFeedback = '';
+      _sentenceGood = false;
+
+      _beatIndex = 0;
+      _beatSolved = false;
+      _beatWrongChoices.clear();
+      _dialogueFeedback = '';
+      _dialogueGood = false;
+      _chat.clear();
+
+      _hasRecording = false;
+      _recordedSeconds = 0;
+      _transcript = '';
+      _recorderEpoch += 1;
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 单选 / 听辨
+  // ---------------------------------------------------------------------------
+  void _chooseSingle(int index) {
+    if (_finished || _singleSolved) return;
+    final StageOption option = stage.options[index];
+    if (option.correct) {
+      setState(() {
+        _singleSolved = true;
+        _singleCorrect = true;
+        _singleFeedback = option.feedback;
+      });
+      _finish();
+    } else {
+      _wrongAttempts += 1;
+      _recordReview(seedFromListening(node: widget.node, stage: stage, now: _academy.now));
+      setState(() {
+        _wrongOptions.add(index);
+        _singleCorrect = false;
+        _singleFeedback = option.feedback;
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 词汇配对
+  // ---------------------------------------------------------------------------
+  List<int> get _rightOrder {
+    final int n = stage.pairs.length;
+    final int shift = n <= 1 ? 0 : n ~/ 2;
+    return <int>[for (int i = 0; i < n; i++) (i + shift) % n];
+  }
+
+  void _tapLeft(int index) {
+    if (_finished || _matchedPairs.contains(index)) return;
+    setState(() {
+      _leftSelected = _leftSelected == index ? null : index;
+      _rightSelected = null;
+      _vocabMessage = '';
+    });
+  }
+
+  void _tapRight(int rightIndex) {
+    if (_finished || _matchedPairs.contains(rightIndex)) return;
+    final int? left = _leftSelected;
+    if (left == null) {
+      setState(() {
+        _vocabMessage = '先点左边的中文词，再点右边对应的意思。';
+        _vocabMessageGood = false;
+      });
+      return;
+    }
+    if (left == rightIndex) {
+      setState(() {
+        _matchedPairs.add(left);
+        _leftSelected = null;
+        _rightSelected = null;
+        _vocabMessage = '配对成功：${stage.pairs[left].zh}（${stage.pairs[left].pinyin}）＝ ${stage.pairs[left].en}';
+        _vocabMessageGood = true;
+      });
+      if (_matchedPairs.length == stage.pairs.length) {
+        _finish();
+      }
+    } else {
+      _wrongAttempts += 1;
+      _recordReview(seedFromVocab(
+        node: widget.node,
+        stage: stage,
+        pairIndex: left,
+        now: _academy.now,
+      ));
+      setState(() {
+        _vocabMessage =
+            '「${stage.pairs[left].zh}」和「${stage.pairs[rightIndex].en}」不是一对，再想想。';
+        _vocabMessageGood = false;
+        _leftSelected = null;
+        _rightSelected = null;
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 拼句
+  // ---------------------------------------------------------------------------
+  List<int> get _bankOrder {
+    final int n = stage.chunks.length;
+    if (n <= 1) return <int>[0];
+    final int shift = n ~/ 2;
+    return <int>[for (int i = 0; i < n; i++) (i + shift) % n];
+  }
+
+  void _tapBank(int chunkIndex) {
+    if (_finished || _sentenceSolved || _usedTokens.contains(chunkIndex)) return;
+    setState(() {
+      _usedTokens.add(chunkIndex);
+      _built.add(chunkIndex);
+      _sentenceFeedback = '';
+    });
+  }
+
+  void _undoToken() {
+    if (_finished || _sentenceSolved || _built.isEmpty) return;
+    setState(() {
+      final int removed = _built.removeLast();
+      _usedTokens.remove(removed);
+    });
+  }
+
+  void _resetSentence() {
+    if (_finished || _sentenceSolved) return;
+    setState(() {
+      _built.clear();
+      _usedTokens.clear();
+      _sentenceFeedback = '';
+    });
+  }
+
+  void _submitSentence() {
+    if (_finished || _sentenceSolved || _built.isEmpty) return;
+    bool correct = _built.length == stage.chunks.length;
+    if (correct) {
+      for (int i = 0; i < _built.length; i++) {
+        if (_built[i] != i) {
+          correct = false;
+          break;
+        }
+      }
+    }
+    if (correct) {
+      setState(() {
+        _sentenceSolved = true;
+        _sentenceGood = true;
+        _sentenceFeedback = stage.explanation;
+      });
+      _finish();
+    } else {
+      _wrongAttempts += 1;
+      _recordReview(seedFromSentence(node: widget.node, stage: stage, now: _academy.now));
+      setState(() {
+        _sentenceGood = false;
+        _sentenceFeedback = '顺序还不太对。${stage.explanation}';
+        _built.clear();
+        _usedTokens.clear();
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 对话 / Boss
+  // ---------------------------------------------------------------------------
+  void _chooseReply(int index) {
+    if (_finished || _beatSolved) return;
+    final DialogueBeat beat = stage.beats[_beatIndex];
+    final StageOption reply = beat.replies[index];
+    if (reply.correct) {
+      setState(() {
+        _beatSolved = true;
+        _dialogueGood = true;
+        _dialogueFeedback = reply.feedback;
+        _chat
+          ..add(_ChatLine(text: beat.guest, guest: true))
+          ..add(_ChatLine(text: reply.text, guest: false));
+      });
+      if (_beatIndex == stage.beats.length - 1) {
+        _finish();
+      }
+    } else {
+      _wrongAttempts += 1;
+      _recordReview(seedFromDialogue(
+        node: widget.node,
+        stage: stage,
+        beatIndex: _beatIndex,
+        now: _academy.now,
+      ));
+      setState(() {
+        _beatWrongChoices.add(index);
+        _dialogueGood = false;
+        _dialogueFeedback = reply.feedback;
+      });
+    }
+  }
+
+  void _nextBeat() {
+    if (_finished || !_beatSolved) return;
+    setState(() {
+      _beatIndex += 1;
+      _beatSolved = false;
+      _beatWrongChoices.clear();
+      _dialogueFeedback = '';
+      _dialogueGood = false;
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 语音挑战
+  // ---------------------------------------------------------------------------
+  void _onSpoken(int seconds) {
+    if (_finished) return;
+    setState(() {
+      _hasRecording = true;
+      _recordedSeconds = seconds;
+    });
+  }
+
+  void _onTranscript(String text) {
+    if (!mounted || _finished) return;
+    final String trimmed = text.trim();
+    if (trimmed == _transcript) return;
+    setState(() => _transcript = trimmed);
+  }
+
+  List<String> _coveredKeywords() {
+    final SpeakingTask? task = stage.speaking;
+    if (task == null || _transcript.isEmpty) return const <String>[];
+    return task.keywords.where(_transcript.contains).toList(growable: false);
+  }
+
+  void _selfAssess({required bool full}) {
+    if (_finished) return;
+    if (!full) {
+      _recordReview(seedFromSpeaking(node: widget.node, stage: stage, now: _academy.now));
+      _finish(2);
+    } else {
+      _finish(3);
+    }
+  }
+
+  void _practiceAgain() {
+    setState(() {
+      _hasRecording = false;
+      _recordedSeconds = 0;
+      _transcript = '';
+      _recorderEpoch += 1;
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final Color accent = academyAccent(p, widget.node.accentIndex);
+    return AcademyPageScaffold(
+      title: stage.title,
+      eyebrow: '${widget.node.title} · ${stage.kind.label}',
+      subtitle: stage.kind.hint,
+      bottomBar: _finished ? _DoneBar(stars: _stars, onDone: () => Navigator.of(context).pop(), onRetry: _resetForRetry) : null,
+      children: <Widget>[
+        _StageIntro(
+          node: widget.node,
+          stage: stage,
+          accent: accent,
+          stars: _finished ? _stars : _academy.starsFor(stage.id),
+          wrongAttempts: _wrongAttempts,
+        ),
+        const SizedBox(height: AppSpace.lg),
+        ..._buildBody(context, accent),
+      ],
+    );
+  }
+
+  List<Widget> _buildBody(BuildContext context, Color accent) {
+    switch (stage.kind) {
+      case JourneyStageKind.listening:
+        return _buildListening(context, accent);
+      case JourneyStageKind.vocab:
+        return _buildVocab(context, accent);
+      case JourneyStageKind.sentence:
+        return _buildSentence(context, accent);
+      case JourneyStageKind.dialogue:
+      case JourneyStageKind.boss:
+        return _buildDialogue(context, accent);
+      case JourneyStageKind.speaking:
+        return _buildSpeaking(context, accent);
+    }
+  }
+
+  List<Widget> _buildListening(BuildContext context, Color accent) {
+    final bool solved = _singleSolved;
+    return <Widget>[
+      AcademyPanel(
+        padding: const EdgeInsets.all(AppSpace.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(stage.prompt, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.5)),
+            const SizedBox(height: AppSpace.lg),
+            _ListenButton(text: stage.ttsText ?? '', label: '播放示范音'),
+            if (solved) ...<Widget>[
+              const SizedBox(height: AppSpace.lg),
+              Text(stage.ttsText ?? '', style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w700, height: 1.4)),
+              if (stage.answerPinyin.isNotEmpty) ...<Widget>[
+                const SizedBox(height: AppSpace.xs),
+                Text(stage.answerPinyin, style: context.tt.bodySmall?.copyWith(color: context.palette.inkMuted)),
+              ],
+            ],
+          ],
+        ),
+      ),
+      const SizedBox(height: AppSpace.lg),
+      for (int i = 0; i < stage.options.length; i++)
+        academyOption(
+          key: ValueKey<String>('stage.option.$i'),
+          label: stage.options[i].text,
+          look: solved && stage.options[i].correct
+              ? OptionLook.correct
+              : (_wrongOptions.contains(i) ? OptionLook.wrong : OptionLook.idle),
+          onTap: solved ? null : () => _chooseSingle(i),
+        ),
+      if (_singleFeedback.isNotEmpty)
+        FeedbackCard(
+          correct: _singleCorrect,
+          title: _singleCorrect ? '答对了！+$_stars 星' : '还差一点，再试一次',
+          message: _singleFeedback,
+          explanation: _singleCorrect ? stage.explanation : '',
+        ),
+    ];
+  }
+
+  List<Widget> _buildVocab(BuildContext context, Color accent) {
+    final AppPalette p = context.palette;
+    final int n = stage.pairs.length;
+    final List<int> rightOrder = _rightOrder;
+    return <Widget>[
+      Text(stage.prompt, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.5)),
+      const SizedBox(height: AppSpace.md),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              children: <Widget>[
+                for (int i = 0; i < n; i++)
+                  _MatchTile(
+                    key: ValueKey<String>('vocab.left.$i'),
+                    text: stage.pairs[i].zh,
+                    sub: stage.pairs[i].pinyin,
+                    selected: _leftSelected == i,
+                    matched: _matchedPairs.contains(i),
+                    onTap: () => _tapLeft(i),
+                    accent: accent,
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpace.sm),
+          Expanded(
+            child: Column(
+              children: <Widget>[
+                for (final int rightIndex in rightOrder)
+                  _MatchTile(
+                    key: ValueKey<String>('vocab.right.$rightIndex'),
+                    text: stage.pairs[rightIndex].en,
+                    sub: stage.pairs[rightIndex].ms != stage.pairs[rightIndex].en ? stage.pairs[rightIndex].ms : null,
+                    selected: _rightSelected == rightIndex,
+                    matched: _matchedPairs.contains(rightIndex),
+                    onTap: () => _tapRight(rightIndex),
+                    accent: accent,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: AppSpace.md),
+      if (_vocabMessage.isNotEmpty)
+        FeedbackCard(
+          correct: _vocabMessageGood,
+          title: _vocabMessageGood
+              ? (_finished ? '全部配对成功！+$_stars 星' : '配对成功')
+              : '这两张还不是一对',
+          message: _vocabMessage,
+          explanation: _finished ? _vocabSummary() : '',
+        ),
+      if (!_finished) ...<Widget>[
+        const SizedBox(height: AppSpace.sm),
+        Text('已配对 ${_matchedPairs.length}/$n 对', style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
+      ] else ...<Widget>[
+        const SizedBox(height: AppSpace.md),
+        _VocabSummary(pairs: stage.pairs),
+      ],
+    ];
+  }
+
+  String _vocabSummary() => '把四个词大声读一遍：${stage.pairs.map((VocabPair p) => p.zh).join('、')}。';
+
+  List<Widget> _buildSentence(BuildContext context, Color accent) {
+    final AppPalette p = context.palette;
+    return <Widget>[
+      Text(stage.prompt, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.5)),
+      const SizedBox(height: AppSpace.md),
+      Container(
+        key: const ValueKey<String>('sentence.builtArea'),
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: 92),
+        padding: const EdgeInsets.all(AppSpace.md),
+        decoration: BoxDecoration(
+          color: p.surfaceMuted,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: _sentenceGood ? p.success : p.line),
+        ),
+        child: _built.isEmpty
+            ? Center(
+                child: Text('点下面的词块，按顺序拼成一句话', style: context.tt.bodySmall?.copyWith(color: p.inkMuted)),
+              )
+            : Wrap(
+                spacing: AppSpace.sm,
+                runSpacing: AppSpace.sm,
+                children: <Widget>[
+                  for (final int idx in _built)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: _sentenceGood ? fade(p.success, 0.16) : p.primarySoft,
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                      ),
+                      child: Text(stage.chunks[idx], style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                    ),
+                ],
+              ),
+      ),
+      const SizedBox(height: AppSpace.md),
+      if (!_sentenceSolved)
+        Wrap(
+          spacing: AppSpace.sm,
+          runSpacing: AppSpace.sm,
+          children: <Widget>[
+            for (final int idx in _bankOrder)
+              if (!_usedTokens.contains(idx))
+                OutlinedButton(
+                  key: ValueKey<String>('sentence.token.$idx'),
+                  onPressed: () => _tapBank(idx),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: p.ink,
+                    side: BorderSide(color: p.line),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+                  ),
+                  child: Text(stage.chunks[idx], style: const TextStyle(fontSize: 15)),
+                ),
+          ],
+        ),
+      if (_sentenceSolved) ...<Widget>[
+        Text(stage.answer, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.5)),
+        if (stage.answerPinyin.isNotEmpty) ...<Widget>[
+          const SizedBox(height: AppSpace.xs),
+          Text(stage.answerPinyin, style: context.tt.bodySmall?.copyWith(color: p.inkMuted, height: 1.6)),
+        ],
+      ],
+      const SizedBox(height: AppSpace.md),
+      if (!_sentenceSolved)
+        Wrap(
+          spacing: AppSpace.sm,
+          runSpacing: AppSpace.sm,
+          children: <Widget>[
+            OutlinedButton.icon(
+              key: const ValueKey<String>('sentence.undo'),
+              onPressed: _built.isEmpty ? null : _undoToken,
+              icon: const Icon(Icons.backspace_outlined, size: 17),
+              label: const Text('撤销一块'),
+            ),
+            TextButton(
+              key: const ValueKey<String>('sentence.reset'),
+              onPressed: _built.isEmpty ? null : _resetSentence,
+              child: const Text('重新排'),
+            ),
+          ],
+        ),
+      if (_sentenceFeedback.isNotEmpty) ...<Widget>[
+        const SizedBox(height: AppSpace.lg),
+        FeedbackCard(
+          correct: _sentenceGood,
+          title: _sentenceGood ? '拼对啦！+$_stars 星' : '顺序还不太对',
+          message: _sentenceGood ? stage.explanation : _sentenceFeedback,
+        ),
+      ],
+      if (!_sentenceSolved) ...<Widget>[
+        const SizedBox(height: AppSpace.lg),
+        AppButton(
+          key: const ValueKey<String>('sentence.submit'),
+          label: '提交拼句',
+          expand: true,
+          onPressed: _built.isEmpty ? null : _submitSentence,
+        ),
+      ],
+    ];
+  }
+
+  List<Widget> _buildDialogue(BuildContext context, Color accent) {
+    final AppPalette p = context.palette;
+    final bool boss = stage.kind == JourneyStageKind.boss;
+    final DialogueBeat beat = stage.beats[_beatIndex];
+    return <Widget>[
+      Row(
+        children: <Widget>[
+          AcademyTag(boss ? 'Boss 关 · 第 ${_beatIndex + 1}/${stage.beats.length} 轮' : '第 ${_beatIndex + 1}/${stage.beats.length} 轮', tone: boss ? AppTagTone.clay : AppTagTone.primary),
+          const Spacer(),
+          if (_wrongAttempts > 0)
+            Text('已尝试 $_wrongAttempts 次，完成仍可得星', style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
+        ],
+      ),
+      const SizedBox(height: AppSpace.md),
+      if (boss)
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(AppSpace.md),
+          margin: const EdgeInsets.only(bottom: AppSpace.md),
+          decoration: BoxDecoration(color: fade(p.clay, 0.08), borderRadius: BorderRadius.circular(AppRadius.md)),
+          child: Text(stage.prompt, style: context.tt.bodySmall?.copyWith(height: 1.6, color: p.inkSecondary)),
+        ),
+      ..._buildChat(context),
+      _GuestBubble(text: beat.guest, accent: accent, guestName: boss ? '着急的客人' : '客人'),
+      const SizedBox(height: AppSpace.md),
+      if (!_beatSolved) ...<Widget>[
+        Text('你来回应：', style: context.tt.labelMedium?.copyWith(color: p.inkMuted, fontWeight: FontWeight.w600)),
+        const SizedBox(height: AppSpace.sm),
+        for (int i = 0; i < beat.replies.length; i++)
+          academyOption(
+            key: ValueKey<String>('beat.$_beatIndex.reply.$i'),
+            label: beat.replies[i].text,
+            look: _beatWrongChoices.contains(i) ? OptionLook.wrong : OptionLook.idle,
+            onTap: _beatWrongChoices.contains(i) ? null : () => _chooseReply(i),
+          ),
+      ] else ...<Widget>[
+        _LearnerBubble(text: beat.replies.firstWhere((StageOption o) => o.correct).text, accent: accent),
+      ],
+      if (_dialogueFeedback.isNotEmpty) ...<Widget>[
+        const SizedBox(height: AppSpace.sm),
+        FeedbackCard(
+          correct: _dialogueGood,
+          title: _dialogueGood
+              ? (_finished ? '稳住了！+$_stars 星' : '接得好！')
+              : '再想想：这样说会怎样？',
+          message: _dialogueFeedback,
+          explanation: _finished && _dialogueGood ? stage.explanation : '',
+        ),
+      ],
+      if (_beatSolved && !_finished) ...<Widget>[
+        const SizedBox(height: AppSpace.lg),
+        AppButton(
+          key: const ValueKey<String>('beat.next'),
+          label: '继续 · 下一轮',
+          expand: true,
+          icon: Icons.arrow_forward_rounded,
+          onPressed: _nextBeat,
+        ),
+      ],
+    ];
+  }
+
+  List<Widget> _buildChat(BuildContext context) {
+    if (_chat.isEmpty) return const <Widget>[];
+    // 已完成轮次的气泡留在页面上，让学习者看到对话怎么一步步被自己带向解决。
+    final List<Widget> out = <Widget>[];
+    for (int i = 0; i + 1 < _chat.length; i += 2) {
+      final _ChatLine guest = _chat[i];
+      final _ChatLine mine = _chat[i + 1];
+      out.add(Text('第 ${i ~/ 2 + 1} 轮', style: context.tt.labelSmall?.copyWith(color: context.palette.inkMuted)));
+      out.add(const SizedBox(height: 4));
+      out.add(_GuestBubble(text: guest.text, accent: Colors.transparent, guestName: '客人', compact: true));
+      out.add(const SizedBox(height: 6));
+      out.add(_LearnerBubble(text: mine.text, accent: Colors.transparent, compact: true));
+      out.add(const SizedBox(height: AppSpace.md));
+    }
+    return out;
+  }
+
+  List<Widget> _buildSpeaking(BuildContext context, Color accent) {
+    final AppPalette p = context.palette;
+    final SpeakingTask task = stage.speaking!;
+    return <Widget>[
+      AcademyPanel(
+        tone: AppCardTone.primary,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(stage.prompt, style: context.tt.labelMedium?.copyWith(color: p.inkSecondary, height: 1.5)),
+            const SizedBox(height: AppSpace.md),
+            Text(task.targetZh, style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w700, height: 1.6)),
+            const SizedBox(height: AppSpace.sm),
+            Text(task.pinyin, style: context.tt.bodySmall?.copyWith(color: p.inkSecondary, height: 1.7)),
+            const SizedBox(height: AppSpace.md),
+            Wrap(
+              spacing: AppSpace.sm,
+              runSpacing: AppSpace.sm,
+              children: <Widget>[
+                for (final String word in task.keywords) AcademyTag(word, tone: AppTagTone.sand),
+              ],
+            ),
+            const SizedBox(height: AppSpace.md),
+            Row(
+              children: <Widget>[
+                _ListenButton(text: task.targetZh, label: '听示范', compact: true),
+                const SizedBox(width: AppSpace.sm),
+                Expanded(child: Text('参考 ${task.targetSeconds} 秒', style: context.tt.labelSmall?.copyWith(color: p.inkMuted))),
+              ],
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: AppSpace.lg),
+      InfoNote(text: task.tip, icon: Icons.lightbulb_outline_rounded, color: accent),
+      const SizedBox(height: AppSpace.lg),
+      if (!_finished) ...<Widget>[
+        AcademyPanel(
+          child: Column(
+            children: <Widget>[
+              Text('轮到你开口', style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: AppSpace.md),
+              PracticeRecorder(
+                key: ValueKey<String>('stage.recorder.$_recorderEpoch'),
+                targetSeconds: task.targetSeconds,
+                onStopped: _onSpoken,
+                onTranscript: _onTranscript,
+              ),
+            ],
+          ),
+        ),
+        if (_hasRecording) ...<Widget>[
+          if (_transcript.isNotEmpty) ...<Widget>[
+            const SizedBox(height: AppSpace.md),
+            InfoNote(
+              text: _coveredKeywords().isEmpty
+                  ? '识别到的文字：$_transcript。暂时没匹配到要点关键词，可能是识别偏差或还没说全，可以再录一次；识别文字只作参考，不参与星级。'
+                  : '识别到的文字：$_transcript。已听到要点：${_coveredKeywords().join('、')}（${_coveredKeywords().length}/${task.keywords.length}）。识别文字只作参考，不参与星级。',
+              icon: Icons.record_voice_over_rounded,
+              color: accent,
+            ),
+          ],
+          const SizedBox(height: AppSpace.lg),
+          Text('对照目标句自评：要点（${task.keywords.join('、')}）说到了吗？', style: context.tt.bodyMedium?.copyWith(height: 1.6)),
+          const SizedBox(height: AppSpace.sm),
+          Wrap(
+            spacing: AppSpace.sm,
+            runSpacing: AppSpace.sm,
+            children: <Widget>[
+              AppButton(
+                key: const ValueKey<String>('speaking.full'),
+                label: '都说到了 · 3 星',
+                size: AppButtonSize.sm,
+                variant: AppButtonVariant.primary,
+                onPressed: () => _selfAssess(full: true),
+              ),
+              AppButton(
+                key: const ValueKey<String>('speaking.partial'),
+                label: '还不太熟 · 2 星并回炉',
+                size: AppButtonSize.sm,
+                variant: AppButtonVariant.tonal,
+                onPressed: () => _selfAssess(full: false),
+              ),
+              AppButton(
+                key: const ValueKey<String>('speaking.again'),
+                label: '再录一次',
+                size: AppButtonSize.sm,
+                variant: AppButtonVariant.ghost,
+                onPressed: _practiceAgain,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.sm),
+          Text(
+            '识别文字只作参考，不参与星级；星级来自你的自评。${_recordedSeconds > 0 ? '本次录音 $_recordedSeconds 秒。' : ''}',
+            style: context.tt.labelSmall?.copyWith(color: p.inkMuted, height: 1.5),
+          ),
+        ],
+      ] else ...<Widget>[
+        FeedbackCard(
+          correct: true,
+          title: '语音打卡完成！+$_stars 星',
+          message: '回到本关可以再练一次；如果选了「还不太熟」，这句已进入错题回炉，明天再见。',
+          explanation: task.tip,
+        ),
+      ],
+    ];
+  }
+}
+
+class _ChatLine {
+  const _ChatLine({required this.text, required this.guest});
+  final String text;
+  final bool guest;
+}
+
+class _StageIntro extends StatelessWidget {
+  const _StageIntro({required this.node, required this.stage, required this.accent, required this.stars, required this.wrongAttempts});
+  final JourneyNode node;
+  final JourneyStage stage;
+  final Color accent;
+  final int stars;
+  final int wrongAttempts;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        AcademyIconBadge(icon: stageKindIcon(stage.kind), color: accent, size: 44),
+        const SizedBox(width: AppSpace.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text('${node.title} · ${stage.kind.label}', style: context.tt.labelSmall?.copyWith(color: accent, fontWeight: FontWeight.w700, letterSpacing: 0.4)),
+              const SizedBox(height: 2),
+              Text(stage.title, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+            ],
+          ),
+        ),
+        StarRow(stars: stars, size: 17),
+      ],
+    );
+  }
+}
+
+class _DoneBar extends StatelessWidget {
+  const _DoneBar({required this.stars, required this.onDone, required this.onRetry});
+  final int stars;
+  final VoidCallback onDone;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Container(
+      decoration: BoxDecoration(
+        color: p.surfaceRaised,
+        border: Border(top: BorderSide(color: p.lineSoft)),
+        boxShadow: AppShadow.of(context, level: 2),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.md, AppSpace.page, AppSpace.md),
+          child: Row(
+            children: <Widget>[
+              StarRow(stars: stars, size: 20),
+              const SizedBox(width: AppSpace.sm),
+              Expanded(
+                child: Text(
+                  stars == 3 ? '满星通过！' : (stars == 2 ? '通过！再练一次可冲三星' : '完成就是进步，回炉后再来冲星'),
+                  style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+              TextButton(onPressed: onRetry, child: const Text('再练')),
+              const SizedBox(width: AppSpace.xs),
+              AppButton(
+                key: const ValueKey<String>('stage.done'),
+                label: '完成',
+                size: AppButtonSize.sm,
+                onPressed: onDone,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ListenButton extends StatefulWidget {
+  const _ListenButton({required this.text, required this.label, this.compact = false});
+  final String text;
+  final String label;
+  final bool compact;
+
+  @override
+  State<_ListenButton> createState() => _ListenButtonState();
+}
+
+class _ListenButtonState extends State<_ListenButton> {
+  bool _busy = false;
+
+  Future<void> _speak() async {
+    if (_busy || widget.text.isEmpty) return;
+    setState(() => _busy = true);
+    try {
+      await context.speech.speak(widget.text, rate: 0.88);
+    } catch (_) {
+      // 设备不支持朗读时仍可看文字提示继续练习。
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return FilledButton.icon(
+      key: const ValueKey<String>('stage.listen'),
+      onPressed: _speak,
+      style: FilledButton.styleFrom(
+        backgroundColor: p.primary,
+        foregroundColor: p.onPrimary,
+        padding: EdgeInsets.symmetric(horizontal: widget.compact ? 12 : 18, vertical: widget.compact ? 8 : 12),
+      ),
+      icon: Icon(_busy ? Icons.graphic_eq_rounded : Icons.volume_up_rounded, size: 18),
+      label: Text(_busy ? '正在播放…' : widget.label),
+    );
+  }
+}
+
+class _GuestBubble extends StatelessWidget {
+  const _GuestBubble({required this.text, required this.accent, required this.guestName, this.compact = false});
+  final String text;
+  final Color accent;
+  final String guestName;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 560),
+        margin: EdgeInsets.only(bottom: compact ? 0 : AppSpace.md),
+        padding: EdgeInsets.all(compact ? AppSpace.sm : AppSpace.md),
+        decoration: BoxDecoration(
+          color: p.surface,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(4),
+            topRight: Radius.circular(AppRadius.md),
+            bottomLeft: Radius.circular(AppRadius.md),
+            bottomRight: Radius.circular(AppRadius.md),
+          ),
+          border: Border.all(color: p.line),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            if (!compact)
+              Text(guestName, style: context.tt.labelSmall?.copyWith(color: p.inkMuted, fontWeight: FontWeight.w600)),
+            if (!compact) const SizedBox(height: 3),
+            Text(text, style: context.tt.bodyMedium?.copyWith(height: 1.6, fontWeight: compact ? FontWeight.w400 : FontWeight.w600)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LearnerBubble extends StatelessWidget {
+  const _LearnerBubble({required this.text, required this.accent, this.compact = false});
+  final String text;
+  final Color accent;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 560),
+        margin: EdgeInsets.only(bottom: compact ? 0 : AppSpace.sm),
+        padding: EdgeInsets.all(compact ? AppSpace.sm : AppSpace.md),
+        decoration: BoxDecoration(
+          color: compact ? p.primarySoft : fade(p.primary, p.isDark ? 0.24 : 0.12),
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(AppRadius.md),
+            topRight: Radius.circular(4),
+            bottomLeft: Radius.circular(AppRadius.md),
+            bottomRight: Radius.circular(AppRadius.md),
+          ),
+        ),
+        child: Text(text, style: context.tt.bodyMedium?.copyWith(height: 1.6, color: p.ink)),
+      ),
+    );
+  }
+}
+
+class _MatchTile extends StatelessWidget {
+  const _MatchTile({
+    super.key,
+    required this.text,
+    required this.selected,
+    required this.matched,
+    required this.onTap,
+    required this.accent,
+    this.sub,
+  });
+
+  final String text;
+  final String? sub;
+  final bool selected;
+  final bool matched;
+  final VoidCallback onTap;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    Color bg = p.surface;
+    Color border = p.line;
+    if (selected) {
+      bg = p.primarySoft;
+      border = p.primary;
+    } else if (matched) {
+      bg = fade(p.success, p.isDark ? 0.18 : 0.10);
+      border = fade(p.success, 0.6);
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.sm),
+      child: Material(
+        color: bg,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: InkWell(
+          onTap: matched ? null : onTap,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.md),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: border, width: AppStroke.thick),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        text,
+                        style: context.tt.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                          color: matched ? p.inkSecondary : p.ink,
+                        ),
+                      ),
+                    ),
+                    if (matched) Icon(Icons.check_circle_rounded, size: 18, color: p.success),
+                  ],
+                ),
+                if (sub != null) ...<Widget>[
+                  const SizedBox(height: 2),
+                  Text(sub!, style: context.tt.labelSmall?.copyWith(color: p.inkMuted, height: 1.4)),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _VocabSummary extends StatelessWidget {
+  const _VocabSummary({required this.pairs});
+  final List<VocabPair> pairs;
+
+  @override
+  Widget build(BuildContext context) {
+    return AcademyPanel(
+      tone: AppCardTone.muted,
+      padding: const EdgeInsets.all(AppSpace.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text('这四个词收进你的工具箱', style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: AppSpace.sm),
+          for (final VocabPair pair in pairs)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Text('${pair.zh}（${pair.pinyin}）＝ ${pair.en}', style: context.tt.bodySmall?.copyWith(height: 1.6)),
+            ),
+        ],
+      ),
+    );
+  }
+}

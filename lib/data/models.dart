@@ -75,16 +75,16 @@ extension LessonThemeX on LessonTheme {
   }
 }
 
-/// 语言水平（对齐 CEFR 的入门段，用中文命名更直观）
+/// 课程里的三档水平，对应 CEFR A1 / A2 / B1。
 enum Level { starter, basic, confident }
 
 extension LevelX on Level {
   String get label {
     switch (this) {
       case Level.starter:
-        return '零基础';
-      case Level.basic:
         return '入门';
+      case Level.basic:
+        return '基础';
       case Level.confident:
         return '进阶';
     }
@@ -93,11 +93,11 @@ extension LevelX on Level {
   String get code {
     switch (this) {
       case Level.starter:
-        return 'A0';
-      case Level.basic:
         return 'A1';
-      case Level.confident:
+      case Level.basic:
         return 'A2';
+      case Level.confident:
+        return 'B1';
     }
   }
 }

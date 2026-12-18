@@ -309,8 +309,10 @@ class _NativeSpeech implements SpeechPlayer {
   @override
   Future<void> speak(String text, {double rate = 1.0}) async {
     await _ensureTts();
-    final int token = ++_token;
     await stop();
+    // stop() 自己会递增 _token；令牌必须在它之后取，否则自然播完时
+    // _setPlaying(false, token) 会因令牌过期被忽略，播放态永远停在「播放中」。
+    final int token = _token;
     _playing.value = true;
     try {
       // FlutterTts 的 rate 是 0–1，0.5 接近自然语速。
@@ -329,8 +331,9 @@ class _NativeSpeech implements SpeechPlayer {
       return false;
     }
     try {
-      final int token = ++_token;
       await stop();
+      // 同上：先 stop() 再取令牌，保证播完后能把 playing 复位。
+      final int token = _token;
       final AudioPlayer player = _player ??= AudioPlayer();
       final Completer<void> done = Completer<void>();
       _assetDone = done;

@@ -83,7 +83,7 @@ void main() {
     expect(tasks.where((OralTask t) => t.type == 'itinerary'), hasLength(3));
   });
 
-  test('七个岗位各有 6 句岗位短句，等级覆盖 Pre-A1/A1/A2', () {
+  test('七个岗位各有 6 句岗位短句，等级覆盖 A1/A2/B1', () {
     final List<ExpressionGroup> roleGroups = bundle.expressions.groups
         .where((ExpressionGroup g) => g.roleId != null)
         .toList();
@@ -104,7 +104,7 @@ void main() {
       expect(group.items, hasLength(6), reason: group.id);
       expect(
         group.items.map((ContentItem it) => it.level).toSet(),
-        <String>{'A0', 'A1', 'A2'},
+        <String>{'A1', 'A2', 'B1'},
         reason: group.id,
       );
       for (final ContentItem item in group.items) {

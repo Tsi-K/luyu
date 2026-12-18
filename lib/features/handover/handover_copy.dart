@@ -47,16 +47,7 @@ String handoverTagLabel(BuildContext context, String tag) {
   return handoverText(context, pair[0], pair[1]);
 }
 
-String shiftLevelShort(ShiftLevel level) {
-  switch (level) {
-    case ShiftLevel.a0:
-      return 'A0';
-    case ShiftLevel.a1:
-      return 'A1';
-    case ShiftLevel.a2:
-      return 'A2';
-  }
-}
+String shiftLevelShort(ShiftLevel level) => level.cefrCode;
 
 /// 档位的三个字气质名。和 CEFR 对应，但让学习者一眼知道「这一档要做到什么」。
 String shiftLevelMood(BuildContext context, ShiftLevel level) {

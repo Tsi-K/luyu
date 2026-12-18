@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 
 import '../../../audio/audio_port.dart';
 import '../../../audio/audio_scope.dart';
+import '../../../audio/asr/clip_recognizer.dart';
 import '../../../audio/recognizer_port.dart';
 import '../../../core/app_scope.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_card.dart';
+import '../../../design/widgets/asr_status_line.dart';
 import '../../../design/widgets/playing_bars.dart';
 import '../../../design/widgets/timer_ring.dart';
 
@@ -22,6 +24,7 @@ class PracticeRecorder extends StatefulWidget {
     super.key,
     required this.targetSeconds,
     this.onStopped,
+    this.onTranscript,
   });
 
   /// 参考时长：按示例答案字数估算，不是硬指标。
@@ -29,6 +32,10 @@ class PracticeRecorder extends StatefulWidget {
 
   /// 结束录音后的回调（用时秒数）。
   final ValueChanged<int>? onStopped;
+
+  /// 识别文字每次变化时回调（开始新录音清空时给空串；部分结果与终稿都会给），
+  /// 供上层做「关键词覆盖」等参考反馈；不参与评分，也不写入学习记录。
+  final ValueChanged<String>? onTranscript;
 
   @override
   State<PracticeRecorder> createState() => _PracticeRecorderState();
@@ -129,7 +136,17 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
     if (!mounted) {
       return;
     }
-    setState(() => _transcript = text);
+    setState(() => _applyTranscript(text));
+  }
+
+  /// 更新识别文字并在真正变化时通知 [PracticeRecorder.onTranscript]。
+  void _applyTranscript(String value) {
+    final String next = value.trim();
+    if (_transcript == next) {
+      return;
+    }
+    _transcript = next;
+    widget.onTranscript?.call(next);
   }
 
   Future<void> _start() async {
@@ -142,7 +159,9 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
     _asrFailed = false;
     _asrDisabled = false;
     _asrStarted = false;
-    _transcript = '';
+    if (_transcript.isNotEmpty) {
+      _applyTranscript('');
+    }
     _clip = null;
     _elapsed = 0;
     _stoppedSeconds = 0;
@@ -201,6 +220,13 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
       }
       return;
     }
+    if (recognizer is ClipRecognizer) {
+      // 端侧离线识别不占麦克风：只让模型在录音期间后台预加载，
+      // 真正的转写发生在点「说完了」、拿到 WAV 之后。加载/失败状态
+      // 由 AsrStatusLine 监听 recognizer.status 显示。
+      unawaited(recognizer.prepare());
+      return;
+    }
     if (recognizer != null && recognizer.supported) {
       await _startAsr(recognizer, session);
     } else if (mounted) {
@@ -232,7 +258,7 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
   }
 
   Future<void> _stop() async {
-    _session++;
+    final int session = ++_session;
     _starting = false;
     _stopTicker();
     final RecorderPort recorder = _recorder!;
@@ -252,9 +278,59 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
     if (seconds <= 0 && clip != null) {
       seconds = clip.duration.inSeconds;
     }
+    final RecognizerPort? recognizer = _recognizer;
+    if (recognizer is ClipRecognizer) {
+      // 先把录音片段和回放入口展示出来，再把 WAV 交给端侧模型离线转写；
+      // 转写可能先给部分结果、再给终稿，全部通过 onText 回填。
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _clip = clip;
+        _stoppedSeconds = seconds;
+        _asrStarted = false;
+      });
+      if (seconds > 0) {
+        context.learning.addRecordedSeconds(seconds);
+      }
+      widget.onStopped?.call(seconds);
+      if (!context.settings.recognitionEnabled) {
+        if (mounted) {
+          setState(() => _asrDisabled = true);
+        }
+        return;
+      }
+      if (clip == null) {
+        return;
+      }
+      try {
+        final String? text = await recognizer.transcribeClip(
+          clip,
+          onText: (String value, bool isFinal) {
+            if (!mounted || session != _session) {
+              return;
+            }
+            setState(() => _applyTranscript(value));
+          },
+        );
+        if (!mounted || session != _session) {
+          return;
+        }
+        setState(() {
+          if (text != null && text.trim().isNotEmpty) {
+            _applyTranscript(text);
+          }
+        });
+      } on Object {
+        if (mounted && session == _session) {
+          setState(() => _asrFailed = true);
+        }
+      }
+      return;
+    }
     String? finalText;
     try {
-      finalText = await _recognizer?.stop();
+      finalText = await recognizer?.stop();
     } catch (_) {
       finalText = null;
     }
@@ -266,7 +342,7 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
       _stoppedSeconds = seconds;
       _asrStarted = false;
       if (finalText != null && finalText.trim().isNotEmpty) {
-        _transcript = finalText.trim();
+        _applyTranscript(finalText);
       }
     });
     if (seconds > 0) {
@@ -286,7 +362,7 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
     }
     setState(() {
       _clip = null;
-      _transcript = '';
+      _applyTranscript('');
       _elapsed = 0;
       _stoppedSeconds = 0;
       _asrFailed = false;
@@ -314,6 +390,8 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
     final bool recording = state == RecorderState.recording;
     final bool playing = state == RecorderState.playing;
     final bool hasClip = _clip != null;
+    final ClipRecognizer? clipRecognizer =
+        _recognizer is ClipRecognizer ? _recognizer as ClipRecognizer : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -375,7 +453,8 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
             label: Text(context.t('practice.start')),
           ),
         const SizedBox(height: AppSpace.md),
-        if ((_asrFailed || _asrDisabled) && !hasClip)
+        if ((_asrFailed || _asrDisabled) &&
+            (clipRecognizer == null ? !hasClip : _asrDisabled))
           Text(
             context.t(
               _asrDisabled ? 'practice.asrDisabled' : 'practice.asrOff',
@@ -415,6 +494,10 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
             context.t('practice.recording'),
             style: context.tt.labelSmall?.copyWith(color: p.clay),
           ),
+        if (clipRecognizer != null) ...<Widget>[
+          const SizedBox(height: AppSpace.sm),
+          AsrStatusLine(recognizer: clipRecognizer),
+        ],
       ],
     );
   }

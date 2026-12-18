@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'proficiency.dart';
+
 /// 本地学习档案：不注册、不上传，只存在本机的四位信息。
 ///
 /// 旅语的定位是给马来西亚文旅从业者做职业中文练习，用户很可能在
@@ -22,7 +24,7 @@ class LocalAccount {
   final String name;
   final String city;
 
-  /// A0 / A1 / A2。
+  /// CEFR 三级代码 A1 / A2 / B1（旧存档的 A0 在读取时并入 A1）。
   final String level;
 
   /// MockData.roles 中的岗位 id；旧档案没有这一项时为空。
@@ -41,7 +43,7 @@ class LocalAccount {
     return LocalAccount(
       name: (json['name'] as String?)?.trim() ?? '',
       city: (json['city'] as String?)?.trim() ?? '',
-      level: (json['level'] as String?) ?? 'A1',
+      level: CefrLevel.migrateStoredCode(json['level'] as String?),
       roleId: (json['roleId'] as String?)?.trim() ?? '',
       createdAt: DateTime.tryParse((json['createdAt'] as String?) ?? '') ??
           DateTime.now(),
@@ -155,7 +157,7 @@ class AccountController extends ChangeNotifier {
     _account = LocalAccount(
       name: trimmed,
       city: city.trim().isEmpty ? '吉隆坡' : city.trim(),
-      level: level,
+      level: CefrLevel.migrateStoredCode(level),
       roleId: roleId == null ? (_account?.roleId ?? '') : roleId.trim(),
       createdAt: _account?.createdAt ?? DateTime.now(),
     );
