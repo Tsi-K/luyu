@@ -93,7 +93,21 @@ jobs:
       # 应用内更新：在真实 Windows runner 上跑 WinVerifyTrust /
       # RegisterApplicationRestart 的 Dart FFI 集成测试与弹窗流程（Ubuntu 作业会跳过原生集成）。
       - name: Test Windows updater
-        run: flutter test test/core/windows_update_controller_test.dart test/core/windows_update_bridge_test.dart test/features/windows_update_dialog_test.dart
+        shell: bash
+        run: |
+          set +e
+          flutter test --reporter expanded test/core/windows_update_controller_test.dart test/core/windows_update_bridge_test.dart test/features/windows_update_dialog_test.dart > "$RUNNER_TEMP/win-update-tests.log" 2>&1
+          code=$?
+          tail -n 80 "$RUNNER_TEMP/win-update-tests.log"
+          if [ "$code" -ne 0 ]; then
+            python - "$RUNNER_TEMP/win-update-tests.log" <<'PY'
+import sys
+text = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+msg = text[-5000:].replace('%', '%25').replace('\r', '').replace('\n', '%0A')
+print('::error title=Windows updater tests failed::' + msg)
+PY
+          fi
+          exit "$code"
 
       # 端侧 AI（llama.cpp b13465 CPU）：下载固定版本 zip、校验 SHA-256，
       # 只解出 llama.dll / ggml*.dll / libomp.dll 到 windows/ai_runtime/win-x64。
@@ -184,13 +198,14 @@ jobs:
           code=$?
           tail -n 120 "$RUNNER_TEMP/apk-build.log"
           if [ "$code" -ne 0 ]; then
-            while IFS= read -r line; do
-              line="${line//%/%25}"
-              line="${line//$'\r'/%0D}"
-              if [ -n "$line" ]; then
-                echo "::error title=Android APK build::$line"
-              fi
-            done < <(grep -E "FAILURE:|What went wrong|Execution failed|Caused by:|error:|Could not|> Task .* FAILED|A failure occurred|>: " "$RUNNER_TEMP/apk-build.log" | tail -n 25)
+            python - "$RUNNER_TEMP/apk-build.log" <<'PY'
+import sys
+text = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+index = text.find('What went wrong')
+part = text[index:index + 5000] if index >= 0 else text[-5000:]
+msg = part.replace('%', '%25').replace('\r', '').replace('\n', '%0A')
+print('::error title=Android APK build details::' + msg)
+PY
           fi
           exit "$code"
 
