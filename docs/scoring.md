@@ -1,79 +1,171 @@
-# 本机口语与跟读评分说明（v0.8.1 起）
+# 本机口语与跟读评分说明（v0.8.2 起）
 
-> 本机练习参考分，不是普通话水平测试或官方口语考试的替代品。分数只用于在同一设备、同一环境下和自己比较。
+> 本机练习参考分，不是普通话水平测试或官方口语考试的替代品。分数只用于在同一设备、同一环境下和自己比较；它不评价音色、声调、口音或「像不像示范音的嗓音」。
 
-## 1. 跟读评分（示范音声学相似 + 端侧 ASR 读音内容 + 流利）
+## 0. 0.8.2 改了什么
 
-旧实现只用原始 MFCC DTW 距离与时长比：TTS 示范音与真人嗓音/设备不同时距离很大，正确朗读的「发音 / 完整度」会被直接压成 0（只剩流利度一点分，综合约 14）。0.8.1 起 `lib/audio/scoring/follow_scorer.dart` 改为：
+0.8.1 的评分里仍有「声学相似 / 声学表现」：跟读占 20%，口语/讲解占 20%（无参考音频时是音量稳定度）。它来自录音与示范特征的 MFCC / DTW 距离，实测经常落在 57 分附近，且与「说的内容是否对」基本无关，用户无法从分数或建议中理解它。
 
-1. 录音转成 16 kHz 单声道 PCM，提取 MFCC 与能量，与示范音特征做 DTW 对齐，得到距离 `d`；
-2. **声学相似**经指数校准并带下限：`acoustic = 55 + 45 × exp(-d / 5.5)`（距离 0 约 100，距离 8 约 66，距离 14 约 58；不会把不同嗓音判 0），逐音节条也按同一曲线校准；
-3. **读音内容**复用 `OralText`：端侧 ASR 终稿与目标句（`targetText ?? reference.text`）做不带声调拼音对齐，同音字不算错，漏字 / 错字 / 多字分别计数，内容分 = 对齐 F1 × 100；没有可用文字时为 `null`（未测）；
-4. **流利**：长停顿（≥0.85 s）、有效发声占比、语速（识别音节数 ÷ 有效发声秒数，约 1.3–4.8 音节/秒不扣分，过快/过慢软扣分）；不使用绝对时长，也不使用参考音频的 `durationMs`；
-5. 综合分：有 ASR 文字时 `0.50 × 内容 + 0.20 × 声学 + 0.30 × 流利`；无 ASR 时只按 `0.45 × 声学 + 0.55 × 流利` 计算并封顶 **60**。
+0.8.2 直接删除这一整套维度，而不是改名或换皮：
 
-| 维度 | 看什么 | full 权重 |
-|---|---|---:|
-| 读音内容 | 端侧识别文字与目标句的拼音对齐：命中/漏/错/多音节，同音不算错；未取得文字时显示「本次未测」 | 50% |
-| 声学相似 | 与示范音的校准 DTW 相似度（带 55 分下限）；只作音色与节奏的辅助证据，不单独决定好坏 | 20% |
-| 流利度 | 长停顿、有效发声占比、语速合理性；绝对时长不计分 | 30% |
+- 删除 `lib/audio/scoring/dtw.dart`、`mfcc.dart`、`reference_features.dart`，以及离线参考特征资产 `assets/content/features/guide_mfcc.json` 和生成脚本 `tools/score_features.py`；
+- `FollowScorer` 不再接收 `ReferenceItem` 或任何参考音频特征，只接收录音 WAV、目标句文本与 ASR 终稿；
+- `OralScorer` 不再有 `reference` 参数或 `acoustic / steadiness / acousticReferenceMatched` 字段；
+- `FollowScore` / `OralScore` 不再有「声学」分数，也没有「仅声学估算」「封顶 60/65 分」「低可信度」这类降级分；
+- 唯一保留的音频信号是**每帧对数能量**（`speech_energy.dart`，25 ms 窗 / 10 ms 步长），只用来确认有效发声、停顿和语速，不提取音色特征、不与示范音比对。
 
-- **ASR 命中目标 + 声学一般**：例如内容 100、声学 58、流利 90 → 综合约 88，不会因 raw MFCC 距离大被判低分。
-- **念错内容**：即使声学与示范完全一致（100），内容 0 时综合最高约 50，不会高分。
-- **无 ASR（无模型 / 加载失败 / 识别失败 / 空文字 / 仅填充词 / 识别开关关闭）**：`FollowScore.mode=acousticOnly`、`content=null`、`pronunciation/integrity` 兼容 getter 也为 `null`（不伪装成 0 分），综合封顶 60、可信度「低」，结果卡显示「跟读 · 仅声学估算」「读音内容 · 本次未测」，并建议到 设置 → 语音 下载模型后再测；录音回放与识别失败说明保留。
-- **等终稿再合并评分**：`FollowReadBar` 录音停止后先显示「正在评分…」，等待端侧 ASR 终稿（旧识别器用 `stop()` 结果），再把终稿传给 `FollowScorer`；ASR 失败/无模型/关闭时传 `null` 降级，不拿部分结果冒充终稿。
-- **参考时长无关**：`FollowScore` 不使用 `reference.durationMs`，同一录音只改 `durationMs`（同一参考特征帧）得分完全相同。
-- **兼容**：`FollowScorer.score(wavBytes:, reference:)` 原参数仍可调用（自动降级为 `acousticOnly`）；`FollowScore` 旧构造参数 `pronunciation / integrity` 仍被接受并映射到 `content`，旧调用不会编译失败。
+没有可用 ASR 终稿时，结果对象里的 `overall / content / fluency`（以及 `pauseScore / paceScore`、口语的要点分）全部为 `null`。界面渲染统一的 `UnscoredResultCard`：没有数字主分、没有分维进度条、没有可信度标签；只展示未出分原因、可确认的录音事实和下一步可做的事，并明确提示到 **设置 → 语音** 开启识别或下载离线模型后再测。录音、回放、自评入口始终保留。
 
-结果用统一结果卡展示：主分、可信度（内容覆盖 + 综合分）、三维证据（命中/漏/错/多、DTW 距离、有效发声/停顿/语速）与 1–2 条可执行建议。时长只作为「说了 X 秒」的事实记录，不计分。
+## 1. 共用基础
 
-示范音特征来自 `tools/score_features.py` 离线生成（`assets/content/features/guide_mfcc.json`，765 条）；示范音全部是 Edge TTS 合成音，不是真人录音。
+### 1.1 文本归一与去声调拼音对齐（`oral_text.dart`）
 
-## 2. 口语闯关 / 讲解练习评分（ASR 文本 + 拼音对齐 + 声学）
+- 汉字按「一字一个不带声调的拼音音节」切分；ASCII 字母/数字片段作为整体词；先做繁转简、全角转半角，阿拉伯数字转中文读法（`452 → 四百五十二`、`8.2 → 八点二`），因此 `452米` 与 `四百五十二米` 等价。
+- 标点、空白不进入对齐；`嗯/啊/呃/额/唔/哎/哦/噢` 等语气词从识别文字中剔除，不算冗余，也不算有效音节。
+- 对齐使用编辑距离动态规划，替换代价：同音（去声调拼音相同）为 0；近音为 0.4（按 **0.6** 命中计）；不同音为 1。近音规则包括 `zh/z、ch/c、sh/s、in/ing、en/eng、ang/an` 的模糊化，以及长度 ≥3 的音节编辑距离不超过 1。
+- 漏读 = 参考中有而识别中没有；读错 = 同位置被不同音替代；多读 = 识别多出的非语气词。三者分别计数并保留原文片段用于建议，不用标点或模型自行补出的文字当作事实。
+- 设 `credit = exact + 0.6 × near`，`precision = credit / 识别 token 数`，`recall = credit / 参考 token 数`，`F1 = 2PR/(P+R)`。**内容分 = round(F1 × 100)**。
+- 这不是声调/发音准确率评分：同音字不算错，近音只按部分命中；ASR 本身的错字、方言口音、数字/英文写法都会影响结果，因此只作参考。
 
-`lib/audio/scoring/oral_scorer.dart` + `oral_text.dart` 用于随机问答、讲解练习、行程规划，以及 `PracticeRecorder` 接入的练习页。
+### 1.2 有效发声、停顿与语速（`speech_timing.dart`）
 
-### 2.1 三个可解释维度
+对 16 kHz PCM 逐帧计算对数 RMS；`> -5.0` 的帧记为有效发声，每帧 10 ms。只在首尾有效发声之间统计停顿，录音前后的空白不算停顿；绝对时长不参与打分。
 
-| 维度 | 计算 | full 模式权重 |
-|---|---|---:|
-| 内容覆盖 | 端侧 ASR 文本与参考示例 / 要点的**不带声调拼音**对齐；同音字不算错词，近音（zh/z、ch/c、sh/s、in/ing、en/eng、ang/an 及编辑距离 1）按 0.6 计；漏词、错词、冗余分别计数。有要点时总分 = 70% 序列 F1 + 30% 要点词袋覆盖率；否则只用 F1 | 50% |
-| 声学表现 | 提供参考音频特征时：70% × DTW 匹配分 + 30% × 音量稳定度；没有参考音频时只评音量稳定度（有声段能量波动、低音量惩罚），并标记 `acousticReferenceMatched=false` | 20% |
-| 流利度 | 75% × 停顿/有效发声占比（只惩罚 ≥0.85 s 的长停顿与过少发声）+ 25% × 语速合理性（识别音节数 ÷ 有效发声秒数；约 1.3–4.8 音节/秒不扣分，过快/过慢软扣分） | 30% |
+- **停顿与有效发声分 `pauseScore`**：从 100 起，每个 ≥ 0.85 s 的静音间隔扣 `4 + min(15, (间隔秒数 − 0.85) × 8)`；有效发声帧占首尾发声区间比例低于 0.60 时，再扣 `min(20, (0.60 − 比例) × 60)`。下限 0。
+- **语速分 `paceScore`**：`语速 = 识别音节数 ÷ 有效发声秒数`。`1.3–4.8 音节/秒` 得 100；慢于 1.3 得 `35 + 65 × (语速 / 1.3)`；快于 4.8 得 `100 − (语速 − 4.8) × 25`；最低 35。识别文字为空时不计算语速。
+- **流利节奏 `fluency`** = `round(0.65 × pauseScore + 0.35 × paceScore)`。
 
-- **绝对时长不参与公式**：录音总时长、题目参考时长 `targetSec` 只出现在结果卡「录音事实」里并注明不计分。同一段话在 `targetSec=3` 与 `targetSec=45` 的题目下得分相同；短而完整的回答不会因为比参考示例短而被扣分。
-- **数字与中英混读**：先把阿拉伯数字转成中文读法（452 → 四百五十二、8.2 → 八点二），再转拼音，因此 SenseVoice 的「452米」与 Paraformer 的「四百五十二米」等价。
-- **填充词**：`嗯/啊/呃/额/唔/哎/哦/噢` 不当作冗余内容；停顿与语流另算。
-- **可解释输出**：`OralScore` 提供 `overall / content / acoustic / steadiness / fluency / mode / speakingSeconds / totalSeconds / targetSeconds / longestPause / pauseCount / articulationRate / expectedTokens / matchedTokens / exactTokens / nearTokens / missingTokens / wrongTokens / extraTokens / keywordCoverage / keywordsTotal / keywordsHit / missingWords / wrongWords / extraWords / acousticReferenceMatched / hintKey`。UI 用 `lib/features/oral/widgets/oral_result_card.dart` 映射到 `ScoreResultCard`。
+限制：这是能量阈值和时长启发式，不是语音学上的流利度金标准。背景噪声可能被当成有效发声；正常思考停顿超过 0.85 s 会轻度扣分；合成单音测试只验证公式单调性，不代表真人分布。语速用「全部识别音节」而非参考句音节，识别多读时可能同时拉低内容分与语速分，这是有意保留的同向信号。
 
-### 2.2 降级与边界
+## 2. 跟读评分（`FollowScorer` / `FollowScore`）
+
+只要 ASR 终稿里有非语气词的识别音节、目标句非空且检测到足够发声，就产生两维参考分，权重合计 100：
+
+| 维度 | 计算 | 权重 | 证据（结果卡） |
+|---|---|---:|---|
+| 读音对齐 `content` | 识别文字与目标句的拼音 F1 × 100；同音算对、近音按 0.6 计；漏/错/多分别计数 | **70%** | 完全命中 X/总音节 · 近音 Y · 漏 A · 错 B · 多 C |
+| 流利节奏 `fluency` | 停顿/有效发声 65% + 语速 35%（见 1.2） | **30%** | 有效发声 S 秒 · 最长停顿 P 秒（偏长 N 次） · 语速约 R 音节/秒 |
+
+`overall = round(0.70 × content + 0.30 × fluency)`，范围 0–100，只在真正出分时存在。`pauseScore / paceScore` 作为流利节奏的子项也暴露在 `FollowScore` 中便于解释。
+
+### 2.1 校准后的可解释示例
+
+以下数字由 `test/audio/follow_scorer_test.dart` 的确定性 WAV 校验：
+
+- 12 字目标句全部同音命中、节奏正常 → 内容 100、节奏 100 → 综合 100；把音高从 180 Hz 换成 1100 Hz、改变录音电平，综合分完全相同。
+- 12 字全部读对，但 1.2 秒读完（合成音约 10 音节/秒，语速分落到下限 35）→ 节奏 77、综合 93。不会因为「读得快」被误判为没读对内容，但语速问题会出现在证据与「放慢一点」建议里。
+- 12 字中 11 字完全命中、1 字近音 → 内容 97；节奏满分时综合 98。
+- 漏最后两字 → 内容 91、综合 94；多读 6 个字 → 内容 80、综合 86。
+- 4 秒录音中插入 4 秒停顿 → 停顿与有效发声分降至约 71，节奏约 81、综合 94（内容仍为满分 100）；0.4 秒的普通换气不扣分。
+- 内容完全说错但节奏满分 → 内容低于 20，综合低于 45，不能靠「声音像」拿高分。
+
+### 2.2 未出分与边界
+
+| 情况 | 结果 |
+|---|---|
+| 录音有效、有发声，但 ASR 终稿为 null / 空 / 空白 / 只有语气词（未下载模型、加载或识别失败、识别开关关闭、模型没出字） | `status=noTranscript`；`overall/content/fluency/pauseScore/paceScore` 均为 `null`；保留 `totalSeconds / speakingSeconds / longestPause / pauseCount` 录音事实；`tipKey=score.tip.noAsr`。**不写入最高分、不保存折算分**。 |
+| 目标句为空 | `status=noReference`；所有分数为 null；只显示事实与建议。 |
+| 全程无声或有效发声帧不足 5 帧（<0.05 s） | `status=silent`；所有分数为 null，不拿 0 分充数；提示检查麦克风后重录。 |
+| 录音 < 0.6 秒 | `status=tooShort`，`overall=null`，`tipKey=score.tooShort`。 |
+| 无法解码为 16 kHz PCM WAV | `status=invalidAudio`，`overall=null`，`tipKey=score.formant`。 |
+
+结果卡（`FollowResultCard`）未出分时使用 `UnscoredResultCard`，展示：练习种类 +「本次未出分」、原因、录音事实（录音秒数；确实检测到发声时再显示「检测到发声 X 秒」，均注明不计分）、两条可做事项（第一条为开启识别/下载离线模型后再测，第二条为回放并对照示范练一遍）、重新录制按钮。**不显示**主分、维度条、可信度、语速/停顿伪指标。
+
+### 2.3 可信度与建议（跟读）
+
+可信度只用于**已出分**结果，描述证据是否足以支撑结论，不再参考任何声音相似度：
+
+| 等级 | 条件（同时满足） | 含义 |
+|---|---|---|
+| 高 | `content ≥ 85` 且有效发声 `≥ 1.0 s` | 目标句识别充分，读音对齐与节奏证据足够。 |
+| 中 | `content ≥ 55` 且有效发声 `≥ 0.35 s`（不满足高） | 只识别出部分目标，结论供参考。 |
+| 低 | 其余已出分情况（重合很少或录音过短） | 可能是漏读，也可能是 ASR 误差；建议重录。 |
+
+- 「先练这里」只在维度分 `< 85` 时比较**加权失分** `(100 − 维度分) × 权重`；权重不同，不能简单取原始最低分。跟读为内容 70 / 节奏 30。
+- 第一条建议对应「先练这里」：内容弱按「漏字 > 读错 > 多读」给出漏掉/读错的词（例如「补上漏掉的字词：双塔」）；节奏弱时比较停顿与语速两个子项的加权失分，分别给「把长停顿接起来（最长停了 S 秒）」「放慢一点，把字读清」「把字连成短语，再逐步提速」。
+- 第二条建议给另一个低于 85 的维度或具体节奏问题；即使流利总分仍 ≥85，只要观察到最长停顿 >1.6 s 或语速越界，也会在有空位时给出具体调整。两维都 ≥85 且无具体节奏问题才显示「保持这个状态」；不出现「模仿示范音色」「靠近麦克风稳定音量」之类声学建议。
+
+## 3. 口语闯关 / 讲解练习 / 随机问答 / 行程规划（`OralScorer` / `OralScore`）
+
+所有口语任务共用 `OralScorer`。`PracticeRecorder` 与 `OralTaskPage` 把端侧 ASR 终稿（旧识别器为终稿或已有文字）传进来；无终稿时传 `null`。
+
+### 3.1 维度与权重
+
+| 维度 | 计算 | 有要点题权重 | 无要点题权重 |
+|---|---|---:|---:|
+| 内容对齐 `content` | 识别文字与参考示例（示例为空时用要点拼接）的拼音 F1 × 100 | **45%** | **65%** |
+| 要点覆盖 `keyPoints` | 题目要点的平均覆盖率 × 100；逐要点按词袋匹配（同音计 1、近音 0.6），覆盖率 ≥75% 记为「说到」；列出低于 75% 的 `missingKeywords` | **25%** | 不适用（`null`，不渲染空维） |
+| 流利节奏 `fluency` | 停顿/有效发声 65% + 语速 35%（见 1.2） | **30%** | **35%** |
+
+- 要点来源：显式 `keywords` 参数 > `task.mustInclude`（非空）> `task.keywords`。讲解练习当前都带 `mustInclude / keywords`，随机问答部分有、部分没有，行程规划没有；没有要点的题不会伪造 0 分要点维，而是把权重重新归一化为 65/35。
+- `overall = round((weight_i × score_i) 之和 / 100)`。`OralScore` 暴露实际 `contentWeight / keywordWeight / fluencyWeight`，结果卡按实际权重显示，不写死 50/20/30。
+- 要点覆盖是连续覆盖率平均值，不是命中率：例如 5 个要点中 3 个完整说到，另两个虽未说但个别字音偶然近似，也可能得到约 69 而不是整 60；因此卡上同时展示「说到 3/5 个要点 · 平均覆盖 69%」，建议列出缺失要点，不把近似覆盖说成完全命中。
+- **绝对时长不参与公式**：录音总时长、题目参考时长 `targetSec` 只出现在「录音事实」里。同一段话在 `targetSec=3` 与 `targetSec=45` 的题下同分；短而完整的回答不会因为比示例短而扣分。
+- **可解释输出**：`OralScore` 提供 `status / overall / content / keyPointScore / fluency / pauseScore / paceScore / contentWeight / keywordWeight / fluencyWeight / speakingSeconds / totalSeconds / targetSeconds / longestPause / pauseCount / articulationRate / expectedTokens / matchedTokens / exactTokens / nearTokens / missingTokens / wrongTokens / extraTokens / keywordCoverage / keywordsTotal / keywordsHit / missingKeywords / missingWords / wrongWords / extraWords / hintKey`。不再有任何 acoustic / steadiness / DTW 字段。
+
+### 3.2 校准后的可解释示例
+
+由 `test/audio/oral_scorer_test.dart` 校验：
+
+- 示例 16 音节全部读对、唯一要点「三个人」覆盖、节奏正常 → 三维 100 → 综合 100；`outOf(6)=6`。
+- 1 个不同音替换 → 内容 94；要点「三个人」只覆盖后两字（67%，未达 75%）→ 要点 67；节奏 100 → 综合 `round((45×94+25×67+30×100)/100)=89`。证据显示恰 1 个错词并建议补要点。
+- 1 个近音替换 → 内容 98；要点按部分命中得 87 → 综合 96。
+- 无要点题：内容 86、节奏 100 → 综合 91（65/35）。
+- 讲解示例 5 个要点全部说到，同时把「452米」读作「四百五十二米」→ 内容与要点均 100；只说前三个要点 → 要点 69、缺失要点为「观景台、城市夜景」，综合按 45/25/30 计算并低于满分。
+- 4 秒录音中间插入 4 秒停顿 → 停顿/有效发声分约 75、节奏约 84、综合约 95（内容与要点仍 100）。
+- 合成音 1.2 秒说满 16 音节（语速过快下限 35）→ 节奏 77、综合 93，提示过快；40 秒才说完（语速分约 55）→ 节奏 84、综合 95，提示过慢。可见语速只影响 30% 节奏维中的 35%，不会压过内容判断，但会如实反映在子分、证据与建议里。
+
+### 3.3 未出分与边界
 
 | 情况 | 行为 |
 |---|---|
-| 录音 < 1.0 秒或不是可解析 WAV | `OralScorer.score` 返回 `null`，页面提示「录音太短或无法解析」，不记分、不标记已练 |
-| 全程无声 / 几乎无声 | 返回 0 分与 `oral.auto.hintSilent`；结果卡不渲染分数，只提示检查麦克风 |
-| 无模型 / 模型加载失败 / 识别失败 / 识别文字为空 / 识别开关关闭 / 只有填充词 | `mode=acousticOnly`，`content=null`（显示「本次未测」，不是 0 分），总分 = min(65, 55%×声学 + 45%×流利)，可信度标「低」，建议下载模型后再测 |
-| 有识别文字但题目没有参考示例与要点 | 同样按 `acousticOnly` 处理，不伪造内容分 |
-| 参考示例为空但有关键词 | 用要点拼接作内容对齐参考 |
-| 提供了 `ReferenceItem` 参考特征 | `acoustic` 启用 DTW 匹配并标记 `acousticReferenceMatched=true` |
+| 录音 <1.0 秒或无法解码 WAV | `OralScorer.score` 返回 `null`，页面提示「录音太短或无法解析」，不记分、不标记已练 |
+| 有效 WAV 但全程无声 / 有效发声不足 5 帧 | 返回 `OralScore(status=silent)`，`overall/content/keyPointScore/fluency/pauseScore/paceScore` 全为 `null`；只显示未出分原因与检查麦克风建议，**不再返回 0 分** |
+| 无模型 / 加载失败 / 识别失败 / 识别为空 / 关闭识别 / 只有语气词 | `status=noTranscript`，上述分数全为 `null`；`keywordCoverage=0`、`keywordsHit=0`、`missingKeywords=[]`（未测不等于缺失）；保留有效发声、录音总时长、参考示例时长等事实；提示开启识别或下载离线模型后再测 |
+| 有识别文字但题目没有参考示例与要点 | `status=noReference`，分数全为 `null` |
+| 未出分结果调用 `outOf(maxScore)` | 抛 `StateError`，阻止页面/存档写入伪 0 分或折算分 |
 
-> 当前内置口语题没有逐题 TTS 参考音频，因此线上口语/讲解评分默认走「音量稳定度」作为声学表现（`acousticReferenceMatched=false`），内容覆盖由端侧 ASR 文字/拼音对齐承担；DTW 参考匹配能力已实现并有单测，后续补齐参考特征即可启用。
+`OralResultCard` 未出分时同样渲染 `UnscoredResultCard`：不显示数字主分、维度进度条、可信度；展示口语闯关/讲解练习 · 本次未出分、原因、录音事实（录音秒数；有发声时加检测到发声秒数；参考示例时长，均注明不计分）、两条可做事项（开启/下载模型后重测、回放并对照示例或要点再练）。全程无声时改为检查麦克风并重录。`OralTaskPage` 的「完成，查看示范」总结页在未出分时不显示 `0 / maxScore`、及格/继续练标签或「已保存」；改为「本次未出分，也不计入成绩」说明，并仍保留下方的未出分卡、识别文字、录音回放与示范。`PracticeRecorder` 仍允许学习者手动使用 `RubricPanel` 自评与「标记为已练」，但不会用伪低分预填或写入学习记录。
 
-### 2.3 接入范围
+### 3.4 可信度与建议（口语 / 讲解）
 
-- 口语闯关 `OralTaskPage`：录音结束等待端侧转写（或旧识别器终稿）后评分，展示结果卡；点「完成，查看示范」进入示范阶段后，**自己的识别文字、回放按钮与评分卡仍保留**，只有「再练一次」才重置。
-- 讲解练习 `GuidePracticePage`、随机问答 `RandomQaPage`、行程规划 `ItineraryPage`：通过 `PracticeRecorder(task: ..., onScore: ...)` 接入同一套评分；自动分写入 `recordFollowScore`，未手动打自评时「标记为已练」用自动分折算 0–6 分。手动 `RubricPanel` 保留为可选的「我的自评」。
-- 自动评分依赖端侧 ASR 模型；模型未下载或识别关闭时，录音、回放与「仅声音估算」仍可用。
+可信度仅用于已出分结果，依据识别与参考的重合程度、要点覆盖和有效发声时长，不读取任何声音/音色分：
 
-## 3. 校准与验证
+| 等级 | 判定条件 | 含义 |
+|---|---|---|
+| 高 | `content ≥ 80` 且（无要点 或 `keywordCoverage ≥ 0.70`）且有效发声 `≥ 1.2 s` | 内容与要点证据充分，参考分较可信。 |
+| 中 | （`content ≥ 50` 或（有要点且 `keywordCoverage ≥ 0.50`））且有效发声 `≥ 0.5 s`，且不满足高 | 文字可用但重合仍有限，供大致参考。 |
+| 低 | 其余已出分情况 | 重合很少或录音太短，可能漏说也可能是识别误差，只给很粗的线索。 |
 
-- 自动化：`test/audio/oral_scorer_test.dart`（内容匹配、同音字、漏词/错词/冗余、参考时长不影响分数、短而完整不低分、无文字封顶、长停顿、语速、静音、短音频、讲解要点与数字读法、DTW 参考匹配、折算）；`test/audio/follow_scorer_test.dart`（正确识别 + 原始 MFCC 距离大仍 ≥80、念错内容不能高分、同音/漏字/冗余、无 ASR 封顶且内容为 null、同一录音不同 `durationMs` 同分、长停顿、旧参数兼容、短/坏 WAV）；`test/features/oral/oral_auto_score_test.dart`、`test/features/oral/oral_result_card_test.dart`、`test/features/practice/practice_pages_test.dart`、`test/features/follow_read/*`（终稿等待、无模型/关闭识别降级、查看示范保留录音/识别/回放、结果卡证据与建议对应）。
-- 未做真人多口音 WER / 相关性校准：权重与阈值是基于信号设计与合成音频单测的工程初值，不是经过大规模真人标注验证的心理测量参数；上线后应收集匿名化分数分布再校准，不宣称与考试分数等效。
-- 识别文字可能出错，拼音对齐只能容忍同音/近音误差；不同 ASR 模型（Paraformer / SenseVoice）标点、数字与英文输出差异会影响内容分，结果卡已标注可信度与「仅供参考」。
+这不是 ASR 置信概率，未做概率校准；它只避免在证据不足时把数字说得过满。
 
-## 4. 怎么改
+- 「先练这里」在所有已出分维度里（要点维仅当题目有要点）选 `value < 85` 且 `(100 − value) × 实际权重` 最大者；无此维度则不标。
+- 建议按加权失分从高到低生成，最多 2 条：内容弱 → 漏词「补全漏掉的字词（列出原文片段）」、错词「把说错的词读准」、多词「删掉偏离要点的内容」，若只有近音匹配差异则给「对照示例再说一遍」；要点弱 → 列出 `missingKeywords` 的「补上没提到的要点」，部分覆盖则提示把要点说得更完整；节奏弱 → 比较停顿与语速子项的加权失分，给长停顿、过快或过慢的对应建议。即使流利总分 ≥85，只要观察到长停顿 >1.6 s 或停顿/语速子分不满，也会在剩余位置补一条具体节奏建议。没有低分维度且无具体节奏问题时才给「保持这个状态」。
+- 全程无声时不会出现「说得偏快/偏慢」「补要点」等基于未测内容的建议；无 ASR 时不会出现任何内容/节奏/自评分数建议。
 
-- 换参考特征：`python tools/score_features.py`（依赖 soundfile / scipy / numpy）。
-- 调权重与阈值：`lib/audio/scoring/oral_scorer.dart` 顶部常量、`oral_text.dart` 近音权重与 `_fuzzy`。
-- 改结果卡展示：`lib/features/oral/widgets/oral_result_card.dart` 与 `lib/design/widgets/score_result_card.dart`。
-- 内容更新后若新增拼音多音字问题，先核对 `pinyin` 包输出；`OralText` 已处理繁转简、全角转半角、数字读法、英文词整体 token。
+## 4. 接入范围与持久化
+
+- `FollowReadBar`（词语、短句、讲解句等跟读）：录音停止后等待端侧 ASR 终稿，调用 `FollowScorer.score(wavBytes:, targetText:, transcript:)`，不再加载任何参考特征文件。只有 `isScored` 且能定位内容 id 时才 `recordFollowScore`；未出分、错误或静默不写入最高分。`FollowScore` 只存在本次练习，不落盘。
+- `OralTaskPage`（口语闯关）：调用 `OralScorer.score`；只有已出分才 `recordFollowScore` 并 `markPractised(selfScore: score.outOf(max))`。未出分仍可回放、重录、完成查看示范，但不写分、不自动标记已练。
+- `GuidePracticePage`（讲解练习）、`RandomQaPage`（随机问答）、`ItineraryPage`（行程规划）：都通过 `PracticeRecorder(task: ..., onScore:)` 接入同一 `OralScorer`；回调先检查 `score.isScored`，未出分不写 `_autoScore`、不保存最高分。手动 `RubricPanel` 自评保留。
+- 三语文案（中 / 英 / 马来）全部更新：维度名、权重含义、证据、可信度、未出分原因、下载/开启识别指引；旧「声学相似/声学表现/仅声学估算/仅声音估算/本次未测」评分文案已移除。设置页「语音识别文字」的说明同步改为「关闭后仍可录音回放，但不出参考分」。
+
+## 5. 校准、验证与边界
+
+- 自动化覆盖：
+  - `test/audio/follow_scorer_test.dart`：两维权重与四舍五入、不同音高/音色同分、念错不能高分、同音/近音/漏/错/多计数与精确分数、无 ASR/语气词未出分且字段为 null、静音未出分、长停顿与正常换气、过快/过慢提示、前后静音仅记入事实、空目标/过短/坏 WAV。
+  - `test/audio/oral_scorer_test.dart`：三维权重 45/25/30 与无要点 65/35、同音/近音/错词、漏词/冗余、要点部分覆盖与缺失关键词、数字读法等价、参考时长无关、短而完整不低分、无 ASR/语气词/静音未出分且 `outOf` 抛错、长停顿与有效发声占比、语速过快/过慢、空参考不出分。
+  - `test/features/follow_read/follow_result_card_test.dart`、`test/features/oral/oral_result_card_test.dart`：只展示新维度与不写死权重、旧声学键/文案不存在、加权失分决定先练哪里、建议与原因对应、三档可信度条件、无 ASR 未出分卡无数字/可信度且含事实+下载模型指引、静音/过短、三语界面。
+  - `test/features/follow_read/follow_read_clip_asr_test.dart`、`test/features/oral/oral_auto_score_test.dart`、`test/features/practice/practice_pages_test.dart`：端侧终稿等待、无模型/识别关闭/失败降级不出分且不写伪低分、已出分正常保存与自评折算、完成查看示范后保留内容、未出分总结页不显示 0 分/及格/已保存。
+  - `test/core/scoring_strings_test.dart`：上述评分与未出分三语文案键齐全、非空、占位符一致；旧声学键已删除。
+- **没有做真人多口音校准**：以上阈值（0.85 s、1.3–4.8 音节/秒、分数段 85/70/55 等）与权重来自产品价值判断与确定性合成音频测试，不是大规模真人标注拟合的心理测量参数。合成单音只验证公式方向与边界，不能代表真人语速分布或 ASR 准确率。上线后应收集匿名化的维度分布、人工复核与实际任务表现再调参，不宣称与考试分数等效。
+- ASR 错误会直接传递到内容对齐/要点覆盖；同音与近音容忍只能缓解一部分。相反，极快或含大量冗余的识别文字也会影响语速。结果卡始终标「参考分」并给可信度与具体证据，避免把单一数字当成发音诊断。
+
+## 6. 怎么改
+
+- 权重与边界常量：`lib/audio/scoring/follow_scorer.dart`（70/30）、`oral_scorer.dart`（45/25/30 与 65/35）。
+- 语速/停顿公式与阈值：`lib/audio/scoring/speech_timing.dart`；能量帧提取：`speech_energy.dart`（不再有 MFCC）。
+- 近音权重与拼音模糊规则：`oral_text.dart`（当前 `_nearWeight = 0.6`、编辑距离 1）。
+- 结果卡与未出分卡：`lib/features/oral/widgets/oral_result_card.dart`、`lib/features/follow_read/widgets/follow_result_card.dart`、`lib/design/widgets/score_result_card.dart`。
+- 三语文案：`lib/core/strings.dart` 中 `score.*` 与 `oral.auto.*`；改动后跑 `test/core/scoring_strings_test.dart`。
+- 不再有「换参考特征」这一步；若未来需要诊断声调或音素，应作为新的、有标注数据验证的独立指标设计，不能重新包装 DTW 距离。

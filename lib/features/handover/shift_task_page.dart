@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/answer_shuffle.dart';
 import '../../core/app_scope.dart';
 import '../../core/router.dart';
 import '../../core/shift_controller.dart';
@@ -39,6 +40,8 @@ class _ShiftTaskPageState extends State<ShiftTaskPage> {
   bool _justRestarted = false;
   String? _pickerTip;
   ShiftRecord? _savedRecord;
+  List<List<int>> _roundChunkOrders = const <List<int>>[];
+  List<List<int>> _handoverOptionOrders = const <List<int>>[];
 
   @override
   void initState() {
@@ -52,11 +55,30 @@ class _ShiftTaskPageState extends State<ShiftTaskPage> {
     super.didChangeDependencies();
     if (_seeded) return;
     _seeded = true;
-    if (widget.initialLevel != null) return;
-    final String code =
-        context.account.account?.level ?? context.settings.onboardingLevel;
-    _level = ShiftLevel.fromCode(code);
-    _session = ShiftSession(task: widget.task, level: _level);
+    if (widget.initialLevel == null) {
+      final String code =
+          context.account.account?.level ?? context.settings.onboardingLevel;
+      _level = ShiftLevel.fromCode(code);
+      _session = ShiftSession(task: widget.task, level: _level);
+    }
+    _shuffleOrders();
+  }
+
+  /// 只随机展示顺序；选中项仍按 id 传给 ShiftSession，判定与交班记录不变。
+  void _shuffleOrders() {
+    final AnswerShuffler shuffler = context.answerShuffler;
+    _roundChunkOrders = <List<int>>[
+      for (final ShiftRound round in widget.task.rounds)
+        shuffler.permutation(
+          round.chunks
+              .where((ShiftChunk chunk) => _level.allowsTier(chunk.tier))
+              .length,
+        ),
+    ];
+    _handoverOptionOrders = <List<int>>[
+      for (final ShiftHandoverField field in _session.handoverFields)
+        shuffler.permutation(field.options.length),
+    ];
   }
 
   bool get _hasProgress => _session.messages.length > 1 || _session.completed;
@@ -67,6 +89,7 @@ class _ShiftTaskPageState extends State<ShiftTaskPage> {
     setState(() {
       _level = next;
       _session = ShiftSession(task: widget.task, level: next);
+      _shuffleOrders();
       _justRestarted = restarted;
       _pickerTip = null;
       _savedRecord = null;
@@ -76,6 +99,7 @@ class _ShiftTaskPageState extends State<ShiftTaskPage> {
   void _resetSession() {
     setState(() {
       _session = ShiftSession(task: widget.task, level: _level);
+      _shuffleOrders();
       _justRestarted = false;
       _pickerTip = null;
       _savedRecord = null;
@@ -358,18 +382,9 @@ class _ShiftTaskPageState extends State<ShiftTaskPage> {
             ),
           ),
           const SizedBox(height: AppSpace.lg),
-          for (int i = 0; i < _session.availableChunks.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpace.sm),
-              child: _ChunkCard(
-                chunk: _session.availableChunks[i],
-                selected: _session.selectedIds.contains(
-                  _session.availableChunks[i].id,
-                ),
-                showFunction: _level.showsTags,
-                onTap: () => _toggleChunk(_session.availableChunks[i].id),
-              ),
-            ),
+          for (final int originalIndex
+              in _roundChunkOrders[_session.roundIndex])
+            _buildChunkCard(_session.availableChunks[originalIndex]),
           if (_pickerTip != null) ...<Widget>[
             Padding(
               padding: const EdgeInsets.only(top: 2, bottom: AppSpace.sm),
@@ -418,6 +433,18 @@ class _ShiftTaskPageState extends State<ShiftTaskPage> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildChunkCard(ShiftChunk chunk) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.sm),
+      child: _ChunkCard(
+        chunk: chunk,
+        selected: _session.selectedIds.contains(chunk.id),
+        showFunction: _level.showsTags,
+        onTap: () => _toggleChunk(chunk.id),
       ),
     );
   }
@@ -534,6 +561,7 @@ class _ShiftTaskPageState extends State<ShiftTaskPage> {
                 selectedId: _session.handover[_session.handoverFields[i].id],
                 wrong: _session.wrongFields
                     .contains(_session.handoverFields[i].id),
+                order: _handoverOptionOrders[i],
                 onSelect: (String optionId) => setState(() {
                   _session.selectHandover(
                       _session.handoverFields[i].id, optionId);
@@ -834,6 +862,7 @@ class _HandoverFieldBlock extends StatelessWidget {
     required this.index,
     required this.selectedId,
     required this.wrong,
+    required this.order,
     required this.onSelect,
   });
 
@@ -841,6 +870,7 @@ class _HandoverFieldBlock extends StatelessWidget {
   final int index;
   final String? selectedId;
   final bool wrong;
+  final List<int> order;
   final ValueChanged<String> onSelect;
 
   @override
@@ -897,17 +927,21 @@ class _HandoverFieldBlock extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpace.sm),
-          for (final ShiftHandoverOption option in field.options)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: _OptionTile(
-                key: ValueKey<String>('shift.option.${field.id}.${option.id}'),
-                label: option.text,
-                selected: selectedId == option.id,
-                onTap: () => onSelect(option.id),
-              ),
-            ),
+          for (final int originalIndex in order)
+            _optionTile(field.options[originalIndex]),
         ],
+      ),
+    );
+  }
+
+  Widget _optionTile(ShiftHandoverOption option) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: _OptionTile(
+        key: ValueKey<String>('shift.option.${field.id}.${option.id}'),
+        label: option.text,
+        selected: selectedId == option.id,
+        onTap: () => onSelect(option.id),
       ),
     );
   }

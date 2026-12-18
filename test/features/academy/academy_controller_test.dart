@@ -189,6 +189,10 @@ void main() {
       expect(c.dailyDone('vocab'), isFalse);
       expect(c.dailyDone('dialogue'), isFalse);
       expect(c.dailyDone('speaking'), isFalse);
+      // 听辨关可点亮独立的每日挑战，但三项每日任务仍为 0/3。
+      expect(c.dailyChallengeDone, isTrue);
+      expect(c.dailyDoneCount, 0);
+      expect(c.allDailyDone, isFalse);
 
       // 重复刷低星不覆盖最佳成绩。
       c.recordStage(stageId: pickup.stages.first.id, nodeId: pickup.id, kind: pickup.stages.first.kind, stars: 1);
@@ -198,6 +202,9 @@ void main() {
       expect(c.dailyDone('vocab'), isTrue);
       c.recordStage(stageId: pickup.stages[3].id, nodeId: pickup.id, kind: JourneyStageKind.dialogue, stars: 3);
       expect(c.dailyDone('dialogue'), isTrue);
+      expect(c.dailyDoneCount, 2);
+      expect(c.allDailyDone, isFalse);
+      expect(c.dailyChallengeDone, isTrue);
       c.recordStage(stageId: pickup.stages[4].id, nodeId: pickup.id, kind: JourneyStageKind.speaking, stars: 3);
       expect(c.dailyDone('speaking'), isTrue);
       expect(c.allDailyDone, isTrue);

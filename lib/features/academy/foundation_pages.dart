@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../audio/audio_scope.dart';
+import '../../core/answer_shuffle.dart';
 import '../../core/app_scope.dart';
 import '../../core/router.dart';
 import '../../design/tokens.dart';
@@ -137,15 +138,36 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
   bool _answered = false;
   int? _wrongIndex;
   bool _hasRecording = false;
+  List<int> _choiceOrder = const <int>[];
 
   // order
   final List<int> _built = <int>[];
   final Set<int> _used = <int>{};
+  List<int> _bankOrder = const <int>[];
   String _orderMessage = '';
   bool _orderOk = false;
+  bool _answersPrepared = false;
 
   FoundationLesson get lesson => widget.lesson;
   FoundationStep get step => lesson.steps[_stepIndex];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_answersPrepared) return;
+    _answersPrepared = true;
+    _shuffleStep();
+  }
+
+  /// 每进入一个新的选择/排序步骤都重新随机；错误重选不重排当前题。
+  void _shuffleStep() {
+    final AnswerShuffler shuffler = context.answerShuffler;
+    if (step.kind == FoundationStepKind.choice) {
+      _choiceOrder = shuffler.permutation(step.options.length);
+    } else if (step.kind == FoundationStepKind.order) {
+      _bankOrder = shuffler.permutation(step.chunks.length);
+    }
+  }
 
   void _resetInteraction() {
     _answered = false;
@@ -169,6 +191,7 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
     setState(() {
       _stepIndex += 1;
       _resetInteraction();
+      _shuffleStep();
     });
   }
 
@@ -186,13 +209,6 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
         _wrongIndex = index;
       });
     }
-  }
-
-  List<int> get _bankOrder {
-    final int n = step.chunks.length;
-    if (n <= 1) return n == 0 ? <int>[] : <int>[0];
-    final int shift = n ~/ 2;
-    return <int>[for (int i = 0; i < n; i++) (i + shift) % n];
   }
 
   void _checkOrder() {
@@ -259,6 +275,7 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
                         _wrong = 0;
                         _finished = false;
                         _resetInteraction();
+                        _shuffleStep();
                       }),
                     ),
                   ],
@@ -347,14 +364,17 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
         ),
       ],
       const SizedBox(height: AppSpace.md),
-      for (int i = 0; i < step.options.length; i++)
+      for (final int originalIndex in _choiceOrder)
         academyOption(
-          key: ValueKey<String>('foundation.option.$i'),
-          label: step.options[i].text,
-          look: _answered && step.options[i].correct
+          key: ValueKey<String>('foundation.option.$originalIndex'),
+          label: step.options[originalIndex].text,
+          look: _answered && step.options[originalIndex].correct
               ? OptionLook.correct
-              : (_wrongIndex == i && !step.options[i].correct ? OptionLook.wrong : OptionLook.idle),
-          onTap: _answered ? null : () => _choose(i),
+              : (_wrongIndex == originalIndex &&
+                      !step.options[originalIndex].correct
+                  ? OptionLook.wrong
+                  : OptionLook.idle),
+          onTap: _answered ? null : () => _choose(originalIndex),
         ),
       if (_wrongIndex != null && !_answered) ...<Widget>[
         FeedbackCard(correct: false, title: '再听一听、想一想', message: step.options[_wrongIndex!].feedback),

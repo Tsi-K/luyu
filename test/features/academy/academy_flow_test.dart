@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:luyu/app.dart';
 import 'package:luyu/audio/audio_fake.dart';
 import 'package:luyu/content/content_repository.dart';
+import 'package:luyu/core/app_language.dart';
 import 'package:luyu/core/app_scope.dart';
 import 'package:luyu/core/router.dart';
 import 'package:luyu/features/academy/academy_catalog.dart';
@@ -172,6 +173,166 @@ void main() {
     expect(c.allReviewItems, isEmpty);
     expect(find.byKey(const ValueKey<String>('feedback.correct')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('stage.done')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('每日任务卡：2/3 时只提示剩余任务，三项全齐才显示任务完成', (
+    WidgetTester tester,
+  ) async {
+    await _pumpApp(tester);
+    final BuildContext home = _homeContext(tester);
+    final AcademyController c = _academy(tester);
+    final JourneyNode pickup = kJobNodes.first;
+    JourneyStage stageOf(JourneyStageKind kind) =>
+        pickup.stages.firstWhere((JourneyStage s) => s.kind == kind);
+    void record(JourneyStageKind kind, {int stars = 3}) {
+      final JourneyStage stage = stageOf(kind);
+      c.recordStage(
+        stageId: stage.id,
+        nodeId: pickup.id,
+        kind: kind,
+        stars: stars,
+        at: c.now,
+      );
+    }
+
+    Routes.openAcademy(home);
+    await tester.pumpAndSettle();
+    final Finder status = find.byKey(
+      const ValueKey<String>('academy.daily.status'),
+    );
+    await _reveal(tester, status, AcademyHomePage);
+    String statusText() => tester
+        .widgetList<Text>(
+          find.descendant(of: status, matching: find.byType(Text)),
+        )
+        .map((Text t) => t.data ?? '')
+        .join(' ');
+
+    expect(c.dailyDoneCount, 0);
+    expect(c.dailyChallengeDone, isFalse);
+    expect(statusText(), contains('今日任务还差 3 项'));
+    expect(statusText(), contains('词汇、情景对话、语音打卡'));
+    expect(find.textContaining('全部完成'), findsNothing);
+
+    // 听辨关拿星只算独立的“今日已闯关”，不能替代三项任务。
+    record(JourneyStageKind.listening, stars: 2);
+    await tester.pumpAndSettle();
+    expect(c.dailyChallengeDone, isTrue);
+    expect(c.dailyDoneCount, 0);
+    expect(statusText(), contains('今日任务还差 3 项'));
+    expect(find.textContaining('全部完成'), findsNothing);
+
+    record(JourneyStageKind.vocab);
+    await tester.pumpAndSettle();
+    expect(c.dailyDoneCount, 1);
+    expect(statusText(), contains('今日任务还差 2 项'));
+    expect(statusText(), contains('情景对话、语音打卡'));
+    expect(find.textContaining('全部完成'), findsNothing);
+
+    // 截图复现态：2/3，且当天已拿星（dailyChallengeDone=true）。
+    record(JourneyStageKind.speaking);
+    await tester.pumpAndSettle();
+    expect(c.dailyDoneCount, 2);
+    expect(c.allDailyDone, isFalse);
+    expect(c.dailyChallengeDone, isTrue);
+    expect(statusText(), contains('今日任务还差 1 项：情景对话。'));
+    expect(statusText(), isNot(contains('全部完成')));
+    expect(statusText(), isNot(contains('今日挑战已完成')));
+    expect(statusText(), isNot(contains('明天再来领新任务')));
+    expect(statusText(), isNot(contains('每日挑战')));
+
+    record(JourneyStageKind.dialogue);
+    await tester.pumpAndSettle();
+    expect(c.dailyDoneCount, 3);
+    expect(c.allDailyDone, isTrue);
+    expect(statusText(), contains('今日三项任务全部完成'));
+    expect(statusText(), isNot(contains('还差')));
+    expect(statusText(), isNot(contains('每日挑战')));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('每日任务卡与提醒跟随界面语言：English / Bahasa Melayu 不混用中文', (
+    WidgetTester tester,
+  ) async {
+    await _pumpApp(tester);
+    final BuildContext home = _homeContext(tester);
+    final AcademyController c = _academy(tester);
+    final JourneyNode pickup = kJobNodes.first;
+    for (final JourneyStageKind kind in <JourneyStageKind>[
+      JourneyStageKind.listening,
+      JourneyStageKind.vocab,
+      JourneyStageKind.speaking,
+    ]) {
+      final JourneyStage stage =
+          pickup.stages.firstWhere((JourneyStage s) => s.kind == kind);
+      c.recordStage(
+        stageId: stage.id,
+        nodeId: pickup.id,
+        kind: kind,
+        stars: kind == JourneyStageKind.listening ? 2 : 3,
+        at: c.now,
+      );
+    }
+    expect(c.dailyDoneCount, 2);
+    expect(c.dailyChallengeDone, isTrue);
+
+    home.settings.setLanguage(AppLanguage.en);
+    Routes.openAcademy(home);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2/3 check-ins done today. Next stop:'),
+        findsOneWidget);
+    final Finder status = find.byKey(
+      const ValueKey<String>('academy.daily.status'),
+    );
+    await _reveal(tester, status, AcademyHomePage);
+    String statusText() => tester
+        .widgetList<Text>(
+          find.descendant(of: status, matching: find.byType(Text)),
+        )
+        .map((Text t) => t.data ?? '')
+        .join(' ');
+    expect(find.text('Daily tasks with Ayou'), findsOneWidget);
+    expect(
+      find.text(
+        'One dialogue: role-play a turn, a boss stage or a visitor mission',
+      ),
+      findsOneWidget,
+    );
+    expect(statusText(), 'You have 1 daily task left: Dialogue.');
+
+    home.settings.setLanguage(AppLanguage.ms);
+    await tester.pumpAndSettle();
+    expect(find.text('Tugasan harian Ayou'), findsOneWidget);
+    expect(statusText(), 'Tinggal 1 tugasan harian: Dialog.');
+    final Finder malayAdvice = find
+        .textContaining('2/3 daftar selesai hari ini. Perhentian seterusnya:');
+    await _reveal(tester, malayAdvice, AcademyHomePage, up: true);
+    expect(malayAdvice, findsOneWidget);
+    await _reveal(tester, status, AcademyHomePage);
+
+    final JourneyStage dialogue = pickup.stages
+        .firstWhere((JourneyStage s) => s.kind == JourneyStageKind.dialogue);
+    c.recordStage(
+      stageId: dialogue.id,
+      nodeId: pickup.id,
+      kind: JourneyStageKind.dialogue,
+      stars: 3,
+      at: c.now,
+    );
+    await tester.pumpAndSettle();
+    expect(c.allDailyDone, isTrue);
+    expect(
+      statusText(),
+      'Ketiga-tiga tugasan hari ini selesai — tahniah! Kembali esok untuk meneruskan.',
+    );
+
+    home.settings.setLanguage(AppLanguage.en);
+    await tester.pumpAndSettle();
+    expect(
+      statusText(),
+      'All three daily tasks are complete — well done! Come back tomorrow to keep going.',
+    );
     expect(tester.takeException(), isNull);
   });
 

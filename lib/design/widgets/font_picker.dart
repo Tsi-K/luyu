@@ -5,25 +5,44 @@ import '../../core/app_scope.dart';
 import '../app_fonts.dart';
 import '../tokens.dart';
 
+/// 某语言当前所选字体的本地化名称；未知 id 与 [AppFonts.normalize] 一样回退到系统默认。
+String fontLabel(BuildContext context, AppLanguage language, String id) {
+  final String normalized = AppFonts.normalize(language, id);
+  final List<AppFontOption> options = AppFonts.forLanguage(language);
+  final AppFontOption option = options.firstWhere(
+    (AppFontOption item) => item.id == normalized,
+    orElse: () => options.first,
+  );
+  return context.t(option.labelKey);
+}
+
 /// 设置 → 界面字体：中文 / 英文 / 马来文各 3 种可选字体。
 ///
 /// 选中即写入设置并重建全局主题；每个选项下方用该语言的一句示例即时预览，
 /// 离线字体随包分发，不联网加载。
 class FontPicker extends StatelessWidget {
-  const FontPicker({super.key});
+  const FontPicker({super.key, this.currentLanguageOnly = false});
+
+  /// 只显示当前界面语言的一组字体（「我的 → 字号与字体」合并面板使用）。
+  ///
+  /// 默认展示三语分组，供设置页同时配置中外文缺字回退。
+  final bool currentLanguageOnly;
 
   @override
   Widget build(BuildContext context) {
+    final List<AppLanguage> languages = currentLanguageOnly
+        ? <AppLanguage>[context.settings.language]
+        : AppLanguage.values;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        for (int i = 0; i < AppLanguage.values.length; i++) ...<Widget>[
+        for (int i = 0; i < languages.length; i++) ...<Widget>[
           if (i > 0) ...<Widget>[
             const SizedBox(height: AppSpace.md),
             const _FontDivider(),
             const SizedBox(height: AppSpace.md),
           ],
-          _FontGroup(language: AppLanguage.values[i]),
+          _FontGroup(language: languages[i]),
         ],
       ],
     );

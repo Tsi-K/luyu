@@ -271,10 +271,14 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
                     targetSeconds: expected,
                     task: task,
                     onScore: (OralScore? score) {
-                      if (score == null || !mounted) {
+                      final int? overall = score?.overall;
+                      if (score == null ||
+                          !score.isScored ||
+                          overall == null ||
+                          !mounted) {
                         return;
                       }
-                      context.learning.recordFollowScore(task.id, score.overall);
+                      context.learning.recordFollowScore(task.id, overall);
                       setState(() => _autoScore = score);
                     },
                   ),

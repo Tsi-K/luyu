@@ -56,7 +56,7 @@ class WavDecoder {
     return rate == targetRate ? mono : _resample(mono, rate, targetRate);
   }
 
-  /// 线性插值重采样，足够做 MFCC，不需要 sinc。
+  /// 线性插值重采样到 16 kHz，足够做能量帧 / 语音活动分析，不需要 sinc。
   static Float32List _resample(Float32List input, int from, int to) {
     final int outLen = (input.length * to / from).floor();
     final Float32List out = Float32List(outLen);

@@ -5,8 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luyu/audio/audio_fake.dart';
 import 'package:luyu/audio/audio_scope.dart';
-import 'package:luyu/audio/scoring/mfcc.dart';
 import 'package:luyu/audio/scoring/oral_scorer.dart';
+import 'package:luyu/audio/scoring/score_status.dart';
+import 'package:luyu/audio/scoring/speech_energy.dart';
 import 'package:luyu/content/content_models.dart';
 import 'package:luyu/content/content_repository.dart';
 import 'package:luyu/content/content_scope.dart';
@@ -182,12 +183,16 @@ void main() {
       task: task,
       transcript: '国油双峰塔是吉隆坡的标志高度四百五十二米是世界最高的双塔楼',
     )!;
-    expect(expected.mode, OralScoreMode.full);
+    expect(expected.status, ScoreStatus.scored);
+    expect(expected.isScored, isTrue);
     expect(expected.content, greaterThanOrEqualTo(95));
     expect(find.byKey(const ValueKey<String>('score.resultCard')), findsOneWidget);
     expect(find.textContaining('讲解练习 · 本机参考分'), findsOneWidget);
-    expect(find.textContaining('内容覆盖'), findsWidgets);
-    expect(find.textContaining('声学表现'), findsWidgets);
+    expect(find.textContaining('内容对齐'), findsWidgets);
+    expect(find.textContaining('要点覆盖'), findsWidgets);
+    expect(find.textContaining('流利节奏'), findsWidgets);
+    expect(find.textContaining('声学表现'), findsNothing);
+    expect(find.textContaining('DTW'), findsNothing);
     expect(learning.bestScoreFor('gp.klcc'), expected.overall);
     expect(find.text('听我的'), findsOneWidget);
 
@@ -200,7 +205,7 @@ void main() {
     expect(learning.selfScoreFor('gp.klcc'), expected.outOf(task.rubric.maxScore));
   });
 
-  testWidgets('讲解练习：模型未下载时仍可录音回放，评分降级为仅声音估算',
+  testWidgets('讲解练习：模型未下载时仍可录音回放，本次不出分且不保存伪低分',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(420, 1600);
     tester.view.devicePixelRatio = 1;
@@ -235,11 +240,19 @@ void main() {
     await tester.tap(find.text('说完了'));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey<String>('score.resultCard')), findsOneWidget);
-    expect(find.textContaining('仅声音估算'), findsOneWidget);
-    expect(find.textContaining('本次未测'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.unscoredCard')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.resultCard')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('score.mainValue')), findsNothing);
+    expect(find.textContaining('讲解练习 · 本次未出分'), findsOneWidget);
+    expect(find.textContaining('没有可用的识别文字，无法核对内容与要点'), findsOneWidget);
+    expect(find.text('开启识别或下载离线模型后再测'), findsOneWidget);
+    expect(find.textContaining('仅声音估算'), findsNothing);
+    expect(find.textContaining('声学表现'), findsNothing);
+    expect(find.textContaining('可信度'), findsNothing);
     expect(find.textContaining('还没有下载识别模型'), findsOneWidget);
     expect(find.text('听我的'), findsOneWidget);
+    expect(learning.bestScoreFor('gp.klcc'), isNull);
+    expect(learning.isPractised('gp.klcc'), isFalse);
   });
 
   test('练习统计：已练 / 自评 / 录音秒数可累积、可清空', () {
@@ -260,7 +273,7 @@ void main() {
 }
 
 Uint8List _toneWav(double seconds) {
-  final int n = (seconds * Mfcc.sampleRate).round();
+  final int n = (seconds * SpeechEnergy.sampleRate).round();
   final ByteData data = ByteData(44 + n * 2);
   void str(int o, String s) {
     for (int i = 0; i < s.length; i++) {
@@ -275,14 +288,15 @@ Uint8List _toneWav(double seconds) {
   data.setUint32(16, 16, Endian.little);
   data.setUint16(20, 1, Endian.little);
   data.setUint16(22, 1, Endian.little);
-  data.setUint32(24, Mfcc.sampleRate, Endian.little);
-  data.setUint32(28, Mfcc.sampleRate * 2, Endian.little);
+  data.setUint32(24, SpeechEnergy.sampleRate, Endian.little);
+  data.setUint32(28, SpeechEnergy.sampleRate * 2, Endian.little);
   data.setUint16(32, 2, Endian.little);
   data.setUint16(34, 16, Endian.little);
   str(36, 'data');
   data.setUint32(40, n * 2, Endian.little);
   for (int i = 0; i < n; i++) {
-    final double v = 0.2 * math.sin(2 * math.pi * 220 * i / Mfcc.sampleRate);
+    final double v =
+        0.2 * math.sin(2 * math.pi * 220 * i / SpeechEnergy.sampleRate);
     data.setInt16(44 + i * 2, (v * 32767).round(), Endian.little);
   }
   return data.buffer.asUint8List();

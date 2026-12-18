@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../../audio/scoring/follow_score.dart';
+import '../../../audio/scoring/follow_scorer.dart';
+import '../../../audio/scoring/score_status.dart';
+import '../../../audio/scoring/speech_timing.dart';
 import '../../../core/app_scope.dart';
-import '../../../design/tokens.dart';
-import '../../../design/widgets/app_card.dart';
 import '../../../design/widgets/score_result_card.dart';
 
-/// 跟读结果卡：把声学相似 + 端侧 ASR 读音内容 + 流利映射到统一结果卡。
+/// 跟读结果卡：把「读音对齐 + 流利节奏」的可解释证据映射到统一结果卡。
 ///
-/// 没有可用 ASR 文字时，读音内容显示「本次未测」而不是 0 分；总分封顶、
-/// 可信度标低，并提示到设置下载离线模型后再测。时长只作为「说了 X 秒」
-/// 的事实记录，不计分。
+/// v0.8.2 起不展示也不再计算任何声学相似 / DTW / 音色维度。没有可用 ASR
+/// 终稿等未出分情况只显示 [UnscoredResultCard]：不出综合分、不显示低可信
+/// 分数，只保留录音事实与可做的事，并明确指引开启识别或下载离线模型。
 class FollowResultCard extends StatelessWidget {
   const FollowResultCard({
     super.key,
@@ -28,71 +29,106 @@ class FollowResultCard extends StatelessWidget {
     return fixed.endsWith('.0') ? fixed.substring(0, fixed.length - 2) : fixed;
   }
 
+  Widget _unscored(BuildContext context) {
+    final String kindLabel = context.t('score.kind.followUnscored');
+    final double recordedSeconds = duration != null
+        ? duration!.inMilliseconds / 1000
+        : score.totalSeconds;
+    final List<String> facts = <String>[
+      if (recordedSeconds > 0)
+        context.tn('score.unscored.factRecorded', <String, String>{
+          's': _sec(recordedSeconds),
+        }),
+      if ((score.status == ScoreStatus.noTranscript ||
+              score.status == ScoreStatus.noReference) &&
+          score.speakingSeconds > 0)
+        context.tn('score.unscored.factVoiced', <String, String>{
+          's': _sec(score.speakingSeconds),
+        }),
+    ];
+    final List<ScoreSuggestionView> suggestions = <ScoreSuggestionView>[];
+    switch (score.status) {
+      case ScoreStatus.noTranscript:
+        suggestions.add(ScoreSuggestionView(
+          title: context.t('score.unscored.downloadTitle'),
+          detail: context.t('score.unscored.downloadBody'),
+        ));
+        suggestions.add(ScoreSuggestionView(
+          title: context.t('score.unscored.practiceFollowTitle'),
+          detail: context.t('score.unscored.practiceFollowBody'),
+        ));
+        break;
+      case ScoreStatus.noReference:
+        suggestions.add(ScoreSuggestionView(
+          title: context.t('score.unscored.practiceFollowTitle'),
+          detail: context.t('score.unscored.practiceFollowBody'),
+        ));
+        break;
+      case ScoreStatus.silent:
+        suggestions.add(ScoreSuggestionView(
+          title: context.t('score.unscored.silentTitle'),
+          detail: context.t('score.unscored.silentBody'),
+        ));
+        suggestions.add(ScoreSuggestionView(
+          title: context.t('score.unscored.practiceFollowTitle'),
+          detail: context.t('score.unscored.practiceFollowBody'),
+        ));
+        break;
+      case ScoreStatus.tooShort:
+      case ScoreStatus.invalidAudio:
+      case ScoreStatus.scored:
+        break;
+    }
+    final String reason = switch (score.status) {
+      ScoreStatus.noTranscript => context.t('score.unscored.followNoTranscript'),
+      ScoreStatus.noReference => context.t('score.unscored.noReference'),
+      ScoreStatus.silent => context.t('score.unscored.silent'),
+      _ => context.t(score.tipKey),
+    };
+    return UnscoredResultCard(
+      kindLabel: kindLabel,
+      reason: reason,
+      facts: facts,
+      suggestions: suggestions,
+      secondaryActionLabel: context.t('score.retry'),
+      onSecondaryAction: onRetry,
+      language: context.language,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    if (score.overall <= 0) {
-      return AppCard(
-        tone: AppCardTone.muted,
-        padding: const EdgeInsets.all(AppSpace.md),
-        child: Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(
-                context.t(score.tipKey),
-                style: context.tt.bodySmall?.copyWith(
-                  color: p.inkSecondary,
-                  height: 1.5,
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: onRetry,
-              child: Text(context.t('score.retry')),
-            ),
-          ],
-        ),
-      );
+    if (!score.isScored) {
+      return _unscored(context);
     }
-
-    final bool full = score.isFull && score.content != null;
+    final int? overall = score.overall;
     final int? content = score.content;
-    final String kindLabel = full
-        ? context.t('score.kind.follow')
-        : context.t('score.kind.followAcousticOnly');
+    final int? fluency = score.fluency;
+    if (overall == null || content == null || fluency == null) {
+      return _unscored(context);
+    }
 
     final String bandLabel;
-    if (full) {
-      if (score.overall >= 85) {
-        bandLabel = context.t('oral.auto.bandHigh');
-      } else if (score.overall >= 70) {
-        bandLabel = context.t('oral.auto.bandGood');
-      } else if (score.overall >= 55) {
-        bandLabel = context.t('oral.auto.bandKeep');
-      } else {
-        bandLabel = context.t('oral.auto.bandStart');
-      }
+    if (overall >= 85) {
+      bandLabel = context.t('oral.auto.bandHigh');
+    } else if (overall >= 70) {
+      bandLabel = context.t('oral.auto.bandGood');
+    } else if (overall >= 55) {
+      bandLabel = context.t('oral.auto.bandKeep');
     } else {
-      bandLabel = score.overall >= 50
-          ? context.t('oral.auto.bandKeep')
-          : context.t('oral.auto.bandStart');
+      bandLabel = context.t('oral.auto.bandStart');
     }
 
+    // 可信度描述的是证据是否足以支持结论，不是表现好坏：
+    // 高 = 目标句识别充分且有效发声 ≥1 秒；中 = 有可用重合且录音够长；
+    // 低 = 重合很少或录音过短（可能漏读，也可能是识别误差）。
     final ScoreConfidenceView confidence;
-    if (!full || content == null) {
-      confidence = ScoreConfidenceView(
-        level: ScoreConfidenceLevel.low,
-        reason: context.t('score.follow.confNoAsr'),
-        tip: context.t('score.follow.confTip'),
-      );
-    } else if (content >= 85 &&
-        score.overall >= 80 &&
-        score.totalSeconds >= 1.0) {
+    if (content >= 85 && score.speakingSeconds >= 1.0) {
       confidence = ScoreConfidenceView(
         level: ScoreConfidenceLevel.high,
         reason: context.t('score.follow.confHigh'),
       );
-    } else if (content >= 55 && score.overall > 0) {
+    } else if (content >= 55 && score.speakingSeconds >= 0.35) {
       confidence = ScoreConfidenceView(
         level: ScoreConfidenceLevel.medium,
         reason: context.t('score.follow.confMedium'),
@@ -106,55 +142,41 @@ class FollowResultCard extends StatelessWidget {
       );
     }
 
-    // 最弱且低于 80 的已测维度标「先练这里」；未测的内容维不参与比较。
+    // 「先练这里」按加权失分 =(100 − 维度分)× 权重 比较，只在维度低于 85 时标。
     String? focusKey;
-    int lowest = 101;
-    final Map<String, int?> values = <String, int?>{
-      'content': content,
-      'acoustic': score.acoustic,
-      'fluency': score.fluency,
-    };
-    values.forEach((String key, int? value) {
-      if (value != null && value < lowest) {
-        lowest = value;
+    double maxLoss = 0;
+    void consider(String key, int value, int weightPercent) {
+      if (value >= 85) {
+        return;
+      }
+      final double loss = (100 - value) * weightPercent / 100;
+      if (loss > maxLoss) {
+        maxLoss = loss;
         focusKey = key;
       }
-    });
-    if (lowest >= 80) {
-      focusKey = null;
     }
 
-    final String contentEvidence = content == null
-        ? context.t('score.follow.evidenceContentNotMeasured')
-        : context.tn('score.follow.evidenceContent', <String, String>{
-            'matched': '${score.matchedTokens}',
-            'total': '${score.expectedTokens}',
-            'missing': '${score.missingTokens}',
-            'wrong': '${score.wrongTokens}',
-            'extra': '${score.extraTokens}',
-          });
-    final String acousticEvidence;
-    if (score.acousticReferenceMatched && score.acousticDistance != null) {
-      acousticEvidence = context.tn(
-        'score.follow.evidenceAcoustic',
-        <String, String>{
-          'd': score.acousticDistance!.toStringAsFixed(1),
-          'v': '${score.acoustic}',
-        },
-      );
-    } else {
-      acousticEvidence = context.t('score.follow.evidenceAcousticNoRef');
-    }
-    final String fluencyEvidence = context.tn(
-      'score.follow.evidenceFlow',
-      <String, String>{
-        's': _sec(score.speakingSeconds),
-        'p': _sec(score.longestPause),
-        'r': score.articulationRate > 0
-            ? score.articulationRate.toStringAsFixed(1)
-            : '—',
-      },
-    );
+    consider('content', content, FollowScorer.contentWeightPercent);
+    consider('fluency', fluency, FollowScorer.fluencyWeightPercent);
+
+    final String contentEvidence =
+        context.tn('score.follow.evidenceContent', <String, String>{
+      'exact': '${score.exactTokens}',
+      'total': '${score.expectedTokens}',
+      'near': '${score.nearTokens}',
+      'missing': '${score.missingTokens}',
+      'wrong': '${score.wrongTokens}',
+      'extra': '${score.extraTokens}',
+    });
+    final String fluencyEvidence =
+        context.tn('score.follow.evidenceFlow', <String, String>{
+      's': _sec(score.speakingSeconds),
+      'p': _sec(score.longestPause),
+      'n': '${score.pauseCount}',
+      'r': score.articulationRate > 0
+          ? score.articulationRate.toStringAsFixed(1)
+          : '—',
+    });
 
     final List<ScoreDimensionView> dimensions = <ScoreDimensionView>[
       ScoreDimensionView(
@@ -162,25 +184,16 @@ class FollowResultCard extends StatelessWidget {
         label: context.t('score.follow.content'),
         meaning: context.t('score.follow.contentMeaning'),
         value: content,
-        weightLabel: full ? '50%' : null,
+        weightLabel: '${FollowScorer.contentWeightPercent}%',
         evidence: contentEvidence,
         isFocus: focusKey == 'content',
       ),
       ScoreDimensionView(
-        key: 'acoustic',
-        label: context.t('score.follow.acoustic'),
-        meaning: context.t('score.follow.acousticMeaning'),
-        value: score.acoustic,
-        weightLabel: full ? '20%' : '45%',
-        evidence: acousticEvidence,
-        isFocus: focusKey == 'acoustic',
-      ),
-      ScoreDimensionView(
         key: 'fluency',
-        label: context.t('score.fluency'),
+        label: context.t('score.follow.fluency'),
         meaning: context.t('score.follow.flowMeaning'),
-        value: score.fluency,
-        weightLabel: full ? '30%' : '55%',
+        value: fluency,
+        weightLabel: '${FollowScorer.fluencyWeightPercent}%',
         evidence: fluencyEvidence,
         isFocus: focusKey == 'fluency',
       ),
@@ -200,7 +213,9 @@ class FollowResultCard extends StatelessWidget {
     final List<ScoreSuggestionView> suggestions = <ScoreSuggestionView>[];
     void addSuggestion(String titleKey, String bodyKey,
         [Map<String, String> values = const <String, String>{}]) {
-      if (suggestions.length >= 2) return;
+      if (suggestions.length >= 2) {
+        return;
+      }
       suggestions.add(ScoreSuggestionView(
         title: values.isEmpty
             ? context.t(titleKey)
@@ -209,108 +224,95 @@ class FollowResultCard extends StatelessWidget {
       ));
     }
 
-    String contentWords() {
-      if (score.missingWords.isNotEmpty) {
-        return score.missingWords.take(3).join('、');
-      }
-      if (score.wrongWords.isNotEmpty) {
-        return score.wrongWords.take(2).join('；');
-      }
-      if (score.extraWords.isNotEmpty) {
-        return score.extraWords.take(2).join('、');
-      }
-      return context.t('score.follow.wholeSentence');
-    }
-
     void addContent() {
-      addSuggestion(
-        'score.follow.suggestContentTitle',
-        'score.follow.suggestContentBody',
-        <String, String>{'words': contentWords()},
-      );
-    }
-
-    void addAcoustic() {
-      addSuggestion(
-          'score.follow.suggestAcousticTitle', 'score.follow.suggestAcousticBody');
+      if (score.missingWords.isNotEmpty) {
+        addSuggestion(
+          'score.follow.suggestMissingTitle',
+          'score.follow.suggestMissingBody',
+          <String, String>{'words': score.missingWords.take(3).join('、')},
+        );
+      } else if (score.wrongWords.isNotEmpty) {
+        addSuggestion(
+          'score.follow.suggestWrongTitle',
+          'score.follow.suggestWrongBody',
+          <String, String>{'words': score.wrongWords.take(2).join('；')},
+        );
+      } else if (score.extraWords.isNotEmpty) {
+        addSuggestion(
+          'score.follow.suggestExtraTitle',
+          'score.follow.suggestExtraBody',
+          <String, String>{'words': score.extraWords.take(2).join('、')},
+        );
+      } else {
+        addSuggestion(
+          'score.follow.suggestMissingTitle',
+          'score.follow.suggestMissingBody',
+          <String, String>{'words': context.t('score.follow.wholeSentence')},
+        );
+      }
     }
 
     void addFlow() {
-      addSuggestion('score.follow.suggestFlowTitle', 'score.follow.suggestFlowBody');
-    }
-
-    if (!full) {
-      addSuggestion(
-          'score.follow.suggestNoAsrTitle', 'score.follow.suggestNoAsrBody');
-      if (focusKey == 'fluency' || score.longestPause > 1.6) {
-        addFlow();
-      } else if (score.acoustic < 70) {
-        addAcoustic();
-      }
-    } else {
-      if (focusKey == 'content' || (content != null && content < 75)) {
-        addContent();
-      } else if (focusKey == 'acoustic') {
-        addAcoustic();
-      } else if (focusKey == 'fluency') {
-        addFlow();
-      }
-      if (focusKey != 'acoustic' && score.acoustic < 70) {
-        addAcoustic();
-      }
-      if (focusKey != 'fluency' && score.fluency < 70) {
-        addFlow();
-      }
-      if (focusKey != 'content' && content != null && content < 70) {
-        addContent();
-      }
-      if (suggestions.isEmpty) {
+      final int pauseScore = score.pauseScore ?? 100;
+      final int paceScore = score.paceScore ?? 100;
+      final double pauseLoss =
+          (100 - pauseScore) * SpeechTiming.pauseWeight;
+      final double paceLoss = (100 - paceScore) * SpeechTiming.paceWeight;
+      if (pauseLoss >= paceLoss && pauseLoss > 0) {
         addSuggestion(
-            'score.follow.suggestGoodTitle', 'score.follow.suggestGoodBody');
+          'score.follow.suggestPauseTitle',
+          'score.follow.suggestPauseBody',
+          <String, String>{'s': _sec(score.longestPause)},
+        );
+      } else if (score.articulationRate > SpeechTiming.fastRate) {
+        addSuggestion('score.follow.suggestFastTitle',
+            'score.follow.suggestFastBody');
+      } else if (score.articulationRate > 0 &&
+          score.articulationRate < SpeechTiming.slowRate) {
+        addSuggestion('score.follow.suggestSlowTitle',
+            'score.follow.suggestSlowBody');
+      } else {
+        addSuggestion(
+          'score.follow.suggestPauseTitle',
+          'score.follow.suggestPauseBody',
+          <String, String>{'s': _sec(score.longestPause)},
+        );
       }
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        if (score.syllables.isNotEmpty) ...<Widget>[
-          Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            children: <Widget>[
-              for (int i = 0; i < score.syllables.length; i++)
-                Container(
-                  width: (i + 1) % 4 == 0 ? 14 : 10,
-                  height: 10,
-                  margin: const EdgeInsets.only(right: 3),
-                  decoration: BoxDecoration(
-                    color: (score.syllables[i] >= 80
-                            ? p.primary
-                            : score.syllables[i] >= 60
-                                ? p.warning
-                                : p.accent)
-                        .withValues(alpha: 0.85),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpace.sm),
-        ],
-        ScoreResultCard(
-          kindLabel: kindLabel,
-          score: score.overall,
-          bandLabel: bandLabel,
-          confidence: confidence,
-          dimensions: dimensions,
-          facts: facts,
-          suggestions: suggestions,
-          footnote: context.t('score.follow.footnote'),
-          language: context.language,
-          secondaryActionLabel: context.t('score.retry'),
-          onSecondaryAction: onRetry,
-        ),
-      ],
+    // 即使流利节奏的合成得分仍 ≥85，只要观察到偏长停顿或语速离开合理区，
+    // 也把具体可做的调整放进建议（不改变「先练这里」只标 <85 维度的规则）。
+    final bool hasFlowIssue = score.longestPause > 1.6 ||
+        (score.paceScore ?? 100) < 100;
+    if (focusKey == 'content' || (focusKey == null && content < 85)) {
+      addContent();
+      if (fluency < 85 || hasFlowIssue) {
+        addFlow();
+      }
+    } else if (focusKey == 'fluency') {
+      addFlow();
+      if (content < 85) {
+        addContent();
+      }
+    } else if (hasFlowIssue) {
+      addFlow();
+    } else {
+      addSuggestion(
+          'score.follow.suggestGoodTitle', 'score.follow.suggestGoodBody');
+    }
+
+    return ScoreResultCard(
+      kindLabel: context.t('score.kind.follow'),
+      score: overall,
+      bandLabel: bandLabel,
+      confidence: confidence,
+      dimensions: dimensions,
+      facts: facts,
+      suggestions: suggestions,
+      footnote: context.t('score.follow.footnote'),
+      language: context.language,
+      secondaryActionLabel: context.t('score.retry'),
+      onSecondaryAction: onRetry,
     );
   }
 }

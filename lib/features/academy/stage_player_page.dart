@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../audio/audio_scope.dart';
+import '../../core/answer_shuffle.dart';
 import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
@@ -33,6 +34,7 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
 
   // 单选（听辨）
   final Set<int> _wrongOptions = <int>{};
+  List<int> _singleOrder = const <int>[];
   bool _singleSolved = false;
   String _singleFeedback = '';
   bool _singleCorrect = false;
@@ -41,12 +43,14 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
   int? _leftSelected;
   int? _rightSelected;
   final Set<int> _matchedPairs = <int>{};
+  List<int> _vocabRightOrder = const <int>[];
   String _vocabMessage = '';
   bool _vocabMessageGood = false;
 
   // 拼句
   final List<int> _built = <int>[];
   final Set<int> _usedTokens = <int>{};
+  List<int> _bankOrder = const <int>[];
   bool _sentenceSolved = false;
   String _sentenceFeedback = '';
   bool _sentenceGood = false;
@@ -55,6 +59,7 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
   int _beatIndex = 0;
   bool _beatSolved = false;
   final Set<int> _beatWrongChoices = <int>{};
+  List<List<int>> _replyOrders = const <List<int>>[];
   String _dialogueFeedback = '';
   bool _dialogueGood = false;
   final List<_ChatLine> _chat = <_ChatLine>[];
@@ -63,9 +68,43 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
   bool _hasRecording = false;
   int _recordedSeconds = 0;
   String _transcript = '';
+  bool _answersPrepared = false;
 
   JourneyStage get stage => widget.stage;
   AcademyController get _academy => context.academy;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_answersPrepared) return;
+    _answersPrepared = true;
+    _shuffleAnswers();
+  }
+
+  /// 每次进入或点「再练」都重新洗牌；解答与反馈仍用数据里的原始索引。
+  void _shuffleAnswers() {
+    final AnswerShuffler shuffler = context.answerShuffler;
+    switch (stage.kind) {
+      case JourneyStageKind.listening:
+        _singleOrder = shuffler.permutation(stage.options.length);
+        break;
+      case JourneyStageKind.vocab:
+        _vocabRightOrder = shuffler.permutation(stage.pairs.length);
+        break;
+      case JourneyStageKind.sentence:
+        _bankOrder = shuffler.permutation(stage.chunks.length);
+        break;
+      case JourneyStageKind.dialogue:
+      case JourneyStageKind.boss:
+        _replyOrders = <List<int>>[
+          for (final DialogueBeat beat in stage.beats)
+            shuffler.permutation(beat.replies.length),
+        ];
+        break;
+      case JourneyStageKind.speaking:
+        break;
+    }
+  }
 
   void _recordReview(ReviewItem seed) {
     if (_reviewRecorded.add(seed.id)) {
@@ -96,6 +135,7 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
 
   void _resetForRetry() {
     setState(() {
+      _shuffleAnswers();
       _finished = false;
       _stars = 0;
       _wrongAttempts = 0;
@@ -159,12 +199,6 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
   // ---------------------------------------------------------------------------
   // 词汇配对
   // ---------------------------------------------------------------------------
-  List<int> get _rightOrder {
-    final int n = stage.pairs.length;
-    final int shift = n <= 1 ? 0 : n ~/ 2;
-    return <int>[for (int i = 0; i < n; i++) (i + shift) % n];
-  }
-
   void _tapLeft(int index) {
     if (_finished || _matchedPairs.contains(index)) return;
     setState(() {
@@ -216,13 +250,6 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
   // ---------------------------------------------------------------------------
   // 拼句
   // ---------------------------------------------------------------------------
-  List<int> get _bankOrder {
-    final int n = stage.chunks.length;
-    if (n <= 1) return <int>[0];
-    final int shift = n ~/ 2;
-    return <int>[for (int i = 0; i < n; i++) (i + shift) % n];
-  }
-
   void _tapBank(int chunkIndex) {
     if (_finished || _sentenceSolved || _usedTokens.contains(chunkIndex)) return;
     setState(() {
@@ -431,14 +458,16 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
         ),
       ),
       const SizedBox(height: AppSpace.lg),
-      for (int i = 0; i < stage.options.length; i++)
+      for (final int originalIndex in _singleOrder)
         academyOption(
-          key: ValueKey<String>('stage.option.$i'),
-          label: stage.options[i].text,
-          look: solved && stage.options[i].correct
+          key: ValueKey<String>('stage.option.$originalIndex'),
+          label: stage.options[originalIndex].text,
+          look: solved && stage.options[originalIndex].correct
               ? OptionLook.correct
-              : (_wrongOptions.contains(i) ? OptionLook.wrong : OptionLook.idle),
-          onTap: solved ? null : () => _chooseSingle(i),
+              : (_wrongOptions.contains(originalIndex)
+                  ? OptionLook.wrong
+                  : OptionLook.idle),
+          onTap: solved ? null : () => _chooseSingle(originalIndex),
         ),
       if (_singleFeedback.isNotEmpty)
         FeedbackCard(
@@ -453,7 +482,7 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
   List<Widget> _buildVocab(BuildContext context, Color accent) {
     final AppPalette p = context.palette;
     final int n = stage.pairs.length;
-    final List<int> rightOrder = _rightOrder;
+    final List<int> rightOrder = _vocabRightOrder;
     return <Widget>[
       Text(stage.prompt, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.5)),
       const SizedBox(height: AppSpace.md),
@@ -647,12 +676,16 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
       if (!_beatSolved) ...<Widget>[
         Text('你来回应：', style: context.tt.labelMedium?.copyWith(color: p.inkMuted, fontWeight: FontWeight.w600)),
         const SizedBox(height: AppSpace.sm),
-        for (int i = 0; i < beat.replies.length; i++)
+        for (final int originalIndex in _replyOrders[_beatIndex])
           academyOption(
-            key: ValueKey<String>('beat.$_beatIndex.reply.$i'),
-            label: beat.replies[i].text,
-            look: _beatWrongChoices.contains(i) ? OptionLook.wrong : OptionLook.idle,
-            onTap: _beatWrongChoices.contains(i) ? null : () => _chooseReply(i),
+            key: ValueKey<String>('beat.$_beatIndex.reply.$originalIndex'),
+            label: beat.replies[originalIndex].text,
+            look: _beatWrongChoices.contains(originalIndex)
+                ? OptionLook.wrong
+                : OptionLook.idle,
+            onTap: _beatWrongChoices.contains(originalIndex)
+                ? null
+                : () => _chooseReply(originalIndex),
           ),
       ] else ...<Widget>[
         _LearnerBubble(text: beat.replies.firstWhere((StageOption o) => o.correct).text, accent: accent),

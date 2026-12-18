@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/answer_shuffle.dart';
 import '../../core/app_scope.dart';
 import '../../core/router.dart';
 import '../../design/tokens.dart';
@@ -188,10 +189,28 @@ class _RolePlayMissionPageState extends State<RolePlayMissionPage> {
   int _lastReplyScore = 0;
   String _lastFeedback = '';
   int _bestScore = 0;
+  List<List<int>> _replyOrders = const <List<int>>[];
+  bool _answersPrepared = false;
 
   RolePlayMission get mission => widget.mission;
   int get _total => _totals.values.fold<int>(0, (int a, int b) => a + b);
   int get _maxScore => mission.maxScore;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_answersPrepared) return;
+    _answersPrepared = true;
+    _shuffleReplies();
+  }
+
+  void _shuffleReplies() {
+    final AnswerShuffler shuffler = context.answerShuffler;
+    _replyOrders = <List<int>>[
+      for (final RolePlayRound round in mission.rounds)
+        shuffler.permutation(round.replies.length),
+    ];
+  }
 
   void _choose(int index) {
     if (_answered || _finished) return;
@@ -244,6 +263,7 @@ class _RolePlayMissionPageState extends State<RolePlayMissionPage> {
 
   void _restart() {
     setState(() {
+      _shuffleReplies();
       _round = 0;
       _answered = false;
       _finished = false;
@@ -295,12 +315,12 @@ class _RolePlayMissionPageState extends State<RolePlayMissionPage> {
           if (!_answered) ...<Widget>[
             Text('你来回应 ${mission.guestName}：', style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: AppSpace.sm),
-            for (int i = 0; i < round.replies.length; i++)
+            for (final int originalIndex in _replyOrders[_round])
               academyOption(
-                key: ValueKey<String>('roleplay.reply.$_round.$i'),
-                label: round.replies[i].text,
+                key: ValueKey<String>('roleplay.reply.$_round.$originalIndex'),
+                label: round.replies[originalIndex].text,
                 look: OptionLook.idle,
-                onTap: () => _choose(i),
+                onTap: () => _choose(originalIndex),
               ),
           ] else ...<Widget>[
             FeedbackCard(

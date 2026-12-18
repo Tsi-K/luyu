@@ -6,8 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:luyu/audio/audio_fake.dart';
 import 'package:luyu/audio/audio_port.dart';
 import 'package:luyu/audio/audio_scope.dart';
-import 'package:luyu/audio/scoring/mfcc.dart';
-import 'package:luyu/audio/scoring/reference_features.dart';
+import 'package:luyu/audio/scoring/speech_energy.dart';
 import 'package:luyu/core/app_language.dart';
 import 'package:luyu/core/app_scope.dart';
 import 'package:luyu/features/follow_read/follow_read_bar.dart';
@@ -33,8 +32,6 @@ void main() {
   }
 
   setUp(() async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    await ReferenceFeatures.load();
     settings = SettingsController(language: AppLanguage.zh);
     learning = LearningController();
   });
@@ -143,7 +140,7 @@ void main() {
     expect(find.text('停止播放'), findsOneWidget);
   });
 
-  testWidgets('端侧 ASR 命中目标句 + 与示范声学差异大：不判 0，等终稿后给三维参考分',
+  testWidgets('端侧 ASR 命中目标句：等终稿后只按读音对齐 + 流利节奏给两维参考分',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(420, 1800);
     tester.view.devicePixelRatio = 1;
@@ -171,10 +168,15 @@ void main() {
 
     expect(find.byKey(const ValueKey<String>('score.resultCard')), findsOneWidget);
     expect(find.textContaining('跟读 · 本机参考分'), findsOneWidget);
-    expect(find.textContaining('读音内容'), findsWidgets);
-    expect(find.textContaining('声学相似'), findsWidgets);
-    expect(find.textContaining('流利度'), findsWidgets);
-    expect(find.textContaining('命中 12/12 个音节'), findsOneWidget);
+    expect(find.textContaining('本机参考分'), findsOneWidget);
+    expect(find.textContaining('读音对齐'), findsWidgets);
+    expect(find.textContaining('流利节奏'), findsWidgets);
+    expect(find.text('声学相似'), findsNothing);
+    expect(find.byKey(const ValueKey<String>('score.dim.acoustic')), findsNothing);
+    expect(find.textContaining('完全命中 12/12 个音节 · 近音 0 · 漏 0 · 错 0 · 多 0'),
+        findsOneWidget);
+    expect(find.textContaining('70%'), findsWidgets);
+    expect(find.textContaining('30%'), findsWidgets);
     final int overall = int.parse(
       tester.widget<Text>(find.byKey(const ValueKey<String>('score.mainValue'))).data!,
     );
@@ -183,7 +185,7 @@ void main() {
     expect(find.text('听我的'), findsOneWidget);
   });
 
-  testWidgets('ASR 未出终稿前先显示正在评分，不拿纯声学结果抢先定分',
+  testWidgets('ASR 未出终稿前先显示正在评分，不拿半截文字或低分抢先定分',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(420, 1800);
     tester.view.devicePixelRatio = 1;
@@ -217,7 +219,7 @@ void main() {
     expect(find.textContaining('跟读 · 本机参考分'), findsOneWidget);
   });
 
-  testWidgets('端侧模型未下载：降级仅声学估算、读音内容未测，保留回放与失败说明',
+  testWidgets('端侧模型未下载：本次不出分，只展示事实与下载指引，保留回放与失败说明',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(420, 1800);
     tester.view.devicePixelRatio = 1;
@@ -240,19 +242,23 @@ void main() {
     await tester.tap(find.text('停止'));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey<String>('score.resultCard')), findsOneWidget);
-    expect(find.textContaining('跟读 · 仅声学估算'), findsOneWidget);
-    expect(find.textContaining('本次未测'), findsOneWidget);
-    expect(find.textContaining('只评了声学相似与停顿'), findsWidgets);
+    expect(find.byKey(const ValueKey<String>('score.unscoredCard')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.resultCard')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('score.mainValue')), findsNothing);
+    expect(find.textContaining('跟读 · 本次未出分'), findsOneWidget);
+    expect(find.textContaining('没有可用的识别文字，无法核对读音内容'), findsOneWidget);
+    expect(find.text('开启识别或下载离线模型后再测'), findsOneWidget);
+    expect(find.textContaining('仅声学估算'), findsNothing);
+    expect(find.textContaining('可信度'), findsNothing);
     expect(find.textContaining('还没有下载识别模型'), findsOneWidget);
     expect(find.text('听我的'), findsOneWidget);
-    final int overall = int.parse(
-      tester.widget<Text>(find.byKey(const ValueKey<String>('score.mainValue'))).data!,
-    );
-    expect(overall, lessThanOrEqualTo(60));
+    final Text facts =
+        tester.widget<Text>(find.byKey(const ValueKey<String>('score.facts')));
+    expect(facts.data, contains('录音 1.2 秒'));
+    expect(facts.data, contains('检测到发声'));
   });
 
-  testWidgets('识别开关关闭：仍给仅声学估算、不显示伪造识别文字，保留回放',
+  testWidgets('识别开关关闭：本次不出分、不显示伪造识别文字，保留回放',
       (WidgetTester tester) async {
     settings.setRecognitionEnabled(false);
     tester.view.physicalSize = const Size(420, 1800);
@@ -276,16 +282,20 @@ void main() {
     await tester.tap(find.text('停止'));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey<String>('score.resultCard')), findsOneWidget);
-    expect(find.textContaining('跟读 · 仅声学估算'), findsOneWidget);
-    expect(find.textContaining('本次未测'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.unscoredCard')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.resultCard')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('score.mainValue')), findsNothing);
+    expect(find.textContaining('跟读 · 本次未出分'), findsOneWidget);
+    expect(find.textContaining('没有可用的识别文字，无法核对读音内容'), findsOneWidget);
+    expect(find.text('开启识别或下载离线模型后再测'), findsOneWidget);
+    expect(find.textContaining('仅声学估算'), findsNothing);
     expect(find.text('不应出现的识别文字'), findsNothing);
     expect(find.text('听我的'), findsOneWidget);
   });
 }
 
 Uint8List _toneWav(double seconds, double hz) {
-  final int n = (seconds * Mfcc.sampleRate).round();
+  final int n = (seconds * SpeechEnergy.sampleRate).round();
   final ByteData data = ByteData(44 + n * 2);
   void str(int o, String s) {
     for (int i = 0; i < s.length; i++) {
@@ -300,14 +310,14 @@ Uint8List _toneWav(double seconds, double hz) {
   data.setUint32(16, 16, Endian.little);
   data.setUint16(20, 1, Endian.little);
   data.setUint16(22, 1, Endian.little);
-  data.setUint32(24, Mfcc.sampleRate, Endian.little);
-  data.setUint32(28, Mfcc.sampleRate * 2, Endian.little);
+  data.setUint32(24, SpeechEnergy.sampleRate, Endian.little);
+  data.setUint32(28, SpeechEnergy.sampleRate * 2, Endian.little);
   data.setUint16(32, 2, Endian.little);
   data.setUint16(34, 16, Endian.little);
   str(36, 'data');
   data.setUint32(40, n * 2, Endian.little);
   for (int i = 0; i < n; i++) {
-    final double v = 0.2 * math.sin(2 * math.pi * hz * i / Mfcc.sampleRate);
+    final double v = 0.2 * math.sin(2 * math.pi * hz * i / SpeechEnergy.sampleRate);
     data.setInt16(44 + i * 2, (v * 32767).round(), Endian.little);
   }
   return data.buffer.asUint8List();

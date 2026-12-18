@@ -9,6 +9,7 @@ import '../data/models.dart';
 import '../design/app_fonts.dart';
 import '../design/theme_presets.dart';
 import '../features/academy/academy_controller.dart';
+import 'answer_shuffle.dart';
 import 'app_language.dart';
 import 'json_store.dart';
 import 'proficiency.dart';
@@ -127,7 +128,7 @@ class SettingsController extends ChangeNotifier {
   }
 
   /// 是否尝试把口头回答识别成文字（用于回显，以及口语 / 讲解 / 跟读的
-  /// 内容覆盖与读音匹配参考分；关闭后仍可录音回放与仅声学估算）。
+  /// 内容对齐、要点与读音参考分；关闭后仍可录音回放，但本次不出分）。
   bool get recognitionEnabled => _recognitionEnabled;
 
   /// 引导页选择的岗位、自评水平与每日目标；未重新设置时保持不变。
@@ -845,12 +846,14 @@ class AppScope extends InheritedNotifier<Listenable> {
     AccountController? account,
     ShiftController? shifts,
     AcademyController? academy,
+    AnswerShuffler? answerShuffler,
     required Widget child,
   }) {
     // 测试里多数场景不关心账号，省略时给一个空控制器，页面不会崩。
     final AccountController resolved = account ?? AccountController();
     final ShiftController resolvedShifts = shifts ?? ShiftController();
     final AcademyController resolvedAcademy = academy ?? AcademyController();
+    final AnswerShuffler resolvedShuffler = answerShuffler ?? AnswerShuffler();
     return AppScope._(
       key: key,
       settings: settings,
@@ -858,6 +861,7 @@ class AppScope extends InheritedNotifier<Listenable> {
       account: resolved,
       shifts: resolvedShifts,
       academy: resolvedAcademy,
+      answerShuffler: resolvedShuffler,
       child: child,
     );
   }
@@ -869,6 +873,7 @@ class AppScope extends InheritedNotifier<Listenable> {
     required this.account,
     required this.shifts,
     required this.academy,
+    required this.answerShuffler,
     required Widget child,
   }) : super(
           key: key,
@@ -887,6 +892,7 @@ class AppScope extends InheritedNotifier<Listenable> {
   final AccountController account;
   final ShiftController shifts;
   final AcademyController academy;
+  final AnswerShuffler answerShuffler;
 
   static AppScope of(BuildContext context) {
     final AppScope? scope =
@@ -909,6 +915,8 @@ extension AppScopeContext on BuildContext {
   ShiftController get shifts => AppScope.of(this).shifts;
 
   AcademyController get academy => AppScope.of(this).academy;
+
+  AnswerShuffler get answerShuffler => AppScope.of(this).answerShuffler;
 
   Strings get s => AppScope.of(this).settings.strings;
 

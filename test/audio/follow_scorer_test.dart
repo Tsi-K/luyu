@@ -4,16 +4,16 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luyu/audio/scoring/follow_score.dart';
 import 'package:luyu/audio/scoring/follow_scorer.dart';
-import 'package:luyu/audio/scoring/mfcc.dart';
-import 'package:luyu/audio/scoring/reference_features.dart';
+import 'package:luyu/audio/scoring/score_status.dart';
+import 'package:luyu/audio/scoring/speech_energy.dart';
 
 const String _target = '我们现在来到的是石油双塔';
 
 Float32List _tone(double seconds, double hz, {double amp = 0.2}) {
-  final int n = (seconds * Mfcc.sampleRate).round();
+  final int n = (seconds * SpeechEnergy.sampleRate).round();
   final Float32List out = Float32List(n);
   for (int i = 0; i < n; i++) {
-    out[i] = amp * math.sin(2 * math.pi * hz * i / Mfcc.sampleRate);
+    out[i] = amp * math.sin(2 * math.pi * hz * i / SpeechEnergy.sampleRate);
   }
   return out;
 }
@@ -27,6 +27,9 @@ Float32List _withGap(double first, double gap, double second) {
   out.setRange(out.length - b.length, out.length, b);
   return out;
 }
+
+Float32List _silence(double seconds) =>
+    Float32List((seconds * SpeechEnergy.sampleRate).round());
 
 /// 合成 16-bit PCM WAV，跟 App 录出来的格式一致。
 Uint8List _wav(Float32List samples) {
@@ -44,8 +47,8 @@ Uint8List _wav(Float32List samples) {
   data.setUint32(16, 16, Endian.little);
   data.setUint16(20, 1, Endian.little);
   data.setUint16(22, 1, Endian.little);
-  data.setUint32(24, Mfcc.sampleRate, Endian.little);
-  data.setUint32(28, Mfcc.sampleRate * 2, Endian.little);
+  data.setUint32(24, SpeechEnergy.sampleRate, Endian.little);
+  data.setUint32(28, SpeechEnergy.sampleRate * 2, Endian.little);
   data.setUint16(32, 2, Endian.little);
   data.setUint16(34, 16, Endian.little);
   str(36, 'data');
@@ -56,211 +59,272 @@ Uint8List _wav(Float32List samples) {
   return data.buffer.asUint8List();
 }
 
-ReferenceItem _referenceOf(
-  Float32List samples, {
-  String text = _target,
-  int? durationMs,
-  int syllables = 3,
-}) {
-  final ({List<Float32List> frames, Float32List energy}) m =
-      Mfcc.extract(samples);
-  return ReferenceItem(
-    id: 'gd.test.p1',
-    durationMs: durationMs ?? (samples.length / Mfcc.sampleRate * 1000).round(),
-    syllables: syllables,
-    scriptId: 'test',
-    text: text,
-    frames: m.frames,
-    energy: m.energy,
-  );
-}
-
 void main() {
-  test('正确识别目标句 + 原始 MFCC 距离很大：不判 0，总分仍应合理高', () {
-    final Float32List refTone = _tone(1.2, 220);
-    final Float32List otherVoice = _tone(1.2, 900);
+  test('正确读出目标句：综合分严格按读音对齐 70% + 流利节奏 30% 计算', () {
     final FollowScore score = FollowScorer.score(
-      wavBytes: _wav(otherVoice),
-      reference: _referenceOf(refTone),
+      wavBytes: _wav(_tone(1.2, 900)),
+      targetText: _target,
       transcript: _target,
     );
-    expect(score.mode, FollowScoreMode.full);
+    expect(score.status, ScoreStatus.scored);
+    expect(score.isScored, isTrue);
     expect(score.content, 100);
-    // 原始 MFCC 距离大：校准后的声学相似度不应被拉到 0，但也不是满分。
-    expect(score.acoustic, lessThan(85));
-    expect(score.acoustic, greaterThanOrEqualTo(55));
-    expect(score.acousticDistance, isNotNull);
-    expect(score.acousticDistance!, greaterThan(3));
-    // 旧实现此处 raw 距离会把发音/完整度都判 0、综合约 14；
-    // 新口径下 ASR 命中目标句应给合理高分。
-    expect(score.pronunciation, 100);
-    expect(score.overall, greaterThanOrEqualTo(80));
-    expect(score.tipKey, isNot('score.tip.complete'));
+    expect(score.expectedTokens, 12);
+    expect(score.exactTokens, 12);
+    expect(score.nearTokens, 0);
+    expect(score.matchedTokens, 12);
+    expect(score.pauseScore, 100);
+    // 合成音 1.2 秒读完 12 字，语速约 10 音节/秒：语速分落到下限 35。
+    expect(score.paceScore, 35);
+    expect(score.fluency, 77); // 0.65 × 100 + 0.35 × 35 = 77.25
+    expect(score.overall, 93); // 0.70 × 100 + 0.30 × 77 = 93.1
+    expect(score.tipKey, 'score.tip.fast');
   });
 
-  test('念错内容不能高分：即使声学与示范完全一致', () {
-    final Float32List tone = _tone(1.2, 220);
+  test('音高 / 音色不同不再影响分数：同样的文字与节奏得分完全相同', () {
+    final FollowScore lowVoice = FollowScorer.score(
+      wavBytes: _wav(_tone(3.0, 180)),
+      targetText: _target,
+      transcript: _target,
+    );
+    final FollowScore highVoice = FollowScorer.score(
+      wavBytes: _wav(_tone(3.0, 1100, amp: 0.14)),
+      targetText: _target,
+      transcript: _target,
+    );
+    expect(lowVoice.isScored, isTrue);
+    expect(highVoice.isScored, isTrue);
+    expect(highVoice.overall, lowVoice.overall);
+    expect(highVoice.content, lowVoice.content);
+    expect(highVoice.fluency, lowVoice.fluency);
+    expect(highVoice.pauseScore, lowVoice.pauseScore);
+    expect(highVoice.paceScore, lowVoice.paceScore);
+    expect(lowVoice.overall, 100);
+  });
+
+  test('念错内容不能高分：即使节奏满分，读音对齐低时总分仍低', () {
     final FollowScore correct = FollowScorer.score(
-      wavBytes: _wav(tone),
-      reference: _referenceOf(tone),
+      wavBytes: _wav(_tone(4.0, 220)),
+      targetText: _target,
       transcript: _target,
     );
     final FollowScore wrong = FollowScorer.score(
-      wavBytes: _wav(tone),
-      reference: _referenceOf(tone),
+      wavBytes: _wav(_tone(4.0, 220)),
+      targetText: _target,
       transcript: '今天天气很好我们一起去吃饭',
     );
-    expect(wrong.mode, FollowScoreMode.full);
-    expect(wrong.acoustic, greaterThanOrEqualTo(90));
-    expect(wrong.content, lessThan(50));
-    expect(wrong.overall, lessThan(70));
-    expect(wrong.overall, lessThan(correct.overall - 20));
-    expect(wrong.wrongTokens + wrong.missingTokens, greaterThan(0));
+    expect(correct.overall, 100);
+    expect(wrong.status, ScoreStatus.scored);
+    expect(wrong.fluency, 100);
+    expect(wrong.content, lessThan(20));
+    expect(wrong.overall, lessThan(45));
+    expect(wrong.overall!, lessThan(correct.overall! - 50));
+    expect(wrong.wrongTokens + wrong.missingTokens + wrong.extraTokens,
+        greaterThan(0));
   });
 
-  test('同音字不算错词；漏词 / 冗余分别计数并拉低内容分', () {
-    final Float32List tone = _tone(1.2, 220);
+  test('同音字不算错；近音部分计分；漏 / 错 / 多分别计数并拉低读音对齐分', () {
     final FollowScore homophone = FollowScorer.score(
-      wavBytes: _wav(tone),
-      reference: _referenceOf(tone),
-      transcript: '我们现在来到的是石油双塌',
+      wavBytes: _wav(_tone(4.0, 220)),
+      targetText: _target,
+      transcript: '我们现在来到的是石由双塌',
     );
     expect(homophone.content, 100);
     expect(homophone.wrongTokens, 0);
+    expect(homophone.nearTokens, 0);
+    expect(homophone.overall, 100);
+
+    final FollowScore near = FollowScorer.score(
+      wavBytes: _wav(_tone(4.0, 220)),
+      targetText: _target,
+      transcript: '我们现在来到的是石油算塔',
+    );
+    expect(near.exactTokens, 11);
+    expect(near.nearTokens, 1);
+    expect(near.matchedTokens, 12);
+    expect(near.wrongTokens, 0);
+    expect(near.content, 97); // F1 = (11 + 0.6) / 12
+    expect(near.content!, lessThan(homophone.content!));
+    expect(near.overall, 98); // 0.70 × 97 + 0.30 × 100
 
     final FollowScore missing = FollowScorer.score(
-      wavBytes: _wav(tone),
-      reference: _referenceOf(tone),
+      wavBytes: _wav(_tone(4.0, 220)),
+      targetText: _target,
       transcript: '我们现在来到的是石油',
     );
-    expect(missing.missingTokens, greaterThanOrEqualTo(2));
-    expect(missing.missingWords, isNotEmpty);
-    expect(missing.content, lessThan(95));
+    expect(missing.missingTokens, 2);
+    expect(missing.missingWords.join(), contains('双塔'));
+    expect(missing.content, 91); // precision 1, recall 10/12 → F1 0.909
+    expect(missing.overall, 94);
 
     final FollowScore extra = FollowScorer.score(
-      wavBytes: _wav(tone),
-      reference: _referenceOf(tone),
+      wavBytes: _wav(_tone(4.0, 220)),
+      targetText: _target,
       transcript: '我们现在来到的是石油双塔真的真的真的',
     );
-    expect(extra.extraTokens, greaterThanOrEqualTo(4));
+    expect(extra.extraTokens, 6);
     expect(extra.extraWords, isNotEmpty);
-    expect(extra.content, lessThan(100));
+    expect(extra.missingTokens, 0);
+    expect(extra.wrongTokens, 0);
+    expect(extra.content, 80); // precision 12/18, recall 1 → F1 0.8
+    expect(extra.overall, 86);
   });
 
-  test('无 ASR（null / 空 / 仅填充词）：内容未测不伪装成 0 发音，总分封顶', () {
-    final Float32List tone = _tone(1.2, 220);
-    for (final String? transcript in <String?>[null, '', '   ', '嗯嗯']) {
+  test('无 ASR（null / 空 / 空白 / 仅语气词）：不出分，保留发声事实并提示下载模型', () {
+    final Float32List tone = _tone(2.4, 220);
+    for (final String? transcript in <String?>[null, '', '   ', '嗯嗯', '啊，呃']) {
       final FollowScore score = FollowScorer.score(
         wavBytes: _wav(tone),
-        reference: _referenceOf(tone),
+        targetText: _target,
         transcript: transcript,
       );
-      expect(score.mode, FollowScoreMode.acousticOnly);
+      expect(score.status, ScoreStatus.noTranscript);
+      expect(score.isScored, isFalse);
+      expect(score.overall, isNull);
       expect(score.content, isNull);
+      expect(score.fluency, isNull);
+      expect(score.pauseScore, isNull);
+      expect(score.paceScore, isNull);
       expect(score.pronunciation, isNull);
+      expect(score.integrity, isNull);
+      expect(score.level, isNull);
       expect(score.contentEvaluated, isFalse);
-      expect(score.acoustic, greaterThanOrEqualTo(90));
-      expect(score.overall, greaterThan(0));
-      expect(score.overall, lessThanOrEqualTo(FollowScorer.acousticOnlyCap));
-      expect(score.overall, lessThan(80));
+      expect(score.matchedTokens, 0);
+      expect(score.expectedTokens, 12);
+      expect(score.speakingSeconds, greaterThan(2.0));
+      expect(score.totalSeconds, closeTo(2.4, 0.02));
       expect(score.tipKey, 'score.tip.noAsr');
+      expect(score.toString(), contains('overall: null'));
     }
   });
 
-  test('同一录音不同参考时长同分：durationMs 不参与公式', () {
-    final Float32List tone = _tone(1.2, 220);
-    final Float32List otherVoice = _tone(1.2, 900);
-    final FollowScore shortRef = FollowScorer.score(
-      wavBytes: _wav(otherVoice),
-      reference: _referenceOf(tone, durationMs: 1200),
+  test('全程无声或有效发声不足：status=silent，不伪造 0 分综合分', () {
+    final FollowScore score = FollowScorer.score(
+      wavBytes: _wav(_silence(1.5)),
+      targetText: _target,
       transcript: _target,
     );
-    final FollowScore longRef = FollowScorer.score(
-      wavBytes: _wav(otherVoice),
-      reference: _referenceOf(tone, durationMs: 9000),
-      transcript: _target,
-    );
-    expect(shortRef.overall, longRef.overall);
-    expect(shortRef.content, longRef.content);
-    expect(shortRef.acoustic, longRef.acoustic);
-    expect(shortRef.fluency, longRef.fluency);
-    expect(shortRef.syllables, longRef.syllables);
+    expect(score.status, ScoreStatus.silent);
+    expect(score.isScored, isFalse);
+    expect(score.overall, isNull);
+    expect(score.content, isNull);
+    expect(score.fluency, isNull);
+    expect(score.speakingSeconds, 0);
+    expect(score.totalSeconds, closeTo(1.5, 0.02));
+    expect(score.level, isNull);
+    expect(score.tipKey, 'score.tip.silent');
   });
 
-  test('长停顿拉低流利度与总分，已命中的内容分不变', () {
+  test('长停顿拉低流利节奏与总分，已对齐的读音内容分不变；正常短停顿不扣分', () {
     final FollowScore continuous = FollowScorer.score(
-      wavBytes: _wav(_tone(1.2, 220)),
-      reference: _referenceOf(_tone(1.2, 220)),
+      wavBytes: _wav(_tone(3.0, 220)),
+      targetText: _target,
       transcript: _target,
     );
     final FollowScore paused = FollowScorer.score(
-      wavBytes: _wav(_withGap(0.6, 2.0, 0.6)),
-      reference: _referenceOf(_tone(1.2, 220)),
+      wavBytes: _wav(_withGap(1.5, 4.0, 1.5)),
+      targetText: _target,
       transcript: _target,
     );
-    expect(paused.longestPause, greaterThan(1.6));
-    expect(paused.pauseCount, greaterThanOrEqualTo(1));
-    expect(paused.fluency, lessThan(continuous.fluency));
-    expect(paused.overall, lessThan(continuous.overall));
+    final FollowScore shortBreath = FollowScorer.score(
+      wavBytes: _wav(_withGap(1.3, 0.4, 1.3)),
+      targetText: _target,
+      transcript: _target,
+    );
+    expect(continuous.fluency, 100);
+    expect(continuous.overall, 100);
     expect(paused.content, continuous.content);
+    expect(paused.longestPause, greaterThan(3.5));
+    expect(paused.pauseCount, 1);
+    expect(paused.pauseScore, lessThan(continuous.pauseScore!));
+    expect(paused.fluency, lessThan(continuous.fluency!));
+    expect(paused.overall, lessThan(continuous.overall!));
+    expect(paused.tipKey, 'score.tip.pause');
+    // 0.4 秒的正常换气低于 0.85 秒阈值，不扣分。
+    expect(shortBreath.pauseCount, 0);
+    expect(shortBreath.pauseScore, 100);
+    expect(shortBreath.fluency, 100);
+    expect(shortBreath.overall, 100);
   });
 
-  test('原有参数化仍兼容：只传 wavBytes + reference 可降级评分；旧构造可用', () {
-    final Float32List tone = _tone(1.2, 220);
-    final FollowScore score = FollowScorer.score(
-      wavBytes: _wav(tone),
-      reference: _referenceOf(tone),
-    );
-    expect(score.mode, FollowScoreMode.acousticOnly);
-    expect(score.content, isNull);
-    expect(score.overall, greaterThan(0));
-    expect(score.overall, lessThanOrEqualTo(FollowScorer.acousticOnlyCap));
-    expect(score.syllables.length, 3);
-
-    const FollowScore legacy = FollowScore(
-      overall: 80,
-      pronunciation: 80,
-      integrity: 80,
-      fluency: 80,
-      syllables: <int>[80, 80, 80],
-      tipKey: 'score.tip.good',
-    );
-    expect(legacy.content, 80);
-    expect(legacy.pronunciation, 80);
-    expect(legacy.acoustic, 80);
-    expect(legacy.fluency, 80);
-    expect(legacy.mode, FollowScoreMode.full);
-    expect(legacy.level, 2);
-  });
-
-  test('录音太短或不是 WAV：直接给提示，不算分', () {
-    final Float32List short = _tone(0.3, 220);
-    final FollowScore score = FollowScorer.score(
-      wavBytes: _wav(short),
-      reference: _referenceOf(_tone(1.2, 220)),
+  test('语速过快 / 过慢只通过流利节奏体现，并给出对应原因', () {
+    final FollowScore fast = FollowScorer.score(
+      wavBytes: _wav(_tone(1.2, 220)),
+      targetText: _target,
       transcript: _target,
     );
-    expect(score.overall, 0);
-    expect(score.tipKey, 'score.tooShort');
+    expect(fast.articulationRate, greaterThan(4.8));
+    expect(fast.paceScore, lessThan(100));
+    expect(fast.content, 100);
+    expect(fast.fluency, lessThan(100));
+    expect(fast.tipKey, 'score.tip.fast');
+
+    final FollowScore slow = FollowScorer.score(
+      wavBytes: _wav(_tone(30.0, 220)),
+      targetText: _target,
+      transcript: _target,
+    );
+    expect(slow.articulationRate, lessThan(1.3));
+    expect(slow.paceScore, lessThan(100));
+    expect(slow.content, 100);
+    expect(slow.fluency, lessThan(100));
+    expect(slow.tipKey, 'score.tip.slow');
+  });
+
+  test('参考文本 / 停顿统计与绝对时长：前后静音只记入录音事实，不影响分数', () {
+    final Float32List core = _tone(3.0, 220);
+    final Float32List padded = Float32List(16000 + core.length + 16000)
+      ..setRange(16000, 16000 + core.length, core);
+    final FollowScore compact = FollowScorer.score(
+      wavBytes: _wav(core),
+      targetText: _target,
+      transcript: _target,
+    );
+    final FollowScore withTail = FollowScorer.score(
+      wavBytes: _wav(padded),
+      targetText: _target,
+      transcript: _target,
+    );
+    expect(withTail.overall, compact.overall);
+    expect(withTail.content, compact.content);
+    expect(withTail.fluency, compact.fluency);
+    expect(withTail.speakingSeconds, closeTo(compact.speakingSeconds, 0.03));
+    expect(withTail.totalSeconds, greaterThan(compact.totalSeconds + 1.9));
+  });
+
+  test('没有可对照的目标文本：不出分', () {
+    final FollowScore score = FollowScorer.score(
+      wavBytes: _wav(_tone(2.0, 220)),
+      targetText: '   ',
+      transcript: _target,
+    );
+    expect(score.status, ScoreStatus.noReference);
+    expect(score.overall, isNull);
     expect(score.content, isNull);
+    expect(score.fluency, isNull);
+    expect(score.tipKey, 'score.tip.noReference');
+  });
+
+  test('录音太短或不是 WAV：给出原因，不产生任何分数', () {
+    final FollowScore short = FollowScorer.score(
+      wavBytes: _wav(_tone(0.3, 220)),
+      targetText: _target,
+      transcript: _target,
+    );
+    expect(short.status, ScoreStatus.tooShort);
+    expect(short.isScored, isFalse);
+    expect(short.overall, isNull);
+    expect(short.content, isNull);
+    expect(short.fluency, isNull);
+    expect(short.tipKey, 'score.tooShort');
+
     final FollowScore bad = FollowScorer.score(
       wavBytes: Uint8List.fromList(<int>[1, 2, 3]),
-      reference: _referenceOf(_tone(1.2, 220)),
+      targetText: _target,
       transcript: _target,
     );
-    expect(bad.overall, 0);
+    expect(bad.status, ScoreStatus.invalidAudio);
+    expect(bad.overall, isNull);
     expect(bad.tipKey, 'score.formant');
-  });
-
-  test('全程无声：0 分并提示没检测到说话声，不伪造内容分', () {
-    final FollowScore score = FollowScorer.score(
-      wavBytes: _wav(Float32List(16000)),
-      reference: _referenceOf(_tone(1.2, 220)),
-      transcript: _target,
-    );
-    expect(score.overall, 0);
-    expect(score.content, isNull);
-    expect(score.acoustic, 0);
-    expect(score.tipKey, 'score.tip.silent');
   });
 }

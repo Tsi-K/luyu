@@ -12,6 +12,7 @@ import 'audio/audio_scope.dart';
 import 'content/content_repository.dart';
 import 'content/content_scope.dart';
 import 'core/account.dart';
+import 'core/answer_shuffle.dart';
 import 'core/app_scope.dart';
 import 'core/json_store.dart';
 import 'core/onboarding_store.dart';
@@ -38,6 +39,7 @@ class LuyuApp extends StatefulWidget {
     this.player,
     this.recognizer,
     this.onboardingStore,
+    this.answerShuffler,
     this.askProfile = true,
   });
 
@@ -51,6 +53,9 @@ class LuyuApp extends StatefulWidget {
 
   /// 测试可注入「已看过引导」的状态，跳过启动页。
   final OnboardingStore? onboardingStore;
+
+  /// 学员可见选项/词块的乱序器；默认随机，测试可注入固定种子或顺序。
+  final AnswerShuffler? answerShuffler;
 
   /// 首次进入主框架时是否弹学习档案；测试关闭。
   final bool askProfile;
@@ -83,6 +88,8 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
       AudioRouteObserver(_player, _recorder, recognizer: _recognizer);
   late final OnboardingStore _onboarding =
       widget.onboardingStore ?? PrefsOnboardingStore();
+  late final AnswerShuffler _answerShuffler =
+      widget.answerShuffler ?? AnswerShuffler();
   late final Future<bool> _onboarded = _onboarding.isDone();
   late Future<ContentLoadResult> _load = _content.load();
 
@@ -149,6 +156,7 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
       account: _account,
       shifts: _shifts,
       academy: _academy,
+      answerShuffler: _answerShuffler,
       child: AudioScope(
         recorder: _recorder,
         player: _player,

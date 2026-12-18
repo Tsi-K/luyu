@@ -7,15 +7,16 @@ import 'package:luyu/content/content_repository.dart';
 import 'package:luyu/core/app_scope.dart';
 import 'package:luyu/design/widgets/app_chrome.dart';
 import 'package:luyu/design/widgets/app_side_rail.dart';
+import 'package:luyu/design/widgets/font_picker.dart';
 import 'package:luyu/design/widgets/text_scale_picker.dart';
 import 'package:luyu/features/profile/profile_page.dart';
 import 'package:luyu/features/settings/settings_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// v0.6.4 设置导航与字号偏好：
-///   - 「我的」偏好设置卡片不再重复「设置」入口，改为「正文字号」快捷面板；
+/// 设置导航与字号/字体偏好（v0.6.4 起，v0.8.2 合并字号与字体）：
+///   - 「我的」偏好设置卡片不再重复「设置」入口，改为「字号与字体」快捷面板；
 ///     右上角齿轮仍是进入设置页的入口。
-///   - 字号面板与设置页共用同一套控件和持久化偏好，点选即时生效；
+///   - 字号与字体面板与设置页共用同一套控件和持久化偏好，点选即时生效；
 ///   - 设置页只保留左上角返回，底部不再有「返回“我的”」。
 ///   - 手机与桌面宽屏走同一组交互，且不出现布局异常。
 const String _accountJson = '{"name":"阿明","city":"吉隆坡","level":"A1",'
@@ -101,8 +102,9 @@ void main() {
 
     await _scrollTo(tester, textSizeTile, page: ProfilePage);
     expect(textSizeTile, findsOneWidget);
-    expect(_inTile(const Key('profile.textSizeTile'), '正文字号'), findsOneWidget);
-    expect(_inTile(const Key('profile.textSizeTile'), '标准'), findsOneWidget);
+    expect(_inTile(const Key('profile.textSizeTile'), '字号与字体'), findsOneWidget);
+    expect(_inTile(const Key('profile.textSizeTile'), '标准 · 系统默认'),
+        findsOneWidget);
     // 原「设置」入口已从偏好设置卡片移除；进入设置只走右上角齿轮。
     expect(find.byKey(const Key('profile.settingsTile')), findsNothing);
     expect(find.text('语言、外观、字号、语音与学习数据'), findsNothing);
@@ -140,7 +142,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('手机端：偏好卡片字号面板三档即时生效、完成回显，并与设置页同步', (
+  testWidgets('手机端：字号与字体合并面板即时生效、完成回显，并与设置页同步', (
     WidgetTester tester,
   ) async {
     await _pumpApp(tester, const Size(414, 896));
@@ -153,7 +155,9 @@ void main() {
     await tester.tap(textSizeTile);
     await tester.pumpAndSettle();
     expect(find.byType(TextScalePicker), findsOneWidget);
-    expect(find.text('正文字号'), findsWidgets, reason: '列表项与面板标题均可出现');
+    expect(find.byType(FontPicker), findsOneWidget);
+    expect(find.text('字号与字体'), findsWidgets, reason: '列表项与面板标题均可出现');
+    expect(find.text('正文字号'), findsOneWidget, reason: '面板内的字号分组标题');
     expect(find.text('标准'), findsWidgets);
     expect(find.byKey(const Key('textScale.option.standard')), findsOneWidget);
     expect(find.byKey(const Key('textScale.option.large')), findsOneWidget);
@@ -194,9 +198,12 @@ void main() {
     await tester.tap(find.byKey(const Key('profile.textSizeDone')));
     await tester.pumpAndSettle();
     expect(find.byType(TextScalePicker), findsNothing);
+    expect(find.byType(FontPicker), findsNothing);
     expect(find.byType(SettingsPage), findsNothing);
-    expect(_inTile(const Key('profile.textSizeTile'), '特大'), findsOneWidget);
-    expect(_inTile(const Key('profile.textSizeTile'), '标准'), findsNothing);
+    expect(_inTile(const Key('profile.textSizeTile'), '特大 · 系统默认'),
+        findsOneWidget);
+    expect(
+        _inTile(const Key('profile.textSizeTile'), '标准 · 系统默认'), findsNothing);
     expect(find.byKey(const Key('profile.settingsAction')), findsOneWidget);
 
     // 齿轮进入设置页：阅读区的同一个控件已选中「特大」。
@@ -212,7 +219,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('桌面端宽屏：偏好卡片改字号快捷设置，设置页仅左上角返回', (
+  testWidgets('桌面端宽屏：偏好卡片改字号与字体快捷设置，设置页仅左上角返回', (
     WidgetTester tester,
   ) async {
     await _pumpApp(tester, const Size(1280, 800));
@@ -224,14 +231,16 @@ void main() {
 
     await _scrollTo(tester, textSizeTile, page: ProfilePage);
     expect(textSizeTile, findsOneWidget);
-    expect(_inTile(const Key('profile.textSizeTile'), '正文字号'), findsOneWidget);
-    expect(_inTile(const Key('profile.textSizeTile'), '标准'), findsOneWidget);
+    expect(_inTile(const Key('profile.textSizeTile'), '字号与字体'), findsOneWidget);
+    expect(_inTile(const Key('profile.textSizeTile'), '标准 · 系统默认'),
+        findsOneWidget);
     expect(find.byKey(const Key('profile.settingsTile')), findsNothing);
     expect(tester.getSize(textSizeTile).width, greaterThan(320));
 
     await tester.tap(textSizeTile);
     await tester.pumpAndSettle();
     expect(find.byType(TextScalePicker), findsOneWidget);
+    expect(find.byType(FontPicker), findsOneWidget);
     expect(find.byKey(const Key('profile.textSizeDone')), findsOneWidget);
     await tester.tap(find.byKey(const Key('textScale.option.large')));
     await tester.pumpAndSettle();
@@ -243,7 +252,9 @@ void main() {
     await tester.tap(find.byKey(const Key('profile.textSizeDone')));
     await tester.pumpAndSettle();
     expect(find.byType(TextScalePicker), findsNothing);
-    expect(_inTile(const Key('profile.textSizeTile'), '大'), findsOneWidget);
+    expect(find.byType(FontPicker), findsNothing);
+    expect(
+        _inTile(const Key('profile.textSizeTile'), '大 · 系统默认'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.tap(gear);

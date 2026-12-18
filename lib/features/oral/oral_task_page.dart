@@ -638,7 +638,8 @@ class _PracticePanelState extends State<_PracticePanel> {
       return;
     }
     // 没有模型 / 识别失败 / 识别为空 / 识别开关关闭时传 null：
-    // 评分器会进入 acousticOnly，只评声音表现与停顿，不伪造内容分。
+    // 评分器返回「本次未出分」的未评分结果（overall 为 null），
+    // 只展示录音事实与建议，不出综合分，也不写入伪低分。
     final String? asrText;
     if (!recognitionEnabled) {
       asrText = null;
@@ -669,9 +670,10 @@ class _PracticePanelState extends State<_PracticePanel> {
       _score = score;
       _analyzing = false;
     });
-    if (score != null) {
+    final int? overall = score?.overall;
+    if (score != null && score.isScored && overall != null) {
       learning
-        ..recordFollowScore(widget.task.id, score.overall)
+        ..recordFollowScore(widget.task.id, overall)
         ..markPractised(
           widget.task.id,
           selfScore: score.outOf(widget.task.rubric.maxScore),
@@ -1057,53 +1059,68 @@ class _PracticePanelState extends State<_PracticePanel> {
     final OralScore? score = _score;
     final bool playing = _recorder?.current == RecorderState.playing;
     final bool hasClip = _clip != null && _clip!.bytes.isNotEmpty;
-    final int total = score?.outOf(rubric.maxScore) ?? 0;
-    final bool passed = total >= rubric.passScore;
+    final int? total =
+        score != null && score.isScored ? score.outOf(rubric.maxScore) : null;
+    final bool passed = total != null && total >= rubric.passScore;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        AppCard(
-          padding: const EdgeInsets.all(AppSpace.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                context.t('oral.scoreTotal'),
-                style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-              ),
-              const SizedBox(height: AppSpace.xs),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  Text(
-                    '$total',
-                    style: context.tt.displayMedium?.copyWith(height: 1),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4, left: 2),
-                    child: Text(
-                      ' / ${rubric.maxScore}',
-                      style: context.tt.bodySmall?.copyWith(color: p.inkMuted),
+        if (total != null)
+          AppCard(
+            padding: const EdgeInsets.all(AppSpace.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  context.t('oral.scoreTotal'),
+                  style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+                ),
+                const SizedBox(height: AppSpace.xs),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: <Widget>[
+                    Text(
+                      '$total',
+                      style: context.tt.displayMedium?.copyWith(height: 1),
                     ),
-                  ),
-                  const Spacer(),
-                  AppTag(
-                    label: passed
-                        ? context.t('oral.scorePass')
-                        : context.t('oral.scoreKeep'),
-                    tone: passed ? AppTagTone.primary : AppTagTone.neutral,
-                    dense: true,
-                  ),
-                ],
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4, left: 2),
+                      child: Text(
+                        ' / ${rubric.maxScore}',
+                        style: context.tt.bodySmall?.copyWith(color: p.inkMuted),
+                      ),
+                    ),
+                    const Spacer(),
+                    AppTag(
+                      label: passed
+                          ? context.t('oral.scorePass')
+                          : context.t('oral.scoreKeep'),
+                      tone: passed ? AppTagTone.primary : AppTagTone.neutral,
+                      dense: true,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpace.md),
+                Text(
+                  context.t('oral.scoreSaved'),
+                  style: context.tt.bodySmall?.copyWith(color: p.inkSecondary),
+                ),
+              ],
+            ),
+          )
+        else
+          AppCard(
+            key: const ValueKey<String>('oral.unscoredSummary'),
+            tone: AppCardTone.muted,
+            padding: const EdgeInsets.all(AppSpace.lg),
+            child: Text(
+              context.t('oral.auto.notScoredSummary'),
+              style: context.tt.bodySmall?.copyWith(
+                color: p.inkSecondary,
+                height: 1.6,
               ),
-              const SizedBox(height: AppSpace.md),
-              Text(
-                context.t('oral.scoreSaved'),
-                style: context.tt.bodySmall?.copyWith(color: p.inkSecondary),
-              ),
-            ],
+            ),
           ),
-        ),
         if (score != null) ...<Widget>[
           const SizedBox(height: AppSpace.lg),
           OralResultCard(

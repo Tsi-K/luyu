@@ -1,3 +1,4 @@
+import '../../core/app_language.dart';
 import 'academy_catalog.dart';
 import 'academy_controller.dart';
 import 'academy_models.dart';
@@ -11,6 +12,9 @@ class AyouDailyItem {
     required this.zh,
     required this.en,
     required this.ms,
+    required this.shortZh,
+    required this.shortEn,
+    required this.shortMs,
     required this.done,
     required this.action,
   });
@@ -19,6 +23,9 @@ class AyouDailyItem {
   final String zh;
   final String en;
   final String ms;
+  final String shortZh;
+  final String shortEn;
+  final String shortMs;
   final bool done;
   final AyouAction action;
 }
@@ -41,12 +48,42 @@ class AyouAdvice {
   final String actionZh;
   final String actionEn;
   final String actionMs;
+
+  /// 按当前界面语言取阿游的提醒；三种语言一一对应，不拿中文兜底英文界面。
+  String messageFor(AppLanguage language) {
+    switch (language) {
+      case AppLanguage.zh:
+        return zh;
+      case AppLanguage.en:
+        return en;
+      case AppLanguage.ms:
+        return ms;
+    }
+  }
+
+  /// 与 [messageFor] 配对的主行动按钮文案。
+  String actionLabelFor(AppLanguage language) {
+    switch (language) {
+      case AppLanguage.zh:
+        return actionZh;
+      case AppLanguage.en:
+        return actionEn;
+      case AppLanguage.ms:
+        return actionMs;
+    }
+  }
 }
 
 String ayouDailyLabel(AyouDailyItem item, String languageCode) {
   if (languageCode == 'en') return item.en;
   if (languageCode == 'ms') return item.ms;
   return item.zh;
+}
+
+String ayouDailyShortLabel(AyouDailyItem item, String languageCode) {
+  if (languageCode == 'en') return item.shortEn;
+  if (languageCode == 'ms') return item.shortMs;
+  return item.shortZh;
 }
 
 List<AyouDailyItem> ayouDailyItems(AcademyController c) {
@@ -56,6 +93,9 @@ List<AyouDailyItem> ayouDailyItems(AcademyController c) {
       zh: '3 分钟词汇：过一次词汇桥或回炉词汇错题',
       en: '3 min vocabulary: clear a word bridge or review word mistakes',
       ms: '3 minit kosa kata: selesaikan jambatan perkataan atau ulang kaji kesilapan',
+      shortZh: '词汇',
+      shortEn: 'Vocabulary',
+      shortMs: 'Kosa kata',
       done: c.dailyDone('vocab'),
       action: AyouAction.journey,
     ),
@@ -64,6 +104,9 @@ List<AyouDailyItem> ayouDailyItems(AcademyController c) {
       zh: '1 个情景对话：角色对话、Boss 关或「游客来了」',
       en: 'One dialogue: role-play a turn, a boss stage or a visitor mission',
       ms: 'Satu dialog: dialog watak, peringkat bos atau misi pelawat',
+      shortZh: '情景对话',
+      shortEn: 'Dialogue',
+      shortMs: 'Dialog',
       done: c.dailyDone('dialogue'),
       action: AyouAction.roleplay,
     ),
@@ -72,6 +115,9 @@ List<AyouDailyItem> ayouDailyItems(AcademyController c) {
       zh: '1 次语音打卡：完成任意一关的语音挑战',
       en: 'One speaking check-in: finish any speaking challenge',
       ms: 'Satu daftar bertutur: selesaikan cabaran bertutur mana-mana',
+      shortZh: '语音打卡',
+      shortEn: 'Speaking check-in',
+      shortMs: 'Daftar bertutur',
       done: c.dailyDone('speaking'),
       action: AyouAction.journey,
     ),
@@ -150,8 +196,10 @@ class AyouReport {
 AyouReport ayouReport(AcademyController c) {
   int clearedStages = 0;
   int speakingStars = 0;
+  int totalStages = 0;
   for (final JourneyNode n in kJourneyNodes) {
     for (final JourneyStage s in n.stages) {
+      totalStages += 1;
       final int stars = c.starsFor(s.id);
       if (stars > 0) {
         clearedStages += 1;
@@ -170,7 +218,7 @@ AyouReport ayouReport(AcademyController c) {
     suggestion = '薄弱场景：${weak.title}。阿游建议先回炉错题，再去「${weak.title}」重拿三星。';
   } else if (weakCat != null) {
     suggestion = '最近「${weakCat.label}」错得较多，先到错题回炉把这类题清掉。';
-  } else if (nextNode != null && next != null) {
+  } else if (clearedStages < totalStages && nextNode != null && next != null) {
     suggestion = '下一步推荐「${nextNode.title}」的${next.kind.label}，约 2 分钟。';
   } else {
     suggestion = '全部关卡都练过了，挑一站拿满三星，或者去「游客来了」稳一次现场。';

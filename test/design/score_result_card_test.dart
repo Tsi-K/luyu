@@ -6,20 +6,20 @@ import 'package:luyu/design/widgets/score_result_card.dart';
 
 ScoreResultCard _report({
   AppLanguage language = AppLanguage.zh,
-  bool acousticOnly = false,
+  bool partial = false,
   VoidCallback? onRetry,
   VoidCallback? onSecondary,
   List<ScoreDimensionView>? dimensions,
 }) {
   return ScoreResultCard(
     language: language,
-    kindLabel: acousticOnly ? '口语闯关 · 仅声音估算' : '口语闯关 · 本机参考分',
-    score: acousticOnly ? 71 : 78,
+    kindLabel: partial ? '口语闯关 · 部分维度示意' : '口语闯关 · 本机参考分',
+    score: partial ? 71 : 78,
     bandLabel: '要点基本说到',
     confidence: ScoreConfidenceView(
-      level: acousticOnly ? ScoreConfidenceLevel.low : ScoreConfidenceLevel.medium,
-      reason: acousticOnly
-          ? '本次只评了声音表现，没有核对说的内容。'
+      level: partial ? ScoreConfidenceLevel.low : ScoreConfidenceLevel.medium,
+      reason: partial
+          ? '本次只测了部分维度，内容尚未核对。'
           : '录音可用，但识别文字可能有小误差，分数供参考。',
       tip: '在安静环境靠近麦克风、一次说完，结果会更可信。',
     ),
@@ -28,10 +28,10 @@ ScoreResultCard _report({
           ScoreDimensionView(
             key: 'content',
             label: '内容覆盖',
-            value: acousticOnly ? null : 72,
+            value: partial ? null : 72,
             weightLabel: '占 40%',
             meaning: '要点有没有说到；漏了、说错了都算在这里。',
-            evidence: acousticOnly
+            evidence: partial
                 ? '未取得可用文字，本次不评内容'
                 : '说到 3/4 个要点 · 漏：观景台',
             isFocus: true,
@@ -167,17 +167,17 @@ void main() {
     expect(secondary, 1);
   });
 
-  testWidgets('仅声学模式：内容维度显示“本次未测”而不是 0 分，可信度为低', (
+  testWidgets('通用组件：单维缺省时显示“本次未测”而不是 0 分（仅作控件示意）', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(414, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(_host(_report(acousticOnly: true)));
+    await tester.pumpWidget(_host(_report(partial: true)));
     await tester.pump();
 
-    expect(find.text('口语闯关 · 仅声音估算'), findsOneWidget);
+    expect(find.text('口语闯关 · 部分维度示意'), findsOneWidget);
     expect(find.text('本次未测'), findsOneWidget);
     expect(find.text('未取得可用文字，本次不评内容'), findsOneWidget);
     // 未测维度不能拿 0 分或进度条冒充低分。
@@ -196,7 +196,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('本次只评了声音表现，没有核对说的内容。'), findsOneWidget);
+    expect(find.text('本次只测了部分维度，内容尚未核对。'), findsOneWidget);
     expect(find.text('71'), findsOneWidget);
   });
 

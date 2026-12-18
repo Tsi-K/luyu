@@ -202,7 +202,10 @@ class AcademyController extends ChangeNotifier {
     return count;
   }
 
-  /// 今天是否已经完成任意一关（每日挑战）。
+  /// 今天是否已经完成任意一关或一次角色扮演（独立的可选「每日挑战」）。
+  ///
+  /// 只描述额外挑战的进度，不等同于 [allDailyDone] 的三项每日任务；
+  /// 界面不得用它判断任务是否全部完成。
   bool get dailyChallengeDone {
     final String day = todayKey;
     return _stageDates.values.any((String d) => d == day) ||

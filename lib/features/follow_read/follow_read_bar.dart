@@ -10,7 +10,6 @@ import '../../audio/asr/clip_recognizer.dart';
 import '../../audio/recognizer_port.dart';
 import '../../audio/scoring/follow_score.dart';
 import '../../audio/scoring/follow_scorer.dart';
-import '../../audio/scoring/reference_features.dart';
 import '../../content/content_models.dart';
 import '../../content/content_scope.dart';
 import '../../content/content_repository.dart';
@@ -221,8 +220,9 @@ class _FollowReadBarState extends State<FollowReadBar> {
         }
       });
       if (clip != null) {
-        // 先等端侧 ASR 终稿（或旧识别器结果），再把文字交给评分器合并评分；
-        // 无模型 / 失败 / 识别关闭时传 null，降级为仅声学估算，不阻塞回放。
+        // 先等端侧 ASR 终稿（或旧识别器结果），再把文字交给评分器；
+        // 无模型 / 失败 / 识别关闭时传 null：本次不出分，只展示事实与建议，
+        // 录音、回放与自评入口始终保留。
         unawaited(_finishAttempt(
           clip: clip,
           clipAsr: clipAsr,
@@ -453,48 +453,30 @@ class _FollowReadBarState extends State<FollowReadBar> {
       });
     }
     try {
-      final ReferenceFeatures features = await ReferenceFeatures.load();
-      if (!mounted || session != _session) {
-        return;
-      }
       final String target = widget.target.trim();
-      String? mediaId = widget.mediaId;
-      if (mediaId == null || mediaId.isEmpty) {
-        for (final ReferenceItem item in features.items.values) {
-          if (item.text.trim() == target) {
-            mediaId = item.id;
-            break;
-          }
-        }
-      }
-      mediaId ??= _mediaIdFromContent(target);
-      final ReferenceItem? item =
-          mediaId == null ? null : features.items[mediaId];
-      if (item == null) {
-        if (mounted && session == _session) {
-          setState(() {
-            _scoring = false;
-            _scoringFailed = true;
-          });
-        }
-        return;
-      }
+      // v0.8.2：跟读只拿目标文本与 ASR 终稿做拼音对齐 + 节奏分析，
+      // 不再加载 MFCC / DTW 参考特征，也不比较任何示范音声学相似度。
       final FollowScore score = FollowScorer.score(
         wavBytes: Uint8List.fromList(clip.bytes),
-        reference: item,
-        transcript: transcript,
         targetText: target,
+        transcript: transcript,
       );
       if (!mounted || session != _session) {
         return;
       }
+      String? mediaId = widget.mediaId;
+      if (mediaId == null || mediaId.isEmpty) {
+        mediaId = _mediaIdFromContent(target);
+      }
       setState(() {
         _score = score;
         _scoring = false;
-        _scoringFailed = score.overall <= 0;
+        _scoringFailed = false;
       });
-      if (score.overall > 0) {
-        context.learning.recordFollowScore(mediaId!, score.overall);
+      final int? overall = score.overall;
+      // 未出分不写成绩；只有已出分且能定位到内容 id 时才记录最高参考分。
+      if (score.isScored && overall != null && mediaId != null) {
+        context.learning.recordFollowScore(mediaId, overall);
       }
     } on Object {
       if (mounted && session == _session) {

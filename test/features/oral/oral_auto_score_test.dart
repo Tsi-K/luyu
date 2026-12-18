@@ -7,8 +7,9 @@ import 'package:luyu/audio/audio_fake.dart';
 import 'package:luyu/audio/audio_port.dart';
 import 'package:luyu/audio/audio_scope.dart';
 import 'package:luyu/audio/recognizer_port.dart';
-import 'package:luyu/audio/scoring/mfcc.dart';
 import 'package:luyu/audio/scoring/oral_scorer.dart';
+import 'package:luyu/audio/scoring/score_status.dart';
+import 'package:luyu/audio/scoring/speech_energy.dart';
 import 'package:luyu/content/content_models.dart';
 import 'package:luyu/content/content_repository.dart';
 import 'package:luyu/content/content_scope.dart';
@@ -20,10 +21,10 @@ import 'package:luyu/features/oral/oral_task_page.dart';
 import '../../support/harness.dart';
 
 Float32List _tone(double seconds, double hz, {double amp = 0.2}) {
-  final int n = (seconds * Mfcc.sampleRate).round();
+  final int n = (seconds * SpeechEnergy.sampleRate).round();
   final Float32List out = Float32List(n);
   for (int i = 0; i < n; i++) {
-    out[i] = amp * math.sin(2 * math.pi * hz * i / Mfcc.sampleRate);
+    out[i] = amp * math.sin(2 * math.pi * hz * i / SpeechEnergy.sampleRate);
   }
   return out;
 }
@@ -43,8 +44,8 @@ Uint8List _wav(Float32List samples) {
   data.setUint32(16, 16, Endian.little);
   data.setUint16(20, 1, Endian.little);
   data.setUint16(22, 1, Endian.little);
-  data.setUint32(24, Mfcc.sampleRate, Endian.little);
-  data.setUint32(28, Mfcc.sampleRate * 2, Endian.little);
+  data.setUint32(24, SpeechEnergy.sampleRate, Endian.little);
+  data.setUint32(28, SpeechEnergy.sampleRate * 2, Endian.little);
   data.setUint16(32, 2, Endian.little);
   data.setUint16(34, 16, Endian.little);
   str(36, 'data');
@@ -93,7 +94,8 @@ void main() {
     );
   }
 
-  testWidgets('口语练习：录音结束自动给参考分并保存，可回放', (WidgetTester tester) async {
+  testWidgets('口语练习无 ASR：不出分、不保存伪低分、不标记已练，录音回放仍可用',
+      (WidgetTester tester) async {
     tester.view.physicalSize = const Size(420, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -121,21 +123,30 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 10));
 
-    expect(find.textContaining('仅声音估算'), findsOneWidget);
-    expect(find.textContaining('本次未测'), findsOneWidget);
-    expect(find.textContaining('只评了声音表现'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.unscoredCard')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.resultCard')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('score.mainValue')), findsNothing);
+    expect(find.textContaining('口语闯关 · 本次未出分'), findsOneWidget);
+    expect(find.textContaining('没有可用的识别文字，无法核对内容与要点'), findsOneWidget);
+    expect(find.text('开启识别或下载离线模型后再测'), findsOneWidget);
+    expect(find.textContaining('仅声音估算'), findsNothing);
+    expect(find.textContaining('声学表现'), findsNothing);
+    expect(find.textContaining('可信度'), findsNothing);
     final OralScore expected = OralScorer.score(
       wavBytes: wavBytes,
       task: task,
       transcript: null,
     )!;
-    expect(learning.isPractised('qa.001'), isTrue);
-    expect(
-      learning.selfScoreFor('qa.001'),
-      expected.outOf(task.rubric.maxScore),
-    );
-    expect(learning.bestScoreFor('qa.001'), expected.overall);
+    expect(expected.status, ScoreStatus.noTranscript);
+    expect(expected.isScored, isFalse);
+    expect(learning.isPractised('qa.001'), isFalse);
+    expect(learning.selfScoreFor('qa.001'), isNull);
+    expect(learning.bestScoreFor('qa.001'), isNull);
     expect(learning.recordedSeconds, 2);
+    final Text facts =
+        tester.widget<Text>(find.byKey(const ValueKey<String>('score.facts')));
+    expect(facts.data, contains('说了 2 秒'));
+    expect(facts.data, contains('参考示例约 60 秒（不计分）'));
 
     final Finder play = find.text('回放我的录音');
     await tester.ensureVisible(play);
@@ -155,9 +166,16 @@ void main() {
     await tester.tap(finish);
     await tester.pump();
     expect(find.text('示例答案'), findsOneWidget);
+    // 查看示范后的总结页同样不出现 0 分 / 及格判定或“已保存分数”。
+    expect(find.byKey(const ValueKey<String>('oral.unscoredSummary')), findsOneWidget);
+    expect(find.textContaining('本次未出分，也不计入成绩'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.unscoredCard')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.mainValue')), findsNothing);
+    expect(find.textContaining('已保存'), findsNothing);
   });
 
-  testWidgets('完成查看示范后保留识别文字、回放与本次评分，不被清空', (WidgetTester tester) async {
+  testWidgets('端侧 ASR 有终稿：按内容对齐/要点/节奏出分并保存，完成查看示范后全部保留',
+      (WidgetTester tester) async {
     tester.view.physicalSize = const Size(420, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -190,15 +208,28 @@ void main() {
     await tester.tap(find.text('结束练习'));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const ValueKey<String>('score.resultCard')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.unscoredCard')), findsNothing);
     expect(find.textContaining('本机参考分'), findsOneWidget);
+    expect(find.textContaining('内容对齐'), findsWidgets);
+    expect(find.textContaining('要点覆盖'), findsWidgets);
+    expect(find.textContaining('流利节奏'), findsWidgets);
+    expect(find.text('声学表现'), findsNothing);
     expect(find.text('我们一共三个人两位大人一位小朋友'), findsOneWidget);
     final OralScore expected = OralScorer.score(
       wavBytes: wavBytes,
       task: task,
       transcript: '我们一共三个人两位大人一位小朋友',
     )!;
-    expect(expected.mode, OralScoreMode.full);
+    expect(expected.status, ScoreStatus.scored);
+    expect(expected.isScored, isTrue);
+    expect(expected.overall, isNotNull);
+    expect(learning.isPractised('qa.001'), isTrue);
     expect(learning.bestScoreFor('qa.001'), expected.overall);
+    expect(
+      learning.selfScoreFor('qa.001'),
+      expected.outOf(task.rubric.maxScore),
+    );
 
     final Finder finish = find.text('完成，查看示范');
     await tester.ensureVisible(finish);
@@ -248,7 +279,7 @@ void main() {
     expect(learning.isPractised('qa.001'), isFalse);
   });
 
-  testWidgets('端侧识别失败但已回填部分文字：不拿半截文字冒充终稿，降级仅声学估算',
+  testWidgets('端侧识别失败但已回填部分文字：不拿半截文字评分，不出分',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(420, 1600);
     tester.view.devicePixelRatio = 1;
@@ -279,8 +310,13 @@ void main() {
     await tester.tap(find.text('结束练习'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('仅声音估算'), findsOneWidget);
-    expect(find.textContaining('本次未测'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.unscoredCard')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.resultCard')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('score.mainValue')), findsNothing);
+    expect(find.textContaining('口语闯关 · 本次未出分'), findsOneWidget);
+    expect(find.textContaining('没有可用的识别文字，无法核对内容与要点'), findsOneWidget);
+    expect(find.textContaining('仅声音估算'), findsNothing);
+    expect(find.textContaining('可信度'), findsNothing);
     // 部分结果仍作为「识别到的文字」展示，但不参与内容评分。
     expect(find.text('我们一共三个人'), findsOneWidget);
     final OralScore expected = OralScorer.score(
@@ -288,7 +324,11 @@ void main() {
       task: task,
       transcript: null,
     )!;
-    expect(expected.mode, OralScoreMode.acousticOnly);
-    expect(learning.bestScoreFor('qa.001'), expected.overall);
+    expect(expected.status, ScoreStatus.noTranscript);
+    expect(expected.isScored, isFalse);
+    expect(expected.overall, isNull);
+    expect(learning.bestScoreFor('qa.001'), isNull);
+    expect(learning.isPractised('qa.001'), isFalse);
+    expect(learning.recordedSeconds, 2);
   });
 }

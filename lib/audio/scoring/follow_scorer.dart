@@ -1,71 +1,39 @@
-import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'dtw.dart' as _dtw;
 import 'follow_score.dart';
-import 'mfcc.dart';
 import 'oral_text.dart';
-import 'reference_features.dart';
+import 'score_status.dart';
+import 'speech_timing.dart';
 import 'wav_decoder.dart';
 
-/// 本机跟读评分：声学相似 + 端侧 ASR 读音内容 + 停顿/语流。
+/// 本机跟读评分：只看「读对了多少」与「读得顺不顺」。
 ///
-/// 旧实现只用原始 MFCC DTW 距离与时长比：不同嗓音 / TTS 与真人音色差异会让
-/// 距离很大，把正确朗读的「发音 / 完整度」直接压到 0（综合只剩流利度的一点分）。
-/// 新口径：
-///   - 读音内容（50%）：端侧 ASR 终稿与目标句做不带声调拼音对齐（复用
-///     [OralText]），同音字不算错，漏字 / 错字 / 多字分别计数；没有可用文字时
-///     该维度为 null（未测），不伪装成 0 分。
-///   - 声学相似（20%）：DTW 距离经指数校准并带下限，只作辅助证据，
-///     不单独决定好坏；参考音频的 `durationMs` 不参与公式。
-///   - 流利（30%）：长停顿、有效发声占比、识别音节数 ÷ 有效发声秒数的语速
-///     合理性；绝对时长不参与打分。
-///   - 无 ASR（null / 空 / 仅填充词 / 识别关闭 / 无模型 / 识别失败）时只评
-///     声学相似与流利，总分封顶 [acousticOnlyCap] 并标低可信。
+/// v0.8.2 删除了 MFCC / DTW / 声学相似 / 逐音节音色分，不再读取任何示范音
+/// 声学特征。目标句只提供文本参考：
+///   - 读音对齐（70%）：端侧 ASR 终稿与目标句做不带声调的拼音对齐，
+///     同音字不算错、近音按 0.6 计，漏读 / 读错 / 多读分别计数；得分是对齐 F1。
+///   - 流利节奏（30%）：仅由能量帧得到的有效发声占比、长停顿与语速计算；
+///     不评价音色、音量或声调，也不使用绝对时长。
+///
+/// 无 ASR 可用文字 / 无参考文本 / 全程无声 / 录音太短时都不出分：
+/// [FollowScore.overall] 为 null，只保留能确认的录音事实。
 class FollowScorer {
   const FollowScorer._();
 
-  /// 最短有效录音，低于这个时长直接提示「太短了」。
+  /// 最短可分析录音。
   static const double minSeconds = 0.6;
 
-  /// 静音门限（log RMS），与口语评分一致。
-  static const double voicedThreshold = -5.0;
+  /// 已出分权重（合计 100）。
+  static const int contentWeightPercent = 70;
+  static const int fluencyWeightPercent = 30;
 
-  /// 正常换气 / 句间停顿的上限；短于它不算不流利。
-  static const double normalPauseSeconds = 0.85;
-
-  /// 无可用 ASR 文字时只评声学与流利，总分封顶，避免把未测内容当满分。
-  static const int acousticOnlyCap = 60;
-
-  /// full 模式权重：读音内容 50% / 声学相似 20% / 流利 30%。
-  static const double contentWeight = 0.50;
-  static const double acousticWeight = 0.20;
-  static const double fluencyWeight = 0.30;
-
-  /// 声学校准：不同嗓音的 DTW 距离可能很大，但声学相似仍保留 55 分下限，
-  /// 上限 100 随距离指数衰减；距离只占 20% 权重，不能把正确朗读判 0。
-  static const double _acousticFloor = 55.0;
-  static const double _acousticDecay = 5.5;
-
-  static const double _frameSeconds = Mfcc.hopLength / Mfcc.sampleRate;
-
-  /// 校准后的声学相似分（0–100）；对外暴露便于测试与解释。
-  static double calibrateAcoustic(double distance) {
-    if (distance.isNaN || distance.isInfinite) {
-      return _acousticFloor;
-    }
-    final double d = distance < 0 ? 0 : distance;
-    return (_acousticFloor +
-            (100 - _acousticFloor) * math.exp(-d / _acousticDecay))
-        .clamp(0.0, 100.0)
-        .toDouble();
-  }
+  static const double contentWeight = contentWeightPercent / 100;
+  static const double fluencyWeight = fluencyWeightPercent / 100;
 
   static FollowScore score({
     required Uint8List wavBytes,
-    required ReferenceItem reference,
+    required String targetText,
     String? transcript,
-    String? targetText,
   }) {
     final Float32List samples;
     try {
@@ -73,21 +41,15 @@ class FollowScorer {
     } on FormatException {
       return const FollowScore.error('score.formant');
     }
-    final double totalSeconds = samples.length / Mfcc.sampleRate;
+    final double totalSeconds = samples.length / 16000;
     if (totalSeconds < minSeconds) {
-      return const FollowScore.error('score.tooShort');
-    }
-    final ({List<Float32List> frames, Float32List energy}) hyp =
-        Mfcc.extract(samples);
-    final ({List<Float32List> frames, Float32List energy}) ref = (
-      frames: reference.frames,
-      energy: reference.energy,
-    );
-    if (hyp.frames.length < 5 || ref.frames.length < 5) {
-      return const FollowScore.error('score.tooShort');
+      return const FollowScore.error(
+        'score.tooShort',
+        status: ScoreStatus.tooShort,
+      );
     }
 
-    final String target = (targetText ?? reference.text).trim();
+    final String target = targetText.trim();
     final String usableTranscript =
         transcript == null ? '' : transcript.trim();
     final List<OralToken> hypTokens = usableTranscript.isEmpty
@@ -96,224 +58,153 @@ class FollowScorer {
     final int expectedTokens =
         target.isEmpty ? 0 : OralText.tokenize(target).length;
 
-    // 有效发声、停顿与语流（只看录音自身，不用参考时长）。
-    final Float32List energy = hyp.energy;
-    final int frames = energy.length;
-    int voiced = 0;
-    int firstVoiced = -1;
-    int lastVoiced = -1;
-    for (int i = 0; i < frames; i++) {
-      if (energy[i] > voicedThreshold) {
-        voiced += 1;
-        if (firstVoiced < 0) firstVoiced = i;
-        lastVoiced = i;
-      }
-    }
-    if (voiced < 5 || firstVoiced < 0) {
+    // 先分析发声 / 停顿 / 语速：即使没有 ASR，也要如实保留可确认的录音事实。
+    final SpeechTiming timing =
+        SpeechTiming.analyze(samples, syllables: hypTokens.length);
+
+    if (!timing.hasSpeech) {
       return FollowScore(
-        overall: 0,
+        status: ScoreStatus.silent,
+        overall: null,
         content: null,
-        acoustic: 0,
-        fluency: 0,
-        mode: FollowScoreMode.acousticOnly,
-        syllables: const <int>[],
+        fluency: null,
         tipKey: 'score.tip.silent',
         expectedTokens: expectedTokens,
-        totalSeconds: totalSeconds,
-        acousticReferenceMatched: false,
+        totalSeconds: timing.totalSeconds,
+        speakingSeconds: timing.voicedSeconds,
       );
     }
-    final double speakingSeconds = voiced * _frameSeconds;
-    final int spanFrames = lastVoiced - firstVoiced + 1;
-    final double activeRatio =
-        (voiced / spanFrames).clamp(0.0, 1.0).toDouble();
 
-    int run = 0;
-    int longestRun = 0;
-    int pauseCount = 0;
-    double pausePenalty = 0;
-    for (int i = firstVoiced; i <= lastVoiced + 1; i++) {
-      final bool silent = i <= lastVoiced && energy[i] <= voicedThreshold;
-      if (silent) {
-        run += 1;
-        continue;
-      }
-      if (run > 0) {
-        if (run > longestRun) longestRun = run;
-        final double gap = run * _frameSeconds;
-        if (gap >= normalPauseSeconds) {
-          pauseCount += 1;
-          pausePenalty += 3.0 + math.min(10.0, (gap - normalPauseSeconds) * 6);
-        }
-        run = 0;
-      }
-    }
-    final double longestPause = longestRun * _frameSeconds;
-
-    // 声学相似：DTW 距离经校准并带下限；只作辅助，不主导。
-    final _dtw.DtwResult aligned = _dtw.align(ref.frames, hyp.frames);
-    final bool acousticReferenceMatched = !aligned.isEmpty;
-    final double? distance =
-        acousticReferenceMatched ? aligned.meanDistance : null;
-    final int acoustic = acousticReferenceMatched
-        ? calibrateAcoustic(aligned.meanDistance).round().clamp(0, 100)
-        : _acousticFloor.round();
-
-    // 读音内容：ASR 文字与目标句拼音对齐。
-    OralAlignment? alignment;
-    int? content;
-    if (target.isNotEmpty && hypTokens.isNotEmpty) {
-      alignment = OralText.align(target, usableTranscript);
-      content = (alignment.f1 * 100).clamp(0.0, 100.0).round();
+    FollowScore unscored(
+      ScoreStatus status,
+      String tipKey, {
+      int? exact,
+      int? near,
+      int? wrong,
+      int? missing,
+      int? extra,
+      List<String> missingWords = const <String>[],
+      List<String> wrongWords = const <String>[],
+      List<String> extraWords = const <String>[],
+    }) {
+      return FollowScore(
+        status: status,
+        overall: null,
+        content: null,
+        fluency: null,
+        tipKey: tipKey,
+        expectedTokens: expectedTokens,
+        matchedTokens: (exact ?? 0) + (near ?? 0),
+        exactTokens: exact ?? 0,
+        nearTokens: near ?? 0,
+        missingTokens: missing ?? 0,
+        wrongTokens: wrong ?? 0,
+        extraTokens: extra ?? 0,
+        missingWords: missingWords,
+        wrongWords: wrongWords,
+        extraWords: extraWords,
+        speakingSeconds: timing.voicedSeconds,
+        totalSeconds: timing.totalSeconds,
+        longestPause: timing.longestPause,
+        pauseCount: timing.pauseCount,
+      );
     }
 
-    // 语速：识别音节数 ÷ 有效发声秒数（不是绝对时长，也不用参考时长）。
-    double articulationRate = 0;
-    double rateScore = 100;
-    if (hypTokens.isNotEmpty && speakingSeconds > 0) {
-      articulationRate = hypTokens.length / speakingSeconds;
-      if (articulationRate < 1.3) {
-        rateScore = (40 + 60 * (articulationRate / 1.3)).clamp(0.0, 100.0);
-      } else if (articulationRate > 4.8) {
-        rateScore = (100 - (articulationRate - 4.8) * 25)
-            .clamp(35.0, 100.0)
-            .toDouble();
-      }
+    // 没有可用 ASR 文字（无模型 / 失败 / 关闭 / 空文字 / 只有语气词）：
+    // 不出分，不评价「读得对不对」，也不拿停顿或音色拼凑低分。
+    if (hypTokens.isEmpty) {
+      return unscored(ScoreStatus.noTranscript, 'score.tip.noAsr');
     }
-    double pauseScore = 100 - pausePenalty;
-    if (activeRatio < 0.5) {
-      pauseScore -= math.min(20.0, (0.5 - activeRatio) * 80);
-    }
-    final double fluencyValue = hypTokens.isEmpty
-        ? pauseScore
-        : 0.75 * pauseScore + 0.25 * rateScore;
-    final int fluency = fluencyValue.clamp(0.0, 100.0).round();
-
-    final int overall;
-    if (content != null) {
-      overall = (contentWeight * content +
-              acousticWeight * acoustic +
-              fluencyWeight * fluency)
-          .clamp(0.0, 100.0)
-          .round();
-    } else {
-      final double base = 0.45 * acoustic + 0.55 * fluency;
-      overall = math.min(acousticOnlyCap, base.round());
+    if (target.isEmpty || expectedTokens == 0) {
+      return unscored(ScoreStatus.noReference, 'score.tip.noReference');
     }
 
-    final List<int> syllables = _syllableScores(
-      aligned.path,
-      refFrames: reference.frames,
-      hypFrames: hyp.frames,
-      syllables: reference.syllables,
-    );
+    // 读音对齐：ASR 终稿与目标句的去声调拼音对齐，F1 为内容分。
+    final OralAlignment alignment = OralText.align(target, usableTranscript);
+    final int content =
+        (alignment.f1 * 100).clamp(0.0, 100.0).round();
+    final int? fluency = timing.fluency;
+    final int? pauseScore = timing.pauseScore;
+    final int? paceScore = timing.paceScore;
+    if (fluency == null || pauseScore == null || paceScore == null) {
+      // 理论上 hypTokens 非空即有语速；保底不出假分。
+      return unscored(ScoreStatus.noTranscript, 'score.tip.noAsr');
+    }
+
+    final int overall = (contentWeight * content + fluencyWeight * fluency)
+        .round()
+        .clamp(0, 100);
     final String tipKey = _tipKey(
       content: content,
-      acoustic: acoustic,
       fluency: fluency,
+      pauseScore: pauseScore,
+      paceScore: paceScore,
       alignment: alignment,
-      overall: overall,
+      longestPause: timing.longestPause,
+      articulationRate: timing.articulationRate,
     );
     return FollowScore(
+      status: ScoreStatus.scored,
       overall: overall,
       content: content,
-      acoustic: acoustic,
       fluency: fluency,
-      mode: content != null ? FollowScoreMode.full : FollowScoreMode.acousticOnly,
-      syllables: syllables,
+      pauseScore: pauseScore,
+      paceScore: paceScore,
       tipKey: tipKey,
-      expectedTokens: alignment == null
-          ? expectedTokens
-          : alignment.exact +
-              alignment.near +
-              alignment.wrong +
-              alignment.missing,
-      matchedTokens:
-          alignment == null ? 0 : alignment.exact + alignment.near,
-      exactTokens: alignment?.exact ?? 0,
-      nearTokens: alignment?.near ?? 0,
-      missingTokens: alignment?.missing ?? 0,
-      wrongTokens: alignment?.wrong ?? 0,
-      extraTokens: alignment?.extra ?? 0,
-      missingWords: alignment?.missingWords ?? const <String>[],
-      wrongWords: alignment?.wrongWords ?? const <String>[],
-      extraWords: alignment?.extraWords ?? const <String>[],
-      speakingSeconds: speakingSeconds,
-      totalSeconds: totalSeconds,
-      longestPause: longestPause,
-      pauseCount: pauseCount,
-      articulationRate: articulationRate,
-      acousticDistance: distance,
-      acousticReferenceMatched: acousticReferenceMatched,
+      expectedTokens: expectedTokens,
+      matchedTokens: alignment.exact + alignment.near,
+      exactTokens: alignment.exact,
+      nearTokens: alignment.near,
+      missingTokens: alignment.missing,
+      wrongTokens: alignment.wrong,
+      extraTokens: alignment.extra,
+      missingWords: alignment.missingWords,
+      wrongWords: alignment.wrongWords,
+      extraWords: alignment.extraWords,
+      speakingSeconds: timing.voicedSeconds,
+      totalSeconds: timing.totalSeconds,
+      longestPause: timing.longestPause,
+      pauseCount: timing.pauseCount,
+      articulationRate: timing.articulationRate,
     );
   }
 
-  static List<int> _syllableScores(
-    List<_dtw.DtwPathPoint> path, {
-    required List<Float32List> refFrames,
-    required List<Float32List> hypFrames,
-    required int syllables,
-  }) {
-    if (path.isEmpty || syllables <= 0) {
-      return const <int>[];
-    }
-    final List<int> out = List<int>.filled(syllables, 0);
-    final int refFramesPer = (refFrames.length / syllables).ceil();
-    for (int s = 0; s < syllables; s++) {
-      final int from = s * refFramesPer;
-      final int to = math.min(refFrames.length, from + refFramesPer);
-      double sum = 0;
-      int count = 0;
-      for (final _dtw.DtwPathPoint p in path) {
-        final int ri = p.ref;
-        if (ri < from || ri >= to) {
-          continue;
-        }
-        final int hi = p.hyp;
-        if (hi >= hypFrames.length) {
-          continue;
-        }
-        sum += _distance(refFrames[ri], hypFrames[hi]);
-        count++;
-      }
-      final double mean = count == 0 ? 12.0 : sum / count;
-      out[s] = calibrateAcoustic(mean).round().clamp(0, 100);
-    }
-    return out;
-  }
-
-  static double _distance(Float32List a, Float32List b) {
-    double sum = 0;
-    final int len = math.min(a.length, b.length);
-    for (int i = 0; i < len; i++) {
-      final double d = a[i] - b[i];
-      sum += d * d;
-    }
-    return math.sqrt(sum);
-  }
-
+  /// 给无界面的调用方 / 测试的「先练什么」提示；展示层会按加权失分重新排序。
   static String _tipKey({
-    required int? content,
-    required int acoustic,
+    required int content,
     required int fluency,
-    required OralAlignment? alignment,
-    required int overall,
+    required int pauseScore,
+    required int paceScore,
+    required OralAlignment alignment,
+    required double longestPause,
+    required double articulationRate,
   }) {
-    if (content == null) {
-      return 'score.tip.noAsr';
-    }
-    if (content < 65) {
-      if (alignment != null && alignment.missing > alignment.wrong) {
+    final double contentLoss = (100 - content) * contentWeight;
+    final double fluencyLoss = (100 - fluency) * fluencyWeight;
+    if (content < 85 && contentLoss >= fluencyLoss) {
+      if (alignment.missing >= alignment.wrong && alignment.missing > 0) {
         return 'score.tip.complete';
       }
-      return 'score.tip.syllable';
+      if (alignment.wrong > 0) {
+        return 'score.tip.syllable';
+      }
+      if (alignment.extra > 0) {
+        return 'score.tip.extra';
+      }
+      return 'score.tip.complete';
     }
-    if (fluency < 70) {
-      return 'score.tip.slow';
+    if (fluency < 85) {
+      if (longestPause > 1.6 || pauseScore < paceScore) {
+        return 'score.tip.pause';
+      }
+      if (articulationRate > SpeechTiming.fastRate) {
+        return 'score.tip.fast';
+      }
+      if (articulationRate > 0 && articulationRate < SpeechTiming.slowRate) {
+        return 'score.tip.slow';
+      }
+      return 'score.tip.pause';
     }
-    if (overall >= 85 || acoustic >= 70) {
-      return 'score.tip.good';
-    }
-    return 'score.tip.syllable';
+    return 'score.tip.good';
   }
 }

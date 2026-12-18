@@ -58,8 +58,8 @@ UpdateChecker _checker(String digest) {
     client: MockClient((http.Request request) async {
       return http.Response(
         jsonEncode(<String, Object?>{
-          'tag_name': 'v0.8.2',
-          'html_url': 'https://github.com/Tsi-K/luyu/releases/tag/v0.8.2',
+          'tag_name': 'v0.8.3',
+          'html_url': 'https://github.com/Tsi-K/luyu/releases/tag/v0.8.3',
           'body': '应用内更新、语音与字体修复',
           'assets': <Object?>[
             <String, Object?>{
@@ -158,7 +158,7 @@ void main() {
       tester,
       UpdateDialog(checker: _checker(digest), controller: controller),
     );
-    expect(find.text('最新版本 v0.8.2'), findsOneWidget);
+    expect(find.text('最新版本 v0.8.3'), findsOneWidget);
     expect(find.text('下载并安装'), findsOneWidget);
     expect(find.byKey(const Key('update.progress')), findsNothing);
 

@@ -1,43 +1,31 @@
-import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import '../../content/content_models.dart';
-import 'dtw.dart' as dtw;
-import 'mfcc.dart';
 import 'oral_text.dart';
-import 'reference_features.dart';
+import 'score_status.dart';
+import 'speech_timing.dart';
 import 'wav_decoder.dart';
 
-/// 口语评分模式。
-enum OralScoreMode {
-  /// 拿到了端侧 ASR 文字：内容覆盖、声学表现、流利度三维都参与。
-  full,
-
-  /// 没有模型 / 识别失败 / 识别为空 / 无参考文本：只评声学表现与流利度，
-  /// 内容维度为「未测」，总分封顶并明确标注，不拿 0 分冒充内容差。
-  acousticOnly,
-}
-
-/// 口语任务的本机参考分（可解释维度 + 总分）。
+/// 口语 / 讲解 / 随机问答 / 行程共用的本机参考分。
 ///
-/// 设计约束：
-///   - **绝对时长不是维度**：说 2 秒还是 60 秒本身不加分也不扣分；
-///     时长只作为事实记录，语速由「识别出的音节数 ÷ 有效发声秒数」得到。
-///   - 内容覆盖来自端侧 ASR 文本与参考示例 / 要点的拼音级对齐：
-///     同音字不算错词，漏词、错词、冗余分别计数，关键词按词袋覆盖。
-///   - 声学表现优先使用参考音频特征的 DTW 匹配；没有参考音频时只评
-///     音量稳定与发声质量，并在 [acousticReferenceMatched] 里如实标记。
-///   - 没有可用识别文字时不伪造内容分：[content] 为 null、[mode] 为
-///     [OralScoreMode.acousticOnly]，总分封顶在 [acousticOnlyCap]。
+/// v0.8.2 起只用可解释的文本与节奏证据，已删除声学相似 / DTW /
+/// 音量稳定度等声音音色类分数：
+///   - 内容对齐：端侧 ASR 文本与参考示例的去声调拼音对齐 F1；
+///   - 要点覆盖：题目关键词在识别文字中的平均覆盖率（没有要点时不计此维）；
+///   - 流利节奏：有效发声占比、长停顿与语速（不评音色、声调或音量）。
+///
+/// 有要点：内容对齐 45% + 要点覆盖 25% + 流利节奏 30%。
+/// 无要点：内容对齐 65% + 流利节奏 35%。
+/// 没有可用 ASR 终稿 / 没有参考文本 / 全程无声时不出分：分数为 null。
 @immutable
 class OralScore {
   const OralScore({
+    required this.status,
     required this.overall,
     required this.content,
-    required this.acoustic,
-    required this.steadiness,
     required this.fluency,
-    required this.mode,
+    required this.pauseScore,
+    required this.paceScore,
     required this.speakingSeconds,
     required this.totalSeconds,
     required this.targetSeconds,
@@ -54,48 +42,46 @@ class OralScore {
     required this.keywordCoverage,
     required this.keywordsTotal,
     required this.keywordsHit,
+    required this.missingKeywords,
     required this.missingWords,
     required this.wrongWords,
     required this.extraWords,
-    required this.acousticReferenceMatched,
     required this.hintKey,
   });
 
-  /// 0–100 综合参考分。
-  final int overall;
+  final ScoreStatus status;
 
-  /// 内容覆盖 0–100；本次未取得可用识别文字时为 null（不是 0 分）。
+  /// 0–100 综合参考分；本次未出分时为 null（不是 0 分）。
+  final int? overall;
+
+  /// 内容对齐 0–100：拼音对齐 F1；本次未出分时为 null。
   final int? content;
 
-  /// 声学表现 0–100：有参考音频时为 DTW 匹配 + 稳定度；否则为稳定度。
-  final int acoustic;
+  /// 流利节奏 0–100：停顿 / 有效发声 + 语速；本次未出分时为 null。
+  final int? fluency;
 
-  /// 音量稳定度 0–100（有声段能量波动 + 低音量惩罚），是声学维度的证据之一。
-  final int steadiness;
+  /// 停顿与有效发声占比 0–100（流利节奏的 65% 子项）。
+  final int? pauseScore;
 
-  /// 流利度 0–100：长停顿、有效发声占比，以及（有文字时）语速合理性。
-  final int fluency;
+  /// 语速合理性 0–100（流利节奏的 35% 子项）。
+  final int? paceScore;
 
-  final OralScoreMode mode;
-
-  /// 有效发声秒数（有声帧 × 10ms），不是录音总时长。
+  /// 有效发声秒数（能量帧 × 10 ms），不是录音总时长。
   final double speakingSeconds;
 
   /// 录音总时长，仅作事实记录，不参与打分。
   final double totalSeconds;
 
-  /// 题目参考示例时长，仅作对照展示，不参与打分。
+  /// 题目参考示例估算时长，仅作对照展示，不参与打分。
   final int targetSeconds;
 
   final double longestPause;
   final int pauseCount;
 
-  /// 发音节数 ÷ 有效发声秒数；没有识别文字时为 0（未知）。
+  /// 识别音节数 ÷ 有效发声秒数；未出分时为 0（未知）。
   final double articulationRate;
 
   final int expectedTokens;
-
-  /// 对齐命中的 token 数（含近音）。
   final int matchedTokens;
   final int exactTokens;
   final int nearTokens;
@@ -103,28 +89,51 @@ class OralScore {
   final int wrongTokens;
   final int extraTokens;
 
-  /// 题目要点（关键词）的平均覆盖比例 0–1。
+  /// 各关键词覆盖比例的平均值 0–1；没有要点时为 0。
   final double keywordCoverage;
   final int keywordsTotal;
 
   /// 覆盖率达到 75% 的要点数。
   final int keywordsHit;
 
+  /// 覆盖率低于 75% 的题目关键词（用于给出补练清单）。
+  final List<String> missingKeywords;
+
   final List<String> missingWords;
   final List<String> wrongWords;
   final List<String> extraWords;
-
-  /// 是否真的用参考音频特征做了 DTW 声学匹配。
-  final bool acousticReferenceMatched;
-
   final String hintKey;
 
+  /// 要点覆盖分 0–100；没有要点（该维不适用）或本次未出分时为 null。
+  int? get keyPointScore => isScored && keywordsTotal > 0
+      ? (keywordCoverage * 100).clamp(0.0, 100.0).round()
+      : null;
+
+  /// 当前题目的实际权重（合计 100）；没有要点时自动重新归一化。
+  int get contentWeight => keywordsTotal > 0 ? 45 : 65;
+  int get keywordWeight => keywordsTotal > 0 ? 25 : 0;
+  int get fluencyWeight => 100 - contentWeight - keywordWeight;
+
+  bool get isScored =>
+      status == ScoreStatus.scored &&
+      overall != null &&
+      content != null &&
+      fluency != null;
+
+  bool get isFull => isScored;
   bool get contentEvaluated => content != null;
-  bool get isFull => mode == OralScoreMode.full;
 
   /// 折算成口语评分表的 0–[maxScore] 分制（默认 6 分）。
-  int outOf(int maxScore) =>
-      (overall * maxScore / 100).round().clamp(0, maxScore);
+  ///
+  /// 只对已出分结果调用；本次未出分时抛 [StateError]，避免写入伪 0 分。
+  int outOf(int maxScore) {
+    final int? total = overall;
+    if (!isScored || total == null) {
+      throw StateError('OralScore has no score (${status.name})');
+    }
+    final int clampedMax = maxScore < 0 ? 0 : maxScore;
+    return (total * clampedMax / 100).round().clamp(0, clampedMax);
+  }
 }
 
 class OralScorer {
@@ -133,21 +142,12 @@ class OralScorer {
   /// 有效录音的最短时长；短于它直接判为无法分析。
   static const double minSeconds = 1.0;
 
-  /// 与跟读评分一致的静音门限（log RMS）。
-  static const double voicedThreshold = -5.0;
-
-  /// 正常换气 / 句间停顿的上限；短于它的停顿不算不流利。
-  static const double normalPauseSeconds = 0.85;
-
-  /// 没有识别文字时只评声学，总分封顶，避免「大声念无关内容」拿高分。
-  static const int acousticOnlyCap = 65;
-
-  /// 各维度权重（仅 full 模式）：内容 50% / 声学 20% / 流利 30%。
-  static const double contentWeight = 0.50;
-  static const double acousticWeight = 0.20;
-  static const double fluencyWeight = 0.30;
-
-  static const double _frameSeconds = Mfcc.hopLength / Mfcc.sampleRate;
+  /// 权重（百分比）。有要点时三维；无要点时两维重新归一化。
+  static const int contentWeightWithKeywords = 45;
+  static const int keywordWeight = 25;
+  static const int fluencyWeightWithKeywords = 30;
+  static const int contentWeightWithoutKeywords = 65;
+  static const int fluencyWeightWithoutKeywords = 35;
 
   /// 学习者说中文的自然语速（字/秒），仅用于估算题目参考时长。
   static const double charsPerSecond = 2.2;
@@ -193,10 +193,10 @@ class OralScorer {
 
   /// 给一段录音打分。
   ///
-  /// [task] 提供参考示例、要点关键词与参考时长；也可以用 [referenceText] /
-  /// [keywords] / [targetSec] 直接传入。[transcript] 为 null 或空白表示
-  /// 本次没有可用识别文字（无模型、识别失败、识别为空或功能关闭）。
-  /// [reference] 可选：有参考音频特征时启用 DTW 声学匹配。
+  /// [transcript] 为 null 或空白表示本次没有可用识别文字（无模型、加载 /
+  /// 识别失败、识别为空、关闭识别）。此时返回 status 为
+  /// [ScoreStatus.noTranscript] 的未出分结果，只保留录音事实，不产生任何
+  /// 数字分数。只有短于 1 秒或无法解码的 WAV 返回 null。
   static OralScore? score({
     required Uint8List wavBytes,
     OralTask? task,
@@ -204,7 +204,6 @@ class OralScorer {
     List<String> keywords = const <String>[],
     int targetSec = 0,
     String? transcript,
-    ReferenceItem? reference,
   }) {
     final Float32List samples;
     try {
@@ -212,15 +211,8 @@ class OralScorer {
     } on FormatException {
       return null;
     }
-    final double totalSeconds = samples.length / Mfcc.sampleRate;
+    final double totalSeconds = samples.length / 16000;
     if (totalSeconds < minSeconds) {
-      return null;
-    }
-    final ({List<Float32List> frames, Float32List energy}) feat =
-        Mfcc.extract(samples);
-    final Float32List energy = feat.energy;
-    final int frames = energy.length;
-    if (frames < 5) {
       return null;
     }
 
@@ -240,279 +232,221 @@ class OralScorer {
     final int expectedTokens =
         refText.isEmpty ? 0 : OralText.tokenize(refText).length;
 
-    int voiced = 0;
-    int firstVoiced = -1;
-    int lastVoiced = -1;
-    double voicedEnergySum = 0;
-    for (int i = 0; i < frames; i++) {
-      if (energy[i] > voicedThreshold) {
-        voiced += 1;
-        voicedEnergySum += energy[i];
-        if (firstVoiced < 0) {
-          firstVoiced = i;
-        }
-        lastVoiced = i;
-      }
-    }
-
-    if (voiced < 5 || firstVoiced < 0) {
-      return OralScore(
-        overall: 0,
-        content: null,
-        acoustic: 0,
-        steadiness: 0,
-        fluency: 0,
-        mode: OralScoreMode.acousticOnly,
-        speakingSeconds: 0,
-        totalSeconds: totalSeconds,
-        targetSeconds: effectiveTarget,
-        longestPause: 0,
-        pauseCount: 0,
-        articulationRate: 0,
-        expectedTokens: expectedTokens,
-        matchedTokens: 0,
-        exactTokens: 0,
-        nearTokens: 0,
-        missingTokens: 0,
-        wrongTokens: 0,
-        extraTokens: 0,
-        keywordCoverage: 0,
-        keywordsTotal: cleanKeywords.length,
-        keywordsHit: 0,
-        missingWords: const <String>[],
-        wrongWords: const <String>[],
-        extraWords: const <String>[],
-        acousticReferenceMatched: false,
-        hintKey: 'oral.auto.hintSilent',
-      );
-    }
-
-    final double speakingSeconds = voiced * _frameSeconds;
-    final int spanFrames = lastVoiced - firstVoiced + 1;
-    final double activeRatio =
-        (voiced / spanFrames).clamp(0.0, 1.0).toDouble();
-
-    int run = 0;
-    int longestRun = 0;
-    int pauseCount = 0;
-    double pausePenalty = 0;
-    for (int i = firstVoiced; i <= lastVoiced + 1; i++) {
-      final bool silent = i <= lastVoiced && energy[i] <= voicedThreshold;
-      if (silent) {
-        run += 1;
-        continue;
-      }
-      if (run > 0) {
-        if (run > longestRun) {
-          longestRun = run;
-        }
-        final double gap = run * _frameSeconds;
-        if (gap >= normalPauseSeconds) {
-          pauseCount += 1;
-          pausePenalty += 3.0 + math.min(10.0, (gap - normalPauseSeconds) * 6);
-        }
-        run = 0;
-      }
-    }
-    final double longestPause = longestRun * _frameSeconds;
-
-    // 声学稳定度：有声段能量波动 + 音量偏低惩罚。
-    final double mean = voicedEnergySum / voiced;
-    double variance = 0;
-    int voicedCount = 0;
-    for (int i = firstVoiced; i <= lastVoiced; i++) {
-      if (energy[i] > voicedThreshold) {
-        final double d = energy[i] - mean;
-        variance += d * d;
-        voicedCount += 1;
-      }
-    }
-    final double std =
-        voicedCount > 0 ? math.sqrt(variance / voicedCount) : 3.0;
-    double steadinessValue = (100 - std * 22).clamp(45.0, 100.0).toDouble();
-    if (mean < -4.0) {
-      steadinessValue *= 0.85;
-    }
-    final int steadiness = steadinessValue.round();
-
-    // 声学维度：有参考音频特征时做 DTW 声学匹配并叠加稳定度；
-    // 没有参考音频时只评稳定度，并如实标记未做参考匹配。
-    int acoustic = steadiness;
-    bool acousticReferenceMatched = false;
-    if (reference != null && reference.frames.length >= 5) {
-      final dtw.DtwResult aligned = dtw.align(reference.frames, feat.frames);
-      if (!aligned.isEmpty) {
-        final double matchValue =
-            (100 - 14 * aligned.meanDistance).clamp(0.0, 100.0).toDouble();
-        acoustic = (0.70 * matchValue + 0.30 * steadiness)
-            .clamp(0.0, 100.0)
-            .round();
-        acousticReferenceMatched = true;
-      }
-    }
-
-    // 识别文字：去空白后为空一律视作「没有可用文字」。
+    // 识别文字：去空白后为空，或只有语气词，都视作没有可用终稿。
     final String usableTranscript =
         transcript == null ? '' : transcript.trim();
     final List<OralToken> hypTokens = usableTranscript.isEmpty
         ? const <OralToken>[]
         : OralText.tokenize(usableTranscript, stripFillers: true);
 
-    // 语速：识别出的音节数 ÷ 有效发声秒数（不是绝对时长）。
-    double articulationRate = 0;
-    double rateScore = 100;
-    if (hypTokens.isNotEmpty && speakingSeconds > 0) {
-      articulationRate = hypTokens.length / speakingSeconds;
-      if (articulationRate < 1.3) {
-        rateScore = (40 + 60 * (articulationRate / 1.3)).clamp(0.0, 100.0);
-      } else if (articulationRate > 4.8) {
-        rateScore =
-            (100 - (articulationRate - 4.8) * 25).clamp(35.0, 100.0).toDouble();
-      }
+    final SpeechTiming timing =
+        SpeechTiming.analyze(samples, syllables: hypTokens.length);
+
+    OralScore unscored(
+      ScoreStatus status,
+      String hintKey, {
+      OralAlignment? alignment,
+      bool hasUsableTranscript = false,
+    }) {
+      return OralScore(
+        status: status,
+        overall: null,
+        content: null,
+        fluency: null,
+        pauseScore: null,
+        paceScore: null,
+        speakingSeconds: timing.voicedSeconds,
+        totalSeconds: timing.totalSeconds,
+        targetSeconds: effectiveTarget,
+        longestPause: timing.hasSpeech ? timing.longestPause : 0,
+        pauseCount: timing.hasSpeech ? timing.pauseCount : 0,
+        articulationRate: 0,
+        expectedTokens: expectedTokens,
+        matchedTokens: hasUsableTranscript && alignment != null
+            ? alignment.exact + alignment.near
+            : 0,
+        exactTokens: hasUsableTranscript ? alignment?.exact ?? 0 : 0,
+        nearTokens: hasUsableTranscript ? alignment?.near ?? 0 : 0,
+        missingTokens: hasUsableTranscript ? alignment?.missing ?? 0 : 0,
+        wrongTokens: hasUsableTranscript ? alignment?.wrong ?? 0 : 0,
+        extraTokens: hasUsableTranscript ? alignment?.extra ?? 0 : 0,
+        keywordCoverage: 0,
+        keywordsTotal: cleanKeywords.length,
+        keywordsHit: 0,
+        missingKeywords: const <String>[],
+        missingWords: hasUsableTranscript && alignment != null
+            ? alignment.missingWords
+            : const <String>[],
+        wrongWords: hasUsableTranscript && alignment != null
+            ? alignment.wrongWords
+            : const <String>[],
+        extraWords: hasUsableTranscript && alignment != null
+            ? alignment.extraWords
+            : const <String>[],
+        hintKey: hintKey,
+      );
     }
 
-    double pauseScore = 100 - pausePenalty;
-    if (activeRatio < 0.5) {
-      pauseScore -= math.min(20.0, (0.5 - activeRatio) * 80);
+    if (!timing.hasSpeech) {
+      return unscored(ScoreStatus.silent, 'oral.auto.hintSilent');
     }
-    final double fluencyValue = hypTokens.isEmpty
-        ? pauseScore
-        : 0.75 * pauseScore + 0.25 * rateScore;
-    final int fluency = fluencyValue.clamp(0.0, 100.0).round();
+    if (hypTokens.isEmpty) {
+      return unscored(ScoreStatus.noTranscript, 'oral.auto.hintNoAsr');
+    }
+    if (refText.isEmpty && cleanKeywords.isEmpty) {
+      return unscored(ScoreStatus.noReference, 'oral.auto.hintNoReference');
+    }
 
-    // 内容覆盖：参考文本与识别文字的拼音级对齐 + 要点词袋覆盖。
-    final bool hasReference = refText.isNotEmpty || cleanKeywords.isNotEmpty;
-    final bool contentEvaluated =
-        usableTranscript.isNotEmpty && hasReference && hypTokens.isNotEmpty;
-    OralAlignment? alignment;
-    int? content;
+    final String alignReference =
+        refText.isNotEmpty ? refText : cleanKeywords.join('，');
+    final OralAlignment alignment =
+        OralText.align(alignReference, usableTranscript);
+    final int content = (alignment.f1 * 100).clamp(0.0, 100.0).round();
+
     double keywordCoverage = 0;
     int keywordsHit = 0;
-    if (contentEvaluated) {
-      final String alignReference =
-          refText.isNotEmpty ? refText : cleanKeywords.join('，');
-      alignment = OralText.align(alignReference, usableTranscript);
-      if (cleanKeywords.isNotEmpty) {
-        double sum = 0;
-        for (final String keyword in cleanKeywords) {
-          final double c =
-              OralText.keywordCoverage(keyword, usableTranscript);
-          sum += c;
-          if (c >= 0.75) {
-            keywordsHit += 1;
-          }
+    final List<String> missingKeywords = <String>[];
+    if (cleanKeywords.isNotEmpty) {
+      double sum = 0;
+      for (final String keyword in cleanKeywords) {
+        final double coverage =
+            OralText.keywordCoverage(keyword, usableTranscript);
+        sum += coverage;
+        if (coverage >= 0.75) {
+          keywordsHit += 1;
+        } else {
+          missingKeywords.add(keyword);
         }
-        keywordCoverage = sum / cleanKeywords.length;
-        content = (0.70 * alignment.f1 * 100 + 0.30 * keywordCoverage * 100)
-            .clamp(0.0, 100.0)
-            .round();
-      } else {
-        keywordCoverage = alignment.recall;
-        content = (alignment.f1 * 100).clamp(0.0, 100.0).round();
       }
+      keywordCoverage = sum / cleanKeywords.length;
     }
 
-    final OralScoreMode mode = contentEvaluated
-        ? OralScoreMode.full
-        : OralScoreMode.acousticOnly;
-    final int overall;
-    if (contentEvaluated) {
-      overall = (contentWeight * content! +
-              acousticWeight * acoustic +
-              fluencyWeight * fluency)
-          .clamp(0.0, 100.0)
-          .round();
-    } else {
-      final double base = 0.55 * acoustic + 0.45 * fluency;
-      overall = math.min(acousticOnlyCap, base.round());
+    final int? fluency = timing.fluency;
+    final int? pauseScore = timing.pauseScore;
+    final int? paceScore = timing.paceScore;
+    if (fluency == null || pauseScore == null || paceScore == null) {
+      // 有识别音节就应当有话速分；保底不出假分。
+      return unscored(ScoreStatus.noTranscript, 'oral.auto.hintNoAsr');
     }
+
+    final int? keyPoints = cleanKeywords.isNotEmpty
+        ? (keywordCoverage * 100).clamp(0.0, 100.0).round()
+        : null;
+    final int weighted = cleanKeywords.isNotEmpty
+        ? contentWeightWithKeywords * content +
+            keywordWeight * keyPoints! +
+            fluencyWeightWithKeywords * fluency
+        : contentWeightWithoutKeywords * content +
+            fluencyWeightWithoutKeywords * fluency;
+    final int overall = (weighted / 100).round();
 
     final String hintKey = _hintKey(
-      contentEvaluated: contentEvaluated,
       content: content,
-      acoustic: acoustic,
+      keyPoints: keyPoints,
+      fluency: fluency,
+      pauseScore: pauseScore,
+      paceScore: paceScore,
       alignment: alignment,
-      longestPause: longestPause,
-      articulationRate: articulationRate,
-      hasTranscript: hypTokens.isNotEmpty,
+      missingKeywords: missingKeywords,
+      longestPause: timing.longestPause,
+      articulationRate: timing.articulationRate,
     );
 
     return OralScore(
-      overall: overall,
+      status: ScoreStatus.scored,
+      overall: overall.clamp(0, 100),
       content: content,
-      acoustic: acoustic,
-      steadiness: steadiness,
       fluency: fluency,
-      mode: mode,
-      speakingSeconds: speakingSeconds,
-      totalSeconds: totalSeconds,
+      pauseScore: pauseScore,
+      paceScore: paceScore,
+      speakingSeconds: timing.voicedSeconds,
+      totalSeconds: timing.totalSeconds,
       targetSeconds: effectiveTarget,
-      longestPause: longestPause,
-      pauseCount: pauseCount,
-      articulationRate: articulationRate,
-      expectedTokens: alignment == null
-          ? expectedTokens
-          : alignment.exact +
-              alignment.near +
-              alignment.wrong +
-              alignment.missing,
-      matchedTokens:
-          alignment == null ? 0 : alignment.exact + alignment.near,
-      exactTokens: alignment?.exact ?? 0,
-      nearTokens: alignment?.near ?? 0,
-      missingTokens: alignment?.missing ?? 0,
-      wrongTokens: alignment?.wrong ?? 0,
-      extraTokens: alignment?.extra ?? 0,
+      longestPause: timing.longestPause,
+      pauseCount: timing.pauseCount,
+      articulationRate: timing.articulationRate,
+      expectedTokens: expectedTokens,
+      matchedTokens: alignment.exact + alignment.near,
+      exactTokens: alignment.exact,
+      nearTokens: alignment.near,
+      missingTokens: alignment.missing,
+      wrongTokens: alignment.wrong,
+      extraTokens: alignment.extra,
       keywordCoverage: keywordCoverage,
       keywordsTotal: cleanKeywords.length,
       keywordsHit: keywordsHit,
-      missingWords: alignment?.missingWords ?? const <String>[],
-      wrongWords: alignment?.wrongWords ?? const <String>[],
-      extraWords: alignment?.extraWords ?? const <String>[],
-      acousticReferenceMatched: acousticReferenceMatched,
+      missingKeywords: List<String>.unmodifiable(missingKeywords),
+      missingWords: alignment.missingWords,
+      wrongWords: alignment.wrongWords,
+      extraWords: alignment.extraWords,
       hintKey: hintKey,
     );
   }
 
   static String _hintKey({
-    required bool contentEvaluated,
-    required int? content,
-    required int acoustic,
-    required OralAlignment? alignment,
+    required int content,
+    required int? keyPoints,
+    required int fluency,
+    required int pauseScore,
+    required int paceScore,
+    required OralAlignment alignment,
+    required List<String> missingKeywords,
     required double longestPause,
     required double articulationRate,
-    required bool hasTranscript,
   }) {
-    if (!contentEvaluated) {
-      return 'oral.auto.hintNoAsr';
+    // 「先练哪里」按加权失分 = (100 - 维度分) × 权重 比较。
+    String? focus;
+    double maxLoss = 0;
+    void consider(String key, int? value, int weight) {
+      if (value == null || value >= 85) {
+        return;
+      }
+      final double loss = (100 - value) * weight / 100;
+      if (loss > maxLoss) {
+        maxLoss = loss;
+        focus = key;
+      }
     }
-    if (content! < 65) {
-      if (alignment != null && alignment.missing > alignment.wrong) {
+
+    final bool hasKeywords = keyPoints != null;
+    consider(
+      'content',
+      content,
+      hasKeywords ? contentWeightWithKeywords : contentWeightWithoutKeywords,
+    );
+    consider('keywords', keyPoints, keywordWeight);
+    consider(
+      'fluency',
+      fluency,
+      hasKeywords ? fluencyWeightWithKeywords : fluencyWeightWithoutKeywords,
+    );
+
+    if (focus == 'content') {
+      if (alignment.missing >= alignment.wrong && alignment.missing > 0) {
         return 'oral.auto.hintMissing';
       }
-      if (alignment != null && alignment.wrong > 0) {
+      if (alignment.wrong > 0) {
         return 'oral.auto.hintWrong';
       }
-      if (alignment != null && alignment.extra > 0) {
+      if (alignment.extra > 0) {
         return 'oral.auto.hintExtra';
       }
       return 'oral.auto.hintMissing';
     }
-    if (longestPause > 1.6) {
+    if (focus == 'keywords') {
+      return 'oral.auto.hintPoints';
+    }
+    if (focus == 'fluency') {
+      if (longestPause > 1.6 || pauseScore < paceScore) {
+        return 'oral.auto.hintPause';
+      }
+      if (articulationRate > SpeechTiming.fastRate) {
+        return 'oral.auto.hintFast';
+      }
+      if (articulationRate > 0 && articulationRate < SpeechTiming.slowRate) {
+        return 'oral.auto.hintSlow';
+      }
       return 'oral.auto.hintPause';
-    }
-    if (hasTranscript && articulationRate > 5.6) {
-      return 'oral.auto.hintFast';
-    }
-    if (hasTranscript && articulationRate > 0 && articulationRate < 1.1) {
-      return 'oral.auto.hintSlow';
-    }
-    if (acoustic < 62) {
-      return 'oral.auto.hintSteady';
-    }
-    if (alignment != null &&
-        alignment.extra > math.max(2, (alignment.exact + alignment.near) * 0.25)) {
-      return 'oral.auto.hintExtra';
     }
     return 'oral.auto.hintGood';
   }

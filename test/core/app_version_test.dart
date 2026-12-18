@@ -24,12 +24,12 @@ void main() {
     expect(int.parse(match.group(2)!), greaterThan(0));
   });
 
-  test('0.8.1 反馈修复版的 pubspec 版本为 0.8.1+25', () {
+  test('0.8.2 选项乱序版的 pubspec 版本为 0.8.2+26', () {
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(
-      RegExp(r'^version:\s*0\.8\.1\+25\s*$', multiLine: true).hasMatch(pubspec),
+      RegExp(r'^version:\s*0\.8\.2\+26\s*$', multiLine: true).hasMatch(pubspec),
       isTrue,
     );
-    expect(AppMeta.version, '0.8.1');
+    expect(AppMeta.version, '0.8.2');
   });
 }

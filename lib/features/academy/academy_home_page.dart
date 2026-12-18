@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
 import '../../core/router.dart';
 import '../../design/tokens.dart';
@@ -47,7 +48,7 @@ class AcademyHomePage extends StatelessWidget {
       children: <Widget>[
         _HeroCard(controller: c, advice: advice),
         const SizedBox(height: AppSpace.xl),
-        _DailyCard(controller: c, advice: advice),
+        _DailyCard(controller: c),
         const SizedBox(height: AppSpace.x2l),
         _JourneySection(
           track: JourneyTrack.job,
@@ -214,7 +215,7 @@ class _HeroCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpace.sm),
                 Text(
-                  advice.zh,
+                  advice.messageFor(context.language),
                   style: context.tt.bodyLarge?.copyWith(
                     color: fade(fg, 0.9),
                     height: 1.65,
@@ -255,7 +256,7 @@ class _HeroCard extends StatelessWidget {
                           vertical: 14,
                         ),
                       ),
-                      child: Text(advice.actionZh),
+                      child: Text(advice.actionLabelFor(context.language)),
                     ),
                   ],
                 ),
@@ -330,16 +331,34 @@ class _Stat extends StatelessWidget {
 }
 
 class _DailyCard extends StatelessWidget {
-  const _DailyCard({required this.controller, required this.advice});
+  const _DailyCard({required this.controller});
 
   final AcademyController controller;
-  final AyouAdvice advice;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final String languageCode = context.language.code;
     final List<AyouDailyItem> items = ayouDailyItems(controller);
-    final JourneyNode? challengeNode = nodeById(controller.todayChallengeNodeId);
+    final List<AyouDailyItem> remaining = items
+        .where((AyouDailyItem item) => !item.done)
+        .toList(growable: false);
+    final bool allDone = controller.allDailyDone;
+    final String remainingLabels = remaining
+        .map((AyouDailyItem item) =>
+            ayouDailyShortLabel(item, languageCode))
+        .join(languageCode == 'zh' ? '、' : ', ');
+    final String statusText = allDone
+        ? context.t('academy.daily.allDone')
+        : context.tn(
+            remaining.length == 1
+                ? 'academy.daily.remainingOne'
+                : 'academy.daily.remainingMany',
+            <String, String>{
+              'count': '${remaining.length}',
+              'tasks': remainingLabels,
+            },
+          );
     return AcademyPanel(
       keyValue: 'academy.dailyCard',
       child: Column(
@@ -357,11 +376,16 @@ class _DailyCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text('阿游的每日任务',
+                    Text(context.t('academy.daily.title'),
                         style: context.tt.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w700)),
                     Text(
-                      '已完成 ${controller.dailyDoneCount}/3 · 约 8 分钟',
+                      context.tn(
+                        'academy.daily.progress',
+                        <String, String>{
+                          'done': '${controller.dailyDoneCount}',
+                        },
+                      ),
                       style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
                     ),
                   ],
@@ -371,33 +395,34 @@ class _DailyCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpace.md),
           for (final AyouDailyItem item in items)
-            _DailyRow(item: item),
+            _DailyRow(item: item, languageCode: languageCode),
           const SizedBox(height: AppSpace.sm),
-          Container(
-            padding: const EdgeInsets.all(AppSpace.md),
-            decoration: BoxDecoration(
-              color: p.surfaceMuted,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            child: Row(
-              children: <Widget>[
-                Icon(
-                  controller.dailyChallengeDone
-                      ? Icons.verified_rounded
-                      : Icons.flag_rounded,
-                  size: 18,
-                  color: controller.dailyChallengeDone ? p.success : p.clay,
-                ),
-                const SizedBox(width: AppSpace.sm),
-                Expanded(
-                  child: Text(
-                    controller.dailyChallengeDone
-                        ? '今日挑战已完成！明天再来领新任务。'
-                        : '每日挑战：今天在任意关卡拿一颗星。推荐「${challengeNode?.title ?? '岗位线'}」。',
-                    style: context.tt.bodySmall?.copyWith(height: 1.55),
+          Semantics(
+            liveRegion: true,
+            child: Container(
+              key: const ValueKey<String>('academy.daily.status'),
+              padding: const EdgeInsets.all(AppSpace.md),
+              decoration: BoxDecoration(
+                color: p.surfaceMuted,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Icon(
+                    allDone ? Icons.verified_rounded : Icons.checklist_rounded,
+                    size: 18,
+                    color: allDone ? p.success : p.primary,
                   ),
-                ),
-              ],
+                  const SizedBox(width: AppSpace.sm),
+                  Expanded(
+                    child: Text(
+                      statusText,
+                      style: context.tt.bodySmall?.copyWith(height: 1.55),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -407,8 +432,10 @@ class _DailyCard extends StatelessWidget {
 }
 
 class _DailyRow extends StatelessWidget {
-  const _DailyRow({required this.item});
+  const _DailyRow({required this.item, required this.languageCode});
+
   final AyouDailyItem item;
+  final String languageCode;
 
   @override
   Widget build(BuildContext context) {
@@ -426,7 +453,7 @@ class _DailyRow extends StatelessWidget {
           const SizedBox(width: AppSpace.md),
           Expanded(
             child: Text(
-              item.zh,
+              ayouDailyLabel(item, languageCode),
               style: context.tt.bodyMedium?.copyWith(
                 height: 1.55,
                 color: item.done ? p.inkMuted : p.ink,

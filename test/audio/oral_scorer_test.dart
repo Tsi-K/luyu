@@ -2,16 +2,16 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/audio/scoring/mfcc.dart';
 import 'package:luyu/audio/scoring/oral_scorer.dart';
-import 'package:luyu/audio/scoring/reference_features.dart';
+import 'package:luyu/audio/scoring/score_status.dart';
+import 'package:luyu/audio/scoring/speech_energy.dart';
 import 'package:luyu/content/content_models.dart';
 
 Float32List _tone(double seconds, double hz, {double amp = 0.2}) {
-  final int n = (seconds * Mfcc.sampleRate).round();
+  final int n = (seconds * SpeechEnergy.sampleRate).round();
   final Float32List out = Float32List(n);
   for (int i = 0; i < n; i++) {
-    out[i] = amp * math.sin(2 * math.pi * hz * i / Mfcc.sampleRate);
+    out[i] = amp * math.sin(2 * math.pi * hz * i / SpeechEnergy.sampleRate);
   }
   return out;
 }
@@ -19,11 +19,15 @@ Float32List _tone(double seconds, double hz, {double amp = 0.2}) {
 Float32List _withGap(double first, double gap, double second) {
   final Float32List a = _tone(first, 220);
   final Float32List b = _tone(second, 260);
-  final Float32List out = Float32List(a.length + (gap * 16000).round() + b.length);
+  final Float32List out =
+      Float32List(a.length + (gap * 16000).round() + b.length);
   out.setRange(0, a.length, a);
   out.setRange(out.length - b.length, out.length, b);
   return out;
 }
+
+Float32List _silence(double seconds) =>
+    Float32List((seconds * SpeechEnergy.sampleRate).round());
 
 /// 合成 16-bit PCM WAV，跟 App 录出来的格式一致。
 Uint8List _wav(Float32List samples) {
@@ -41,8 +45,8 @@ Uint8List _wav(Float32List samples) {
   data.setUint32(16, 16, Endian.little);
   data.setUint16(20, 1, Endian.little);
   data.setUint16(22, 1, Endian.little);
-  data.setUint32(24, Mfcc.sampleRate, Endian.little);
-  data.setUint32(28, Mfcc.sampleRate * 2, Endian.little);
+  data.setUint32(24, SpeechEnergy.sampleRate, Endian.little);
+  data.setUint32(28, SpeechEnergy.sampleRate * 2, Endian.little);
   data.setUint16(32, 2, Endian.little);
   data.setUint16(34, 16, Endian.little);
   str(36, 'data');
@@ -53,8 +57,10 @@ Uint8List _wav(Float32List samples) {
   return data.buffer.asUint8List();
 }
 
+const String _answer = '我们一共三个人，两位大人一位小朋友。';
+
 OralTask _task({
-  String sampleAnswer = '我们一共三个人，两位大人一位小朋友。',
+  String sampleAnswer = _answer,
   List<String> mustInclude = const <String>['三个人'],
   int targetSec = 45,
   String type = 'randomQa',
@@ -70,180 +76,265 @@ OralTask _task({
   );
 }
 
-ReferenceItem _referenceOf(Float32List samples) {
-  final ({List<Float32List> frames, Float32List energy}) m =
-      Mfcc.extract(samples);
-  return ReferenceItem(
-    id: 'ref',
-    durationMs: (samples.length / Mfcc.sampleRate * 1000).round(),
-    syllables: 3,
-    scriptId: 'test',
-    text: '我们一共三个人',
-    frames: m.frames,
-    energy: m.energy,
-  );
-}
-
 void main() {
-  test('内容匹配 + 稳定发声：内容满分、总分高、可解释统计齐全', () {
+  test('全对 + 要点全中 + 节奏正常：三维满分，权重 45 / 25 / 30', () {
     final OralScore score = OralScorer.score(
-      wavBytes: _wav(_tone(3, 220)),
+      wavBytes: _wav(_tone(4.0, 220)),
       task: _task(),
-      transcript: '我们一共三个人，两位大人一位小朋友。',
+      transcript: _answer,
     )!;
-    expect(score.mode, OralScoreMode.full);
+    expect(score.status, ScoreStatus.scored);
+    expect(score.isScored, isTrue);
     expect(score.content, 100);
-    expect(score.acoustic, greaterThanOrEqualTo(85));
-    expect(score.fluency, greaterThanOrEqualTo(85));
-    expect(score.overall, greaterThanOrEqualTo(90));
+    expect(score.keyPointScore, 100);
+    expect(score.fluency, 100);
+    expect(score.pauseScore, 100);
+    expect(score.paceScore, 100);
+    expect(score.contentWeight, 45);
+    expect(score.keywordWeight, 25);
+    expect(score.fluencyWeight, 30);
+    expect(score.overall, 100);
+    expect(score.articulationRate, closeTo(16 / 3.98, 0.15));
     expect(score.hintKey, 'oral.auto.hintGood');
     expect(score.matchedTokens, score.expectedTokens);
     expect(score.missingTokens, 0);
     expect(score.wrongTokens, 0);
     expect(score.extraTokens, 0);
     expect(score.keywordCoverage, 1.0);
-    expect(score.speakingSeconds, greaterThan(2.5));
+    expect(score.keywordsTotal, 1);
+    expect(score.keywordsHit, 1);
+    expect(score.missingKeywords, isEmpty);
+    expect(score.speakingSeconds, greaterThan(3.8));
+    expect(score.outOf(6), 6);
   });
 
-  test('同音字（拼音相同）不算错词；不同音才算错词', () {
+  test('同音字不算错；近音按 0.6 计；不同音计错词并拉低内容对齐', () {
     final OralScore homophone = OralScorer.score(
-      wavBytes: _wav(_tone(3, 220)),
+      wavBytes: _wav(_tone(4.0, 220)),
       task: _task(),
       transcript: '我们一共三格人两位大人一位小朋友',
     )!;
     expect(homophone.content, 100);
     expect(homophone.wrongTokens, 0);
     expect(homophone.nearTokens, 0);
+    expect(homophone.keyPointScore, 100);
+
+    final OralScore near = OralScorer.score(
+      wavBytes: _wav(_tone(4.0, 220)),
+      task: _task(),
+      transcript: '我们一共上个人两位大人一位小朋友',
+    )!;
+    expect(near.nearTokens, 1);
+    expect(near.wrongTokens, 0);
+    expect(near.content, 98); // (15 + 0.6) / 16 = 0.975
+    expect(near.keywordsHit, 1); // 要点覆盖 0.6 + 1 + 1 → 87%
+    expect(near.keyPointScore, 87);
+    expect(near.overall, 96);
 
     final OralScore wrong = OralScorer.score(
-      wavBytes: _wav(_tone(3, 220)),
+      wavBytes: _wav(_tone(4.0, 220)),
       task: _task(),
       transcript: '我们一共四个人两位大人一位小朋友',
     )!;
     expect(wrong.wrongTokens, 1);
-    expect(wrong.content, lessThan(100));
-    expect(wrong.content, greaterThan(70));
+    expect(wrong.content, 94); // 15 / 16 → 0.9375
+    expect(wrong.keywordsHit, 0);
+    expect(wrong.keyPointScore, 67);
+    expect(wrong.missingKeywords, <String>['三个人']);
+    expect(wrong.overall, 89); // .45×94 + .25×67 + .30×100
     expect(wrong.wrongWords, isNotEmpty);
+    expect(wrong.hintKey, 'oral.auto.hintPoints');
   });
 
-  test('漏词 / 冗余分别计数并拉低内容覆盖', () {
+  test('漏词 / 冗余分别计数；无要点题只用内容 65% + 节奏 35%', () {
+    final OralTask noKeywords =
+        _task(sampleAnswer: '明信片两马币一张。', mustInclude: const <String>[]);
     final OralScore missing = OralScorer.score(
-      wavBytes: _wav(_tone(3, 220)),
-      task: _task(sampleAnswer: '明信片两马币一张。', mustInclude: const <String>[]),
+      wavBytes: _wav(_tone(4.0, 220)),
+      task: noKeywords,
       transcript: '明信片两马币',
     )!;
-    expect(missing.missingTokens, greaterThanOrEqualTo(2));
-    expect(missing.missingWords.join(), contains('一'));
-    expect(missing.content, lessThan(90));
+    expect(missing.missingTokens, 2);
+    expect(missing.missingWords.join(), contains('一张'));
+    expect(missing.content, 86); // precision 1, recall 6/8 → F1 6/7
+    expect(missing.keywordsTotal, 0);
+    expect(missing.keywordCoverage, 0);
+    expect(missing.keyPointScore, isNull);
+    expect(missing.contentWeight, 65);
+    expect(missing.keywordWeight, 0);
+    expect(missing.fluencyWeight, 35);
+    expect(missing.fluency, 100);
+    expect(missing.overall, 91); // .65×86 + .35×100
 
     final OralScore extra = OralScorer.score(
-      wavBytes: _wav(_tone(3, 220)),
+      wavBytes: _wav(_tone(6.0, 220)),
       task: _task(),
-      transcript: '我们一共三个人两位大人一位小朋友真的真的真的',
+      transcript: '$_answer真的真的真的真的',
     )!;
-    expect(extra.extraTokens, greaterThanOrEqualTo(4));
+    expect(extra.extraTokens, 8);
     expect(extra.extraWords, isNotEmpty);
-    expect(extra.content, lessThan(100));
+    expect(extra.missingTokens, 0);
+    expect(extra.wrongTokens, 0);
+    expect(extra.content, 80); // precision 16/24, recall 1 → F1 .8
+    expect(extra.keyPointScore, 100);
+    expect(extra.overall, 91); // .45×80 + .25×100 + .30×100
+    expect(extra.hintKey, 'oral.auto.hintExtra');
+  });
+
+  test('要点覆盖单独计分：只覆盖部分关键词时列出缺失要点；无要点不造要点分', () {
+    const String sample =
+        '国油双峰塔是吉隆坡的标志，高度 452 米，是世界最高双塔楼；观景台可以看城市夜景。';
+    final OralTask task = _task(
+      type: 'guidePractice',
+      sampleAnswer: sample,
+      mustInclude: const <String>['标志', '452米', '世界最高双塔楼', '观景台', '城市夜景'],
+      targetSec: 75,
+    );
+    final OralScore full = OralScorer.score(
+      wavBytes: _wav(_tone(10.0, 220)),
+      task: task,
+      transcript: '国油双峰塔是吉隆坡的标志高度四百五十二米是世界最高双塔楼观景台可以看城市夜景',
+    )!;
+    expect(full.content, 100);
+    expect(full.keywordCoverage, 1.0);
+    expect(full.keyPointScore, 100);
+    expect(full.keywordsTotal, 5);
+    expect(full.keywordsHit, 5);
+    expect(full.missingKeywords, isEmpty);
+    expect(full.overall, 100);
+
+    final OralScore partial = OralScorer.score(
+      wavBytes: _wav(_tone(5.0, 220)),
+      task: task,
+      transcript: '国油双峰塔是吉隆坡的标志高度四百五十二米是世界最高双塔楼',
+    )!;
+    expect(partial.content, lessThan(100));
+    expect(partial.content, greaterThan(75));
+    expect(partial.keywordCoverage, closeTo(0.69, 0.01));
+    expect(partial.keyPointScore, 69);
+    expect(partial.keywordsHit, 3);
+    expect(partial.missingKeywords, <String>['观景台', '城市夜景']);
+    expect(partial.keywordsTotal, 5);
+    expect(
+      partial.overall,
+      ((45 * partial.content! + 25 * partial.keyPointScore! + 30 * partial.fluency!) /
+              100)
+          .round(),
+    );
+    expect(partial.overall, lessThan(full.overall!));
+    expect(partial.hintKey, 'oral.auto.hintPoints');
+
+    final OralScore missingPoint = OralScorer.score(
+      wavBytes: _wav(_tone(4.0, 220)),
+      task: task,
+      transcript: '国油双峰塔在吉隆坡，很漂亮。',
+    )!;
+    expect(missingPoint.keywordCoverage, lessThan(0.5));
+    expect(missingPoint.keyPointScore, lessThan(50));
+    expect(missingPoint.keywordsHit, 0);
+    expect(missingPoint.missingKeywords.length, 5);
+    expect(missingPoint.content, lessThan(60));
   });
 
   test('参考时长只作对照：同一录音在 targetSec 3 与 45 下同分', () {
     final OralTask shortTask = _task(targetSec: 3);
     final OralTask longTask = _task(targetSec: 45);
     final OralScore short = OralScorer.score(
-      wavBytes: _wav(_tone(3, 220)),
+      wavBytes: _wav(_tone(4.0, 220)),
       task: shortTask,
-      transcript: '我们一共三个人，两位大人一位小朋友。',
+      transcript: _answer,
     )!;
     final OralScore long = OralScorer.score(
-      wavBytes: _wav(_tone(3, 220)),
+      wavBytes: _wav(_tone(4.0, 220)),
       task: longTask,
-      transcript: '我们一共三个人，两位大人一位小朋友。',
+      transcript: _answer,
     )!;
     expect(short.overall, long.overall);
     expect(short.content, long.content);
-    expect(short.acoustic, long.acoustic);
+    expect(short.keyPointScore, long.keyPointScore);
     expect(short.fluency, long.fluency);
     expect(short.targetSeconds, shortTask.targetSec);
     expect(long.targetSeconds, longTask.targetSec);
   });
 
-  test('短而完整的回答不会因比参考示例短而低分；长而空洞的录音封顶', () {
+  test('短而完整的回答不会因比示例短而低分；长而无文字不出分、不封顶伪低分', () {
     final OralScore shortFull = OralScorer.score(
       wavBytes: _wav(_tone(1.6, 220)),
       task: _task(targetSec: 45),
-      transcript: '我们一共三个人，两位大人一位小朋友。',
+      transcript: _answer,
     )!;
     final OralScore longEmpty = OralScorer.score(
-      wavBytes: _wav(_tone(10, 220)),
+      wavBytes: _wav(_tone(10.0, 220)),
       task: _task(targetSec: 45),
       transcript: null,
     )!;
+    expect(shortFull.isScored, isTrue);
+    expect(shortFull.content, 100);
+    expect(shortFull.keyPointScore, 100);
     expect(shortFull.overall, greaterThanOrEqualTo(85));
-    expect(longEmpty.overall, lessThanOrEqualTo(OralScorer.acousticOnlyCap));
-    expect(shortFull.overall, greaterThan(longEmpty.overall + 15));
+    expect(shortFull.overall, 93); // .45×100 + .25×100 + .30×77
+    expect(longEmpty.status, ScoreStatus.noTranscript);
+    expect(longEmpty.isScored, isFalse);
+    expect(longEmpty.overall, isNull);
+    expect(longEmpty.content, isNull);
+    expect(longEmpty.keyPointScore, isNull);
+    expect(longEmpty.fluency, isNull);
+    expect(longEmpty.speakingSeconds, greaterThan(9.5));
+    expect(() => longEmpty.outOf(6), throwsStateError);
   });
 
-  test('无模型 / 识别失败 / 空文字：只给声学参考分，内容未测且封顶', () {
-    for (final String? transcript in <String?>[null, '', '   ']) {
+  test('无模型 / 识别失败 / 空文字 / 只有语气词：不出分且各维为 null', () {
+    for (final String? transcript in <String?>[null, '', '   ', '嗯嗯', '啊，呃']) {
       final OralScore score = OralScorer.score(
-        wavBytes: _wav(_tone(4, 220)),
+        wavBytes: _wav(_tone(4.0, 220)),
         task: _task(),
         transcript: transcript,
       )!;
-      expect(score.mode, OralScoreMode.acousticOnly);
+      expect(score.status, ScoreStatus.noTranscript);
+      expect(score.isScored, isFalse);
+      expect(score.overall, isNull);
       expect(score.content, isNull);
+      expect(score.keyPointScore, isNull);
+      expect(score.fluency, isNull);
+      expect(score.pauseScore, isNull);
+      expect(score.paceScore, isNull);
       expect(score.contentEvaluated, isFalse);
-      expect(score.overall, lessThanOrEqualTo(OralScorer.acousticOnlyCap));
-      expect(score.overall, lessThan(80));
-      expect(score.acoustic, greaterThan(0));
+      expect(score.matchedTokens, 0);
+      expect(score.keywordCoverage, 0);
+      expect(score.keywordsHit, 0);
+      expect(score.missingKeywords, isEmpty);
+      expect(score.speakingSeconds, greaterThan(3.5));
+      expect(score.totalSeconds, closeTo(4.0, 0.02));
+      expect(score.targetSeconds, 45);
       expect(score.hintKey, 'oral.auto.hintNoAsr');
+      expect(() => score.outOf(6), throwsStateError);
     }
   });
 
-  test('长停顿拉低流利度与总分，不靠绝对时长扣分', () {
-    final OralScore continuous = OralScorer.score(
-      wavBytes: _wav(_tone(4, 220)),
-      task: _task(),
-      transcript: '我们一共三个人，两位大人一位小朋友。',
-    )!;
-    final OralScore paused = OralScorer.score(
-      wavBytes: _wav(_withGap(1.2, 2.0, 1.2)),
-      task: _task(),
-      transcript: '我们一共三个人，两位大人一位小朋友。',
-    )!;
-    expect(paused.longestPause, greaterThan(1.6));
-    expect(paused.pauseCount, greaterThanOrEqualTo(1));
-    expect(paused.fluency, lessThan(continuous.fluency));
-    expect(paused.overall, lessThan(continuous.overall));
-    expect(paused.content, continuous.content);
-  });
-
-  test('语速过快/过慢通过流利度体现，并给对应提示', () {
-    final OralScore fast = OralScorer.score(
-      wavBytes: _wav(_tone(1.2, 220)),
-      task: _task(),
-      transcript: '我们一共三个人两位大人一位小朋友真的真的',
-    )!;
-    expect(fast.articulationRate, greaterThan(5));
-    expect(fast.fluency, lessThan(100));
-  });
-
-  test('全程无声：判 0 分并提示没检测到声音', () {
+  test('全程无声：status=silent，不出分，也不拿 0 分当结果', () {
     final OralScore score = OralScorer.score(
-      wavBytes: _wav(Float32List(16000 * 2)),
+      wavBytes: _wav(_silence(2.0)),
       task: _task(),
-      transcript: '我们一共三个人，两位大人一位小朋友。',
+      transcript: _answer,
     )!;
-    expect(score.overall, 0);
+    expect(score.status, ScoreStatus.silent);
+    expect(score.isScored, isFalse);
+    expect(score.overall, isNull);
+    expect(score.content, isNull);
+    expect(score.keyPointScore, isNull);
+    expect(score.fluency, isNull);
+    expect(score.speakingSeconds, 0);
+    expect(score.totalSeconds, closeTo(2.0, 0.02));
     expect(score.hintKey, 'oral.auto.hintSilent');
+    expect(() => score.outOf(6), throwsStateError);
   });
 
-  test('录音太短或不是 WAV：判为无法分析', () {
+  test('录音太短或不是 WAV：返回 null，不形成评分', () {
     expect(
       OralScorer.score(
         wavBytes: _wav(_tone(0.5, 220)),
         task: _task(),
-        transcript: '我们一共三个人',
+        transcript: _answer,
       ),
       isNull,
     );
@@ -251,75 +342,71 @@ void main() {
       OralScorer.score(
         wavBytes: Uint8List.fromList(<int>[1, 2, 3]),
         task: _task(),
-        transcript: '我们一共三个人',
+        transcript: _answer,
       ),
       isNull,
     );
   });
 
-  test('讲解练习：关键词要点覆盖 + 数字 452 与「四百五十二」按拼音等价', () {
-    const String sample = '国油双峰塔是吉隆坡的标志，高度 452 米，是世界最高的双塔楼。';
-    final OralTask task = _task(
-      type: 'guidePractice',
-      sampleAnswer: sample,
-      mustInclude: const <String>['标志', '452米', '世界最高双塔楼'],
-      targetSec: 75,
-    );
-    final OralScore full = OralScorer.score(
-      wavBytes: _wav(_tone(3, 220)),
-      task: task,
-      transcript: '国油双峰塔是吉隆坡的标志高度四百五十二米是世界最高的双塔楼',
+  test('长停顿与过长停顿占比拉低流利节奏与总分，读音内容与要点分不变', () {
+    final OralScore continuous = OralScorer.score(
+      wavBytes: _wav(_tone(4.0, 220)),
+      task: _task(),
+      transcript: _answer,
     )!;
-    expect(full.keywordCoverage, 1.0);
-    expect(full.content, greaterThanOrEqualTo(95));
-    expect(full.keywordsTotal, 3);
-    expect(full.keywordsHit, 3);
-
-    final OralScore missingPoint = OralScorer.score(
-      wavBytes: _wav(_tone(3, 220)),
-      task: task,
-      transcript: '国油双峰塔在吉隆坡，很漂亮。',
+    final OralScore paused = OralScorer.score(
+      wavBytes: _wav(_withGap(2.0, 4.0, 2.0)),
+      task: _task(),
+      transcript: _answer,
     )!;
-    expect(missingPoint.keywordCoverage, lessThan(0.5));
-    expect(missingPoint.content, lessThan(60));
-    expect(missingPoint.hintKey, 'oral.auto.hintMissing');
+    expect(continuous.fluency, 100);
+    expect(continuous.overall, 100);
+    expect(paused.longestPause, greaterThan(3.5));
+    expect(paused.pauseCount, 1);
+    expect(paused.pauseScore, lessThan(continuous.pauseScore!));
+    expect(paused.fluency, lessThan(continuous.fluency!));
+    expect(paused.overall, lessThan(continuous.overall!));
+    expect(paused.content, continuous.content);
+    expect(paused.keyPointScore, continuous.keyPointScore);
+    expect(paused.hintKey, 'oral.auto.hintPause');
   });
 
-  test('提供参考音频特征时启用 DTW 声学匹配，念错时声学分下降', () {
-    final Float32List refTone = _tone(2, 220);
-    final ReferenceItem ref = _referenceOf(refTone);
-    final OralScore same = OralScorer.score(
-      wavBytes: _wav(refTone),
+  test('语速过快 / 过慢通过节奏分体现，并给出对应原因', () {
+    final OralScore fast = OralScorer.score(
+      wavBytes: _wav(_tone(1.2, 220)),
       task: _task(),
-      transcript: '我们一共三个人，两位大人一位小朋友。',
-      reference: ref,
+      transcript: _answer,
     )!;
-    final OralScore other = OralScorer.score(
-      wavBytes: _wav(_tone(2, 900)),
-      task: _task(),
-      transcript: '我们一共三个人，两位大人一位小朋友。',
-      reference: ref,
-    )!;
-    expect(same.acousticReferenceMatched, isTrue);
-    expect(other.acousticReferenceMatched, isTrue);
-    expect(same.acoustic, greaterThanOrEqualTo(85));
-    expect(other.acoustic, lessThan(same.acoustic - 20));
+    expect(fast.articulationRate, greaterThan(4.8));
+    expect(fast.paceScore, lessThan(100));
+    expect(fast.fluency, lessThan(100));
+    expect(fast.content, 100);
+    expect(fast.hintKey, 'oral.auto.hintFast');
 
-    final OralScore noRef = OralScorer.score(
-      wavBytes: _wav(refTone),
+    final OralScore slow = OralScorer.score(
+      wavBytes: _wav(_tone(40.0, 220)),
       task: _task(),
-      transcript: '我们一共三个人，两位大人一位小朋友。',
+      transcript: _answer,
     )!;
-    expect(noRef.acousticReferenceMatched, isFalse);
+    expect(slow.articulationRate, lessThan(1.3));
+    expect(slow.paceScore, lessThan(100));
+    expect(slow.fluency, lessThan(100));
+    expect(slow.content, 100);
+    expect(slow.hintKey, 'oral.auto.hintSlow');
   });
 
-  test('overall 折算为评分表分值', () {
+  test('有识别文字但题目没有参考示例与要点：不出分，不伪造内容分', () {
     final OralScore score = OralScorer.score(
-      wavBytes: _wav(_tone(3, 220)),
-      task: _task(),
-      transcript: '我们一共三个人，两位大人一位小朋友。',
+      wavBytes: _wav(_tone(3.0, 220)),
+      task: _task(sampleAnswer: '', mustInclude: const <String>[]),
+      transcript: _answer,
     )!;
-    expect(score.outOf(6), (score.overall * 6 / 100).round().clamp(0, 6));
-    expect(score.outOf(0), 0);
+    expect(score.status, ScoreStatus.noReference);
+    expect(score.isScored, isFalse);
+    expect(score.overall, isNull);
+    expect(score.content, isNull);
+    expect(score.fluency, isNull);
+    expect(score.hintKey, 'oral.auto.hintNoReference');
+    expect(() => score.outOf(6), throwsStateError);
   });
 }

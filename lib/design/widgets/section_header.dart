@@ -110,9 +110,9 @@ class MetricBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.end,
+          spacing: 3,
           children: <Widget>[
             Text(
               value,
@@ -124,7 +124,6 @@ class MetricBlock extends StatelessWidget {
                 color: color ?? p.ink,
               ),
             ),
-            const SizedBox(width: 3),
             Text(
               unit,
               style: TextStyle(

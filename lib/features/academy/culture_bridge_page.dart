@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/answer_shuffle.dart';
 import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
@@ -105,8 +106,19 @@ class _CultureCaseCard extends StatefulWidget {
 class _CultureCaseCardState extends State<_CultureCaseCard> {
   final Set<int> _wrongPicked = <int>{};
   bool _recorded = false;
+  List<int> _optionOrder = const <int>[];
+  bool _answersPrepared = false;
 
   CultureCase get item => widget.item;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_answersPrepared) return;
+    _answersPrepared = true;
+    final AnswerShuffler shuffler = context.answerShuffler;
+    _optionOrder = shuffler.permutation(item.options.length);
+  }
 
   void _choose(int index) {
     final AcademyController c = context.academy;
@@ -152,14 +164,18 @@ class _CultureCaseCardState extends State<_CultureCaseCard> {
           const SizedBox(height: AppSpace.sm),
           Text(item.scenario, style: context.tt.bodyMedium?.copyWith(height: 1.7)),
           const SizedBox(height: AppSpace.md),
-          for (int i = 0; i < item.options.length; i++)
+          for (final int originalIndex in _optionOrder)
             academyOption(
-              key: ValueKey<String>('culture.option.${item.id}.$i'),
-              label: item.options[i].text,
-              look: solved && i == correctIndex
+              key: ValueKey<String>(
+                'culture.option.${item.id}.$originalIndex',
+              ),
+              label: item.options[originalIndex].text,
+              look: solved && originalIndex == correctIndex
                   ? OptionLook.correct
-                  : (_wrongPicked.contains(i) ? OptionLook.wrong : OptionLook.idle),
-              onTap: solved ? null : () => _choose(i),
+                  : (_wrongPicked.contains(originalIndex)
+                      ? OptionLook.wrong
+                      : OptionLook.idle),
+              onTap: solved ? null : () => _choose(originalIndex),
             ),
           if (_wrongPicked.isNotEmpty && !solved) ...<Widget>[
             FeedbackCard(correct: false, title: '再想一想', message: pickedFeedback),

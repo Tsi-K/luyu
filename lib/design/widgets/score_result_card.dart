@@ -11,7 +11,7 @@ enum ScoreConfidenceLevel {
   /// 录音完整、条件良好，结论可以放心参考。
   high,
 
-  /// 录音可用，但有少量因素会影响判断（例如只做了声学估算）。
+  /// 录音可用，但识别文字与参考内容重合有限，结论只能供参考。
   medium,
 
   /// 录音条件有限或只测到一部分，只能大概看看。
@@ -67,6 +67,196 @@ class ScoreSuggestionView {
 
   /// 具体怎么做（可直接照做的一句话），可带缺失词。
   final String detail;
+}
+
+/// 「本次未出分」结果卡：只展示不出分的原因、可确认的录音事实与可做的事。
+///
+/// 没有综合分、没有分维进度条、没有可信度标签——未测就是未测，
+/// 不能用 0 分或封顶低分代替。适用于无 ASR 终稿 / 无参考文本 / 全程无声。
+class UnscoredResultCard extends StatelessWidget {
+  const UnscoredResultCard({
+    super.key,
+    required this.kindLabel,
+    required this.reason,
+    this.facts = const <String>[],
+    this.suggestions = const <ScoreSuggestionView>[],
+    this.footnote,
+    this.secondaryActionLabel,
+    this.onSecondaryAction,
+    this.secondaryActionIcon = Icons.refresh_rounded,
+    this.language = AppLanguage.zh,
+  });
+
+  /// 练习种类 + 「本次未出分」。
+  final String kindLabel;
+
+  /// 为什么本次不出分（明确、不指责学习者）。
+  final String reason;
+
+  /// 录音事实（时长、检测到发声、参考示例时长等），不是分数。
+  final List<String> facts;
+
+  /// 下一步可以做的事；第一条应是最重要的（例如下载模型后再测）。
+  final List<ScoreSuggestionView> suggestions;
+
+  final String? footnote;
+  final String? secondaryActionLabel;
+  final VoidCallback? onSecondaryAction;
+  final IconData secondaryActionIcon;
+  final AppLanguage language;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final _ScoreCopy copy = _ScoreCopy.of(language);
+    final bool hasAction =
+        secondaryActionLabel != null && onSecondaryAction != null;
+    return AppCard(
+      key: const ValueKey<String>('score.unscoredCard'),
+      padding: const EdgeInsets.all(AppSpace.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            kindLabel.toUpperCase(),
+            style: context.tt.labelSmall?.copyWith(
+              color: p.inkMuted,
+              letterSpacing: 1.2,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: AppSpace.md),
+          Container(
+            key: const ValueKey<String>('score.unscoredBadge'),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.sm + 2,
+              vertical: 5,
+            ),
+            decoration: BoxDecoration(
+              color: p.surfaceMuted,
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              border: Border.all(color: p.line, width: AppStroke.hair),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(Icons.info_outline_rounded, size: 14, color: p.inkSecondary),
+                const SizedBox(width: 5),
+                Text(
+                  copy.unscoredBadge,
+                  style: context.tt.labelMedium?.copyWith(
+                    color: p.ink,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpace.sm + 2),
+          Text(
+            copy.whyNoScore,
+            style: context.tt.titleSmall?.copyWith(
+              color: p.ink,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            reason,
+            key: const ValueKey<String>('score.unscoredReason'),
+            style: context.tt.bodySmall?.copyWith(
+              color: p.inkSecondary,
+              height: 1.6,
+            ),
+          ),
+          if (facts.isNotEmpty) ...<Widget>[
+            const SizedBox(height: AppSpace.md),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.md,
+                vertical: AppSpace.sm + 2,
+              ),
+              decoration: BoxDecoration(
+                color: p.surfaceMuted,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    copy.factsTitle,
+                    style: context.tt.labelSmall?.copyWith(
+                      color: p.inkMuted,
+                      letterSpacing: 0.8,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    facts.join(' · '),
+                    key: const ValueKey<String>('score.facts'),
+                    style: context.tt.bodySmall?.copyWith(
+                      color: p.inkSecondary,
+                      height: 1.55,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (suggestions.isNotEmpty) ...<Widget>[
+            const SizedBox(height: AppSpace.lg),
+            Container(height: AppStroke.hair, color: p.lineSoft),
+            const SizedBox(height: AppSpace.md),
+            Row(
+              children: <Widget>[
+                Icon(Icons.tips_and_updates_outlined,
+                    size: 17, color: p.accent),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    copy.nextStepsTitle,
+                    key: const ValueKey<String>('score.suggestions'),
+                    style: context.tt.titleSmall?.copyWith(
+                      color: p.ink,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpace.sm),
+            for (int i = 0; i < suggestions.length; i++) ...<Widget>[
+              if (i > 0) const SizedBox(height: AppSpace.sm + 2),
+              _SuggestionRow(index: i + 1, suggestion: suggestions[i]),
+            ],
+          ],
+          if (hasAction) ...<Widget>[
+            const SizedBox(height: AppSpace.lg),
+            _ActionButton(
+              key: const ValueKey<String>('score.secondaryAction'),
+              label: secondaryActionLabel!,
+              icon: secondaryActionIcon,
+              onPressed: onSecondaryAction!,
+              primary: false,
+            ),
+          ],
+          if (footnote != null && footnote!.isNotEmpty) ...<Widget>[
+            const SizedBox(height: AppSpace.md),
+            Text(
+              footnote!,
+              style: context.tt.labelSmall?.copyWith(
+                color: p.inkMuted,
+                height: 1.5,
+                letterSpacing: 0.3,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 /// 可信度说明：等级 + 原因（+ 可选：怎样让下次更可信）。
@@ -815,6 +1005,9 @@ class _ScoreCopy {
     required this.suggestionsTitle,
     required this.factsTitle,
     required this.formulaNote,
+    required this.unscoredBadge,
+    required this.whyNoScore,
+    required this.nextStepsTitle,
   });
 
   final String confidenceLabel;
@@ -826,6 +1019,9 @@ class _ScoreCopy {
   final String suggestionsTitle;
   final String factsTitle;
   final String formulaNote;
+  final String unscoredBadge;
+  final String whyNoScore;
+  final String nextStepsTitle;
 
   static _ScoreCopy of(AppLanguage language) {
     switch (language) {
@@ -841,6 +1037,9 @@ class _ScoreCopy {
           factsTitle: 'RECORDING FACTS · NOT SCORED',
           formulaNote:
               'Speaking time is recorded for context only and never adds or removes points.',
+          unscoredBadge: 'No score this time',
+          whyNoScore: 'Why there is no score',
+          nextStepsTitle: 'What you can do next',
         );
       case AppLanguage.ms:
         return const _ScoreCopy(
@@ -854,6 +1053,9 @@ class _ScoreCopy {
           factsTitle: 'FAKTA RAKAMAN · TIDAK DIKIRA',
           formulaNote:
               'Tempoh bercakap dicatatkan sebagai konteks sahaja dan tidak menambah atau mengurangkan markah.',
+          unscoredBadge: 'Tiada markah kali ini',
+          whyNoScore: 'Kenapa tiada markah',
+          nextStepsTitle: 'Apa yang boleh anda buat seterusnya',
         );
       case AppLanguage.zh:
         return const _ScoreCopy(
@@ -866,6 +1068,9 @@ class _ScoreCopy {
           suggestionsTitle: '下一步这样练',
           factsTitle: '录音记录 · 不计分',
           formulaNote: '时长只记录你说了多久，不计入分数，也不影响主分。',
+          unscoredBadge: '本次未出分',
+          whyNoScore: '为什么本次不出分',
+          nextStepsTitle: '接下来可以这样做',
         );
     }
   }

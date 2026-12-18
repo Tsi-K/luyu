@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../audio/audio_scope.dart';
+import '../../core/answer_shuffle.dart';
 import '../../core/app_scope.dart';
 import '../../core/router.dart';
 import '../../design/tokens.dart';
@@ -308,12 +309,28 @@ class _ReviewCardState extends State<_ReviewCard> {
   bool _correct = false;
   int? _pickedWrong;
   String _message = '';
+  List<int> _optionOrder = const <int>[];
+  List<int> _bankOrder = const <int>[];
+  bool _answersPrepared = false;
 
   // 句子重排状态
   final List<int> _built = <int>[];
   final Set<int> _used = <int>{};
 
   ReviewItem get item => widget.item;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_answersPrepared) return;
+    _answersPrepared = true;
+    final AnswerShuffler shuffler = context.answerShuffler;
+    if (item.format == ReviewFormat.sentenceOrder) {
+      _bankOrder = shuffler.permutation(item.chunks.length);
+    } else {
+      _optionOrder = shuffler.permutation(item.options.length);
+    }
+  }
 
   void _answerChoice(int index) {
     if (_answered) return;
@@ -345,13 +362,6 @@ class _ReviewCardState extends State<_ReviewCard> {
       }
     });
     if (outcome != null) widget.onResult(outcome);
-  }
-
-  List<int> get _bankOrder {
-    final int n = item.chunks.length;
-    if (n <= 1) return n == 0 ? <int>[] : <int>[0];
-    final int shift = n ~/ 2;
-    return <int>[for (int i = 0; i < n; i++) (i + shift) % n];
   }
 
   void _checkSentence() {
@@ -442,23 +452,27 @@ class _ReviewCardState extends State<_ReviewCard> {
       ),
       const SizedBox(height: AppSpace.md),
       if (!revealed)
-        for (int i = 0; i < item.options.length; i++)
+        for (final int originalIndex in _optionOrder)
           academyOption(
-            key: ValueKey<String>('review.option.$i'),
-            label: item.options[i],
+            key: ValueKey<String>('review.option.$originalIndex'),
+            label: item.options[originalIndex],
             look: OptionLook.idle,
-            onTap: () => _answerChoice(i),
+            onTap: () => _answerChoice(originalIndex),
           )
       else ...<Widget>[
         if (!_correct && item.category == ReviewCategory.pronunciation) ...<Widget>[
           Text(decodePronunciationAnswer(item), style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: AppSpace.md),
         ],
-        for (int i = 0; i < item.options.length; i++)
-          if (i == item.correctIndex || i == _pickedWrong)
+        for (final int originalIndex in _optionOrder)
+          if (originalIndex == item.correctIndex ||
+              originalIndex == _pickedWrong)
             academyOption(
-              label: item.options[i],
-              look: i == item.correctIndex ? OptionLook.correct : OptionLook.wrong,
+              key: ValueKey<String>('review.option.$originalIndex'),
+              label: item.options[originalIndex],
+              look: originalIndex == item.correctIndex
+                  ? OptionLook.correct
+                  : OptionLook.wrong,
               onTap: null,
               dense: true,
             ),
@@ -555,16 +569,18 @@ class _ReviewCardState extends State<_ReviewCard> {
     return <Widget>[
       Text(item.prompt, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.6)),
       const SizedBox(height: AppSpace.md),
-      for (int i = 0; i < item.options.length; i++)
+      for (final int originalIndex in _optionOrder)
         academyOption(
-          key: ValueKey<String>('review.option.$i'),
-          label: item.options[i],
+          key: ValueKey<String>('review.option.$originalIndex'),
+          label: item.options[originalIndex],
           look: _answered
-              ? (i == item.correctIndex
+              ? (originalIndex == item.correctIndex
                   ? OptionLook.correct
-                  : (i == _pickedWrong ? OptionLook.wrong : OptionLook.dimmed))
+                  : (originalIndex == _pickedWrong
+                      ? OptionLook.wrong
+                      : OptionLook.dimmed))
               : OptionLook.idle,
-          onTap: _answered ? null : () => _answerChoice(i),
+          onTap: _answered ? null : () => _answerChoice(originalIndex),
         ),
     ];
   }

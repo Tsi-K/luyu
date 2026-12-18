@@ -45,11 +45,14 @@ class PracticeRecorder extends StatefulWidget {
   final ValueChanged<String>? onTranscript;
 
   /// 传入题目后，录音结束会自动计算可解释参考分（与口语闯关同一套评分）：
-  /// 内容覆盖（端侧 ASR 文本 + 拼音对齐）、声学表现、停顿与语流。
-  /// 没有可用识别文字时自动降级为「仅声学估算」，不伪造内容分。
+  /// 内容对齐（端侧 ASR 文本 + 去声调拼音）、要点覆盖（关键词）、
+  /// 流利节奏（有效发声 / 停顿 / 语速）。没有可用识别文字时本次不出分，
+  /// [OralScore.overall] 为 null，只展示录音事实与建议，不伪造低分。
   final OralTask? task;
 
-  /// 自动评分结果回调（null 表示本次录音过短 / 无法解析，未形成评分）。
+  /// 自动评分结果回调。null 表示录音过短 / 无法解析；非 null 也可能
+  /// `isScored == false`（无 ASR 终稿等），调用方必须先检查 `isScored`
+  /// 再决定是否记录分数。
   final ValueChanged<OralScore?>? onScore;
 
   @override
@@ -394,7 +397,7 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
   }
 
   /// 录音结束后自动评分（仅当调用方传入了 [PracticeRecorder.task]）。
-  /// [transcript] 为 null / 空时由评分器降级为仅声学估算。
+  /// [transcript] 为 null / 空时评分器返回未出分结果（overall 为 null）。
   Future<void> _runScore(
     RecordingClip? clip,
     String? transcript,

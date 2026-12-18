@@ -23,8 +23,10 @@ import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/placeholders.dart';
 import '../../design/widgets/section_header.dart';
+import '../../design/widgets/font_picker.dart';
 import '../../design/widgets/text_scale_picker.dart';
 import '../../design/widgets/theme_preset_picker.dart';
+import '../../design/widgets/typography_settings_panel.dart';
 
 /// 我的：身份、学习概览、收藏与入口。
 ///
@@ -51,6 +53,10 @@ class ProfilePage extends StatelessWidget {
     final List<LexiconEntry> saved = content.bundle.lexicon.entries
         .where((LexiconEntry e) => context.learning.isSaved(e.id))
         .toList(growable: false);
+    final AppLanguage language = context.language;
+    final String typographySummary =
+        '${textScaleLabel(context, context.settings.textScale)} · '
+        '${fontLabel(context, language, context.settings.fontIdFor(language))}';
 
     return Scaffold(
       backgroundColor: p.canvas,
@@ -304,21 +310,15 @@ class ProfilePage extends StatelessWidget {
                       children: <Widget>[
                         AppListTile(
                           key: const Key('profile.textSizeTile'),
-                          leading: AppTileGlyph(
-                            icon: Icons.format_size_rounded,
-                            size: 36,
-                          ),
-                          title: context.t('profile.textSize'),
-                          subtitle: textScaleLabel(
-                            context,
-                            context.settings.textScale,
-                          ),
+                          leading: const TypographyGlyph(),
+                          title: context.t('profile.typography'),
+                          subtitle: typographySummary,
                           trailing: const Icon(
                             Icons.chevron_right_rounded,
                             size: 20,
                           ),
                           showDivider: true,
-                          onTap: () => _pickTextScale(context),
+                          onTap: () => _pickTypography(context),
                         ),
                         AppListTile(
                           leading: AppTileGlyph(
@@ -526,8 +526,9 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  /// 「正文字号」快捷面板：与设置页共用 [TextScalePicker] 和同一份持久化偏好。
-  Future<void> _pickTextScale(BuildContext context) {
+  /// 「字号与字体」合并面板：与设置页共用 [TextScalePicker]、[FontPicker]
+  /// 和同一份持久化偏好。字体只列当前界面语言的三款，字号与字体均可即时预览。
+  Future<void> _pickTypography(BuildContext context) {
     final AppPalette p = context.palette;
     return showModalBottomSheet<void>(
       context: context,
@@ -539,38 +540,15 @@ class ProfilePage extends StatelessWidget {
       builder: (BuildContext ctx) {
         return SafeArea(
           child: SingleChildScrollView(
+            key: const Key('profile.typographyScroll'),
             padding: const EdgeInsets.fromLTRB(
               AppSpace.lg,
               AppSpace.lg,
               AppSpace.lg,
               AppSpace.md,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  context.t('profile.textSize'),
-                  style: context.tt.titleSmall,
-                ),
-                const SizedBox(height: AppSpace.xs),
-                Text(
-                  context.t('settings.textSizeHint'),
-                  style: context.tt.bodySmall?.copyWith(
-                    color: p.inkSecondary,
-                    height: 1.6,
-                  ),
-                ),
-                const SizedBox(height: AppSpace.md),
-                const TextScalePicker(showPreview: true),
-                const SizedBox(height: AppSpace.lg),
-                AppButton(
-                  key: const Key('profile.textSizeDone'),
-                  label: context.t('common.done'),
-                  expand: true,
-                  onPressed: () => Navigator.of(ctx).pop(),
-                ),
-              ],
+            child: TypographySettingsPanel(
+              onDone: () => Navigator.of(ctx).pop(),
             ),
           ),
         );

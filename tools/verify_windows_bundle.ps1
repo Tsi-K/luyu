@@ -33,7 +33,7 @@ $requiredFiles = @(
   "data\icudtl.dat",
   "data\flutter_assets\AssetManifest.bin",
   "data\flutter_assets\assets\content\manifest.json",
-  "data\flutter_assets\assets\content\features\guide_mfcc.json"
+  "data\flutter_assets\assets\fonts\NotoSansSC-Regular.ttf"
 )
 
 $missing = @()
