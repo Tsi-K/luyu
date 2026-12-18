@@ -115,7 +115,17 @@ jobs:
 
       # windows-latest 自带 Visual Studio 2022 + C++ 工作负载，无需额外安装
       - name: Build Windows (release)
-        run: flutter build windows --release
+        shell: pwsh
+        run: |
+          flutter build windows --release *> "$env:RUNNER_TEMP\win-build.log"
+          $code = $LASTEXITCODE
+          Get-Content -LiteralPath "$env:RUNNER_TEMP\win-build.log" -Tail 120
+          if ($code -ne 0) {
+            $text = ((Get-Content -LiteralPath "$env:RUNNER_TEMP\win-build.log" -Tail 80) -join "`n")
+            $text = $text.Replace('%', '%25').Replace("`r", '').Replace("`n", '%0A')
+            Write-Host "::error title=Windows release build failed::$text"
+          }
+          exit $code
 
       # 0.8.0 起桌面端带端侧语音识别运行时，缺 DLL / 资源时在 CI 直接失败
       - name: Verify Windows bundle
