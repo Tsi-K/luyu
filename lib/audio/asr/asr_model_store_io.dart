@@ -17,7 +17,13 @@ import 'asr_models.dart';
 /// 下载用流式写盘（不把 82–240 MB 模型整个读进内存）：先写 `<文件名>.part`，
 /// 边写边算 SHA-256，长度与摘要都匹配后才原子重命名，最后写校验清单。
 class IoAsrModelStore implements AsrModelStore {
-  IoAsrModelStore({Directory? rootDir, List<String>? hosts})
+  IoAsrModelStore({
+    Directory? rootDir,
+    List<String>? hosts,
+    this.headerTimeout = const Duration(seconds: 30),
+    this.idleTimeout = const Duration(seconds: 45),
+    this.cancelPollInterval = const Duration(milliseconds: 150),
+  })
       : _rootDirOverride = rootDir,
         _hosts = hosts;
 
@@ -25,6 +31,15 @@ class IoAsrModelStore implements AsrModelStore {
 
   /// 仅测试注入：覆盖下载主机列表（例如指向本地 HttpServer）。
   final List<String>? _hosts;
+
+  /// 等待响应头（连接建立 + TLS 握手 + 首包）的最长时间；超时换下一个源。
+  final Duration headerTimeout;
+
+  /// 下载过程中两个数据块之间允许的最长静默时间；超时换下一个源。
+  final Duration idleTimeout;
+
+  /// 轮询取消令牌的间隔：即使对端卡住不再发数据，也能在这个间隔内中断连接。
+  final Duration cancelPollInterval;
 
   static const String manifestName = 'asr-manifest.json';
   static const int manifestSchema = 1;
@@ -258,16 +273,45 @@ class IoAsrModelStore implements AsrModelStore {
         throw const AsrException(
             AsrFailureKind.cancelled, 'download cancelled');
       }
+      final Uri uri = Uri.parse(url);
+      if (!_isAllowedDownloadUri(uri)) {
+        // Android 9+ 默认禁止明文 HTTP；非本机回环的镜像必须走 HTTPS，
+        // 否则会以难懂的 SocketException 失败。这里直接给出明确原因并尝试下一个源。
+        lastKind = AsrFailureKind.download;
+        lastMessage =
+            'insecure download source (HTTPS required): ${uri.scheme}://${uri.host}';
+        continue;
+      }
       final HttpClient client = HttpClient()
         ..connectionTimeout = const Duration(seconds: 20);
       IOSink? sink;
+      HttpClientRequest? request;
+      Timer? cancelTimer;
+      bool abortRequested = false;
       try {
         if (await part.exists()) {
           await part.delete();
         }
-        final HttpClientRequest request = await client.getUrl(Uri.parse(url));
+        // 对端连上后迟迟不回响应头、或数据流卡住时，isCancelled 轮询仍要能
+        // 及时中断 socket 并清理 .part；不能只在下一条数据到达时才检查取消。
+        cancelTimer = Timer.periodic(cancelPollInterval, (_) {
+          if (!isCancelled() || abortRequested) {
+            return;
+          }
+          abortRequested = true;
+          try {
+            request?.abort();
+          } on Object {}
+          try {
+            client.close(force: true);
+          } on Object {}
+        });
+        request = await client.getUrl(uri).timeout(headerTimeout);
         request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
-        final HttpClientResponse response = await request.close();
+        request.followRedirects = true;
+        request.maxRedirects = 5;
+        final HttpClientResponse response =
+            await request.close().timeout(headerTimeout);
         if (response.statusCode != HttpStatus.ok) {
           await response.drain<void>();
           throw AsrException(
@@ -279,7 +323,7 @@ class IoAsrModelStore implements AsrModelStore {
             sha256.startChunkedConversion(capture);
         int received = 0;
         await for (final List<int> chunk
-            in response.timeout(const Duration(seconds: 45))) {
+            in response.timeout(idleTimeout)) {
           if (isCancelled()) {
             throw const AsrException(
                 AsrFailureKind.cancelled, 'download cancelled');
@@ -294,6 +338,10 @@ class IoAsrModelStore implements AsrModelStore {
           sink.add(chunk);
           hasher.add(chunk);
           onProgress((baseBytes + received).clamp(0, totalBytes), totalBytes);
+        }
+        if (isCancelled() || abortRequested) {
+          throw const AsrException(
+              AsrFailureKind.cancelled, 'download cancelled');
         }
         hasher.close();
         await sink.flush();
@@ -312,25 +360,48 @@ class IoAsrModelStore implements AsrModelStore {
             '${file.name} sha256 mismatch: got $digest',
           );
         }
+        if (isCancelled() || abortRequested) {
+          throw const AsrException(
+              AsrFailureKind.cancelled, 'download cancelled');
+        }
         if (await target.exists()) {
           await target.delete();
         }
         await part.rename(target.path);
         return;
       } on AsrException catch (e) {
+        if (isCancelled() || abortRequested) {
+          throw const AsrException(
+              AsrFailureKind.cancelled, 'download cancelled');
+        }
         lastKind = e.kind;
         lastMessage = e.message;
         if (e.kind == AsrFailureKind.cancelled) {
           rethrow;
         }
+      } on FileSystemException catch (e) {
+        // 磁盘满、目录不可写、重命名失败等落盘问题不是网络问题：
+        // 不应当作 download 去重试其它源，直接收敛为 storage。
+        lastKind = AsrFailureKind.storage;
+        lastMessage = '${e.message}${e.path == null ? '' : ': ${e.path}'}';
+        throw AsrException(lastKind, lastMessage);
       } on IOException catch (e) {
-        // SocketException / HttpException / TimeoutException 等都不可用同一主机继续。
+        if (isCancelled() || abortRequested) {
+          throw const AsrException(
+              AsrFailureKind.cancelled, 'download cancelled');
+        }
+        // SocketException / HttpException 等换下一个主机继续。
         lastKind = AsrFailureKind.download;
         lastMessage = '$url: $e';
       } on Object catch (e) {
+        if (isCancelled() || abortRequested) {
+          throw const AsrException(
+              AsrFailureKind.cancelled, 'download cancelled');
+        }
         lastKind = AsrFailureKind.download;
         lastMessage = '$url: $e';
       } finally {
+        cancelTimer?.cancel();
         try {
           await sink?.close();
         } on Object {}
@@ -343,6 +414,20 @@ class IoAsrModelStore implements AsrModelStore {
       }
     }
     throw AsrException(lastKind, lastMessage);
+  }
+
+  /// 只允许 HTTPS；本机回环地址（测试用本地 HttpServer）例外。
+  static bool _isAllowedDownloadUri(Uri uri) {
+    if (uri.scheme == 'https') {
+      return true;
+    }
+    if (uri.scheme != 'http') {
+      return false;
+    }
+    final String host = uri.host.toLowerCase();
+    return host == 'localhost' ||
+        host == '127.0.0.1' ||
+        host == '::1';
   }
 
   Future<String> _sha256OfFile(File file) async {

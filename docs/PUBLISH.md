@@ -63,6 +63,12 @@ pwsh -File tools/verify_windows_bundle.ps1
 
 识别**模型**（默认 Paraformer-small 约 82 MB，可选 SenseVoice 约 240 MB）不随安装包、不进 git，首次使用时由 App 流式下载并做 SHA-256 校验，保存在 `%APPDATA%\Luyu\Luyu\asr_models\<模型 id>\`；下载一次后可离线识别，覆盖升级与卸载应用都不会清掉模型。可通过 `--dart-define=LUYU_ASR_MIRROR=https://your.mirror` 指定自建镜像。
 
+### Android 签名与版本校验（0.8.1 起）
+
+- `build-android` 在 `flutter build apk --release` 后运行 `tools/verify_android_signing.sh`，用 `apksigner` 校验唯一的签名证书为 `Luyu App`（SHA-256 `8be4ff52e377a5c65c490b729b0e87648b3d9b284706c03d3400b9cc96b1ba7f`）；误用 debug 证书会直接阻断发布。
+- 应用内更新器只接受更高 `versionCode`、相同包名与相同签名证书的 APK；因此每次发版必须递增 `pubspec.yaml` 的构建号（0.8.1 为 `0.8.1+25`），并保持 `android/app/luyu-release.p12` 不变。不得为修复更新问题而更换现有证书，否则 v0.1.3+ 用户无法覆盖安装。
+- 发布前由 CI 完成编译与签名校验；安装授权返回与系统安装器兼容性仍需在真机验收。实现说明见 [Android 应用内更新](ANDROID_UPDATE.md)。
+
 ## 3. 仓库设置（一次配好即可）
 
 - Settings → Pages：Source 选「GitHub Actions」。

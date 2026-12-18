@@ -1,7 +1,12 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luyu/audio/audio_fake.dart';
 import 'package:luyu/audio/audio_scope.dart';
+import 'package:luyu/audio/scoring/mfcc.dart';
+import 'package:luyu/audio/scoring/oral_scorer.dart';
 import 'package:luyu/content/content_models.dart';
 import 'package:luyu/content/content_repository.dart';
 import 'package:luyu/content/content_scope.dart';
@@ -29,13 +34,18 @@ void main() {
     learning.dispose();
   });
 
-  Widget page(Widget child, {required ContentBundle bundle}) {
+  Widget page(
+    Widget child, {
+    required ContentBundle bundle,
+    FakeRecorder? recorder,
+    FakeClipRecognizer? recognizer,
+  }) {
     return AppScope(
       settings: settings,
       learning: learning,
       child: AudioScope(
-        recognizer: FakeRecognizer(supported: false),
-        recorder: FakeRecorder(),
+        recognizer: recognizer ?? FakeRecognizer(supported: false),
+        recorder: recorder ?? FakeRecorder(),
         player: FakeSpeechPlayer(),
         child: ContentScope(
           result: ContentLoadResult(
@@ -127,6 +137,111 @@ void main() {
     expect(find.textContaining('预算 · 中等'), findsOneWidget);
   });
 
+  testWidgets('讲解练习：录音后接入同类评分并保存，可解释维度可见',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    const String sample = '国油双峰塔是吉隆坡的标志，高度452米，是世界最高的双塔楼。';
+    final OralTask task = oralTask(
+      'gp.klcc',
+      type: 'guidePractice',
+      promptZh: '景点讲解：双峰塔',
+      sampleAnswer: sample,
+      mustInclude: const <String>['标志', '452米', '世界最高双塔楼'],
+    );
+    final ContentBundle bundle = buildBundle(tasks: <OralTask>[task]);
+    final Uint8List wavBytes = _toneWav(2.0);
+    final FakeRecorder recorder = FakeRecorder(
+      clipBytes: wavBytes,
+      clipDuration: const Duration(seconds: 2),
+    );
+    final FakeClipRecognizer recognizer = FakeClipRecognizer(
+      reply: '国油双峰塔是吉隆坡的标志高度四百五十二米是世界最高的双塔楼',
+    );
+    await tester.pumpWidget(page(
+      const GuidePracticePage(),
+      bundle: bundle,
+      recorder: recorder,
+      recognizer: recognizer,
+    ));
+    await tester.pump();
+
+    final Finder start = find.text('开始说');
+    await tester.scrollUntilVisible(start, 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(start);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.tap(find.text('说完了'));
+    await tester.pumpAndSettle();
+
+    final OralScore expected = OralScorer.score(
+      wavBytes: wavBytes,
+      task: task,
+      transcript: '国油双峰塔是吉隆坡的标志高度四百五十二米是世界最高的双塔楼',
+    )!;
+    expect(expected.mode, OralScoreMode.full);
+    expect(expected.content, greaterThanOrEqualTo(95));
+    expect(find.byKey(const ValueKey<String>('score.resultCard')), findsOneWidget);
+    expect(find.textContaining('讲解练习 · 本机参考分'), findsOneWidget);
+    expect(find.textContaining('内容覆盖'), findsWidgets);
+    expect(find.textContaining('声学表现'), findsWidgets);
+    expect(learning.bestScoreFor('gp.klcc'), expected.overall);
+    expect(find.text('听我的'), findsOneWidget);
+
+    final Finder save = find.text('标记为已练');
+    await tester.scrollUntilVisible(save, 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(save);
+    await tester.pump();
+    expect(learning.isPractised('gp.klcc'), isTrue);
+    expect(learning.selfScoreFor('gp.klcc'), expected.outOf(task.rubric.maxScore));
+  });
+
+  testWidgets('讲解练习：模型未下载时仍可录音回放，评分降级为仅声音估算',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final OralTask task = oralTask(
+      'gp.klcc',
+      type: 'guidePractice',
+      promptZh: '景点讲解：双峰塔',
+    );
+    final ContentBundle bundle = buildBundle(tasks: <OralTask>[task]);
+    final FakeRecorder recorder = FakeRecorder(
+      clipBytes: _toneWav(2.0),
+      clipDuration: const Duration(seconds: 2),
+    );
+    final FakeClipRecognizer recognizer =
+        FakeClipRecognizer(installed: const <String>[]);
+    await tester.pumpWidget(page(
+      const GuidePracticePage(),
+      bundle: bundle,
+      recorder: recorder,
+      recognizer: recognizer,
+    ));
+    await tester.pump();
+
+    final Finder start = find.text('开始说');
+    await tester.scrollUntilVisible(start, 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(start);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.tap(find.text('说完了'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey<String>('score.resultCard')), findsOneWidget);
+    expect(find.textContaining('仅声音估算'), findsOneWidget);
+    expect(find.textContaining('本次未测'), findsOneWidget);
+    expect(find.textContaining('还没有下载识别模型'), findsOneWidget);
+    expect(find.text('听我的'), findsOneWidget);
+  });
+
   test('练习统计：已练 / 自评 / 录音秒数可累积、可清空', () {
     learning.markPractised('qa.001', selfScore: 5);
     learning.addRecordedSeconds(12);
@@ -142,4 +257,33 @@ void main() {
     expect(learning.recordedSeconds, 0);
     expect(learning.selfScoreFor('qa.001'), isNull);
   });
+}
+
+Uint8List _toneWav(double seconds) {
+  final int n = (seconds * Mfcc.sampleRate).round();
+  final ByteData data = ByteData(44 + n * 2);
+  void str(int o, String s) {
+    for (int i = 0; i < s.length; i++) {
+      data.setUint8(o + i, s.codeUnitAt(i));
+    }
+  }
+
+  str(0, 'RIFF');
+  data.setUint32(4, 36 + n * 2, Endian.little);
+  str(8, 'WAVE');
+  str(12, 'fmt ');
+  data.setUint32(16, 16, Endian.little);
+  data.setUint16(20, 1, Endian.little);
+  data.setUint16(22, 1, Endian.little);
+  data.setUint32(24, Mfcc.sampleRate, Endian.little);
+  data.setUint32(28, Mfcc.sampleRate * 2, Endian.little);
+  data.setUint16(32, 2, Endian.little);
+  data.setUint16(34, 16, Endian.little);
+  str(36, 'data');
+  data.setUint32(40, n * 2, Endian.little);
+  for (int i = 0; i < n; i++) {
+    final double v = 0.2 * math.sin(2 * math.pi * 220 * i / Mfcc.sampleRate);
+    data.setInt16(44 + i * 2, (v * 32767).round(), Endian.little);
+  }
+  return data.buffer.asUint8List();
 }

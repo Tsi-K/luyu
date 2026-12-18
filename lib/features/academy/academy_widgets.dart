@@ -379,6 +379,7 @@ class AcademyPageScaffold extends StatelessWidget {
     this.actions = const <Widget>[],
     this.maxWidth = AppLayout.contentMaxWidth,
     this.bottomBar,
+    this.embedded = false,
   });
 
   final String title;
@@ -388,6 +389,9 @@ class AcademyPageScaffold extends StatelessWidget {
   final List<Widget> children;
   final double maxWidth;
   final Widget? bottomBar;
+
+  /// 作为主框架的一级页时为 true：不显示返回键，标题与正文左边界对齐。
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -404,6 +408,7 @@ class AcademyPageScaffold extends StatelessWidget {
               eyebrow: eyebrow,
               actions: actions,
               maxWidth: maxWidth,
+              showBack: !embedded,
             ),
             Expanded(
               child: Center(
@@ -439,6 +444,7 @@ class AppBarLite extends StatelessWidget {
     this.eyebrow,
     this.actions = const <Widget>[],
     this.maxWidth = AppLayout.contentMaxWidth,
+    this.showBack = true,
   });
 
   final String title;
@@ -446,6 +452,7 @@ class AppBarLite extends StatelessWidget {
   final String? eyebrow;
   final List<Widget> actions;
   final double maxWidth;
+  final bool showBack;
 
   @override
   Widget build(BuildContext context) {
@@ -459,20 +466,22 @@ class AppBarLite extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpace.sm,
+            padding: EdgeInsets.fromLTRB(
+              showBack ? AppSpace.sm : AppSpace.page,
               AppSpace.sm,
               AppSpace.page,
               AppSpace.sm,
             ),
             child: Row(
               children: <Widget>[
-                IconButton(
-                  tooltip: context.t('common.backButton'),
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  icon: Icon(Icons.arrow_back_rounded, color: p.ink),
-                ),
-                const SizedBox(width: 2),
+                if (showBack) ...<Widget>[
+                  IconButton(
+                    tooltip: context.t('common.backButton'),
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: Icon(Icons.arrow_back_rounded, color: p.ink),
+                  ),
+                  const SizedBox(width: 2),
+                ],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

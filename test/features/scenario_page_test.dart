@@ -35,8 +35,14 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
-    // 从「课程」页进入岗位场景
-    await tester.tap(find.text('场景课'));
+    // 第二入口已换成通关；场景课仍从首页推荐区的「全部场景课」可达。
+    await tester.scrollUntilVisible(
+      find.text('全部场景课'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('全部场景课'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('岗位场景'));
     await tester.pumpAndSettle();

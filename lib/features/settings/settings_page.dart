@@ -18,6 +18,7 @@ import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_dialog.dart';
 import '../../design/widgets/app_frame.dart';
+import '../../design/widgets/font_picker.dart';
 
 import '../../design/widgets/section_header.dart';
 import '../../design/widgets/text_scale_picker.dart';
@@ -178,6 +179,29 @@ class SettingsPage extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpace.sm),
                         const TextScalePicker(showPreview: true),
+                      ],
+                    ),
+                  ),
+
+                  // --- 字体 -------------------------------------------------
+                  SectionHeader(
+                    title: context.t('font.title'),
+                    subtitle: context.t('font.subtitle'),
+                  ),
+                  AppCard(
+                    padding: const EdgeInsets.all(AppSpace.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          context.t('font.hint'),
+                          style: context.tt.bodySmall?.copyWith(
+                            color: p.inkSecondary,
+                            height: 1.6,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpace.md),
+                        const FontPicker(),
                       ],
                     ),
                   ),

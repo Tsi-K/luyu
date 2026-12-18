@@ -6,10 +6,11 @@
 
 ---
 
-## 1. 现状：首版零素材
+## 1. 现状总览（首版基线 → 当前）
 
-首版**不含任何图片、字体或音频文件**（`assets/` 目录尚未创建，`pubspec.yaml` 里的
-`assets:` / `fonts:` 段是注释状态）。所有视觉元素由代码绘制：
+下表保留首版「零素材」时的基线说明，方便理解各组件的替换入口；实际已接入的图片、
+示范音与 0.8.1 新增的 6 款离线 OFL 界面字体见 [`MATERIALS.md`](../MATERIALS.md)
+与 [`FONTS.md`](FONTS.md)，`assets/` 与 `pubspec.yaml` 已启用相应资源。
 
 | 视觉元素 | 现在的实现 | 替换入口 |
 | --- | --- | --- |
@@ -17,7 +18,7 @@
 | 品牌标记 | `BrandMark`（波浪 + 落日圆点 + 绿松石渐变） | 同上 |
 | 头像 | `AvatarMark`（首字母 + 色阶底） | 同上 |
 | 图标 | 内置 `Icons.*`（Apache 2.0，随树摇裁剪） | `lib/core/glyphs.dart` |
-| 字体 | 系统字族（`AppType.family = null`） | `lib/design/tokens.dart` |
+| 字体 | 系统默认 + 三语各 2 款随包 OFL 字体（`lib/design/app_fonts.dart`） | `assets/fonts/`、`pubspec.yaml`、`docs/FONTS.md` |
 
 好处：包体最小、Web 首屏最快、离线可用、没有版权风险。
 代价：封面辨识度靠色块，正式上线前建议至少补齐 §3 的 P0 三类。

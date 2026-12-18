@@ -1,6 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- 跟读练习需要录音；不上传，只在本机回放 -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- 离线识别模型首次使用时从网络下载到应用私有目录（release 包也只合并本清单；
+         debug/profile 清单里的 INTERNET 不会进入正式包）。 -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- 应用内更新：下载完成的 APK 交给系统安装器；Android 8+ 还需用户在系统设置中
+         为本应用开启「安装未知应用」。FileProvider 只暴露缓存目录下的 updates/。 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <application
         android:label="旅语 Luyu"
         android:name="${applicationName}"
@@ -32,6 +38,15 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
     <!-- Flutter 引擎所需的 text 处理查询（粘贴板/文本选择）；语音识别服务查询 -->
@@ -43,14 +58,15 @@
             <action android:name="android.intent.action.PROCESS_TEXT" />
             <data android:mimeType="text/plain" />
         </intent>
-    </queries>
-
-    <!-- Required to query activities that can process text, see:
-         https://developer.android.com/training/package-visibility and
-         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
-
-         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
-    <queries>
+        <!-- Android 11+ 包可见性：用于确认系统安装器可接收 APK。 -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/vnd.android.package-archive" />
+        </intent>
+        <!-- Required to query activities that can process text, see:
+             https://developer.android.com/training/package-visibility and
+             https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+             Used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

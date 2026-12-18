@@ -5,7 +5,7 @@ import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_side_rail.dart';
-import '../courses/courses_page.dart';
+import '../academy/academy_home_page.dart';
 import '../home/home_page.dart';
 import '../profile/account_sheet.dart';
 import '../profile/profile_page.dart';
@@ -60,9 +60,9 @@ class _AppShellState extends State<AppShell> {
         label: context.t('nav.home'),
       ),
       AppNavItem(
-        icon: Icons.menu_book_outlined,
-        activeIcon: Icons.menu_book_rounded,
-        label: context.t('nav.courses'),
+        icon: Icons.explore_outlined,
+        activeIcon: Icons.explore_rounded,
+        label: context.t('nav.academy'),
       ),
       AppNavItem(
         icon: Icons.insights_outlined,
@@ -80,7 +80,7 @@ class _AppShellState extends State<AppShell> {
       index: _index,
       children: const <Widget>[
         HomePage(),
-        CoursesPage(embedded: true),
+        AcademyHomePage(embedded: true),
         ProgressPage(embedded: true),
         ProfilePage(embedded: true),
       ],

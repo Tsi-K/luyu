@@ -33,6 +33,7 @@ class _RandomQaPageState extends State<RandomQaPage> {
   int _index = 0;
   int _round = 0;
   final Map<String, int> _scores = <String, int>{};
+  OralScore? _autoScore;
   final math.Random _random = math.Random();
   SpeechPlayer? _speech;
 
@@ -67,7 +68,9 @@ class _RandomQaPageState extends State<RandomQaPage> {
     }
     context.learning.markPractised(
       _task.id,
-      selfScore: _totalScore > 0 ? _totalScore : null,
+      selfScore: _totalScore > 0
+          ? _totalScore
+          : _autoScore?.outOf(_task.rubric.maxScore),
     );
     setState(() {
       if (_list.length > 1) {
@@ -77,6 +80,7 @@ class _RandomQaPageState extends State<RandomQaPage> {
       }
       _round += 1;
       _scores.clear();
+      _autoScore = null;
     });
   }
 
@@ -230,6 +234,14 @@ class _RandomQaPageState extends State<RandomQaPage> {
                   PracticeRecorder(
                     key: ValueKey<String>('qa-${task.id}-$_round'),
                     targetSeconds: OralScorer.expectedSeconds(task),
+                    task: task,
+                    onScore: (OralScore? score) {
+                      if (score == null || !mounted) {
+                        return;
+                      }
+                      context.learning.recordFollowScore(task.id, score.overall);
+                      setState(() => _autoScore = score);
+                    },
                   ),
                   const SizedBox(height: AppSpace.sm),
                   Align(

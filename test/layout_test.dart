@@ -9,6 +9,11 @@ import 'package:luyu/design/widgets/app_card.dart';
 import 'package:luyu/design/widgets/app_chrome.dart';
 import 'package:luyu/design/widgets/app_frame.dart';
 import 'package:luyu/design/widgets/app_side_rail.dart';
+import 'package:luyu/features/academy/academy_home_page.dart';
+import 'package:luyu/features/academy/academy_widgets.dart';
+import 'package:luyu/features/courses/courses_page.dart';
+import 'package:luyu/features/handover/ayou_companion.dart';
+import 'package:luyu/features/handover/shift_desk_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 响应式冒烟 + 对齐测试。
@@ -117,49 +122,117 @@ void main() {
     );
     expect(homeScrollable, findsWidgets);
 
-    // ---- 3. 场景课程列表 ----------------------------------------------
+    // ---- 3. 主导航第二入口：南洋通关 · 阿游伴学 --------------------------
     await tester.tap(
-      find.descendant(of: nav, matching: find.text('场景课')),
+      find.descendant(of: nav, matching: find.text('通关')),
     );
     await tester.pumpAndSettle();
+    expect(find.byType(AcademyHomePage), findsOneWidget);
+    expect(find.text('南洋通关'), findsWidgets);
     expect(
-      find.descendant(of: find.byType(AppTopBar), matching: find.text('场景课')),
-      findsOneWidget,
+      find.descendant(
+        of: find.byType(AcademyHomePage),
+        matching: find.text('阿游伴学'),
+      ),
+      findsWidgets,
     );
     final double contentLeft = pageLeftFor(
       viewport,
-      maxWidth: AppLayout.contentMaxWidth,
+      maxWidth: 1040,
       rail: expectRail,
     );
     expect(
-      tester.getTopLeft(find.byType(AppTopBar)).dx,
+      tester.getTopLeft(find.byType(AppBarLite)).dx,
       moreOrLessEquals(expectRail ? AppLayout.sideRailWidth : 0),
       reason: '顶栏应从内容区左边缘铺到右边缘',
     );
     expect(
       tester
           .getTopLeft(find.descendant(
-            of: find.byType(AppTopBar),
-            matching: find.text('场景课'),
+            of: find.byType(AppBarLite),
+            matching: find.text('南洋通关'),
           ))
           .dx,
       moreOrLessEquals(contentLeft),
-      reason: '课程页标题左边界应与正文一致',
+      reason: '通关一级页标题左边界应与正文一致',
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey<String>('academy.hero'))).dx,
+      moreOrLessEquals(contentLeft),
+      reason: '通关一级页首卡左边界应与标题一致，不允许出现缺口',
+    );
+    expect(
+      find.descendant(
+        of: find.byType(AcademyHomePage),
+        matching: find.byIcon(Icons.arrow_back_rounded),
+      ),
+      findsNothing,
+      reason: '作为主导航一级页时不显示返回箭头',
+    );
+    expect(find.byType(AyouMascot), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('academy.mapLink')), findsOneWidget);
+
+    // 从创新学习主场一步进入双线通关图，再返回 tab。
+    await tester.tap(find.byKey(const ValueKey<String>('academy.mapLink')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ShiftDeskPage), findsOneWidget);
+    await goBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.byType(AcademyHomePage), findsOneWidget);
+
+    // ---- 4. 原「场景课」仍可从首页推荐区直达 -----------------------------
+    await tester.tap(find.descendant(of: nav, matching: find.text('首页')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('全部场景课'),
+      320,
+      scrollable: find
+          .descendant(
+            of: find.byType(AppScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('全部场景课'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CoursesPage), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppTopBar),
+        matching: find.text('场景课'),
+      ),
+      findsOneWidget,
+    );
+    final double courseLeft = pageLeftFor(
+      viewport,
+      maxWidth: AppLayout.contentMaxWidth,
+      rail: false,
+    );
+    expect(
+      tester.getTopLeft(find.byType(AppTopBar)).dx,
+      moreOrLessEquals(0),
+      reason: '场景课作为独立页面推入时从屏幕左缘铺满',
     );
     expect(
       tester.getTopLeft(find.byType(AppCard).first).dx,
-      moreOrLessEquals(contentLeft),
-      reason: '课程卡片（含封面）左边界应与标题一致，不允许出现缺口',
+      moreOrLessEquals(courseLeft),
+      reason: '场景课卡片左边界应与正文一致',
     );
+    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
 
-    // ---- 4. 场景对话学习 ----------------------------------------------
+    // 从场景课进入情景对话，再逐级返回主框架。
     await tester.tap(find.byType(AppCard).first);
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
 
-    // 回到场景课列表（导航仍在，可直接切页签）。
     await goBack(tester);
     await tester.pumpAndSettle();
+    expect(find.byType(CoursesPage), findsOneWidget);
+    await goBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.byType(AppSideRail), expectRail ? findsOneWidget : findsNothing);
+    expect(find.byType(AppBottomNav), expectRail ? findsNothing : findsOneWidget);
 
     // ---- 5. 学习进度 --------------------------------------------------
     await tester.tap(find.descendant(of: nav, matching: find.text('进度')));

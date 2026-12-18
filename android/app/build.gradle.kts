@@ -57,3 +57,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // FileProvider：应用内更新把下载到 cache/updates 的 APK 以 content:// 临时授权给系统安装器。
+    implementation("androidx.core:core:1.13.1")
+}

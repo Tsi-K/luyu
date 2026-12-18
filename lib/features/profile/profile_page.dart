@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/account.dart';
 import 'account_sheet.dart';
+import 'update_dialog.dart';
 import '../../core/app_meta.dart';
 import '../../core/level_guide.dart';
-import '../../core/update_checker.dart';
 import '../../data/mock_data.dart';
 
 import '../../core/app_language.dart';
@@ -586,112 +585,7 @@ class ProfilePage extends StatelessWidget {
   Future<void> _openUpdateDialog(BuildContext context) {
     return showDialog<void>(
       context: context,
-      builder: (BuildContext ctx) => const _UpdateDialog(),
-    );
-  }
-}
-
-/// 「检查更新」：比较 GitHub Releases 最新 tag 与 [AppMeta.version]。
-///
-/// 原生端给出对应安装包直链；网页版没有可替换的包，只提示刷新或下载 zip。
-class _UpdateDialog extends StatefulWidget {
-  const _UpdateDialog();
-
-  @override
-  State<_UpdateDialog> createState() => _UpdateDialogState();
-}
-
-class _UpdateDialogState extends State<_UpdateDialog> {
-  late final Future<ReleaseInfo?> _future = UpdateChecker().latest();
-
-  Future<void> _open(String url) async {
-    final Uri uri = Uri.parse(url);
-    final bool ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(url)),
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    final UpdatePlatform platform = detectUpdatePlatform();
-    return AlertDialog(
-      title: Text(context.t('update.title')),
-      content: FutureBuilder<ReleaseInfo?>(
-        future: _future,
-        builder: (BuildContext context, AsyncSnapshot<ReleaseInfo?> snap) {
-          if (snap.connectionState == ConnectionState.waiting) {
-            return const SizedBox(
-              height: 72,
-              child: Center(child: CircularProgressIndicator()),
-            );
-          }
-          final ReleaseInfo? info = snap.data;
-          if (info == null) {
-            return Text(
-              context.t('update.unreachable'),
-              style: context.tt.bodyMedium?.copyWith(color: p.inkSecondary),
-            );
-          }
-          final bool newer = compareVersions(info.version, AppMeta.version) > 0;
-          final String? download = info.downloadFor(platform);
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                '${context.t('update.current')} v${AppMeta.version}',
-                style: context.tt.bodySmall?.copyWith(color: p.inkMuted),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                newer
-                    ? '${context.t('update.latest')} v${info.version}'
-                    : context.t('update.upToDate'),
-                style: context.tt.titleSmall,
-              ),
-              if (info.notes.trim().isNotEmpty) ...<Widget>[
-                const SizedBox(height: AppSpace.sm),
-                Text(
-                  info.notes.trim(),
-                  maxLines: 5,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.tt.bodySmall?.copyWith(color: p.inkSecondary),
-                ),
-              ],
-              if (newer && download == null) ...<Widget>[
-                const SizedBox(height: AppSpace.sm),
-                Text(
-                  context.t('update.webHint'),
-                  style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-                ),
-              ],
-            ],
-          );
-        },
-      ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => _open(AppMeta.releasesUrl),
-          child: Text(context.t('update.openReleases')),
-        ),
-        FutureBuilder<ReleaseInfo?>(
-          future: _future,
-          builder: (BuildContext context, AsyncSnapshot<ReleaseInfo?> snap) {
-            final ReleaseInfo? info = snap.data;
-            final bool newer = info != null &&
-                compareVersions(info.version, AppMeta.version) > 0;
-            final String? url = info?.downloadFor(detectUpdatePlatform());
-            return FilledButton(
-              onPressed: newer && url != null ? () => _open(url) : null,
-              child: Text(context.t('update.download')),
-            );
-          },
-        ),
-      ],
+      builder: (BuildContext ctx) => const UpdateDialog(),
     );
   }
 }

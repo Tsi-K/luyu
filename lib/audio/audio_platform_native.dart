@@ -9,6 +9,7 @@ import 'package:record/record.dart';
 
 import 'audio_fake.dart';
 import 'audio_port.dart';
+import 'windows_speech.dart';
 
 /// ============================================================================
 /// Android / iOS / Windows / macOS / Linux 的原生实现
@@ -272,8 +273,22 @@ class _NativeRecorder implements RecorderPort {
 }
 
 class _NativeSpeech implements SpeechPlayer {
+  _NativeSpeech() {
+    // Windows 桌面不实例化 flutter_tts：其 4.2.5 的 WinRT 分支在
+    // awaitSpeakCompletion(true) 后调用 stop() 会空指针崩溃（0xC0000005）。
+    // 改为系统 PowerShell + System.Speech 子进程朗读，见 windows_speech.dart。
+    if (!kIsWeb && Platform.isWindows) {
+      _windowsSpeech = WindowsSpeechBackend(
+        onPlayingChanged: (bool value) {
+          _playing.value = value;
+        },
+      );
+    }
+  }
+
   FlutterTts? _tts;
   AudioPlayer? _player;
+  WindowsSpeechBackend? _windowsSpeech;
   bool _init = false;
   final ValueNotifier<bool> _playing = ValueNotifier<bool>(false);
   int _token = 0;
@@ -289,7 +304,7 @@ class _NativeSpeech implements SpeechPlayer {
   }
 
   Future<void> _ensureTts() async {
-    if (_init) {
+    if (_init || _windowsSpeech != null) {
       return;
     }
     _init = true;
@@ -308,6 +323,16 @@ class _NativeSpeech implements SpeechPlayer {
 
   @override
   Future<void> speak(String text, {double rate = 1.0}) async {
+    final WindowsSpeechBackend? windows = _windowsSpeech;
+    if (windows != null) {
+      final String clean = text.trim();
+      if (clean.isEmpty) {
+        return;
+      }
+      await stop();
+      await windows.speak(clean, rate: rate);
+      return;
+    }
     await _ensureTts();
     await stop();
     // stop() 自己会递增 _token；令牌必须在它之后取，否则自然播完时
@@ -371,6 +396,9 @@ class _NativeSpeech implements SpeechPlayer {
     }
     try {
       await _tts?.stop();
+    } on Object {}
+    try {
+      await _windowsSpeech?.stop();
     } on Object {}
     try {
       await _player?.stop();

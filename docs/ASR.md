@@ -111,6 +111,23 @@ hf-mirror 仅约 14 s 完成。面向中国大陆用户时 hf-mirror 是否稳�
 - 目录：`getApplicationSupportDirectory()/asr_models/<modelId>/`
   （Windows 通常为 `%APPDATA%\Luyu\Luyu\asr_models\...`，由 path_provider 决定；
   写到用户可写的数据目录，不写安装目录）。
+- **Android 权限（0.8.1 修复）**：正式包只合并 `android/app/src/main/AndroidManifest.xml`，
+  此前 `INTERNET` 只写在 debug / profile 清单里，导致 release 包点下载必然网络失败。
+  现已在主清单声明 `INTERNET` 与既有的 `RECORD_AUDIO`；模型写入应用私有支持目录，
+  不需要外部存储权限。`test/audio/android_manifest_permissions_test.dart` 静态守住该前提。
+- **TLS / 明文策略**：内置下载源全部为 HTTPS；`IoAsrModelStore` 拒绝非本机回环的
+  `http://` 下载源并给出明确原因（Android 9+ 默认禁止明文流量，未开启全局
+  `usesCleartextTraffic`）。自建镜像 `LUYU_ASR_MIRROR` 必须是 HTTPS；
+  仅 `localhost` / `127.0.0.1` / `::1` 允许 HTTP（供本地测试服务器）。
+- **超时、重定向与错误分类**：等待响应头 30 s、数据块间静默 45 s 超时后换下一个源；
+  自动跟随最多 5 次重定向（hf-mirror 的 307 → resolve-cache 已验证）；网络错误 /
+  非 200 / 大小或 SHA-256 不符按源回退；磁盘满、目录不可写、重命名失败等
+  `FileSystemException` 直接归为 `storage`，不再误当网络错误去重试其它源。
+- **并发与取消（0.8.1 加固）**：取消令牌每 150 ms 轮询一次，卡在连接 / 响应头 / 数据流时
+  会主动 abort 请求并强制关闭 client，及时清理自己的 `.part`；`OnDeviceRecognizer`
+  取消后只允许一个「等旧任务收尾再重试」的排队请求，等待期间再次取消会撤销它，
+  连续点击不会并行下载；下载进行中删除模型会先取消并等旧任务收尾再删目录；
+  `dispose()` 也会等旧下载清理完成。
 - 流式写盘：不把 82–240 MB 读进内存；每次尝试用唯一临时名
   `<文件名>.<微秒>.part`，边写边用 `crypto` 做 SHA-256，长度与摘要都匹配后才删除旧
   文件并重命名为正式文件；失败/取消时在 `finally` 里只删自己的 `.part`。
@@ -185,8 +202,14 @@ hf-mirror 仅约 14 s 完成。面向中国大陆用户时 hf-mirror 是否稳�
   后不补空格。模型给出的标点原样保留。
 - `PracticeRecorder` 新增可选 `ValueChanged<String>? onTranscript`：识别文字每次实际
   变化时回调（清空为 `''`；部分结果与终稿都会回调；相同值不重复），供上层如语音
-  挑战页做关键词覆盖参考，不参与评分、不入学习记录。`RecognizerPort` 接口未变，
-  端侧通过额外的 `ClipRecognizer` 接口接入。
+  挑战页做关键词覆盖参考，不写入学习记录。`RecognizerPort` 接口未变，端侧通过额外的
+  `ClipRecognizer` 接口接入。
+- **0.8.1 起识别文字参与口语/讲解/跟读参考分**：`PracticeRecorder` 与 `OralTaskPage`
+  会把终稿文字交给 `OralScorer`，按拼音对齐统计内容覆盖、漏词/错词/冗余；`FollowReadBar`
+  会等端侧 ASR 终稿后把文字交给重建的 `FollowScorer`（读音内容 50% + 校准声学相似
+  20% + 流利 30%）。没有可用文字（未下载模型、识别失败、识别为空、开关关闭）时只给
+  声学/流利估算并封顶、标低可信，读音内容显示「本次未测」，不伪造内容分，也不把
+  未测伪装成 0 发音；录音回放始终保留。详见 `docs/scoring.md`。
 
 ## 6. 实际验证证据（2026-12-18，Windows 11 本机）
 
@@ -289,6 +312,33 @@ Flutter 3.50.1 / Dart 3.14.0；Chrome 159.0.8154.108（headless）；Python 3.12
   `follow_read_clip_asr_test.dart` 2 例均保持通过，合并后的 academy 流程用例
   也覆盖了端侧转写回填与语音挑战打卡。
 
+### 6.6 0.8.1 增量验证（2026-12-18）
+
+- `test/audio/android_manifest_permissions_test.dart`：先红（主清单缺 `INTERNET`）后绿；
+  断言 release 唯一合并的主清单同时声明 `INTERNET` 与 `RECORD_AUDIO`。
+- `test/audio/asr_model_store_io_test.dart` 新增 5 例：下载中途对端卡住时取消须在
+  1.5 s 内抛 `cancelled` 并清理 `.part`；首个源只连不回响应头按超时切换下一源；
+  307 重定向跟随；落盘重命名失败归 `storage` 且不重试其它源；非回环明文 `http://`
+  下载源被拒绝并要求 HTTPS。全部本地 `HttpServer`，不依赖外网。
+- `test/audio/on_device_recognizer_test.dart` 新增 3 例：等待旧任务收尾时再次取消会
+  撤销排队重试（旧实现会在取消后偷偷启动）；连续两次重试只发起一个下载
+  （`maxActiveDownloads == 1`）；下载中删除会等旧任务收尾再删（`removeCalls` 在
+  cleanup 完成前保持 0）。
+- 真实网络探针（Windows 本机 Dart `HttpClient`，非 Android 真机）：hf-mirror
+  `tokens.txt` 307 → 200（1 次重定向，约 1.8 s），huggingface.co 直接 200（约 1.5 s），
+  两者 TLS 校验通过；仅证明下载源与 Dart TLS 可用，不替代 Android 真机/CI 验证。
+- 口语评分/UI：`test/audio/oral_scorer_test.dart` 14 例；`oral_auto_score_test.dart`
+  4 例（含「完成查看示范后保留识别文字、回放与评分」与「识别失败不拿部分文字冒充终稿」）；
+  `oral_result_card_test.dart` 3 例；`practice_pages_test.dart`
+  新增讲解练习接入同类评分与无模型降级 2 例；`follow_read_clip_asr_test.dart`
+  新增「播示范后保留识别与回放」「ASR 命中目标 + 声学差异大仍 ≥80」「等终稿再评分」
+  「无模型/识别关闭降级」等 4 例；`follow_result_card_test.dart` 4 例；
+  `score_result_card_test.dart` 5 例。
+- 跟读评分重建（`test/audio/follow_scorer_test.dart` 9 例，先红后绿）：正确识别目标句 +
+  原始 MFCC 距离很大仍 ≥80；念错内容即使声学满分也不高分；同音字不算错、漏字/冗余计数；
+  无 ASR（null/空/仅填充词）内容未测、综合封顶 60；同一录音不同参考 `durationMs` 同分；
+  长停顿拉低流利；旧参数化兼容；短/坏 WAV 报错；全程无声 0 分并提示。
+
 ## 7. 已知限制与剩余依赖
 
 1. **平台未实测**：Flutter Windows exe、Android APK、iOS/macOS/Linux 上的实际加载与
@@ -311,7 +361,9 @@ Flutter 3.50.1 / Dart 3.14.0；Chrome 159.0.8154.108（headless）；Python 3.12
    与结果交付前生效。
 6. **准确率未做 WER 评测**：只在仓库标准测试音与一条假麦克风录音上验证了「能正确
    出字」；马来西亚口音普通话、嘈杂现场、马来语混说、专业术语的 WER、幻觉率均未
-   测量。SenseVoice 固定 `zh` + ITN，不支持马来语；识别文字仅作参考、不参与评分。
+   测量。SenseVoice 固定 `zh` + ITN，不支持马来语。0.8.1 起识别文字参与口语 /
+   讲解参考分（拼音对齐 + 关键词覆盖），因此 ASR 误差会直接影响内容维度；评分器
+   只容忍同音 / 近音误差，并在结果卡标出漏词、错词、冗余与可信度，不宣称等同考试。
 7. **没有用真人麦克风**：E2E 用的是 Chrome 假音频输入；权限弹窗、蓝牙耳机、设备
    切换与真机音频焦点需真机确认（录音链路沿用 0.5.x 的既有实现）。
 8. **模型许可与再分发**：模型从公开仓库按需下载，未打包进仓库或安装包；若要改为

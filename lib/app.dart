@@ -210,8 +210,18 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
     return MaterialApp(
       title: '旅语 Luyu',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.forPreset(_settings.themePreset, Brightness.light),
-      darkTheme: AppTheme.forPreset(_settings.themePreset, Brightness.dark),
+      theme: AppTheme.forPreset(
+        _settings.themePreset,
+        Brightness.light,
+        fontFamily: _settings.activeFontFamily,
+        fontFamilyFallback: _settings.activeFontFallbacks,
+      ),
+      darkTheme: AppTheme.forPreset(
+        _settings.themePreset,
+        Brightness.dark,
+        fontFamily: _settings.activeFontFamily,
+        fontFamilyFallback: _settings.activeFontFallbacks,
+      ),
       themeMode: _settings.themeMode,
       navigatorObservers: <NavigatorObserver>[_audioObserver],
       scrollBehavior: const AppScrollBehavior(),

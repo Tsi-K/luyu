@@ -30,6 +30,8 @@ class _FakeStore implements AsrModelStore {
 
   int downloadCalls = 0;
   int removeCalls = 0;
+  int activeDownloads = 0;
+  int maxActiveDownloads = 0;
 
   @override
   Future<bool> isInstalled(AsrModelSpec spec) async =>
@@ -56,6 +58,23 @@ class _FakeStore implements AsrModelStore {
     required bool Function() isCancelled,
   }) async {
     downloadCalls++;
+    activeDownloads++;
+    if (activeDownloads > maxActiveDownloads) {
+      maxActiveDownloads = activeDownloads;
+    }
+    try {
+      return await _download(spec,
+          onProgress: onProgress, isCancelled: isCancelled);
+    } finally {
+      activeDownloads--;
+    }
+  }
+
+  Future<AsrInstalledModel> _download(
+    AsrModelSpec spec, {
+    required void Function(int received, int total) onProgress,
+    required bool Function() isCancelled,
+  }) async {
     final int call = downloadCalls;
     if (slowFirstCancel && call == 1) {
       firstCallStarted ??= Completer<void>();
@@ -445,6 +464,100 @@ void main() {
     await recognizer.removeModel('paraformer-small');
     expect(store.installed.contains('paraformer-small'), isFalse);
     expect(recognizer.isInstalled('paraformer-small'), isFalse);
+    expect(recognizer.status.value.failure, AsrFailureKind.noModel);
+  });
+
+  test('取消后排队等旧任务收尾时再点取消：排队的重试不会偷偷启动', () async {
+    final _FakeStore store = _FakeStore()
+      ..slowFirstCancel = true
+      ..cleanupGate = Completer<void>();
+    store.firstCallStarted = Completer<void>();
+    final _FakeEngine engine = _FakeEngine();
+    final OnDeviceRecognizer recognizer = OnDeviceRecognizer(
+      store: store,
+      engine: engine,
+      configStore: MemoryJsonStore(),
+    );
+    final Future<void> first = recognizer.downloadModel('paraformer-small');
+    await store.firstCallStarted!.future;
+    await recognizer.cancel();
+    expect(recognizer.status.value.failure, AsrFailureKind.cancelled);
+
+    final Future<void> retry = recognizer.downloadModel('paraformer-small');
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    expect(recognizer.status.value.phase, AsrPhase.preparing);
+    expect(store.downloadCalls, 1);
+
+    // 旧任务还在清理 .part：此时用户再次取消，排队的重试必须一并撤销。
+    await recognizer.cancel();
+    expect(recognizer.status.value.failure, AsrFailureKind.cancelled);
+    expect(recognizer.status.value.busy, isFalse);
+
+    store.cleanupGate!.complete();
+    await first;
+    await retry;
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(store.downloadCalls, 1);
+    expect(store.maxActiveDownloads, 1);
+    expect(recognizer.isInstalled('paraformer-small'), isFalse);
+    expect(engine.loadCalls, 0);
+    expect(recognizer.status.value.failure, AsrFailureKind.cancelled);
+  });
+
+  test('取消后连续点两次重试：只发起一个新下载，不会并行写同一模型', () async {
+    final _FakeStore store = _FakeStore()
+      ..slowFirstCancel = true
+      ..cleanupGate = Completer<void>();
+    store.firstCallStarted = Completer<void>();
+    final _FakeEngine engine = _FakeEngine();
+    final OnDeviceRecognizer recognizer = OnDeviceRecognizer(
+      store: store,
+      engine: engine,
+      configStore: MemoryJsonStore(),
+    );
+    final Future<void> first = recognizer.downloadModel('paraformer-small');
+    await store.firstCallStarted!.future;
+    await recognizer.cancel();
+
+    final Future<void> retry1 = recognizer.downloadModel('paraformer-small');
+    final Future<void> retry2 = recognizer.downloadModel('paraformer-small');
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    expect(store.downloadCalls, 1);
+    expect(recognizer.status.value.busy, isTrue);
+
+    store.cleanupGate!.complete();
+    await Future.wait<void>(<Future<void>>[first, retry1, retry2]);
+    expect(store.downloadCalls, 2);
+    expect(store.maxActiveDownloads, 1);
+    expect(recognizer.isInstalled('paraformer-small'), isTrue);
+    expect(recognizer.status.value.phase, AsrPhase.ready);
+  });
+
+  test('下载进行中删除模型：先取消并等旧任务收尾，再删除目录', () async {
+    final _FakeStore store = _FakeStore()
+      ..slowFirstCancel = true
+      ..cleanupGate = Completer<void>();
+    store.firstCallStarted = Completer<void>();
+    final _FakeEngine engine = _FakeEngine();
+    final OnDeviceRecognizer recognizer = OnDeviceRecognizer(
+      store: store,
+      engine: engine,
+      configStore: MemoryJsonStore(),
+    );
+    final Future<void> download = recognizer.downloadModel('paraformer-small');
+    await store.firstCallStarted!.future;
+
+    final Future<void> removal = recognizer.removeModel('paraformer-small');
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    // 旧下载还在清理 .part：删除不能抢跑，否则会和下载互相删文件。
+    expect(store.removeCalls, 0);
+
+    store.cleanupGate!.complete();
+    await download;
+    await removal;
+    expect(store.removeCalls, 1);
+    expect(recognizer.isInstalled('paraformer-small'), isFalse);
+    expect(engine.loadCalls, 0);
     expect(recognizer.status.value.failure, AsrFailureKind.noModel);
   });
 }

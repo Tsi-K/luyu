@@ -30,6 +30,7 @@ class ReleaseInfo {
     required this.pageUrl,
     required this.notes,
     required this.assets,
+    this.digests = const <String, String>{},
   });
 
   final String tag;
@@ -39,6 +40,10 @@ class ReleaseInfo {
   /// 文件名 → 下载地址。
   final Map<String, String> assets;
 
+  /// 文件名 → SHA-256（十六进制）。GitHub Release API 提供 `digest` 字段时才有；
+  /// 旧资产或自建镜像缺省为空。下载后用于完整性校验，签名与包名仍由原生检查。
+  final Map<String, String> digests;
+
   /// `v0.1.2` → `0.1.2`，方便直接显示与比较。
   String get version => tag.startsWith('v') ? tag.substring(1) : tag;
 
@@ -47,6 +52,7 @@ class ReleaseInfo {
     final Object? list =
         rawAssets is Map<String, Object?> ? rawAssets['nodes'] : rawAssets;
     final Map<String, String> assets = <String, String>{};
+    final Map<String, String> digests = <String, String>{};
     if (list is List<Object?>) {
       for (final Object? item in list) {
         if (item is! Map<String, Object?>) {
@@ -56,6 +62,10 @@ class ReleaseInfo {
         final String? url = item['browser_download_url'] as String?;
         if (name != null && url != null) {
           assets[name] = url;
+          final String? digest = item['digest'] as String?;
+          if (digest != null && digest.toLowerCase().startsWith('sha256:')) {
+            digests[name] = digest.substring('sha256:'.length).toLowerCase();
+          }
         }
       }
     }
@@ -64,7 +74,18 @@ class ReleaseInfo {
       pageUrl: (json['html_url'] as String?) ?? AppMeta.releasesUrl,
       notes: ((json['body'] as String?) ?? '').trim(),
       assets: assets,
+      digests: digests,
     );
+  }
+
+  /// 某个下载地址对应的期望 SHA-256；发布资产没有摘要时返回 null。
+  String? sha256ForUrl(String url) {
+    for (final MapEntry<String, String> entry in assets.entries) {
+      if (entry.value == url) {
+        return digests[entry.key];
+      }
+    }
+    return null;
   }
 
   /// 找当前平台对应的安装包；网页版没有可替换的包，返回 null。

@@ -290,7 +290,7 @@ class HomePage extends StatelessWidget {
         SectionHeader(
           title: context.t('home.recommend'),
           subtitle: context.t('board.dialogue.kicker'),
-          actionLabel: context.t('common.viewAll'),
+          actionLabel: context.t('home.sceneCourses'),
           onAction: () => Routes.openCourses(context),
         ),
         SizedBox(
@@ -1345,7 +1345,7 @@ class _AcademyHomeCard extends StatelessWidget {
                               context,
                               fg,
                               Icons.grid_view_rounded,
-                              '打开通关图 · 八岗五站',
+                              '打开双线通关图 · 八岗五站',
                             ),
                           ),
                           GestureDetector(

@@ -49,6 +49,7 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
   String? _playingSentenceId;
   SpeechPlayer? _speech;
   final Map<String, int> _scores = <String, int>{};
+  OralScore? _autoScore;
 
   List<OralTask> get _list => _tasks ?? const <OralTask>[];
 
@@ -99,7 +100,9 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
   void _save({bool next = false}) {
     context.learning.markPractised(
       _task.id,
-      selfScore: _totalScore > 0 ? _totalScore : null,
+      selfScore: _totalScore > 0
+          ? _totalScore
+          : _autoScore?.outOf(_task.rubric.maxScore),
     );
     if (!next) {
       return;
@@ -110,6 +113,7 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
       }
       _round += 1;
       _scores.clear();
+      _autoScore = null;
       _playingSentenceId = null;
     });
   }
@@ -120,6 +124,7 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
       _index = i;
       _round += 1;
       _scores.clear();
+      _autoScore = null;
       _playingSentenceId = null;
     });
   }
@@ -264,6 +269,14 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
                   PracticeRecorder(
                     key: ValueKey<String>('gp-${task.id}-$_round'),
                     targetSeconds: expected,
+                    task: task,
+                    onScore: (OralScore? score) {
+                      if (score == null || !mounted) {
+                        return;
+                      }
+                      context.learning.recordFollowScore(task.id, score.overall);
+                      setState(() => _autoScore = score);
+                    },
                   ),
                   const SizedBox(height: AppSpace.lg),
                   if (script != null) ...<Widget>[

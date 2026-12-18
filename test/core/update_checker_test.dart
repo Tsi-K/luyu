@@ -67,6 +67,28 @@ void main() {
         endsWith('luyu-windows-setup.exe'),
       );
     });
+
+    test('解析 Release 资产 digest 并可按下载地址取回 SHA-256', () {
+      final Map<String, Object?> json = _release(tag: 'v0.8.2');
+      json['assets'] = <Object?>[
+        <String, Object?>{
+          'name': 'luyu-android.apk',
+          'browser_download_url': 'https://example.com/luyu-android.apk',
+          'digest': 'sha256:${List<String>.filled(32, 'AB').join()}',
+        },
+        <String, Object?>{
+          'name': 'luyu-web.zip',
+          'browser_download_url': 'https://example.com/luyu-web.zip',
+        },
+      ];
+      final ReleaseInfo info = ReleaseInfo.fromGitHubJson(json);
+      expect(
+        info.sha256ForUrl('https://example.com/luyu-android.apk'),
+        List<String>.filled(32, 'ab').join(),
+      );
+      expect(info.sha256ForUrl('https://example.com/luyu-web.zip'), isNull);
+      expect(info.sha256ForUrl('https://example.com/other.apk'), isNull);
+    });
   });
 
   group('UpdateChecker', () {

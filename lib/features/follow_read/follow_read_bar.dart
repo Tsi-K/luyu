@@ -19,6 +19,9 @@ import '../../design/tokens.dart';
 import '../../design/widgets/asr_status_line.dart';
 import '../../design/widgets/playing_bars.dart';
 import '../../design/widgets/app_card.dart';
+import 'widgets/follow_result_card.dart';
+
+export 'widgets/follow_result_card.dart' show FollowResultCard;
 
 /// ============================================================================
 /// 跟读条：示范音 → 录音 → 回放 → 自评
@@ -202,23 +205,31 @@ class _FollowReadBarState extends State<FollowReadBar> {
       if (clip != null) {
         context.learning.recordFollowRead(seconds: _seconds);
       }
+      final bool recognitionEnabled = context.settings.recognitionEnabled;
       setState(() {
         _clip = clip;
         _grade = null;
         _score = null;
         _scoringFailed = false;
+        _scoring = clip != null && clip.bytes.isNotEmpty;
         _asrStarted = false;
         _asrListening = false;
-        if (finalText != null && finalText.trim().isNotEmpty) {
+        if (clipAsr == null &&
+            finalText != null &&
+            finalText.trim().isNotEmpty) {
           _transcript = finalText.trim();
         }
       });
-      if (clip != null && clip.bytes.isNotEmpty) {
-        unawaited(_runScore(clip));
-      }
-      if (clipAsr != null && clip != null) {
-        // 端侧识别：录音已落成 WAV，先让回放 / 评分跑起来，再离线转写回填。
-        unawaited(_transcribeClip(clipAsr, clip, session));
+      if (clip != null) {
+        // 先等端侧 ASR 终稿（或旧识别器结果），再把文字交给评分器合并评分；
+        // 无模型 / 失败 / 识别关闭时传 null，降级为仅声学估算，不阻塞回放。
+        unawaited(_finishAttempt(
+          clip: clip,
+          clipAsr: clipAsr,
+          session: session,
+          finalText: finalText,
+          recognitionEnabled: recognitionEnabled,
+        ));
       }
       return;
     }
@@ -269,6 +280,7 @@ class _FollowReadBarState extends State<FollowReadBar> {
       _grade = null;
       _score = null;
       _scoringFailed = false;
+      _scoring = false;
       _transcript = '';
       _asrAttempted = false;
       _asrStarted = false;
@@ -355,7 +367,8 @@ class _FollowReadBarState extends State<FollowReadBar> {
   }
 
   /// 把录好的 WAV 交给端侧模型离线转写：先部分结果、后终稿，都回填到面板。
-  Future<void> _transcribeClip(
+  /// 返回终稿文字；失败、取消或没有识别到文字时返回 null（不拿部分结果冒充终稿）。
+  Future<String?> _transcribeClip(
     ClipRecognizer recognizer,
     RecordingClip clip,
     int session,
@@ -378,24 +391,72 @@ class _FollowReadBarState extends State<FollowReadBar> {
       text = null;
     }
     if (!mounted || session != _session) {
-      return;
+      return null;
     }
+    final String trimmed = text?.trim() ?? '';
     setState(() {
       _asrAttempted = true;
       _asrListening = false;
-      if (text != null && text.trim().isNotEmpty) {
-        _transcript = text.trim();
+      if (trimmed.isNotEmpty) {
+        _transcript = trimmed;
       }
     });
+    return trimmed.isEmpty ? null : trimmed;
   }
 
-  Future<void> _runScore(RecordingClip clip) async {
-    setState(() {
-      _scoring = true;
-      _scoringFailed = false;
-    });
+  /// 录音结束后统一收口：等 ASR 终稿 → 合并评分 → 回填结果；全程保留回放。
+  Future<void> _finishAttempt({
+    required RecordingClip clip,
+    required ClipRecognizer? clipAsr,
+    required int session,
+    required String? finalText,
+    required bool recognitionEnabled,
+  }) async {
+    String? transcript;
+    if (recognitionEnabled) {
+      if (clipAsr != null) {
+        transcript = await _transcribeClip(clipAsr, clip, session);
+        if (!mounted || session != _session) {
+          return;
+        }
+      } else {
+        final String candidate = finalText != null && finalText.trim().isNotEmpty
+            ? finalText.trim()
+            : _transcript.trim();
+        transcript = candidate.isEmpty ? null : candidate;
+      }
+    }
+    if (!mounted || session != _session) {
+      return;
+    }
+    if (clip.bytes.isEmpty) {
+      if (_scoring) {
+        setState(() => _scoring = false);
+      }
+      return;
+    }
+    await _runScore(clip, transcript, session);
+  }
+
+  Future<void> _runScore(
+    RecordingClip clip,
+    String? transcript,
+    int session,
+  ) async {
+    if (!mounted || session != _session) {
+      return;
+    }
+    if (!_scoring) {
+      setState(() {
+        _scoring = true;
+        _scoringFailed = false;
+      });
+    }
     try {
       final ReferenceFeatures features = await ReferenceFeatures.load();
+      if (!mounted || session != _session) {
+        return;
+      }
       final String target = widget.target.trim();
       String? mediaId = widget.mediaId;
       if (mediaId == null || mediaId.isEmpty) {
@@ -410,7 +471,7 @@ class _FollowReadBarState extends State<FollowReadBar> {
       final ReferenceItem? item =
           mediaId == null ? null : features.items[mediaId];
       if (item == null) {
-        if (mounted) {
+        if (mounted && session == _session) {
           setState(() {
             _scoring = false;
             _scoringFailed = true;
@@ -421,22 +482,22 @@ class _FollowReadBarState extends State<FollowReadBar> {
       final FollowScore score = FollowScorer.score(
         wavBytes: Uint8List.fromList(clip.bytes),
         reference: item,
+        transcript: transcript,
+        targetText: target,
       );
-      if (!mounted) {
+      if (!mounted || session != _session) {
         return;
       }
       setState(() {
         _score = score;
         _scoring = false;
-        if (score.overall <= 0) {
-          _scoringFailed = true;
-        }
+        _scoringFailed = score.overall <= 0;
       });
       if (score.overall > 0) {
         context.learning.recordFollowScore(mediaId!, score.overall);
       }
     } on Object {
-      if (mounted) {
+      if (mounted && session == _session) {
         setState(() {
           _scoring = false;
           _scoringFailed = true;
@@ -468,6 +529,7 @@ class _FollowReadBarState extends State<FollowReadBar> {
       _score = null;
       _grade = null;
       _scoringFailed = false;
+      _scoring = false;
       _transcript = '';
       _asrAttempted = false;
       _asrStarted = false;
@@ -492,7 +554,7 @@ class _FollowReadBarState extends State<FollowReadBar> {
   void _rate(int grade) {
     setState(() {
       _grade = grade;
-      _clip = null;
+      // 自评后仍保留这次录音与回放入口：自评是记录，不是清空。
     });
     context.learning.recordFollowRead(grade: grade);
     widget.onRated?.call(grade);
@@ -645,7 +707,11 @@ class _FollowReadBarState extends State<FollowReadBar> {
         ),
       ] else if (hasClip && !recording && _score != null) ...<Widget>[
         const SizedBox(height: AppSpace.sm),
-        _ScorePanel(score: _score!, onRetry: _retryScore),
+        FollowResultCard(
+          score: _score!,
+          onRetry: _retryScore,
+          duration: _clip?.duration,
+        ),
       ] else if (hasClip && !recording) ...<Widget>[
         const SizedBox(height: AppSpace.sm),
         Wrap(
@@ -700,6 +766,11 @@ class _FollowReadBarState extends State<FollowReadBar> {
     final SpeechPlayer? speech = _speech;
     if (speech == null) {
       return;
+    }
+    // 播示范前只停掉「我的回放」，绝不动这次录音片段与识别文字：
+    // 听完示范仍要能回放自己的录音、看到自己的识别结果。
+    if (_recorder?.current == RecorderState.playing) {
+      await _recorder!.stopPlayback();
     }
     // 优先播放内容包里登记的示范音 mp3（声音比系统 TTS 更自然），
     // 找不到或播放失败再退回系统 TTS。
@@ -985,168 +1056,6 @@ class _ClipAsrPanel extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-/// 本机评分面板：总分 + 三维条 + 逐音节 + 一句提示。
-///
-/// 刻意强调「参考」两个字：这是本机声学比对，不是考试评分，
-/// 避免用户把 82 分当成真实口语水平。
-class _ScorePanel extends StatelessWidget {
-  const _ScorePanel({required this.score, required this.onRetry});
-
-  final FollowScore score;
-  final VoidCallback onRetry;
-
-  Color _levelColor(AppPalette p, int value) {
-    if (value >= 80) {
-      return p.primary;
-    }
-    if (value >= 60) {
-      return p.warning;
-    }
-    return p.accent;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: <Widget>[
-            Text(
-              '${score.overall}',
-              style: context.tt.displaySmall?.copyWith(
-                color: _levelColor(p, score.overall),
-                fontWeight: FontWeight.w700,
-                height: 1,
-              ),
-            ),
-            const SizedBox(width: AppSpace.xs),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 2),
-              child: Text(
-                context.t('score.overall'),
-                style: context.tt.labelMedium?.copyWith(color: p.inkMuted),
-              ),
-            ),
-            const Spacer(),
-            Text(
-              context.t('score.localNote'),
-              style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpace.sm),
-        _DimBar(
-          label: context.t('score.pron'),
-          value: score.pronunciation,
-          color: _levelColor(p, score.pronunciation),
-        ),
-        _DimBar(
-          label: context.t('score.integrity'),
-          value: score.integrity,
-          color: _levelColor(p, score.integrity),
-        ),
-        _DimBar(
-          label: context.t('score.fluency'),
-          value: score.fluency,
-          color: _levelColor(p, score.fluency),
-        ),
-        if (score.syllables.isNotEmpty) ...<Widget>[
-          const SizedBox(height: AppSpace.xs),
-          Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            children: <Widget>[
-              for (int i = 0; i < score.syllables.length; i++)
-                Container(
-                  width: (i + 1) % 4 == 0 ? 14 : 10,
-                  height: 10,
-                  margin: const EdgeInsets.only(right: 3),
-                  decoration: BoxDecoration(
-                    color: _levelColor(p, score.syllables[i]).withValues(
-                      alpha: 0.85,
-                    ),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpace.xs),
-        ],
-        Row(
-          children: <Widget>[
-            Icon(Icons.tips_and_updates_outlined, size: 16, color: p.accent),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                context.t(score.tipKey),
-                style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-              ),
-            ),
-            TextButton(
-              onPressed: onRetry,
-              child: Text(context.t('score.retry')),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _DimBar extends StatelessWidget {
-  const _DimBar({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  final String label;
-  final int value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Row(
-        children: <Widget>[
-          SizedBox(
-            width: 52,
-            child: Text(
-              label,
-              style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-            ),
-          ),
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: LinearProgressIndicator(
-                value: value / 100,
-                minHeight: 6,
-                backgroundColor: p.surfaceMuted,
-                color: color,
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpace.sm),
-          SizedBox(
-            width: 26,
-            child: Text(
-              '$value',
-              textAlign: TextAlign.right,
-              style: context.tt.labelSmall?.copyWith(color: p.ink),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

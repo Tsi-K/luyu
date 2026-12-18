@@ -31,6 +31,7 @@ class _ItineraryPageState extends State<ItineraryPage> {
   int _index = 0;
   int _round = 0;
   final Map<String, int> _scores = <String, int>{};
+  OralScore? _autoScore;
 
   List<OralTask> get _list => _tasks ?? const <OralTask>[];
 
@@ -53,7 +54,9 @@ class _ItineraryPageState extends State<ItineraryPage> {
   void _save({bool next = false}) {
     context.learning.markPractised(
       _task.id,
-      selfScore: _totalScore > 0 ? _totalScore : null,
+      selfScore: _totalScore > 0
+          ? _totalScore
+          : _autoScore?.outOf(_task.rubric.maxScore),
     );
     if (!next) {
       return;
@@ -64,6 +67,7 @@ class _ItineraryPageState extends State<ItineraryPage> {
       }
       _round += 1;
       _scores.clear();
+      _autoScore = null;
     });
   }
 
@@ -273,6 +277,14 @@ class _ItineraryPageState extends State<ItineraryPage> {
                   PracticeRecorder(
                     key: ValueKey<String>('itin-${task.id}-$_round'),
                     targetSeconds: OralScorer.expectedSeconds(task),
+                    task: task,
+                    onScore: (OralScore? score) {
+                      if (score == null || !mounted) {
+                        return;
+                      }
+                      context.learning.recordFollowScore(task.id, score.overall);
+                      setState(() => _autoScore = score);
+                    },
                   ),
                   const SizedBox(height: AppSpace.lg),
                   AnswerReveal(answer: task.displayAnswer),

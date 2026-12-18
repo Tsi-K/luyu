@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
@@ -6,12 +7,15 @@ import '../../../audio/audio_port.dart';
 import '../../../audio/audio_scope.dart';
 import '../../../audio/asr/clip_recognizer.dart';
 import '../../../audio/recognizer_port.dart';
+import '../../../audio/scoring/oral_scorer.dart';
+import '../../../content/content_models.dart';
 import '../../../core/app_scope.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_card.dart';
 import '../../../design/widgets/asr_status_line.dart';
 import '../../../design/widgets/playing_bars.dart';
 import '../../../design/widgets/timer_ring.dart';
+import '../../oral/widgets/oral_result_card.dart';
 
 /// 口语练习通用录音条：计时（目标按示例答案估算）→ 录音 → 回放 → 识别文字。
 ///
@@ -25,6 +29,8 @@ class PracticeRecorder extends StatefulWidget {
     required this.targetSeconds,
     this.onStopped,
     this.onTranscript,
+    this.task,
+    this.onScore,
   });
 
   /// 参考时长：按示例答案字数估算，不是硬指标。
@@ -34,8 +40,17 @@ class PracticeRecorder extends StatefulWidget {
   final ValueChanged<int>? onStopped;
 
   /// 识别文字每次变化时回调（开始新录音清空时给空串；部分结果与终稿都会给），
-  /// 供上层做「关键词覆盖」等参考反馈；不参与评分，也不写入学习记录。
+  /// 供上层做「关键词覆盖」等参考反馈；自动评分在终稿后由 [task] 统一计算，
+  /// 识别文字本身不写入长期学习档案。
   final ValueChanged<String>? onTranscript;
+
+  /// 传入题目后，录音结束会自动计算可解释参考分（与口语闯关同一套评分）：
+  /// 内容覆盖（端侧 ASR 文本 + 拼音对齐）、声学表现、停顿与语流。
+  /// 没有可用识别文字时自动降级为「仅声学估算」，不伪造内容分。
+  final OralTask? task;
+
+  /// 自动评分结果回调（null 表示本次录音过短 / 无法解析，未形成评分）。
+  final ValueChanged<OralScore?>? onScore;
 
   @override
   State<PracticeRecorder> createState() => _PracticeRecorderState();
@@ -61,6 +76,8 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
   bool _asrStarted = false;
   bool _asrFailed = false;
   bool _asrDisabled = false;
+  OralScore? _score;
+  bool _scoring = false;
 
   @override
   void didChangeDependencies() {
@@ -159,6 +176,8 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
     _asrFailed = false;
     _asrDisabled = false;
     _asrStarted = false;
+    _score = null;
+    _scoring = false;
     if (_transcript.isNotEmpty) {
       _applyTranscript('');
     }
@@ -262,6 +281,7 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
     _starting = false;
     _stopTicker();
     final RecorderPort recorder = _recorder!;
+    final bool recognitionEnabled = context.settings.recognitionEnabled;
     final bool owned = _ownsRecording ||
         recorder.current == RecorderState.recording ||
         recorder.current == RecorderState.requestingPermission;
@@ -289,42 +309,52 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
         _clip = clip;
         _stoppedSeconds = seconds;
         _asrStarted = false;
+        _score = null;
+        _scoring = false;
       });
       if (seconds > 0) {
         context.learning.addRecordedSeconds(seconds);
       }
       widget.onStopped?.call(seconds);
-      if (!context.settings.recognitionEnabled) {
+      String? clipTranscript;
+      if (!recognitionEnabled) {
         if (mounted) {
           setState(() => _asrDisabled = true);
         }
-        return;
-      }
-      if (clip == null) {
-        return;
-      }
-      try {
-        final String? text = await recognizer.transcribeClip(
-          clip,
-          onText: (String value, bool isFinal) {
-            if (!mounted || session != _session) {
-              return;
-            }
-            setState(() => _applyTranscript(value));
-          },
-        );
-        if (!mounted || session != _session) {
-          return;
-        }
-        setState(() {
-          if (text != null && text.trim().isNotEmpty) {
-            _applyTranscript(text);
+      } else if (clip != null) {
+        String? text;
+        try {
+          text = await recognizer.transcribeClip(
+            clip,
+            onText: (String value, bool isFinal) {
+              if (!mounted || session != _session) {
+                return;
+              }
+              setState(() => _applyTranscript(value));
+            },
+          );
+          if (!mounted || session != _session) {
+            return;
           }
-        });
-      } on Object {
-        if (mounted && session == _session) {
-          setState(() => _asrFailed = true);
+          setState(() {
+            if (text != null && text.trim().isNotEmpty) {
+              _applyTranscript(text);
+            }
+          });
+          clipTranscript = text;
+        } on Object {
+          text = null;
+          if (mounted && session == _session) {
+            setState(() => _asrFailed = true);
+          }
         }
+      }
+      if (clip != null) {
+        await _runScore(
+          clip,
+          recognitionEnabled ? clipTranscript : null,
+          session,
+        );
       }
       return;
     }
@@ -341,7 +371,11 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
       _clip = clip;
       _stoppedSeconds = seconds;
       _asrStarted = false;
-      if (finalText != null && finalText.trim().isNotEmpty) {
+      _score = null;
+      _scoring = false;
+      if (recognitionEnabled &&
+          finalText != null &&
+          finalText.trim().isNotEmpty) {
         _applyTranscript(finalText);
       }
     });
@@ -349,6 +383,53 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
       context.learning.addRecordedSeconds(seconds);
     }
     widget.onStopped?.call(seconds);
+    final String? transcript = recognitionEnabled
+        ? (_transcript.trim().isNotEmpty
+            ? _transcript.trim()
+            : (finalText != null && finalText.trim().isNotEmpty
+                ? finalText.trim()
+                : null))
+        : null;
+    await _runScore(clip, transcript, session);
+  }
+
+  /// 录音结束后自动评分（仅当调用方传入了 [PracticeRecorder.task]）。
+  /// [transcript] 为 null / 空时由评分器降级为仅声学估算。
+  Future<void> _runScore(
+    RecordingClip? clip,
+    String? transcript,
+    int session,
+  ) async {
+    final OralTask? task = widget.task;
+    if (task == null || clip == null || clip.bytes.isEmpty) {
+      return;
+    }
+    if (!mounted || session != _session) {
+      return;
+    }
+    setState(() {
+      _scoring = true;
+      _score = null;
+    });
+    final OralScore? score = await Future<OralScore?>(() {
+      try {
+        return OralScorer.score(
+          wavBytes: Uint8List.fromList(clip.bytes),
+          task: task,
+          transcript: transcript,
+        );
+      } on Object {
+        return null;
+      }
+    });
+    if (!mounted || session != _session) {
+      return;
+    }
+    setState(() {
+      _scoring = false;
+      _score = score;
+    });
+    widget.onScore?.call(score);
   }
 
   Future<void> _recordAgain() async {
@@ -366,6 +447,8 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
       _elapsed = 0;
       _stoppedSeconds = 0;
       _asrFailed = false;
+      _score = null;
+      _scoring = false;
     });
     await _start();
   }
@@ -494,6 +577,32 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
             context.t('practice.recording'),
             style: context.tt.labelSmall?.copyWith(color: p.clay),
           ),
+        if (_scoring) ...<Widget>[
+          const SizedBox(height: AppSpace.md),
+          Row(
+            children: <Widget>[
+              SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(
+                  strokeWidth: 1.8,
+                  color: p.primary,
+                ),
+              ),
+              const SizedBox(width: AppSpace.sm),
+              Text(
+                context.t('oral.auto.analyzing'),
+                style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+              ),
+            ],
+          ),
+        ] else if (_score != null) ...<Widget>[
+          const SizedBox(height: AppSpace.md),
+          OralResultCard(
+            score: _score!,
+            isGuide: widget.task?.type == 'guidePractice',
+          ),
+        ],
         if (clipRecognizer != null) ...<Widget>[
           const SizedBox(height: AppSpace.sm),
           AsrStatusLine(recognizer: clipRecognizer),

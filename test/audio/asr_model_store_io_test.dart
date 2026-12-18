@@ -2,6 +2,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -47,16 +48,36 @@ void main() {
   late List<String> requested;
   bool corrupt = false;
   bool notFound = false;
+  bool stallModelBody = false;
+  Completer<void>? stallGate;
+  Completer<void>? bodyStarted;
 
   setUp(() async {
     requested = <String>[];
     corrupt = false;
     notFound = false;
+    stallModelBody = false;
+    stallGate = null;
+    bodyStarted = null;
     temp = await Directory.systemTemp.createTemp('luyu_asr_store_test_');
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((HttpRequest request) async {
       requested.add(request.uri.path);
       final String path = request.uri.path;
+      if (path.startsWith('/hang/')) {
+        // 模拟连上以后对端一直不回响应头：不能无限等待，应超时换下一个源。
+        await stallGate?.future;
+        return;
+      }
+      if (path.startsWith('/redirect/')) {
+        request.response.statusCode = HttpStatus.temporaryRedirect;
+        request.response.headers.set(
+          HttpHeaders.locationHeader,
+          path.replaceFirst('/redirect/', '/'),
+        );
+        await request.response.close();
+        return;
+      }
       const String prefix = '/owner/repo/resolve/main/';
       if (notFound || !path.startsWith(prefix)) {
         request.response.statusCode = HttpStatus.notFound;
@@ -70,6 +91,14 @@ void main() {
           data[data.length - 1] ^= 0xff;
         }
         request.response.statusCode = HttpStatus.ok;
+        if (stallModelBody) {
+          // 模拟下载到一半网络卡住：先发一部分，之后不再发也不关闭。
+          request.response.add(data.sublist(0, 4096));
+          await request.response.flush();
+          bodyStarted?.complete();
+          await stallGate?.future;
+          return;
+        }
         request.response.add(data);
       } else if (name == 'tokens.txt') {
         request.response.statusCode = HttpStatus.ok;
@@ -82,6 +111,9 @@ void main() {
   });
 
   tearDown(() async {
+    if (stallGate != null && !stallGate!.isCompleted) {
+      stallGate!.complete();
+    }
     await server.close(force: true);
     if (await temp.exists()) {
       await temp.delete(recursive: true);
@@ -93,6 +125,7 @@ void main() {
       rootDir:
           root ?? Directory('${temp.path}${Platform.pathSeparator}asr_models'),
       hosts: hosts ?? <String>['http://127.0.0.1:${server.port}'],
+      cancelPollInterval: const Duration(milliseconds: 20),
     );
   }
 
@@ -268,5 +301,99 @@ void main() {
         onProgress: (int r, int t) {}, isCancelled: () => false);
     expect(requested, <String>['/owner/repo/resolve/main/tokens.txt']);
     expect(await store.isInstalled(spec), isTrue);
+  });
+
+  test('下载中途卡住时取消：及时中止连接、抛 cancelled 并清理 .part', () async {
+    stallModelBody = true;
+    stallGate = Completer<void>();
+    bodyStarted = Completer<void>();
+    final IoAsrModelStore store = makeStore();
+    bool cancelled = false;
+    final Future<AsrInstalledModel> future = store.download(
+      spec,
+      onProgress: (int r, int t) {},
+      isCancelled: () => cancelled,
+    );
+    await bodyStarted!.future.timeout(const Duration(seconds: 3));
+    final Stopwatch watch = Stopwatch()..start();
+    cancelled = true;
+    await expectLater(
+      future.timeout(const Duration(seconds: 2)),
+      throwsA(isA<AsrException>().having(
+          (AsrException e) => e.kind, 'kind', AsrFailureKind.cancelled)),
+    );
+    expect(watch.elapsedMilliseconds, lessThan(1500));
+    final Directory modelDir = Directory(
+        '${temp.path}${Platform.pathSeparator}asr_models${Platform.pathSeparator}${spec.id}');
+    expect(
+        (await listFiles(modelDir)).where((String f) => f.endsWith('.part')),
+        isEmpty);
+    expect(await store.isInstalled(spec), isFalse);
+  });
+
+  test('首个下载源只连不回响应头：按响应头超时切换下一个源', () async {
+    stallGate = Completer<void>();
+    final IoAsrModelStore store = IoAsrModelStore(
+      rootDir: Directory('${temp.path}${Platform.pathSeparator}asr_models'),
+      hosts: <String>[
+        'http://127.0.0.1:${server.port}/hang',
+        'http://127.0.0.1:${server.port}',
+      ],
+      headerTimeout: const Duration(milliseconds: 250),
+      cancelPollInterval: const Duration(milliseconds: 20),
+    );
+    await store
+        .download(spec,
+            onProgress: (int r, int t) {}, isCancelled: () => false)
+        .timeout(const Duration(seconds: 4));
+    expect(await store.isInstalled(spec), isTrue);
+    expect(requested.first, startsWith('/hang/'));
+    expect(requested, contains('/owner/repo/resolve/main/model.int8.onnx'));
+  });
+
+  test('重定向下载源（307）自动跟随并完成校验', () async {
+    final IoAsrModelStore store = makeStore(hosts: <String>[
+      'http://127.0.0.1:${server.port}/redirect',
+    ]);
+    await store.download(spec,
+        onProgress: (int r, int t) {}, isCancelled: () => false);
+    expect(await store.isInstalled(spec), isTrue);
+    expect(requested.first, startsWith('/redirect/'));
+  });
+
+  test('落盘失败归为 storage 且不误当网络错误重试其它源', () async {
+    final Directory modelDir = Directory(
+        '${temp.path}${Platform.pathSeparator}asr_models${Platform.pathSeparator}${spec.id}');
+    // 在正式文件名位置放一个同名目录，令最后的原子重命名必然失败。
+    await Directory('${modelDir.path}${Platform.pathSeparator}model.int8.onnx')
+        .create(recursive: true);
+    final IoAsrModelStore store = makeStore(hosts: <String>[
+      'http://127.0.0.1:${server.port}',
+      'http://127.0.0.1:${server.port}',
+    ]);
+    await expectLater(
+      store.download(spec,
+          onProgress: (int r, int t) {}, isCancelled: () => false),
+      throwsA(isA<AsrException>().having(
+          (AsrException e) => e.kind, 'kind', AsrFailureKind.storage)),
+    );
+    expect(requested, hasLength(1));
+    expect(
+        (await listFiles(modelDir)).where((String f) => f.endsWith('.part')),
+        isEmpty);
+  });
+
+  test('非本机回环的明文 http 下载源被拒绝，要求 HTTPS', () async {
+    final IoAsrModelStore store = makeStore(hosts: <String>[
+      'http://insecure.invalid',
+    ]);
+    await expectLater(
+      store.download(spec,
+          onProgress: (int r, int t) {}, isCancelled: () => false),
+      throwsA(isA<AsrException>()
+          .having((AsrException e) => e.kind, 'kind', AsrFailureKind.download)
+          .having((AsrException e) => e.message, 'message', contains('HTTPS'))),
+    );
+    expect(requested, isEmpty);
   });
 }

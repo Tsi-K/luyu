@@ -50,6 +50,11 @@ class OnDeviceRecognizer implements ClipRecognizer {
   String? _loadFutureModel;
   Future<void>? _downloadFuture;
 
+  /// 取消后旧下载还在清理 `.part` 时，最多只允许一个「等收尾再重试」的请求。
+  /// 它可被 cancel() / removeModel() / dispose() 撤销，避免排队请求在用户
+  /// 取消后仍偷偷启动，也避免连续点击启动两个并行下载。
+  AsrModelSpec? _pendingDownloadSpec;
+
   bool _disposed = false;
   bool _listening = false;
   bool _prefsLoaded = false;
@@ -207,31 +212,43 @@ class OnDeviceRecognizer implements ClipRecognizer {
     // 取消下载只是先改状态、通知存储层尽快退出；旧任务的 socket 读取可能还要
     // 几十毫秒到几秒才真正收尾并清理 .part。新的下载必须等旧任务彻底结束再
     // 开始，避免两次写入 / 删除同一个临时文件。
-    while (_downloadFuture != null) {
-      if (_status.value.phase == AsrPhase.downloading) {
-        return; // 已有新任务在下载（例如另一位等待者刚接手）。
+    final Future<void>? previous = _downloadFuture;
+    if (previous != null) {
+      if (_pendingDownloadSpec != null ||
+          _status.value.phase == AsrPhase.downloading) {
+        return; // 已有下载或已有一个等待收尾的重试请求。
       }
-      final Future<void> previous = _downloadFuture!;
+      _pendingDownloadSpec = spec;
       // 等待旧任务清理临时文件期间保持 busy，避免用户再次点击；不显示下载百分比。
       _setStatus(AsrStatus(phase: AsrPhase.preparing, modelId: spec.id));
       try {
         await previous;
       } on Object {}
-      if (_disposed) {
+      if (_disposed || !identical(_pendingDownloadSpec, spec)) {
+        return; // 等待期间被取消 / 删除 / 销毁：不再启动。
+      }
+      _pendingDownloadSpec = null;
+      if (_downloadFuture != null) {
         return;
       }
-    }
-    if (_status.value.phase == AsrPhase.downloading) {
+    } else if (_status.value.phase == AsrPhase.downloading) {
       return; // 同一时间只跑一个下载任务；进度由 status 汇报。
     }
-    final Future<void> future = _runDownload(spec, select: select);
-    _downloadFuture = future;
-    try {
-      await future;
-    } finally {
+    await _startDownload(spec, select: select);
+  }
+
+  Future<void> _startDownload(AsrModelSpec spec, {required bool select}) async {
+    late final Future<void> future;
+    future = _runDownload(spec, select: select).whenComplete(() {
       if (identical(_downloadFuture, future)) {
         _downloadFuture = null;
       }
+    });
+    _downloadFuture = future;
+    try {
+      await future;
+    } on Object {
+      // _runDownload 自己把可预期失败收敛成 status，不向调用方抛异常。
     }
   }
 
@@ -305,6 +322,17 @@ class OnDeviceRecognizer implements ClipRecognizer {
       return;
     }
     final int epoch = ++_downloadEpoch;
+    // 撤销排队中的重试，并等正在收尾的旧下载清理完 .part 再删目录。
+    _pendingDownloadSpec = null;
+    final Future<void>? inflight = _downloadFuture;
+    if (inflight != null) {
+      try {
+        await inflight;
+      } on Object {}
+    }
+    if (_disposed) {
+      return;
+    }
     if (!_prefsLoaded) {
       await loadPreferences();
     }
@@ -516,11 +544,16 @@ class OnDeviceRecognizer implements ClipRecognizer {
   Future<void> cancel() async {
     _generation++;
     _listening = false;
-    if (_status.value.phase == AsrPhase.downloading) {
+    final AsrPhase phase = _status.value.phase;
+    if (_downloadFuture != null &&
+        (phase == AsrPhase.downloading ||
+            phase == AsrPhase.preparing ||
+            _pendingDownloadSpec != null)) {
       _downloadEpoch++;
+      _pendingDownloadSpec = null;
       _setStatus(AsrStatus(
           modelId: _selectedModelId, failure: AsrFailureKind.cancelled));
-    } else if (_status.value.phase == AsrPhase.transcribing) {
+    } else if (phase == AsrPhase.transcribing) {
       _setStatus(_idleStatus());
     }
   }
@@ -533,7 +566,14 @@ class OnDeviceRecognizer implements ClipRecognizer {
     _disposed = true;
     _generation++;
     _downloadEpoch++;
+    _pendingDownloadSpec = null;
     _listening = false;
+    final Future<void>? inflight = _downloadFuture;
+    if (inflight != null) {
+      try {
+        await inflight;
+      } on Object {}
+    }
     await _unloadEngine();
     _status.dispose();
   }

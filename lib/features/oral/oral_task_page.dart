@@ -22,6 +22,7 @@ import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/asr_status_line.dart';
 import '../../design/widgets/playing_bars.dart';
 import '../practice/widgets/script_link_card.dart';
+import 'widgets/oral_result_card.dart';
 
 /// 口语题详情：先看清「要说什么」，再决定怎么练。
 ///
@@ -593,6 +594,7 @@ class _PracticePanelState extends State<_PracticePanel> {
     String? finalText;
     final RecognizerPort? recognizer = _recognizer;
     final ClipRecognizer? clipAsr = recognizer is ClipRecognizer ? recognizer : null;
+    final bool recognitionEnabled = context.settings.recognitionEnabled;
     if (clipAsr == null) {
       try {
         finalText = await recognizer?.stop();
@@ -606,7 +608,9 @@ class _PracticePanelState extends State<_PracticePanel> {
     }
     if (clipAsr != null) {
       _transcript = '';
-    } else if (finalText != null && finalText.trim().isNotEmpty) {
+    } else if (recognitionEnabled &&
+        finalText != null &&
+        finalText.trim().isNotEmpty) {
       _transcript = finalText.trim();
     }
     if (clip != null) {
@@ -620,9 +624,12 @@ class _PracticePanelState extends State<_PracticePanel> {
       _score = null;
       _analyzing = clip != null && clip.bytes.isNotEmpty;
     });
-    if (clipAsr != null && clip != null && context.settings.recognitionEnabled) {
+    if (clipAsr != null && clip != null && recognitionEnabled) {
       // 先把界面切到「回看」态显示「正在离线转写…」，再异步转写并回填文字。
-      unawaited(_transcribeClip(clipAsr, clip, session));
+      finalText = await _transcribeClip(clipAsr, clip, session);
+      if (!mounted || session != _session) {
+        return;
+      }
     }
     if (clip == null) {
       return;
@@ -630,17 +637,32 @@ class _PracticePanelState extends State<_PracticePanel> {
     if (clip.bytes.isEmpty) {
       return;
     }
+    // 没有模型 / 识别失败 / 识别为空 / 识别开关关闭时传 null：
+    // 评分器会进入 acousticOnly，只评声音表现与停顿，不伪造内容分。
+    final String? asrText;
+    if (!recognitionEnabled) {
+      asrText = null;
+    } else if (finalText != null && finalText.trim().isNotEmpty) {
+      asrText = finalText.trim();
+    } else if (clipAsr == null && _transcript.trim().isNotEmpty) {
+      // 旧识别器的部分结果在 stop() 没有终稿时可作为已有文字；
+      // 端侧模型明确返回 null（失败 / 空结果）时不拿半截文字冒充终稿。
+      asrText = _transcript.trim();
+    } else {
+      asrText = null;
+    }
     final OralScore? score = await Future<OralScore?>(() {
       try {
         return OralScorer.score(
           wavBytes: Uint8List.fromList(clip!.bytes),
-          targetSec: OralScorer.expectedSeconds(widget.task),
+          task: widget.task,
+          transcript: asrText,
         );
       } on Object {
         return null;
       }
     });
-    if (!mounted) {
+    if (!mounted || session != _session) {
       return;
     }
     setState(() {
@@ -658,7 +680,8 @@ class _PracticePanelState extends State<_PracticePanel> {
   }
 
   /// 把录好的 WAV 交给端侧离线模型：部分结果与终稿都回填到当前面板。
-  Future<void> _transcribeClip(
+  /// 返回终稿文字；被取消、失败或没有识别到文字时返回 null。
+  Future<String?> _transcribeClip(
     ClipRecognizer recognizer,
     RecordingClip clip,
     int session,
@@ -678,13 +701,15 @@ class _PracticePanelState extends State<_PracticePanel> {
       text = null;
     }
     if (!mounted || session != _session) {
-      return;
+      return null;
     }
+    final String trimmed = text?.trim() ?? '';
     setState(() {
-      if (text != null && text.trim().isNotEmpty) {
-        _transcript = text.trim();
+      if (trimmed.isNotEmpty) {
+        _transcript = trimmed;
       }
     });
+    return trimmed.isEmpty ? null : trimmed;
   }
 
   Future<void> _recordAgain() async {
@@ -692,6 +717,8 @@ class _PracticePanelState extends State<_PracticePanel> {
     if (recorder != null && recorder.current == RecorderState.playing) {
       await recorder.stopPlayback();
     }
+    // 取消仍在进行的旧转写，避免新录音开始后旧结果回填。
+    unawaited(_recognizer?.cancel());
     await _start();
   }
 
@@ -957,7 +984,10 @@ class _PracticePanelState extends State<_PracticePanel> {
             ],
           )
         else if (score != null)
-          _AutoScorePanel(score: score)
+          OralResultCard(
+            score: score,
+            isGuide: widget.task.type == 'guidePractice',
+          )
         else
           AppCard(
             tone: AppCardTone.muted,
@@ -1025,6 +1055,8 @@ class _PracticePanelState extends State<_PracticePanel> {
     final AppPalette p = context.palette;
     final Rubric rubric = widget.task.rubric;
     final OralScore? score = _score;
+    final bool playing = _recorder?.current == RecorderState.playing;
+    final bool hasClip = _clip != null && _clip!.bytes.isNotEmpty;
     final int total = score?.outOf(rubric.maxScore) ?? 0;
     final bool passed = total >= rubric.passScore;
     return Column(
@@ -1074,7 +1106,30 @@ class _PracticePanelState extends State<_PracticePanel> {
         ),
         if (score != null) ...<Widget>[
           const SizedBox(height: AppSpace.lg),
-          _AutoScorePanel(score: score),
+          OralResultCard(
+            score: score,
+            isGuide: widget.task.type == 'guidePractice',
+          ),
+        ],
+        // 查看示范后仍保留自己的识别文字、录音回放与本次评分，不因切到
+        // 「done」阶段被清空；只有点「再练一次」才会重置本轮。
+        if (_transcript.trim().isNotEmpty) ...<Widget>[
+          const SizedBox(height: AppSpace.md),
+          _transcriptCard(context),
+        ],
+        if (hasClip) ...<Widget>[
+          const SizedBox(height: AppSpace.md),
+          OutlinedButton.icon(
+            onPressed: _togglePlayback,
+            icon: playing
+                ? const PlayingBars(size: 14)
+                : const Icon(Icons.play_arrow_rounded, size: 18),
+            label: Text(
+              playing
+                  ? context.t('oral.auto.stopMine')
+                  : context.t('oral.auto.playMine'),
+            ),
+          ),
         ],
         const SizedBox(height: AppSpace.xl),
         Text(
@@ -1101,147 +1156,5 @@ class _PracticePanelState extends State<_PracticePanel> {
     final int m = seconds ~/ 60;
     final int s = seconds % 60;
     return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
-  }
-}
-
-/// 本机口语参考分面板：总分 + 三维条 + 一句可执行的提示 + 免责说明。
-class _AutoScorePanel extends StatelessWidget {
-  const _AutoScorePanel({required this.score});
-
-  final OralScore score;
-
-  Color _levelColor(AppPalette p, int value) {
-    if (value >= 80) {
-      return p.primary;
-    }
-    if (value >= 60) {
-      return p.warning;
-    }
-    return p.accent;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpace.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: <Widget>[
-              Text(
-                '${score.overall}',
-                style: context.tt.displaySmall?.copyWith(
-                  color: _levelColor(p, score.overall),
-                  fontWeight: FontWeight.w700,
-                  height: 1,
-                ),
-              ),
-              const SizedBox(width: AppSpace.xs),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 2),
-                child: Text(
-                  '/ 100 · ${context.t('oral.auto.title')}',
-                  style: context.tt.labelMedium?.copyWith(color: p.inkMuted),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpace.sm),
-          _AutoDimBar(
-            label: context.t('oral.auto.duration'),
-            value: score.duration,
-            color: _levelColor(p, score.duration),
-          ),
-          _AutoDimBar(
-            label: context.t('oral.auto.fluency'),
-            value: score.fluency,
-            color: _levelColor(p, score.fluency),
-          ),
-          _AutoDimBar(
-            label: context.t('oral.auto.steadiness'),
-            value: score.steadiness,
-            color: _levelColor(p, score.steadiness),
-          ),
-          const SizedBox(height: AppSpace.sm),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Icon(Icons.lightbulb_outline_rounded, size: 16, color: p.accent),
-              const SizedBox(width: AppSpace.sm),
-              Expanded(
-                child: Text(
-                  context.t(score.hintKey),
-                  style: context.tt.bodySmall?.copyWith(height: 1.55),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpace.xs),
-          Text(
-            context.t('oral.auto.disclaimer'),
-            style: context.tt.labelSmall?.copyWith(
-              color: p.inkMuted,
-              height: 1.5,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AutoDimBar extends StatelessWidget {
-  const _AutoDimBar({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  final String label;
-  final int value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: <Widget>[
-          SizedBox(
-            width: 64,
-            child: Text(
-              label,
-              style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-            ),
-          ),
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              child: LinearProgressIndicator(
-                value: (value / 100).clamp(0.0, 1.0),
-                minHeight: 5,
-                backgroundColor: p.surfaceMuted,
-                valueColor: AlwaysStoppedAnimation<Color>(color),
-              ),
-            ),
-          ),
-          SizedBox(
-            width: 34,
-            child: Text(
-              '$value',
-              textAlign: TextAlign.right,
-              style: context.tt.labelSmall?.copyWith(
-                color: p.inkSecondary,
-                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

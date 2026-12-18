@@ -79,7 +79,10 @@ void main() {
       ..setLanguage(AppLanguage.ms)
       ..setShowPinyin(false)
       ..setSpeechRate(1.0)
-      ..setThemeMode(ThemeMode.dark);
+      ..setThemeMode(ThemeMode.dark)
+      ..setFont(AppLanguage.zh, 'noto-serif-sc')
+      ..setFont(AppLanguage.en, 'inter')
+      ..setFont(AppLanguage.ms, 'andika');
     await Future<void>.delayed(Duration.zero);
 
     final SettingsController second = SettingsController(store: store);
@@ -88,5 +91,38 @@ void main() {
     expect(second.showPinyin, isFalse);
     expect(second.speechRate, 1.0);
     expect(second.themeMode, ThemeMode.dark);
+    expect(second.fontIdFor(AppLanguage.zh), 'noto-serif-sc');
+    expect(second.fontIdFor(AppLanguage.en), 'inter');
+    expect(second.fontIdFor(AppLanguage.ms), 'andika');
+    expect(second.activeFontFamily, 'Andika');
+    expect(
+      second.activeFontFallbacks,
+      containsAll(<String>['NotoSerifSC', 'Inter']),
+    );
+  });
+
+  test('旧存档没有字体字段时保持系统字体，损坏值回退且不串语言', () async {
+    final MemoryJsonStore legacy = MemoryJsonStore(
+      '{"language":"zh","showPinyin":false,"textScale":1.12}',
+    );
+    final SettingsController old = SettingsController(store: legacy);
+    await old.load();
+    expect(old.showPinyin, isFalse);
+    expect(old.fontIdFor(AppLanguage.zh), 'system');
+    expect(old.fontIdFor(AppLanguage.en), 'system');
+    expect(old.fontIdFor(AppLanguage.ms), 'system');
+    expect(old.activeFontFamily, isNull);
+
+    final MemoryJsonStore broken = MemoryJsonStore(
+      '{"fonts":{"zh":"no-such-font","en":42,"ms":"inter"}}',
+    );
+    final SettingsController damaged = SettingsController(store: broken);
+    await damaged.load();
+    expect(damaged.fontIdFor(AppLanguage.zh), 'system');
+    expect(damaged.fontIdFor(AppLanguage.en), 'system');
+    expect(damaged.fontIdFor(AppLanguage.ms), 'system',
+        reason: 'inter 只属于英文，不应被马来文选到');
+    damaged.setFont(AppLanguage.zh, 'unknown-id');
+    expect(damaged.fontIdFor(AppLanguage.zh), 'system');
   });
 }

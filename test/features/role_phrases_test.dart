@@ -37,7 +37,13 @@ void main() {
 
   testWidgets('场景课分级筛选旁能打开分级标准和三档说明', (WidgetTester tester) async {
     await pumpApp(tester);
-    await tester.tap(find.text('场景课'));
+    await tester.scrollUntilVisible(
+      find.text('全部场景课'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('全部场景课'));
     await tester.pumpAndSettle();
 
     expect(find.text('A1 · 入门'), findsOneWidget);

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../audio/audio_port.dart';
@@ -759,10 +761,14 @@ class _ExchangeList extends StatelessWidget {
         .toList(growable: false)
       ..sort((DialogueExchange a, DialogueExchange b) => a.order - b.order);
     return Column(
+      // 让每个气泡行都拿到整行宽度，问句才能贴左缘、答句贴右缘；
+      // 默认的 center 会把各自收缩包裹的气泡按自身宽度居中（0.8.0 的位置异常）。
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         for (int i = 0; i < exchanges.length; i++) ...<Widget>[
           if (i > 0) const SizedBox(height: AppSpace.xs),
           _Bubble(
+            bubbleKey: ValueKey<String>('detail.bubble.${exchanges[i].id}.q'),
             side: 'question',
             text: exchanges[i].prompt.text.zh,
             pinyin: exchanges[i].prompt.text.pinyin,
@@ -774,11 +780,15 @@ class _ExchangeList extends StatelessWidget {
           ),
           for (int j = 0; j < exchanges[i].answers.length; j++)
             _Bubble(
+              bubbleKey: ValueKey<String>(
+                  'detail.bubble.${exchanges[i].id}.a${j + 1}'),
               side: 'answer',
               text: exchanges[i].answers[j].text.zh,
               pinyin: exchanges[i].answers[j].text.pinyin,
               en: exchanges[i].answers[j].text.en,
               first: j == 0,
+              // 一组多个备选说法时，「可替换答句」只在第一个备选上方出现一次。
+              showOptionsLabel: j == 1,
               playing: '${exchanges[i].id}.a${j + 1}' == playingId,
               onTap: () => onPlay(
                 '${exchanges[i].id}.a${j + 1}',
@@ -792,16 +802,25 @@ class _ExchangeList extends StatelessWidget {
   }
 }
 
+/// 气泡最大宽度：AppScrollView 宽 860、扣掉左右 page padding 后正文可用
+/// 820，气泡上限 640，留出对侧呼吸区；长短句都不会拉成通栏。
+const double _bubbleMaxWidth = 640;
+
 class _Bubble extends StatelessWidget {
   const _Bubble({
+    this.bubbleKey,
     required this.side,
     required this.text,
     required this.pinyin,
     required this.en,
     required this.first,
+    this.showOptionsLabel = false,
     required this.onTap,
     this.playing = false,
   });
+
+  /// 气泡本体的 key，供布局回归测试定位实际着色的气泡矩形。
+  final Key? bubbleKey;
 
   /// question / answer：只决定对齐与强调色，不改变语义。
   final String side;
@@ -809,6 +828,9 @@ class _Bubble extends StatelessWidget {
   final String pinyin;
   final String en;
   final bool first;
+
+  /// 是否为「答组里的第二个答案」：只在这里显示一次「可替换答句」提示。
+  final bool showOptionsLabel;
   final bool playing;
   final VoidCallback onTap;
 
@@ -819,97 +841,138 @@ class _Bubble extends StatelessWidget {
     final Color bg = isAsk ? p.surface : p.primarySoft;
     final Color fg = isAsk ? p.ink : p.primary;
 
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: EdgeInsets.only(
-          top: AppSpace.xs,
-          left: isAsk ? 0 : AppSpace.x3l,
-          right: isAsk ? AppSpace.x3l : 0,
-        ),
-        child: Column(
-          crossAxisAlignment:
-              isAsk ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-          children: <Widget>[
-            if (first)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpace.xxs),
-                child: Text(
-                  isAsk
-                      ? context.t('detail.question')
-                      : context.t('detail.answer'),
-                  style: context.tt.labelSmall?.copyWith(
-                    color: p.inkMuted,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-              ),
-            if (!isAsk && !first)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpace.xxs),
-                child: Text(
-                  context.t('detail.answerOptions'),
-                  style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-                ),
-              ),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpace.lg,
-                vertical: AppSpace.md,
-              ),
-              decoration: BoxDecoration(
-                color: bg,
-                borderRadius: BorderRadius.only(
-                  topLeft: const Radius.circular(AppRadius.md),
-                  topRight: const Radius.circular(AppRadius.md),
-                  bottomLeft:
-                      Radius.circular(isAsk ? AppRadius.xs : AppRadius.md),
-                  bottomRight:
-                      Radius.circular(isAsk ? AppRadius.md : AppRadius.xs),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment:
-                    isAsk ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-                children: <Widget>[
-                  Text(
-                    text,
-                    textAlign: isAsk ? TextAlign.left : TextAlign.right,
-                    style: context.tt.bodyLarge?.copyWith(
-                      color: fg,
-                      height: 1.55,
-                    ),
-                  ),
-                  if (playing) ...<Widget>[
-                    const SizedBox(height: AppSpace.xs),
-                    PlayingBars(size: 14, color: isAsk ? p.primary : p.ink),
-                  ],
-                  if (pinyin.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: 3),
-                    Text(
-                      pinyin,
-                      textAlign: isAsk ? TextAlign.left : TextAlign.right,
-                      style: context.tt.bodySmall?.copyWith(color: p.inkMuted),
-                    ),
-                  ],
-                  if (en.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: 3),
-                    Text(
-                      en,
-                      textAlign: isAsk ? TextAlign.left : TextAlign.right,
-                      style: context.tt.bodySmall?.copyWith(
-                        color: isAsk ? p.inkSecondary : p.ink,
-                        height: 1.5,
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double available =
+            constraints.maxWidth.isFinite ? constraints.maxWidth : 860;
+        // 窄屏（<420 可用宽）把对侧留白从 32 收到 16，320 宽设备仍读得舒服。
+        final double inset = available < 420 ? AppSpace.lg : AppSpace.x3l;
+        final double maxWidth =
+            math.min(_bubbleMaxWidth, math.max(0, available - inset));
+        return Padding(
+          padding: EdgeInsets.only(
+            top: AppSpace.xs,
+            left: isAsk ? 0 : inset,
+            right: isAsk ? inset : 0,
+          ),
+          child: Align(
+            // 问句锚左、答句（含备选说法）锚右：真正的左右交替对话。
+            alignment: isAsk ? Alignment.topLeft : Alignment.topRight,
+            child: GestureDetector(
+              onTap: onTap,
+              behavior: HitTestBehavior.opaque,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxWidth),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment:
+                      isAsk ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+                  children: <Widget>[
+                    if (first)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpace.xxs),
+                        child: Text(
+                          isAsk
+                              ? context.t('detail.question')
+                              : context.t('detail.answer'),
+                          style: context.tt.labelSmall?.copyWith(
+                            color: p.inkMuted,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                      ),
+                    if (showOptionsLabel)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpace.xxs),
+                        child: Text(
+                          context.t('detail.answerOptions'),
+                          style: context.tt.labelSmall
+                              ?.copyWith(color: p.inkMuted),
+                        ),
+                      ),
+                    Container(
+                      key: bubbleKey,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpace.lg,
+                        vertical: AppSpace.md,
+                      ),
+                      decoration: BoxDecoration(
+                        color: bg,
+                        borderRadius: BorderRadius.only(
+                          topLeft: const Radius.circular(AppRadius.md),
+                          topRight: const Radius.circular(AppRadius.md),
+                          bottomLeft: Radius.circular(
+                              isAsk ? AppRadius.xs : AppRadius.md),
+                          bottomRight: Radius.circular(
+                              isAsk ? AppRadius.md : AppRadius.xs),
+                        ),
+                      ),
+                      // 无论气泡靠左还是靠右，内部正文、拼音、译文统一左对齐，
+                      // 多行中文/英文的左缘才有稳定基线，不会排成右齐参差块。
+                      // 右侧小喇叭是「点气泡可听」的显式提示，播放中换成声波。
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Flexible(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  text,
+                                  textAlign: TextAlign.start,
+                                  style: context.tt.bodyLarge?.copyWith(
+                                    color: fg,
+                                    height: 1.55,
+                                  ),
+                                ),
+                                if (pinyin.isNotEmpty) ...<Widget>[
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    pinyin,
+                                    textAlign: TextAlign.start,
+                                    style: context.tt.bodySmall
+                                        ?.copyWith(color: p.inkMuted),
+                                  ),
+                                ],
+                                if (en.isNotEmpty) ...<Widget>[
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    en,
+                                    textAlign: TextAlign.start,
+                                    style: context.tt.bodySmall?.copyWith(
+                                      color: isAsk ? p.inkSecondary : p.ink,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: AppSpace.sm),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: playing
+                                ? PlayingBars(
+                                    size: 16,
+                                    color: isAsk ? p.primary : p.ink,
+                                  )
+                                : Icon(
+                                    Icons.volume_up_rounded,
+                                    size: 16,
+                                    color: isAsk ? p.inkMuted : p.primary,
+                                  ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
-                ],
+                ),
               ),
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

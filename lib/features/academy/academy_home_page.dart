@@ -6,6 +6,7 @@ import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/section_header.dart';
+import '../handover/ayou_companion.dart' show AyouMascot;
 import 'academy_catalog.dart';
 import 'academy_controller.dart';
 import 'academy_models.dart';
@@ -18,7 +19,10 @@ import 'roleplay_catalog.dart';
 /// 「南洋通关 · 阿游伴学」总入口：把原来单点的交班台升级成一条学习体系。
 /// 两条地图线（岗位 / 地点）+ 情景角色扮演 + 文化桥 + 错题回炉 + 零基础启蒙。
 class AcademyHomePage extends StatelessWidget {
-  const AcademyHomePage({super.key});
+  const AcademyHomePage({super.key, this.embedded = false});
+
+  /// 作为主导航「通关」一级页时为 true（无返回键，保留滚动位置）。
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +35,15 @@ class AcademyHomePage extends StatelessWidget {
       eyebrow: '阿游伴学',
       subtitle: '岗位线 × 地点线 · 每天一点点，现场更从容',
       maxWidth: 1040,
+      embedded: embedded,
+      actions: <Widget>[
+        TextButton.icon(
+          key: const ValueKey<String>('academy.mapLink'),
+          onPressed: () => Routes.openShiftDesk(context),
+          icon: const Icon(Icons.map_outlined, size: 18),
+          label: Text(context.t('academy.map')),
+        ),
+      ],
       children: <Widget>[
         _HeroCard(controller: c, advice: advice),
         const SizedBox(height: AppSpace.xl),
@@ -172,13 +185,22 @@ class _HeroCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Wrap(
-                  spacing: AppSpace.sm,
-                  runSpacing: AppSpace.xs,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    AcademyTag('阿游伴学', tone: AppTagTone.sand, icon: Icons.auto_awesome_rounded),
-                    AcademyTag('连续学习 ${controller.streakDays} 天', tone: AppTagTone.success, icon: Icons.local_fire_department_rounded),
-                    AcademyTag('${controller.xp} 成长值', tone: AppTagTone.primary, icon: Icons.bolt_rounded),
+                    Expanded(
+                      child: Wrap(
+                        spacing: AppSpace.sm,
+                        runSpacing: AppSpace.xs,
+                        children: <Widget>[
+                          AcademyTag('阿游伴学', tone: AppTagTone.sand, icon: Icons.auto_awesome_rounded),
+                          AcademyTag('连续学习 ${controller.streakDays} 天', tone: AppTagTone.success, icon: Icons.local_fire_department_rounded),
+                          AcademyTag('${controller.xp} 成长值', tone: AppTagTone.primary, icon: Icons.bolt_rounded),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpace.sm),
+                    const AyouMascot(size: 62),
                   ],
                 ),
                 const SizedBox(height: AppSpace.lg),

@@ -246,7 +246,7 @@ void main() {
     );
     await _reveal(tester, deskLink, _homeScroll());
     expect(homeCard, findsOneWidget);
-    expect(find.textContaining('打开通关图'), findsWidgets);
+    expect(find.textContaining('打开双线通关图'), findsWidgets);
 
     await tester.tap(deskLink);
     await tester.pumpAndSettle();

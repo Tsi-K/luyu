@@ -15,14 +15,44 @@ class AppTheme {
   static ThemeData get dark => forPalette(AppPalette.dark);
 
   /// 按配色预设 id 与明暗生成主题；未知 id 回退到默认绿松石。
-  static ThemeData forPreset(String? presetId, Brightness brightness) =>
-      forPalette(AppThemePresets.paletteFor(presetId, brightness));
+  ///
+  /// [fontFamily] 为当前语言选中的字体族（null = 系统默认），
+  /// [fontFamilyFallback] 为其他语言已选字体，用于补足主字体缺失的字形。
+  static ThemeData forPreset(
+    String? presetId,
+    Brightness brightness, {
+    String? fontFamily,
+    List<String> fontFamilyFallback = const <String>[],
+  }) =>
+      forPalette(
+        AppThemePresets.paletteFor(presetId, brightness),
+        fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback,
+      );
 
   /// 用指定色板生成主题，并把色板挂到 extension 上供页面读取。
-  static ThemeData forPalette(AppPalette p) => _build(p);
+  static ThemeData forPalette(
+    AppPalette p, {
+    String? fontFamily,
+    List<String> fontFamilyFallback = const <String>[],
+  }) =>
+      _build(
+        p,
+        fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback,
+      );
 
-  static ThemeData _build(AppPalette p) {
-    final TextTheme tt = AppType.textTheme(p);
+  static ThemeData _build(
+    AppPalette p, {
+    String? fontFamily,
+    List<String> fontFamilyFallback = const <String>[],
+  }) {
+    final List<String>? fallback =
+        fontFamilyFallback.isEmpty ? null : fontFamilyFallback;
+    final TextTheme tt = AppType.textTheme(p).apply(
+      fontFamily: fontFamily,
+      fontFamilyFallback: fallback,
+    );
 
     final ColorScheme scheme = ColorScheme(
       brightness: p.brightness,
@@ -52,6 +82,12 @@ class AppTheme {
       brightness: p.brightness,
       colorScheme: scheme,
       textTheme: tt,
+      primaryTextTheme: AppType.textTheme(p).apply(
+        fontFamily: fontFamily,
+        fontFamilyFallback: fallback,
+      ),
+      fontFamily: fontFamily,
+      fontFamilyFallback: fallback,
       primaryColor: p.primary,
       scaffoldBackgroundColor: p.canvas,
       canvasColor: p.canvas,

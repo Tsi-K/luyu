@@ -159,6 +159,11 @@ jobs:
       - name: Build APK (release)
         run: flutter build apk --release
 
+      # 防回归：发布 APK 必须由仓库里那把 Luyu App 证书签名（v0.1.3+ 才能覆盖升级）。
+      # 只检查签名指纹，不打印任何 keystore 口令；用 apksigner 因为 APK 只有 v2 签名。
+      - name: Verify APK signing certificate
+        run: bash tools/verify_android_signing.sh build/app/outputs/flutter-apk/app-release.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:

@@ -1,7 +1,7 @@
 name: luyu
 description: "旅语 Lǚyǔ — 面向马来西亚文旅从业者的职业中文学习 App（离线优先，含学习路线、内容练习与发布流水线）。"
 publish_to: "none"
-version: 0.8.0+24
+version: 0.8.1+25
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -18,6 +18,9 @@ dependencies:
   flutter_tts: ^4.2.5
   http: ^1.5.0
   path_provider: ^2.1.6
+  # 口语评分：把参考文本与端侧 ASR 文字都转成不带声调的拼音音节，
+  # 用来容忍同音字识别误差并统计漏词 / 错词 / 冗余。
+  pinyin: ^3.3.0
   record: ^7.2.0
   shared_preferences: ^2.5.3
   # 端侧离线语音识别：sherpa-onnx 官方 Dart/Flutter 绑定（Windows/Android/iOS/Web 等）。
@@ -41,6 +44,47 @@ flutter:
     - assets/images/guide/
     - assets/images/scene/
     - assets/audio/
+    - assets/fonts/licenses/
+
+  # 离线界面字体（SIL OFL 1.1，授权文本见 assets/fonts/licenses/）。
+  # 仅打包用到的静态字重；中文只保留 GB2312 常用字、项目教材与界面用字。
+  fonts:
+    - family: NotoSansSC
+      fonts:
+        - asset: assets/fonts/NotoSansSC-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansSC-SemiBold.ttf
+          weight: 600
+    - family: NotoSerifSC
+      fonts:
+        - asset: assets/fonts/NotoSerifSC-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSerifSC-SemiBold.ttf
+          weight: 600
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+    - family: Merriweather
+      fonts:
+        - asset: assets/fonts/Merriweather-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Merriweather-SemiBold.ttf
+          weight: 600
+    - family: NotoSans
+      fonts:
+        - asset: assets/fonts/NotoSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSans-SemiBold.ttf
+          weight: 600
+    - family: Andika
+      fonts:
+        - asset: assets/fonts/Andika-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Andika-Bold.ttf
+          weight: 700
 
   # ---------------------------------------------------------------------------
   # 素材接入说明（首版含 130 条 TTS 演示音；封面与插图仍是代码绘制占位）

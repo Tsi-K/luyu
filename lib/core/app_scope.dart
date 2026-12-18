@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'account.dart';
 
 import '../data/models.dart';
+import '../design/app_fonts.dart';
 import '../design/theme_presets.dart';
 import '../features/academy/academy_controller.dart';
 import 'app_language.dart';
@@ -54,6 +55,7 @@ class SettingsController extends ChangeNotifier {
     String onboardingRoleId = 'guide',
     String onboardingLevel = 'A1',
     int dailyGoalMinutes = 10,
+    Map<AppLanguage, String> fonts = const <AppLanguage, String>{},
   })  : _store = store,
         _language = language,
         _themeMode = themeMode,
@@ -64,7 +66,11 @@ class SettingsController extends ChangeNotifier {
         _recognitionEnabled = recognitionEnabled,
         _onboardingRoleId = onboardingRoleId,
         _onboardingLevel = onboardingLevel,
-        _dailyGoalMinutes = dailyGoalMinutes.clamp(5, 120);
+        _dailyGoalMinutes = dailyGoalMinutes.clamp(5, 120),
+        _fontIds = <AppLanguage, String>{
+          for (final AppLanguage lang in AppLanguage.values)
+            lang: AppFonts.normalize(lang, fonts[lang]),
+        };
 
   final JsonStore? _store;
   Future<void> _writeChain = Future<void>.value();
@@ -79,6 +85,7 @@ class SettingsController extends ChangeNotifier {
   String _onboardingRoleId;
   String _onboardingLevel;
   int _dailyGoalMinutes;
+  final Map<AppLanguage, String> _fontIds;
 
   AppLanguage get language => _language;
   ThemeMode get themeMode => _themeMode;
@@ -95,7 +102,32 @@ class SettingsController extends ChangeNotifier {
   /// 全应用正文字号倍率（见 [AppTextScales]）。
   double get textScale => _textScale;
 
-  /// 是否尝试把口头回答识别成文字（只作辅助显示，不参与评分）。
+  /// 某语言当前选择的字体 id（见 [AppFonts]）。
+  String fontIdFor(AppLanguage language) =>
+      _fontIds[language] ?? AppFonts.systemId;
+
+  /// 当前界面语言所选字体的字体族；null 表示跟随系统。
+  String? get activeFontFamily =>
+      AppFonts.familyFor(_language, fontIdFor(_language));
+
+  /// 其他语言已选的内置字体作为缺字回退：例如英文界面里的中文句子
+  /// 会用你在「中文」一栏选的字体，而不是千篇一律的系统字体。
+  List<String> get activeFontFallbacks {
+    final List<String> families = <String>[];
+    for (final AppLanguage lang in AppLanguage.values) {
+      if (lang == _language) {
+        continue;
+      }
+      final String? family = AppFonts.familyFor(lang, fontIdFor(lang));
+      if (family != null && !families.contains(family)) {
+        families.add(family);
+      }
+    }
+    return families;
+  }
+
+  /// 是否尝试把口头回答识别成文字（用于回显，以及口语 / 讲解 / 跟读的
+  /// 内容覆盖与读音匹配参考分；关闭后仍可录音回放与仅声学估算）。
   bool get recognitionEnabled => _recognitionEnabled;
 
   /// 引导页选择的岗位、自评水平与每日目标；未重新设置时保持不变。
@@ -156,6 +188,15 @@ class SettingsController extends ChangeNotifier {
       if (goal is num) {
         _dailyGoalMinutes = goal.toInt().clamp(5, 120);
       }
+      final Object? fonts = decoded['fonts'];
+      if (fonts is Map) {
+        for (final AppLanguage lang in AppLanguage.values) {
+          final Object? value = fonts[lang.code];
+          if (value is String) {
+            _fontIds[lang] = AppFonts.normalize(lang, value);
+          }
+        }
+      }
       notifyListeners();
     } catch (_) {
       // 存档损坏就忽略，别让启动失败。
@@ -178,6 +219,10 @@ class SettingsController extends ChangeNotifier {
       'onboardingRoleId': _onboardingRoleId,
       'onboardingLevel': _onboardingLevel,
       'dailyGoalMinutes': _dailyGoalMinutes,
+      'fonts': <String, String>{
+        for (final AppLanguage lang in AppLanguage.values)
+          lang.code: fontIdFor(lang),
+      },
     });
     _writeChain =
         _writeChain.then((_) => store.write(encoded)).catchError((Object _) {});
@@ -217,6 +262,17 @@ class SettingsController extends ChangeNotifier {
       return;
     }
     _recognitionEnabled = value;
+    notifyListeners();
+    _persist();
+  }
+
+  /// 为单个语言切换字体；未知 id 回退到系统默认并立即全局生效。
+  void setFont(AppLanguage language, String id) {
+    final String next = AppFonts.normalize(language, id);
+    if (fontIdFor(language) == next) {
+      return;
+    }
+    _fontIds[language] = next;
     notifyListeners();
     _persist();
   }
