@@ -20,6 +20,9 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
+            // 官方运行时库已去除调试符号并逐一钉死 SHA-256；禁止 AGP/NDK 的
+            // strip 任务改写 .so，否则 APK 内容摘要和运行时校验清单会对不上。
+            keepDebugSymbols += "**/*.so"
         }
     }
 

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import struct
 import sys
 import zipfile
@@ -304,6 +305,9 @@ def main(argv: list[str]) -> int:
         else:
             verify_directory(args.dir)
     except VerifyError as error:
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            msg = str(error).replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+            print(f"::error title=Android AI runtime verification failed::{msg}")
         print(f"[verify-ai-android] FAIL: {error}", file=sys.stderr)
         return 1
     return 0
