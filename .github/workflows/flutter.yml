@@ -100,12 +100,10 @@ jobs:
           code=$?
           tail -n 80 "$RUNNER_TEMP/win-update-tests.log"
           if [ "$code" -ne 0 ]; then
-            python - "$RUNNER_TEMP/win-update-tests.log" <<'PY'
-          import sys
-          text = open(sys.argv[1], encoding='utf-8', errors='replace').read()
-          msg = text[-5000:].replace('%', '%25').replace('\r', '').replace('\n', '%0A')
-          print('::error title=Windows updater tests failed::' + msg)
-          PY
+            annotation="$(tail -n 50 "$RUNNER_TEMP/win-update-tests.log" | tr '\n' '|')"
+            annotation="${annotation//%/%25}"
+            annotation="${annotation//$'\r'/}"
+            echo "::error title=Windows updater tests failed::${annotation}"
           fi
           exit "$code"
 
