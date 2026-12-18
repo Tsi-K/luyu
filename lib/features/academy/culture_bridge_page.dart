@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/answer_shuffle.dart';
 import '../../core/app_scope.dart';
+import '../../core/strings.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_tag.dart';
@@ -10,6 +11,7 @@ import 'academy_models.dart';
 import 'academy_review.dart';
 import 'academy_widgets.dart';
 import 'culture_catalog.dart';
+import '../assistant/ayou_assistant_scope.dart';
 
 /// 文化桥：跨文化沟通与禁忌提示，按五个主题刷题，答错自动进文化类错题。
 class CultureBridgePage extends StatefulWidget {
@@ -27,7 +29,8 @@ class _CultureBridgePageState extends State<CultureBridgePage> {
     final AppPalette p = context.palette;
     final AcademyController c = context.academy;
     final List<CultureCase> cases = kCultureCases
-        .where((CultureCase item) => _category == null || item.category == _category)
+        .where((CultureCase item) =>
+            _category == null || item.category == _category)
         .toList(growable: false);
     return AcademyPageScaffold(
       title: '文化桥',
@@ -41,23 +44,30 @@ class _CultureBridgePageState extends State<CultureBridgePage> {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: <Color>[fade(p.primary, p.isDark ? 0.28 : 0.16), p.surface],
+              colors: <Color>[
+                fade(p.primary, p.isDark ? 0.28 : 0.16),
+                p.surface
+              ],
             ),
             border: Border.all(color: fade(p.primary, 0.24)),
           ),
           child: Row(
             children: <Widget>[
-              AcademyIconBadge(icon: Icons.balance_rounded, color: p.primary, size: 50),
+              AcademyIconBadge(
+                  icon: Icons.balance_rounded, color: p.primary, size: 50),
               const SizedBox(width: AppSpace.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text('文化桥 · 已答对 ${c.cultureCorrect}/${kCultureCases.length} 题',
-                        style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.4)),
+                    Text(
+                        '文化桥 · 已答对 ${c.cultureCorrect}/${kCultureCases.length} 题',
+                        style: context.tt.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700, height: 1.4)),
                     const SizedBox(height: AppSpace.xs),
                     Text('同一个群体里每个人的习惯都不同。这里的“常见”只是提醒你多问一句，不是给任何人贴标签。',
-                        style: context.tt.bodySmall?.copyWith(color: p.inkSecondary, height: 1.6)),
+                        style: context.tt.bodySmall
+                            ?.copyWith(color: p.inkSecondary, height: 1.6)),
                   ],
                 ),
               ),
@@ -78,13 +88,15 @@ class _CultureBridgePageState extends State<CultureBridgePage> {
               ChoiceChip(
                 label: Text(category),
                 selected: _category == category,
-                onSelected: (_) => setState(() => _category = _category == category ? null : category),
+                onSelected: (_) => setState(
+                    () => _category = _category == category ? null : category),
               ),
           ],
         ),
         const SizedBox(height: AppSpace.lg),
         for (final CultureCase item in cases)
-          _CultureCaseCard(key: ValueKey<String>('culture.case.${item.id}'), item: item),
+          _CultureCaseCard(
+              key: ValueKey<String>('culture.case.${item.id}'), item: item),
         const SizedBox(height: AppSpace.md),
         const InfoNote(
           text: '答错的题会自动进入「错题回炉」的文化分类，按 1 天 → 3 天 → 7 天间隔复习。',
@@ -118,6 +130,14 @@ class _CultureCaseCardState extends State<_CultureCaseCard> {
     _answersPrepared = true;
     final AnswerShuffler shuffler = context.answerShuffler;
     _optionOrder = shuffler.permutation(item.options.length);
+    final String tip = item.explanation.trim().isNotEmpty
+        ? item.explanation.trim()
+        : '先看场合和对象，再决定怎么说。';
+    AyouAssistantScope.read(context)?.reportQuestionContext(
+      pageId: 'culture:${item.id}',
+      hint: L10nText(zh: tip, en: tip, ms: tip),
+      question: item.scenario,
+    );
   }
 
   void _choose(int index) {
@@ -127,6 +147,7 @@ class _CultureCaseCardState extends State<_CultureCaseCard> {
     if (option.correct) {
       c.recordCulture(item.id, correct: true);
       setState(() {});
+      AyouAssistantScope.read(context)?.reportAnswer(correct: true);
     } else {
       if (!_recorded) {
         _recorded = true;
@@ -134,6 +155,12 @@ class _CultureCaseCardState extends State<_CultureCaseCard> {
       }
       c.recordCulture(item.id, correct: false);
       setState(() => _wrongPicked.add(index));
+      AyouAssistantScope.read(context)?.reportAnswer(
+        correct: false,
+        hint: option.feedback.trim().isNotEmpty
+            ? option.feedback.trim()
+            : item.explanation,
+      );
     }
   }
 
@@ -142,7 +169,8 @@ class _CultureCaseCardState extends State<_CultureCaseCard> {
     final AppPalette p = context.palette;
     final AcademyController c = context.academy;
     final bool solved = c.cultureSolved(item.id);
-    final int? correctIndex = item.options.indexWhere((StageOption o) => o.correct);
+    final int? correctIndex =
+        item.options.indexWhere((StageOption o) => o.correct);
     final String pickedFeedback = _lastFeedback();
     return AcademyPanel(
       margin: const EdgeInsets.only(bottom: AppSpace.md),
@@ -156,13 +184,18 @@ class _CultureCaseCardState extends State<_CultureCaseCard> {
             children: <Widget>[
               AcademyTag(item.category, tone: AppTagTone.primary),
               AcademyTag(item.kind, tone: AppTagTone.sand),
-              if (solved) const AcademyTag('已答对', tone: AppTagTone.success, icon: Icons.check_circle_rounded),
+              if (solved)
+                const AcademyTag('已答对',
+                    tone: AppTagTone.success, icon: Icons.check_circle_rounded),
             ],
           ),
           const SizedBox(height: AppSpace.md),
-          Text(item.title, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.4)),
+          Text(item.title,
+              style: context.tt.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700, height: 1.4)),
           const SizedBox(height: AppSpace.sm),
-          Text(item.scenario, style: context.tt.bodyMedium?.copyWith(height: 1.7)),
+          Text(item.scenario,
+              style: context.tt.bodyMedium?.copyWith(height: 1.7)),
           const SizedBox(height: AppSpace.md),
           for (final int originalIndex in _optionOrder)
             academyOption(
@@ -178,20 +211,27 @@ class _CultureCaseCardState extends State<_CultureCaseCard> {
               onTap: solved ? null : () => _choose(originalIndex),
             ),
           if (_wrongPicked.isNotEmpty && !solved) ...<Widget>[
-            FeedbackCard(correct: false, title: '再想一想', message: pickedFeedback),
+            FeedbackCard(
+                correct: false, title: '再想一想', message: pickedFeedback),
             const SizedBox(height: AppSpace.sm),
           ],
           if (solved) ...<Widget>[
             FeedbackCard(
               correct: true,
               title: '答对了！',
-              message: correctIndex == null ? item.explanation : item.options[correctIndex].feedback,
+              message: correctIndex == null
+                  ? item.explanation
+                  : item.options[correctIndex].feedback,
               explanation: '${item.explanation}\n\n记住：${item.takeaway}',
             ),
           ],
-          if (!solved && _wrongPicked.isEmpty && item.ttsText != null) ...<Widget>[
+          if (!solved &&
+              _wrongPicked.isEmpty &&
+              item.ttsText != null) ...<Widget>[
             const SizedBox(height: AppSpace.xs),
-            Text('参考说法：${item.ttsText}', style: context.tt.labelSmall?.copyWith(color: p.inkMuted, height: 1.5)),
+            Text('参考说法：${item.ttsText}',
+                style: context.tt.labelSmall
+                    ?.copyWith(color: p.inkMuted, height: 1.5)),
           ],
         ],
       ),

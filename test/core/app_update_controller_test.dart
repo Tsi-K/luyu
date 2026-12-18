@@ -567,17 +567,17 @@ void main() {
     newController.dispose();
   });
 
-  test('非 Android、缺少 APK 资产或缓存目录不可写时给出明确失败', () async {
+  test('Android 以外的非 Windows 平台、缺少 APK 资产或缓存目录不可写时给出明确失败', () async {
     final _FakeBridge bridge = _FakeBridge();
-    final AppUpdateController windows = AppUpdateController(
+    final AppUpdateController other = AppUpdateController(
       client: _FakeClient((_) => throw UnimplementedError()),
       bridge: bridge,
-      platform: UpdatePlatform.windows,
+      platform: UpdatePlatform.other,
       temporaryDirectory: () async => temp,
     );
-    await windows.downloadAndInstall(_release());
-    expect(windows.state.failure, AppUpdateFailure.unsupported);
-    windows.dispose();
+    await other.downloadAndInstall(_release());
+    expect(other.state.failure, AppUpdateFailure.unsupported);
+    other.dispose();
 
     final AppUpdateController noAsset = AppUpdateController(
       client: _FakeClient((_) => throw UnimplementedError()),

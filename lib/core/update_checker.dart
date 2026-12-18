@@ -44,6 +44,9 @@ class ReleaseInfo {
   /// 旧资产或自建镜像缺省为空。下载后用于完整性校验，签名与包名仍由原生检查。
   final Map<String, String> digests;
 
+  /// Windows 应用内更新唯一接受的 Inno Setup 安装器资产名。
+  static const String windowsInstallerAssetName = 'luyu-windows-setup.exe';
+
   /// `v0.1.2` → `0.1.2`，方便直接显示与比较。
   String get version => tag.startsWith('v') ? tag.substring(1) : tag;
 
@@ -83,6 +86,19 @@ class ReleaseInfo {
     for (final MapEntry<String, String> entry in assets.entries) {
       if (entry.value == url) {
         return digests[entry.key];
+      }
+    }
+    return null;
+  }
+
+  /// Windows 应用内更新可用的官方安装器地址；没有固定命名的 setup.exe 时返回 null。
+  ///
+  /// 与 [downloadFor] 的「没有 exe 就退回 zip」不同：应用内安装绝不能把免安装
+  /// 压缩包当安装器执行。旧版或只有 zip 的发布由弹窗回退到浏览器下载。
+  String? get windowsInstallerUrl {
+    for (final MapEntry<String, String> entry in assets.entries) {
+      if (entry.key == windowsInstallerAssetName) {
+        return entry.value;
       }
     }
     return null;

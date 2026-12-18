@@ -4,6 +4,7 @@ import '../../audio/audio_scope.dart';
 import '../../core/answer_shuffle.dart';
 import '../../core/app_scope.dart';
 import '../../core/router.dart';
+import '../../core/strings.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_card.dart';
@@ -12,6 +13,7 @@ import 'academy_catalog.dart';
 import 'academy_controller.dart';
 import 'academy_models.dart';
 import 'academy_widgets.dart';
+import '../assistant/ayou_assistant_scope.dart';
 
 /// 错题回炉站：自动归类、1/3/7 天间隔、错题变关卡、薄弱场景推荐。
 class ReviewPage extends StatefulWidget {
@@ -80,7 +82,10 @@ class _ReviewPageState extends State<ReviewPage> {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: <Color>[fade(p.warning, p.isDark ? 0.22 : 0.16), p.surface],
+              colors: <Color>[
+                fade(p.warning, p.isDark ? 0.22 : 0.16),
+                p.surface
+              ],
             ),
             border: Border.all(color: fade(p.warning, 0.3)),
           ),
@@ -89,17 +94,23 @@ class _ReviewPageState extends State<ReviewPage> {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  AcademyIconBadge(icon: Icons.replay_circle_filled_rounded, color: p.warning, size: 48),
+                  AcademyIconBadge(
+                      icon: Icons.replay_circle_filled_rounded,
+                      color: p.warning,
+                      size: 48),
                   const SizedBox(width: AppSpace.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text('今日到期 ${due.length} 题 · 待回炉 ${all.length} 题',
-                            style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.4)),
+                            style: context.tt.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700, height: 1.4)),
                         const SizedBox(height: 2),
-                        Text('已掌握 ${c.masteredReviewCount} 题 · 累计答对 ${c.reviewSessions} 次',
-                            style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
+                        Text(
+                            '已掌握 ${c.masteredReviewCount} 题 · 累计答对 ${c.reviewSessions} 次',
+                            style: context.tt.labelSmall
+                                ?.copyWith(color: p.inkMuted)),
                       ],
                     ),
                   ),
@@ -108,7 +119,8 @@ class _ReviewPageState extends State<ReviewPage> {
               const SizedBox(height: AppSpace.md),
               Text(
                 '规则：答错当天入队，1 天后再见；答对一次间隔拉长到 3 天，再对到 7 天，第三次答对即可掌握并退出队列。再次答错会回到 1 天后重新开始。',
-                style: context.tt.bodySmall?.copyWith(color: p.inkSecondary, height: 1.65),
+                style: context.tt.bodySmall
+                    ?.copyWith(color: p.inkSecondary, height: 1.65),
               ),
               if (weak != null) ...<Widget>[
                 const SizedBox(height: AppSpace.md),
@@ -117,13 +129,16 @@ class _ReviewPageState extends State<ReviewPage> {
                   runSpacing: AppSpace.sm,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: <Widget>[
-                    AcademyTag('当前薄弱：${weak.label}', tone: AppTagTone.clay, icon: Icons.trending_down_rounded),
+                    AcademyTag('当前薄弱：${weak.label}',
+                        tone: AppTagTone.clay,
+                        icon: Icons.trending_down_rounded),
                     if (weakNode != null)
                       ActionChip(
                         key: const ValueKey<String>('review.weakNode'),
                         avatar: const Icon(Icons.explore_rounded, size: 16),
                         label: Text('回炉关卡：${weakNode.title}'),
-                        onPressed: () => Routes.openJourneyNode(context, weakNode),
+                        onPressed: () =>
+                            Routes.openJourneyNode(context, weakNode),
                       ),
                   ],
                 ),
@@ -152,7 +167,8 @@ class _ReviewPageState extends State<ReviewPage> {
               Expanded(
                 child: Text(
                   due.isEmpty ? '现在没有到期的题，可以提前回炉任意错题' : '到期队列 · 先清掉今天该复习的',
-                  style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+                  style: context.tt.labelMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               if (due.isNotEmpty)
@@ -182,7 +198,8 @@ class _ReviewPageState extends State<ReviewPage> {
               onAgain: () => setState(() => _buildQueue(onlyDue: _onlyDue)),
             )
           else ...<Widget>[
-            Text('第 ${_cursor + 1} / ${queueItems.length} 题', style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
+            Text('第 ${_cursor + 1} / ${queueItems.length} 题',
+                style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
             const SizedBox(height: AppSpace.sm),
             _ReviewCard(
               key: ValueKey<String>('review.card.${queueItems[_cursor].id}'),
@@ -228,7 +245,10 @@ class _CategoryPill extends StatelessWidget {
         color: context.palette.surfaceMuted,
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
-      child: Text('$label · $count', style: context.tt.labelSmall?.copyWith(color: context.palette.inkSecondary, fontWeight: FontWeight.w600)),
+      child: Text('$label · $count',
+          style: context.tt.labelSmall?.copyWith(
+              color: context.palette.inkSecondary,
+              fontWeight: FontWeight.w600)),
     );
   }
 }
@@ -249,9 +269,13 @@ class _EmptyReview extends StatelessWidget {
           Icon(Icons.auto_stories_rounded, size: 38, color: p.primary),
           const SizedBox(height: AppSpace.md),
           Text(message ?? '错题本还是空的。去闯关或做文化桥题目，答错的题会自动归类到这里，并按间隔提醒你回炉。',
-              textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(height: 1.7)),
+              textAlign: TextAlign.center,
+              style: context.tt.bodyMedium?.copyWith(height: 1.7)),
           const SizedBox(height: AppSpace.lg),
-          AppButton(label: actionLabel ?? '去闯关', icon: Icons.explore_rounded, onPressed: onGo),
+          AppButton(
+              label: actionLabel ?? '去闯关',
+              icon: Icons.explore_rounded,
+              onPressed: onGo),
         ],
       ),
     );
@@ -259,7 +283,11 @@ class _EmptyReview extends StatelessWidget {
 }
 
 class _SessionDone extends StatelessWidget {
-  const _SessionDone({required this.correct, required this.wrong, this.stars, required this.onAgain});
+  const _SessionDone(
+      {required this.correct,
+      required this.wrong,
+      this.stars,
+      required this.onAgain});
   final int correct;
   final int wrong;
   final int? stars;
@@ -275,18 +303,27 @@ class _SessionDone extends StatelessWidget {
         children: <Widget>[
           Icon(Icons.celebration_rounded, size: 40, color: p.primary),
           const SizedBox(height: AppSpace.md),
-          Text('这一轮回炉完成', style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+          Text('这一轮回炉完成',
+              style:
+                  context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpace.sm),
           Text('答对 $correct 题 · 答错 $wrong 题。答对的题已按间隔排到下一次；答错的题 1 天后再来。',
-              textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(height: 1.7)),
+              textAlign: TextAlign.center,
+              style: context.tt.bodyMedium?.copyWith(height: 1.7)),
           const SizedBox(height: AppSpace.lg),
           Wrap(
             spacing: AppSpace.sm,
             runSpacing: AppSpace.sm,
             alignment: WrapAlignment.center,
             children: <Widget>[
-              AppButton(label: '再回炉一轮', icon: Icons.replay_rounded, onPressed: onAgain),
-              AppButton(label: '返回通关图', variant: AppButtonVariant.outline, onPressed: () => Navigator.of(context).maybePop()),
+              AppButton(
+                  label: '再回炉一轮',
+                  icon: Icons.replay_rounded,
+                  onPressed: onAgain),
+              AppButton(
+                  label: '返回通关图',
+                  variant: AppButtonVariant.outline,
+                  onPressed: () => Navigator.of(context).maybePop()),
             ],
           ),
         ],
@@ -330,6 +367,14 @@ class _ReviewCardState extends State<_ReviewCard> {
     } else {
       _optionOrder = shuffler.permutation(item.options.length);
     }
+    final String tip = item.explanation.trim().isNotEmpty
+        ? item.explanation.trim()
+        : '回炉题别急着选：先想这道题考的是哪个场景，再回忆上次为什么错。';
+    AyouAssistantScope.read(context)?.reportQuestionContext(
+      pageId: 'review:session',
+      hint: L10nText(zh: tip, en: tip, ms: tip),
+      question: item.prompt,
+    );
   }
 
   void _answerChoice(int index) {
@@ -337,13 +382,20 @@ class _ReviewCardState extends State<_ReviewCard> {
     final bool correct = index == item.correctIndex;
     if (!correct) {
       // 允许再试一次，但本次立即记录为答错；再选对也不会重复推进。
-      final ReviewOutcome? outcome = context.academy.finishReview(item.id, correct: false);
+      final ReviewOutcome? outcome =
+          context.academy.finishReview(item.id, correct: false);
       setState(() {
         _pickedWrong = index;
         _answered = true;
         _correct = false;
         _message = '正确答案已标出。先读一遍解析，1 天后我们会再见面。';
       });
+      AyouAssistantScope.read(context)?.reportAnswer(
+        correct: false,
+        hint: item.explanation.trim().isNotEmpty
+            ? '${item.explanation.trim()} 先抓住题目里的场景词，下次就不会被干扰项带走了。'
+            : '先读一遍解析：抓住题目里的场景词，下次就不会被干扰项带走了。',
+      );
       if (outcome != null) widget.onResult(outcome);
     } else {
       _finishCorrect();
@@ -351,16 +403,19 @@ class _ReviewCardState extends State<_ReviewCard> {
   }
 
   void _finishCorrect() {
-    final ReviewOutcome? outcome = context.academy.finishReview(item.id, correct: true);
+    final ReviewOutcome? outcome =
+        context.academy.finishReview(item.id, correct: true);
     setState(() {
       _answered = true;
       _correct = true;
       if (outcome != null && outcome.item.step >= 3) {
         _message = '太棒了，这题已掌握，退出复习队列！';
       } else if (outcome != null) {
-        _message = '答对了！下次复习在 ${outcome.item.dueAt.month} 月 ${outcome.item.dueAt.day} 日（间隔 ${outcome.item.lastIntervalDays} 天）。';
+        _message =
+            '答对了！下次复习在 ${outcome.item.dueAt.month} 月 ${outcome.item.dueAt.day} 日（间隔 ${outcome.item.lastIntervalDays} 天）。';
       }
     });
+    AyouAssistantScope.read(context)?.reportAnswer(correct: true);
     if (outcome != null) widget.onResult(outcome);
   }
 
@@ -378,12 +433,17 @@ class _ReviewCardState extends State<_ReviewCard> {
     if (correct) {
       _finishCorrect();
     } else {
-      final ReviewOutcome? outcome = context.academy.finishReview(item.id, correct: false);
+      final ReviewOutcome? outcome =
+          context.academy.finishReview(item.id, correct: false);
       setState(() {
         _answered = true;
         _correct = false;
         _message = '顺序还不对，正确答案已显示在下方。1 天后我们再练一次。';
       });
+      AyouAssistantScope.read(context)?.reportAnswer(
+        correct: false,
+        hint: '句子顺序还不对：先找“谁 + 做什么 + 对谁”的主干，再把时间、地点放回合适的位置。',
+      );
       if (outcome != null) widget.onResult(outcome);
     }
   }
@@ -402,15 +462,21 @@ class _ReviewCardState extends State<_ReviewCard> {
             runSpacing: AppSpace.xs,
             children: <Widget>[
               AcademyTag(item.category.label, tone: AppTagTone.clay),
-              AcademyTag('第 ${step + 1}/3 轮间隔 · ${item.lastIntervalDays} 天', tone: AppTagTone.neutral),
+              AcademyTag('第 ${step + 1}/3 轮间隔 · ${item.lastIntervalDays} 天',
+                  tone: AppTagTone.neutral),
               if (item.sourceNodeId.isNotEmpty)
-                AcademyTag(nodeById(item.sourceNodeId)?.title ?? item.sourceNodeId, tone: AppTagTone.primary),
+                AcademyTag(
+                    nodeById(item.sourceNodeId)?.title ?? item.sourceNodeId,
+                    tone: AppTagTone.primary),
             ],
           ),
           const SizedBox(height: AppSpace.lg),
-          if (item.format == ReviewFormat.listeningMeaning) ..._buildListening(context),
-          if (item.format == ReviewFormat.sentenceOrder) ..._buildOrder(context),
-          if (item.format == ReviewFormat.scenarioChoice) ..._buildScenario(context),
+          if (item.format == ReviewFormat.listeningMeaning)
+            ..._buildListening(context),
+          if (item.format == ReviewFormat.sentenceOrder)
+            ..._buildOrder(context),
+          if (item.format == ReviewFormat.scenarioChoice)
+            ..._buildScenario(context),
           if (_answered) ...<Widget>[
             const SizedBox(height: AppSpace.lg),
             FeedbackCard(
@@ -420,9 +486,11 @@ class _ReviewCardState extends State<_ReviewCard> {
               explanation: item.explanation,
             ),
           ],
-          if (!_answered && item.format != ReviewFormat.sentenceOrder) ...<Widget>[
+          if (!_answered &&
+              item.format != ReviewFormat.sentenceOrder) ...<Widget>[
             const SizedBox(height: AppSpace.sm),
-            Text('选一个答案，立即看到解析。', style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
+            Text('选一个答案，立即看到解析。',
+                style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
           ],
         ],
       ),
@@ -433,7 +501,9 @@ class _ReviewCardState extends State<_ReviewCard> {
     final AppPalette p = context.palette;
     final bool revealed = _answered;
     return <Widget>[
-      Text(item.prompt, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.5)),
+      Text(item.prompt,
+          style: context.tt.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w700, height: 1.5)),
       const SizedBox(height: AppSpace.md),
       Wrap(
         spacing: AppSpace.sm,
@@ -442,12 +512,21 @@ class _ReviewCardState extends State<_ReviewCard> {
         children: <Widget>[
           FilledButton.icon(
             key: const ValueKey<String>('review.listen'),
-            onPressed: () => context.speech.speak(item.answer.isEmpty ? item.prompt : item.answer, rate: 0.86),
+            onPressed: () => context.speech.speak(
+                item.answer.isEmpty ? item.prompt : item.answer,
+                rate: 0.86),
             icon: const Icon(Icons.volume_up_rounded, size: 18),
-            label: Text(item.category == ReviewCategory.pronunciation ? '听示范' : '听发音'),
+            label: Text(
+                item.category == ReviewCategory.pronunciation ? '听示范' : '听发音'),
           ),
-          if (revealed) Text('${item.answer}${item.pinyin.isNotEmpty ? '  ${item.pinyin}' : ''}', style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: p.primary)),
-          if (!revealed && item.category == ReviewCategory.pronunciation) Text('先听，再选出你听到的那句话。', style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
+          if (revealed)
+            Text(
+                '${item.answer}${item.pinyin.isNotEmpty ? '  ${item.pinyin}' : ''}',
+                style: context.tt.bodyMedium
+                    ?.copyWith(fontWeight: FontWeight.w600, color: p.primary)),
+          if (!revealed && item.category == ReviewCategory.pronunciation)
+            Text('先听，再选出你听到的那句话。',
+                style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
         ],
       ),
       const SizedBox(height: AppSpace.md),
@@ -460,8 +539,11 @@ class _ReviewCardState extends State<_ReviewCard> {
             onTap: () => _answerChoice(originalIndex),
           )
       else ...<Widget>[
-        if (!_correct && item.category == ReviewCategory.pronunciation) ...<Widget>[
-          Text(decodePronunciationAnswer(item), style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+        if (!_correct &&
+            item.category == ReviewCategory.pronunciation) ...<Widget>[
+          Text(decodePronunciationAnswer(item),
+              style:
+                  context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: AppSpace.md),
         ],
         for (final int originalIndex in _optionOrder)
@@ -485,25 +567,36 @@ class _ReviewCardState extends State<_ReviewCard> {
     final bool revealed = _answered;
     final String shown = item.chunks.join();
     return <Widget>[
-      Text(item.prompt, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.5)),
+      Text(item.prompt,
+          style: context.tt.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w700, height: 1.5)),
       const SizedBox(height: AppSpace.md),
       if (!revealed) ...<Widget>[
         Container(
           width: double.infinity,
           constraints: const BoxConstraints(minHeight: 76),
           padding: const EdgeInsets.all(AppSpace.md),
-          decoration: BoxDecoration(color: p.surfaceMuted, borderRadius: BorderRadius.circular(AppRadius.md)),
+          decoration: BoxDecoration(
+              color: p.surfaceMuted,
+              borderRadius: BorderRadius.circular(AppRadius.md)),
           child: _built.isEmpty
-              ? Center(child: Text('按顺序点词块，把句子拼回来', style: context.tt.bodySmall?.copyWith(color: p.inkMuted)))
+              ? Center(
+                  child: Text('按顺序点词块，把句子拼回来',
+                      style: context.tt.bodySmall?.copyWith(color: p.inkMuted)))
               : Wrap(
                   spacing: AppSpace.sm,
                   runSpacing: AppSpace.sm,
                   children: <Widget>[
                     for (final int idx in _built)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                        decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(AppRadius.sm)),
-                        child: Text(item.chunks[idx], style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 7),
+                        decoration: BoxDecoration(
+                            color: p.primarySoft,
+                            borderRadius: BorderRadius.circular(AppRadius.sm)),
+                        child: Text(item.chunks[idx],
+                            style: context.tt.bodyMedium
+                                ?.copyWith(fontWeight: FontWeight.w600)),
                       ),
                   ],
                 ),
@@ -524,7 +617,8 @@ class _ReviewCardState extends State<_ReviewCard> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: p.ink,
                     side: BorderSide(color: p.line),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.md)),
                   ),
                   child: Text(item.chunks[idx]),
                 ),
@@ -534,12 +628,21 @@ class _ReviewCardState extends State<_ReviewCard> {
         Row(
           children: <Widget>[
             TextButton.icon(
-              onPressed: _built.isEmpty ? null : () => setState(() { _used.remove(_built.removeLast()); }),
+              onPressed: _built.isEmpty
+                  ? null
+                  : () => setState(() {
+                        _used.remove(_built.removeLast());
+                      }),
               icon: const Icon(Icons.backspace_outlined, size: 16),
               label: const Text('撤销'),
             ),
             TextButton(
-              onPressed: _built.isEmpty ? null : () => setState(() { _built.clear(); _used.clear(); }),
+              onPressed: _built.isEmpty
+                  ? null
+                  : () => setState(() {
+                        _built.clear();
+                        _used.clear();
+                      }),
               child: const Text('重排'),
             ),
             const Spacer(),
@@ -552,14 +655,19 @@ class _ReviewCardState extends State<_ReviewCard> {
           ],
         ),
       ] else ...<Widget>[
-        Text(item.answer, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.5)),
+        Text(item.answer,
+            style: context.tt.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700, height: 1.5)),
         if (item.pinyin.isNotEmpty) ...<Widget>[
           const SizedBox(height: AppSpace.xs),
-          Text(item.pinyin, style: context.tt.bodySmall?.copyWith(color: p.inkMuted, height: 1.6)),
+          Text(item.pinyin,
+              style: context.tt.bodySmall
+                  ?.copyWith(color: p.inkMuted, height: 1.6)),
         ],
         if (!_correct) ...<Widget>[
           const SizedBox(height: AppSpace.sm),
-          Text('正确顺序：$shown', style: context.tt.labelSmall?.copyWith(color: p.inkSecondary)),
+          Text('正确顺序：$shown',
+              style: context.tt.labelSmall?.copyWith(color: p.inkSecondary)),
         ],
       ],
     ];
@@ -567,7 +675,9 @@ class _ReviewCardState extends State<_ReviewCard> {
 
   List<Widget> _buildScenario(BuildContext context) {
     return <Widget>[
-      Text(item.prompt, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.6)),
+      Text(item.prompt,
+          style: context.tt.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w700, height: 1.6)),
       const SizedBox(height: AppSpace.md),
       for (final int originalIndex in _optionOrder)
         academyOption(

@@ -29,6 +29,11 @@ $requiredFiles = @(
   # On-device speech recognition (bundled libraries of sherpa_onnx_windows).
   "sherpa-onnx-c-api.dll",
   "onnxruntime.dll",
+  # On-device AI companion (llama.cpp b13465 CPU runtime, all next to luyu.exe).
+  "llama.dll",
+  "ggml.dll",
+  "ggml-base.dll",
+  "libomp.dll",
   "data\app.so",
   "data\icudtl.dat",
   "data\flutter_assets\AssetManifest.bin",
@@ -52,6 +57,12 @@ if ($missing.Count -gt 0) {
 $minSizes = @{
   "sherpa-onnx-c-api.dll" = 1MB
   "onnxruntime.dll" = 5MB
+  # b13465 win-cpu-x64: llama.dll ~4.5MB, ggml.dll ~78KB, ggml-base ~0.85MB,
+  # libomp ~0.82MB. Lower bounds only reject empty/placeholder files.
+  "llama.dll" = 2MB
+  "ggml.dll" = 32KB
+  "ggml-base.dll" = 512KB
+  "libomp.dll" = 256KB
 }
 foreach ($name in $minSizes.Keys) {
   $item = Get-Item -LiteralPath (Join-Path $ReleaseDir $name)
@@ -62,6 +73,21 @@ foreach ($name in $minSizes.Keys) {
   $version = $item.VersionInfo.FileVersion
   Write-Host "$name size=$($item.Length) FileVersion=$version"
 }
+
+# llama.cpp dispatches to a matching CPU backend DLL; without at least one
+# ggml-cpu-*.dll the app would bundle a core that cannot run inference.
+$cpuBackends = @(Get-ChildItem -LiteralPath $ReleaseDir -Filter "ggml-cpu-*.dll" -File -ErrorAction SilentlyContinue)
+if ($cpuBackends.Count -lt 1) {
+  Write-Error "AI runtime is incomplete: no ggml-cpu-*.dll next to luyu.exe"
+  exit 1
+}
+foreach ($cpu in $cpuBackends) {
+  if ($cpu.Length -lt 256KB) {
+    Write-Error "$($cpu.Name) is too small: $($cpu.Length) bytes (expected at least 262144 bytes)"
+    exit 1
+  }
+}
+Write-Host "AI runtime present: llama.dll + ggml/ggml-base/libomp + $($cpuBackends.Count) ggml-cpu backend(s)"
 
 # Demo audio and photos must ship inside flutter_assets, not only in the repo.
 $audioDir = Join-Path $ReleaseDir "data\flutter_assets\assets\audio"
@@ -77,4 +103,4 @@ if ($imageCount -lt 20) {
   exit 1
 }
 
-Write-Host "Windows bundle OK: $ReleaseDir ($mp3Count demo audio files, $imageCount images, speech runtime present)"
+Write-Host "Windows bundle OK: $ReleaseDir ($mp3Count demo audio files, $imageCount images, speech + AI runtime present)"

@@ -747,6 +747,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'The system installer is open — follow the prompts to finish.',
     'Pemasang sistem dibuka — ikut arahan untuk selesai.',
   ],
+  'update.installPromptedWindows': <String>[
+    '安装程序已启动，请按提示完成更新。',
+    'The installer has started — follow its prompts to finish the update.',
+    'Pemasang telah dimulakan — ikut arahannya untuk menyelesaikan kemas kini.',
+  ],
   'update.installAgain': <String>[
     '重新调起安装',
     'Open installer again',
@@ -816,6 +821,21 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     '安装包签名与当前版本不一致，已停止安装。若你使用的是 0.1.0–0.1.2 早期版本，请先备份学习记录，再卸载重装 0.8.1 或更新版。',
     'The package signature does not match this app — installation stopped. If you are on an early 0.1.0–0.1.2 build, back up your progress, uninstall it, then install 0.8.1 or later.',
     'Tandatangan pakej tidak sepadan dengan aplikasi ini — pemasangan dihentikan. Jika anda menggunakan binaan awal 0.1.0–0.1.2, sandarkan kemajuan, nyahpasang, kemudian pasang 0.8.1 atau lebih baharu.',
+  ],
+  'update.failure.untrustedSignature': <String>[
+    '安装包的数字签名无效或不受信任，已停止安装。',
+    'The installer\'s digital signature is invalid or not trusted — installation stopped.',
+    'Tandatangan digital pemasang tidak sah atau tidak dipercayai — pemasangan dihentikan.',
+  ],
+  'update.failure.missingDigest': <String>[
+    '发布信息缺少安装包的校验值，已停止应用内更新；请打开 Releases 手动下载。',
+    'The release has no checksum for the installer — in-app update stopped. Open Releases to download manually.',
+    'Keluaran ini tiada nilai semakan untuk pemasang — kemas kini dalam aplikasi dihentikan. Buka Releases untuk muat turun secara manual.',
+  ],
+  'update.failure.untrustedSource': <String>[
+    '安装包来源不受信任，已停止应用内更新；请打开 Releases 手动下载。',
+    'The installer source is not trusted — in-app update stopped. Open Releases to download manually.',
+    'Sumber pemasang tidak dipercayai — kemas kini dalam aplikasi dihentikan. Buka Releases untuk muat turun secara manual.',
   ],
   'update.failure.package': <String>[
     '安装包与当前应用不匹配，已停止安装。',

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/answer_shuffle.dart';
 import '../../core/app_scope.dart';
+import '../../core/strings.dart';
 import '../../core/router.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
@@ -13,6 +14,7 @@ import 'academy_controller.dart';
 import 'academy_models.dart';
 import 'academy_review.dart';
 import 'academy_widgets.dart';
+import '../assistant/ayou_assistant_scope.dart';
 import 'roleplay_catalog.dart';
 
 /// 「游客来了」情景角色扮演舱：剧本列表 + 筛选。
@@ -31,11 +33,15 @@ class _RolePlayPageState extends State<RolePlayPage> {
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     final AcademyController c = context.academy;
-    final List<RolePlayMission> missions = kRolePlayMissions.where((RolePlayMission m) {
+    final List<RolePlayMission> missions =
+        kRolePlayMissions.where((RolePlayMission m) {
       return (_type == null || m.touristType == _type) &&
           (_incident == null || m.incident == _incident);
     }).toList(growable: false);
-    final List<String> incidentsPresent = kRolePlayMissions.map((RolePlayMission m) => m.incident).toSet().toList();
+    final List<String> incidentsPresent = kRolePlayMissions
+        .map((RolePlayMission m) => m.incident)
+        .toSet()
+        .toList();
     return AcademyPageScaffold(
       title: '游客来了',
       eyebrow: '情景角色扮演舱',
@@ -57,29 +63,37 @@ class _RolePlayPageState extends State<RolePlayPage> {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  AcademyIconBadge(icon: Icons.theater_comedy_rounded, color: p.clay, size: 48),
+                  AcademyIconBadge(
+                      icon: Icons.theater_comedy_rounded,
+                      color: p.clay,
+                      size: 48),
                   const SizedBox(width: AppSpace.md),
                   Expanded(
                     child: Text('不同的游客，不同的突发，同一套服务底线',
-                        style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.45)),
+                        style: context.tt.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700, height: 1.45)),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpace.md),
               Text(
                 '每张卡三轮对话：阿游会扮演对应类型的游客抛出状况，你从三个回应中选出最合适的一句，立刻看到信息、语法、礼貌、连贯与跨文化五个维度的反馈。通关后生成一张可以直接复制使用的话术卡。',
-                style: context.tt.bodyMedium?.copyWith(height: 1.7, color: p.inkSecondary),
+                style: context.tt.bodyMedium
+                    ?.copyWith(height: 1.7, color: p.inkSecondary),
               ),
               const SizedBox(height: AppSpace.md),
               Text(
                 '已通关 ${c.rolePlayClearedCount}/${kRolePlayMissions.length} · 发音与语调请到各关「语音挑战」单独练。',
-                style: context.tt.labelSmall?.copyWith(color: p.inkMuted, height: 1.5),
+                style: context.tt.labelSmall
+                    ?.copyWith(color: p.inkMuted, height: 1.5),
               ),
             ],
           ),
         ),
         const SizedBox(height: AppSpace.lg),
-        Text('游客类型', style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w700, color: p.inkSecondary)),
+        Text('游客类型',
+            style: context.tt.labelMedium
+                ?.copyWith(fontWeight: FontWeight.w700, color: p.inkSecondary)),
         const SizedBox(height: AppSpace.sm),
         Wrap(
           spacing: AppSpace.sm,
@@ -89,12 +103,15 @@ class _RolePlayPageState extends State<RolePlayPage> {
               ChoiceChip(
                 label: Text(type),
                 selected: _type == type,
-                onSelected: (_) => setState(() => _type = _type == type ? null : type),
+                onSelected: (_) =>
+                    setState(() => _type = _type == type ? null : type),
               ),
           ],
         ),
         const SizedBox(height: AppSpace.md),
-        Text('突发任务', style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w700, color: p.inkSecondary)),
+        Text('突发任务',
+            style: context.tt.labelMedium
+                ?.copyWith(fontWeight: FontWeight.w700, color: p.inkSecondary)),
         const SizedBox(height: AppSpace.sm),
         Wrap(
           spacing: AppSpace.sm,
@@ -104,7 +121,8 @@ class _RolePlayPageState extends State<RolePlayPage> {
               ChoiceChip(
                 label: Text(inc),
                 selected: _incident == inc,
-                onSelected: (_) => setState(() => _incident = _incident == inc ? null : inc),
+                onSelected: (_) =>
+                    setState(() => _incident = _incident == inc ? null : inc),
               ),
           ],
         ),
@@ -143,25 +161,34 @@ class _MissionCard extends StatelessWidget {
               AcademyTag(mission.scene, tone: AppTagTone.primary),
               AcademyTag(mission.touristType, tone: AppTagTone.sand),
               AcademyTag(mission.incident, tone: AppTagTone.clay),
-              if (cleared) const AcademyTag('已通关', tone: AppTagTone.success, icon: Icons.verified_rounded),
+              if (cleared)
+                const AcademyTag('已通关',
+                    tone: AppTagTone.success, icon: Icons.verified_rounded),
             ],
           ),
           const SizedBox(height: AppSpace.md),
           Row(
             children: <Widget>[
               Expanded(
-                child: Text(mission.title, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                child: Text(mission.title,
+                    style: context.tt.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700)),
               ),
               if (cleared)
-                Text('最佳 $best/${mission.maxScore}', style: context.tt.labelMedium?.copyWith(color: p.primary, fontWeight: FontWeight.w700))
+                Text('最佳 $best/${mission.maxScore}',
+                    style: context.tt.labelMedium?.copyWith(
+                        color: p.primary, fontWeight: FontWeight.w700))
               else
                 Icon(Icons.arrow_forward_rounded, size: 19, color: p.inkMuted),
             ],
           ),
           const SizedBox(height: AppSpace.xs),
-          Text(mission.summary, style: context.tt.bodySmall?.copyWith(color: p.inkSecondary, height: 1.6)),
+          Text(mission.summary,
+              style: context.tt.bodySmall
+                  ?.copyWith(color: p.inkSecondary, height: 1.6)),
           const SizedBox(height: AppSpace.sm),
-          Text('${mission.rounds.length} 轮回应 · 游客：${mission.guestName}', style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
+          Text('${mission.rounds.length} 轮回应 · 游客：${mission.guestName}',
+              style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
         ],
       ),
     );
@@ -202,6 +229,17 @@ class _RolePlayMissionPageState extends State<RolePlayMissionPage> {
     if (_answersPrepared) return;
     _answersPrepared = true;
     _shuffleReplies();
+    _reportContext();
+  }
+
+  void _reportContext() {
+    final RolePlayRound round = mission.rounds[_round];
+    final String tip = _round == 0 ? mission.summary : round.guest;
+    AyouAssistantScope.read(context)?.reportQuestionContext(
+      pageId: 'roleplay:${mission.id}:round$_round',
+      hint: L10nText(zh: tip, en: tip, ms: tip),
+      question: round.guest,
+    );
   }
 
   void _shuffleReplies() {
@@ -216,14 +254,17 @@ class _RolePlayMissionPageState extends State<RolePlayMissionPage> {
     if (_answered || _finished) return;
     final RolePlayRound round = mission.rounds[_round];
     final RolePlayReply reply = round.replies[index];
-    final int bestTotal = round.replies.map((RolePlayReply r) => r.total).reduce((int a, int b) => a > b ? a : b);
+    final int bestTotal = round.replies
+        .map((RolePlayReply r) => r.total)
+        .reduce((int a, int b) => a > b ? a : b);
     reply.scores.forEach((RolePlayDimension d, int v) {
       _totals[d] = (_totals[d] ?? 0) + v;
     });
     if (reply.total < bestTotal) {
       final String key = '${mission.id}:$_round';
       if (_recorded.add(key)) {
-        context.academy.recordMistake(seedFromRolePlay(mission: mission, roundIndex: _round, now: context.academy.now));
+        context.academy.recordMistake(seedFromRolePlay(
+            mission: mission, roundIndex: _round, now: context.academy.now));
       }
     }
     setState(() {
@@ -234,6 +275,10 @@ class _RolePlayMissionPageState extends State<RolePlayMissionPage> {
         ..add(_RpBubble(text: round.guest, guest: true))
         ..add(_RpBubble(text: reply.text, guest: false));
     });
+    AyouAssistantScope.read(context)?.reportAnswer(
+      correct: reply.total >= bestTotal,
+      hint: reply.feedback.trim().isNotEmpty ? reply.feedback.trim() : null,
+    );
   }
 
   void _next() {
@@ -252,6 +297,7 @@ class _RolePlayMissionPageState extends State<RolePlayMissionPage> {
       _lastFeedback = '';
       _lastReplyScore = 0;
     });
+    _reportContext();
   }
 
   int _starsFor(int total, int max) {
@@ -298,22 +344,32 @@ class _RolePlayMissionPageState extends State<RolePlayMissionPage> {
                   children: <Widget>[
                     AcademyTag(mission.touristType, tone: AppTagTone.sand),
                     AcademyTag(mission.incident, tone: AppTagTone.clay),
-                    AcademyTag('第 ${_round + 1}/${mission.rounds.length} 轮', tone: AppTagTone.primary),
+                    AcademyTag('第 ${_round + 1}/${mission.rounds.length} 轮',
+                        tone: AppTagTone.primary),
                   ],
                 ),
                 const SizedBox(height: AppSpace.sm),
-                Text(mission.summary, style: context.tt.bodySmall?.copyWith(height: 1.65, color: p.inkSecondary)),
+                Text(mission.summary,
+                    style: context.tt.bodySmall
+                        ?.copyWith(height: 1.65, color: p.inkSecondary)),
               ],
             ),
           ),
           const SizedBox(height: AppSpace.lg),
-          Text('现场回放', style: context.tt.labelMedium?.copyWith(color: p.inkMuted, fontWeight: FontWeight.w700)),
+          Text('现场回放',
+              style: context.tt.labelMedium
+                  ?.copyWith(color: p.inkMuted, fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpace.sm),
-          for (final _RpBubble b in _bubbles) _Bubble(bubble: b, guestName: mission.guestName),
-          _Bubble(bubble: _RpBubble(text: round.guest, guest: true), guestName: mission.guestName),
+          for (final _RpBubble b in _bubbles)
+            _Bubble(bubble: b, guestName: mission.guestName),
+          _Bubble(
+              bubble: _RpBubble(text: round.guest, guest: true),
+              guestName: mission.guestName),
           const SizedBox(height: AppSpace.md),
           if (!_answered) ...<Widget>[
-            Text('你来回应 ${mission.guestName}：', style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
+            Text('你来回应 ${mission.guestName}：',
+                style: context.tt.labelMedium
+                    ?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: AppSpace.sm),
             for (final int originalIndex in _replyOrders[_round])
               academyOption(
@@ -331,7 +387,9 @@ class _RolePlayMissionPageState extends State<RolePlayMissionPage> {
             const SizedBox(height: AppSpace.lg),
             AppButton(
               key: const ValueKey<String>('roleplay.next'),
-              label: _round >= mission.rounds.length - 1 ? '完成剧本 · 生成话术卡' : '继续 · 下一轮',
+              label: _round >= mission.rounds.length - 1
+                  ? '完成剧本 · 生成话术卡'
+                  : '继续 · 下一轮',
               expand: true,
               icon: Icons.arrow_forward_rounded,
               onPressed: _next,
@@ -382,9 +440,12 @@ class _Bubble extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(guest ? guestName : '我', style: context.tt.labelSmall?.copyWith(color: p.inkMuted, fontWeight: FontWeight.w600)),
+            Text(guest ? guestName : '我',
+                style: context.tt.labelSmall
+                    ?.copyWith(color: p.inkMuted, fontWeight: FontWeight.w600)),
             const SizedBox(height: 3),
-            Text(bubble.text, style: context.tt.bodyMedium?.copyWith(height: 1.6)),
+            Text(bubble.text,
+                style: context.tt.bodyMedium?.copyWith(height: 1.6)),
           ],
         ),
       ),
@@ -412,7 +473,8 @@ class _RolePlayResult extends StatelessWidget {
   final VoidCallback onRestart;
 
   Future<void> _copyCard(BuildContext context) async {
-    final String text = '【旅语 · 游客来了话术卡】\n${mission.title}（${mission.scene} · ${mission.touristType} · ${mission.incident}）\n${mission.phraseCard.map((String s) => '· $s').join('\n')}';
+    final String text =
+        '【旅语 · 游客来了话术卡】\n${mission.title}（${mission.scene} · ${mission.touristType} · ${mission.incident}）\n${mission.phraseCard.map((String s) => '· $s').join('\n')}';
     await Clipboard.setData(ClipboardData(text: text));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -424,7 +486,9 @@ class _RolePlayResult extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     final RolePlayMission? next = rolePlayById(mission.nextMissionId);
-    final JourneyNode? node = mission.recommendedNodeId.isEmpty ? null : nodeById(mission.recommendedNodeId);
+    final JourneyNode? node = mission.recommendedNodeId.isEmpty
+        ? null
+        : nodeById(mission.recommendedNodeId);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -448,7 +512,10 @@ class _RolePlayResult extends StatelessWidget {
                 children: <Widget>[
                   Icon(Icons.emoji_events_rounded, size: 28, color: p.clay),
                   const SizedBox(width: AppSpace.sm),
-                  Expanded(child: Text('本轮现场处理完成', style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w700))),
+                  Expanded(
+                      child: Text('本轮现场处理完成',
+                          style: context.tt.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w700))),
                 ],
               ),
               const SizedBox(height: AppSpace.lg),
@@ -461,10 +528,14 @@ class _RolePlayResult extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: <Widget>[
-                      Text('$total', style: context.tt.displaySmall?.copyWith(fontWeight: FontWeight.w800, color: p.clay)),
+                      Text('$total',
+                          style: context.tt.displaySmall?.copyWith(
+                              fontWeight: FontWeight.w800, color: p.clay)),
                       Padding(
                         padding: const EdgeInsets.only(bottom: 5, left: 4),
-                        child: Text('/ $maxScore 分', style: context.tt.bodySmall?.copyWith(color: p.inkSecondary)),
+                        child: Text('/ $maxScore 分',
+                            style: context.tt.bodySmall
+                                ?.copyWith(color: p.inkSecondary)),
                       ),
                     ],
                   ),
@@ -472,15 +543,21 @@ class _RolePlayResult extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpace.xs),
-              Text('历史最佳 $best 分', style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
+              Text('历史最佳 $best 分',
+                  style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
               const SizedBox(height: AppSpace.lg),
-              for (final RolePlayDimension d in RolePlayDimension.values) ...<Widget>[
-                _DimensionBar(label: d.label, value: totals[d] ?? 0, max: mission.rounds.length * 2),
+              for (final RolePlayDimension d
+                  in RolePlayDimension.values) ...<Widget>[
+                _DimensionBar(
+                    label: d.label,
+                    value: totals[d] ?? 0,
+                    max: mission.rounds.length * 2),
                 const SizedBox(height: AppSpace.sm),
               ],
               const SizedBox(height: AppSpace.xs),
               Text('发音与语调：请在「语音挑战」中结合录音回放单独练习。本剧本的得分来自五维现场回应。',
-                  style: context.tt.labelSmall?.copyWith(color: p.inkMuted, height: 1.55)),
+                  style: context.tt.labelSmall
+                      ?.copyWith(color: p.inkMuted, height: 1.55)),
             ],
           ),
         ),
@@ -489,7 +566,9 @@ class _RolePlayResult extends StatelessWidget {
           children: <Widget>[
             Icon(Icons.style_rounded, size: 20, color: p.primary),
             const SizedBox(width: AppSpace.sm),
-            Text('可复制话术卡', style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+            Text('可复制话术卡',
+                style: context.tt.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700)),
           ],
         ),
         const SizedBox(height: AppSpace.sm),
@@ -498,7 +577,9 @@ class _RolePlayResult extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text('${mission.title} · ${mission.scene}', style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w700, color: p.primary)),
+              Text('${mission.title} · ${mission.scene}',
+                  style: context.tt.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w700, color: p.primary)),
               const SizedBox(height: AppSpace.sm),
               for (final String line in mission.phraseCard)
                 Padding(
@@ -506,9 +587,14 @@ class _RolePlayResult extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Padding(padding: const EdgeInsets.only(top: 7), child: Icon(Icons.circle, size: 5, color: p.primary)),
+                      Padding(
+                          padding: const EdgeInsets.only(top: 7),
+                          child: Icon(Icons.circle, size: 5, color: p.primary)),
                       const SizedBox(width: AppSpace.sm),
-                      Expanded(child: Text(line, style: context.tt.bodyMedium?.copyWith(height: 1.65))),
+                      Expanded(
+                          child: Text(line,
+                              style: context.tt.bodyMedium
+                                  ?.copyWith(height: 1.65))),
                     ],
                   ),
                 ),
@@ -543,15 +629,22 @@ class _RolePlayResult extends StatelessWidget {
             onTap: () => Routes.openJourneyNode(context, node),
             child: Row(
               children: <Widget>[
-                AcademyIconBadge(icon: journeyIcon(node.iconKey), color: academyAccent(p, node.accentIndex), size: 42),
+                AcademyIconBadge(
+                    icon: journeyIcon(node.iconKey),
+                    color: academyAccent(p, node.accentIndex),
+                    size: 42),
                 const SizedBox(width: AppSpace.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text('下一关推荐 · 回到相关关卡', style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
+                      Text('下一关推荐 · 回到相关关卡',
+                          style: context.tt.labelSmall
+                              ?.copyWith(color: p.inkMuted)),
                       const SizedBox(height: 2),
-                      Text('${node.title} · ${node.place}', style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                      Text('${node.title} · ${node.place}',
+                          style: context.tt.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w700)),
                     ],
                   ),
                 ),
@@ -573,9 +666,13 @@ class _RolePlayResult extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text('下一关推荐 · 另一个现场', style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
+                      Text('下一关推荐 · 另一个现场',
+                          style: context.tt.labelSmall
+                              ?.copyWith(color: p.inkMuted)),
                       const SizedBox(height: 2),
-                      Text('${next.title} · ${next.scene}（${next.incident}）', style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                      Text('${next.title} · ${next.scene}（${next.incident}）',
+                          style: context.tt.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w700)),
                     ],
                   ),
                 ),
@@ -589,7 +686,8 @@ class _RolePlayResult extends StatelessWidget {
 }
 
 class _DimensionBar extends StatelessWidget {
-  const _DimensionBar({required this.label, required this.value, required this.max});
+  const _DimensionBar(
+      {required this.label, required this.value, required this.max});
   final String label;
   final int value;
   final int max;
@@ -600,7 +698,11 @@ class _DimensionBar extends StatelessWidget {
     final double ratio = max == 0 ? 0 : value / max;
     return Row(
       children: <Widget>[
-        SizedBox(width: 86, child: Text(label, style: context.tt.labelSmall?.copyWith(fontWeight: FontWeight.w600))),
+        SizedBox(
+            width: 86,
+            child: Text(label,
+                style: context.tt.labelSmall
+                    ?.copyWith(fontWeight: FontWeight.w600))),
         Expanded(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -608,12 +710,18 @@ class _DimensionBar extends StatelessWidget {
               value: ratio.clamp(0.0, 1.0),
               minHeight: 8,
               backgroundColor: fade(p.ink, 0.08),
-              color: ratio >= 0.75 ? p.success : (ratio >= 0.5 ? p.warning : p.danger),
+              color: ratio >= 0.75
+                  ? p.success
+                  : (ratio >= 0.5 ? p.warning : p.danger),
             ),
           ),
         ),
         const SizedBox(width: AppSpace.sm),
-        SizedBox(width: 42, child: Text('$value/$max', textAlign: TextAlign.right, style: context.tt.labelSmall?.copyWith(color: p.inkSecondary))),
+        SizedBox(
+            width: 42,
+            child: Text('$value/$max',
+                textAlign: TextAlign.right,
+                style: context.tt.labelSmall?.copyWith(color: p.inkSecondary))),
       ],
     );
   }

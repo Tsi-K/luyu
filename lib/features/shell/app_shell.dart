@@ -6,6 +6,8 @@ import '../../design/tokens.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_side_rail.dart';
 import '../academy/academy_home_page.dart';
+import '../assistant/ayou_assistant_controller.dart';
+import '../assistant/ayou_assistant_scope.dart';
 import '../home/home_page.dart';
 import '../profile/account_sheet.dart';
 import '../profile/profile_page.dart';
@@ -25,6 +27,7 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _index = 0;
   bool _askedProfile = false;
+  AyouAssistantController? _assistant;
 
   @override
   void initState() {
@@ -32,6 +35,24 @@ class _AppShellState extends State<AppShell> {
     if (widget.askProfile) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _maybeAskProfile());
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final AyouAssistantController? assistant = AyouAssistantScope.read(context);
+    if (!identical(assistant, _assistant)) {
+      _assistant?.setShellMounted(false);
+      _assistant = assistant;
+      assistant?.setShellMounted(true);
+      assistant?.setShellTab(_index);
+    }
+  }
+
+  @override
+  void dispose() {
+    _assistant?.setShellMounted(false);
+    super.dispose();
   }
 
   /// 第一次打开：如果没有学习档案，就先把「称呼 / 城市 / 水平」问清楚；
@@ -85,8 +106,11 @@ class _AppShellState extends State<AppShell> {
         ProfilePage(embedded: true),
       ],
     );
-    final void Function(int) select =
-        (int value) => setState(() => _index = value);
+    final void Function(int) select = (int value) {
+      setState(() => _index = value);
+      // 全局阿游只在首页标签弹「今日任务」提醒，切到其他标签不主动打扰。
+      _assistant?.setShellTab(value);
+    };
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {

@@ -9,8 +9,9 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import 'update_checker.dart';
+import 'windows_update_bridge.dart';
 
-/// Android 应用内更新的阶段。下载进度与安装状态都通过 [AppUpdateController]
+/// 应用内更新的阶段。下载进度与安装状态都通过 [AppUpdateController]
 /// 暴露给更新弹窗，页面不直接接触 HTTP 或平台通道。
 enum AppUpdatePhase {
   idle,
@@ -36,6 +37,15 @@ enum AppUpdateFailure {
   packageMismatch,
   notNewer,
   installerUnavailable,
+
+  /// Windows：发布元数据缺少可用的 SHA-256 摘要，无法确认安装包完整性。
+  missingDigest,
+
+  /// Windows：安装器地址不是本仓库官方 GitHub Release 的 HTTPS 资产。
+  untrustedSource,
+
+  /// Windows：安装包 Authenticode 签名无效、不受信任或验签不可用。
+  untrustedSignature,
   unknown,
 }
 
@@ -193,42 +203,53 @@ class _DigestSink implements Sink<Digest> {
   void close() {}
 }
 
-/// Android 应用内更新控制器：下载 APK 到缓存目录、汇报进度、校验摘要，
-/// 再交给原生桥验证签名并调起安装。
+/// 应用内更新控制器：流式下载安装包到临时目录、汇报进度、校验摘要，
+/// 再交给对应平台的安装桥。
 ///
-/// 只在 Android 上提供应用内安装；其它平台 [supportsInAppInstall] 为 false，
-/// 更新弹窗仍走浏览器下载。
+/// - Android：下载 APK，由 [ApkInstallBridge] 校验签名/包名并调起系统安装器。
+/// - Windows：下载官方 `luyu-windows-setup.exe`，由 [WindowsInstallerBridge]
+///   校验摘要与 Authenticode/可信来源后启动 Inno Setup 安装器。
+/// - 其它平台 [supportsInAppInstall] 为 false，更新弹窗仍走浏览器下载。
 class AppUpdateController extends ChangeNotifier {
   AppUpdateController({
     http.Client? client,
     ApkInstallBridge? bridge,
+    WindowsInstallerBridge? windowsBridge,
     UpdatePlatform? platform,
     Future<Directory> Function()? temporaryDirectory,
   })  : _client = client ?? http.Client(),
         _ownsClient = client == null,
         _bridge = bridge ?? const MethodChannelApkInstallBridge(),
+        _windowsBridge = windowsBridge ?? WindowsAuthenticodeInstallerBridge(),
         _platform = platform ?? detectUpdatePlatform(),
         _temporaryDirectory = temporaryDirectory ?? getTemporaryDirectory;
 
   final http.Client _client;
   final bool _ownsClient;
   final ApkInstallBridge _bridge;
+  final WindowsInstallerBridge _windowsBridge;
   final UpdatePlatform _platform;
   final Future<Directory> Function() _temporaryDirectory;
 
   AppUpdateState _state = const AppUpdateState();
   _CancelToken? _token;
   String? _pendingApkPath;
+  String? _pendingInstallerPath;
   String _pendingVersionName = '';
+  String _pendingSha256 = '';
+  String _pendingSourceUrl = '';
   bool _disposed = false;
   int _lifecycle = 0;
   static int _attemptSerial = 0;
 
   AppUpdateState get state => _state;
 
-  bool get supportsInAppInstall => _platform == UpdatePlatform.android;
+  bool get supportsInAppInstall =>
+      _platform == UpdatePlatform.android ||
+      _platform == UpdatePlatform.windows;
 
-  bool get hasPendingInstall => _pendingApkPath != null;
+  bool get hasPendingInstall =>
+      _pendingApkPath != null || _pendingInstallerPath != null;
 
   /// 当前仍由这次下载持有写入权：未被取消、未被新任务替换、控制器未销毁。
   bool _isCurrent(_CancelToken token) =>
@@ -261,7 +282,7 @@ class AppUpdateController extends ChangeNotifier {
         _copy(phase: AppUpdatePhase.failed, failure: failure, detail: detail));
   }
 
-  /// 下载当前 Release 的 APK 并直接调起安装（无权限时先引导授权）。
+  /// 下载当前 Release 的平台安装包并直接调起安装（Android 无权限时先引导授权）。
   Future<void> downloadAndInstall(ReleaseInfo info) async {
     if (!supportsInAppInstall) {
       _fail(AppUpdateFailure.unsupported, 'platform=$_platform');
@@ -270,10 +291,33 @@ class AppUpdateController extends ChangeNotifier {
     if (_state.isBusy) {
       return;
     }
-    final String? url = info.downloadFor(UpdatePlatform.android);
+    final bool windows = _platform == UpdatePlatform.windows;
+    final String? url = windows
+        ? info.windowsInstallerUrl
+        : info.downloadFor(UpdatePlatform.android);
     if (url == null) {
       _fail(AppUpdateFailure.missingAsset, 'release=${info.tag}');
       return;
+    }
+    if (windows) {
+      // Windows 没有系统级包名/签名锚点可比对：启动前必须同时具备官方 Release
+      // 来源与可信摘要，缺一不可；不满足时连下载都不开始。
+      if (!isTrustedWindowsInstallerUrl(url)) {
+        _fail(
+            AppUpdateFailure.untrustedSource, 'untrusted installer url: $url');
+        return;
+      }
+      final String? digest = info.sha256ForUrl(url);
+      if (!isSha256Hex(digest)) {
+        _fail(
+          AppUpdateFailure.missingDigest,
+          'release=${info.tag} has no valid sha256 digest for '
+          '${ReleaseInfo.windowsInstallerAssetName}',
+        );
+        return;
+      }
+      _pendingSha256 = digest!;
+      _pendingSourceUrl = url;
     }
 
     _token?.cancel();
@@ -281,6 +325,7 @@ class AppUpdateController extends ChangeNotifier {
     _token = token;
     _lifecycle++;
     _pendingApkPath = null;
+    _pendingInstallerPath = null;
     _pendingVersionName = info.version;
     _emit(const AppUpdateState(phase: AppUpdatePhase.downloading));
 
@@ -291,12 +336,14 @@ class AppUpdateController extends ChangeNotifier {
         '${temp.path}${Platform.pathSeparator}updates',
       );
       await updatesDir.create(recursive: true);
-      // 缓存目录只保留本次更新：清掉上次残留的 APK/.part，避免多版本占空间。
+      // 缓存目录只保留本次更新：清掉上次残留的安装包/.part，避免多版本占空间。
       // 本次尝试使用独立的 .part 文件名，清理旧文件失败不会挡住新下载。
+      final String artifactExtension = windows ? '.exe' : '.apk';
       try {
         await for (final FileSystemEntity entity in updatesDir.list()) {
           if (entity is File &&
-              (entity.path.endsWith('.apk') || entity.path.endsWith('.part'))) {
+              (entity.path.endsWith(artifactExtension) ||
+                  entity.path.endsWith('.part'))) {
             await _deleteQuietly(entity);
           }
         }
@@ -310,9 +357,14 @@ class AppUpdateController extends ChangeNotifier {
 
     final String safeVersion =
         info.version.replaceAll(RegExp(r'[^0-9A-Za-z._-]'), '_');
-    final File target = File(
-      '${updatesDir.path}${Platform.pathSeparator}luyu-$safeVersion.apk',
-    );
+    final File target = windows
+        ? File(
+            '${updatesDir.path}${Platform.pathSeparator}'
+            '${ReleaseInfo.windowsInstallerAssetName}',
+          )
+        : File(
+            '${updatesDir.path}${Platform.pathSeparator}luyu-$safeVersion.apk',
+          );
     // 每次尝试独立的临时文件名：旧任务取消后的迟到清理只会删除自己的 .part，
     // 不会误删/写乱立刻重试的新任务正在写入的文件（同一版本重试也互不干扰）。
     final String attemptTag =
@@ -470,8 +522,13 @@ class AppUpdateController extends ChangeNotifier {
       if (!_isCurrent(token)) {
         throw const _UpdateCancelled();
       }
-      _pendingApkPath = target.path;
-      await _promptInstall();
+      if (windows) {
+        _pendingInstallerPath = target.path;
+        await _promptWindowsInstall();
+      } else {
+        _pendingApkPath = target.path;
+        await _promptInstall();
+      }
     } on _UpdateCancelled {
       await _closeQuietly(sink);
       await _deleteQuietly(part);
@@ -639,6 +696,77 @@ class AppUpdateController extends ChangeNotifier {
     }
   }
 
+  /// Windows：把摘要、版本与来源交给安装桥；桥会再次核对文件摘要与
+  /// Authenticode/可信来源，然后启动 Inno Setup。启动失败时由这里清理残留。
+  Future<void> _promptWindowsInstall() async {
+    final int lifecycle = _lifecycle;
+    final String? path = _pendingInstallerPath;
+    if (path == null) {
+      _fail(AppUpdateFailure.unknown, 'no downloaded windows installer');
+      return;
+    }
+    bool stillCurrent() =>
+        !_disposed && _lifecycle == lifecycle && _pendingInstallerPath == path;
+    if (!stillCurrent()) {
+      return;
+    }
+    _emit(_copy(phase: AppUpdatePhase.installing));
+    final WindowsInstallerRequest request = WindowsInstallerRequest(
+      installerPath: path,
+      expectedVersion: _pendingVersionName,
+      expectedSha256: _pendingSha256,
+      sourceUrl: _pendingSourceUrl,
+    );
+    try {
+      final WindowsInstallResult result =
+          await _windowsBridge.verifyAndLaunch(request);
+      if (!stillCurrent()) {
+        return;
+      }
+      if (result.ok) {
+        _emit(_copy(phase: AppUpdatePhase.installPrompted));
+        return;
+      }
+      _pendingInstallerPath = null;
+      _pendingSha256 = '';
+      _pendingSourceUrl = '';
+      await _deleteQuietly(File(path));
+      _fail(_failureForWindowsCode(result.code), result.message);
+    } on Object catch (e) {
+      if (!stillCurrent()) {
+        return;
+      }
+      _pendingInstallerPath = null;
+      _pendingSha256 = '';
+      _pendingSourceUrl = '';
+      await _deleteQuietly(File(path));
+      _fail(AppUpdateFailure.installerUnavailable, '$e');
+    }
+  }
+
+  static AppUpdateFailure _failureForWindowsCode(String code) {
+    switch (code) {
+      case 'signature_invalid':
+      case 'signature_unavailable':
+      case 'signature_check_unavailable':
+        return AppUpdateFailure.untrustedSignature;
+      case 'hash_mismatch':
+        return AppUpdateFailure.checksum;
+      case 'untrusted_source':
+        return AppUpdateFailure.untrustedSource;
+      case 'missing_digest':
+        return AppUpdateFailure.missingDigest;
+      case 'file_invalid':
+      case 'storage_error':
+        return AppUpdateFailure.storage;
+      case 'launch_failed':
+      case 'installer_unavailable':
+        return AppUpdateFailure.installerUnavailable;
+      default:
+        return AppUpdateFailure.unknown;
+    }
+  }
+
   static AppUpdateFailure _failureForCode(String code) {
     switch (code) {
       case 'permission_required':
@@ -662,12 +790,17 @@ class AppUpdateController extends ChangeNotifier {
     }
   }
 
-  /// 等待安装权限时点「继续安装」：若仍未授权会再次打开系统设置。
+  /// 重试调起安装：Android 等待权限时若仍未授权会再次打开系统设置；
+  /// Windows 重新启动仍保留在临时目录且已通过校验的安装器。
   Future<void> retryInstall() async {
-    if (_pendingApkPath == null || _state.isBusy) {
+    if (!hasPendingInstall || _state.isBusy) {
       return;
     }
-    await _promptInstall();
+    if (_platform == UpdatePlatform.windows) {
+      await _promptWindowsInstall();
+    } else {
+      await _promptInstall();
+    }
   }
 
   /// 应用从系统授权页/安装界面回到前台时调用；已授权则自动继续安装。
@@ -694,6 +827,9 @@ class AppUpdateController extends ChangeNotifier {
     _token?.cancel();
     _token = null;
     _pendingApkPath = null;
+    _pendingInstallerPath = null;
+    _pendingSha256 = '';
+    _pendingSourceUrl = '';
     if (_ownsClient) {
       _client.close();
     }

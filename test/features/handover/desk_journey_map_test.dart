@@ -11,6 +11,7 @@ import 'package:luyu/features/academy/culture_bridge_page.dart';
 import 'package:luyu/features/academy/journey_node_page.dart';
 import 'package:luyu/features/academy/review_page.dart';
 import 'package:luyu/features/handover/culture_bridge_catalog.dart';
+import 'package:luyu/features/handover/ayou_companion.dart';
 import 'package:luyu/features/handover/shift_desk_page.dart';
 import 'package:luyu/features/home/home_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -292,34 +293,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('过桥一句 · 清真、素食与忌口'), findsOneWidget);
 
-    // 阿游默认左下，拖到右侧后吸附右边；此时选中槟城为锁定站，给解锁提示。
+    // 0.8.3：阿游升级为全局浮层（页面内旧浮标不再重复出现）。
+    // 默认左下，拖到右侧并上移后停在手指位置；此时选中槟城为锁定站，点开给现场提示。
     final Finder dock = find.byKey(const ValueKey<String>('ayou.dock'));
+    expect(dock, findsOneWidget);
     final Offset before = tester.getCenter(dock);
     await tester.drag(dock, const Offset(200, -120));
     await tester.pumpAndSettle();
     final Offset after = tester.getCenter(dock);
     expect(after.dx, greaterThan(before.dx + 150));
     expect(after.dy, lessThan(before.dy));
+    expect(find.byType(ShiftDeskPage), findsOneWidget);
+    expect(find.byType(AyouDockLayer), findsNothing,
+        reason: '有全局阿游时交班台不再叠一个页面内阿游');
     await tester.tap(dock);
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('ayou.hintCard')), findsOneWidget);
-    Text hintText() => tester.widget<Text>(
-          find.byKey(const ValueKey<String>('ayou.hintText')),
-        );
-    expect(hintText().data, contains('这一站还要先通过「吉隆坡」'));
-    await tester.tap(find.byKey(const ValueKey<String>('ayou.lang.en')));
+    final Finder bubble = find.byKey(const ValueKey<String>('ayou.bubble'));
+    expect(bubble, findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(
+              find.byKey(const ValueKey<String>('ayou.bubble.message')))
+          .data,
+      contains('这一站还要先通过「吉隆坡」'),
+    );
+    // 关闭气泡后不遮挡页面按钮。
+    await tester.tap(find.byKey(const ValueKey<String>('ayou.bubble.close')));
     await tester.pumpAndSettle();
-    expect(hintText().data, contains('This stop opens after'));
-    await tester.tap(find.byKey(const ValueKey<String>('ayou.lang.ms')));
-    await tester.pumpAndSettle();
-    expect(hintText().data, contains('Perhentian ini dibuka selepas'));
-
-    final Finder closeAyou = find.text('知道了，继续值班');
-    await tester.ensureVisible(closeAyou);
-    await tester.pumpAndSettle();
-    await tester.tap(closeAyou);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('ayou.hintCard')), findsNothing);
+    expect(bubble, findsNothing);
+    expect(find.byType(ShiftDeskPage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -21,6 +21,11 @@ import 'design/app_theme.dart';
 import 'design/tokens.dart';
 import 'features/content_error/content_error_page.dart';
 import 'features/academy/academy_controller.dart';
+import 'features/assistant/ayou_ai_service.dart';
+import 'features/assistant/ayou_assistant_controller.dart';
+import 'features/assistant/ayou_assistant_scope.dart';
+import 'features/assistant/ayou_global_assistant.dart';
+import 'features/assistant/ayou_on_device_ai_service.dart';
 import 'features/onboarding/onboarding_page.dart';
 import 'features/shell/app_shell.dart';
 
@@ -41,6 +46,8 @@ class LuyuApp extends StatefulWidget {
     this.onboardingStore,
     this.answerShuffler,
     this.askProfile = true,
+    this.aiService,
+    this.assistantStore,
   });
 
   /// 测试可注入一个读文件的仓库，避免依赖资源包。
@@ -59,6 +66,12 @@ class LuyuApp extends StatefulWidget {
 
   /// 首次进入主框架时是否弹学习档案；测试关闭。
   final bool askProfile;
+
+  /// 测试可注入 AI 服务端口（例如 Fake 模型或可控失败）；默认用规则提示。
+  final AyouAiService? aiService;
+
+  /// 测试可注入阿游助手存档（静默开关与聊天历史）；默认写本机偏好。
+  final JsonStore? assistantStore;
 
   @override
   State<LuyuApp> createState() => _LuyuAppState();
@@ -92,6 +105,17 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
       widget.answerShuffler ?? AnswerShuffler();
   late final Future<bool> _onboarded = _onboarding.isDone();
   late Future<ContentLoadResult> _load = _content.load();
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  late final AyouAiService? _ownedAiService =
+      widget.aiService == null ? AyouOnDeviceAiService() : null;
+  late final AyouAiService _aiService = widget.aiService ?? _ownedAiService!;
+  late final AyouAssistantController _assistant = AyouAssistantController(
+    aiService: _aiService,
+    academy: _academy,
+    store: widget.assistantStore ?? const PrefsJsonStore('luyu.assistant.v1'),
+  );
+  late final AyouNavigatorObserver _assistantObserver =
+      AyouNavigatorObserver(_assistant);
 
   @override
   void initState() {
@@ -104,6 +128,7 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
     _learning.load();
     _shifts.load();
     _academy.load();
+    _assistant.load();
   }
 
   @override
@@ -115,6 +140,8 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
     _account.dispose();
     _shifts.dispose();
     _academy.dispose();
+    _assistant.dispose();
+    _ownedAiService?.dispose();
     _recorder.dispose();
     unawaited(_recognizer.dispose());
     super.dispose();
@@ -150,73 +177,85 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return AppScope(
-      settings: _settings,
-      learning: _learning,
-      account: _account,
-      shifts: _shifts,
-      academy: _academy,
-      answerShuffler: _answerShuffler,
-      child: AudioScope(
-        recorder: _recorder,
-        player: _player,
-        recognizer: _recognizer,
-        child: AnimatedBuilder(
-          animation: _settings,
-          builder: (BuildContext context, Widget? child) {
-            // 内容作用域必须包在 MaterialApp 外面：MaterialApp 内部的 Navigator
-            // 会给每条路由建一棵兄弟子树，作用域若在 home 里，push 出去的页面
-            // 就继承不到它（首页读不到内容包会直接断言失败）。
-            return FutureBuilder<ContentLoadResult>(
-              future: _load,
-              builder: (
-                BuildContext context,
-                AsyncSnapshot<ContentLoadResult> snapshot,
-              ) {
-                if (snapshot.hasError) {
-                  return _materialApp(
-                    ContentErrorPage(
-                      message: '${snapshot.error}',
-                      onRetry: _retry,
+    return AyouAssistantScope(
+      controller: _assistant,
+      child: AppScope(
+        settings: _settings,
+        learning: _learning,
+        account: _account,
+        shifts: _shifts,
+        academy: _academy,
+        answerShuffler: _answerShuffler,
+        child: AudioScope(
+          recorder: _recorder,
+          player: _player,
+          recognizer: _recognizer,
+          child: AnimatedBuilder(
+            animation: _settings,
+            builder: (BuildContext context, Widget? child) {
+              // 内容作用域必须包在 MaterialApp 外面：MaterialApp 内部的 Navigator
+              // 会给每条路由建一棵兄弟子树，作用域若在 home 里，push 出去的页面
+              // 就继承不到它（首页读不到内容包会直接断言失败）。
+              return FutureBuilder<ContentLoadResult>(
+                future: _load,
+                builder: (
+                  BuildContext context,
+                  AsyncSnapshot<ContentLoadResult> snapshot,
+                ) {
+                  if (snapshot.hasError) {
+                    return _materialApp(
+                      ContentErrorPage(
+                        message: '${snapshot.error}',
+                        onRetry: _retry,
+                      ),
+                      assistant: false,
+                    );
+                  }
+                  final ContentLoadResult? result = snapshot.data;
+                  if (result == null) {
+                    return _materialApp(
+                      const _ContentLoadingPage(),
+                      assistant: false,
+                    );
+                  }
+                  if (result.hasErrors) {
+                    return _materialApp(
+                      ContentErrorPage(issues: result.issues, onRetry: _retry),
+                      assistant: false,
+                    );
+                  }
+                  return ContentScope(
+                    result: result,
+                    child: _materialApp(
+                      FutureBuilder<bool>(
+                        future: _onboarded,
+                        builder: (
+                          BuildContext context,
+                          AsyncSnapshot<bool> snapshot,
+                        ) {
+                          return snapshot.data == true
+                              ? AppShell(askProfile: widget.askProfile)
+                              : const OnboardingPage();
+                        },
+                      ),
                     ),
                   );
-                }
-                final ContentLoadResult? result = snapshot.data;
-                if (result == null) {
-                  return _materialApp(const _ContentLoadingPage());
-                }
-                if (result.hasErrors) {
-                  return _materialApp(
-                    ContentErrorPage(issues: result.issues, onRetry: _retry),
-                  );
-                }
-                return ContentScope(
-                  result: result,
-                  child: _materialApp(
-                    FutureBuilder<bool>(
-                      future: _onboarded,
-                      builder: (
-                        BuildContext context,
-                        AsyncSnapshot<bool> snapshot,
-                      ) {
-                        return snapshot.data == true
-                            ? AppShell(askProfile: widget.askProfile)
-                            : const OnboardingPage();
-                      },
-                    ),
-                  ),
-                );
-              },
-            );
-          },
+                },
+              );
+            },
+          ),
         ),
       ),
     );
   }
 
-  Widget _materialApp(Widget home) {
+  Widget _materialApp(Widget home, {bool assistant = true}) {
     return MaterialApp(
       title: '旅语 Luyu',
+      // 只有带全局阿游的 MaterialApp 才挂固定 navigatorKey：
+      // 加载/错误页切到主框架时若复用同一个 Navigator，旧路由（加载页）
+      // 会被 GlobalKey 带着走，导致主框架一直停在加载态。
+      navigatorKey: assistant ? _navigatorKey : null,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.forPreset(
         _settings.themePreset,
@@ -231,19 +270,30 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
         fontFamilyFallback: _settings.activeFontFallbacks,
       ),
       themeMode: _settings.themeMode,
-      navigatorObservers: <NavigatorObserver>[_audioObserver],
+      navigatorObservers: <NavigatorObserver>[
+        _audioObserver,
+        if (assistant) _assistantObserver,
+      ],
       scrollBehavior: const AppScrollBehavior(),
       // 字号倍率放在这里统一缩放：所有页面、弹窗与引导页一起生效。
       builder: (BuildContext context, Widget? child) {
-        final Widget app = child ?? const SizedBox.shrink();
+        Widget app = child ?? const SizedBox.shrink();
         final double scale = _settings.textScale;
-        if (scale == AppTextScales.standard) {
+        if (scale != AppTextScales.standard) {
+          app = MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(scale),
+            ),
+            child: app,
+          );
+        }
+        if (!assistant) {
           return app;
         }
-        return MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(scale),
-          ),
+        return AyouGlobalAssistant(
+          controller: _assistant,
+          navigatorKey: _navigatorKey,
+          onboardingHome: home is OnboardingPage,
           child: app,
         );
       },

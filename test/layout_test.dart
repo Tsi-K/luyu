@@ -169,7 +169,19 @@ void main() {
       findsNothing,
       reason: '作为主导航一级页时不显示返回箭头',
     );
-    expect(find.byType(AyouMascot), findsOneWidget);
+    // 通关页自己的阿游形象 + 全局浮层里的阿游（浮层挂在 MaterialApp.builder 上）。
+    expect(
+      find.descendant(
+        of: find.byType(AcademyHomePage),
+        matching: find.byType(AyouMascot),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('ayou.dock')),
+      findsOneWidget,
+      reason: '主框架与 push 路由之上应常驻全局阿游浮标',
+    );
     expect(find.byKey(const ValueKey<String>('academy.mapLink')), findsOneWidget);
 
     // 从创新学习主场一步进入双线通关图，再返回 tab。

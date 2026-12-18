@@ -132,10 +132,12 @@ class Routes {
   }
 
   static Future<void> openSettings(BuildContext context) {
-    return Navigator.of(context).push<void>(
-      _material<void>(const SettingsPage(), settings),
-    );
+    return Navigator.of(context).push<void>(settingsRoute());
   }
+
+  /// 设置页路由：供没有 Navigator 祖先上下文的全局浮层使用。
+  static Route<void> settingsRoute() =>
+      _material<void>(const SettingsPage(), settings);
 
   /// 交班台：三张值班卡与单张值班卡流程。
   static Route<void> shiftDeskRoute() =>
@@ -148,10 +150,12 @@ class Routes {
   // --- 南洋通关 · 阿游伴学（0.8.0）-------------------------------------------
   /// 完整学习总览：两条地图线、每日任务、徽章与学习报告。
   static Future<void> openAcademy(BuildContext context) {
-    return Navigator.of(context).push<void>(
-      _material<void>(const AcademyHomePage(), academy),
-    );
+    return Navigator.of(context).push<void>(academyRoute());
   }
+
+  /// 通关总览路由：全局阿游气泡可直接用它导航。
+  static Route<void> academyRoute() =>
+      _material<void>(const AcademyHomePage(), academy);
 
   /// 错题本空状态里的「去闯关」：回到通关图/总览。
   static Future<void> openJourney(BuildContext context) =>
@@ -168,13 +172,15 @@ class Routes {
     JourneyNode node,
     JourneyStage stage,
   ) {
-    return Navigator.of(context).push<void>(
+    return Navigator.of(context).push<void>(stageRoute(node, stage));
+  }
+
+  /// 关卡挑战路由（带路由名，供阿游识别题目页并计算停留时长）。
+  static Route<void> stageRoute(JourneyNode node, JourneyStage stage) =>
       _material<void>(
         StagePlayerPage(node: node, stage: stage),
         '$academyStage/${stage.id}',
-      ),
-    );
-  }
+      );
 
   static Future<void> openRolePlay(BuildContext context) {
     return Navigator.of(context).push<void>(
@@ -201,10 +207,12 @@ class Routes {
   }
 
   static Future<void> openReview(BuildContext context) {
-    return Navigator.of(context).push<void>(
-      _material<void>(const ReviewPage(), academyReview),
-    );
+    return Navigator.of(context).push<void>(reviewRoute());
   }
+
+  /// 错题回炉路由：全局阿游气泡可直接用它导航。
+  static Route<void> reviewRoute() =>
+      _material<void>(const ReviewPage(), academyReview);
 
   /// 经典交班台：0.7.0 三张值班卡的综合实战回访入口。
   static Future<void> openLegacyHandover(BuildContext context) {

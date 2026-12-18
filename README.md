@@ -25,7 +25,10 @@
 - **词汇与间隔复习**：300 词词表、生词本与间隔重复复习，学习进度、完成项和复习安排保存在本机。
 - **三语辅助与阅读友好**：中文为主轴，按句提供拼音、英文和马来文辅助；界面可切换语言，并提供配色主题、浅色 / 深色模式、拼音开关、语速、字号与语音识别开关。0.8.1 起设置可为中文、英文、马来文各选系统默认或 2 款随包离线 OFL 字体（思源黑体 / 思源宋体、Inter / Merriweather、Noto Sans / Andika），选择持久化并全局生效；0.8.2 起「我的」页把字号与当前界面语言字体合并到同一设置面板，入口会同时回显当前字号和字体，见 [离线字体](docs/FONTS.md)。
 - **南洋通关 · 阿游伴学（v0.8.0，0.8.1 起为第二主导航）**：底部导航 / 侧栏第二个入口为「通关」，顶栏「双线通关图」与首页票根卡（「打开双线通关图 · 八岗五站」）直达双线地图（岗位线 8 关 × 听辨 / 词汇 / 拼句 / 对话 / 语音 / Boss 六步；地点线 5 站吉隆坡、槟城、马六甲、沙巴、砂拉越）；原「场景课」仍可从首页推荐区的「全部场景课」进入。通关页与「学习总览与错题本」汇总星级、徽章、连续学习、每日任务与学习报告。另有根据当前错题给出三语现场提示的阿游伴学、6 个剧本的「游客来了」情景角色扮演、15 道题的文化桥、按 1 / 3 / 7 天排期的错题回炉，以及 A1 入门内不计正式等级的零基础启蒙营六课。经典交班台（3 张值班卡，按档位提供不同话块，三轮后填写交接单）保留为综合实战回访。
+- **全局阿游助手（v0.8.3）**：阿游从通关图 / 交班台的页面内桌宠升级为挂在 `MaterialApp.builder` 之上的全局浮层，在主框架与所有 push 路由之上可见；可触屏 / 鼠标 / 触控板拖动，松手位置归一化写入本地 `luyu.academy.v1` 并按状态栏、底部导航、键盘与安全区重新夹取；轻点或回车 / 空格展开收起气泡，方向键微调，`C` 打开对话，屏幕阅读器可读按钮角色与操作提示。有引导页、弹窗或底部面板盖上来时整层避让，不遮挡登录引导与关键按钮。主动气泡在主页提醒今日三项任务与下一步，在关卡 / 回炉 / 角色扮演 / 文化桥 / 启蒙营等题目页停留过久或连续答错时给上下文提示；同一触发每页只提醒一次，可关闭或静默主动提醒。聊天面板提供历史（本机 `luyu.assistant.v1` 持久化）、建议问题、发送 / 加载 / 错误重试 / 清空与模型状态，默认接入端侧 AI 适配器 `AyouOnDeviceAiService`：未安装模型、加载失败、超时或语言不支持时如实标注并只给可解释的规则提示，同时保留「去下载模型」入口（启动本机模型下载）；模型回复与状态变化由服务驱动，不伪造模型输出。
+- **端侧大模型伴学（v0.8.3）**：阿游可选接入本机 llama.cpp 推理，默认模型为 **MNN-Pocket-0.3B-Instruct Q4_1**（官方 GGUF，Apache-2.0，约 192 MB，QAT 4-bit，中英双语），另备 **Qwen2.5-0.5B-Instruct Q4_K_M**（约 491 MB，Apache-2.0）供后续切换；模型不随包分发，首次点「去下载模型」才联网，流式写盘后核对长度与 SHA-256，之后加载与生成都在本机完成。Windows x64 随包 `llama.cpp b13465` CPU 运行时；**Android 的 arm64-v8a 运行时也已集成**（`libllama.so` + `libggml.so` + `libggml-base.so` + 7 个 `libggml-cpu-android_*.so`，安装时解压到 nativeLibraryDir，由 ggml 选本机最佳 CPU 后端），由 CI 在构建 APK 前拉取校验并检查 APK 内库、ELF AArch64/16KB 对齐与许可证。Android 非 arm64-v8a ABI 不会下载或加载模型，直接走规则提示；马来语模型生成默认关闭（未经评测），超时/取消/空输出/后端失败同样回退规则并保持 `fromModel:false`。真实模型、失败样例与验收边界见 [端侧 AI 说明](docs/AI.md)。
 - **Android 应用内更新（v0.8.1）**：在「我的 → 检查更新」发现新版后可直接在应用内下载 APK，显示进度、支持取消，并校验长度、GitHub 资产 SHA-256、包名、版本号与签名证书，再调起系统安装器；没有「安装未知应用」权限时会先引导授权。0.8.0 及更早版本没有新版更新器，需要手动安装一次 0.8.1；详见 [Android 应用内更新](docs/ANDROID_UPDATE.md)。
+- **Windows 应用内更新（v0.8.3）**：Windows 安装版在「我的 → 检查更新」发现新版后，同样在弹窗内流式下载官方 `luyu-windows-setup.exe`，显示进度 / MB、可取消，校验响应长度与 GitHub Release 资产 SHA-256，再由应用层复核 Authenticode 与可信来源，直接启动 Inno Setup 安装器完成覆盖更新，不跳浏览器。当前安装包未做商业代码签名，因此未签名安装包只在「官方 GitHub Release + 摘要匹配」时放行，签名损坏或不受信任一律拒绝；详见 [Windows 应用内更新](docs/WINDOWS_UPDATE.md)。
 - **多端适配**：窄屏使用底部导航与单栏布局；桌面宽屏使用左侧导航栏、居中正文和首页两栏布局。
 
 > 跟读、口语与讲解评分只依据端侧识别文字的拼音对齐 / 要点覆盖与停顿、有效发声、语速等可解释证据；不再使用声学相似、音色、音量稳定度或示范音比对。它是本机练习参考，不是官方考试分，也不能替代教师反馈。评分口径、权重与限制见 [评分说明](docs/scoring.md)。
@@ -38,7 +41,7 @@
 
 | 平台 | 获取方式 | 说明 |
 | --- | --- | --- |
-| **Windows 10+（x64）** | [安装版 `luyu-windows-setup.exe`](https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe)（推荐）<br>[免安装版 `luyu-windows.zip`](https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip) | 安装版默认位于当前用户目录，创建开始菜单快捷方式，桌面快捷方式可选。免安装版必须完整解压后运行 `luyu.exe`，并与同目录的 `data/`、DLL 一起保留。 |
+| **Windows 10+（x64）** | [安装版 `luyu-windows-setup.exe`](https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe)（推荐）<br>[免安装版 `luyu-windows.zip`](https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip) | 安装版默认位于当前用户目录，创建开始菜单快捷方式，桌面快捷方式可选；0.8.3 起支持应用内检查、下载、校验并启动安装器更新。免安装版必须完整解压后运行 `luyu.exe`，并与同目录的 `data/`、DLL 一起保留。 |
 | **Android** | [`luyu-android.apk`](https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk) | 下载后允许安装来自未知来源的应用，按系统提示完成安装。 |
 | **Web** | [在线版](https://tsi-k.github.io/luyu/) 或 [`luyu-web.zip`](https://github.com/Tsi-K/luyu/releases/latest/download/luyu-web.zip) | 在线版打开即用，建议使用较新的 Chrome 或 Edge。自托管方式见下。 |
 
@@ -61,14 +64,18 @@ git clone https://github.com/Tsi-K/luyu.git
 cd luyu
 flutter pub get
 
+# 端侧 AI 原生运行时（生成目录已 .gitignore，模型不在此处下载）
+python tools/fetch_ai_runtime.py           # Windows x64：llama.cpp b13465 CPU DLL/许可证
+python tools/fetch_ai_android_runtime.py   # Android arm64-v8a：10 个 .so（仅构建 Android 时需要）
+
 # 任选目标运行
 flutter run -d chrome     # Web
 flutter run -d windows    # Windows 桌面
 flutter run -d android    # Android 真机或模拟器
 ```
 
-- 本地构建 Windows 桌面需要 Visual Studio 2022 及「使用 C++ 的桌面开发」工作负载。
-- 构建 Android 需要已配置的 Android SDK；CI 使用 Java 17。
+- 本地构建 Windows 桌面需要 Visual Studio 2022 及「使用 C++ 的桌面开发」工作负载；构建前先运行 `python tools/fetch_ai_runtime.py`，CMake 会把 18 个运行时 DLL 放到 `luyu.exe` 同目录（许可证进 `data/licenses/ai/`）。
+- 构建 Android 需要已配置的 Android SDK；CI 使用 Java 17。本地构建 APK 前运行 `python tools/fetch_ai_android_runtime.py`（官方归档校验后输出到 `android/app/src/main/jniLibs/arm64-v8a/`，不改其它 ABI）；可用 `python tools/verify_android_ai_runtime.py` 复核 ELF/依赖，`--apk build/app/outputs/flutter-apk/app-release.apk` 复核 APK 内库、许可证与 16KB 对齐。
 - 发布用的 Windows 安装包、免安装压缩包、APK 与 Web 压缩包由 CI 生成，本地开发不必安装打包工具。完整流程见 [发布说明](docs/PUBLISH.md)。
 
 ## 内容架构
@@ -120,7 +127,8 @@ python tools/content_build.py
 | 端侧语音识别 | `sherpa_onnx`、`crypto` | 在 Windows / Android / iOS / Web 本机运行 Paraformer-small 或 SenseVoice 离线模型；模型首次使用下载并做 SHA-256 校验，识别文字用于回显和拼音对齐 / 要点覆盖参考评分 |
 | 旧版系统识别 | `speech_to_text` | 仅保留 `recognizer_speech.dart` 参考实现，生产环境不再接入 |
 | 本机持久化 | `shared_preferences` | 保存设置、学习档案、进度、计时与复习排期；Web 由浏览器本地存储承载 |
-| 更新与外链 | `http`、`url_launcher`、`crypto` | 读取 GitHub Releases 最新版本与资产摘要；Android 在应用内下载 APK、校验进度并调起系统安装（见 [Android 应用内更新](docs/ANDROID_UPDATE.md)），其它平台用系统浏览器打开下载或外链 |
+| 端侧大模型 | `ffi`、`crypto`、`path_provider` | 自写薄 FFI 绑定 `llama.cpp b13465`（MIT，Windows x64 / Android arm64-v8a CPU 运行时随包、模型按需下载），独立 worker isolate 推理与取消；模型清单、下载/SHA-256 校验、提示词、规则兜底与限制见 [端侧 AI 说明](docs/AI.md) |
+| 更新与外链 | `http`、`url_launcher`、`crypto`、`ffi` | 读取 GitHub Releases 最新版本与资产摘要；Android 在应用内下载 APK、校验进度并调起系统安装（见 [Android 应用内更新](docs/ANDROID_UPDATE.md)）；Windows 在应用内下载 `luyu-windows-setup.exe`，原生 `WinVerifyTrust` 验签后启动 Inno Setup（见 [Windows 应用内更新](docs/WINDOWS_UPDATE.md)）；其它平台用系统浏览器打开下载或外链 |
 
 ## 测试与质量
 
@@ -129,7 +137,7 @@ flutter analyze --no-fatal-infos
 flutter test
 ```
 
-当前快照下，`flutter analyze --no-fatal-infos` 无问题，`flutter test` 全量 **340 个用例通过**。测试覆盖内容 schema 与 CEFR 三级校验、学习统计与间隔复习、主题与设置持久化、端侧识别（WAV 分窗、模型下载 / 超时换源 / 取消重试 / SHA-256、识别器状态机）、跟读读音对齐 + 流利节奏评分、口语与讲解的拼音对齐 / 要点覆盖 / 流利节奏评分、无 ASR / 静音不出分、查看示范保留录音、Android 清单与更新下载 / 取消后重试竞态 / 原生安装契约与签名指纹校验、Windows 朗读状态机、场景课气泡锚点、分语言字体与设置持久化、我的页字号字体合并面板、每日任务状态、全部题型的选项与连线随机化、第二主导航、南洋通关走查及版本一致性。widget 测试通过端口注入 Fake 录音、播放与识别实现，不依赖真实麦克风；真实设备上的 Android 覆盖安装与 Windows 发声需以 CI 产物验收。端侧识别证据与边界见 [ASR 说明](docs/ASR.md)。具体用例以 `test/` 为准，CI 每次运行都会给出最新执行结果。
+当前快照下，`flutter analyze --no-fatal-infos` 无问题，`flutter test --no-pub` 全量 **448 passed / 1 skipped / 0 failed**（跳过的是需显式设置的在线模型 live 用例；该 live 用例已在 Windows 上单独开启并通过）。测试覆盖内容 schema 与 CEFR 三级校验、学习统计与间隔复习、主题与设置持久化、端侧识别与拼音对齐 / 要点覆盖 / 流利节奏评分、全部题型的选项与连线随机化、我的页字号字体合并、每日任务状态、第二主导航、全局阿游助手（拖动与位置持久化、主页 / 答题停留 / 连续答错气泡、关闭与静默、弹窗避让、键盘与读屏语义、聊天历史与错误重试、规则回退与诚实标记）、端侧 AI（模型清单 / 下载校验 / 提示词预算 / FFI ABI / 引擎状态机 / 取消超时 / 无模型回退 / 不支持的 ABI 不下载）、Windows 应用内更新（流式下载、摘要、Authenticode、iss 策略、真实 WinVerifyTrust 与 RegisterApplicationRestart）及 Android 更新 / 签名 / AI 运行时契约。widget 测试通过端口注入 Fake 录音、播放与识别实现，不依赖真实麦克风；真实设备上的 Android 安装与模型推理、Windows 安装包内模型聊天的最终冒烟仍需以 CI 产物验收。证据与边界见 [端侧 AI 说明](docs/AI.md)、[Windows 应用内更新](docs/WINDOWS_UPDATE.md) 与 [ASR 说明](docs/ASR.md)。具体用例以 `test/` 为准，CI 每次运行都会给出最新执行结果。
 
 内容改动除运行 Flutter 测试外，还应执行 `python tools/content_build.py --check`，确认没有新增校验错误。CI 中 `flutter analyze --no-fatal-infos` 与 `flutter test` 是构建门禁；格式检查目前只提供提示，不阻断构建。
 
@@ -174,7 +182,7 @@ flutter test
 | Pull Request | 运行同样的分析、测试与三端构建作为校验，不创建 Release、不部署 Pages |
 | 推送 `v*` 标签 | 在三端构建通过后创建 GitHub Release，并上传四个附件 |
 
-四个固定附件名为 `luyu-windows-setup.exe`、`luyu-windows.zip`、`luyu-android.apk`、`luyu-web.zip`。Windows 安装包由 CI 在 `windows-latest` 上调用 Inno Setup 生成，版本号取自 `pubspec.yaml`。
+四个固定附件名为 `luyu-windows-setup.exe`、`luyu-windows.zip`、`luyu-android.apk`、`luyu-web.zip`。Windows 安装包由 CI 在 `windows-latest` 上调用 Inno Setup 生成，版本号取自 `pubspec.yaml`。Android 任务在构建 APK 前运行 `tools/fetch_ai_android_runtime.py`，构建后运行 `tools/verify_android_ai_runtime.py --apk ...` 验证 10 个 arm64-v8a AI 库、16KB ELF 对齐/依赖与 `assets/licenses/ai/` 许可证；Windows 任务继续使用 `tools/fetch_ai_runtime.py` 与原有 verify，两者生成目录均不入库。Android 真实 APK 以 CI 结果验收；本机没有 Android SDK / Visual Studio C++ 工具链，未做真机或 Windows App 内聊天冒烟。
 
 发布正式版本时：
 
@@ -189,7 +197,7 @@ flutter test
 - **内容随包提供**：课程文本、示范音与配图都随安装包或 Web 构建分发，核心学习、跟读评分与已下载模型的离线识别都可断网进行。端侧识别模型不随安装包分发：首次在「设置 → 语音 → 离线识别模型」下载所选模型时需要联网，模型保存在用户数据目录（Windows 为 `%APPDATA%\Luyu\Luyu\asr_models\`，不写安装目录），下载并校验一次后长期离线可用，升级与卸载应用不会删除。Windows 桌面运行时 DLL 随安装包提供；系统 TTS 仍取决于系统是否安装中文语音。
 - **录音由你主动发起**：原生端录音写入应用临时目录，Web 端保存在浏览器侧，用于本机回放与评分，不发送到本项目服务器。Android 主工程清单声明麦克风权限 `RECORD_AUDIO`、联网 `INTERNET` 与应用内更新所需的 `REQUEST_INSTALL_PACKAGES`，不声明通讯录、位置或全量存储权限。
 - **端侧语音识别：本机处理、不上传**：在「设置 → 语音」开启「识别文字」并下载模型后，跟读、口语与讲解页会在你结束录音后把 16 kHz 单声道 WAV 交给本机模型转写；识别文字用于界面回显，以及拼音对齐、要点覆盖和停顿 / 语速节奏参考评分，不上传到任何识别服务，也不写入长期学习档案的文字记录。关闭识别、模型未下载或识别失败时仍可录音、回放和手动自评，但**不出数字参考分**，界面会说明原因并提示下载模型或开启识别后重测。首次下载模型会访问 Hugging Face 镜像（优先 `hf-mirror.com`，官方源 `huggingface.co` 兜底，可编译期指定自建镜像），只下载模型文件，不上传音频或学习记录。
-- **更新与外链**：应用代码仅在用户主动使用「检查更新」时请求 GitHub Releases API（以及你主动下载识别模型时的模型源），用来比较版本、下载 APK 或获取模型。Android 0.8.1+ 在用户确认后把 APK 下载到应用缓存目录，校验长度与 GitHub 资产 SHA-256，并由原生层核对包名、更高版本号及与当前应用一致的签名证书后，通过 FileProvider 调起系统安装器；未授予「安装未知应用」时先引导授权。Windows / Web 仍用系统浏览器打开下载或仓库链接。
+- **更新与外链**：应用代码仅在用户主动使用「检查更新」时请求 GitHub Releases API（以及你主动下载识别模型时的模型源），用来比较版本、下载 APK / 安装器或获取模型。Android 0.8.1+ 在用户确认后把 APK 下载到应用缓存目录，校验长度与 GitHub 资产 SHA-256，并由原生层核对包名、更高版本号及与当前应用一致的签名证书后，通过 FileProvider 调起系统安装器；未授予「安装未知应用」时先引导授权。Windows 0.8.3+ 在用户确认后把官方 `luyu-windows-setup.exe` 流式下载到应用临时目录，校验长度与 GitHub Release 资产 SHA-256，并用 Windows `WinVerifyTrust` 核对 Authenticode；当前未商业签名的安装包只在官方 Release HTTPS 来源且摘要匹配时按可信来源放行，签名无效、不受信任或验签不可用都会拒绝启动。通过后直接启动 Inno Setup 以当前用户静默进度安装，由 Restart Manager 关闭旧进程并在安装完成后重启新版本；失败会提示原因并清理安装包残留。Web 等其它平台仍用系统浏览器打开下载或仓库链接。
 
 ## 当前状态与限制
 
@@ -197,7 +205,8 @@ flutter test
 - **对照译文仍在审校**：英文与马来文当前为机器翻译初稿，中文原文为学习主轴；换汇语境的两条货币口径警告也有待内容负责人统一。
 - **部分配图仍是占位**：现有 22 张照片均登记来源与许可，但 24 篇讲解中只有 10 篇配专题照片，其余 14 篇以及部分封面、空状态、品牌插画使用代码绘制的占位；0.8.1 起内置 6 款可离线选用的 OFL 字体（授权文本随包，默认仍可用系统字体）。素材替换规格见 [素材清单](MATERIALS.md)。
 - **评分与识别仅作辅助**：跟读、口语与讲解参考分依赖端侧 ASR 与麦克风、设备环境，识别误差会影响内容对齐与要点覆盖；0.8.2 已删除声学相似 / DTW / 音量稳定度评分，当前只提示漏字、错字、多字、要点缺失、长停顿与语速等可观察证据，不能判断全部语法、语义得体性、声调或发音清晰度，不能替代官方测评或教师反馈。权重与阈值是工程初值，尚未做大规模真人多口音相关性评测。端侧识别模型（默认 Paraformer-small 约 82 MB，可选 SenseVoice 约 240 MB）首次使用需联网下载，离线识别准确率取决于模型、麦克风与环境噪声。Windows 桌面需随包携带 `sherpa-onnx-c-api.dll` 与 `onnxruntime.dll`（由插件与 CI 校验脚本保证），模型与运行时细节见 [ASR 说明](docs/ASR.md) 与 [发布说明](docs/PUBLISH.md)。
-- **闯关与角色扮演内容在代码目录**：南洋通关的关卡、角色扮演、文化桥、启蒙营内容与经典交班台一起写在 `lib/features/academy/`、`lib/features/handover/` 的 Dart 目录文件中，尚未并入 Excel 内容管线；阿游伴学是根据当前错题与进度生成三语提示的本地规则搭档，不是联网大模型；没有教师端或云同步，学习记录保存在本机 `luyu.academy.v1` / `luyu.shifts.v1`。
+- **闯关与角色扮演内容在代码目录**：南洋通关的关卡、角色扮演、文化桥、启蒙营内容与经典交班台一起写在 `lib/features/academy/`、`lib/features/handover/` 的 Dart 目录文件中，尚未并入 Excel 内容管线；没有教师端或云同步，学习记录保存在本机 `luyu.academy.v1` / `luyu.shifts.v1`。
+- **端侧大模型是辅助提示，且各平台验收程度不同**：阿游的今日任务、到期错题、下一步等精确进度问题由本地规则回答；开放问答与教学提示才由端侧小模型生成，可能出错或语言混用（实测 Qwen 0.5B 会错报进度，MNN 0.3B 会给出不够准确的教学解释），已通过规则路由、模型状态与 `fromModel` 标记兜底，不能当作教材事实、评分或官方翻译。模型权重不随包分发，首次使用需联网下载（默认约 192 MB，经 hf-mirror → Hugging Face），不支持下载时继续使用规则提示。Windows x64 已用官方 DLL + 独立 worker/测试链路真实跑通，但 Flutter Windows Release 内加载/聊天与 Android 真机均未在本机实测；Android 仅 arm64-v8a 支持模型（其它 ABI 主动拒绝并回退规则），Web/GPU/macOS/Linux/iOS 未接模型。许可证与完整边界见 [端侧 AI 说明](docs/AI.md)。
 
 ## 贡献与反馈
 
@@ -213,4 +222,5 @@ flutter test
 - 项目代码以 [MIT License](LICENSE) 开源。
 - 22 张讲解与情景照片来自 Wikimedia Commons，授权包括 CC0、CC BY 与 CC BY-SA，逐张作者、许可与修改记录见 [图片许可与出处](docs/IMAGE_CREDITS.md)；再分发时请保留所需署名与许可信息。第三方素材不因代码采用 MIT 而改变其原有许可。
 - 示范音为合成演示内容；课程文本及其他第三方素材的权利归各自权利人所有。
+- 端侧大模型运行时来自 `llama.cpp b13465`（MIT）与 LLVM OpenMP 运行时（Apache-2.0 WITH LLVM-exception）；许可证随 Windows 运行时目录、Android `assets/licenses/ai/` 分发。模型权重（MNN-Pocket-0.3B 为 Apache-2.0，Qwen2.5-0.5B 为 Apache-2.0）由用户设备按需下载，不随应用再分发；Llama 3.2 仅做过调研，未纳入应用清单。
 - 感谢 Flutter、上述开源插件作者，以及 Wikimedia Commons 的摄影师与贡献者。

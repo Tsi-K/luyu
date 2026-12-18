@@ -16,6 +16,7 @@ import '../academy/academy_catalog.dart';
 import '../academy/academy_controller.dart';
 import '../academy/academy_models.dart';
 import '../academy/ayou_companion.dart' as academy_ayou;
+import '../assistant/ayou_assistant_scope.dart';
 import 'ayou_companion.dart';
 import 'culture_bridge_catalog.dart';
 import 'shift_catalog.dart';
@@ -147,6 +148,10 @@ class _ShiftDeskPageState extends State<ShiftDeskPage> {
               en: '${advice.en}\n\n${nodeHint.en}',
               ms: '${advice.ms}\n\n${nodeHint.ms}',
             );
+            // 全局阿游在时，把现场提示交给它（点开浮标即可看到同一段话）；
+            // 没有全局浮层的独立页面仍保留旧的页面内阿游，避免功能回退。
+            final assistant = AyouAssistantScope.read(context);
+            assistant?.reportPageHint(pageId: 'desk:${node.id}', hint: hint);
 
             return Stack(
               children: <Widget>[
@@ -289,7 +294,8 @@ class _ShiftDeskPageState extends State<ShiftDeskPage> {
                     ),
                   ],
                 ),
-                Positioned.fill(child: AyouDockLayer(hint: hint)),
+                if (assistant == null)
+                  Positioned.fill(child: AyouDockLayer(hint: hint)),
               ],
             );
           },

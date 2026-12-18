@@ -16,6 +16,12 @@ DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
+; 应用内更新以 /SILENT /CURRENTUSER /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS /NORESTART 启动。
+; 下面两项必须与 lib/core/windows_update_bridge.dart 的 WindowsInstallerPolicy 保持一致：
+; Restart Manager 静默关闭占用安装目录的旧进程；应用通过 RegisterApplicationRestart
+; 登记后，Inno 会在覆盖安装完成时自动重启它。
+CloseApplications=yes
+RestartApplications=yes
 OutputDir=..\..\dist
 OutputBaseFilename=luyu-windows-setup
 SetupIconFile=..\runner\resources\app_icon.ico

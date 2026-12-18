@@ -1,5 +1,16 @@
 # 更新日志
 
+## v0.8.3 — Windows 应用内更新、全局阿游助手与端侧 AI 对话（2026-12-19）
+
+- **阿游升级为全局浮层**：挂在 `MaterialApp.builder` 的 Overlay 层，主框架与所有 push 路由之上常驻；支持触屏 / 鼠标 / 触控板拖动，位置归一化存入 `luyu.academy.v1` 的 `mascotDx/mascotDy`，窗口变化、键盘弹出时按状态栏、底部导航与安全区重新夹取。轻点 / 回车 / 空格展开收起，方向键微调，`C` 打开对话，带焦点环与读屏标签（按钮角色、状态、操作提示）。引导页、登录资料底部面板、弹窗与确认框打开时整层避让；交班台不再叠加第二个页面内桌宠，现场提示交由全局阿游展示。
+- **主动气泡**：主页延迟提醒今日三项打卡进度与下一步推荐关卡，状态未变不重复骚扰；关卡、错题回炉、角色扮演、文化桥、启蒙营、口语练习等题目页停留过久或连续答错（默认 2 次）时给上下文提示。同一触发在本次页面访问内只出现一次，关闭或静默后不再主动弹出；静默开关与聊天历史一起持久化在 `luyu.assistant.v1`，手动点开仍可看现场提示或对话。
+- **对话面板**：支持聊天历史、建议问题、发送 / 加载态 / 错误重试 / 清空、模型状态区与关闭；打开时有可点击关闭的遮罩并随键盘上移，不遮挡输入。遵循 `AyouAiService` 端口并默认接入端侧 AI 适配器 `AyouOnDeviceAiService`（`lib/ai` 的 llama.cpp 引擎与模型下载）：未下载 / 加载中 / 失败 / 超时 / 语言不支持时诚实说明并只显示规则提示（`fromModel=false`，消息标注「规则提示」），「去下载模型」调用真实模型下载并展示进度 / 错误（服务未接手时回退打开设置页）；模型回复与状态变化由服务驱动。未改 Windows updater 与模型推理核心。
+- **Windows 应用内更新**：安装版在「我的 → 检查更新」发现新版后，在应用内流式下载官方 `luyu-windows-setup.exe`（进度 / MB、取消、超时、Content-Length 与 GitHub Release SHA-256），再复核磁盘摘要与官方来源并调用 `WinVerifyTrust` 验签，通过 `RegisterApplicationRestart` 登记后直接启动 Inno Setup（`/SILENT /CURRENTUSER /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS /NORESTART`），由 Restart Manager 关闭旧进程、覆盖安装并自动重启，不跳浏览器。当前未商业签名安装包仅在「官方 GitHub Release + 摘要匹配」时按可信来源放行；签名无效、不受信任或验签不可用一律拒绝并清理。0.8.2 及更早 Windows 用户需手动安装一次 0.8.3；之后可由应用内更新。与 Android 共用下载状态机，取消后立即重试不破坏新任务。
+- **真实端侧 AI 对话引擎**：`lib/ai/` 新增自写 llama.cpp `b13465` CPU 运行时 FFI + 独立 worker isolate：默认 **MNN-Pocket-0.3B-Instruct Q4_1**（约 192 MB，Apache-2.0，中英），可选 Qwen2.5-0.5B-Instruct Q4_K_M（约 491 MB，Apache-2.0）；模型首次点下载才联网，经 hf-mirror → Hugging Face 回退、流式写盘、长度与 SHA-256 校验后离线加载。带当前页面 / 题目 / 到期错题 / 今日任务 / 角色等学习快照与历史上下文；单次输出、上下文、历史与超时/取消/单飞/参数钳制均有限制。仅模型真实生成非空文本时 `fromModel=true`；未下载、加载/生成失败、超时、取消、空输出、马来语未评测、精确任务/错题/下一步问句（为避免小模型错报，确定性走规则）均返回规则提示并如实标注 `fromModel=false`。
+- **Windows / Android 模型运行时随包**：Windows 打包 `llama.cpp b13465` 的 18 个 CPU DLL + 2 份许可证（`tools/fetch_ai_runtime.py` 拉取校验，CMake 强制检查，CI `Verify Windows bundle` 与 zip 断言）；Android arm64-v8a 打包 `libllama.so`、`libggml.so`、`libggml-base.so` 与 7 个 `ggml-cpu-android_*.so`（约 104.6 MB 未压缩，经官方归档 SHA-256 与逐库校验、16KB PT_LOAD 对齐检查，`tools/fetch_ai_android_runtime.py` + APK 校验），通过 `/proc/self/maps` 定位 native lib 目录显式加载最佳 CPU 后端。Android 其它 ABI 在下载前拒绝模型并直接规则回退，不浪费 192 MB 下载。模型文件不随包分发；Web 当前只使用规则提示。
+- **版本与测试**：版本升至 `0.8.3+27`（`AppMeta.version = 0.8.3`）；`flutter analyze --no-fatal-infos` 无问题，`flutter test --no-pub` **448 passed / 1 skipped / 0 failed**（跳过为需 `LUYU_AI_LIVE=1` 的真实模型 live 用例；该 live 用例已在 Windows 真实下载缓存、worker 推理与适配器链路上跑通，返回 `fromModel=true`）。新增回归覆盖主页提醒、题目停留 / 连续答错去重、关闭静默、拖动位置持久化、引导 / 弹窗 / 登录面板避让、键盘与读屏、聊天历史、模型错误重试与规则降级，以及模型清单 / 下载校验 / 提示词预算 / FFI ABI / 状态机 / 取消超时 / Android ABI 门控、Windows 更新下载 / 验签 / iss 策略 / 真实 WinVerifyTrust 与 RegisterApplicationRestart 等。
+- **文档**：新增 [端侧 AI 说明](docs/AI.md)、[Windows 应用内更新](docs/WINDOWS_UPDATE.md) 与 v0.8.3 发布说明；更新 README、Android 更新说明与资源清单。真实模型质量与平台验收边界见 AI 文档（小模型可能出错；Windows App 内与 Android 真机的最终冒烟仍需 CI 产物 / 真机确认）。
+
 ## v0.8.2 — 字号与字体合并、任务状态修正、选项随机化、移除声学相似评分（2026-12-18）
 
 - **「我的」页字号与字体一起设置**：偏好入口改为「字号与字体」，弹层同时提供字号三档与当前界面语言的三款字体（系统默认 + 2 款随包字体）；任一项改动即时持久化并全局生效，入口副标题会同时回显当前字号与字体。设置页仍保留三语分组字体设置。

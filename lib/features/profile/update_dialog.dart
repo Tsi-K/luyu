@@ -14,6 +14,9 @@ import '../../design/tokens.dart';
 /// - Android：检测到新版本后在应用内下载 APK，展示进度与校验状态；下载完成后
 ///   由原生桥验证签名/包名/版本并调起系统安装。没有「安装未知应用」权限时
 ///   先引导到系统授权页，回到应用后自动继续。
+/// - Windows：同一套进度/取消/校验/失败界面，下载官方 `luyu-windows-setup.exe`，
+///   由 [WindowsInstallerBridge] 复核摘要与 Authenticode/可信来源后启动 Inno Setup
+///   安装器；只有发布没有固定命名的安装器时才回退到浏览器下载。
 /// - 其它平台：保留原有行为（打开 Releases 或下载页）。
 class UpdateDialog extends StatefulWidget {
   const UpdateDialog({
@@ -26,7 +29,7 @@ class UpdateDialog extends StatefulWidget {
   /// 测试可注入假的 GitHub 响应。
   final UpdateChecker? checker;
 
-  /// 测试可注入假的下载/安装控制器；Android 正式运行时自动创建。
+  /// 测试可注入假的下载/安装控制器；Android / Windows 正式运行时自动创建。
   final AppUpdateController? controller;
 
   /// 测试可注入打开外链的行为。
@@ -55,7 +58,8 @@ class _UpdateDialogState extends State<UpdateDialog>
     WidgetsBinding.instance.addObserver(this);
     if (widget.controller != null) {
       _controller = widget.controller;
-    } else if (detectUpdatePlatform() == UpdatePlatform.android) {
+    } else if (detectUpdatePlatform() == UpdatePlatform.android ||
+        detectUpdatePlatform() == UpdatePlatform.windows) {
       _controller = AppUpdateController();
       _ownsController = true;
     }
@@ -114,6 +118,12 @@ class _UpdateDialogState extends State<UpdateDialog>
         return context.t('update.failure.permission');
       case AppUpdateFailure.signatureMismatch:
         return context.t('update.failure.signature');
+      case AppUpdateFailure.untrustedSignature:
+        return context.t('update.failure.untrustedSignature');
+      case AppUpdateFailure.missingDigest:
+        return context.t('update.failure.missingDigest');
+      case AppUpdateFailure.untrustedSource:
+        return context.t('update.failure.untrustedSource');
       case AppUpdateFailure.packageMismatch:
         return context.t('update.failure.package');
       case AppUpdateFailure.notNewer:
@@ -147,10 +157,11 @@ class _UpdateDialogState extends State<UpdateDialog>
     }
   }
 
-  Widget _androidStatus(
+  Widget _updateStatus(
     BuildContext context,
     AppUpdateState state,
     AppPalette p,
+    UpdatePlatform platform,
   ) {
     switch (state.phase) {
       case AppUpdatePhase.idle:
@@ -235,7 +246,9 @@ class _UpdateDialogState extends State<UpdateDialog>
         return _StatusNote(
           icon: Icons.check_circle_rounded,
           color: p.success,
-          text: context.t('update.installPrompted'),
+          text: context.t(platform == UpdatePlatform.windows
+              ? 'update.installPromptedWindows'
+              : 'update.installPrompted'),
           textKey: const Key('update.status'),
         );
       case AppUpdatePhase.cancelled:
@@ -266,10 +279,11 @@ class _UpdateDialogState extends State<UpdateDialog>
         final bool newer =
             info != null && compareVersions(info.version, AppMeta.version) > 0;
         final String? download = info?.downloadFor(platform);
-        final bool canInApp = platform == UpdatePlatform.android &&
-            _controller != null &&
-            newer &&
-            download != null;
+        final bool hasInAppAsset = platform == UpdatePlatform.android
+            ? download != null
+            : platform == UpdatePlatform.windows &&
+                info?.windowsInstallerUrl != null;
+        final bool canInApp = _controller != null && newer && hasInAppAsset;
 
         Widget content;
         if (snap.connectionState == ConnectionState.waiting) {
@@ -320,10 +334,11 @@ class _UpdateDialogState extends State<UpdateDialog>
                 AnimatedBuilder(
                   animation: _controller!,
                   builder: (BuildContext context, Widget? _) {
-                    final Widget status = _androidStatus(
+                    final Widget status = _updateStatus(
                       context,
                       _controller!.state,
                       p,
+                      platform,
                     );
                     if (_controller!.state.phase == AppUpdatePhase.idle) {
                       return const SizedBox.shrink();

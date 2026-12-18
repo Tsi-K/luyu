@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../audio/audio_scope.dart';
 import '../../core/answer_shuffle.dart';
 import '../../core/app_scope.dart';
+import '../../core/strings.dart';
 import '../../core/router.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
@@ -12,6 +13,7 @@ import 'academy_controller.dart';
 import 'academy_models.dart';
 import 'academy_widgets.dart';
 import 'foundation_catalog.dart';
+import '../assistant/ayou_assistant_scope.dart';
 
 /// 零基础启蒙营：A1 入门里的起步课，不识字也能先听、先读拼音、先开口。
 class FoundationPage extends StatelessWidget {
@@ -33,7 +35,10 @@ class FoundationPage extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: <Color>[fade(p.success, p.isDark ? 0.22 : 0.14), p.surface],
+              colors: <Color>[
+                fade(p.success, p.isDark ? 0.22 : 0.14),
+                p.surface
+              ],
             ),
             border: Border.all(color: fade(p.success, 0.28)),
           ),
@@ -42,18 +47,21 @@ class FoundationPage extends StatelessWidget {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  AcademyIconBadge(icon: Icons.school_rounded, color: p.success, size: 50),
+                  AcademyIconBadge(
+                      icon: Icons.school_rounded, color: p.success, size: 50),
                   const SizedBox(width: AppSpace.md),
                   Expanded(
                     child: Text('不认识汉字，也可以从今天开始开口',
-                        style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.45)),
+                        style: context.tt.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700, height: 1.45)),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpace.md),
               Text(
                 '6 节小课，每节约 3–5 分钟：先听发音，再看拼音，跟着读出来。它们属于 A1 的入门准备，不额外设一个等级；学完就能接上岗位线的「机场接机」。已过关 ${c.foundationCleared}/${kFoundationLessons.length} 课。',
-                style: context.tt.bodyMedium?.copyWith(height: 1.7, color: p.inkSecondary),
+                style: context.tt.bodyMedium
+                    ?.copyWith(height: 1.7, color: p.inkSecondary),
               ),
             ],
           ),
@@ -61,7 +69,8 @@ class FoundationPage extends StatelessWidget {
         const SizedBox(height: AppSpace.xl),
         for (int i = 0; i < kFoundationLessons.length; i++)
           _FoundationCard(
-            key: ValueKey<String>('foundation.lesson.${kFoundationLessons[i].id}'),
+            key: ValueKey<String>(
+                'foundation.lesson.${kFoundationLessons[i].id}'),
             lesson: kFoundationLessons[i],
             index: i + 1,
             stars: c.foundationStars(kFoundationLessons[i].id),
@@ -77,7 +86,11 @@ class FoundationPage extends StatelessWidget {
 }
 
 class _FoundationCard extends StatelessWidget {
-  const _FoundationCard({super.key, required this.lesson, required this.index, required this.stars});
+  const _FoundationCard(
+      {super.key,
+      required this.lesson,
+      required this.index,
+      required this.stars});
   final FoundationLesson lesson;
   final int index;
   final int stars;
@@ -92,17 +105,24 @@ class _FoundationCard extends StatelessWidget {
       onTap: () => Routes.openFoundation(context, lesson: lesson),
       child: Row(
         children: <Widget>[
-          AcademyIconBadge(icon: journeyIcon(lesson.iconKey), color: p.success, size: 46),
+          AcademyIconBadge(
+              icon: journeyIcon(lesson.iconKey), color: p.success, size: 46),
           const SizedBox(width: AppSpace.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(lesson.title, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                Text(lesson.title,
+                    style: context.tt.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
-                Text(lesson.subtitle, style: context.tt.labelSmall?.copyWith(color: p.inkSecondary)),
+                Text(lesson.subtitle,
+                    style:
+                        context.tt.labelSmall?.copyWith(color: p.inkSecondary)),
                 const SizedBox(height: 4),
-                Text(lesson.goal, style: context.tt.labelSmall?.copyWith(color: p.inkMuted, height: 1.5)),
+                Text(lesson.goal,
+                    style: context.tt.labelSmall
+                        ?.copyWith(color: p.inkMuted, height: 1.5)),
               ],
             ),
           ),
@@ -157,6 +177,20 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
     if (_answersPrepared) return;
     _answersPrepared = true;
     _shuffleStep();
+    _reportContext();
+  }
+
+  void _reportContext() {
+    final String tip = step.explanation.trim().isNotEmpty
+        ? step.explanation.trim()
+        : (step.prompt.trim().isNotEmpty
+            ? step.prompt.trim()
+            : '先听清题目里的关键词，再排除明显不合场景的选项。');
+    AyouAssistantScope.read(context)?.reportQuestionContext(
+      pageId: 'foundation:${lesson.id}:${step.id}',
+      hint: L10nText(zh: tip, en: tip, ms: tip),
+      question: step.prompt.trim().isNotEmpty ? step.prompt : null,
+    );
   }
 
   /// 每进入一个新的选择/排序步骤都重新随机；错误重选不重排当前题。
@@ -185,7 +219,7 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
       context.academy.recordFoundation(lesson.id, stars: stars);
       setState(() {
         _finished = true;
-          });
+      });
       return;
     }
     setState(() {
@@ -193,6 +227,7 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
       _resetInteraction();
       _shuffleStep();
     });
+    _reportContext();
   }
 
   void _choose(int index) {
@@ -201,7 +236,7 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
     if (o.correct) {
       setState(() {
         _answered = true;
-            _wrongIndex = null;
+        _wrongIndex = null;
       });
     } else {
       setState(() {
@@ -209,6 +244,10 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
         _wrongIndex = index;
       });
     }
+    AyouAssistantScope.read(context)?.reportAnswer(
+      correct: o.correct,
+      hint: o.correct ? null : o.feedback,
+    );
   }
 
   void _checkOrder() {
@@ -235,6 +274,10 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
         _used.clear();
       }
     });
+    AyouAssistantScope.read(context)?.reportAnswer(
+      correct: ok,
+      hint: ok ? null : '顺序还不对，再试一次。',
+    );
   }
 
   @override
@@ -243,7 +286,8 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
     final bool done = _finished;
     return AcademyPageScaffold(
       title: lesson.title,
-      eyebrow: '零基础启蒙营 · 第 ${done ? lesson.steps.length : _stepIndex + 1}/${lesson.steps.length} 步',
+      eyebrow:
+          '零基础启蒙营 · 第 ${done ? lesson.steps.length : _stepIndex + 1}/${lesson.steps.length} 步',
       subtitle: lesson.subtitle,
       children: <Widget>[
         if (done)
@@ -254,9 +298,13 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
               children: <Widget>[
                 Icon(Icons.celebration_rounded, size: 42, color: p.success),
                 const SizedBox(height: AppSpace.md),
-                Text('这一课学完啦！', style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+                Text('这一课学完啦！',
+                    style: context.tt.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: AppSpace.sm),
-                Text(lesson.goal, textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(height: 1.7)),
+                Text(lesson.goal,
+                    textAlign: TextAlign.center,
+                    style: context.tt.bodyMedium?.copyWith(height: 1.7)),
                 const SizedBox(height: AppSpace.lg),
                 Wrap(
                   spacing: AppSpace.sm,
@@ -292,12 +340,15 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
             color: p.success,
           ),
           const SizedBox(height: AppSpace.lg),
-          Text(step.title, style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w700, height: 1.45)),
+          Text(step.title,
+              style: context.tt.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w700, height: 1.45)),
           const SizedBox(height: AppSpace.md),
           if (step.kind == FoundationStepKind.teach) ..._buildTeach(context),
           if (step.kind == FoundationStepKind.choice) ..._buildChoice(context),
           if (step.kind == FoundationStepKind.order) ..._buildOrder(context),
-          if (step.kind == FoundationStepKind.speaking) ..._buildSpeaking(context),
+          if (step.kind == FoundationStepKind.speaking)
+            ..._buildSpeaking(context),
         ],
       ],
     );
@@ -320,11 +371,17 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(e.zh, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.4)),
+                    Text(e.zh,
+                        style: context.tt.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700, height: 1.4)),
                     const SizedBox(height: 2),
-                    Text(e.pinyin, style: context.tt.bodySmall?.copyWith(color: p.primary, fontWeight: FontWeight.w600)),
+                    Text(e.pinyin,
+                        style: context.tt.bodySmall?.copyWith(
+                            color: p.primary, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),
-                    Text(e.hint, style: context.tt.labelSmall?.copyWith(color: p.inkSecondary, height: 1.6)),
+                    Text(e.hint,
+                        style: context.tt.labelSmall
+                            ?.copyWith(color: p.inkSecondary, height: 1.6)),
                   ],
                 ),
               ),
@@ -351,7 +408,9 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
   List<Widget> _buildChoice(BuildContext context) {
     final AppPalette p = context.palette;
     return <Widget>[
-      Text(step.prompt, style: context.tt.bodyLarge?.copyWith(height: 1.7, fontWeight: FontWeight.w600)),
+      Text(step.prompt,
+          style: context.tt.bodyLarge
+              ?.copyWith(height: 1.7, fontWeight: FontWeight.w600)),
       if (step.ttsText != null) ...<Widget>[
         const SizedBox(height: AppSpace.md),
         Align(
@@ -377,14 +436,18 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
           onTap: _answered ? null : () => _choose(originalIndex),
         ),
       if (_wrongIndex != null && !_answered) ...<Widget>[
-        FeedbackCard(correct: false, title: '再听一听、想一想', message: step.options[_wrongIndex!].feedback),
+        FeedbackCard(
+            correct: false,
+            title: '再听一听、想一想',
+            message: step.options[_wrongIndex!].feedback),
         const SizedBox(height: AppSpace.sm),
       ],
       if (_answered) ...<Widget>[
         FeedbackCard(
           correct: true,
           title: '答对了！',
-          message: step.options.firstWhere((StageOption o) => o.correct).feedback,
+          message:
+              step.options.firstWhere((StageOption o) => o.correct).feedback,
           explanation: step.explanation,
         ),
         const SizedBox(height: AppSpace.lg),
@@ -398,7 +461,8 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
       ],
       if (!_answered) ...<Widget>[
         const SizedBox(height: AppSpace.sm),
-        Text('选错也没关系，会告诉你为什么。', style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
+        Text('选错也没关系，会告诉你为什么。',
+            style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
       ],
       SizedBox(height: p.isDark ? 12 : 0),
     ];
@@ -407,24 +471,36 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
   List<Widget> _buildOrder(BuildContext context) {
     final AppPalette p = context.palette;
     return <Widget>[
-      Text(step.prompt, style: context.tt.bodyLarge?.copyWith(height: 1.7, fontWeight: FontWeight.w600)),
+      Text(step.prompt,
+          style: context.tt.bodyLarge
+              ?.copyWith(height: 1.7, fontWeight: FontWeight.w600)),
       const SizedBox(height: AppSpace.md),
       Container(
         width: double.infinity,
         constraints: const BoxConstraints(minHeight: 80),
         padding: const EdgeInsets.all(AppSpace.md),
-        decoration: BoxDecoration(color: p.surfaceMuted, borderRadius: BorderRadius.circular(AppRadius.md)),
+        decoration: BoxDecoration(
+            color: p.surfaceMuted,
+            borderRadius: BorderRadius.circular(AppRadius.md)),
         child: _built.isEmpty
-            ? Center(child: Text('点词块，按正确顺序排出来', style: context.tt.bodySmall?.copyWith(color: p.inkMuted)))
+            ? Center(
+                child: Text('点词块，按正确顺序排出来',
+                    style: context.tt.bodySmall?.copyWith(color: p.inkMuted)))
             : Wrap(
                 spacing: AppSpace.sm,
                 runSpacing: AppSpace.sm,
                 children: <Widget>[
                   for (final int idx in _built)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                      decoration: BoxDecoration(color: _orderOk ? fade(p.success, 0.2) : p.primarySoft, borderRadius: BorderRadius.circular(AppRadius.sm)),
-                      child: Text(step.chunks[idx], style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 7),
+                      decoration: BoxDecoration(
+                          color:
+                              _orderOk ? fade(p.success, 0.2) : p.primarySoft,
+                          borderRadius: BorderRadius.circular(AppRadius.sm)),
+                      child: Text(step.chunks[idx],
+                          style: context.tt.bodyMedium
+                              ?.copyWith(fontWeight: FontWeight.w600)),
                     ),
                 ],
               ),
@@ -450,19 +526,30 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
         ),
       if (_orderMessage.isNotEmpty) ...<Widget>[
         const SizedBox(height: AppSpace.md),
-        FeedbackCard(correct: _orderOk, title: _orderOk ? '拼对啦！' : '顺序还不对', message: _orderMessage, explanation: _orderOk ? step.explanation : ''),
+        FeedbackCard(
+            correct: _orderOk,
+            title: _orderOk ? '拼对啦！' : '顺序还不对',
+            message: _orderMessage,
+            explanation: _orderOk ? step.explanation : ''),
       ],
       if (!_answered) ...<Widget>[
         const SizedBox(height: AppSpace.sm),
         Row(
           children: <Widget>[
             TextButton.icon(
-              onPressed: _built.isEmpty ? null : () => setState(() => _used.remove(_built.removeLast())),
+              onPressed: _built.isEmpty
+                  ? null
+                  : () => setState(() => _used.remove(_built.removeLast())),
               icon: const Icon(Icons.backspace_outlined, size: 16),
               label: const Text('撤销'),
             ),
             TextButton(
-              onPressed: _built.isEmpty ? null : () => setState(() { _built.clear(); _used.clear(); }),
+              onPressed: _built.isEmpty
+                  ? null
+                  : () => setState(() {
+                        _built.clear();
+                        _used.clear();
+                      }),
               child: const Text('重排'),
             ),
             const Spacer(),
@@ -476,9 +563,12 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
         ),
       ] else ...<Widget>[
         const SizedBox(height: AppSpace.md),
-        Text(step.answer, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        Text(step.answer,
+            style:
+                context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: AppSpace.xs),
-        Text(step.answerPinyin, style: context.tt.bodySmall?.copyWith(color: p.inkMuted)),
+        Text(step.answerPinyin,
+            style: context.tt.bodySmall?.copyWith(color: p.inkMuted)),
         const SizedBox(height: AppSpace.lg),
         AppButton(
           key: const ValueKey<String>('foundation.next'),
@@ -495,16 +585,22 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
     final AppPalette p = context.palette;
     final SpeakingTask task = step.speaking!;
     return <Widget>[
-      Text(step.prompt, style: context.tt.bodyLarge?.copyWith(height: 1.7, fontWeight: FontWeight.w600)),
+      Text(step.prompt,
+          style: context.tt.bodyLarge
+              ?.copyWith(height: 1.7, fontWeight: FontWeight.w600)),
       const SizedBox(height: AppSpace.md),
       AcademyPanel(
         tone: AppCardTone.primary,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(task.targetZh, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.6)),
+            Text(task.targetZh,
+                style: context.tt.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700, height: 1.6)),
             const SizedBox(height: AppSpace.xs),
-            Text(task.pinyin, style: context.tt.bodySmall?.copyWith(color: p.inkSecondary, height: 1.6)),
+            Text(task.pinyin,
+                style: context.tt.bodySmall
+                    ?.copyWith(color: p.inkSecondary, height: 1.6)),
             const SizedBox(height: AppSpace.md),
             FilledButton.icon(
               key: const ValueKey<String>('foundation.listenTarget'),
@@ -544,7 +640,9 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
         ),
       ],
       const SizedBox(height: AppSpace.sm),
-      Text('录音只用于本次回放与练习，识别文字仅供参考，不参与评价。', style: context.tt.labelSmall?.copyWith(color: p.inkMuted, height: 1.5)),
+      Text('录音只用于本次回放与练习，识别文字仅供参考，不参与评价。',
+          style:
+              context.tt.labelSmall?.copyWith(color: p.inkMuted, height: 1.5)),
     ];
   }
 }

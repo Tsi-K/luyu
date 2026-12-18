@@ -24,6 +24,10 @@ android/**/gradlew.bat
 *.jks
 *.keystore
 
+# ===== 端侧 AI 本地运行时（由 tools/fetch_ai*_runtime.py 生成，CI 构建前拉取；不入库） =====
+windows/ai_runtime/
+android/app/src/main/jniLibs/arm64-v8a/
+
 # ===== iOS / macOS =====
 ios/Pods/
 ios/.symlinks/
@@ -51,6 +55,8 @@ web/flutter_service_worker.js
 # ===== 其它 =====
 *.log
 coverage/
+__pycache__/
+*.pyc
 
 # 发布产物（由 CI / 本地构建生成，不入库）
 release/
