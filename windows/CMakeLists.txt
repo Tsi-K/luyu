@@ -119,19 +119,15 @@ if(NOT LUYO_AI_CPU_BACKENDS)
 endif()
 list(APPEND LUYO_AI_RUNTIME_DLLS ${LUYO_AI_CPU_BACKENDS})
 
-# (1) `flutter build windows` 的 install 步骤把 DLL 放进 Release 目录；
-# (2) POST_BUILD 同步到构建树里的可执行文件旁，直接运行/调试与 Inno [Files] 都能拿到。
+# `flutter build windows` 的 install 步骤（默认构建的一部分）把 DLL 放进
+# ${INSTALL_BUNDLE_LIB_DIR}（即 luyu.exe 所在的 Release 目录），Inno [Files] 与免安装 zip
+# 都能拿到。不能在顶层 CMakeLists 给子目录 runner 创建的 target 再加 POST_BUILD
+# （CMake 要求 target 与本命令同目录），因此这里只用 install(FILES ...)。
 foreach(LUYO_AI_DLL IN LISTS LUYO_AI_RUNTIME_DLLS)
   install(FILES "${LUYO_AI_DLL}"
     DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
     COMPONENT Runtime)
 endforeach()
-add_custom_command(TARGET ${BINARY_NAME} POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    ${LUYO_AI_RUNTIME_DLLS}
-    "$<TARGET_FILE_DIR:${BINARY_NAME}>"
-  COMMENT "Copying llama.cpp runtime DLLs next to ${BINARY_NAME}"
-  VERBATIM)
 
 # 第三方许可证随包分发（MIT / LLVM OpenMP exception）；脚本解出的许可证原件放这里。
 file(GLOB LUYO_AI_RUNTIME_LICENSES CONFIGURE_DEPENDS

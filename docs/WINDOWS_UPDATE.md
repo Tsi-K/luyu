@@ -195,10 +195,10 @@ Windows 打包/分发侧补齐以下支持：
 - **CMake 随包分发**：`windows/CMakeLists.txt` 在配置阶段强要求上述四个核心 DLL 与
   至少一个 `ggml-cpu-*.dll`，缺失直接 `FATAL_ERROR`（提示先运行 fetch 脚本），不会
   产出「能编译但不能推理」的安装包。DLL 通过 `install(FILES ...)` 进入
-  `${INSTALL_BUNDLE_LIB_DIR}`（即 `luyu.exe` 同目录），并在 `luyu` 的 `POST_BUILD`
-  用 `copy_if_different` 同步到 `$<TARGET_FILE_DIR:luyu>`，直接运行 Release 目录与
-  `flutter run -d windows` 都能找到 `<exeDir>/llama.dll`。许可证原件复制到
-  `Release/data/licenses/ai/`。
+  `${INSTALL_BUNDLE_LIB_DIR}`（即 `luyu.exe` 同目录）；Flutter 的 Windows 构建默认
+  执行 install（`CMAKE_VS_INCLUDE_INSTALL_TO_DEFAULT_BUILD`），`flutter build windows`
+  完成后 Release 目录与 `flutter run -d windows` 都能找到 `<exeDir>/llama.dll`。
+  许可证原件复制到 `Release/data/licenses/ai/`。
 - **CI**：`build-windows` 作业在 `flutter test` 之后、`flutter build windows --release`
   之前执行 `python tools/fetch_ai_runtime.py`；`release` 作业打包 `luyu-windows.zip`
   后再断言 zip 内含 `llama.dll`、`ggml-base.dll`、`libomp.dll`（原有 sherpa 两项断言保留）。
@@ -209,8 +209,8 @@ Windows 打包/分发侧补齐以下支持：
   从已校验缓存恢复出逐字节相同的文件；在合成 Release 目录中放入真实 18 个 DLL 后
   `tools/verify_windows_bundle.ps1` 退出 0 并报告 `AI runtime present ... 14 ggml-cpu
   backend(s)`；删除 `llama.dll`、删除全部 CPU 变体、把 `ggml.dll` 截短为 100 字节时脚本
-  分别以非零退出并给出明确错误；用 CMake 脚本模式校验了 `windows/CMakeLists.txt` 的 AI
-  段变量/glob 逻辑，解析出 18 个 DLL 安装项 + 许可证安装项与 POST_BUILD 复制命令。
+  分别以非零退出并给出明确错误；CI 在真实 Windows runner 上重新配置并编译完整工程，
+  以验证 `windows/CMakeLists.txt` 的 AI 段安装项和 DLL 随包结果。
 - **验证边界**：本机没有 Visual Studio C++ 工具链，未实际执行 `flutter build windows`
   或运行 CMake 的 Ninja/VS 生成器编译；真实 Windows 产物中 DLL 是否齐全由 CI 的
   `Verify Windows bundle` 与 release 打包断言兜底。模型文件不随安装包分发；端侧 AI
