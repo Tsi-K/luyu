@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../content/content_l10n.dart';
 import '../../content/content_models.dart';
 import '../../content/content_scope.dart';
+import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
 import '../../core/router.dart';
 import '../../design/tokens.dart';
@@ -11,6 +12,7 @@ import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_progress.dart';
+import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/section_header.dart';
 import '../academy/academy_summary_cards.dart';
 import '../academy/ayou_companion.dart';
@@ -149,6 +151,13 @@ class ProgressPage extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(height: AppSpace.md),
+                  PurposeNote(_progressText(
+                    context,
+                    '这一页只负责回答「我学到哪儿了」：看累计时长、四大板块完成度、口语统计和最近七天的节奏；不在这里开始新课。',
+                    'This page answers “how far have I got?”: study time, completion of the four tracks, speaking stats and the last seven days. Start new lessons elsewhere.',
+                    'Halaman ini menjawab “sejauh mana saya belajar?”: masa belajar, penyelesaian empat laluan, statistik bertutur dan tujuh hari terakhir. Mulakan pelajaran baharu di tempat lain.',
+                  )),
 
                   // --- 四大板块完成度 ----------------------------------------
                   SectionHeader(
@@ -329,6 +338,17 @@ class _VDivider extends StatelessWidget {
       height: 34,
       color: context.palette.line,
     );
+  }
+}
+
+String _progressText(BuildContext context, String zh, String en, String ms) {
+  switch (context.language) {
+    case AppLanguage.zh:
+      return zh;
+    case AppLanguage.en:
+      return en;
+    case AppLanguage.ms:
+      return ms;
   }
 }
 

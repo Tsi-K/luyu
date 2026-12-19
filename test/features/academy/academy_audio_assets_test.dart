@@ -34,6 +34,7 @@ void main() {
         checked += 1;
       }
     }
-    expect(checked, 26, reason: '8 个岗位关 + 5 个地点关各 1 条听辨 + 1 条语音挑战');
+    expect(checked, 52,
+        reason: '13 个核心关卡各有 2 条示范，13 组加练关再各加 2 条，共 52 条');
   });
 }

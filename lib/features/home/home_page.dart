@@ -10,6 +10,7 @@ import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/placeholders.dart';
+import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/section_header.dart';
 import '../academy/academy_controller.dart';
 import '../shell/app_shell_navigation.dart';
@@ -254,6 +255,14 @@ class HomePage extends StatelessWidget {
           title: context.t('home.modules.title'),
           subtitle: context.t('home.modules.lead'),
         ),
+        const SizedBox(height: AppSpace.xs),
+        PurposeNote(_homeText(
+          context,
+          '三条主线各管一件事：课程用来学新内容，闯关带着目标练，进度只看成长记录。',
+          'Each track has one job: Courses to learn, Challenges to practise with a goal, Progress to see how far you have come.',
+          'Setiap laluan ada peranan: Kursus untuk belajar, Cabaran untuk berlatih dengan sasaran, Kemajuan untuk melihat perkembangan.',
+        )),
+        const SizedBox(height: AppSpace.sm),
         ...modules,
       ],
     );
@@ -274,6 +283,13 @@ class HomePage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       greetingBlock,
+                      const SizedBox(height: AppSpace.sm),
+                      PurposeNote(_homeText(
+                        context,
+                        '这里是你每天的第一步：先练今日一句，再继续上次的讲解；想自己找内容，就从下面的三条主线进入。',
+                        'Start here each day: say today’s line, continue your last guide, or choose a track below to explore.',
+                        'Mulakan di sini setiap hari: sebut ayat hari ini, teruskan panduan terakhir, atau pilih laluan di bawah.',
+                      )),
                       const SizedBox(height: AppSpace.lg),
                       if (todayBlock != null) ...<Widget>[
                         todayBlock,
@@ -294,6 +310,13 @@ class HomePage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           greetingBlock,
+                          const SizedBox(height: AppSpace.sm),
+                          PurposeNote(_homeText(
+                            context,
+                            '这里是你每天的第一步：先练今日一句，再继续上次的讲解；想自己找内容，就从右侧三条主线进入。',
+                            'Start here each day: say today’s line, continue your last guide, or choose a track on the right to explore.',
+                            'Mulakan di sini setiap hari: sebut ayat hari ini, teruskan panduan terakhir, atau pilih laluan di kanan.',
+                          )),
                           const SizedBox(height: AppSpace.lg),
                           if (todayBlock != null) ...<Widget>[
                             todayBlock,
@@ -931,6 +954,17 @@ class _TapPulse extends StatefulWidget {
 
   @override
   State<_TapPulse> createState() => _TapPulseState();
+}
+
+String _homeText(BuildContext context, String zh, String en, String ms) {
+  switch (context.language) {
+    case AppLanguage.zh:
+      return zh;
+    case AppLanguage.en:
+      return en;
+    case AppLanguage.ms:
+      return ms;
+  }
 }
 
 class _TapPulseState extends State<_TapPulse> {

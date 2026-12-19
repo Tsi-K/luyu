@@ -41,6 +41,33 @@ Future<void> _pumpDesktop(
 }
 
 void main() {
+  testWidgets('侧栏收起与展开经过中间宽度过渡，而不是瞬间跳变', (
+    WidgetTester tester,
+  ) async {
+    await _pumpDesktop(tester);
+    final Finder rail = find.byType(AppSideRail);
+    await tester.tap(find.byKey(const Key('sideRail.toggle')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 45));
+    final double midCollapse = tester.getSize(rail).width;
+    expect(midCollapse, lessThan(AppLayout.sideRailWidth));
+    expect(midCollapse, greaterThan(AppLayout.sideRailCollapsedWidth));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(rail).width,
+        closeTo(AppLayout.sideRailCollapsedWidth, 0.01));
+
+    await tester.tap(find.byKey(const Key('sideRail.toggle')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 45));
+    final double midExpand = tester.getSize(rail).width;
+    expect(midExpand, greaterThan(AppLayout.sideRailCollapsedWidth));
+    expect(midExpand, lessThan(AppLayout.sideRailWidth));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(rail).width,
+        closeTo(AppLayout.sideRailWidth, 0.01));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('桌面侧栏没有常驻滚动条；可收起为图标栏并再次展开', (
     WidgetTester tester,
   ) async {

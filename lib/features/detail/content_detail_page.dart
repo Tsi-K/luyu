@@ -7,6 +7,7 @@ import '../../audio/audio_scope.dart';
 import '../../core/app_scope.dart';
 
 import '../../content/content_models.dart';
+import '../../content/content_purpose.dart';
 import '../../content/content_schema.dart';
 import '../../content/content_scope.dart';
 import '../../content/guide_photo.dart';
@@ -18,9 +19,12 @@ import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/character_avatar.dart';
+import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/section_header.dart';
 import '../../design/widgets/speech_playback_toggle.dart';
 import '../follow_read/follow_read_bar.dart';
+import 'dialogue_visuals.dart';
 
 /// 通用详情页：表达 / 讲解稿 / 对话共用。
 ///
@@ -186,6 +190,8 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
     }
     if (script != null) {
       return <Widget>[
+        PurposeNote(guidePurpose(context, script!)),
+        const SizedBox(height: AppSpace.md),
         _keywords(context, script!.keywords),
         const _SubHeader(labelKey: 'detail.sentences'),
         _SentenceList(
@@ -200,6 +206,8 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
       ];
     }
     return <Widget>[
+      PurposeNote(dialoguePurpose(context, scene!)),
+      const SizedBox(height: AppSpace.md),
       const _SubHeader(labelKey: 'detail.exchanges'),
       _ExchangeList(
         scene: scene!,
@@ -210,6 +218,9 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
   }
 
   Widget _buildHero(BuildContext context) {
+    if (scene != null) {
+      return DialogueHero(scene: scene!);
+    }
     final ContentItem? current = item;
     if (current == null) {
       return _Hero(
@@ -1083,14 +1094,29 @@ class _Bubble extends StatelessWidget {
                       if (first)
                         Padding(
                           padding: const EdgeInsets.only(bottom: AppSpace.xxs),
-                          child: Text(
-                            isAsk
-                                ? context.t('detail.question')
-                                : context.t('detail.answer'),
-                            style: context.tt.labelSmall?.copyWith(
-                              color: p.inkMuted,
-                              letterSpacing: 1.2,
-                            ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              CharacterAvatar(
+                                key: ValueKey<String>(
+                                  'detail.avatar.${isAsk ? 'guest' : 'guide'}',
+                                ),
+                                role: isAsk
+                                    ? DialogueAvatarRole.guest
+                                    : DialogueAvatarRole.guide,
+                                size: 24,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                isAsk
+                                    ? context.t('detail.question')
+                                    : context.t('detail.answer'),
+                                style: context.tt.labelSmall?.copyWith(
+                                  color: p.inkMuted,
+                                  letterSpacing: 1.2,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       Container(

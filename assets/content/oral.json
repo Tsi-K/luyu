@@ -22,7 +22,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "docx:qa:1"
+      "sourceRef": "docx:qa:1",
+      "audience": "general"
     },
     {
       "id": "qa.002",
@@ -45,7 +46,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "docx:qa:2"
+      "sourceRef": "docx:qa:2",
+      "audience": "general"
     },
     {
       "id": "qa.003",
@@ -68,7 +70,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "docx:qa:3"
+      "sourceRef": "docx:qa:3",
+      "audience": "general"
     },
     {
       "id": "qa.004",
@@ -91,7 +94,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "docx:qa:4"
+      "sourceRef": "docx:qa:4",
+      "audience": "general"
     },
     {
       "id": "qa.005",
@@ -114,7 +118,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "docx:qa:5"
+      "sourceRef": "docx:qa:5",
+      "audience": "general"
     },
     {
       "id": "qa.006",
@@ -137,7 +142,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "docx:qa:6"
+      "sourceRef": "docx:qa:6",
+      "audience": "general"
     },
     {
       "id": "qa.007",
@@ -160,7 +166,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "docx:qa:7"
+      "sourceRef": "docx:qa:7",
+      "audience": "general"
     },
     {
       "id": "qa.008",
@@ -185,7 +192,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "docx:qa:8"
+      "sourceRef": "docx:qa:8",
+      "audience": "general"
     },
     {
       "id": "qa.009",
@@ -210,7 +218,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "docx:qa:9"
+      "sourceRef": "docx:qa:9",
+      "audience": "general"
     },
     {
       "id": "qa.010",
@@ -233,7 +242,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "docx:qa:10"
+      "sourceRef": "docx:qa:10",
+      "audience": "general"
     },
     {
       "id": "qa.011",
@@ -256,7 +266,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "docx:qa:11"
+      "sourceRef": "docx:qa:11",
+      "audience": "general"
     },
     {
       "id": "qa.012",
@@ -279,7 +290,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "docx:qa:12"
+      "sourceRef": "docx:qa:12",
+      "audience": "general"
     },
     {
       "id": "qa.013",
@@ -302,7 +314,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "docx:qa:13"
+      "sourceRef": "docx:qa:13",
+      "audience": "general"
     },
     {
       "id": "qa.014",
@@ -325,7 +338,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "docx:qa:14"
+      "sourceRef": "docx:qa:14",
+      "audience": "general"
     },
     {
       "id": "qa.015",
@@ -348,7 +362,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "docx:qa:15"
+      "sourceRef": "docx:qa:15",
+      "audience": "general"
     },
     {
       "id": "qa.016",
@@ -371,7 +386,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "docx:qa:16"
+      "sourceRef": "docx:qa:16",
+      "audience": "general"
     },
     {
       "id": "qa.017",
@@ -394,7 +410,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "docx:qa:17"
+      "sourceRef": "docx:qa:17",
+      "audience": "general"
     },
     {
       "id": "qa.018",
@@ -417,7 +434,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "docx:qa:18"
+      "sourceRef": "docx:qa:18",
+      "audience": "general"
     },
     {
       "id": "gp.klcc",
@@ -452,7 +470,9 @@
         "观景台",
         "城市夜景"
       ],
-      "sourceRef": "docx:practice:klcc"
+      "sourceRef": "docx:practice:klcc",
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gp.merdeka",
@@ -483,7 +503,9 @@
         "历史",
         "国家庆典"
       ],
-      "sourceRef": "docx:practice:merdeka"
+      "sourceRef": "docx:practice:merdeka",
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gp.tanjungaru",
@@ -518,7 +540,9 @@
         "火烧云",
         "海边餐厅"
       ],
-      "sourceRef": "docx:practice:tanjungaru"
+      "sourceRef": "docx:practice:tanjungaru",
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gp.tunkuabdulrahman",
@@ -555,7 +579,9 @@
         "鱼群",
         "水上项目"
       ],
-      "sourceRef": "docx:practice:tunkuabdulrahman"
+      "sourceRef": "docx:practice:tunkuabdulrahman",
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gp.peranakan",
@@ -588,7 +614,9 @@
         "建筑风格",
         "南洋华人"
       ],
-      "sourceRef": "docx:practice:peranakan"
+      "sourceRef": "docx:practice:peranakan",
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gp.bakkutteh",
@@ -623,7 +651,8 @@
         "香料",
         "早上吃"
       ],
-      "sourceRef": "docx:practice:bakkutteh"
+      "sourceRef": "docx:practice:bakkutteh",
+      "audience": "general"
     },
     {
       "id": "gp.satay",
@@ -658,7 +687,8 @@
         "炭火烤",
         "蘸花生酱"
       ],
-      "sourceRef": "docx:practice:satay"
+      "sourceRef": "docx:practice:satay",
+      "audience": "general"
     },
     {
       "id": "gp.nyonya",
@@ -693,7 +723,8 @@
         "叻沙",
         "口味丰富"
       ],
-      "sourceRef": "docx:practice:nyonya"
+      "sourceRef": "docx:practice:nyonya",
+      "audience": "general"
     },
     {
       "id": "gp.musangking",
@@ -726,7 +757,8 @@
         "果肉厚",
         "气味重"
       ],
-      "sourceRef": "docx:practice:musangking"
+      "sourceRef": "docx:practice:musangking",
+      "audience": "general"
     },
     {
       "id": "gp.pewter",
@@ -759,7 +791,8 @@
         "实用",
         "礼物"
       ],
-      "sourceRef": "docx:practice:pewter"
+      "sourceRef": "docx:practice:pewter",
+      "audience": "general"
     },
     {
       "id": "itin.a",
@@ -796,7 +829,8 @@
           "喜欢吃辣"
         ],
         "budget": "中等"
-      }
+      },
+      "audience": "general"
     },
     {
       "id": "itin.b",
@@ -832,7 +866,8 @@
           "海鲜过敏"
         ],
         "budget": "较少"
-      }
+      },
+      "audience": "general"
     },
     {
       "id": "itin.c",
@@ -867,7 +902,8 @@
           "小孩子喜欢甜食"
         ],
         "budget": "中等"
-      }
+      },
+      "audience": "general"
     },
     {
       "id": "qa.019",
@@ -894,7 +930,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.020",
@@ -921,7 +958,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.021",
@@ -947,7 +985,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.022",
@@ -973,7 +1012,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.023",
@@ -999,7 +1039,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.024",
@@ -1025,7 +1066,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.025",
@@ -1052,7 +1094,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.026",
@@ -1078,7 +1121,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.027",
@@ -1104,7 +1148,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.028",
@@ -1130,7 +1175,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.029",
@@ -1156,7 +1202,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.030",
@@ -1182,7 +1229,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.031",
@@ -1208,7 +1256,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.032",
@@ -1234,7 +1283,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.033",
@@ -1260,7 +1310,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.034",
@@ -1286,7 +1337,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.035",
@@ -1313,7 +1365,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.036",
@@ -1340,7 +1393,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.037",
@@ -1367,7 +1421,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.038",
@@ -1394,7 +1449,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.039",
@@ -1420,7 +1476,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "qa.040",
@@ -1446,7 +1503,8 @@
         "fluency": "语句连贯，无明显停顿"
       },
       "keywords": [],
-      "sourceRef": "v03:qa"
+      "sourceRef": "v03:qa",
+      "audience": "general"
     },
     {
       "id": "gp.georgetown",
@@ -1477,7 +1535,9 @@
         "拍照",
         "老街"
       ],
-      "sourceRef": "v03:practice:georgetown"
+      "sourceRef": "v03:practice:georgetown",
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gp.kekloksi",
@@ -1508,7 +1568,9 @@
         "万佛塔",
         "观音像"
       ],
-      "sourceRef": "v03:practice:kekloksi"
+      "sourceRef": "v03:practice:kekloksi",
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gp.stadthuys",
@@ -1539,7 +1601,9 @@
         "荷兰",
         "广场"
       ],
-      "sourceRef": "v03:practice:stadthuys"
+      "sourceRef": "v03:practice:stadthuys",
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gp.jonker",
@@ -1570,7 +1634,9 @@
         "老街",
         "美食"
       ],
-      "sourceRef": "v03:practice:jonker"
+      "sourceRef": "v03:practice:jonker",
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gp.nasilemak",
@@ -1601,7 +1667,8 @@
         "辣酱",
         "花生"
       ],
-      "sourceRef": "v03:practice:nasilemak"
+      "sourceRef": "v03:practice:nasilemak",
+      "audience": "general"
     },
     {
       "id": "gp.laksa",
@@ -1632,7 +1699,8 @@
         "酸辣",
         "米线"
       ],
-      "sourceRef": "v03:practice:laksa"
+      "sourceRef": "v03:practice:laksa",
+      "audience": "general"
     },
     {
       "id": "gp.tehtarik",
@@ -1663,7 +1731,8 @@
         "红茶",
         "炼乳"
       ],
-      "sourceRef": "v03:practice:tehtarik"
+      "sourceRef": "v03:practice:tehtarik",
+      "audience": "general"
     },
     {
       "id": "gp.batik",
@@ -1694,7 +1763,8 @@
         "花纹",
         "布料"
       ],
-      "sourceRef": "v03:practice:batik"
+      "sourceRef": "v03:practice:batik",
+      "audience": "other"
     },
     {
       "id": "gp.batuferringhi",
@@ -1727,7 +1797,9 @@
         "日落",
         "水上活动"
       ],
-      "sourceRef": "v03:practice:batuferringhi"
+      "sourceRef": "v03:practice:batuferringhi",
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gp.afamosa",
@@ -1760,7 +1832,1801 @@
         "圣地亚哥城门",
         "圣保罗教堂"
       ],
-      "sourceRef": "v03:practice:afamosa"
+      "sourceRef": "v03:practice:afamosa",
+      "audience": "role",
+      "roleId": "guide"
+    },
+    {
+      "id": "qa.041",
+      "type": "randomQa",
+      "order": 41,
+      "prompt": {
+        "zh": "您好，我想寄存行李，可以吗？",
+        "pinyin": "nín hǎo，wǒ xiǎng jì cún xíng lǐ，kě yǐ ma？",
+        "en": "Hello, may I store my luggage here?",
+        "ms": "Helo, boleh saya simpan bagasi di sini?"
+      },
+      "level": "A2",
+      "sampleAnswer": "可以的，请问您有几件？",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.luggage.dlg.luggage.01",
+      "audience": "role",
+      "roleId": "frontdesk"
+    },
+    {
+      "id": "qa.042",
+      "type": "randomQa",
+      "order": 42,
+      "prompt": {
+        "zh": "请问参观这个景点需要买票吗？",
+        "pinyin": "qǐng wèn cān guān zhè ge jǐng diǎn xū yào mǎi piào ma？",
+        "en": "Do we need tickets to visit this attraction?",
+        "ms": "Perlukah kami beli tiket untuk melawat tarikan ini?"
+      },
+      "level": "A2",
+      "sampleAnswer": "需要，成人票三十令吉，儿童和长者半价。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.ticket.dlg.ticket.01",
+      "audience": "role",
+      "roleId": "guide"
+    },
+    {
+      "id": "qa.043",
+      "type": "randomQa",
+      "order": 43,
+      "prompt": {
+        "zh": "今天下午的行程可以改到明天吗？",
+        "pinyin": "jīn tiān xià wǔ de xíng chéng kě yǐ gǎi dào míng tiān ma？",
+        "en": "Can this afternoon’s plans be moved to tomorrow?",
+        "ms": "Bolehkah rancangan petang ini dipindahkan ke esok?"
+      },
+      "level": "A2",
+      "sampleAnswer": "可以，我先和酒店、餐厅确认，再给您新的安排。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.tour.dlg.tour.01",
+      "audience": "role",
+      "roleId": "guide"
+    },
+    {
+      "id": "qa.044",
+      "type": "randomQa",
+      "order": 44,
+      "prompt": {
+        "zh": "请问早餐在哪里吃？几点开始？",
+        "pinyin": "qǐng wèn zǎo cān zài nǎ lǐ chī？jǐ diǎn kāi shǐ？",
+        "en": "Where is breakfast served, and what time does it start?",
+        "ms": "Di mana sarapan dihidangkan, dan pukul berapa bermula?"
+      },
+      "level": "A2",
+      "sampleAnswer": "在二楼餐厅，早上六点半到十点。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.facilities.dlg.facilities.01",
+      "audience": "role",
+      "roleId": "frontdesk"
+    },
+    {
+      "id": "qa.045",
+      "type": "randomQa",
+      "order": 45,
+      "prompt": {
+        "zh": "您好，我想洗几件衣服，今天能取吗？",
+        "pinyin": "nín hǎo，wǒ xiǎng xǐ jǐ jiàn yī fú，jīn tiān néng qǔ ma？",
+        "en": "Hello, I have some clothes to wash — can I get them back today?",
+        "ms": "Helo, saya ada beberapa pakaian untuk dicuci — boleh ambil hari ini?"
+      },
+      "level": "A2",
+      "sampleAnswer": "您好，请先填这张洗衣单，普通水洗今天下午六点前可以取。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.laundry.dlg.laundry.01",
+      "audience": "role",
+      "roleId": "housekeeping"
+    },
+    {
+      "id": "qa.046",
+      "type": "randomQa",
+      "order": 46,
+      "prompt": {
+        "zh": "您好，我房间的空调不制冷了。",
+        "pinyin": "nín hǎo，wǒ fáng jiān de kōng tiáo bù zhì lěng le。",
+        "en": "Hello, the air conditioner in my room is not cooling.",
+        "ms": "Helo, penghawa dingin di bilik saya tidak sejuk."
+      },
+      "level": "A2",
+      "sampleAnswer": "非常抱歉，我马上安排工程部上去检查。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.maintenance.dlg.maintenance.01",
+      "audience": "role",
+      "roleId": "housekeeping"
+    },
+    {
+      "id": "qa.047",
+      "type": "randomQa",
+      "order": 47,
+      "prompt": {
+        "zh": "请问有什么不辣的菜推荐吗？",
+        "pinyin": "qǐng wèn yǒu shén me bù là de cài tuī jiàn ma？",
+        "en": "Could you recommend something not spicy?",
+        "ms": "Boleh cadangkan hidangan yang tidak pedas?"
+      },
+      "level": "A2",
+      "sampleAnswer": "可以试试海南鸡饭、清炒时蔬或者蒸鱼，味道都比较清淡。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.recommend.dlg.recommend.01",
+      "audience": "role",
+      "roleId": "fnb"
+    },
+    {
+      "id": "qa.048",
+      "type": "randomQa",
+      "order": 48,
+      "prompt": {
+        "zh": "我对花生过敏，这道菜里有花生吗？",
+        "pinyin": "wǒ duì huā shēng guò mǐn，zhè dào cài lǐ yǒu huā shēng ma？",
+        "en": "I am allergic to peanuts — does this dish contain any?",
+        "ms": "Saya alah kepada kacang tanah — adakah hidangan ini mengandunginya?"
+      },
+      "level": "A2",
+      "sampleAnswer": "这道菜上面撒了花生碎，我帮您换成不放花生的做法。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.allergy.dlg.allergy.01",
+      "audience": "role",
+      "roleId": "fnb"
+    },
+    {
+      "id": "qa.049",
+      "type": "randomQa",
+      "order": 49,
+      "prompt": {
+        "zh": "这个今天有折扣吗？",
+        "pinyin": "zhè ge jīn tiān yǒu zhé kòu ma？",
+        "en": "Is there a discount on this today?",
+        "ms": "Ada diskaun untuk ini hari ini?"
+      },
+      "level": "A2",
+      "sampleAnswer": "今天会员可以打九折，非会员买两件可以打九五折。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.bargain.dlg.bargain.01",
+      "audience": "role",
+      "roleId": "retail"
+    },
+    {
+      "id": "qa.050",
+      "type": "randomQa",
+      "order": 50,
+      "prompt": {
+        "zh": "我昨天买的围巾想换成另一个颜色，可以吗？",
+        "pinyin": "wǒ zuó tiān mǎi de wéi jīn xiǎng huàn chéng lìng yí gè yán sè，kě yǐ ma？",
+        "en": "I bought this scarf yesterday and would like another colour — is that possible?",
+        "ms": "Saya beli selendang ini semalam dan mahu tukar warna lain — bolehkah?"
+      },
+      "level": "A2",
+      "sampleAnswer": "可以，请出示小票，吊牌完整、没有使用过就可以换。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.refund.dlg.refund.01",
+      "audience": "role",
+      "roleId": "retail"
+    },
+    {
+      "id": "qa.051",
+      "type": "randomQa",
+      "order": 51,
+      "prompt": {
+        "zh": "您好，我的手机可能落在房间里了。",
+        "pinyin": "nín hǎo，wǒ de shǒu jī kě néng luò zài fáng jiān lǐ le。",
+        "en": "Hello, I think I left my phone in the room.",
+        "ms": "Helo, saya rasa telefon saya tertinggal di bilik."
+      },
+      "level": "A2",
+      "sampleAnswer": "请问您住哪一间房？我现在帮您联系客房部查找。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.lost.dlg.lost.01",
+      "audience": "role",
+      "roleId": "frontdesk"
+    },
+    {
+      "id": "qa.052",
+      "type": "randomQa",
+      "order": 52,
+      "prompt": {
+        "zh": "今天下午会下雨吗？",
+        "pinyin": "jīn tiān xià wǔ huì xià yǔ ma？",
+        "en": "Will it rain this afternoon?",
+        "ms": "Adakah hujan petang ini?"
+      },
+      "level": "A2",
+      "sampleAnswer": "预报说下午三点左右有阵雨，出门记得带伞。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.weather.dlg.weather.01",
+      "audience": "other"
+    },
+    {
+      "id": "qa.053",
+      "type": "randomQa",
+      "order": 53,
+      "prompt": {
+        "zh": "一个行李箱和一个背包，能放到下午五点吗？",
+        "pinyin": "yí gè xíng lǐ xiāng hé yí gè bēi bāo，néng fàng dào xià wǔ wǔ diǎn ma？",
+        "en": "One suitcase and one backpack — can I leave them until five this afternoon?",
+        "ms": "Satu beg pakaian dan satu beg galas — boleh simpan hingga pukul lima petang?"
+      },
+      "level": "A2",
+      "sampleAnswer": "可以，我们营业到晚上九点，最晚九点前来取就可以了。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.luggage.dlg.luggage.02",
+      "audience": "role",
+      "roleId": "frontdesk"
+    },
+    {
+      "id": "qa.054",
+      "type": "randomQa",
+      "order": 54,
+      "prompt": {
+        "zh": "网上买的票可以直接进去吗？",
+        "pinyin": "wǎng shàng mǎi de piào kě yǐ zhí jiē jìn qù ma？",
+        "en": "Can we go straight in with tickets bought online?",
+        "ms": "Boleh terus masuk dengan tiket yang dibeli dalam talian?"
+      },
+      "level": "A2",
+      "sampleAnswer": "可以，请打开二维码，在入口处扫码入场。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.ticket.dlg.ticket.02",
+      "audience": "role",
+      "roleId": "guide"
+    },
+    {
+      "id": "qa.055",
+      "type": "randomQa",
+      "order": 55,
+      "prompt": {
+        "zh": "如果明天下雨，出海还能去吗？",
+        "pinyin": "rú guǒ míng tiān xià yǔ，chū hǎi hái néng qù ma？",
+        "en": "If it rains tomorrow, can we still go out to sea?",
+        "ms": "Jika esok hujan, bolehkah kami masih keluar ke laut?"
+      },
+      "level": "A2",
+      "sampleAnswer": "如果风浪太大，船公司会停航，我们改去室内景点或改期。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.tour.dlg.tour.02",
+      "audience": "role",
+      "roleId": "guide"
+    },
+    {
+      "id": "qa.056",
+      "type": "randomQa",
+      "order": 56,
+      "prompt": {
+        "zh": "酒店有游泳池吗？",
+        "pinyin": "jiǔ diàn yǒu yóu yǒng chí ma？",
+        "en": "Does the hotel have a swimming pool?",
+        "ms": "Adakah hotel ini mempunyai kolam renang?"
+      },
+      "level": "A2",
+      "sampleAnswer": "有，在三楼，开放时间是早上七点到晚上九点。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.facilities.dlg.facilities.02",
+      "audience": "role",
+      "roleId": "frontdesk"
+    },
+    {
+      "id": "qa.057",
+      "type": "randomQa",
+      "order": 57,
+      "prompt": {
+        "zh": "我这件衬衫需要干洗，可以吗？",
+        "pinyin": "wǒ zhè jiàn chèn shān xū yào gān xǐ，kě yǐ ma？",
+        "en": "This shirt needs dry cleaning — is that possible?",
+        "ms": "Baju ini perlu cuci kering — bolehkah?"
+      },
+      "level": "A2",
+      "sampleAnswer": "可以，干洗会单独收费，我们先确认一下衣服的材质。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.laundry.dlg.laundry.02",
+      "audience": "role",
+      "roleId": "housekeeping"
+    },
+    {
+      "id": "qa.058",
+      "type": "randomQa",
+      "order": 58,
+      "prompt": {
+        "zh": "大概多久能修好？",
+        "pinyin": "dà gài duō jiǔ néng xiū hǎo？",
+        "en": "How long will the repair take?",
+        "ms": "Berapa lama pembaikan akan mengambil masa?"
+      },
+      "level": "A2",
+      "sampleAnswer": "技术人员十分钟内到；如果需要换零件，我们会先帮您换房间。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.maintenance.dlg.maintenance.02",
+      "audience": "role",
+      "roleId": "housekeeping"
+    },
+    {
+      "id": "qa.059",
+      "type": "randomQa",
+      "order": 59,
+      "prompt": {
+        "zh": "我们两个人，点几道菜合适？",
+        "pinyin": "wǒ men liǎng gè rén，diǎn jǐ dào cài hé shì？",
+        "en": "There are two of us — how many dishes should we order?",
+        "ms": "Kami berdua — berapa hidangan patut dipesan?"
+      },
+      "level": "A2",
+      "sampleAnswer": "建议两到三道菜配白饭；如果胃口不大，可以先点两道。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.recommend.dlg.recommend.02",
+      "audience": "role",
+      "roleId": "fnb"
+    },
+    {
+      "id": "qa.060",
+      "type": "randomQa",
+      "order": 60,
+      "prompt": {
+        "zh": "我不能吃辣，可以完全不放辣椒吗？",
+        "pinyin": "wǒ bù néng chī là，kě yǐ wán quán bù fàng là jiāo ma？",
+        "en": "I cannot eat chilli — can you leave it out completely?",
+        "ms": "Saya tidak boleh makan cili — boleh langsung tidak letak?"
+      },
+      "level": "A2",
+      "sampleAnswer": "可以，您要的是不辣的版本，我会在单子上特别注明。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.allergy.dlg.allergy.02",
+      "audience": "role",
+      "roleId": "fnb"
+    },
+    {
+      "id": "qa.061",
+      "type": "randomQa",
+      "order": 61,
+      "prompt": {
+        "zh": "一次买三件，可以再便宜一点吗？",
+        "pinyin": "yī cì mǎi sān jiàn，kě yǐ zài pián yi yì diǎn ma？",
+        "en": "If I buy three, could you make it a little cheaper?",
+        "ms": "Jika saya beli tiga, boleh kurang sedikit lagi?"
+      },
+      "level": "A2",
+      "sampleAnswer": "买三件的话我可以帮您申请九折，但不能和赠品同时使用。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.bargain.dlg.bargain.02",
+      "audience": "role",
+      "roleId": "retail"
+    },
+    {
+      "id": "qa.062",
+      "type": "randomQa",
+      "order": 62,
+      "prompt": {
+        "zh": "如果换的颜色没有货，可以退款吗？",
+        "pinyin": "rú guǒ huàn de yán sè méi yǒu huò，kě yǐ tuì kuǎn ma？",
+        "en": "If the colour I want is out of stock, can I get a refund?",
+        "ms": "Jika warna yang saya mahu tiada stok, boleh dapat bayaran balik?"
+      },
+      "level": "A2",
+      "sampleAnswer": "可以，我们会在三到五个工作日原路退回。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.refund.dlg.refund.02",
+      "audience": "role",
+      "roleId": "retail"
+    },
+    {
+      "id": "qa.063",
+      "type": "randomQa",
+      "order": 63,
+      "prompt": {
+        "zh": "我昨天退房后才发现护照不见了。",
+        "pinyin": "wǒ zuó tiān tuì fáng hòu cái fā xiàn hù zhào bú jiàn le。",
+        "en": "I only realised my passport was missing after checking out yesterday.",
+        "ms": "Saya baru perasan pasport hilang selepas daftar keluar semalam."
+      },
+      "level": "A2",
+      "sampleAnswer": "别着急，我先查一下前台和客房的失物记录。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.lost.dlg.lost.02",
+      "audience": "role",
+      "roleId": "frontdesk"
+    },
+    {
+      "id": "qa.064",
+      "type": "randomQa",
+      "order": 64,
+      "prompt": {
+        "zh": "下雨还能去海边浮潜吗？",
+        "pinyin": "xià yǔ hái néng qù hǎi biān fú qián ma？",
+        "en": "Can we still go snorkelling if it rains?",
+        "ms": "Bolehkah kami masih snorkel jika hujan?"
+      },
+      "level": "A2",
+      "sampleAnswer": "如果打雷或风浪太大，船会停航，我们改到室内活动。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.weather.dlg.weather.02",
+      "audience": "other"
+    },
+    {
+      "id": "qa.065",
+      "type": "randomQa",
+      "order": 65,
+      "prompt": {
+        "zh": "寄存要收费吗？",
+        "pinyin": "jì cún yào shōu fèi ma？",
+        "en": "Is there a charge for storage?",
+        "ms": "Adakah dikenakan bayaran untuk simpanan?"
+      },
+      "level": "A2",
+      "sampleAnswer": "住店客人免费，非住店客人每件每天十令吉。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.luggage.dlg.luggage.03",
+      "audience": "role",
+      "roleId": "frontdesk"
+    },
+    {
+      "id": "qa.066",
+      "type": "randomQa",
+      "order": 66,
+      "prompt": {
+        "zh": "今天有讲解团吗？几点开始？",
+        "pinyin": "jīn tiān yǒu jiǎng jiě tuán ma？jǐ diǎn kāi shǐ？",
+        "en": "Is there a guided tour today? What time does it start?",
+        "ms": "Ada lawatan berpemandu hari ini? Pukul berapa bermula?"
+      },
+      "level": "A2",
+      "sampleAnswer": "有的，上午十点和下午两点各一场，在入口集合。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.ticket.dlg.ticket.03",
+      "audience": "role",
+      "roleId": "guide"
+    },
+    {
+      "id": "qa.067",
+      "type": "randomQa",
+      "order": 67,
+      "prompt": {
+        "zh": "我们想早点回酒店休息，可以取消晚饭吗？",
+        "pinyin": "wǒ men xiǎng zǎo diǎn huí jiǔ diàn xiū xī，kě yǐ qǔ xiāo wǎn fàn ma？",
+        "en": "We want to get back to the hotel early — can we cancel dinner?",
+        "ms": "Kami mahu balik ke hotel awal — boleh batalkan makan malam?"
+      },
+      "level": "A2",
+      "sampleAnswer": "可以，我帮您在下午五点前通知餐厅，避免食材浪费。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.tour.dlg.tour.03",
+      "audience": "role",
+      "roleId": "guide"
+    },
+    {
+      "id": "qa.068",
+      "type": "randomQa",
+      "order": 68,
+      "prompt": {
+        "zh": "健身房需要另外付费吗？",
+        "pinyin": "jiàn shēn fáng xū yào lìng wài fù fèi ma？",
+        "en": "Is there an extra charge for the gym?",
+        "ms": "Perlukah bayar tambahan untuk gim?"
+      },
+      "level": "A2",
+      "sampleAnswer": "不用，住店客人凭房卡就可以使用。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.facilities.dlg.facilities.03",
+      "audience": "role",
+      "roleId": "frontdesk"
+    },
+    {
+      "id": "qa.069",
+      "type": "randomQa",
+      "order": 69,
+      "prompt": {
+        "zh": "这件有一点污渍，能洗掉吗？",
+        "pinyin": "zhè jiàn yǒu yì diǎn wū zì，néng xǐ diào ma？",
+        "en": "There is a small stain here — can it come out?",
+        "ms": "Ada sedikit kesan di sini — boleh hilang?"
+      },
+      "level": "A2",
+      "sampleAnswer": "我们会先试洗，但真丝和旧污渍不一定能完全去掉，洗前会跟您说明。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.laundry.dlg.laundry.03",
+      "audience": "role",
+      "roleId": "housekeeping"
+    },
+    {
+      "id": "qa.070",
+      "type": "randomQa",
+      "order": 70,
+      "prompt": {
+        "zh": "浴室的水龙头也一直在滴水。",
+        "pinyin": "yù shì de shuǐ lóng tóu yě yì zhí zài dī shuǐ。",
+        "en": "The bathroom tap is dripping too.",
+        "ms": "Kepala paip di bilik mandi juga menitis."
+      },
+      "level": "A2",
+      "sampleAnswer": "我记下了，会请同事一起检查，给您带来不便很抱歉。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.maintenance.dlg.maintenance.03",
+      "audience": "role",
+      "roleId": "housekeeping"
+    },
+    {
+      "id": "qa.071",
+      "type": "randomQa",
+      "order": 71,
+      "prompt": {
+        "zh": "哪一道是你们这里最受欢迎的？",
+        "pinyin": "nǎ yī dào shì nǐ men zhè lǐ zuì shòu huān yíng de？",
+        "en": "Which dish is the most popular here?",
+        "ms": "Hidangan mana paling popular di sini?"
+      },
+      "level": "A2",
+      "sampleAnswer": "仁当鸡和沙爹都很受欢迎，不过仁当有一点辣。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.recommend.dlg.recommend.03",
+      "audience": "role",
+      "roleId": "fnb"
+    },
+    {
+      "id": "qa.072",
+      "type": "randomQa",
+      "order": 72,
+      "prompt": {
+        "zh": "我朋友吃素，这个汤是素的吗？",
+        "pinyin": "wǒ péng yǒu chī sù，zhè ge tāng shì sù de ma？",
+        "en": "My friend is vegetarian — is this soup vegetarian?",
+        "ms": "Rakan saya vegetarian — adakah sup ini vegetarian?"
+      },
+      "level": "A2",
+      "sampleAnswer": "这个汤用鸡骨熬的，不算素食，我推荐蔬菜豆腐汤。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.allergy.dlg.allergy.03",
+      "audience": "role",
+      "roleId": "fnb"
+    },
+    {
+      "id": "qa.073",
+      "type": "randomQa",
+      "order": 73,
+      "prompt": {
+        "zh": "这个价格包括税吗？",
+        "pinyin": "zhè ge jià gé bāo kuò shuì ma？",
+        "en": "Does this price include tax?",
+        "ms": "Adakah harga ini termasuk cukai?"
+      },
+      "level": "A2",
+      "sampleAnswer": "标价已经含税，结账时不会再额外加税。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.bargain.dlg.bargain.03",
+      "audience": "role",
+      "roleId": "retail"
+    },
+    {
+      "id": "qa.074",
+      "type": "randomQa",
+      "order": 74,
+      "prompt": {
+        "zh": "这个食品打开了还能退吗？",
+        "pinyin": "zhè ge shí pǐn dǎ kāi le hái néng tuì ma？",
+        "en": "Can opened food still be returned?",
+        "ms": "Bolehkah makanan yang sudah dibuka dipulangkan?"
+      },
+      "level": "A2",
+      "sampleAnswer": "很抱歉，开封的食品不能退换，除非有质量问题。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.refund.dlg.refund.03",
+      "audience": "role",
+      "roleId": "retail"
+    },
+    {
+      "id": "qa.075",
+      "type": "randomQa",
+      "order": 75,
+      "prompt": {
+        "zh": "请问有人交来一个黑色的钱包吗？",
+        "pinyin": "qǐng wèn yǒu rén jiāo lái yí gè hēi sè de qián bāo ma？",
+        "en": "Has anyone handed in a black wallet?",
+        "ms": "Ada sesiapa serahkan dompet hitam?"
+      },
+      "level": "A2",
+      "sampleAnswer": "有的，请您描述一下钱包的样子和里面的物品。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.lost.dlg.lost.03",
+      "audience": "role",
+      "roleId": "frontdesk"
+    },
+    {
+      "id": "qa.076",
+      "type": "randomQa",
+      "order": 76,
+      "prompt": {
+        "zh": "这几天都很热吗？",
+        "pinyin": "zhè jǐ tiān dōu hěn rè ma？",
+        "en": "Will it stay hot for the next few days?",
+        "ms": "Adakah panas sepanjang beberapa hari ini?"
+      },
+      "level": "A2",
+      "sampleAnswer": "中午气温大约三十三度，早晚比较舒服，记得多喝水。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.weather.dlg.weather.03",
+      "audience": "other"
+    },
+    {
+      "id": "qa.077",
+      "type": "randomQa",
+      "order": 77,
+      "prompt": {
+        "zh": "行李箱里有易碎品，需要特别放吗？",
+        "pinyin": "xíng lǐ xiāng lǐ yǒu yì suì pǐn，xū yào tè bié fàng ma？",
+        "en": "There are fragile items inside — should they be stored separately?",
+        "ms": "Ada barang mudah pecah di dalam — perlu disimpan berasingan?"
+      },
+      "level": "A2",
+      "sampleAnswer": "请交给我们单独存放，易碎品会放在货架上层。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.luggage.dlg.luggage.04",
+      "audience": "role",
+      "roleId": "frontdesk"
+    },
+    {
+      "id": "qa.078",
+      "type": "randomQa",
+      "order": 78,
+      "prompt": {
+        "zh": "下雨的话可以退票吗？",
+        "pinyin": "xià yǔ de huà kě yǐ tuì piào ma？",
+        "en": "Can we get a refund if it rains?",
+        "ms": "Boleh dapat bayaran balik jika hujan?"
+      },
+      "level": "A2",
+      "sampleAnswer": "下雨不退票；如果景区因天气关闭，可以改期或全额退款。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.ticket.dlg.ticket.04",
+      "audience": "role",
+      "roleId": "guide"
+    },
+    {
+      "id": "qa.079",
+      "type": "randomQa",
+      "order": 79,
+      "prompt": {
+        "zh": "那已经付的晚饭钱能退吗？",
+        "pinyin": "nà yǐ jīng fù de wǎn fàn qián néng tuì ma？",
+        "en": "Can the dinner payment be refunded then?",
+        "ms": "Bolehkah bayaran makan malam dipulangkan?"
+      },
+      "level": "A2",
+      "sampleAnswer": "餐厅规定四小时前取消可以全退，我现在帮您申请。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.tour.dlg.tour.04",
+      "audience": "role",
+      "roleId": "guide"
+    },
+    {
+      "id": "qa.080",
+      "type": "randomQa",
+      "order": 80,
+      "prompt": {
+        "zh": "洗衣房怎么走？",
+        "pinyin": "xǐ yī fáng zěn me zǒu？",
+        "en": "How do I get to the laundry room?",
+        "ms": "Bagaimana hendak ke bilik dobi?"
+      },
+      "level": "A2",
+      "sampleAnswer": "出门左转，走到尽头右转，洗衣房旁边有烘干机。",
+      "mustInclude": [],
+      "targetSec": 45,
+      "draft": false,
+      "rubric": {
+        "content": "覆盖题干要求的全部信息点（必含信息逐条命中）",
+        "language": "量词、敬语、语序正确",
+        "fluency": "语句连贯，无明显停顿"
+      },
+      "keywords": [],
+      "sourceRef": "v093:dlg.facilities.dlg.facilities.04",
+      "audience": "role",
+      "roleId": "frontdesk"
+    },
+    {
+      "id": "gp.petronas",
+      "type": "guidePractice",
+      "order": 21,
+      "prompt": {
+        "zh": "请用 40 秒介绍国油双峰塔的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào guó yóu shuāng fēng tǎ de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Petronas Twin Towers in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Menara Berkembar Petronas dalam 40 saat."
+      },
+      "level": "A2",
+      "sampleAnswer": "欢迎来到吉隆坡市中心，眼前这座银色的建筑就是国油双峰塔。两座塔楼高四百五十二米，曾经是世界上最高的建筑。塔身的设计融入了伊斯兰几何图案，看起来像两座闪亮的宝石。两塔之间的空中天桥在四十一层和四十二层，把两座楼连在一起。晚上灯光亮起，整座塔倒映在喷泉池里，非常适合拍照。我们在前面的广场停留二十分钟，记得留意随身物品。",
+      "mustInclude": [
+        "国油双峰塔",
+        "四百五十二米",
+        "空中天桥",
+        "晚上灯光"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "国油双峰塔",
+        "四百五十二米",
+        "空中天桥",
+        "晚上灯光"
+      ],
+      "sourceRef": "v093:gd.petronas",
+      "audience": "general"
+    },
+    {
+      "id": "gp.batucaves",
+      "type": "guidePractice",
+      "order": 22,
+      "prompt": {
+        "zh": "请用 40 秒介绍黑风洞的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào hēi fēng dòng de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Batu Caves in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Batu Caves dalam 40 saat."
+      },
+      "level": "A2",
+      "sampleAnswer": "我们现在来到吉隆坡北边的黑风洞。入口处最显眼的是那尊金色的穆鲁干神像，高约四十二米。游客要爬两百七十二级彩色台阶，才能到达上面的神庙。这里的石灰岩洞穴据说已经有四亿年的历史。台阶上常有猴子，请不要喂食，也要看好眼镜和手机。",
+      "mustInclude": [
+        "黑风洞",
+        "金色神像",
+        "彩色台阶",
+        "猴子"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "黑风洞",
+        "金色神像",
+        "彩色台阶",
+        "猴子"
+      ],
+      "sourceRef": "v093:gd.batucaves",
+      "audience": "role",
+      "roleId": "guide"
+    },
+    {
+      "id": "gp.putrajaya",
+      "type": "guidePractice",
+      "order": 23,
+      "prompt": {
+        "zh": "请用 40 秒介绍布城粉红清真寺的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào bù chéng fěn hóng qīng zhēn sì de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Putra Mosque, Putrajaya in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Masjid Putra, Putrajaya dalam 40 saat."
+      },
+      "level": "A2",
+      "sampleAnswer": "布城是马来西亚的行政中心，离吉隆坡大约半小时车程。我们眼前的粉红清真寺，官方名称是布特拉清真寺。它建在湖边上，粉红色的圆顶和宣礼塔在阳光下非常醒目。清真寺内部可以容纳上万人同时礼拜。游客入内要穿长袖长裤，女性需要领取头巾，并且脱鞋参观。礼拜时间清真寺会暂停对游客开放，请先看门口的告示。",
+      "mustInclude": [
+        "布城",
+        "粉红清真寺",
+        "湖边",
+        "头巾"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "布城",
+        "粉红清真寺",
+        "湖边",
+        "头巾"
+      ],
+      "sourceRef": "v093:gd.putrajaya",
+      "audience": "general"
+    },
+    {
+      "id": "gp.penanghill",
+      "type": "guidePractice",
+      "order": 24,
+      "prompt": {
+        "zh": "请用 40 秒介绍升旗山的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào shēng qí shān de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Penang Hill in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Bukit Bendera dalam 40 saat."
+      },
+      "level": "A2",
+      "sampleAnswer": "升旗山是槟城人周末避暑的地方，山顶比市区凉快很多。我们可以坐缆车上山，全程大约十分钟。山顶的观景台能看到乔治市、槟威大桥和远处的海。山上有百年历史的缆车轨道和殖民时期的老别墅。下午山上容易起雾，如果想看清风景，建议上午来。上山前请先看天气，雷雨时缆车可能会暂停服务。",
+      "mustInclude": [
+        "升旗山",
+        "缆车",
+        "观景台",
+        "上午"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "升旗山",
+        "缆车",
+        "观景台",
+        "上午"
+      ],
+      "sourceRef": "v093:gd.penanghill",
+      "audience": "role",
+      "roleId": "guide"
+    },
+    {
+      "id": "gp.langkawi",
+      "type": "guidePractice",
+      "order": 25,
+      "prompt": {
+        "zh": "请用 40 秒介绍兰卡威天空之桥的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào lán kǎ wēi tiān kōng zhī qiáo de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Langkawi Sky Bridge in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Jambatan Langit Langkawi dalam 40 saat."
+      },
+      "level": "A2",
+      "sampleAnswer": "兰卡威是马来西亚西北部的一个群岛，以海岛和地质公园闻名。天空之桥建在六百多米高的山顶，全长大约一百二十五米。桥面是弯的，走在上面可以看到安达曼海和周围的岛屿。游客可以搭缆车上山，再走一小段路到桥上。遇到大风或雷雨，桥和缆车会暂时关闭，出发前要先确认。",
+      "mustInclude": [
+        "兰卡威",
+        "天空之桥",
+        "缆车",
+        "安达曼海"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "兰卡威",
+        "天空之桥",
+        "缆车",
+        "安达曼海"
+      ],
+      "sourceRef": "v093:gd.langkawi",
+      "audience": "general"
+    },
+    {
+      "id": "gp.cameron",
+      "type": "guidePractice",
+      "order": 26,
+      "prompt": {
+        "zh": "请用 40 秒介绍金马仑高原的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào jīn mǎ lún gāo yuán de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Cameron Highlands in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Tanah Tinggi Cameron dalam 40 saat."
+      },
+      "level": "A2",
+      "sampleAnswer": "金马仑高原在彭亨州的山上，海拔一千多米，气候凉爽。这里最有名的是层层叠叠的茶园，绿色山坡一眼望不到边。游客可以参观茶厂，了解采茶、烘焙和制茶的过程。山上也种了很多蔬菜、草莓和鲜花。周末山路容易堵车，建议平日出发，并带一件薄外套。茶园多在傍晚起雾，想拍清楚山坡的话，早上光线最好。",
+      "mustInclude": [
+        "金马仑高原",
+        "茶园",
+        "茶厂",
+        "薄外套"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "金马仑高原",
+        "茶园",
+        "茶厂",
+        "薄外套"
+      ],
+      "sourceRef": "v093:gd.cameron",
+      "audience": "general"
+    },
+    {
+      "id": "gp.tioman",
+      "type": "guidePractice",
+      "order": 27,
+      "prompt": {
+        "zh": "请用 40 秒介绍刁曼岛的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào diāo màn dǎo de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Tioman Island in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Pulau Tioman dalam 40 saat."
+      },
+      "level": "A2",
+      "sampleAnswer": "刁曼岛在马来西亚半岛的东海岸，坐船大约一到两个小时。岛周围的海水很清，能看到珊瑚和五颜六色的鱼。这里适合浮潜、潜水和在海边慢慢散步。岛上的住宿多集中在几个小海滩，晚上很安静。季风季节风浪较大，部分船班和度假村会暂停营业。岛上的垃圾要自己带走，浮潜时也不要踩踏珊瑚。",
+      "mustInclude": [
+        "刁曼岛",
+        "东海岸",
+        "浮潜",
+        "季风"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "刁曼岛",
+        "东海岸",
+        "浮潜",
+        "季风"
+      ],
+      "sourceRef": "v093:gd.tioman",
+      "audience": "general"
+    },
+    {
+      "id": "gp.perhentian",
+      "type": "guidePractice",
+      "order": 28,
+      "prompt": {
+        "zh": "请用 40 秒介绍停泊岛的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào tíng bó dǎo de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Perhentian Islands in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Pulau Perhentian dalam 40 saat."
+      },
+      "level": "A2",
+      "sampleAnswer": "停泊岛位于登嘉楼外海，由大小两座岛组成。这里的白沙滩和蓝绿色海水，是许多游客心里的海岛天堂。你可以在岸边浮潜，也有机会看到海龟。岛上大多是民宿和小木屋，适合放慢节奏。每年季风期间，来往岛屿的船只会停航，计划前要查清楚。",
+      "mustInclude": [
+        "停泊岛",
+        "白沙滩",
+        "海龟",
+        "季风"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "停泊岛",
+        "白沙滩",
+        "海龟",
+        "季风"
+      ],
+      "sourceRef": "v093:gd.perhentian",
+      "audience": "general"
+    },
+    {
+      "id": "gp.mulu",
+      "type": "guidePractice",
+      "order": 29,
+      "prompt": {
+        "zh": "请用 40 秒介绍姆鲁山洞的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào mǔ lǔ shān dòng de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Mulu Caves in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Gua Mulu dalam 40 saat."
+      },
+      "level": "B1",
+      "sampleAnswer": "姆鲁山国家公园在砂拉越内陆，要坐小飞机才能到达。这里以巨大的石灰岩洞穴和热带雨林闻名。最著名的是砂拉越洞室，据说可以装下几十架大型客机。傍晚在洞口，可以看到成千上万只蝙蝠飞出去觅食。参观洞穴需要跟着公园向导，要准备好头灯和防滑鞋。公园里信号很弱，进山前要跟家人朋友说明行程。",
+      "mustInclude": [
+        "姆鲁山",
+        "石灰岩洞穴",
+        "砂拉越洞室",
+        "蝙蝠",
+        "向导"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "姆鲁山",
+        "石灰岩洞穴",
+        "砂拉越洞室",
+        "蝙蝠",
+        "向导"
+      ],
+      "sourceRef": "v093:gd.mulu",
+      "audience": "general"
+    },
+    {
+      "id": "gp.kinabalu",
+      "type": "guidePractice",
+      "order": 30,
+      "prompt": {
+        "zh": "请用 40 秒介绍京那巴鲁山的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào jīng nà bā lǔ shān de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Mount Kinabalu in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Gunung Kinabalu dalam 40 saat."
+      },
+      "level": "A2",
+      "sampleAnswer": "京那巴鲁山位于沙巴，是东南亚著名的高山。它的高度是四千零九十五米，被当地人视为神山。登山者通常要用两天，中途会在山上的小屋休息。山顶的日出和云海非常壮观，但清晨气温很低。登山需要提前登记和聘请向导，也要量力而行。山上天气变化快，请带好雨衣和保暖衣物，并听从向导安排。",
+      "mustInclude": [
+        "京那巴鲁山",
+        "四千零九十五米",
+        "登山",
+        "向导"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "京那巴鲁山",
+        "四千零九十五米",
+        "登山",
+        "向导"
+      ],
+      "sourceRef": "v093:gd.kinabalu",
+      "audience": "general"
+    },
+    {
+      "id": "gp.sepilok",
+      "type": "guidePractice",
+      "order": 31,
+      "prompt": {
+        "zh": "请用 40 秒介绍西必洛人猿庇护中心的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào xī bì luò rén yuán bì hù zhōng xīn de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Sepilok Orangutan Rehabilitation Centre in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Pusat Pemuliharaan Orang Utan Sepilok dalam 40 saat."
+      },
+      "level": "A2",
+      "sampleAnswer": "西必洛人猿庇护中心在沙巴的山打根附近。这里收留了许多失去家园或受伤的红毛猩猩。中心会训练年幼的人猿爬树、找食物，学会回到森林生活。游客可以在观景台看它们进食，但不要大声喧哗。请大家不要触摸或喂食人猿，也尽量不用塑料瓶。",
+      "mustInclude": [
+        "西必洛",
+        "红毛猩猩",
+        "观景台",
+        "不要喂食"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "西必洛",
+        "红毛猩猩",
+        "观景台",
+        "不要喂食"
+      ],
+      "sourceRef": "v093:gd.sepilok",
+      "audience": "general"
+    },
+    {
+      "id": "gp.bako",
+      "type": "guidePractice",
+      "order": 32,
+      "prompt": {
+        "zh": "请用 40 秒介绍巴哥国家公园的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào bā gē guó jiā gōng yuán de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Bako National Park in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Taman Negara Bako dalam 40 saat."
+      },
+      "level": "A2",
+      "sampleAnswer": "巴哥国家公园在砂拉越古晋附近，是最古老的国家公园之一。公园里有红树林、白色沙滩和各种奇特的岩石。这里是长鼻猴和野猪的家，早上或傍晚比较容易看见。进入公园要搭船，栈道上也要注意脚下和头顶的树枝。请把垃圾带走，不要打扰野生动物的生活。",
+      "mustInclude": [
+        "巴哥国家公园",
+        "红树林",
+        "长鼻猴",
+        "垃圾"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "巴哥国家公园",
+        "红树林",
+        "长鼻猴",
+        "垃圾"
+      ],
+      "sourceRef": "v093:gd.bako",
+      "audience": "general"
+    },
+    {
+      "id": "gp.charkwayteow",
+      "type": "guidePractice",
+      "order": 33,
+      "prompt": {
+        "zh": "请用 40 秒介绍炒粿条的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào chǎo guǒ tiáo de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Char kway teow in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Char kway teow dalam 40 saat."
+      },
+      "level": "A2",
+      "sampleAnswer": "炒粿条是槟城人最爱的街头美食之一。主料是扁平的粿条，配上虾、鸡蛋、豆芽和韭菜。老板会用大火快炒，加入黑酱油和辣椒，香气很浓。有些摊位会放血蚶，不吃的话可以提前告诉老板。刚拿到时很烫，请小心品尝，也可以配一杯冰饮。",
+      "mustInclude": [
+        "炒粿条",
+        "大火快炒",
+        "黑酱油",
+        "血蚶"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "炒粿条",
+        "大火快炒",
+        "黑酱油",
+        "血蚶"
+      ],
+      "sourceRef": "v093:gd.charkwayteow",
+      "audience": "general"
+    },
+    {
+      "id": "gp.nasikerabu",
+      "type": "guidePractice",
+      "order": 34,
+      "prompt": {
+        "zh": "请用 40 秒介绍蓝花饭的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào lán huā fàn de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Nasi kerabu in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Nasi kerabu dalam 40 saat."
+      },
+      "level": "A2",
+      "sampleAnswer": "蓝花饭是马来西亚东海岸的传统美食。米饭用蝶豆花染成蓝色，再配上香茅、黄瓜和参巴酱。常见的配菜有炸鸡、烤鱼和咸蛋。蓝花本身没有特别的味道，主要是给米饭添上自然的颜色。用手抓着吃是当地的习惯，餐厅里也可以使用餐具。",
+      "mustInclude": [
+        "蓝花饭",
+        "蝶豆花",
+        "炸鸡",
+        "东海岸"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "蓝花饭",
+        "蝶豆花",
+        "炸鸡",
+        "东海岸"
+      ],
+      "sourceRef": "v093:gd.nasikerabu",
+      "audience": "general"
+    },
+    {
+      "id": "gp.rendang",
+      "type": "guidePractice",
+      "order": 35,
+      "prompt": {
+        "zh": "请用 40 秒介绍仁当的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào rén dāng de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Rendang in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Rendang dalam 40 saat."
+      },
+      "level": "A2",
+      "sampleAnswer": "仁当是马来家庭在节庆时经常准备的一道菜。它用椰浆、香茅、南姜和辣椒慢火炖煮，直到汤汁收干。最常用的是牛肉，也有鸡肉或羊肉的版本。炖得越久，肉越软，香料的味道也越浓。仁当通常配白饭或椰浆饭，味道偏辣，可以先尝一小口。",
+      "mustInclude": [
+        "仁当",
+        "椰浆",
+        "慢火炖煮",
+        "节庆"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "仁当",
+        "椰浆",
+        "慢火炖煮",
+        "节庆"
+      ],
+      "sourceRef": "v093:gd.rendang",
+      "audience": "general"
+    },
+    {
+      "id": "gp.rojak",
+      "type": "guidePractice",
+      "order": 36,
+      "prompt": {
+        "zh": "请用 40 秒介绍罗惹的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào luó rě de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Rojak in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Rojak dalam 40 saat."
+      },
+      "level": "A2",
+      "sampleAnswer": "罗惹是马来西亚很受欢迎的小吃，有水果罗惹和印度罗惹两种。水果罗惹把黄梨、黄瓜、沙葛和油条切块，拌在一起。酱汁由虾膏、糖、酸柑和辣椒调成，味道又甜又辣。上面会撒花生碎，吃之前要拌匀。如果您对虾过敏，请先问清楚酱汁里有没有虾膏。",
+      "mustInclude": [
+        "罗惹",
+        "虾膏",
+        "花生碎",
+        "虾过敏"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "罗惹",
+        "虾膏",
+        "花生碎",
+        "虾过敏"
+      ],
+      "sourceRef": "v093:gd.rojak",
+      "audience": "general"
+    },
+    {
+      "id": "gp.cendol",
+      "type": "guidePractice",
+      "order": 37,
+      "prompt": {
+        "zh": "请用 40 秒介绍煎蕊的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào jiān ruǐ de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Cendol in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Cendol dalam 40 saat."
+      },
+      "level": "A1",
+      "sampleAnswer": "煎蕊是东南亚很受欢迎的消暑甜品。绿色的粉条用香兰叶汁做成，泡在椰浆和刨冰里。里面通常还有红豆、玉米和棕榈糖浆。吃之前把糖浆和椰浆拌匀，味道会更加均匀。有些摊位可以少放糖，怕甜可以提前告诉老板。",
+      "mustInclude": [
+        "煎蕊",
+        "香兰叶",
+        "椰浆",
+        "棕榈糖浆"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "煎蕊",
+        "香兰叶",
+        "椰浆",
+        "棕榈糖浆"
+      ],
+      "sourceRef": "v093:gd.cendol",
+      "audience": "general"
+    },
+    {
+      "id": "gp.wayang",
+      "type": "guidePractice",
+      "order": 38,
+      "prompt": {
+        "zh": "请用 40 秒介绍皮影戏的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào pí yǐng xì de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Wayang Kulit shadow puppetry in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Wayang Kulit dalam 40 saat."
+      },
+      "level": "B1",
+      "sampleAnswer": "吉兰丹的皮影戏叫 Wayang Kulit，是马来西亚传统的表演艺术。艺人在白色幕布后面，用灯照着皮制人偶演出。每个故事都有不同的角色，配乐用鼓、锣和笛子。过去，皮影戏常在村庄的节庆和婚礼上演出。现在年轻人也尝试把新故事放进传统表演里。",
+      "mustInclude": [
+        "皮影戏",
+        "吉兰丹",
+        "白色幕布",
+        "传统表演"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "皮影戏",
+        "吉兰丹",
+        "白色幕布",
+        "传统表演"
+      ],
+      "sourceRef": "v093:gd.wayang",
+      "audience": "general"
+    },
+    {
+      "id": "gp.klsentral",
+      "type": "guidePractice",
+      "order": 39,
+      "prompt": {
+        "zh": "请用 40 秒介绍吉隆坡中央车站的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào jí lóng pō zhōng yāng chē zhàn de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of KL Sentral in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan KL Sentral dalam 40 saat."
+      },
+      "level": "A2",
+      "sampleAnswer": "吉隆坡中央车站是城市的主要交通枢纽。从这里可以搭机场快线、轻轨、地铁和长途巴士。车站里有机场值机柜台，部分航班可以提前办理托运。去机场的快线大约半小时一班，车程约半小时。高峰时间人很多，请预留时间并看好随身行李。如果行李太多，可以先寄存在车站的储物柜，再轻松换乘。",
+      "mustInclude": [
+        "吉隆坡中央车站",
+        "机场快线",
+        "值机",
+        "高峰时间"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "吉隆坡中央车站",
+        "机场快线",
+        "值机",
+        "高峰时间"
+      ],
+      "sourceRef": "v093:gd.klsentral",
+      "audience": "general"
+    },
+    {
+      "id": "gp.klia",
+      "type": "guidePractice",
+      "order": 40,
+      "prompt": {
+        "zh": "请用 40 秒介绍吉隆坡国际机场的一个看点。",
+        "pinyin": "qǐng yòng 40 miǎo jiè shào jí lóng pō guó jì jī chǎng de yí gè kàn diǎn。",
+        "en": "Introduce one highlight of Kuala Lumpur International Airport in 40 seconds.",
+        "ms": "Perkenalkan satu tarikan Lapangan Terbang Antarabangsa Kuala Lumpur dalam 40 saat."
+      },
+      "level": "A2",
+      "sampleAnswer": "吉隆坡国际机场有两个航站楼，出发前要确认自己的航班在哪一座。第一航站楼主要服务全服务航空公司，第二航站楼多是廉价航空。国际航班通常建议提前三小时到机场。过关后可以跟着黄色指示牌找到登机口。如果时间紧，可以询问工作人员走优先通道。离开机场前请再检查护照、登机牌和随身行李，别把东西落在候机区。",
+      "mustInclude": [
+        "吉隆坡国际机场",
+        "航站楼",
+        "提前三小时",
+        "登机口"
+      ],
+      "targetSec": 60,
+      "draft": false,
+      "rubric": {
+        "content": "按关键词讲全要点，顺序合理",
+        "language": "景点/菜品术语与量词准确",
+        "fluency": "语速 100–120 字/分钟，停顿自然"
+      },
+      "keywords": [
+        "吉隆坡国际机场",
+        "航站楼",
+        "提前三小时",
+        "登机口"
+      ],
+      "sourceRef": "v093:gd.klia",
+      "audience": "general"
+    },
+    {
+      "id": "itin.d",
+      "type": "itinerary",
+      "order": 4,
+      "prompt": {
+        "zh": "我们两位朋友从槟城出发，想玩四天，喜欢拍照和自然风景，其中一位不吃牛肉，预算中等。请推荐一条路线。",
+        "pinyin": "wǒ men liǎng wèi péng yǒu cóng bīn chéng chū fā，xiǎng wán sì tiān，xǐ huān pāi zhào hé zì rán fēng jǐng，qí zhōng yī wèi bù chī niú ròu，yù suàn zhōng děng。qǐng tuī jiàn yī tiáo lù xiàn。",
+        "en": "Two friends start from Penang for four days, love photography and nature, one does not eat beef, and the budget is moderate. Recommend a route.",
+        "ms": "Dua sahabat bermula dari Pulau Pinang selama empat hari, suka fotografi dan alam semula jadi, seorang tidak makan daging lembu, bajet sederhana. Cadangkan laluan."
+      },
+      "level": "A2",
+      "sampleAnswer": "第一天从槟城出发，先到怡保拍老街和壁画，晚上住怡保。第二天上金马仑高原看茶园，住一晚。第三天到吉隆坡，参观双峰塔和独立广场，傍晚去茨厂街拍照。第四天在吉隆坡自由活动后结束。全程可以安排素食和鸡肉、海鲜，避开牛肉。",
+      "mustInclude": [],
+      "targetSec": 120,
+      "draft": false,
+      "rubric": {
+        "content": "满足全部约束（人数、天数、出发地、兴趣、忌口、预算）",
+        "language": "推荐语准确、措辞礼貌",
+        "fluency": "结构清晰：先讲路线，再讲理由"
+      },
+      "keywords": [],
+      "constraints": {
+        "days": 4,
+        "pax": 2,
+        "startCity": "槟城",
+        "interests": [
+          "拍照",
+          "自然风景"
+        ],
+        "diet": [
+          "不吃牛肉"
+        ],
+        "budget": "中等"
+      },
+      "sourceRef": "v093:oral",
+      "audience": "general"
+    },
+    {
+      "id": "itin.e",
+      "type": "itinerary",
+      "order": 5,
+      "prompt": {
+        "zh": "我们四位同事从吉隆坡出发，想去沙巴玩五天，想出海和看日落，其中两人不吃海鲜，预算比较充足。请安排一条路线。",
+        "pinyin": "wǒ men sì wèi tóng shì cóng jí lóng pō chū fā，xiǎng qù shā bā wán wǔ tiān，xiǎng chū hǎi hé kàn rì luò，qí zhōng liǎng rén bù chī hǎi xiān，yù suàn bǐ jiào chōng zú。qǐng ān pái yī tiáo lù xiàn。",
+        "en": "Four colleagues leave Kuala Lumpur for five days in Sabah, want island trips and sunsets, two do not eat seafood, and the budget is comfortable. Plan a route.",
+        "ms": "Empat rakan sekerja bertolak dari Kuala Lumpur ke Sabah selama lima hari, mahu ke pulau dan melihat matahari terbenam, dua orang tidak makan makanan laut, bajet selesa. Rancang laluan."
+      },
+      "level": "B1",
+      "sampleAnswer": "第一天从吉隆坡飞往亚庇，下午在市区休息，傍晚到丹绒亚路海滩看日落。第二天去东姑阿都拉曼国家公园的岛屿浮潜，午餐安排鸡肉和素食。第三天参观京那巴鲁山脚下和波令温泉，住一晚。第四天去西必洛人猿庇护中心，晚上返回亚庇。第五天自由活动后飞回吉隆坡。海鲜餐可以改为烧烤鸡肉、蔬菜和豆腐。",
+      "mustInclude": [],
+      "targetSec": 120,
+      "draft": false,
+      "rubric": {
+        "content": "满足全部约束（人数、天数、出发地、兴趣、忌口、预算）",
+        "language": "推荐语准确、措辞礼貌",
+        "fluency": "结构清晰：先讲路线，再讲理由"
+      },
+      "keywords": [],
+      "constraints": {
+        "days": 5,
+        "pax": 4,
+        "startCity": "吉隆坡",
+        "interests": [
+          "出海",
+          "日落"
+        ],
+        "diet": [
+          "其中两人不吃海鲜"
+        ],
+        "budget": "较充足"
+      },
+      "sourceRef": "v093:oral",
+      "audience": "general"
+    },
+    {
+      "id": "itin.f",
+      "type": "itinerary",
+      "order": 6,
+      "prompt": {
+        "zh": "一对夫妻从新山出发，想玩三天，想了解马来传统文化和手工艺，两人都吃素，预算中等。请推荐一条路线。",
+        "pinyin": "yī duì fū qī cóng xīn shān chū fā，xiǎng wán sān tiān，xiǎng liǎo jiě mǎ lái chuán tǒng wén huà hé shǒu gōng yì，liǎng rén dōu chī sù，yù suàn zhōng děng。qǐng tuī jiàn yī tiáo lù xiàn。",
+        "en": "A couple start from Johor Bahru for three days, want to learn about Malay culture and crafts, both are vegetarian, and the budget is moderate. Recommend a route.",
+        "ms": "Sepasang suami isteri bermula dari Johor Bahru selama tiga hari, mahu mengenali budaya dan kraf Melayu, kedua-duanya vegetarian, bajet sederhana. Cadangkan laluan."
+      },
+      "level": "A2",
+      "sampleAnswer": "第一天从新山开车到马六甲，参观荷兰红屋和鸡场街，晚上住马六甲。第二天上午参观马来短剑和传统手工艺展，下午到吉隆坡，参观国家纺织博物馆，了解蜡染和宋吉织锦。第三天上午逛手工艺中心，选购蜡染围巾，下午在市区吃完素食后结束行程。用餐时可以选择素食餐厅或请餐厅准备不放鱼露、虾酱的素菜。",
+      "mustInclude": [],
+      "targetSec": 120,
+      "draft": false,
+      "rubric": {
+        "content": "满足全部约束（人数、天数、出发地、兴趣、忌口、预算）",
+        "language": "推荐语准确、措辞礼貌",
+        "fluency": "结构清晰：先讲路线，再讲理由"
+      },
+      "keywords": [],
+      "constraints": {
+        "days": 3,
+        "pax": 2,
+        "startCity": "新山",
+        "interests": [
+          "马来传统文化",
+          "手工艺"
+        ],
+        "diet": [
+          "素食"
+        ],
+        "budget": "中等"
+      },
+      "sourceRef": "v093:oral",
+      "audience": "general"
     }
   ]
 }

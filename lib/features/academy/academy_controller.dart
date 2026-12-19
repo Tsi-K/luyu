@@ -66,8 +66,11 @@ class AcademyController extends ChangeNotifier {
 
   int maxStarsInNode(JourneyNode node) => node.stages.length * 3;
 
-  bool isNodeCleared(JourneyNode node) =>
-      node.stages.every((JourneyStage s) => isStageCleared(s.id));
+  /// 通关判定只看核心关卡；0.9.3 追加的「进阶听辨 / 巩固开口」是加练，
+  /// 不做解锁闸门，旧存档已通关的节点不会因为新增练习而重新锁上。
+  bool isNodeCleared(JourneyNode node) => node.stages
+      .where((JourneyStage s) => !s.id.contains('.extra_'))
+      .every((JourneyStage s) => isStageCleared(s.id));
 
   int clearedCountInTrack(JourneyTrack track) => kJourneyNodes
       .where((JourneyNode n) => n.track == track && isNodeCleared(n))

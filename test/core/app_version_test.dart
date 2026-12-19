@@ -26,12 +26,12 @@ void main() {
     expect(int.parse(match.group(2)!), greaterThan(0));
   });
 
-  test('0.9.2 悬停缩放、Windows 暂停修复与五入口信息架构的版本为 0.9.2+38', () {
+  test('0.9.3 模型说明、动画、双倍内容与沉浸视觉的版本为 0.9.3+39', () {
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(
-      RegExp(r'^version:\s*0\.9\.2\+38\s*$', multiLine: true).hasMatch(pubspec),
+      RegExp(r'^version:\s*0\.9\.3\+39\s*$', multiLine: true).hasMatch(pubspec),
       isTrue,
     );
-    expect(AppMeta.version, '0.9.2');
+    expect(AppMeta.version, '0.9.3');
   });
 }

@@ -11,6 +11,7 @@ import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/asr_model_reminder.dart';
 import '../../design/widgets/app_hover_scale.dart';
 import '../../design/widgets/speech_playback_toggle.dart';
 import '../practice/widgets/practice_recorder.dart';
@@ -565,6 +566,10 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
           stars: _finished ? _stars : _academy.starsFor(stage.id),
           wrongAttempts: _wrongAttempts,
         ),
+        if (stage.kind == JourneyStageKind.speaking) ...<Widget>[
+          const SizedBox(height: AppSpace.md),
+          const AsrModelReminder(),
+        ],
         const SizedBox(height: AppSpace.lg),
         ..._buildBody(context, accent),
       ],

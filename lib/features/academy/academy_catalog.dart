@@ -1,22 +1,24 @@
 import 'academy_models.dart';
 import 'academy_places.dart';
+import 'academy_boosters.dart';
 
 export 'academy_places.dart';
 
-/// 南洋通关 · 岗位线 8 关，每关六步：
-/// 听辨门 → 词汇桥 → 句型拼图 → 角色对话 → 语音挑战 → Boss 关。
+/// 南洋通关 · 岗位线 8 关，每关八步：
+/// 听辨门 → 词汇桥 → 句型拼图 → 角色对话 → 语音挑战 → Boss 关
+/// → 进阶听辨 → 巩固开口（0.9.3 起每关加两步，地图仍是 8 关）。
 ///
 /// 内容围绕马来西亚文旅一线真实流程编写，难度按 CEFR 任务难度标注在
 /// 关卡副标题中，不参与解锁计算；地点线见 academy_places.dart。
-const List<JourneyNode> kJobNodes = <JourneyNode>[
-  _pickup,
-  _checkin,
-  _dining,
-  _guide,
-  _shopping,
-  _transport,
-  _complaint,
-  _emergency,
+final List<JourneyNode> kJobNodes = <JourneyNode>[
+  withAcademyBoosters(_pickup),
+  withAcademyBoosters(_checkin),
+  withAcademyBoosters(_dining),
+  withAcademyBoosters(_guide),
+  withAcademyBoosters(_shopping),
+  withAcademyBoosters(_transport),
+  withAcademyBoosters(_complaint),
+  withAcademyBoosters(_emergency),
 ];
 
 const List<AcademyBadge> kAcademyBadges = <AcademyBadge>[
@@ -923,7 +925,7 @@ JourneyNode? jobNodeById(String id) {
 
 
 /// 两条线的全部关卡（岗位线在前，地点线在后）。
-const List<JourneyNode> kJourneyNodes = <JourneyNode>[...kJobNodes, ...kPlaceNodes];
+final List<JourneyNode> kJourneyNodes = <JourneyNode>[...kJobNodes, ...kPlaceNodes];
 
 JourneyNode? nodeById(String id) {
   for (final JourneyNode n in kJourneyNodes) {

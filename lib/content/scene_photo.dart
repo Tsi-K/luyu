@@ -16,6 +16,18 @@ const Map<String, String> kSceneImageSlugs = <String, String>{
   'taxi': 'taxi',
   'clinic': 'clinic',
   'bank': 'bank',
+  'luggage': 'luggage',
+  'ticket': 'ticket',
+  'tour': 'tour',
+  'facilities': 'facilities',
+  'laundry': 'laundry',
+  'maintenance': 'maintenance',
+  'recommend': 'recommend',
+  'allergy': 'allergy',
+  'bargain': 'bargain',
+  'refund': 'refund',
+  'lost': 'lost',
+  'weather': 'weather',
 };
 
 String? sceneImagePath(String topic) {
@@ -142,6 +154,30 @@ String sceneTopicLabel(String topic) {
       return '就医买药';
     case 'bank':
       return '银行换汇';
+    case 'luggage':
+      return '行李寄存';
+    case 'ticket':
+      return '门票票务';
+    case 'tour':
+      return '行程调整';
+    case 'facilities':
+      return '设施介绍';
+    case 'laundry':
+      return '洗衣服务';
+    case 'maintenance':
+      return '维修报修';
+    case 'recommend':
+      return '菜品推荐';
+    case 'allergy':
+      return '过敏忌口';
+    case 'bargain':
+      return '议价折扣';
+    case 'refund':
+      return '退换退款';
+    case 'lost':
+      return '失物招领';
+    case 'weather':
+      return '天气出行';
     default:
       return '问路';
   }

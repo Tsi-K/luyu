@@ -1,0 +1,37 @@
+{
+  "itineraries": [
+    {
+      "id": "itin.d",
+      "level": "A2",
+      "prompt": {
+        "zh": "我们两位朋友从槟城出发，想玩四天，喜欢拍照和自然风景，其中一位不吃牛肉，预算中等。请推荐一条路线。",
+        "en": "Two friends start from Penang for four days, love photography and nature, one does not eat beef, and the budget is moderate. Recommend a route.",
+        "ms": "Dua sahabat bermula dari Pulau Pinang selama empat hari, suka fotografi dan alam semula jadi, seorang tidak makan daging lembu, bajet sederhana. Cadangkan laluan."
+      },
+      "sampleAnswer": "第一天从槟城出发，先到怡保拍老街和壁画，晚上住怡保。第二天上金马仑高原看茶园，住一晚。第三天到吉隆坡，参观双峰塔和独立广场，傍晚去茨厂街拍照。第四天在吉隆坡自由活动后结束。全程可以安排素食和鸡肉、海鲜，避开牛肉。",
+      "constraints": {"days": 4, "pax": 2, "startCity": "槟城", "interests": ["拍照", "自然风景"], "diet": ["不吃牛肉"], "budget": "中等"}
+    },
+    {
+      "id": "itin.e",
+      "level": "B1",
+      "prompt": {
+        "zh": "我们四位同事从吉隆坡出发，想去沙巴玩五天，想出海和看日落，其中两人不吃海鲜，预算比较充足。请安排一条路线。",
+        "en": "Four colleagues leave Kuala Lumpur for five days in Sabah, want island trips and sunsets, two do not eat seafood, and the budget is comfortable. Plan a route.",
+        "ms": "Empat rakan sekerja bertolak dari Kuala Lumpur ke Sabah selama lima hari, mahu ke pulau dan melihat matahari terbenam, dua orang tidak makan makanan laut, bajet selesa. Rancang laluan."
+      },
+      "sampleAnswer": "第一天从吉隆坡飞往亚庇，下午在市区休息，傍晚到丹绒亚路海滩看日落。第二天去东姑阿都拉曼国家公园的岛屿浮潜，午餐安排鸡肉和素食。第三天参观京那巴鲁山脚下和波令温泉，住一晚。第四天去西必洛人猿庇护中心，晚上返回亚庇。第五天自由活动后飞回吉隆坡。海鲜餐可以改为烧烤鸡肉、蔬菜和豆腐。",
+      "constraints": {"days": 5, "pax": 4, "startCity": "吉隆坡", "interests": ["出海", "日落"], "diet": ["其中两人不吃海鲜"], "budget": "较充足"}
+    },
+    {
+      "id": "itin.f",
+      "level": "A2",
+      "prompt": {
+        "zh": "一对夫妻从新山出发，想玩三天，想了解马来传统文化和手工艺，两人都吃素，预算中等。请推荐一条路线。",
+        "en": "A couple start from Johor Bahru for three days, want to learn about Malay culture and crafts, both are vegetarian, and the budget is moderate. Recommend a route.",
+        "ms": "Sepasang suami isteri bermula dari Johor Bahru selama tiga hari, mahu mengenali budaya dan kraf Melayu, kedua-duanya vegetarian, bajet sederhana. Cadangkan laluan."
+      },
+      "sampleAnswer": "第一天从新山开车到马六甲，参观荷兰红屋和鸡场街，晚上住马六甲。第二天上午参观马来短剑和传统手工艺展，下午到吉隆坡，参观国家纺织博物馆，了解蜡染和宋吉织锦。第三天上午逛手工艺中心，选购蜡染围巾，下午在市区吃完素食后结束行程。用餐时可以选择素食餐厅或请餐厅准备不放鱼露、虾酱的素菜。",
+      "constraints": {"days": 3, "pax": 2, "startCity": "新山", "interests": ["马来传统文化", "手工艺"], "diet": ["素食"], "budget": "中等"}
+    }
+  ]
+}

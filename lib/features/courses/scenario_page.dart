@@ -12,6 +12,8 @@ import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_hover_scale.dart';
+import '../../design/widgets/content_audience_tag.dart';
+import '../../design/widgets/purpose_note.dart';
 
 /// 岗位场景：把情景对话按「真实工作岗位」重新分组。
 ///
@@ -27,21 +29,29 @@ class ScenarioPage extends StatelessWidget {
       title: '导游 / 领队',
       subtitle: '接机、带路、行程时间',
       icon: Icons.flag_outlined,
-      topics: <String>['pickup', 'directions', 'time'],
+      topics: <String>[
+        'pickup', 'directions', 'time', 'ticket', 'tour', 'weather',
+      ],
     ),
     _Post(
       key: 'stay',
       title: '酒店 / 民宿',
       subtitle: '前台入住、客房服务、结账',
       icon: Icons.hotel_outlined,
-      topics: <String>['checkin', 'room', 'payment'],
+      topics: <String>[
+        'checkin', 'room', 'payment', 'facilities', 'luggage', 'laundry',
+        'maintenance', 'lost',
+      ],
     ),
     _Post(
       key: 'dining',
       title: '餐厅 / 零售',
       subtitle: '点单、推荐菜品、免税结账',
       icon: Icons.restaurant_outlined,
-      topics: <String>['dining', 'food', 'shopping'],
+      topics: <String>[
+        'dining', 'food', 'shopping', 'recommend', 'allergy', 'bargain',
+        'refund',
+      ],
     ),
     _Post(
       key: 'service',
@@ -81,6 +91,11 @@ class ScenarioPage extends StatelessWidget {
                 child: ListView(
                   padding: EdgeInsets.zero,
                   children: <Widget>[
+                    const PurposeNote(
+                      '这里把课程里的 24 个情景对话按岗位重新分组，方便你按实际工作挑选；同一课仍只有一份内容与学习记录。',
+                      icon: Icons.work_outline_rounded,
+                      margin: EdgeInsets.only(bottom: AppSpace.lg),
+                    ),
                     for (final _Post post in _posts)
                       _PostBlock(
                         post: post,
@@ -242,6 +257,11 @@ class _SceneRow extends StatelessWidget {
                   ],
                 ),
               ),
+              ContentAudienceTag(
+                audience: scene.audience,
+                roleId: scene.roleId,
+              ),
+              const SizedBox(width: AppSpace.xs),
               Icon(Icons.chevron_right_rounded, color: p.inkMuted, size: 20),
             ],
           ),

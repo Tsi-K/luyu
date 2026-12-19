@@ -1,0 +1,197 @@
+{
+  "scenes": [
+    {
+      "id": "dlg.luggage", "topic": "luggage", "level": "A2", "audience": "role", "roleId": "frontdesk",
+      "title": {"zh": "行李寄存", "en": "Luggage storage", "ms": "Simpanan bagasi"},
+      "exchanges": [
+        {"prompt": {"zh": "您好，我想寄存行李，可以吗？", "en": "Hello, may I store my luggage here?", "ms": "Helo, boleh saya simpan bagasi di sini?"},
+          "answers": [{"zh": "可以的，请问您有几件？", "en": "Certainly. How many pieces do you have?", "ms": "Boleh. Berapa keping anda ada?"}]},
+        {"prompt": {"zh": "一个行李箱和一个背包，能放到下午五点吗？", "en": "One suitcase and one backpack — can I leave them until five this afternoon?", "ms": "Satu beg pakaian dan satu beg galas — boleh simpan hingga pukul lima petang?"},
+          "answers": [{"zh": "可以，我们营业到晚上九点，最晚九点前来取就可以了。", "en": "Yes, we are open until nine tonight; please collect them by nine.", "ms": "Boleh, kami buka hingga pukul sembilan malam; sila ambil sebelum pukul sembilan."},
+            {"zh": "可以，不过五点以后前台会换班，请凭行李牌领取。", "en": "Yes, though the desk changes shift after five; please collect them with your tag.", "ms": "Boleh, tetapi kaunter bertukar syif selepas pukul lima; sila ambil dengan tag anda."}]},
+        {"prompt": {"zh": "寄存要收费吗？", "en": "Is there a charge for storage?", "ms": "Adakah dikenakan bayaran untuk simpanan?"},
+          "answers": [{"zh": "住店客人免费，非住店客人每件每天十令吉。", "en": "It is free for hotel guests; for others it is ten ringgit per piece per day.", "ms": "Percuma untuk tetamu hotel; bagi yang lain sepuluh ringgit sekeping sehari."}]},
+        {"prompt": {"zh": "行李箱里有易碎品，需要特别放吗？", "en": "There are fragile items inside — should they be stored separately?", "ms": "Ada barang mudah pecah di dalam — perlu disimpan berasingan?"},
+          "answers": [{"zh": "请交给我们单独存放，易碎品会放在货架上层。", "en": "Please leave it with us for separate storage; fragile items go on the upper shelf.", "ms": "Sila serahkan untuk simpanan berasingan; barang mudah pecah diletak di rak atas."}]},
+        {"prompt": {"zh": "这是取行李的牌子吗？", "en": "Is this the tag for collecting my luggage?", "ms": "Inikah tag untuk mengambil bagasi saya?"},
+          "answers": [{"zh": "对，请收好行李牌，取件时凭牌领取。", "en": "Yes. Please keep the luggage tag safe; you will need it to collect your bags.", "ms": "Ya. Sila simpan tag bagasi elok-elok; anda perlukannya untuk mengambil bagasi."}]}
+      ]
+    },
+    {
+      "id": "dlg.ticket", "topic": "ticket", "level": "A2", "audience": "role", "roleId": "guide",
+      "title": {"zh": "门票票务", "en": "Tickets and admission", "ms": "Tiket dan kemasukan"},
+      "exchanges": [
+        {"prompt": {"zh": "请问参观这个景点需要买票吗？", "en": "Do we need tickets to visit this attraction?", "ms": "Perlukah kami beli tiket untuk melawat tarikan ini?"},
+          "answers": [{"zh": "需要，成人票三十令吉，儿童和长者半价。", "en": "Yes: adult tickets are thirty ringgit, and children and seniors pay half price.", "ms": "Ya: tiket dewasa tiga puluh ringgit, kanak-kanak dan warga emas separuh harga."}]},
+        {"prompt": {"zh": "网上买的票可以直接进去吗？", "en": "Can we go straight in with tickets bought online?", "ms": "Boleh terus masuk dengan tiket yang dibeli dalam talian?"},
+          "answers": [{"zh": "可以，请打开二维码，在入口处扫码入场。", "en": "Yes. Open the QR code and scan it at the entrance.", "ms": "Boleh. Buka kod QR dan imbas di pintu masuk."}]},
+        {"prompt": {"zh": "今天有讲解团吗？几点开始？", "en": "Is there a guided tour today? What time does it start?", "ms": "Ada lawatan berpemandu hari ini? Pukul berapa bermula?"},
+          "answers": [{"zh": "有的，上午十点和下午两点各一场，在入口集合。", "en": "Yes — at ten in the morning and two in the afternoon, meeting at the entrance.", "ms": "Ada — pukul sepuluh pagi dan dua petang, berkumpul di pintu masuk."}]},
+        {"prompt": {"zh": "下雨的话可以退票吗？", "en": "Can we get a refund if it rains?", "ms": "Boleh dapat bayaran balik jika hujan?"},
+          "answers": [{"zh": "下雨不退票；如果景区因天气关闭，可以改期或全额退款。", "en": "Rain alone does not qualify for a refund. If the site closes because of weather, you can reschedule or get a full refund.", "ms": "Hujan sahaja tidak layak bayaran balik. Jika tarikan ditutup kerana cuaca, anda boleh tukar tarikh atau dapat bayaran balik penuh."}]},
+        {"prompt": {"zh": "这张票包含所有展馆吗？", "en": "Does this ticket include all the galleries?", "ms": "Adakah tiket ini termasuk semua galeri?"},
+          "answers": [{"zh": "这张票包含常设展，特别展览需要另外购票。", "en": "It covers the permanent galleries; special exhibitions need a separate ticket.", "ms": "Ia termasuk pameran tetap; pameran khas memerlukan tiket berasingan."}]}
+      ]
+    },
+    {
+      "id": "dlg.tour", "topic": "tour", "level": "A2", "audience": "role", "roleId": "guide",
+      "title": {"zh": "行程调整", "en": "Itinerary changes", "ms": "Perubahan jadual"},
+      "exchanges": [
+        {"prompt": {"zh": "今天下午的行程可以改到明天吗？", "en": "Can this afternoon’s plans be moved to tomorrow?", "ms": "Bolehkah rancangan petang ini dipindahkan ke esok?"},
+          "answers": [{"zh": "可以，我先和酒店、餐厅确认，再给您新的安排。", "en": "Yes. I will check with the hotel and restaurant first, then send you the new plan.", "ms": "Boleh. Saya akan semak dengan hotel dan restoran dahulu, kemudian beri jadual baharu."}]},
+        {"prompt": {"zh": "如果明天下雨，出海还能去吗？", "en": "If it rains tomorrow, can we still go out to sea?", "ms": "Jika esok hujan, bolehkah kami masih keluar ke laut?"},
+          "answers": [{"zh": "如果风浪太大，船公司会停航，我们改去室内景点或改期。", "en": "If the sea is too rough, the boat operator will cancel and we will switch to an indoor attraction or change the date.", "ms": "Jika laut terlalu bergelora, pengusaha bot akan batalkan dan kita tukar ke tarikan dalam bangunan atau tukar tarikh."}]},
+        {"prompt": {"zh": "我们想早点回酒店休息，可以取消晚饭吗？", "en": "We want to get back to the hotel early — can we cancel dinner?", "ms": "Kami mahu balik ke hotel awal — boleh batalkan makan malam?"},
+          "answers": [{"zh": "可以，我帮您在下午五点前通知餐厅，避免食材浪费。", "en": "Yes. I will tell the restaurant before five this afternoon so they do not waste food.", "ms": "Boleh. Saya akan maklumkan restoran sebelum pukul lima petang supaya tiada makanan terbuang."}]},
+        {"prompt": {"zh": "那已经付的晚饭钱能退吗？", "en": "Can the dinner payment be refunded then?", "ms": "Bolehkah bayaran makan malam dipulangkan?"},
+          "answers": [{"zh": "餐厅规定四小时前取消可以全退，我现在帮您申请。", "en": "The restaurant gives a full refund if cancelled four hours ahead; I will request it for you now.", "ms": "Restoran memberi bayaran balik penuh jika dibatalkan empat jam lebih awal; saya mohon untuk anda sekarang."}]},
+        {"prompt": {"zh": "调整后，集合时间有变化吗？", "en": "Does the meeting time change after the switch?", "ms": "Adakah waktu berkumpul berubah selepas tukar?"},
+          "answers": [{"zh": "有，明早从七点改到八点，我会再发信息提醒大家。", "en": "Yes — tomorrow morning moves from seven to eight. I will message everyone to remind them.", "ms": "Ya — esok pagi bertukar daripada tujuh ke lapan. Saya akan mesej semua untuk mengingatkan."}]}
+      ]
+    },
+    {
+      "id": "dlg.facilities", "topic": "facilities", "level": "A2", "audience": "role", "roleId": "frontdesk",
+      "title": {"zh": "设施介绍", "en": "Hotel facilities", "ms": "Kemudahan hotel"},
+      "exchanges": [
+        {"prompt": {"zh": "请问早餐在哪里吃？几点开始？", "en": "Where is breakfast served, and what time does it start?", "ms": "Di mana sarapan dihidangkan, dan pukul berapa bermula?"},
+          "answers": [{"zh": "在二楼餐厅，早上六点半到十点。", "en": "In the restaurant on the second floor, from six thirty to ten in the morning.", "ms": "Di restoran tingkat dua, dari pukul enam setengah hingga sepuluh pagi."}]},
+        {"prompt": {"zh": "酒店有游泳池吗？", "en": "Does the hotel have a swimming pool?", "ms": "Adakah hotel ini mempunyai kolam renang?"},
+          "answers": [{"zh": "有，在三楼，开放时间是早上七点到晚上九点。", "en": "Yes, on the third floor, open from seven in the morning to nine at night.", "ms": "Ada, di tingkat tiga, dibuka dari pukul tujuh pagi hingga sembilan malam."}]},
+        {"prompt": {"zh": "健身房需要另外付费吗？", "en": "Is there an extra charge for the gym?", "ms": "Perlukah bayar tambahan untuk gim?"},
+          "answers": [{"zh": "不用，住店客人凭房卡就可以使用。", "en": "No. Hotel guests can use it with their room card.", "ms": "Tidak. Tetamu hotel boleh menggunakannya dengan kad bilik."}]},
+        {"prompt": {"zh": "洗衣房怎么走？", "en": "How do I get to the laundry room?", "ms": "Bagaimana hendak ke bilik dobi?"},
+          "answers": [{"zh": "出门左转，走到尽头右转，洗衣房旁边有烘干机。", "en": "Turn left outside, go to the end and turn right; there is a dryer next to the laundry room.", "ms": "Keluar dan pusing kiri, pergi ke hujung lalu pusing kanan; ada pengering di sebelah bilik dobi."}]},
+        {"prompt": {"zh": "晚上饿了有东西吃吗？", "en": "Is there anything to eat if we get hungry at night?", "ms": "Ada makanan jika lapar pada waktu malam?"},
+          "answers": [{"zh": "大堂有自助贩卖机，也可以扫码点夜宵。", "en": "There is a vending machine in the lobby, and you can scan the code to order late-night food.", "ms": "Ada mesin layan diri di lobi, dan anda boleh imbas kod untuk memesan makanan lewat malam."}]}
+      ]
+    },
+    {
+      "id": "dlg.laundry", "topic": "laundry", "level": "A2", "audience": "role", "roleId": "housekeeping",
+      "title": {"zh": "洗衣服务", "en": "Laundry service", "ms": "Perkhidmatan dobi"},
+      "exchanges": [
+        {"prompt": {"zh": "您好，我想洗几件衣服，今天能取吗？", "en": "Hello, I have some clothes to wash — can I get them back today?", "ms": "Helo, saya ada beberapa pakaian untuk dicuci — boleh ambil hari ini?"},
+          "answers": [{"zh": "您好，请先填这张洗衣单，普通水洗今天下午六点前可以取。", "en": "Hello. Please fill in this laundry list first; regular washing can be collected by six this evening.", "ms": "Helo. Sila isi senarai dobi ini dahulu; cucian biasa boleh diambil sebelum pukul enam petang."}]},
+        {"prompt": {"zh": "我这件衬衫需要干洗，可以吗？", "en": "This shirt needs dry cleaning — is that possible?", "ms": "Baju ini perlu cuci kering — bolehkah?"},
+          "answers": [{"zh": "可以，干洗会单独收费，我们先确认一下衣服的材质。", "en": "Yes, dry cleaning is charged separately. Let us confirm the fabric first.", "ms": "Boleh, cuci kering dicaj berasingan. Mari kita sahkan jenis fabrik dahulu."}]},
+        {"prompt": {"zh": "这件有一点污渍，能洗掉吗？", "en": "There is a small stain here — can it come out?", "ms": "Ada sedikit kesan di sini — boleh hilang?"},
+          "answers": [{"zh": "我们会先试洗，但真丝和旧污渍不一定能完全去掉，洗前会跟您说明。", "en": "We will try spot-cleaning, but silk and old stains may not come out completely; we will explain before washing.", "ms": "Kami akan cuba cuci kesan dahulu, tetapi sutera dan kesan lama mungkin tidak hilang sepenuhnya; kami akan jelaskan sebelum mencuci."}]},
+        {"prompt": {"zh": "请问洗坏了有赔偿吗？", "en": "Is there compensation if something is damaged?", "ms": "Adakah pampasan jika pakaian rosak?"},
+          "answers": [{"zh": "酒店会按洗衣单上的估价赔偿，贵重衣物请提前申报。", "en": "The hotel compensates according to the value on the laundry list; declare valuable items in advance.", "ms": "Hotel memberi pampasan mengikut nilai dalam senarai dobi; nyatakan barang berharga lebih awal."}]},
+        {"prompt": {"zh": "我不在房间，衣服可以送到前台吗？", "en": "I will not be in my room — can the clothes be sent to reception?", "ms": "Saya tiada di bilik — bolehkah pakaian dihantar ke kaunter?"},
+          "answers": [{"zh": "可以，请留下联系电话，我们洗好后会通知您来取。", "en": "Yes. Please leave a contact number and we will let you know when they are ready.", "ms": "Boleh. Sila tinggalkan nombor telefon dan kami akan maklumkan apabila siap."}]}
+      ]
+    },
+    {
+      "id": "dlg.maintenance", "topic": "maintenance", "level": "A2", "audience": "role", "roleId": "housekeeping",
+      "title": {"zh": "维修报修", "en": "Room maintenance", "ms": "Penyelenggaraan bilik"},
+      "exchanges": [
+        {"prompt": {"zh": "您好，我房间的空调不制冷了。", "en": "Hello, the air conditioner in my room is not cooling.", "ms": "Helo, penghawa dingin di bilik saya tidak sejuk."},
+          "answers": [{"zh": "非常抱歉，我马上安排工程部上去检查。", "en": "We are very sorry. I will send the engineering team up to check right away.", "ms": "Kami amat menyesal. Saya akan hantar pasukan penyelenggaraan untuk memeriksa sekarang."}]},
+        {"prompt": {"zh": "大概多久能修好？", "en": "How long will the repair take?", "ms": "Berapa lama pembaikan akan mengambil masa?"},
+          "answers": [{"zh": "技术人员十分钟内到；如果需要换零件，我们会先帮您换房间。", "en": "A technician will arrive within ten minutes. If parts are needed, we will move you to another room first.", "ms": "Jurutaip akan tiba dalam sepuluh minit. Jika alat ganti diperlukan, kami akan pindahkan anda ke bilik lain dahulu."}]},
+        {"prompt": {"zh": "浴室的水龙头也一直在滴水。", "en": "The bathroom tap is dripping too.", "ms": "Kepala paip di bilik mandi juga menitis."},
+          "answers": [{"zh": "我记下了，会请同事一起检查，给您带来不便很抱歉。", "en": "I have noted it and will ask my colleague to check both. We are sorry for the inconvenience.", "ms": "Saya sudah catat dan akan minta rakan sekerja memeriksa kedua-duanya. Maaf atas kesulitan ini."}]},
+        {"prompt": {"zh": "那我现在可以换房间吗？", "en": "Can I change rooms now instead?", "ms": "Boleh saya tukar bilik sekarang?"},
+          "answers": [{"zh": "我先确认有没有同房型的空房，五分钟后回复您。", "en": "Let me check whether a room of the same type is free; I will get back to you in five minutes.", "ms": "Saya semak sama ada bilik jenis sama kosong; saya akan balas dalam lima minit."}]},
+        {"prompt": {"zh": "修好了可以打电话通知我吗？", "en": "Could you call me when it is fixed?", "ms": "Bolehkah telefon saya apabila sudah dibaiki?"},
+          "answers": [{"zh": "当然，维修完成后我们会按房内电话联系您。", "en": "Of course. We will call your room phone once the repair is complete.", "ms": "Sudah tentu. Kami akan telefon telefon bilik anda setelah pembaikan selesai."}]}
+      ]
+    },
+    {
+      "id": "dlg.recommend", "topic": "recommend", "level": "A2", "audience": "role", "roleId": "fnb",
+      "title": {"zh": "菜品推荐", "en": "Dish recommendations", "ms": "Cadangan hidangan"},
+      "exchanges": [
+        {"prompt": {"zh": "请问有什么不辣的菜推荐吗？", "en": "Could you recommend something not spicy?", "ms": "Boleh cadangkan hidangan yang tidak pedas?"},
+          "answers": [{"zh": "可以试试海南鸡饭、清炒时蔬或者蒸鱼，味道都比较清淡。", "en": "Try Hainanese chicken rice, stir-fried vegetables or steamed fish — all fairly mild.", "ms": "Cuba nasi ayam Hainan, sayur tumis atau ikan kukus — semuanya rasa lembut."}]},
+        {"prompt": {"zh": "我们两个人，点几道菜合适？", "en": "There are two of us — how many dishes should we order?", "ms": "Kami berdua — berapa hidangan patut dipesan?"},
+          "answers": [{"zh": "建议两到三道菜配白饭；如果胃口不大，可以先点两道。", "en": "Two or three dishes with rice; if your appetite is small, start with two.", "ms": "Dua atau tiga hidangan dengan nasi; jika selera kecil, mulakan dengan dua."}]},
+        {"prompt": {"zh": "哪一道是你们这里最受欢迎的？", "en": "Which dish is the most popular here?", "ms": "Hidangan mana paling popular di sini?"},
+          "answers": [{"zh": "仁当鸡和沙爹都很受欢迎，不过仁当有一点辣。", "en": "Chicken rendang and satay are both popular, though the rendang is a little spicy.", "ms": "Ayam rendang dan satay kedua-duanya popular, tetapi rendang sedikit pedas."}]},
+        {"prompt": {"zh": "有适合小朋友的吗？", "en": "Is there anything suitable for children?", "ms": "Ada yang sesuai untuk kanak-kanak?"},
+          "answers": [{"zh": "有番茄炒蛋和玉米羹，不辣也不油腻。", "en": "There is tomato omelette and sweetcorn soup — not spicy and not greasy.", "ms": "Ada telur tomato dan sup jagung — tidak pedas dan tidak berminyak."}]},
+        {"prompt": {"zh": "我们赶时间，二十分钟能上齐吗？", "en": "We are in a hurry — can everything be served within twenty minutes?", "ms": "Kami tergesa-gesa — boleh semua dihidangkan dalam dua puluh minit?"},
+          "answers": [{"zh": "可以，我帮您先下单快的菜，也会提醒厨房优先处理。", "en": "Yes. I will order the quick dishes first and ask the kitchen to prioritise them.", "ms": "Boleh. Saya akan pesan hidangan cepat dahulu dan minta dapur utamakan."}]}
+      ]
+    },
+    {
+      "id": "dlg.allergy", "topic": "allergy", "level": "A2", "audience": "role", "roleId": "fnb",
+      "title": {"zh": "过敏与忌口", "en": "Allergies and dietary needs", "ms": "Alahan dan pantang makan"},
+      "exchanges": [
+        {"prompt": {"zh": "我对花生过敏，这道菜里有花生吗？", "en": "I am allergic to peanuts — does this dish contain any?", "ms": "Saya alah kepada kacang tanah — adakah hidangan ini mengandunginya?"},
+          "answers": [{"zh": "这道菜上面撒了花生碎，我帮您换成不放花生的做法。", "en": "It is topped with crushed peanuts; I will ask for a version without peanuts.", "ms": "Hidangan ini ditabur kacang tanah tumbuk; saya akan minta versi tanpa kacang."}]},
+        {"prompt": {"zh": "我不能吃辣，可以完全不放辣椒吗？", "en": "I cannot eat chilli — can you leave it out completely?", "ms": "Saya tidak boleh makan cili — boleh langsung tidak letak?"},
+          "answers": [{"zh": "可以，您要的是不辣的版本，我会在单子上特别注明。", "en": "Yes. You want the non-spicy version; I will mark the order clearly.", "ms": "Boleh. Anda mahu versi tidak pedas; saya akan catat jelas pada pesanan."}]},
+        {"prompt": {"zh": "我朋友吃素，这个汤是素的吗？", "en": "My friend is vegetarian — is this soup vegetarian?", "ms": "Rakan saya vegetarian — adakah sup ini vegetarian?"},
+          "answers": [{"zh": "这个汤用鸡骨熬的，不算素食，我推荐蔬菜豆腐汤。", "en": "This soup is made with chicken stock, so it is not vegetarian. I recommend the vegetable tofu soup.", "ms": "Sup ini dibuat dengan stok ayam, jadi bukan vegetarian. Saya cadangkan sup sayur dan tauhu."}]},
+        {"prompt": {"zh": "我对虾过敏，炒锅能分开吗？", "en": "I am allergic to prawns — can you use a separate wok?", "ms": "Saya alah kepada udang — boleh guna kuali berasingan?"},
+          "answers": [{"zh": "我们会用单独的锅和锅铲，也会提醒厨师避免交叉接触。", "en": "We will use a separate wok and spatula, and remind the chef to avoid cross-contact.", "ms": "Kami akan guna kuali dan sudip berasingan, serta ingatkan cef supaya elak pencemaran silang."}]},
+        {"prompt": {"zh": "如果我不小心吃到过敏原，怎么办？", "en": "What should I do if I accidentally eat an allergen?", "ms": "Apa patut saya buat jika tidak sengaja makan bahan alahan?"},
+          "answers": [{"zh": "请马上告诉我们，我们会协助前往附近诊所，并保留食物样本。", "en": "Tell us immediately; we will help you get to a nearby clinic and keep a food sample.", "ms": "Beritahu kami segera; kami akan bantu anda ke klinik berhampiran dan simpan sampel makanan."}]}
+      ]
+    },
+    {
+      "id": "dlg.bargain", "topic": "bargain", "level": "A2", "audience": "role", "roleId": "retail",
+      "title": {"zh": "议价与折扣", "en": "Discounts and bargaining", "ms": "Tawar-menawar dan diskaun"},
+      "exchanges": [
+        {"prompt": {"zh": "这个今天有折扣吗？", "en": "Is there a discount on this today?", "ms": "Ada diskaun untuk ini hari ini?"},
+          "answers": [{"zh": "今天会员可以打九折，非会员买两件可以打九五折。", "en": "Members get ten percent off today; non-members get five percent off when buying two.", "ms": "Ahli dapat diskaun sepuluh peratus hari ini; bukan ahli dapat lima peratus jika beli dua."}]},
+        {"prompt": {"zh": "一次买三件，可以再便宜一点吗？", "en": "If I buy three, could you make it a little cheaper?", "ms": "Jika saya beli tiga, boleh kurang sedikit lagi?"},
+          "answers": [{"zh": "买三件的话我可以帮您申请九折，但不能和赠品同时使用。", "en": "For three items I can request ten percent off, but it cannot be combined with the free gift.", "ms": "Untuk tiga barang saya boleh mohon diskaun sepuluh peratus, tetapi tidak boleh digabung dengan hadiah percuma."}]},
+        {"prompt": {"zh": "这个价格包括税吗？", "en": "Does this price include tax?", "ms": "Adakah harga ini termasuk cukai?"},
+          "answers": [{"zh": "标价已经含税，结账时不会再额外加税。", "en": "The marked price already includes tax; nothing extra is added at checkout.", "ms": "Harga yang dipaparkan sudah termasuk cukai; tiada tambahan semasa bayaran."}]},
+        {"prompt": {"zh": "我不需要赠品，可以折成现金吗？", "en": "I do not need the free gift — can it be exchanged for cash?", "ms": "Saya tidak perlukan hadiah percuma — bolehkah ditukar kepada tunai?"},
+          "answers": [{"zh": "赠品不能抵扣现金，但我可以帮您换一个更实用的小礼物。", "en": "The gift cannot be exchanged for cash, but I can swap it for a more practical small gift.", "ms": "Hadiah tidak boleh ditukar kepada tunai, tetapi saya boleh tukar dengan cenderamata kecil yang lebih berguna."}]},
+        {"prompt": {"zh": "你们可以帮我保留到今天下午吗？", "en": "Could you hold this for me until this afternoon?", "ms": "Boleh simpan untuk saya hingga petang ini?"},
+          "answers": [{"zh": "可以，我帮您留到下午五点，请留下联系电话。", "en": "Yes. I will hold it until five this afternoon; please leave a contact number.", "ms": "Boleh. Saya simpan hingga pukul lima petang; sila tinggalkan nombor telefon."}]}
+      ]
+    },
+    {
+      "id": "dlg.refund", "topic": "refund", "level": "A2", "audience": "role", "roleId": "retail",
+      "title": {"zh": "退换退款", "en": "Returns and refunds", "ms": "Pemulangan dan bayaran balik"},
+      "exchanges": [
+        {"prompt": {"zh": "我昨天买的围巾想换成另一个颜色，可以吗？", "en": "I bought this scarf yesterday and would like another colour — is that possible?", "ms": "Saya beli selendang ini semalam dan mahu tukar warna lain — bolehkah?"},
+          "answers": [{"zh": "可以，请出示小票，吊牌完整、没有使用过就可以换。", "en": "Yes. Please show the receipt; the tag must be intact and the item unused.", "ms": "Boleh. Sila tunjukkan resit; tag mesti lengkap dan barang belum digunakan."}]},
+        {"prompt": {"zh": "如果换的颜色没有货，可以退款吗？", "en": "If the colour I want is out of stock, can I get a refund?", "ms": "Jika warna yang saya mahu tiada stok, boleh dapat bayaran balik?"},
+          "answers": [{"zh": "可以，我们会在三到五个工作日原路退回。", "en": "Yes. We will refund it to your original payment method within three to five working days.", "ms": "Boleh. Kami akan pulangkan kepada kaedah bayaran asal dalam tiga hingga lima hari bekerja."}]},
+        {"prompt": {"zh": "这个食品打开了还能退吗？", "en": "Can opened food still be returned?", "ms": "Bolehkah makanan yang sudah dibuka dipulangkan?"},
+          "answers": [{"zh": "很抱歉，开封的食品不能退换，除非有质量问题。", "en": "Sorry, opened food cannot be returned or exchanged unless there is a quality problem.", "ms": "Maaf, makanan yang dibuka tidak boleh dipulangkan atau ditukar kecuali ada masalah kualiti."}]},
+        {"prompt": {"zh": "这里的商品有质量问题，能直接换新的吗？", "en": "This item has a quality problem — can I exchange it for a new one?", "ms": "Barang ini ada masalah kualiti — boleh tukar dengan yang baharu?"},
+          "answers": [{"zh": "可以，请把小票和商品给我，我马上为您办理换货。", "en": "Yes. Please give me the receipt and the item and I will arrange the exchange now.", "ms": "Boleh. Sila beri resit dan barang, saya akan uruskan pertukaran sekarang."}]},
+        {"prompt": {"zh": "我在网上买的，可以到店里退吗？", "en": "I bought it online — can I return it in the shop?", "ms": "Saya beli dalam talian — boleh pulangkan di kedai?"},
+          "answers": [{"zh": "可以，请带上网店订单和付款记录，我们核对后就给您处理。", "en": "Yes. Bring your online order and payment record and we will process it once verified.", "ms": "Boleh. Bawa pesanan dalam talian dan rekod bayaran; kami akan proses selepas disahkan."}]}
+      ]
+    },
+    {
+      "id": "dlg.lost", "topic": "lost", "level": "A2", "audience": "role", "roleId": "frontdesk",
+      "title": {"zh": "失物招领", "en": "Lost and found", "ms": "Barang hilang"},
+      "exchanges": [
+        {"prompt": {"zh": "您好，我的手机可能落在房间里了。", "en": "Hello, I think I left my phone in the room.", "ms": "Helo, saya rasa telefon saya tertinggal di bilik."},
+          "answers": [{"zh": "请问您住哪一间房？我现在帮您联系客房部查找。", "en": "Which room are you in? I will contact housekeeping to check right away.", "ms": "Anda di bilik mana? Saya akan hubungi perkhidmatan bilik untuk menyemak sekarang."}]},
+        {"prompt": {"zh": "我昨天退房后才发现护照不见了。", "en": "I only realised my passport was missing after checking out yesterday.", "ms": "Saya baru perasan pasport hilang selepas daftar keluar semalam."},
+          "answers": [{"zh": "别着急，我先查一下前台和客房的失物记录。", "en": "Do not worry; let me check the lost-property records for reception and housekeeping first.", "ms": "Jangan risau; saya semak rekod barang hilang di kaunter dan perkhidmatan bilik dahulu."}]},
+        {"prompt": {"zh": "请问有人交来一个黑色的钱包吗？", "en": "Has anyone handed in a black wallet?", "ms": "Ada sesiapa serahkan dompet hitam?"},
+          "answers": [{"zh": "有的，请您描述一下钱包的样子和里面的物品。", "en": "Yes. Please describe the wallet and what is inside.", "ms": "Ada. Sila terangkan rupa dompet dan isinya."}]},
+        {"prompt": {"zh": "找到了，需要什么证明吗？", "en": "You found it — do I need any proof?", "ms": "Jumpa — perlukah sebarang bukti?"},
+          "answers": [{"zh": "请出示您的身份证明，并在这里签收。", "en": "Please show some identification and sign here to collect it.", "ms": "Sila tunjukkan pengenalan dan tandatangan di sini untuk mengambilnya."}]},
+        {"prompt": {"zh": "可以帮我把东西寄回吗？", "en": "Could you post it back to me?", "ms": "Bolehkah hantar kembali kepada saya?"},
+          "answers": [{"zh": "可以，我们会用可追踪的快递寄出，运费由您承担。", "en": "Yes. We will use a tracked courier; the postage is at your expense.", "ms": "Boleh. Kami akan guna kurier berjejak; kos penghantaran ditanggung oleh anda."}]}
+      ]
+    },
+    {
+      "id": "dlg.weather", "topic": "weather", "level": "A2", "audience": "other",
+      "title": {"zh": "天气与出行", "en": "Weather and travel", "ms": "Cuaca dan perjalanan"},
+      "exchanges": [
+        {"prompt": {"zh": "今天下午会下雨吗？", "en": "Will it rain this afternoon?", "ms": "Adakah hujan petang ini?"},
+          "answers": [{"zh": "预报说下午三点左右有阵雨，出门记得带伞。", "en": "The forecast says showers around three; remember an umbrella when you go out.", "ms": "Ramalan kata ada hujan sekitar pukul tiga; ingat bawa payung bila keluar."}]},
+        {"prompt": {"zh": "下雨还能去海边浮潜吗？", "en": "Can we still go snorkelling if it rains?", "ms": "Bolehkah kami masih snorkel jika hujan?"},
+          "answers": [{"zh": "如果打雷或风浪太大，船会停航，我们改到室内活动。", "en": "If there is thunder or big waves, boats stop and we will switch to an indoor activity.", "ms": "Jika ada guruh atau ombak besar, bot berhenti dan kita tukar ke aktiviti dalam bangunan."}]},
+        {"prompt": {"zh": "这几天都很热吗？", "en": "Will it stay hot for the next few days?", "ms": "Adakah panas sepanjang beberapa hari ini?"},
+          "answers": [{"zh": "中午气温大约三十三度，早晚比较舒服，记得多喝水。", "en": "It reaches about thirty-three degrees at midday; mornings and evenings are cooler — drink plenty of water.", "ms": "Tengah hari sekitar tiga puluh tiga darjah; pagi dan petang lebih nyaman — minum banyak air."}]},
+        {"prompt": {"zh": "如果明天航班延误，行程怎么办？", "en": "If tomorrow’s flight is delayed, what happens to the plan?", "ms": "Jika penerbangan esok tergendala, bagaimana dengan jadual?"},
+          "answers": [{"zh": "我会先帮您联系酒店和接机司机，把时间往后调整。", "en": "I will contact the hotel and pickup driver first and move everything later.", "ms": "Saya akan hubungi hotel dan pemandu jemputan dahulu dan alihkan semua ke waktu lebih lewat."}]},
+        {"prompt": {"zh": "台风季节来这里旅行安全吗？", "en": "Is it safe to travel here during the monsoon season?", "ms": "Adakah selamat melancong ke sini pada musim tengkujuh?"},
+          "answers": [{"zh": "要留意天气预报和官方通知，不要在小船停航时强行出海。", "en": "Watch the forecasts and official notices, and never go out to sea when boats are suspended.", "ms": "Pantau ramalan cuaca dan notis rasmi, dan jangan keluar ke laut apabila bot dihentikan."}]}
+      ]
+    }
+  ]
+}

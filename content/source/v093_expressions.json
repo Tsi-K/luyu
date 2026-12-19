@@ -1,0 +1,230 @@
+{
+  "extend": {
+    "exp.polite": [
+      {"zh": "你好，请多关照。", "en": "Hello, I look forward to working with you.", "ms": "Helo, harap dapat bekerjasama dengan anda.", "level": "A1"},
+      {"zh": "麻烦您了，谢谢。", "en": "Sorry to trouble you — thank you.", "ms": "Maaf menyusahkan anda — terima kasih.", "level": "A1"}
+    ],
+    "exp.intro": [
+      {"zh": "我在吉隆坡的一家酒店工作。", "en": "I work at a hotel in Kuala Lumpur.", "ms": "Saya bekerja di sebuah hotel di Kuala Lumpur.", "level": "A1"},
+      {"zh": "这是我第一次带团，请多包涵。", "en": "This is my first group tour; please bear with me.", "ms": "Ini kali pertama saya membawa kumpulan pelancong; harap maklum.", "level": "A2"}
+    ],
+    "exp.service": [
+      {"zh": "很高兴为您服务。", "en": "I am happy to be of service.", "ms": "Saya gembira dapat membantu anda.", "level": "A1"},
+      {"zh": "我马上帮您处理。", "en": "I will take care of it right away.", "ms": "Saya akan uruskan dengan segera.", "level": "A2"}
+    ],
+    "exp.checkin": [
+      {"zh": "我们为您保留了一间安静的房间。", "en": "We have kept a quiet room for you.", "ms": "Kami telah menyimpan bilik yang tenang untuk anda.", "level": "A2"},
+      {"zh": "这是您的早餐券，请收好。", "en": "Here is your breakfast voucher; please keep it safe.", "ms": "Ini baucar sarapan anda; sila simpan elok-elok.", "level": "A1"}
+    ],
+    "exp.room": [
+      {"zh": "我现在为您补送两条毛巾。", "en": "I will bring two extra towels to your room right away.", "ms": "Saya akan hantar dua tuala tambahan ke bilik anda sekarang.", "level": "A2"},
+      {"zh": "垃圾需要现在帮您清理吗？", "en": "Would you like me to empty the bins now?", "ms": "Perlukah saya kosongkan tong sampah sekarang?", "level": "A2"}
+    ],
+    "exp.tour": [
+      {"zh": "我们在这里停留四十分钟。", "en": "We will stop here for forty minutes.", "ms": "Kita akan berhenti di sini selama empat puluh minit.", "level": "A2"},
+      {"zh": "请跟紧队伍，注意脚下。", "en": "Please stay close to the group and watch your step.", "ms": "Sila ikut kumpulan rapat dan jaga langkah anda.", "level": "A2"}
+    ],
+    "exp.dining": [
+      {"zh": "这道菜微辣，您要试试吗？", "en": "This dish is mildly spicy — would you like to try it?", "ms": "Hidangan ini pedas sedikit — anda mahu cuba?", "level": "A2"},
+      {"zh": "需要我帮您打包吗？", "en": "Would you like me to pack this for takeaway?", "ms": "Mahukah saya bungkuskan untuk dibawa pulang?", "level": "A1"}
+    ],
+    "exp.shopping": [
+      {"zh": "这款今天有折扣。", "en": "This item is on offer today.", "ms": "Barang ini ada diskaun hari ini.", "level": "A2"},
+      {"zh": "需要我帮您包起来吗？", "en": "Would you like me to gift-wrap it?", "ms": "Mahukah saya balutkan sebagai hadiah?", "level": "A2"}
+    ],
+    "exp.emergency": [
+      {"zh": "请保持冷静，我马上联系同事。", "en": "Please stay calm; I will call my colleague right away.", "ms": "Sila bertenang; saya akan hubungi rakan sekerja sekarang.", "level": "A2"},
+      {"zh": "您的安全最重要。", "en": "Your safety comes first.", "ms": "Keselamatan anda yang paling penting.", "level": "A1"}
+    ],
+    "exp.role.guide": [
+      {"zh": "大家请跟紧我，我们准备出发了。", "en": "Please stay close — we are about to set off.", "ms": "Sila ikut saya rapat — kita akan bertolak sekarang.", "level": "A1"},
+      {"zh": "我们的车停在前面的停车场。", "en": "Our coach is parked in the car park ahead.", "ms": "Bas kami letak di tempat letak kereta di hadapan.", "level": "A1"},
+      {"zh": "请问有哪位客人还没上车？", "en": "Is there anyone who has not boarded yet?", "ms": "Adakah sesiapa yang belum menaiki bas?", "level": "A2"},
+      {"zh": "我先帮您把行李放好。", "en": "Let me help you put your luggage away first.", "ms": "Saya bantu anda simpan bagasi dahulu.", "level": "A2"},
+      {"zh": "我们大约四十分钟后到达下一个景点。", "en": "We will reach the next attraction in about forty minutes.", "ms": "Kita akan tiba di tarikan seterusnya kira-kira empat puluh minit lagi.", "level": "B1"},
+      {"zh": "自由活动时，请记好集合时间。", "en": "During free time, please remember the meeting time.", "ms": "Semasa masa bebas, ingat waktu berkumpul.", "level": "A2"}
+    ],
+    "exp.role.frontdesk": [
+      {"zh": "请您稍等，我帮您查一下房间。", "en": "One moment please; I will check your room.", "ms": "Tunggu sebentar; saya semak bilik anda.", "level": "A1"},
+      {"zh": "您的房间已经准备好了。", "en": "Your room is ready.", "ms": "Bilik anda sudah siap.", "level": "A1"},
+      {"zh": "行李可以寄存在这里，这是取件牌。", "en": "You can store your luggage here; this is your claim tag.", "ms": "Bagasi boleh disimpan di sini; ini tag tuntutan anda.", "level": "A2"},
+      {"zh": "请问您需要叫醒服务吗？", "en": "Would you like a wake-up call?", "ms": "Perlukah anda panggilan bangun?", "level": "A2"},
+      {"zh": "电梯在走廊尽头，右转就到了。", "en": "The lift is at the end of the corridor, turn right and you will see it.", "ms": "Lif di hujung koridor, pusing kanan dan anda akan nampak.", "level": "A2"},
+      {"zh": "请问您需要我叫车吗？", "en": "Would you like me to call a taxi for you?", "ms": "Perlukah saya panggilkan teksi untuk anda?", "level": "A1"}
+    ],
+    "exp.role.housekeeping": [
+      {"zh": "您好，客房服务，可以进来吗？", "en": "Hello, housekeeping — may I come in?", "ms": "Helo, perkhidmatan bilik — boleh saya masuk?", "level": "A1"},
+      {"zh": "我现在帮您换床单。", "en": "I will change the bedsheets for you now.", "ms": "Saya akan tukar cadar untuk anda sekarang.", "level": "A2"},
+      {"zh": "请问现在方便打扫房间吗？", "en": "Is it convenient to clean the room now?", "ms": "Boleh saya bersihkan bilik sekarang?", "level": "A2"},
+      {"zh": "我马上给您送两条浴巾。", "en": "I will bring two bath towels right away.", "ms": "Saya akan hantar dua tuala mandi sekarang.", "level": "A2"},
+      {"zh": "这瓶水是免费的。", "en": "This bottle of water is complimentary.", "ms": "Botol air ini percuma.", "level": "A1"},
+      {"zh": "如果还需要什么，请按服务铃。", "en": "If you need anything else, please press the service bell.", "ms": "Jika perlukan apa-apa lagi, tekan loceng perkhidmatan.", "level": "A2"}
+    ],
+    "exp.role.homestay": [
+      {"zh": "欢迎来到我家，把这里当自己家。", "en": "Welcome to my home — please make yourself at home.", "ms": "Selamat datang ke rumah saya — anggap seperti rumah sendiri.", "level": "A1"},
+      {"zh": "拖鞋在这里，请换上。", "en": "The slippers are here; please put them on.", "ms": "Selipar di sini; sila pakai.", "level": "A1"},
+      {"zh": "早餐在院子里吃，八点开始。", "en": "Breakfast is in the courtyard, starting at eight.", "ms": "Sarapan di halaman, bermula pukul lapan.", "level": "A1"},
+      {"zh": "这间房有独立卫生间。", "en": "This room has its own bathroom.", "ms": "Bilik ini ada bilik mandi sendiri.", "level": "A2"},
+      {"zh": "晚上十点后请保持安静。", "en": "Please keep quiet after ten at night.", "ms": "Sila senyap selepas pukul sepuluh malam.", "level": "A2"},
+      {"zh": "如果需要帮忙，随时告诉我。", "en": "Tell me anytime if you need help.", "ms": "Beritahu saya bila-bila masa jika perlukan bantuan.", "level": "A2"}
+    ],
+    "exp.role.interpreter": [
+      {"zh": "这座建筑建于十九世纪。", "en": "This building was built in the nineteenth century.", "ms": "Bangunan ini dibina pada abad kesembilan belas.", "level": "A2"},
+      {"zh": "请看这幅画，它讲的是当地人的日常生活。", "en": "Look at this painting; it shows the daily life of local people.", "ms": "Lihat lukisan ini; ia menggambarkan kehidupan harian penduduk tempatan.", "level": "A2"},
+      {"zh": "这里原来是一座码头。", "en": "This place used to be a pier.", "ms": "Tempat ini dahulunya sebuah jeti.", "level": "A2"},
+      {"zh": "大家知道这个图案代表什么吗？", "en": "Does anyone know what this motif represents?", "ms": "Ada yang tahu apa maksud corak ini?", "level": "B1"},
+      {"zh": "接下来我们去看看传统的蜡染制作。", "en": "Next, let us see how traditional batik is made.", "ms": "Seterusnya, mari lihat cara batik tradisional dibuat.", "level": "B1"},
+      {"zh": "这一带的老建筑保留了很多故事。", "en": "The old buildings here hold many stories.", "ms": "Bangunan lama di kawasan ini menyimpan banyak kisah.", "level": "B1"}
+    ],
+    "exp.role.fnb": [
+      {"zh": "请问现在可以点单了吗？", "en": "May I take your order now?", "ms": "Boleh saya ambil pesanan sekarang?", "level": "A1"},
+      {"zh": "今天推荐的是仁当鸡。", "en": "Today’s recommendation is chicken rendang.", "ms": "Cadangan hari ini ialah ayam rendang.", "level": "A1"},
+      {"zh": "请问您对什么食物过敏吗？", "en": "Are you allergic to any food?", "ms": "Adakah anda alah kepada apa-apa makanan?", "level": "A2"},
+      {"zh": "您要喝点什么？", "en": "What would you like to drink?", "ms": "Anda mahu minum apa?", "level": "A1"},
+      {"zh": "请稍等，您的菜马上就来。", "en": "Please wait a moment; your dish will be right out.", "ms": "Tunggu sebentar; hidangan anda akan tiba.", "level": "A2"},
+      {"zh": "请问可以上甜点了吗？", "en": "May I bring the dessert now?", "ms": "Boleh saya hidangkan pencuci mulut sekarang?", "level": "A2"}
+    ],
+    "exp.role.retail": [
+      {"zh": "需要我拿另一个尺码给您吗？", "en": "Would you like me to bring another size?", "ms": "Mahukah saya ambilkan saiz lain?", "level": "A2"},
+      {"zh": "这款今天买一送一。", "en": "This item is buy one, get one free today.", "ms": "Barang ini beli satu percuma satu hari ini.", "level": "A2"},
+      {"zh": "请问您要退税吗？", "en": "Would you like a tax refund?", "ms": "Mahukah anda bayaran balik cukai?", "level": "A2"},
+      {"zh": "请出示您的护照和收据。", "en": "Please show your passport and receipt.", "ms": "Sila tunjukkan pasport dan resit anda.", "level": "A2"},
+      {"zh": "这件商品可以退换，但需要保留小票。", "en": "This item can be returned or exchanged if you keep the receipt.", "ms": "Barang ini boleh dipulangkan atau ditukar jika resit disimpan.", "level": "B1"},
+      {"zh": "我带您到收银台结账。", "en": "Let me take you to the counter for payment.", "ms": "Saya bawa anda ke kaunter untuk bayaran.", "level": "A2"}
+    ]
+  },
+  "groups": [
+    {
+      "id": "exp.phone", "title": {"zh": "电话沟通", "en": "Phone calls", "ms": "Panggilan telefon"}, "level": "A2", "audience": "general",
+      "items": [
+        {"zh": "您好，这里是旅语服务中心。", "en": "Hello, this is the Luyu Service Centre.", "ms": "Helo, ini Pusat Perkhidmatan Luyu."},
+        {"zh": "请问有什么可以帮您？", "en": "How may I help you?", "ms": "Ada apa yang boleh saya bantu?"},
+        {"zh": "麻烦您稍等，我帮您转接。", "en": "One moment please; I will transfer your call.", "ms": "Tunggu sebentar; saya sambungkan panggilan anda."},
+        {"zh": "对不起，这边信号不太好，请您再说一遍。", "en": "Sorry, the signal is poor; could you say that again?", "ms": "Maaf, isyarat kurang baik; boleh ulang sekali lagi?"},
+        {"zh": "我会把详细信息发给您。", "en": "I will send you the details.", "ms": "Saya akan hantar butiran kepada anda."},
+        {"zh": "感谢您的来电，再见。", "en": "Thank you for calling; goodbye.", "ms": "Terima kasih kerana menelefon; selamat tinggal."}
+      ]
+    },
+    {
+      "id": "exp.time", "title": {"zh": "时间与预约", "en": "Time and appointments", "ms": "Masa dan temu janji"}, "level": "A1", "audience": "general",
+      "items": [
+        {"zh": "请问您预约了几点？", "en": "What time is your booking for?", "ms": "Pukul berapa tempahan anda?"},
+        {"zh": "我们的营业时间是早上九点到晚上九点。", "en": "We are open from nine in the morning to nine at night.", "ms": "Kami buka dari pukul sembilan pagi hingga sembilan malam."},
+        {"zh": "最早可以安排明天上午十点。", "en": "The earliest slot is ten tomorrow morning.", "ms": "Waktu paling awal ialah pukul sepuluh pagi esok."},
+        {"zh": "您看下午三点方便吗？", "en": "Is three in the afternoon convenient for you?", "ms": "Adakah pukul tiga petang sesuai untuk anda?"},
+        {"zh": "我会提前十分钟提醒您。", "en": "I will remind you ten minutes beforehand.", "ms": "Saya akan ingatkan anda sepuluh minit lebih awal."},
+        {"zh": "不好意思，让您久等了。", "en": "Sorry to keep you waiting.", "ms": "Maaf kerana membuat anda menunggu."}
+      ]
+    },
+    {
+      "id": "exp.payment", "title": {"zh": "支付与结账", "en": "Paying and checking out", "ms": "Membayar dan daftar keluar"}, "level": "A2", "audience": "general",
+      "items": [
+        {"zh": "请问一共多少钱？", "en": "How much is it altogether?", "ms": "Berapa jumlah semuanya?"},
+        {"zh": "一共是八十五令吉。", "en": "That comes to eighty-five ringgit.", "ms": "Jumlahnya lapan puluh lima ringgit."},
+        {"zh": "可以刷卡或者扫码吗？", "en": "Can I pay by card or QR code?", "ms": "Boleh bayar dengan kad atau kod QR?"},
+        {"zh": "请问您有零钱吗？", "en": "Do you have small change?", "ms": "Ada wang kecil?"},
+        {"zh": "这是您的收据，请收好。", "en": "Here is your receipt; please keep it.", "ms": "Ini resit anda; sila simpan."},
+        {"zh": "这笔押金会在退房时退还。", "en": "This deposit will be refunded at check-out.", "ms": "Deposit ini akan dipulangkan semasa daftar keluar."}
+      ]
+    },
+    {
+      "id": "exp.complaint", "title": {"zh": "处理投诉", "en": "Handling complaints", "ms": "Menangani aduan"}, "level": "A2", "audience": "general",
+      "items": [
+        {"zh": "非常抱歉给您带来不便。", "en": "We are very sorry for the inconvenience.", "ms": "Kami amat menyesal atas kesulitan ini."},
+        {"zh": "我完全理解您的感受。", "en": "I completely understand how you feel.", "ms": "Saya faham sepenuhnya perasaan anda."},
+        {"zh": "我马上帮您处理。", "en": "I will deal with it right away.", "ms": "Saya akan uruskan serta-merta."},
+        {"zh": "请您再给我一点时间，我确认后马上回复。", "en": "Please give me a moment; I will confirm and get back to you.", "ms": "Beri saya sedikit masa; saya sahkan dan balas segera."},
+        {"zh": "我们会给您一个合理的解决方案。", "en": "We will offer you a fair solution.", "ms": "Kami akan berikan penyelesaian yang adil."},
+        {"zh": "谢谢您的耐心和体谅。", "en": "Thank you for your patience and understanding.", "ms": "Terima kasih atas kesabaran dan pertimbangan anda."}
+      ]
+    },
+    {
+      "id": "exp.luggage", "title": {"zh": "行李服务", "en": "Luggage service", "ms": "Perkhidmatan bagasi"}, "level": "A2", "audience": "general",
+      "items": [
+        {"zh": "请问可以在这里寄存行李吗？", "en": "Can I leave my luggage here?", "ms": "Boleh saya simpan bagasi di sini?"},
+        {"zh": "这是一件托运行李和两件手提行李。", "en": "This is one checked bag and two carry-ons.", "ms": "Ini satu bagasi daftar masuk dan dua bagasi tangan."},
+        {"zh": "请问最晚几点来取？", "en": "What is the latest time to collect it?", "ms": "Pukul berapa paling lewat untuk ambil?"},
+        {"zh": "请填一下姓名和联系电话。", "en": "Please write your name and phone number.", "ms": "Sila tulis nama dan nombor telefon."},
+        {"zh": "这是您的行李牌。", "en": "Here is your luggage tag.", "ms": "Ini tag bagasi anda."},
+        {"zh": "易碎品请放在这边。", "en": "Please put fragile items here.", "ms": "Sila letak barang mudah pecah di sini."}
+      ]
+    },
+    {
+      "id": "exp.photo", "title": {"zh": "拍照协助", "en": "Helping with photos", "ms": "Membantu mengambil gambar"}, "level": "A2", "audience": "general",
+      "items": [
+        {"zh": "需要我帮您拍一张吗？", "en": "Would you like me to take a photo of you?", "ms": "Mahukah saya ambilkan gambar?"},
+        {"zh": "请站到这边，光线更好。", "en": "Please stand here; the light is better.", "ms": "Sila berdiri di sini; cahayanya lebih baik."},
+        {"zh": "我数到三，请看镜头。", "en": "I will count to three; look at the camera.", "ms": "Saya kira hingga tiga; pandang kamera."},
+        {"zh": "这样可以吗，还是再来一张？", "en": "Is this okay, or shall we take another?", "ms": "Ini okay, atau mahu satu lagi?"},
+        {"zh": "拍照前请先征得对方同意。", "en": "Please ask for permission before taking a photo.", "ms": "Minta izin dahulu sebelum mengambil gambar."},
+        {"zh": "这里不能使用闪光灯。", "en": "Flash is not allowed here.", "ms": "Lampu kilat tidak dibenarkan di sini."}
+      ]
+    },
+    {
+      "id": "exp.weather", "title": {"zh": "天气提醒", "en": "Weather reminders", "ms": "Peringatan cuaca"}, "level": "A2", "audience": "general",
+      "items": [
+        {"zh": "下午可能会下雨，记得带伞。", "en": "It may rain this afternoon; remember an umbrella.", "ms": "Mungkin hujan petang ini; ingat bawa payung."},
+        {"zh": "今天气温很高，请多喝水。", "en": "It is very hot today; please drink plenty of water.", "ms": "Cuacanya sangat panas hari ini; sila minum banyak air."},
+        {"zh": "海边风浪较大，暂时不要下水。", "en": "The sea is rough; please stay out of the water for now.", "ms": "Laut bergelora; jangan masuk air buat masa ini."},
+        {"zh": "明天早上有阵雨，行程可能要调整。", "en": "There may be showers tomorrow morning, so the plan may change.", "ms": "Mungkin ada hujan esok pagi, jadi jadual mungkin berubah."},
+        {"zh": "请做好防晒，也注意补充水分。", "en": "Use sun protection and keep hydrated.", "ms": "Gunakan pelindung matahari dan minum cukup air."},
+        {"zh": "天气不好时，我们改去室内景点。", "en": "In bad weather, we will switch to an indoor attraction.", "ms": "Jika cuaca buruk, kita tukar ke tarikan dalam bangunan."}
+      ]
+    },
+    {
+      "id": "exp.group", "title": {"zh": "团体接待", "en": "Group reception", "ms": "Penyambutan kumpulan"}, "level": "A2", "audience": "general",
+      "items": [
+        {"zh": "请问这个团一共有多少人？", "en": "How many people are in the group?", "ms": "Berapa orang dalam kumpulan ini?"},
+        {"zh": "请大家在这里集合，我会点一下人数。", "en": "Please gather here while I count the group.", "ms": "Sila berkumpul di sini; saya akan kira bilangan."},
+        {"zh": "有几位吃素，麻烦分开安排。", "en": "Several guests are vegetarian; please arrange separate meals.", "ms": "Beberapa orang vegetarian; tolong asingkan hidangan."},
+        {"zh": "我们需要两间双人房和三间单人房。", "en": "We need two twin rooms and three single rooms.", "ms": "Kami perlu dua bilik berkembar dan tiga bilik bujang."},
+        {"zh": "大家的东西请随身带好。", "en": "Please keep your belongings with you.", "ms": "Sila bawa barang anda bersama."},
+        {"zh": "我们十一点在大堂集合，请准时。", "en": "We meet in the lobby at eleven; please be on time.", "ms": "Kita berkumpul di lobi pukul sebelas; sila tepat masa."}
+      ]
+    },
+    {
+      "id": "exp.recommend", "title": {"zh": "推荐与建议", "en": "Recommending and suggesting", "ms": "Mencadang dan menasihati"}, "level": "A2", "audience": "general",
+      "items": [
+        {"zh": "如果您喜欢清淡，可以试试这道菜。", "en": "If you prefer mild flavours, try this dish.", "ms": "Jika anda suka rasa lembut, cuba hidangan ini."},
+        {"zh": "这个季节最适合去海岛。", "en": "This is the best season for the islands.", "ms": "Musim ini paling sesuai untuk pulau."},
+        {"zh": "我建议您早点出发，避开人潮。", "en": "I suggest leaving early to avoid the crowds.", "ms": "Saya cadangkan bertolak awal untuk elak kesesakan."},
+        {"zh": "如果时间有限，可以先看这两个地方。", "en": "With limited time, start with these two places.", "ms": "Jika masa terhad, mulakan dengan dua tempat ini."},
+        {"zh": "这家店的口碑不错，价格也合理。", "en": "This shop has a good reputation and fair prices.", "ms": "Kedai ini reputasinya baik dan harganya berpatutan."},
+        {"zh": "不一定适合每个人，您可以先看看再决定。", "en": "It may not suit everyone; take a look before deciding.", "ms": "Mungkin tidak sesuai untuk semua; lihat dahulu sebelum putus."}
+      ]
+    },
+    {
+      "id": "exp.farewell", "title": {"zh": "送别与祝福", "en": "Farewells and good wishes", "ms": "Perpisahan dan ucapan"}, "level": "A1", "audience": "general",
+      "items": [
+        {"zh": "祝您旅途愉快！", "en": "Have a pleasant trip!", "ms": "Semoga perjalanan anda menyenangkan!"},
+        {"zh": "一路平安，欢迎下次再来。", "en": "Safe travels; we hope to see you again.", "ms": "Semoga selamat sampai; datang lagi lain kali."},
+        {"zh": "谢谢您这几天对我们的照顾。", "en": "Thank you for taking care of us these days.", "ms": "Terima kasih kerana menjaga kami beberapa hari ini."},
+        {"zh": "这是给您的纪念品，请收下。", "en": "This souvenir is for you; please accept it.", "ms": "Cenderamata ini untuk anda; sila terima."},
+        {"zh": "回家以后记得报个平安。", "en": "Let us know when you get home safely.", "ms": "Beritahu kami apabila selamat sampai di rumah."},
+        {"zh": "期待再次见到您，再见！", "en": "Looking forward to seeing you again — goodbye!", "ms": "Harap dapat berjumpa lagi — selamat tinggal!"}
+      ]
+    },
+    {
+      "id": "exp.slang", "title": {"zh": "当地口语", "en": "Everyday local expressions", "ms": "Ungkapan harian tempatan"}, "level": "A2", "audience": "other",
+      "items": [
+        {"zh": "要不要一起吃？", "en": "Want to eat together?", "ms": "Nak makan bersama?"},
+        {"zh": "这个很划算。", "en": "This is good value.", "ms": "Ini berbaloi."},
+        {"zh": "先等一下，我马上回来。", "en": "Wait a moment; I will be right back.", "ms": "Tunggu kejap; saya balik sekejap."},
+        {"zh": "没问题，包在我身上。", "en": "No problem — leave it to me.", "ms": "Tiada masalah — serahkan pada saya."},
+        {"zh": "我们随便走走看看吧。", "en": "Let us just wander around and see.", "ms": "Jom jalan-jalan tengok-tengok."},
+        {"zh": "真的吗？太厉害了！", "en": "Really? That is amazing!", "ms": "Betul ke? Hebatnya!"}
+      ]
+    },
+    {
+      "id": "exp.culture", "title": {"zh": "文化小知识", "en": "Cultural know-how", "ms": "Pengetahuan budaya"}, "level": "A2", "audience": "other",
+      "items": [
+        {"zh": "进入清真寺前请脱鞋。", "en": "Please remove your shoes before entering a mosque.", "ms": "Sila tanggalkan kasut sebelum masuk masjid."},
+        {"zh": "清真寺礼拜时间不对游客开放。", "en": "Mosques are closed to visitors during prayer times.", "ms": "Masjid tidak dibuka kepada pelawat semasa waktu solat."},
+        {"zh": "用右手递东西是当地常见的礼貌。", "en": "Offering items with the right hand is a common courtesy.", "ms": "Memberi barang dengan tangan kanan adalah adab biasa."},
+        {"zh": "在传统文化里，头部被视为神圣。", "en": "In traditional culture, the head is considered sacred.", "ms": "Dalam budaya tradisional, kepala dianggap suci."},
+        {"zh": "开斋节期间，很多家庭会开放门户。", "en": "During Hari Raya, many families hold open houses.", "ms": "Semasa Hari Raya, banyak keluarga mengadakan rumah terbuka."},
+        {"zh": "不同族群有不同的节日与习俗。", "en": "Different communities have their own festivals and customs.", "ms": "Setiap kaum mempunyai perayaan dan adat tersendiri."}
+      ]
+    }
+  ]
+}

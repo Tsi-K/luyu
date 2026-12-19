@@ -541,6 +541,307 @@ def make_report(modules: dict[str, dict], issues: list[dict]) -> str:
     return "\n".join(lines)
 
 
+# ---------------------------------------------------------------------------
+# v0.9.3 内容扩展（独立增量源，与 Excel 基础包合并后再走同一套校验）
+# ---------------------------------------------------------------------------
+ADDON_V093 = ROOT / "content" / "source"
+
+
+def _addon(name: str) -> dict:
+    path = ADDON_V093 / name
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _flat_l10n(raw: dict) -> dict:
+    """把精简编辑稿的 {zh,en,ms} 展开为运行时 L10n 字段并自动注音。"""
+    zh = str(raw.get("zh", "")).strip()
+    return {
+        "zh": zh,
+        "pinyin": str(raw.get("pinyin", "")).strip() or to_pinyin(zh),
+        "en": str(raw.get("en", "")).strip(),
+        "ms": str(raw.get("ms", "")).strip(),
+    }
+
+
+def _title_l10n(raw: dict) -> dict:
+    return _flat_l10n(raw)
+
+
+def _audience_from(raw: dict, default_role_id: str | None = None) -> tuple[str, str | None]:
+    audience = str(raw.get("audience", "")).strip()
+    role_id = str(raw.get("roleId", "") or "").strip() or default_role_id
+    if not audience:
+        audience = "role" if role_id else "general"
+    if audience != "role":
+        role_id = None
+    return audience, role_id
+
+
+def merge_v093_content(
+    expressions: dict,
+    guide: dict,
+    dialogue: dict,
+    oral: dict,
+) -> None:
+    """把 v0.9.3 扩展包并入基础模块，并派生口语题、补齐适用标签。
+
+    扩展源只写中文 + 两语译文，不手写拼音；这里与 Excel 基础内容走完全相同的
+    注音与输出结构。重复运行是幂等的（只在原模块上追加一次）。
+    """
+    exp_addon = _addon("v093_expressions.json")
+    if exp_addon and not any(g["id"] == "exp.phone" for g in expressions["groups"]):
+        by_id = {g["id"]: g for g in expressions["groups"]}
+        for group_id, rows in exp_addon.get("extend", {}).items():
+            group = by_id.get(group_id)
+            if group is None:
+                continue
+            for row in rows:
+                order = len(group["items"]) + 1
+                group["items"].append(
+                    {
+                        "id": f"{group_id}.{order:02d}",
+                        "order": order,
+                        **_flat_l10n(row),
+                        "level": row.get("level") or group.get("level", "A1"),
+                        "translationStatus": "ready" if row.get("en") else "pending",
+                        "sourceRef": "v093:expressions",
+                    }
+                )
+        for raw in exp_addon.get("groups", []):
+            audience, role_id = _audience_from(raw)
+            group = {
+                "id": raw["id"],
+                "board": "expressions",
+                "title": _title_l10n(raw["title"]),
+                "level": raw.get("level", "A1"),
+                "order": len(expressions["groups"]) + 1,
+                "audience": audience,
+                **({"roleId": role_id} if role_id else {}),
+                "items": [],
+            }
+            for row in raw.get("items", []):
+                order = len(group["items"]) + 1
+                group["items"].append(
+                    {
+                        "id": f"{raw['id']}.{order:02d}",
+                        "order": order,
+                        **_flat_l10n(row),
+                        "level": row.get("level") or raw.get("level", "A1"),
+                        "translationStatus": "ready" if row.get("en") else "pending",
+                        "sourceRef": "v093:expressions",
+                    }
+                )
+            expressions["groups"].append(group)
+    for group in expressions["groups"]:
+        audience, role_id = _audience_from(group, group.get("roleId"))
+        group["audience"] = audience
+        if role_id:
+            group["roleId"] = role_id
+        else:
+            group.pop("roleId", None)
+
+    guide_addon = _addon("v093_guides.json")
+    if guide_addon and not any(s["id"] == "gd.petronas" for s in guide["scripts"]):
+        for raw in guide_addon.get("scripts", []):
+            audience, role_id = _audience_from(raw)
+            script = {
+                "id": raw["id"],
+                "kind": raw.get("kind", "attraction"),
+                "city": raw.get("city", ""),
+                "title": _title_l10n(raw["title"]),
+                "order": len(guide["scripts"]) + 1,
+                "level": raw.get("level", "B1"),
+                "mediaId": f"img.{raw['id'].split('.', 1)[-1]}",
+                "keywords": list(raw.get("keywords", [])),
+                "audience": audience,
+                **({"roleId": role_id} if role_id else {}),
+                "sentences": [],
+            }
+            for order, row in enumerate(raw.get("sentences", []), start=1):
+                script["sentences"].append(
+                    {
+                        "id": f"{raw['id']}.p{order}",
+                        "order": order,
+                        **_flat_l10n(row),
+                        "level": raw.get("level", "B1"),
+                        "sourceRef": "v093:guides",
+                    }
+                )
+            guide["scripts"].append(script)
+    # 讲解稿的适用标签：景点讲解归导游/讲解；手艺与风俗作为拓展；其余通用。
+    for script in guide["scripts"]:
+        if "audience" not in script:
+            if script["id"] in {"gd.gasing", "gd.kris"} or script.get("kind") == "craft":
+                script["audience"], script["roleId"] = "other", None
+            elif script.get("kind") == "attraction":
+                script["audience"], script["roleId"] = "role", "guide"
+            else:
+                script["audience"], script["roleId"] = "general", None
+        elif script["audience"] == "role" and not script.get("roleId"):
+            script["roleId"] = "guide"
+        if not script.get("roleId"):
+            script.pop("roleId", None)
+
+    dialogue_addon = _addon("v093_dialogues.json")
+    new_scene_ids: list[str] = []
+    if dialogue_addon and not any(s["id"] == "dlg.luggage" for s in dialogue["scenes"]):
+        for raw in dialogue_addon.get("scenes", []):
+            audience, role_id = _audience_from(raw)
+            scene = {
+                "id": raw["id"],
+                "topic": raw["topic"],
+                "title": _title_l10n(raw["title"]),
+                "order": len(dialogue["scenes"]) + 1,
+                "level": raw.get("level", "A2"),
+                "audience": audience,
+                **({"roleId": role_id} if role_id else {}),
+                "exchanges": [],
+            }
+            for order, ex in enumerate(raw.get("exchanges", []), start=1):
+                ex_id = f"{raw['id']}.{order:02}"
+                prompt = {
+                    **_flat_l10n(ex["prompt"]),
+                    "order": 1,
+                    "level": scene["level"],
+                    "sourceRef": "v093:dialogues",
+                    "id": f"{ex_id}.q",
+                }
+                answers = []
+                for a_order, ans in enumerate(ex.get("answers", []), start=1):
+                    answers.append(
+                        {
+                            **_flat_l10n(ans),
+                            "order": a_order,
+                            "level": scene["level"],
+                            "sourceRef": "v093:dialogues",
+                            "id": f"{ex_id}.a{a_order}",
+                        }
+                    )
+                scene["exchanges"].append(
+                    {"id": ex_id, "order": order, "prompt": prompt, "answers": answers}
+                )
+            dialogue["scenes"].append(scene)
+            new_scene_ids.append(scene["id"])
+    roles = {
+        "dlg.checkin": "frontdesk",
+        "dlg.room": "housekeeping",
+        "dlg.dining": "fnb",
+        "dlg.shopping": "retail",
+        "dlg.pickup": "guide",
+    }
+    for scene in dialogue["scenes"]:
+        if "audience" not in scene:
+            role_id = roles.get(scene["id"])
+            scene["audience"] = "role" if role_id else "general"
+            if role_id:
+                scene["roleId"] = role_id
+        if not scene.get("roleId"):
+            scene.pop("roleId", None)
+
+    # 口语题由新对话与新讲解稿派生：既避免重复维护，又让「练习」直接长在课程上。
+    oral_addon = _addon("v093_oral.json")
+    if new_scene_ids and not any(t["id"] == "qa.041" for t in oral["tasks"]):
+        new_scenes = [s for s in dialogue["scenes"] if s["id"] in set(new_scene_ids)]
+        for i in range(40):
+            scene = new_scenes[i % len(new_scenes)]
+            ex = scene["exchanges"][i // len(new_scenes)]
+            answer = ex["answers"][0]
+            oral["tasks"].append(
+                {
+                    "id": f"qa.{41 + i:03d}",
+                    "type": "randomQa",
+                    "order": 1,
+                    "prompt": {
+                        **_flat_l10n(ex["prompt"]),
+                    },
+                    "level": scene["level"],
+                    "sampleAnswer": answer["zh"],
+                    "mustInclude": [],
+                    "targetSec": 45,
+                    "draft": False,
+                    "rubric": RUBRIC["randomQa"],
+                    "keywords": [],
+                    "sourceRef": f"v093:{scene['id']}.{ex['id']}",
+                    "audience": scene["audience"],
+                    **({"roleId": scene["roleId"]} if scene.get("roleId") else {}),
+                }
+            )
+        practice_ids = {
+            raw["id"]
+            for raw in guide_addon.get("scripts", [])
+            if raw.get("practice")
+        }
+        for script in guide["scripts"]:
+            if script["id"] not in practice_ids:
+                continue
+            slug = script["id"].split(".", 1)[-1]
+            title = script["title"]
+            prompt_flat = {
+                "zh": f"请用 40 秒介绍{title['zh']}的一个看点。",
+                "en": f"Introduce one highlight of {title['en']} in 40 seconds.",
+                "ms": f"Perkenalkan satu tarikan {title['ms']} dalam 40 saat.",
+            }
+            joined = "".join(s["zh"] for s in script["sentences"])
+            oral["tasks"].append(
+                {
+                    "id": f"gp.{slug}",
+                    "type": "guidePractice",
+                    "order": 1,
+                    "prompt": _flat_l10n(prompt_flat),
+                    "level": script["level"],
+                    "sampleAnswer": joined,
+                    "mustInclude": list(script.get("keywords", [])),
+                    "targetSec": 60,
+                    "draft": False,
+                    "rubric": RUBRIC["guidePractice"],
+                    "keywords": list(script.get("keywords", [])),
+                    "sourceRef": f"v093:{script['id']}",
+                    "audience": script["audience"],
+                    **({"roleId": script["roleId"]} if script.get("roleId") else {}),
+                }
+            )
+    if oral_addon and not any(t["id"] == "itin.d" for t in oral["tasks"]):
+        for raw in oral_addon.get("itineraries", []):
+            oral["tasks"].append(
+                {
+                    "id": raw["id"],
+                    "type": "itinerary",
+                    "order": 1,
+                    "prompt": _flat_l10n(raw["prompt"]),
+                    "level": raw.get("level", "A2"),
+                    "sampleAnswer": raw.get("sampleAnswer", ""),
+                    "mustInclude": [],
+                    "targetSec": 120,
+                    "draft": not bool(raw.get("sampleAnswer")),
+                    "rubric": RUBRIC["itinerary"],
+                    "keywords": [],
+                    "constraints": raw.get("constraints", {}),
+                    "sourceRef": "v093:oral",
+                    "audience": "general",
+                }
+            )
+    # 基础口语题补标签；讲解练习跟同后缀的讲解稿保持一致，其他默认为通用。
+    script_meta = {s["id"]: s for s in guide["scripts"]}
+    for task in oral["tasks"]:
+        if "audience" not in task:
+            if task["type"] == "guidePractice" and task["id"].startswith("gp."):
+                meta = script_meta.get("gd." + task["id"][3:])
+                if meta:
+                    task["audience"] = meta["audience"]
+                    if meta.get("roleId"):
+                        task["roleId"] = meta["roleId"]
+            else:
+                task["audience"] = "general"
+        if not task.get("roleId"):
+            task.pop("roleId", None)
+    counters: dict[str, int] = {}
+    for task in oral["tasks"]:
+        counters[task["type"]] = counters.get(task["type"], 0) + 1
+        task["order"] = counters[task["type"]]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="只校验，不写 JSON")
@@ -559,6 +860,8 @@ def main() -> int:
     profiles = read_profiles(wb)
     oral = build_oral(wb, profiles, issues)
     lexicon = build_lexicon(wb, issues)
+
+    merge_v093_content(expressions, guide, dialogue, oral)
 
     modules = {
         "expressions": expressions,

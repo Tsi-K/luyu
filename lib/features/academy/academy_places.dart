@@ -1,13 +1,14 @@
 import 'academy_models.dart';
+import 'academy_boosters.dart';
 
 /// 南洋通关 · 地点线 5 站：把语言放进目的地文化里。
-/// 每站五步（听、词、句、情境、开口），不做 Boss 关，避免和岗位线重复。
-const List<JourneyNode> kPlaceNodes = <JourneyNode>[
-  _kualaLumpur,
-  _penang,
-  _melaka,
-  _sabah,
-  _sarawak,
+/// 每站七步（听、词、句、情境、开口，加进阶听辨与巩固开口），不做 Boss 关。
+final List<JourneyNode> kPlaceNodes = <JourneyNode>[
+  withAcademyBoosters(_kualaLumpur),
+  withAcademyBoosters(_penang),
+  withAcademyBoosters(_melaka),
+  withAcademyBoosters(_sabah),
+  withAcademyBoosters(_sarawak),
 ];
 
 const JourneyNode _kualaLumpur = JourneyNode(

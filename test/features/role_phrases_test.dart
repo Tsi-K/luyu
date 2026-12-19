@@ -6,6 +6,7 @@ import 'package:luyu/app.dart';
 import 'package:luyu/audio/audio_fake.dart';
 import 'package:luyu/content/content_repository.dart';
 import 'package:luyu/features/courses/courses_page.dart';
+import 'package:luyu/features/role_phrases/role_phrases_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// v0.6.1：等级说明可查、岗位可改，岗位短句有独立入口与内容。
@@ -113,8 +114,25 @@ void main() {
     expect(find.text('A1 · 入门'), findsOneWidget);
     expect(find.text('请跟我走。'), findsWidgets);
     expect(find.text('A2 · 基础'), findsOneWidget);
+    final Finder roleScroll = find
+        .descendant(
+          of: find.byType(RolePhrasesPage),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('B1 · 进阶'),
+      240,
+      scrollable: roleScroll,
+    );
     expect(find.text('B1 · 进阶'), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.text('请跟我走。').first,
+      -240,
+      scrollable: roleScroll,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('请跟我走。').first);
     await tester.pumpAndSettle();
     expect(find.text('听一遍'), findsWidgets);

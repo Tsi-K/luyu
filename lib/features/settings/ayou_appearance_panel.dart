@@ -77,6 +77,65 @@ class AyouAppearanceSettingsPanel extends StatelessWidget {
         ),
         const SizedBox(height: AppSpace.md),
         Container(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.md,
+            AppSpace.xs,
+            AppSpace.xs,
+            AppSpace.xs,
+          ),
+          decoration: BoxDecoration(
+            color: p.surfaceMuted,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      _appearanceText(
+                        context,
+                        '主动气泡提醒',
+                        'Proactive bubble reminders',
+                        'Peringatan gelembung aktif',
+                      ),
+                      style: context.tt.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _appearanceText(
+                        context,
+                        controller.muted
+                            ? '已关闭主动提醒。打开后，阿游会在首页、答错或进入关卡时重新出现；手动点开对话不受影响。'
+                            : '开启时，阿游会在首页、答错或进入关卡时用气泡提醒。关闭只静音气泡，不关闭对话。',
+                        controller.muted
+                            ? 'Proactive tips are off. Turn on to let Ayou pop up on Home, after a miss or on entering a stage; manual chat still works.'
+                            : 'When on, Ayou pops up on Home, after a miss or on entering a stage. Turning it off mutes bubbles only, never chat.',
+                        controller.muted
+                            ? 'Petua aktif dimatikan. Hidupkan semula supaya Ayou muncul di Utama, selepas salah atau semasa memasuki peringkat; sembang manual tetap berfungsi.'
+                            : 'Apabila dihidupkan, Ayou muncul di Utama, selepas tersilap atau semasa memasuki peringkat. Mematikannya hanya menyenyapkan gelembung, bukan sembang.',
+                      ),
+                      style: context.tt.labelSmall?.copyWith(
+                        color: p.inkSecondary,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Switch(
+                key: const ValueKey<String>('settings.ayou.bubbleReminders'),
+                value: !controller.muted,
+                onChanged: (bool value) => controller.setMuted(!value),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpace.sm),
+        Container(
           padding: const EdgeInsets.all(AppSpace.md),
           decoration: BoxDecoration(
             color: p.surfaceMuted,

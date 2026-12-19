@@ -18,15 +18,27 @@ python tools/content_build.py            # 读 content/source/luyu_content.xlsx
 
 | 文件 | 内容 | 条数 |
 | --- | --- | --- |
-| `expressions.json` | 常用表达（问候 / 自我介绍 / 服务用语等 9 组通用 + 7 个岗位各 1 组，共 16 组） | 132（通用 90 + 岗位短句 42） |
-| `guide.json` | 导览讲解（景点 / 美食 / 手工艺 / 服务，按句切分） | 24 篇 / 129 句 |
-| `dialogue.json` | 情景对话（问路 / 付款 / 时间 / 用餐 / 入住 / 房间 / 餐饮 / 购物 / 接机 / 打车 / 就医 / 银行） | 12 场景 / 60 回合，44 组一问多答 |
-| `oral.json` | 口语任务：随机问答 40、讲解练习 20、行程规划 3 | 63 |
+| `expressions.json` | 常用表达（10 个基础通用 + 7 个岗位各 1 组 + 2 个「其他」 + 9 个 v0.9.3 新增通用组，共 28 组） | 264（通用 168 + 岗位 84 + 其他 12） |
+| `guide.json` | 导览讲解（景点 / 美食 / 手工艺 / 服务，按句切分；48 篇都有专属图片） | 48 篇 / 258 句 |
+| `dialogue.json` | 情景对话（原 12 个 + 寄存 / 票务 / 行程 / 设施 / 洗衣 / 维修 / 推荐 / 过敏 / 议价 / 退款 / 失物 / 天气） | 24 场景 / 120 回合，45 组一问多答 |
+| `oral.json` | 口语任务：随机问答 80、讲解练习 40、行程规划 6 | 126 |
 | `lexicon.json` | 词表（HSK 1–2 词汇 + 讲解关键词），拼音空格分词 | 300 |
-| `media.json` | 媒体清单：`audio` 为内容 ID 到示范音路径的映射（当前 791 条；含学院关卡 26 条）；`images` 为配图映射（当前为空，界面配图按条目标识由代码内映射读取） | — |
+| `media.json` | 媒体清单：`audio` 为内容 ID 到示范音路径的映射（当前 1239 条；含学院核心 26 条 + 加练 26 条）；`images` 为配图映射（当前为空，界面配图按条目标识由代码内映射读取） | — |
 | `manifest.json` | 内容版本号 + 各模块 id 列表（加载校验锚点） | — |
 
-合计 **684 条条目**：四个学习板块共 384 条（132 + 129 + 60 + 63），词表 300 词。构建报告在 `content/report/content_report.md`，当前 `0 错误 / 2 警告`（2 条换汇语境的人民币货币提醒；63 条口语示例答案已补齐）。分批新增语料可用 `python tools/import_v03.py` 幂等合入 xlsx。
+合计 **1068 条条目**：四个学习板块共 768 条（264 + 258 + 120 + 126），词表 300 词。构建报告在 `content/report/content_report.md`，当前 `0 错误 / 2 警告`（2 条换汇语境的人民币货币提醒，沿用基础包；口语示例答案均已补齐）。分批新增语料可用 `python tools/import_v03.py` 幂等合入 xlsx。
+
+### v0.9.3 增量内容源
+
+在保留原 Excel 基础包不动的前提下，0.9.3 扩展内容以独立增量 JSON 放在 `content/source/`，由 `tools/content_build.py` 的 `merge_v093_content()` 合并、自动注音后再走原有校验与报告：
+
+- `v093_expressions.json`：9 个现有通用组各补 2 句、7 个岗位组各补 6 句，并新增 12 个组（10 个通用 + 2 个其他），合计 +132 句。
+- `v093_guides.json`：新增 24 篇 ×5–6 句，共 +129 句；其中 20 篇带 `practice: true`，自动派生 20 道 `gp.*` 讲解练习。
+- `v093_dialogues.json`：新增 12 个话题 ×5 回合；自动按轮转抽取 40 个回合派生 `qa.041`–`qa.080`。
+- `v093_oral.json`：新增 3 个 `itin.d/e/f` 行程规划，含全部约束。
+- 每个表达组 / 对话 / 讲解 / 口语题都有 `audience`（`general` / `role` / `other`）与可选 `roleId`；旧岗位表达组自动归 `role`，新讲解按景点归 `role: guide`、手工与民俗归 `other`。
+- 48 篇讲解与 24 个情景话题的图片映射在 `lib/content/guide_photo.dart` / `scene_photo.dart`；50 张新增图片版权见 `docs/IMAGE_CREDITS_V093.md`。
+- 学院 13 关每关新增 2 步加练（`content/source/v093_academy.json` → `tools/build_academy_boosters.py` → `lib/features/academy/academy_boosters.dart`）；核心步数仍为 73，加练 26 步后总步数 99。`isNodeCleared` 只看核心步，旧存档不会被新加练反锁。
 
 ### 跨板块关系（不写入内容 JSON）
 
@@ -53,7 +65,7 @@ python tools/content_build.py            # 读 content/source/luyu_content.xlsx
   - `A1`：固定问候、自我介绍、单一需求与生存短句；零基础从 A1 启蒙营的拼音、声调和首批词句开始。
   - `A2`：常规事务中带具体信息的短交流，如入住、点餐、购物、问路、求助与简单报修。
   - `B1`：成段讲解、解释理由、处理投诉/过敏/延误等突发、多约束行程规划。
-  当前分布（以重建后的 JSON 为准）：常用表达 132 句 A1 82 / A2 43 / B1 7；情景对话 60 回合 A1 10 / A2 40 / B1 10（答句 104 条 A1 17 / A2 71 / B1 16）；导览讲解 129 句 A2 12 / B1 117（24 篇中 A2 3 篇、B1 21 篇）；口语任务 63 题 A1 21 / A2 21 / B1 21；词表 300 条不标等级。四个板块按 384 条同口径合计 A1 113 / A2 116 / B1 155。
+  v0.9.3 起四个学习板块共 768 条（常用表达 264、讲解 258 句、对话 120 回合、口语 126 题），词表 300 条不标等级；等级与翻译分布以重建后的 JSON 和 `content/report/content_report.md` 为准。扩展增量源、合并顺序与岗位 / 通用 / 其他标签规则见上一节。
   **迁移**：`tools/relevel_v08.py` 保存了逐条显式映射并可幂等重跑；它同时修正了 `exp.service.08/09` 两处把占位人名填进“联系电话/工作地点”的旧模板错误。旧学习档案的 `A0` 在读取时并入 `A1`，`A1/A2/B1` 不变。
   界面统一显示 `A1 · 入门 / A2 · 基础 / B1 · 进阶`（`lib/core/proficiency.dart` 的 `CefrLevel` 与 `lib/core/level_guide.dart`）；
   引导页、档案编辑、个人页与课程页的「查看等级标准」弹层说明来源与边界。等级用于筛选、提示与分组展示，不参与评分或解锁。
@@ -123,8 +135,8 @@ python tools/tts_build.py --force --provider edge
 
 ## 已知缺口
 
-1. 2 条警告：银行为换汇语境的「人民币」货币警告（口径统一为 RM）；63 条口语任务示例答案已补齐，仍待教研人工定稿。
-2. 791 条示范音（内容包 765 + 学院关卡 26）是 Edge TTS 演示版，音质仅供内测；正式发布前按 `MATERIALS.md` 第 2 节替换。
-3. 讲解配图 10 张 + 情景对话场景配图 12 张均来自 Wikimedia Commons（CC0 / CC BY / CC BY-SA），逐张出处见 `docs/IMAGE_CREDITS.md`；另有 14 篇新讲解暂无专题配图。
+1. 2 条警告：沿用基础包的两条换汇语境「人民币」货币提醒（口径统一为 RM）；口语任务示例答案均已补齐，仍待教研人工定稿。
+2. 1239 条示范音（内容包 1187 + 学院核心 26 + 加练 26）是 Edge TTS 演示版，音质仅供内测；正式发布前按 `MATERIALS.md` 第 2 节替换。
+3. 讲解配图 48 张 + 情景对话场景配图 24 张（共 72 张）均来自 Wikimedia Commons（CC0 / CC BY / CC BY-SA）；原 22 张出处见 `docs/IMAGE_CREDITS.md`，v0.9.3 新增 50 张逐张记录在 `docs/IMAGE_CREDITS_V093.md`；全部讲解与情景话题均有配图。
 4. 讲解未覆盖所有州属；诗巫、怡保等城市尚未入库。
 5. 「南洋通关 · 阿游伴学」的关卡、角色扮演、文化桥与启蒙营内容位于 `lib/features/academy/` 的纯 Dart 目录文件；经典交班台的 3 张值班卡、回应话块与交接单字段位于 `lib/features/handover/shift_catalog.dart`。它们独立于 Excel 内容包，不计入 684 条与校验报告；若后续扩为大规模正式内容，可再拆出 schema 纳入 `content_build.py`。

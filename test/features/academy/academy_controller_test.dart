@@ -11,7 +11,7 @@ import 'package:luyu/features/academy/roleplay_catalog.dart';
 
 void main() {
   group('内容目录完整性', () {
-    test('岗位线 8 关 × 6 步，地点线 5 站，id 全局唯一', () {
+    test('岗位线 8 关 × 8 步，地点线 5 站 × 7 步，id 全局唯一', () {
       expect(kJobNodes, hasLength(8));
       expect(kPlaceNodes, hasLength(5));
       expect(
@@ -28,14 +28,30 @@ void main() {
         expect(nodeIds.add(node.id), isTrue, reason: node.id);
         expect(node.stages, isNotEmpty);
         if (node.track == JourneyTrack.job) {
-          expect(node.stages, hasLength(6), reason: node.id);
+          expect(node.stages, hasLength(8), reason: node.id);
           expect(
-            node.stages.map((JourneyStage s) => s.kind).toList(),
+            node.stages.take(6).map((JourneyStage s) => s.kind).toList(),
             JourneyStageKind.values,
             reason: '岗位线每一关都应按听辨→词汇→拼句→对话→语音→Boss 排列',
           );
+          expect(
+            node.stages.skip(6).map((JourneyStage s) => s.kind).toList(),
+            <JourneyStageKind>[
+              JourneyStageKind.listening,
+              JourneyStageKind.speaking,
+            ],
+            reason: '每关追加进阶听辨与巩固开口',
+          );
         } else {
-          expect(node.stages, hasLength(5), reason: node.id);
+          expect(node.stages, hasLength(7), reason: node.id);
+          expect(
+            node.stages.skip(5).map((JourneyStage s) => s.kind).toList(),
+            <JourneyStageKind>[
+              JourneyStageKind.listening,
+              JourneyStageKind.speaking,
+            ],
+            reason: '每站追加进阶听辨与巩固开口',
+          );
         }
         for (final JourneyStage s in node.stages) {
           expect(stageIds.add(s.id), isTrue, reason: s.id);
@@ -78,7 +94,8 @@ void main() {
         }
       }
       expect(nodeIds, hasLength(13));
-      expect(stageIds.length, 8 * 6 + 5 * 5);
+      expect(stageIds.length, 8 * 8 + 5 * 7,
+          reason: '13 个核心关卡的 73 步 + 每关 2 步加练，共 99 步');
     });
 
     test('角色扮演 6 剧本覆盖 5 种游客类型，每个回应五维打分 0–2', () {

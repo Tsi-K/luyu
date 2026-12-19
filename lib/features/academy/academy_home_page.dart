@@ -7,6 +7,7 @@ import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/section_header.dart';
 import '../handover/ayou_companion.dart' show AyouMascot;
 import 'academy_catalog.dart';
@@ -46,6 +47,13 @@ class AcademyHomePage extends StatelessWidget {
       embedded: embedded,
       children: <Widget>[
         _HeroCard(controller: c, advice: advice),
+        const SizedBox(height: AppSpace.md),
+        PurposeNote(academyText(
+          context,
+          '这一页负责安排闯关：从「继续闯关」接着练，完成阿游的每日任务，或在双线通关图里选下一站；下面的其他练法用于角色扮演、文化礼仪、错题回炉和零基础启蒙。',
+          en: 'This page organises your challenges: continue where you stopped, finish Ayou’s daily tasks or choose a stop on the dual-track map. The extra practice below covers role play, culture, review and beginner foundations.',
+          ms: 'Halaman ini mengatur cabaran anda: teruskan latihan, selesaikan tugas harian Ayou atau pilih perhentian pada peta dua laluan. Latihan di bawah merangkumi main peranan, budaya, ulang kaji dan asas pemula.',
+        )),
         const SizedBox(height: AppSpace.xl),
         _DailyCard(controller: c),
         const SizedBox(height: AppSpace.x2l),

@@ -28,6 +28,7 @@ import '../features/practice/random_qa_page.dart';
 import '../features/profile/profile_page.dart';
 import '../features/role_phrases/role_phrases_page.dart';
 import '../features/settings/settings_page.dart';
+import '../features/settings/asr_models_page.dart';
 import '../features/progress/progress_page.dart';
 import '../features/shell/app_shell.dart';
 import 'onboarding_store.dart';
@@ -134,6 +135,13 @@ class Routes {
 
   static Future<void> openSettings(BuildContext context) {
     return Navigator.of(context).push<void>(settingsRoute());
+  }
+
+  /// 语音模型专页：听示范不需要模型；口语评分所需的离线识别模型在这里下载。
+  static Future<void> openAsrModels(BuildContext context) {
+    return Navigator.of(context).push<void>(
+      _material<void>(const AsrModelsPage(), 'speech-models'),
+    );
   }
 
   /// 设置页路由：供没有 Navigator 祖先上下文的全局浮层使用。

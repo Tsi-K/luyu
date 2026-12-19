@@ -13,6 +13,8 @@ import 'package:luyu/core/app_scope.dart';
 import 'package:luyu/design/app_theme.dart';
 import 'package:luyu/design/tokens.dart';
 import 'package:luyu/design/widgets/playing_bars.dart';
+import 'package:luyu/content/scene_photo.dart';
+import 'package:luyu/design/widgets/character_avatar.dart';
 import 'package:luyu/features/detail/content_detail_page.dart';
 
 /// 场景课对话气泡的布局回归（0.8.1）：
@@ -242,6 +244,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('情景对话有真实环境头图、手绘双方头像与用途小字', (
+    WidgetTester tester,
+  ) async {
+    final DialogueScene scene = await loadDining(tester, 390, height: 5000);
+    await pumpDialogue(tester, scene: scene, player: FakeSpeechPlayer());
+    expect(find.byKey(const ValueKey<String>('detail.dialogueHero')),
+        findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('detail.dialogueHero')),
+        matching: find.byType(ScenePhoto),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(CharacterAvatar), findsWidgets);
+    expect(find.byKey(const ValueKey<String>('detail.avatar.guest')),
+        findsWidgets);
+    expect(find.byKey(const ValueKey<String>('detail.avatar.guide')),
+        findsWidgets);
+    expect(find.textContaining('这一课练「餐厅点单」'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('英文界面切换答句：标签与选项走英文，点击仍按所选音频播放', (
     WidgetTester tester,
   ) async {
@@ -262,9 +287,11 @@ void main() {
     );
     await tester.pump();
     expect(find.text(scene.exchanges.first.answers[1].text.zh), findsOneWidget);
-    await tester.tap(
-      find.byKey(const ValueKey<String>('detail.bubble.dlg.dining.01.a2')),
-    );
+    final Finder secondAnswer =
+        find.byKey(const ValueKey<String>('detail.bubble.dlg.dining.01.a2'));
+    await tester.ensureVisible(secondAnswer);
+    await tester.pumpAndSettle();
+    await tester.tap(secondAnswer);
     await tester.pumpAndSettle();
     expect(player.playedAssets, contains('assets/audio/dlg_dining_01_a2.mp3'));
     expect(tester.takeException(), isNull);

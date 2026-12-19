@@ -5,7 +5,9 @@ import 'package:luyu/audio/audio_fake.dart';
 import 'package:luyu/audio/audio_scope.dart';
 import 'package:luyu/core/app_language.dart';
 import 'package:luyu/core/app_scope.dart';
+import 'package:luyu/design/widgets/asr_model_reminder.dart';
 import 'package:luyu/features/practice/widgets/practice_recorder.dart';
+import 'package:luyu/features/settings/asr_models_page.dart';
 import 'package:luyu/features/settings/asr_model_panel.dart';
 
 void main() {
@@ -136,6 +138,11 @@ void main() {
     expect(find.text('轻量模型 · Paraformer'), findsOneWidget);
     expect(find.text('高精度模型 · SenseVoice'), findsOneWidget);
     expect(find.text('未下载'), findsNWidgets(2));
+    expect(find.text('当前使用'), findsNothing,
+        reason: '未下载的模型只是已选偏好，不能显示为使用中');
+    expect(find.text('已选 · 待下载'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('asr.model.bundleNote')),
+        findsOneWidget);
 
     await tester.tap(find.text('下载并使用').first);
     await tester.pump();
@@ -146,13 +153,37 @@ void main() {
     expect(recognizer.selectedModelId, defaultAsrModelId);
     expect(find.text('已下载'), findsOneWidget);
     expect(find.text('当前使用'), findsOneWidget);
+    expect(find.text('已选 · 待下载'), findsNothing);
     expect(find.text('重新下载'), findsOneWidget);
     expect(find.text('删除模型'), findsOneWidget);
 
     await tester.tap(find.text('删除模型'));
     await tester.pumpAndSettle();
     expect(find.text('已下载'), findsNothing);
+    expect(find.text('已选 · 待下载'), findsOneWidget);
     expect(find.textContaining('还没有下载识别模型'), findsOneWidget);
+  });
+
+  testWidgets('无模型练习提醒说明影响，并可直达语音模型下载页', (WidgetTester tester) async {
+    final FakeClipRecognizer recognizer =
+        FakeClipRecognizer(installed: const <String>[]);
+    await tester.pumpWidget(wrap(
+      recorder: FakeRecorder(),
+      recognizer: recognizer,
+      child: const AsrModelReminder(),
+    ));
+    await tester.pump();
+    expect(find.byKey(const ValueKey<String>('asr.reminder')),
+        findsOneWidget);
+    expect(find.textContaining('仍可听示范、录音回放和自评'), findsOneWidget);
+    await tester.tap(
+      find.byKey(const ValueKey<String>('asr.reminder.action')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AsrModelsPage), findsOneWidget);
+    expect(find.text('离线识别模型'), findsOneWidget);
+    expect(find.text('下载并使用'), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('设置里的离线模型面板：下载失败显示原因且不标记已下载', (WidgetTester tester) async {

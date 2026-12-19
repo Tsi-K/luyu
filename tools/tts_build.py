@@ -118,19 +118,23 @@ def collect_academy_lines() -> list[dict]:
     """从学院关卡数据里提取 ttsText（听辨门）与 speaking.targetZh（语音挑战）。"""
     lines: list[dict] = []
     academy = ROOT / "lib" / "features" / "academy"
-    for name in ("academy_catalog.dart", "academy_places.dart"):
+    for name in ("academy_catalog.dart", "academy_places.dart", "academy_boosters.dart"):
         source = (academy / name).read_text(encoding="utf-8")
         for chunk in source.split("JourneyStage(")[1:]:
-            id_match = re.search(r"id:\s*'([^']+)'", chunk)
+            id_match = re.search(r"""id:\s*['"]([^'"]+)['"]""", chunk)
             if id_match is None:
                 continue
             audio_id = f"academy.{id_match.group(1)}"
-            tts_match = re.search(r"ttsText:\s*'((?:\\.|[^'])*)'", chunk)
+            tts_match = re.search(
+                r"""ttsText:\s*(?:'((?:\\.|[^'])*)'|"((?:\\.|[^"])*)")""",
+                chunk,
+            )
             if tts_match is not None:
+                raw_text = tts_match.group(1) if tts_match.group(1) is not None else tts_match.group(2)
                 lines.append(
                     dict(
                         id=audio_id,
-                        text=_dart_string(tts_match.group(1)),
+                        text=_dart_string(raw_text),
                         voice=VOICE_WOMAN,
                         rate=RATE_ACADEMY,
                     )
@@ -138,13 +142,19 @@ def collect_academy_lines() -> list[dict]:
             if "speaking: SpeakingTask(" in chunk:
                 speaking = chunk.split("speaking: SpeakingTask(", 1)[1]
                 target_match = re.search(
-                    r"targetZh:\s*'((?:\\.|[^'])*)'", speaking
+                    r"""targetZh:\s*(?:'((?:\\.|[^'])*)'|"((?:\\.|[^"])*)")""",
+                    speaking,
                 )
                 if target_match is not None:
+                    raw_target = (
+                        target_match.group(1)
+                        if target_match.group(1) is not None
+                        else target_match.group(2)
+                    )
                     lines.append(
                         dict(
                             id=audio_id,
-                            text=_dart_string(target_match.group(1)),
+                            text=_dart_string(raw_target),
                             voice=VOICE_WOMAN,
                             rate=RATE_ACADEMY,
                         )

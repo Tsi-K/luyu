@@ -16,6 +16,7 @@ import '../../content/content_repository.dart';
 import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/asr_status_line.dart';
+import '../../design/widgets/asr_model_reminder.dart';
 import '../../design/widgets/playing_bars.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/speech_playback_toggle.dart';
@@ -659,6 +660,10 @@ class _FollowReadBarState extends State<FollowReadBar>
     );
 
     final List<Widget> children = <Widget>[
+      if (!widget.dense) ...<Widget>[
+        const AsrModelReminder(compact: true),
+        const SizedBox(height: AppSpace.sm),
+      ],
       if (widget.showTarget)
         Row(
           children: <Widget>[

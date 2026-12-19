@@ -6,6 +6,7 @@ import 'package:luyu/app.dart';
 import 'package:luyu/audio/audio_fake.dart';
 import 'package:luyu/content/content_repository.dart';
 import 'package:luyu/features/courses/courses_page.dart';
+import 'package:luyu/features/courses/scenario_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 岗位场景：四个岗位入口，每岗三个场景，点开就是真实对话。
@@ -28,7 +29,7 @@ Widget _app() {
 }
 
 void main() {
-  testWidgets('四类岗位各三个场景，点进的是真实对话页', (WidgetTester tester) async {
+  testWidgets('四类岗位覆盖 24 个场景，点进的是真实对话页', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(420, 880);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -55,22 +56,33 @@ void main() {
 
     expect(find.text('导游 / 领队'), findsOneWidget);
     expect(find.text('酒店 / 民宿'), findsOneWidget);
-    expect(find.text('餐厅 / 零售'), findsOneWidget);
     expect(find.text('导游接机'), findsOneWidget);
+    final Finder scenarioScroll = find
+        .descendant(
+          of: find.byType(ScenarioPage),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('餐厅 / 零售'),
+      240,
+      scrollable: scenarioScroll,
+    );
+    expect(find.text('餐厅 / 零售'), findsOneWidget);
 
-    await tester.dragUntilVisible(
+    await tester.scrollUntilVisible(
       find.text('应急与生活'),
-      find.byType(ListView),
-      const Offset(0, -200),
+      240,
+      scrollable: scenarioScroll,
     );
     await tester.pumpAndSettle();
     expect(find.text('应急与生活'), findsOneWidget);
     expect(find.text('打车出行'), findsWidgets);
 
-    await tester.dragUntilVisible(
+    await tester.scrollUntilVisible(
       find.text('导游接机'),
-      find.byType(ListView),
-      const Offset(0, 300),
+      -260,
+      scrollable: scenarioScroll,
     );
     await tester.pumpAndSettle();
 

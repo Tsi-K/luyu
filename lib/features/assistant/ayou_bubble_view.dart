@@ -113,12 +113,14 @@ class AyouBubbleView extends StatelessWidget {
               if (bubble.showMute)
                 _AyouBubbleIconButton(
                   key: const ValueKey<String>('ayou.bubble.mute'),
-                  icon: Icons.notifications_off_outlined,
+                  icon: bubble.muted
+                      ? Icons.notifications_active_outlined
+                      : Icons.notifications_off_outlined,
                   tooltip: _bubbleText(
                     context,
-                    '先不提醒',
-                    'Mute reminders',
-                    'Senyapkan peringatan',
+                    bubble.muted ? '恢复气泡提醒' : '先不提醒',
+                    bubble.muted ? 'Turn bubble reminders back on' : 'Mute reminders',
+                    bubble.muted ? 'Hidupkan semula peringatan' : 'Senyapkan peringatan',
                   ),
                   onTap: onMute,
                 ),

@@ -1,0 +1,301 @@
+{
+  "scripts": [
+    {
+      "id": "gd.petronas", "kind": "attraction", "city": "吉隆坡", "level": "A2", "audience": "general", "practice": true,
+      "title": {"zh": "国油双峰塔", "en": "Petronas Twin Towers", "ms": "Menara Berkembar Petronas"},
+      "keywords": ["国油双峰塔", "四百五十二米", "空中天桥", "晚上灯光"],
+      "sentences": [
+        {"zh": "欢迎来到吉隆坡市中心，眼前这座银色的建筑就是国油双峰塔。", "en": "Welcome to central Kuala Lumpur. The silver building in front of you is the Petronas Twin Towers.", "ms": "Selamat datang ke pusat bandar Kuala Lumpur. Bangunan perak di hadapan anda ialah Menara Berkembar Petronas."},
+        {"zh": "两座塔楼高四百五十二米，曾经是世界上最高的建筑。", "en": "The two towers are 452 metres tall and were once the tallest buildings in the world.", "ms": "Dua menara ini setinggi 452 meter dan pernah menjadi bangunan tertinggi di dunia."},
+        {"zh": "塔身的设计融入了伊斯兰几何图案，看起来像两座闪亮的宝石。", "en": "The design uses Islamic geometric patterns, making the towers look like two shining gems.", "ms": "Reka bentuknya menggunakan corak geometri Islam, menjadikan menara ini seperti dua permata berkilau."},
+        {"zh": "两塔之间的空中天桥在四十一层和四十二层，把两座楼连在一起。", "en": "The skybridge on floors 41 and 42 connects the two towers.", "ms": "Jambatan udara di tingkat 41 dan 42 menghubungkan kedua-dua menara."},
+        {"zh": "晚上灯光亮起，整座塔倒映在喷泉池里，非常适合拍照。", "en": "At night the towers are lit up and reflected in the fountain pool — a great spot for photos.", "ms": "Pada waktu malam menara diterangi dan terpantul di kolam pancuran — tempat yang baik untuk bergambar."},
+        {"zh": "我们在前面的广场停留二十分钟，记得留意随身物品。", "en": "We will stop at the plaza ahead for twenty minutes; please keep an eye on your belongings.", "ms": "Kita akan berhenti di dataran hadapan selama dua puluh minit; jaga barang anda."}
+      ]
+    },
+    {
+      "id": "gd.batucaves", "kind": "attraction", "city": "吉隆坡", "level": "A2", "audience": "role", "roleId": "guide", "practice": true,
+      "title": {"zh": "黑风洞", "en": "Batu Caves", "ms": "Batu Caves"},
+      "keywords": ["黑风洞", "金色神像", "彩色台阶", "猴子"],
+      "sentences": [
+        {"zh": "我们现在来到吉隆坡北边的黑风洞。", "en": "We are now at Batu Caves, north of Kuala Lumpur.", "ms": "Sekarang kita berada di Batu Caves, utara Kuala Lumpur."},
+        {"zh": "入口处最显眼的是那尊金色的穆鲁干神像，高约四十二米。", "en": "The most striking feature at the entrance is the golden statue of Lord Murugan, about 42 metres tall.", "ms": "Tarikan utama di pintu masuk ialah patung emas Dewa Murugan yang setinggi kira-kira 42 meter."},
+        {"zh": "游客要爬两百七十二级彩色台阶，才能到达上面的神庙。", "en": "Visitors climb 272 brightly painted steps to reach the temple caves above.", "ms": "Pelawat perlu mendaki 272 anak tangga berwarna-warni untuk sampai ke kuil di atas."},
+        {"zh": "这里的石灰岩洞穴据说已经有四亿年的历史。", "en": "These limestone caves are said to be around 400 million years old.", "ms": "Gua batu kapur ini dikatakan berusia kira-kira 400 juta tahun."},
+        {"zh": "台阶上常有猴子，请不要喂食，也要看好眼镜和手机。", "en": "Monkeys often appear on the steps; do not feed them and keep your glasses and phone safe.", "ms": "Monyet sering muncul di tangga; jangan beri makan dan jaga cermin mata serta telefon anda."}
+      ]
+    },
+    {
+      "id": "gd.putrajaya", "kind": "attraction", "city": "吉隆坡", "level": "A2", "audience": "general", "practice": true,
+      "title": {"zh": "布城粉红清真寺", "en": "Putra Mosque, Putrajaya", "ms": "Masjid Putra, Putrajaya"},
+      "keywords": ["布城", "粉红清真寺", "湖边", "头巾"],
+      "sentences": [
+        {"zh": "布城是马来西亚的行政中心，离吉隆坡大约半小时车程。", "en": "Putrajaya is Malaysia’s administrative centre, about half an hour from Kuala Lumpur by car.", "ms": "Putrajaya ialah pusat pentadbiran Malaysia, kira-kira setengah jam memandu dari Kuala Lumpur."},
+        {"zh": "我们眼前的粉红清真寺，官方名称是布特拉清真寺。", "en": "The Pink Mosque in front of us is officially called the Putra Mosque.", "ms": "Masjid Merah Jambu di hadapan kita dinamakan secara rasmi Masjid Putra."},
+        {"zh": "它建在湖边上，粉红色的圆顶和宣礼塔在阳光下非常醒目。", "en": "It stands by the lake, and its pink dome and minaret stand out in the sunlight.", "ms": "Ia terletak di tepi tasik, dan kubah serta menara merah jambunya menonjol di bawah cahaya matahari."},
+        {"zh": "清真寺内部可以容纳上万人同时礼拜。", "en": "The prayer hall can hold more than ten thousand worshippers at once.", "ms": "Dewan solatnya boleh memuatkan lebih sepuluh ribu jemaah pada satu masa."},
+        {"zh": "游客入内要穿长袖长裤，女性需要领取头巾，并且脱鞋参观。", "en": "Visitors wear long sleeves and trousers, women borrow a headscarf, and everyone removes their shoes.", "ms": "Pelawat memakai baju berlengan panjang dan seluar panjang, wanita meminjam tudung, dan semua menanggalkan kasut."},
+        {"zh": "礼拜时间清真寺会暂停对游客开放，请先看门口的告示。", "en": "The mosque pauses visitor entry at prayer times; check the notice at the entrance first.", "ms": "Masjid menutup lawatan pelawat semasa waktu solat; semak notis di pintu masuk dahulu."}
+      ]
+    },
+    {
+      "id": "gd.penanghill", "kind": "attraction", "city": "槟城", "level": "A2", "audience": "role", "roleId": "guide", "practice": true,
+      "title": {"zh": "升旗山", "en": "Penang Hill", "ms": "Bukit Bendera"},
+      "keywords": ["升旗山", "缆车", "观景台", "上午"],
+      "sentences": [
+        {"zh": "升旗山是槟城人周末避暑的地方，山顶比市区凉快很多。", "en": "Penang Hill is a weekend escape for locals; the top is much cooler than the city.", "ms": "Bukit Bendera ialah tempat berehat hujung minggu penduduk tempatan; puncaknya jauh lebih sejuk daripada bandar."},
+        {"zh": "我们可以坐缆车上山，全程大约十分钟。", "en": "We can take the funicular up; the ride takes about ten minutes.", "ms": "Kita boleh menaiki funikular; perjalanan mengambil masa kira-kira sepuluh minit."},
+        {"zh": "山顶的观景台能看到乔治市、槟威大桥和远处的海。", "en": "From the viewing deck you can see George Town, the Penang Bridge and the sea beyond.", "ms": "Dari dek pandangan anda dapat melihat George Town, Jambatan Pulau Pinang dan laut di kejauhan."},
+        {"zh": "山上有百年历史的缆车轨道和殖民时期的老别墅。", "en": "The hill has a century-old funicular track and old colonial bungalows.", "ms": "Bukit ini mempunyai landasan funikular berusia seabad dan banglo kolonial lama."},
+        {"zh": "下午山上容易起雾，如果想看清风景，建议上午来。", "en": "Afternoons are often misty; come in the morning if you want a clear view.", "ms": "Petang sering berkabus; datang pagi jika mahu pemandangan yang jelas."},
+        {"zh": "上山前请先看天气，雷雨时缆车可能会暂停服务。", "en": "Check the weather before heading up; the funicular may pause during thunderstorms.", "ms": "Semak cuaca sebelum naik; funikular mungkin berhenti semasa ribut petir."}
+      ]
+    },
+    {
+      "id": "gd.langkawi", "kind": "attraction", "city": "吉打", "level": "A2", "audience": "general", "practice": true,
+      "title": {"zh": "兰卡威天空之桥", "en": "Langkawi Sky Bridge", "ms": "Jambatan Langit Langkawi"},
+      "keywords": ["兰卡威", "天空之桥", "缆车", "安达曼海"],
+      "sentences": [
+        {"zh": "兰卡威是马来西亚西北部的一个群岛，以海岛和地质公园闻名。", "en": "Langkawi is an archipelago in north-western Malaysia, known for its islands and geopark.", "ms": "Langkawi ialah gugusan pulau di barat laut Malaysia, terkenal dengan pulau dan geoparknya."},
+        {"zh": "天空之桥建在六百多米高的山顶，全长大约一百二十五米。", "en": "The Sky Bridge sits on a peak over 600 metres high and is about 125 metres long.", "ms": "Jambatan Langit terletak di puncak setinggi lebih 600 meter dan panjangnya kira-kira 125 meter."},
+        {"zh": "桥面是弯的，走在上面可以看到安达曼海和周围的岛屿。", "en": "The walkway curves, giving views of the Andaman Sea and nearby islands.", "ms": "Laluannya melengkung, menghadap Laut Andaman dan pulau-pulau berdekatan."},
+        {"zh": "游客可以搭缆车上山，再走一小段路到桥上。", "en": "Visitors take the cable car up, then walk a short way to the bridge.", "ms": "Pelawat menaiki kereta kabel, kemudian berjalan sedikit ke jambatan."},
+        {"zh": "遇到大风或雷雨，桥和缆车会暂时关闭，出发前要先确认。", "en": "The bridge and cable car close temporarily in strong wind or storms, so check before you go.", "ms": "Jambatan dan kereta kabel ditutup sementara semasa angin kuat atau ribut, jadi semak dahulu."}
+      ]
+    },
+    {
+      "id": "gd.cameron", "kind": "attraction", "city": "彭亨", "level": "A2", "audience": "general", "practice": true,
+      "title": {"zh": "金马仑高原", "en": "Cameron Highlands", "ms": "Tanah Tinggi Cameron"},
+      "keywords": ["金马仑高原", "茶园", "茶厂", "薄外套"],
+      "sentences": [
+        {"zh": "金马仑高原在彭亨州的山上，海拔一千多米，气候凉爽。", "en": "Cameron Highlands sits over 1,000 metres up in Pahang and has a cool climate.", "ms": "Tanah Tinggi Cameron terletak lebih 1,000 meter di Pahang dan beriklim sejuk."},
+        {"zh": "这里最有名的是层层叠叠的茶园，绿色山坡一眼望不到边。", "en": "It is best known for layered tea plantations whose green slopes stretch into the distance.", "ms": "Ia terkenal dengan ladang teh bertingkat yang lereng hijaunya terbentang jauh."},
+        {"zh": "游客可以参观茶厂，了解采茶、烘焙和制茶的过程。", "en": "Visitors can tour a tea factory and learn how leaves are picked, roasted and processed.", "ms": "Pelawat boleh melawat kilang teh dan mempelajari cara daun dipetik, dipanggang dan diproses."},
+        {"zh": "山上也种了很多蔬菜、草莓和鲜花。", "en": "The highlands also grow plenty of vegetables, strawberries and flowers.", "ms": "Tanah tinggi ini juga menanam banyak sayur, strawberi dan bunga."},
+        {"zh": "周末山路容易堵车，建议平日出发，并带一件薄外套。", "en": "Mountain roads get busy at weekends; travel on a weekday and bring a light jacket.", "ms": "Jalan bukit sibuk pada hujung minggu; pergi pada hari biasa dan bawa jaket nipis."},
+        {"zh": "茶园多在傍晚起雾，想拍清楚山坡的话，早上光线最好。", "en": "Tea estates often mist over in the evening; morning light is best for photographing the slopes.", "ms": "Ladang teh sering berkabus pada petang; cahaya pagi paling baik untuk merakam lerengnya."}
+      ]
+    },
+    {
+      "id": "gd.tioman", "kind": "attraction", "city": "彭亨", "level": "A2", "audience": "general", "practice": true,
+      "title": {"zh": "刁曼岛", "en": "Tioman Island", "ms": "Pulau Tioman"},
+      "keywords": ["刁曼岛", "东海岸", "浮潜", "季风"],
+      "sentences": [
+        {"zh": "刁曼岛在马来西亚半岛的东海岸，坐船大约一到两个小时。", "en": "Tioman lies off Malaysia’s east coast, about one to two hours away by boat.", "ms": "Tioman terletak di luar pantai timur Semenanjung Malaysia, kira-kira satu hingga dua jam dengan bot."},
+        {"zh": "岛周围的海水很清，能看到珊瑚和五颜六色的鱼。", "en": "The water around the island is clear, with coral and colourful fish in view.", "ms": "Air di sekitar pulau ini jernih, dengan terumbu karang dan ikan berwarna-warni kelihatan."},
+        {"zh": "这里适合浮潜、潜水和在海边慢慢散步。", "en": "It is a good place for snorkelling, diving and slow walks by the sea.", "ms": "Ia sesuai untuk snorkel, menyelam dan berjalan santai di tepi laut."},
+        {"zh": "岛上的住宿多集中在几个小海滩，晚上很安静。", "en": "Most places to stay cluster around a few small beaches, and nights are quiet.", "ms": "Kebanyakan penginapan tertumpu di beberapa pantai kecil, dan malamnya tenang."},
+        {"zh": "季风季节风浪较大，部分船班和度假村会暂停营业。", "en": "In the monsoon season the sea is rough and some boats and resorts close temporarily.", "ms": "Pada musim tengkujuh laut bergelora dan sesetengah bot serta pusat peranginan tutup sementara."},
+        {"zh": "岛上的垃圾要自己带走，浮潜时也不要踩踏珊瑚。", "en": "Take your rubbish back with you and never stand on coral while snorkelling.", "ms": "Bawa balik sampah anda dan jangan memijak karang semasa snorkel."}
+      ]
+    },
+    {
+      "id": "gd.perhentian", "kind": "attraction", "city": "登嘉楼", "level": "A2", "audience": "general", "practice": true,
+      "title": {"zh": "停泊岛", "en": "Perhentian Islands", "ms": "Pulau Perhentian"},
+      "keywords": ["停泊岛", "白沙滩", "海龟", "季风"],
+      "sentences": [
+        {"zh": "停泊岛位于登嘉楼外海，由大小两座岛组成。", "en": "The Perhentian Islands lie off Terengganu and consist of a large and a small island.", "ms": "Pulau Perhentian terletak di luar Terengganu dan terdiri daripada pulau besar serta kecil."},
+        {"zh": "这里的白沙滩和蓝绿色海水，是许多游客心里的海岛天堂。", "en": "Its white beaches and turquoise water make it an island paradise for many visitors.", "ms": "Pantainya yang putih dan air biru kehijauan menjadikannya syurga pulau bagi ramai pelawat."},
+        {"zh": "你可以在岸边浮潜，也有机会看到海龟。", "en": "You can snorkel off the shore and may even spot sea turtles.", "ms": "Anda boleh snorkel di tepi pantai dan berpeluang melihat penyu."},
+        {"zh": "岛上大多是民宿和小木屋，适合放慢节奏。", "en": "The islands are mostly guesthouses and wooden chalets — ideal for slowing down.", "ms": "Pulau ini kebanyakannya rumah tetamu dan chalet kayu — sesuai untuk berehat perlahan."},
+        {"zh": "每年季风期间，来往岛屿的船只会停航，计划前要查清楚。", "en": "Boats stop running during the yearly monsoon, so check before planning a trip.", "ms": "Bot berhenti beroperasi semasa musim tengkujuh, jadi semak dahulu sebelum merancang."}
+      ]
+    },
+    {
+      "id": "gd.mulu", "kind": "attraction", "city": "砂拉越", "level": "B1", "audience": "general", "practice": true,
+      "title": {"zh": "姆鲁山洞", "en": "Mulu Caves", "ms": "Gua Mulu"},
+      "keywords": ["姆鲁山", "石灰岩洞穴", "砂拉越洞室", "蝙蝠", "向导"],
+      "sentences": [
+        {"zh": "姆鲁山国家公园在砂拉越内陆，要坐小飞机才能到达。", "en": "Gunung Mulu National Park is deep in Sarawak and reached by small plane.", "ms": "Taman Negara Gunung Mulu terletak di pedalaman Sarawak dan dicapai dengan kapal terbang kecil."},
+        {"zh": "这里以巨大的石灰岩洞穴和热带雨林闻名。", "en": "It is famous for vast limestone caves and rainforest.", "ms": "Ia terkenal dengan gua batu kapur yang besar dan hutan hujan tropika."},
+        {"zh": "最著名的是砂拉越洞室，据说可以装下几十架大型客机。", "en": "The best known is the Sarawak Chamber, said to fit dozens of large passenger jets.", "ms": "Yang paling terkenal ialah Sarawak Chamber, dikatakan boleh memuatkan puluhan pesawat penumpang besar."},
+        {"zh": "傍晚在洞口，可以看到成千上万只蝙蝠飞出去觅食。", "en": "At dusk, thousands of bats stream out of the cave mouth to feed.", "ms": "Pada waktu senja, beribu-ribu kelawar keluar dari mulut gua untuk mencari makanan."},
+        {"zh": "参观洞穴需要跟着公园向导，要准备好头灯和防滑鞋。", "en": "Cave visits require a park guide; bring a headlamp and non-slip shoes.", "ms": "Lawatan gua memerlukan pemandu taman; bawa lampu kepala dan kasut tidak licin."},
+        {"zh": "公园里信号很弱，进山前要跟家人朋友说明行程。", "en": "Phone signal is weak in the park; tell family or friends your plans before heading in.", "ms": "Isyarat telefon lemah di dalam taman; beritahu keluarga atau rakan rancangan anda sebelum masuk."}
+      ]
+    },
+    {
+      "id": "gd.kinabalu", "kind": "attraction", "city": "沙巴", "level": "A2", "audience": "general", "practice": true,
+      "title": {"zh": "京那巴鲁山", "en": "Mount Kinabalu", "ms": "Gunung Kinabalu"},
+      "keywords": ["京那巴鲁山", "四千零九十五米", "登山", "向导"],
+      "sentences": [
+        {"zh": "京那巴鲁山位于沙巴，是东南亚著名的高山。", "en": "Mount Kinabalu in Sabah is one of Southeast Asia’s best-known mountains.", "ms": "Gunung Kinabalu di Sabah ialah salah satu gunung terkenal di Asia Tenggara."},
+        {"zh": "它的高度是四千零九十五米，被当地人视为神山。", "en": "At 4,095 metres, it is regarded by locals as a sacred mountain.", "ms": "Setinggi 4,095 meter, ia dianggap gunung suci oleh penduduk tempatan."},
+        {"zh": "登山者通常要用两天，中途会在山上的小屋休息。", "en": "Climbers usually take two days, resting at a mountain hut overnight.", "ms": "Pendaki biasanya mengambil dua hari, bermalam di pondok di gunung."},
+        {"zh": "山顶的日出和云海非常壮观，但清晨气温很低。", "en": "Sunrise and the sea of clouds at the summit are spectacular, but dawn is very cold.", "ms": "Matahari terbit dan lautan awan di puncak sungguh hebat, tetapi waktu subuh sangat sejuk."},
+        {"zh": "登山需要提前登记和聘请向导，也要量力而行。", "en": "Climbing requires advance registration and a guide; know your limits.", "ms": "Pendakian memerlukan pendaftaran awal dan pemandu; kenali had kemampuan anda."},
+        {"zh": "山上天气变化快，请带好雨衣和保暖衣物，并听从向导安排。", "en": "Mountain weather changes fast; bring a raincoat and warm layers, and follow your guide’s instructions.", "ms": "Cuaca gunung cepat berubah; bawa baju hujan dan pakaian hangat, serta ikut arahan pemandu."}
+      ]
+    },
+    {
+      "id": "gd.sepilok", "kind": "attraction", "city": "沙巴", "level": "A2", "audience": "general", "practice": true,
+      "title": {"zh": "西必洛人猿庇护中心", "en": "Sepilok Orangutan Rehabilitation Centre", "ms": "Pusat Pemuliharaan Orang Utan Sepilok"},
+      "keywords": ["西必洛", "红毛猩猩", "观景台", "不要喂食"],
+      "sentences": [
+        {"zh": "西必洛人猿庇护中心在沙巴的山打根附近。", "en": "Sepilok Orangutan Rehabilitation Centre is near Sandakan in Sabah.", "ms": "Pusat Pemuliharaan Orang Utan Sepilok terletak berhampiran Sandakan di Sabah."},
+        {"zh": "这里收留了许多失去家园或受伤的红毛猩猩。", "en": "It takes in many orangutans that have lost their homes or been injured.", "ms": "Ia menerima banyak orang utan yang kehilangan habitat atau cedera."},
+        {"zh": "中心会训练年幼的人猿爬树、找食物，学会回到森林生活。", "en": "Young orangutans learn to climb, find food and return to life in the forest.", "ms": "Orang utan muda dilatih memanjat, mencari makanan dan kembali hidup di hutan."},
+        {"zh": "游客可以在观景台看它们进食，但不要大声喧哗。", "en": "Visitors can watch them feed from the viewing platform, but please keep quiet.", "ms": "Pelawat boleh melihat mereka makan dari dek pandangan, tetapi jangan bising."},
+        {"zh": "请大家不要触摸或喂食人猿，也尽量不用塑料瓶。", "en": "Please do not touch or feed the orangutans, and avoid plastic bottles where possible.", "ms": "Jangan sentuh atau beri makan orang utan, dan elakkan botol plastik."}
+      ]
+    },
+    {
+      "id": "gd.bako", "kind": "attraction", "city": "砂拉越", "level": "A2", "audience": "general", "practice": true,
+      "title": {"zh": "巴哥国家公园", "en": "Bako National Park", "ms": "Taman Negara Bako"},
+      "keywords": ["巴哥国家公园", "红树林", "长鼻猴", "垃圾"],
+      "sentences": [
+        {"zh": "巴哥国家公园在砂拉越古晋附近，是最古老的国家公园之一。", "en": "Bako National Park near Kuching in Sarawak is one of Malaysia’s oldest national parks.", "ms": "Taman Negara Bako berhampiran Kuching, Sarawak ialah salah satu taman negara tertua di Malaysia."},
+        {"zh": "公园里有红树林、白色沙滩和各种奇特的岩石。", "en": "The park has mangroves, white beaches and unusual rock formations.", "ms": "Taman ini mempunyai hutan bakau, pantai putih dan formasi batu yang unik."},
+        {"zh": "这里是长鼻猴和野猪的家，早上或傍晚比较容易看见。", "en": "It is home to proboscis monkeys and wild boars, easier to spot in the morning or evening.", "ms": "Ia menjadi rumah monyet belanda dan babi hutan, lebih mudah dilihat pada pagi atau petang."},
+        {"zh": "进入公园要搭船，栈道上也要注意脚下和头顶的树枝。", "en": "You reach the park by boat, and on the boardwalks watch your step and the branches overhead.", "ms": "Anda masuk ke taman dengan bot, dan di laluan kayu perhatikan langkah serta dahan di atas."},
+        {"zh": "请把垃圾带走，不要打扰野生动物的生活。", "en": "Please take your rubbish with you and do not disturb the wildlife.", "ms": "Sila bawa balik sampah anda dan jangan ganggu hidupan liar."}
+      ]
+    },
+    {
+      "id": "gd.charkwayteow", "kind": "food", "city": "槟城", "level": "A2", "audience": "general", "practice": true,
+      "title": {"zh": "炒粿条", "en": "Char kway teow", "ms": "Char kway teow"},
+      "keywords": ["炒粿条", "大火快炒", "黑酱油", "血蚶"],
+      "sentences": [
+        {"zh": "炒粿条是槟城人最爱的街头美食之一。", "en": "Char kway teow is one of Penang’s best-loved street foods.", "ms": "Char kway teow ialah salah satu makanan jalanan kegemaran di Pulau Pinang."},
+        {"zh": "主料是扁平的粿条，配上虾、鸡蛋、豆芽和韭菜。", "en": "It uses flat rice noodles with prawns, egg, bean sprouts and chives.", "ms": "Ia menggunakan kuetiau leper dengan udang, telur, taugeh dan kucai."},
+        {"zh": "老板会用大火快炒，加入黑酱油和辣椒，香气很浓。", "en": "The hawker fries it over high heat with dark soy sauce and chilli, giving a rich aroma.", "ms": "Penjual menggorengnya dengan api besar bersama kicap pekat dan cili, menghasilkan aroma yang wangi."},
+        {"zh": "有些摊位会放血蚶，不吃的话可以提前告诉老板。", "en": "Some stalls add cockles; tell the hawker in advance if you would rather not have them.", "ms": "Sesetengah gerai menambah kerang darah; beritahu penjual awal jika anda tidak mahu."},
+        {"zh": "刚拿到时很烫，请小心品尝，也可以配一杯冰饮。", "en": "It is piping hot when served, so eat carefully — perhaps with a cold drink.", "ms": "Ia sangat panas semasa dihidangkan, jadi makan berhati-hati — mungkin dengan minuman sejuk."}
+      ]
+    },
+    {
+      "id": "gd.nasikerabu", "kind": "food", "city": "吉兰丹", "level": "A2", "audience": "general", "practice": true,
+      "title": {"zh": "蓝花饭", "en": "Nasi kerabu", "ms": "Nasi kerabu"},
+      "keywords": ["蓝花饭", "蝶豆花", "炸鸡", "东海岸"],
+      "sentences": [
+        {"zh": "蓝花饭是马来西亚东海岸的传统美食。", "en": "Nasi kerabu is a traditional dish from Malaysia’s east coast.", "ms": "Nasi kerabu ialah hidangan tradisional pantai timur Malaysia."},
+        {"zh": "米饭用蝶豆花染成蓝色，再配上香茅、黄瓜和参巴酱。", "en": "The rice is coloured blue with butterfly-pea flower and served with lemongrass, cucumber and sambal.", "ms": "Nasi diwarnakan biru dengan bunga telang dan dihidangkan bersama serai, timun dan sambal."},
+        {"zh": "常见的配菜有炸鸡、烤鱼和咸蛋。", "en": "Common sides are fried chicken, grilled fish and salted egg.", "ms": "Lauk biasa ialah ayam goreng, ikan bakar dan telur masin."},
+        {"zh": "蓝花本身没有特别的味道，主要是给米饭添上自然的颜色。", "en": "The flower adds little flavour; its main role is the rice’s natural colour.", "ms": "Bunga itu hampir tidak berasa; peranannya memberi warna semula jadi pada nasi."},
+        {"zh": "用手抓着吃是当地的习惯，餐厅里也可以使用餐具。", "en": "Eating with your hand is a local custom, though cutlery is available in restaurants.", "ms": "Makan dengan tangan ialah adat tempatan, tetapi sudu dan garpu disediakan di restoran."}
+      ]
+    },
+    {
+      "id": "gd.rendang", "kind": "food", "city": "森美兰", "level": "A2", "audience": "general", "practice": true,
+      "title": {"zh": "仁当", "en": "Rendang", "ms": "Rendang"},
+      "keywords": ["仁当", "椰浆", "慢火炖煮", "节庆"],
+      "sentences": [
+        {"zh": "仁当是马来家庭在节庆时经常准备的一道菜。", "en": "Rendang is a dish Malay families often prepare for festivals.", "ms": "Rendang ialah hidangan yang sering disediakan keluarga Melayu semasa perayaan."},
+        {"zh": "它用椰浆、香茅、南姜和辣椒慢火炖煮，直到汤汁收干。", "en": "It is simmered with coconut milk, lemongrass, galangal and chilli until almost dry.", "ms": "Ia direneh dengan santan, serai, lengkuas dan cili sehingga hampir kering."},
+        {"zh": "最常用的是牛肉，也有鸡肉或羊肉的版本。", "en": "Beef is most common, but there are chicken and lamb versions too.", "ms": "Daging lembu paling biasa, tetapi ada juga versi ayam atau kambing."},
+        {"zh": "炖得越久，肉越软，香料的味道也越浓。", "en": "The longer it cooks, the softer the meat and the deeper the spice flavour.", "ms": "Lebih lama dimasak, lebih lembut dagingnya dan lebih pekat rasa rempahnya."},
+        {"zh": "仁当通常配白饭或椰浆饭，味道偏辣，可以先尝一小口。", "en": "Rendang usually comes with plain or coconut rice; it can be spicy, so try a small bite first.", "ms": "Rendang biasanya dimakan dengan nasi putih atau nasi lemak; ia pedas, jadi cuba sedikit dahulu."}
+      ]
+    },
+    {
+      "id": "gd.rojak", "kind": "food", "city": "槟城", "level": "A2", "audience": "general", "practice": true,
+      "title": {"zh": "罗惹", "en": "Rojak", "ms": "Rojak"},
+      "keywords": ["罗惹", "虾膏", "花生碎", "虾过敏"],
+      "sentences": [
+        {"zh": "罗惹是马来西亚很受欢迎的小吃，有水果罗惹和印度罗惹两种。", "en": "Rojak is a popular Malaysian snack, with fruit rojak and Indian rojak being the best known.", "ms": "Rojak ialah snek popular di Malaysia, dengan rojak buah dan rojak India yang paling dikenali."},
+        {"zh": "水果罗惹把黄梨、黄瓜、沙葛和油条切块，拌在一起。", "en": "Fruit rojak mixes chunks of pineapple, cucumber, jicama and fried dough.", "ms": "Rojak buah mencampurkan nenas, timun, sengkuang dan cakoi yang dipotong."},
+        {"zh": "酱汁由虾膏、糖、酸柑和辣椒调成，味道又甜又辣。", "en": "The dressing uses shrimp paste, sugar, lime and chilli — both sweet and spicy.", "ms": "Sosnya diperbuat daripada belacan, gula, limau dan cili — manis dan pedas."},
+        {"zh": "上面会撒花生碎，吃之前要拌匀。", "en": "Crushed peanuts are scattered on top; mix well before eating.", "ms": "Kacang tanah tumbuk ditabur di atas; gaul rata sebelum makan."},
+        {"zh": "如果您对虾过敏，请先问清楚酱汁里有没有虾膏。", "en": "If you are allergic to shellfish, ask whether the sauce contains shrimp paste.", "ms": "Jika anda alah kepada makanan laut, tanya sama ada sos mengandungi belacan."}
+      ]
+    },
+    {
+      "id": "gd.cendol", "kind": "food", "city": "槟城", "level": "A1", "audience": "general", "practice": true,
+      "title": {"zh": "煎蕊", "en": "Cendol", "ms": "Cendol"},
+      "keywords": ["煎蕊", "香兰叶", "椰浆", "棕榈糖浆"],
+      "sentences": [
+        {"zh": "煎蕊是东南亚很受欢迎的消暑甜品。", "en": "Cendol is a popular cooling dessert in Southeast Asia.", "ms": "Cendol ialah pencuci mulut penyejuk yang popular di Asia Tenggara."},
+        {"zh": "绿色的粉条用香兰叶汁做成，泡在椰浆和刨冰里。", "en": "Green jelly strands made with pandan juice sit in coconut milk and shaved ice.", "ms": "Jeli hijau daripada air pandan direndam dalam santan dan ais serut."},
+        {"zh": "里面通常还有红豆、玉米和棕榈糖浆。", "en": "It usually also has red beans, sweet corn and palm-sugar syrup.", "ms": "Ia biasanya juga mengandungi kacang merah, jagung manis dan sirap gula melaka."},
+        {"zh": "吃之前把糖浆和椰浆拌匀，味道会更加均匀。", "en": "Stir the syrup and coconut milk together before eating for an even taste.", "ms": "Kacau sirap dan santan bersama sebelum makan supaya rasanya sekata."},
+        {"zh": "有些摊位可以少放糖，怕甜可以提前告诉老板。", "en": "Some stalls can add less sugar; tell them in advance if you prefer it less sweet.", "ms": "Sesetengah gerai boleh kurangkan gula; beritahu awal jika tidak mahu terlalu manis."}
+      ]
+    },
+    {
+      "id": "gd.dimsum", "kind": "food", "city": "吉隆坡", "level": "A2", "audience": "general",
+      "title": {"zh": "点心", "en": "Dim sum", "ms": "Dim sum"},
+      "keywords": ["点心", "烧卖", "虾饺", "饮茶"],
+      "sentences": [
+        {"zh": "点心在马来西亚的茶楼和早市都很常见。", "en": "Dim sum is common in Malaysian tea houses and morning markets.", "ms": "Dim sum biasa dijumpai di kedai teh dan pasar pagi Malaysia."},
+        {"zh": "一笼笼的点心包括烧卖、虾饺、叉烧包和糯米鸡。", "en": "Baskets of dim sum include siew mai, prawn dumplings, char siu buns and glutinous rice.", "ms": "Bakul dim sum termasuk siew mai, ladu udang, pau char siu dan pulut ayam."},
+        {"zh": "客人可以自己选，也可以让服务员推荐当天新鲜的款式。", "en": "You can choose yourself or ask the server what is fresh that day.", "ms": "Anda boleh memilih sendiri atau bertanya kepada pelayan apa yang segar hari itu."},
+        {"zh": "喝茶和吃点心常同时进行，所以叫“饮茶”。", "en": "Tea and dim sum go together, which is why it is called “yum cha”.", "ms": "Teh dan dim sum dinikmati bersama, sebab itu ia dipanggil “yum cha”."},
+        {"zh": "有些点心含猪肉或虾，点之前请先确认食材。", "en": "Some dim sum contains pork or prawn; check the ingredients before ordering.", "ms": "Sesetengah dim sum mengandungi babi atau udang; semak ramuan sebelum memesan."}
+      ]
+    },
+    {
+      "id": "gd.wayang", "kind": "craft", "city": "吉兰丹", "level": "B1", "audience": "general", "practice": true,
+      "title": {"zh": "皮影戏", "en": "Wayang Kulit shadow puppetry", "ms": "Wayang Kulit"},
+      "keywords": ["皮影戏", "吉兰丹", "白色幕布", "传统表演"],
+      "sentences": [
+        {"zh": "吉兰丹的皮影戏叫 Wayang Kulit，是马来西亚传统的表演艺术。", "en": "Kelantan’s shadow puppetry is called Wayang Kulit, a traditional Malaysian performing art.", "ms": "Wayang Kulit di Kelantan ialah seni persembahan tradisional Malaysia."},
+        {"zh": "艺人在白色幕布后面，用灯照着皮制人偶演出。", "en": "Behind a white screen, the puppeteer lights leather puppets to tell the story.", "ms": "Di belakang layar putih, dalang menyuluh patung kulit untuk menyampaikan cerita."},
+        {"zh": "每个故事都有不同的角色，配乐用鼓、锣和笛子。", "en": "Each story has different characters, with music from drums, gongs and flutes.", "ms": "Setiap cerita mempunyai watak berbeza, dengan muzik gendang, gong dan seruling."},
+        {"zh": "过去，皮影戏常在村庄的节庆和婚礼上演出。", "en": "In the past it was performed at village festivals and weddings.", "ms": "Dahulu ia dipersembahkan di perayaan kampung dan majlis perkahwinan."},
+        {"zh": "现在年轻人也尝试把新故事放进传统表演里。", "en": "Today young artists also bring new stories into this traditional form.", "ms": "Hari ini seniman muda turut membawa cerita baharu ke dalam bentuk tradisional ini."}
+      ]
+    },
+    {
+      "id": "gd.wau", "kind": "craft", "city": "吉兰丹", "level": "A2", "audience": "other",
+      "title": {"zh": "月亮风筝", "en": "Wau Bulan moon kite", "ms": "Wau Bulan"},
+      "keywords": ["月亮风筝", "竹条", "海风", "风筝比赛"],
+      "sentences": [
+        {"zh": "月亮风筝是马来西亚东海岸的传统风筝，形状像一弯新月。", "en": "Wau Bulan is a traditional east-coast kite shaped like a crescent moon.", "ms": "Wau Bulan ialah layang-layang tradisional pantai timur yang berbentuk bulan sabit."},
+        {"zh": "它用竹条做骨架，再用彩色纸和花纹装饰。", "en": "A bamboo frame is covered with coloured paper and decorative patterns.", "ms": "Rangka buluh ditutup dengan kertas berwarna dan corak hiasan."},
+        {"zh": "筝面上常画着花草和几何图案，颜色很鲜艳。", "en": "The sail is often painted with flowers and geometric designs in vivid colours.", "ms": "Layarnya sering dilukis bunga dan corak geometri berwarna cerah."},
+        {"zh": "放风筝需要合适的海风，所以多在稻田收割后举行比赛。", "en": "It needs a steady sea breeze, so competitions are often held after the rice harvest.", "ms": "Ia memerlukan angin laut yang sederhana, jadi pertandingan sering diadakan selepas musim menuai padi."},
+        {"zh": "风太大或太小都不容易起飞，要看天气。", "en": "Too much or too little wind makes launching hard — check the weather.", "ms": "Angin terlalu kuat atau lemah menyukarkan ia terbang — semak cuaca."}
+      ]
+    },
+    {
+      "id": "gd.gasing", "kind": "craft", "city": "马六甲", "level": "A2", "audience": "other",
+      "title": {"zh": "马来陀螺", "en": "Gasing, the Malay top", "ms": "Gasing Melayu"},
+      "keywords": ["马来陀螺", "硬木", "绳子", "比赛"],
+      "sentences": [
+        {"zh": "马来陀螺是一种用硬木制成的传统玩具。", "en": "Gasing is a traditional top carved from hardwood.", "ms": "Gasing ialah permainan tradisional yang diukir daripada kayu keras."},
+        {"zh": "玩家先用绳子把陀螺绕好，再用力甩出去。", "en": "Players wind a string around the top and pull it hard to send it spinning.", "ms": "Pemain melilit tali pada gasing dan menariknya kuat untuk memutarkannya."},
+        {"zh": "转得最久、撞得最稳的陀螺会赢得比赛。", "en": "The top that spins longest and stays steadiest after collisions wins.", "ms": "Gasing yang paling lama berputar dan stabil selepas berlanggar akan menang."},
+        {"zh": "马六甲的陀螺比赛通常在节庆或周末举行。", "en": "Gasing competitions in Melaka are usually held at festivals or weekends.", "ms": "Pertandingan gasing di Melaka biasanya diadakan semasa perayaan atau hujung minggu."},
+        {"zh": "看比赛时请站在围栏外，不要走进场地。", "en": "When watching, stay outside the barrier and do not walk into the playing area.", "ms": "Semasa menonton, duduk di luar pagar dan jangan masuk ke kawasan permainan."}
+      ]
+    },
+    {
+      "id": "gd.kris", "kind": "craft", "city": "登嘉楼", "level": "B1", "audience": "other",
+      "title": {"zh": "马来短剑", "en": "Kris, the Malay dagger", "ms": "Kris Melayu"},
+      "keywords": ["马来短剑", "波浪形刀刃", "剑柄", "展柜"],
+      "sentences": [
+        {"zh": "马来短剑 Kris 是马来文化中很有象征意义的传统武器。", "en": "The kris is a traditional weapon rich in symbolic meaning in Malay culture.", "ms": "Kris ialah senjata tradisional yang penuh makna simbolik dalam budaya Melayu."},
+        {"zh": "它的刀刃大多是波浪形的，剑柄常刻有鸟头或花卉图案。", "en": "Its blade is often wavy, and the hilt is carved with bird heads or floral motifs.", "ms": "Matanya selalunya berombak, dan hulunya diukir dengan kepala burung atau bunga."},
+        {"zh": "在传统马来家庭里，短剑常被视为勇气和身份的象征。", "en": "In traditional Malay homes, the kris is often seen as a symbol of courage and status.", "ms": "Dalam rumah Melayu tradisional, kris sering dianggap simbol keberanian dan kedudukan."},
+        {"zh": "制作一把短剑需要反复锻打、打磨和雕刻，非常花时间。", "en": "Making a kris takes repeated forging, polishing and carving — a very slow craft.", "ms": "Membuat kris memerlukan penempaan, penggilapan dan ukiran berulang — kraf yang perlahan."},
+        {"zh": "参观时请不要随便触碰，特别是放在展柜里的老物件。", "en": "Please do not touch the pieces on display, especially old kris in glass cases.", "ms": "Jangan sentuh barang yang dipamerkan, terutamanya kris lama dalam bekas kaca."}
+      ]
+    },
+    {
+      "id": "gd.klsentral", "kind": "service", "city": "吉隆坡", "level": "A2", "audience": "general", "practice": true,
+      "title": {"zh": "吉隆坡中央车站", "en": "KL Sentral", "ms": "KL Sentral"},
+      "keywords": ["吉隆坡中央车站", "机场快线", "值机", "高峰时间"],
+      "sentences": [
+        {"zh": "吉隆坡中央车站是城市的主要交通枢纽。", "en": "KL Sentral is the city’s main transport hub.", "ms": "KL Sentral ialah hab pengangkutan utama bandar."},
+        {"zh": "从这里可以搭机场快线、轻轨、地铁和长途巴士。", "en": "From here you can catch the airport express, LRT, MRT and long-distance buses.", "ms": "Dari sini anda boleh menaiki ekspres lapangan terbang, LRT, MRT dan bas jarak jauh."},
+        {"zh": "车站里有机场值机柜台，部分航班可以提前办理托运。", "en": "There is an airport check-in desk inside, where some flights can check bags early.", "ms": "Terdapat kaunter daftar masuk lapangan terbang di dalam; sesetengah penerbangan boleh daftar bagasi awal."},
+        {"zh": "去机场的快线大约半小时一班，车程约半小时。", "en": "The airport express runs about every half hour and takes around thirty minutes.", "ms": "Ekspres lapangan terbang berlepas kira-kira setiap setengah jam dan mengambil masa sekitar tiga puluh minit."},
+        {"zh": "高峰时间人很多，请预留时间并看好随身行李。", "en": "It gets crowded at peak times — allow extra time and watch your bags.", "ms": "Ia sesak pada waktu puncak — luangkan masa dan jaga bagasi anda."},
+        {"zh": "如果行李太多，可以先寄存在车站的储物柜，再轻松换乘。", "en": "If you have too much luggage, store it in a station locker before changing trains.", "ms": "Jika bagasi terlalu banyak, simpan di lokar stesen dahulu sebelum bertukar tren."}
+      ]
+    },
+    {
+      "id": "gd.klia", "kind": "service", "city": "雪兰莪", "level": "A2", "audience": "general", "practice": true,
+      "title": {"zh": "吉隆坡国际机场", "en": "Kuala Lumpur International Airport", "ms": "Lapangan Terbang Antarabangsa Kuala Lumpur"},
+      "keywords": ["吉隆坡国际机场", "航站楼", "提前三小时", "登机口"],
+      "sentences": [
+        {"zh": "吉隆坡国际机场有两个航站楼，出发前要确认自己的航班在哪一座。", "en": "KLIA has two terminals; check which one your flight departs from.", "ms": "KLIA mempunyai dua terminal; semak terminal mana penerbangan anda."},
+        {"zh": "第一航站楼主要服务全服务航空公司，第二航站楼多是廉价航空。", "en": "Terminal 1 mostly serves full-service airlines, while Terminal 2 handles many low-cost carriers.", "ms": "Terminal 1 kebanyakannya untuk syarikat penerbangan perkhidmatan penuh, Terminal 2 untuk banyak syarikat tambang murah."},
+        {"zh": "国际航班通常建议提前三小时到机场。", "en": "For international flights, arriving three hours early is usually advised.", "ms": "Untuk penerbangan antarabangsa, tiba tiga jam lebih awal biasanya disyorkan."},
+        {"zh": "过关后可以跟着黄色指示牌找到登机口。", "en": "After immigration, follow the yellow signs to your boarding gate.", "ms": "Selepas imigresen, ikut papan tanda kuning ke pintu menaiki pesawat."},
+        {"zh": "如果时间紧，可以询问工作人员走优先通道。", "en": "If you are short on time, ask staff about the priority lane.", "ms": "Jika kesuntukan masa, tanya kakitangan tentang laluan keutamaan."},
+        {"zh": "离开机场前请再检查护照、登机牌和随身行李，别把东西落在候机区。", "en": "Before leaving the airport, check your passport, boarding pass and bags once more so nothing is left behind.", "ms": "Sebelum meninggalkan lapangan terbang, semak pasport, kad menaiki pesawat dan beg sekali lagi supaya tiada tertinggal."}
+      ]
+    }
+  ]
+}

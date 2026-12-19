@@ -87,16 +87,16 @@ Future<void> _reveal(WidgetTester tester, Finder target,
 
 void main() {
   group('双线目录与过桥一句', () {
-    test('八岗各六阶段、五城各五阶段，节点 ID 唯一', () {
+    test('八岗各八阶段、五城各七阶段，节点 ID 唯一', () {
       expect(kJobNodes, hasLength(8));
       expect(kPlaceNodes, hasLength(5));
       expect(kJourneyNodes, hasLength(13));
       for (final JourneyNode node in kJobNodes) {
-        expect(node.stages, hasLength(6));
+        expect(node.stages, hasLength(8));
         expect(node.track, JourneyTrack.job);
       }
       for (final JourneyNode node in kPlaceNodes) {
-        expect(node.stages, hasLength(5));
+        expect(node.stages, hasLength(7));
         expect(node.track, JourneyTrack.place);
       }
       final Set<String> ids = <String>{
@@ -209,7 +209,8 @@ void main() {
     final JourneyNode pickup = kJobNodes.first;
     final List<int> starPattern = <int>[3, 2, 2, 1, 1, 1];
     final Map<String, int> stageStars = <String, int>{
-      for (int i = 0; i < pickup.stages.length; i++)
+      // 存档只点亮六个核心步；0.9.3 的两步加练不参与清关闸门。
+      for (int i = 0; i < starPattern.length; i++)
         pickup.stages[i].id: starPattern[i],
     };
     final String academy = jsonEncode(<String, Object?>{
@@ -254,13 +255,13 @@ void main() {
     expect(progress, findsOneWidget);
     expect(find.textContaining('累计 10 星'), findsOneWidget);
 
-    // 回看已通关的机场接机：显示「已通关 · 10/18 星」与刷星主按钮。
+    // 回看已通关的机场接机：核心六步 18 星加两步加练共 24 星；10/24 星。
     final Finder pickupChip =
         find.byKey(const ValueKey<String>('desk.job.pickup'));
     await _reveal(tester, pickupChip, up: true);
     await tester.tap(pickupChip);
     await tester.pumpAndSettle();
-    expect(find.textContaining('已通关 · 10/18 星'), findsOneWidget);
+    expect(find.textContaining('已通关 · 10/24 星'), findsOneWidget);
     expect(find.text('再练一次，刷新星级'), findsOneWidget);
 
     // 到期的错题出现为一张独立回炉入口，点进去是统一的 ReviewPage。

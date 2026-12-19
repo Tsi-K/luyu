@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../../content/content_models.dart';
 import '../../content/scene_photo.dart';
 import '../../content/content_scope.dart';
+import '../../content/content_purpose.dart';
+import '../../content/content_taxonomy.dart';
+import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
 import '../../core/level_guide.dart';
 import '../../core/proficiency.dart';
@@ -13,6 +16,8 @@ import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_empty_state.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/content_audience_tag.dart';
+import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/section_header.dart';
 import '../home/learning_route.dart';
 
@@ -34,6 +39,7 @@ class _CoursesPageState extends State<CoursesPage> {
   final TextEditingController _search = TextEditingController();
   String? _group;
   String? _level;
+  String? _audience;
 
   @override
   void dispose() {
@@ -42,19 +48,41 @@ class _CoursesPageState extends State<CoursesPage> {
   }
 
   bool get _hasFilter =>
-      _search.text.trim().isNotEmpty || _group != null || _level != null;
+      _search.text.trim().isNotEmpty ||
+      _group != null ||
+      _level != null ||
+      _audience != null;
 
-  List<DialogueScene> _filter(List<DialogueScene> all) {
+  List<DialogueScene> _filter(List<DialogueScene> all, String currentRole) {
     final String q = _search.text.trim().toLowerCase();
-    return all.where((DialogueScene s) {
+    final List<DialogueScene> matched = all.where((DialogueScene s) {
       final bool byQuery = q.isEmpty ||
           s.title.zh.toLowerCase().contains(q) ||
           s.title.en.toLowerCase().contains(q) ||
-          _topicLabel(s.topic).contains(q);
+          _topicLabel(s.topic).contains(q) ||
+          sceneTopicName(s.topic, AppLanguage.en)
+              .toLowerCase()
+              .contains(q);
       final bool byGroup = _group == null || _groupOf(s.topic) == _group;
       final bool byLevel = _level == null || s.level == _level;
-      return byQuery && byGroup && byLevel;
+      final bool mine = s.audience == ContentAudience.role &&
+          currentRole.isNotEmpty &&
+          s.roleId == currentRole;
+      final bool byAudience = switch (_audience) {
+        'general' => s.audience == ContentAudience.general,
+        'myRole' => mine,
+        'other' => !mine && s.audience != ContentAudience.general,
+        _ => true,
+      };
+      return byQuery && byGroup && byLevel && byAudience;
     }).toList(growable: false);
+    return matched
+        .toList(growable: false)
+      ..sort((DialogueScene a, DialogueScene b) {
+        final int ra = contentAudienceRank(a.audience, a.roleId, currentRole);
+        final int rb = contentAudienceRank(b.audience, b.roleId, currentRole);
+        return ra != rb ? ra - rb : a.order - b.order;
+      });
   }
 
   static const List<String> _groupOrder = <String>[
@@ -69,16 +97,53 @@ class _CoursesPageState extends State<CoursesPage> {
     switch (roleId) {
       case 'guide':
       case 'interpreter':
-        return <String>['pickup', 'taxi', 'directions', 'dining', 'shopping'];
+        return <String>[
+          'pickup',
+          'ticket',
+          'tour',
+          'taxi',
+          'directions',
+          'weather',
+          'dining',
+          'shopping',
+        ];
       case 'frontdesk':
       case 'homestay':
-        return <String>['checkin', 'room', 'payment', 'time'];
+        return <String>[
+          'checkin',
+          'facilities',
+          'luggage',
+          'lost',
+          'room',
+          'payment',
+          'time',
+        ];
       case 'housekeeping':
-        return <String>['room', 'clinic', 'time', 'payment'];
+        return <String>[
+          'laundry',
+          'maintenance',
+          'room',
+          'clinic',
+          'time',
+          'payment',
+        ];
       case 'fnb':
-        return <String>['dining', 'food', 'shopping'];
+        return <String>[
+          'recommend',
+          'allergy',
+          'dining',
+          'food',
+          'shopping',
+        ];
       case 'retail':
-        return <String>['shopping', 'payment', 'time', 'food'];
+        return <String>[
+          'bargain',
+          'refund',
+          'shopping',
+          'payment',
+          'time',
+          'food',
+        ];
       default:
         return const <String>[];
     }
@@ -93,6 +158,13 @@ class _CoursesPageState extends State<CoursesPage> {
     final List<DialogueScene> ordered =
         bundle.dialogue.scenes.toList(growable: false)
           ..sort((DialogueScene a, DialogueScene b) {
+            final int arank =
+                contentAudienceRank(a.audience, a.roleId, roleId);
+            final int brank =
+                contentAudienceRank(b.audience, b.roleId, roleId);
+            if (arank != brank) {
+              return arank - brank;
+            }
             final int ai = preferred.indexOf(a.topic);
             final int bi = preferred.indexOf(b.topic);
             final int ar = ai < 0 ? preferred.length : ai;
@@ -105,16 +177,28 @@ class _CoursesPageState extends State<CoursesPage> {
   String _groupOf(String topic) {
     switch (topic) {
       case 'directions':
+      case 'ticket':
+      case 'tour':
+      case 'weather':
       case 'taxi':
       case 'pickup':
         return 'travel';
       case 'checkin':
       case 'room':
+      case 'luggage':
+      case 'facilities':
+      case 'laundry':
+      case 'maintenance':
+      case 'lost':
         return 'stay';
       case 'food':
       case 'dining':
+      case 'recommend':
+      case 'allergy':
         return 'dining';
       case 'shopping':
+      case 'bargain':
+      case 'refund':
       case 'payment':
       case 'bank':
         return 'money';
@@ -128,6 +212,7 @@ class _CoursesPageState extends State<CoursesPage> {
       _search.clear();
       _group = null;
       _level = null;
+      _audience = null;
     });
   }
 
@@ -142,7 +227,9 @@ class _CoursesPageState extends State<CoursesPage> {
       for (final String g in _groupOrder)
         if (present.contains(g)) g,
     ];
-    final List<DialogueScene> scenes = _filter(bundle.dialogue.scenes);
+    final String currentRole = currentContentRole(context);
+    final List<DialogueScene> scenes =
+        _filter(bundle.dialogue.scenes, currentRole);
     final List<DialogueScene> recommended = _recommended(bundle);
 
     return Scaffold(
@@ -177,12 +264,26 @@ class _CoursesPageState extends State<CoursesPage> {
                       title: context.t('home.route.title'),
                       subtitle: context.t('home.route.lead'),
                     ),
+                    const SizedBox(height: AppSpace.xs),
+                    PurposeNote(_coursesText(
+                      context,
+                      '这里是课程的四个板块：先选一类想学的内容，再进入对应板块；不确定选哪一个，可以先看下面的推荐。',
+                      'Courses has four study tracks. Pick what you want to learn first, or start with a recommendation below.',
+                      'Kursus mempunyai empat laluan belajar. Pilih yang ingin anda pelajari dahulu, atau mulakan dengan cadangan di bawah.',
+                    )),
                     const LearningRoute(),
                     const SizedBox(height: AppSpace.x2l),
                     SectionHeader(
                       kicker: context.t('course.recommendKicker'),
                       title: context.t('course.recommendTitle'),
                     ),
+                    const SizedBox(height: AppSpace.xs),
+                    PurposeNote(_coursesText(
+                      context,
+                      '推荐按你的档案岗位和常练话题排序；点击卡片直接进入对话。',
+                      'Recommendations follow your profile role and familiar topics. Tap a card to open the dialogue.',
+                      'Cadangan mengikut peranan profil dan topik yang biasa anda latih. Ketik kad untuk membuka dialog.',
+                    )),
                     const SizedBox(height: AppSpace.sm),
                     SizedBox(
                       height: 214,
@@ -242,6 +343,13 @@ class _CoursesPageState extends State<CoursesPage> {
                       ),
                     ),
                     const SizedBox(height: AppSpace.md),
+                    PurposeNote(
+                      currentRole.isEmpty
+                          ? context.t('taxonomy.noRoleHint')
+                          : context.t('taxonomy.matchedHint'),
+                      icon: Icons.workspace_premium_outlined,
+                    ),
+                    const SizedBox(height: AppSpace.sm),
                     _SearchField(
                       controller: _search,
                       hint: context.t('course.searchHint'),
@@ -279,6 +387,34 @@ class _CoursesPageState extends State<CoursesPage> {
                               ),
                           ],
                         ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpace.sm),
+                    SizedBox(
+                      height: 38,
+                      child: ListView(
+                        key: const ValueKey<String>('courses.audienceFilter'),
+                        scrollDirection: Axis.horizontal,
+                        clipBehavior: Clip.hardEdge,
+                        children: <Widget>[
+                          for (final (String? value, String key)
+                              in <(String?, String)>[
+                            (null, 'taxonomy.filterAll'),
+                            ('general', 'taxonomy.filterGeneral'),
+                            ('myRole', 'taxonomy.filterMyRole'),
+                            ('other', 'taxonomy.filterOther'),
+                          ])
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(right: AppSpace.sm),
+                              child: AppChoiceChip(
+                                label: context.t(key),
+                                selected: _audience == value,
+                                onTap: () =>
+                                    setState(() => _audience = value),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: AppSpace.sm),
@@ -349,39 +485,51 @@ class _CoursesPageState extends State<CoursesPage> {
 }
 
 String _topicLabel(String topic) {
-  switch (topic) {
-    case 'payment':
-      return context_topic('付款');
-    case 'time':
-      return context_topic('时间');
-    case 'food':
-      return context_topic('点餐');
-    case 'checkin':
-      return context_topic('前台入住');
-    case 'room':
-      return context_topic('客房服务');
-    case 'dining':
-      return context_topic('餐厅点单');
-    case 'shopping':
-      return context_topic('免税购物');
-    case 'pickup':
-      return context_topic('导游接机');
-    case 'taxi':
-      return context_topic('打车');
-    case 'clinic':
-      return context_topic('就医买药');
-    case 'bank':
-      return context_topic('银行换汇');
-    default:
-      return context_topic('问路');
+  return sceneTopicName(topic, AppLanguage.zh);
+}
+
+String _coursesText(
+  BuildContext context,
+  String zh,
+  String en,
+  String ms,
+) {
+  switch (context.language) {
+    case AppLanguage.zh:
+      return zh;
+    case AppLanguage.en:
+      return en;
+    case AppLanguage.ms:
+      return ms;
   }
 }
 
-/// 纯函数，避免在 const 上下文里依赖 BuildContext。
-String context_topic(String zh) => zh;
-
 IconData _topicIconData(String topic) {
   switch (topic) {
+    case 'luggage':
+      return Icons.luggage_outlined;
+    case 'ticket':
+      return Icons.confirmation_num_outlined;
+    case 'tour':
+      return Icons.route_outlined;
+    case 'facilities':
+      return Icons.pool_outlined;
+    case 'laundry':
+      return Icons.local_laundry_service_outlined;
+    case 'maintenance':
+      return Icons.handyman_outlined;
+    case 'recommend':
+      return Icons.restaurant_menu_rounded;
+    case 'allergy':
+      return Icons.no_food_outlined;
+    case 'bargain':
+      return Icons.sell_outlined;
+    case 'refund':
+      return Icons.currency_exchange_rounded;
+    case 'lost':
+      return Icons.find_in_page_outlined;
+    case 'weather':
+      return Icons.thunderstorm_outlined;
     case 'payment':
       return Icons.payments_outlined;
     case 'time':
@@ -458,6 +606,14 @@ class _RecommendedSceneCard extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
+                    ),
+                  ),
+                  Positioned(
+                    right: AppSpace.sm,
+                    top: AppSpace.sm,
+                    child: ContentAudienceTag(
+                      audience: scene.audience,
+                      roleId: scene.roleId,
                     ),
                   ),
                 ],
@@ -582,16 +738,27 @@ class _DialogueRow extends StatelessWidget {
                           ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      [scene.title.en, scene.title.ms]
-                          .firstWhere((String s) => s.isNotEmpty,
-                              orElse: () => scene.title.pinyin)
-                          .ifEmpty(scene.title.pinyin),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.tt.bodySmall?.copyWith(
-                        color: p.inkMuted,
-                      ),
+                    Row(
+                      children: <Widget>[
+                        ContentAudienceTag(
+                          audience: scene.audience,
+                          roleId: scene.roleId,
+                        ),
+                        const SizedBox(width: AppSpace.xs),
+                        Expanded(
+                          child: Text(
+                            [scene.title.en, scene.title.ms]
+                                .firstWhere((String s) => s.isNotEmpty,
+                                    orElse: () => scene.title.pinyin)
+                                .ifEmpty(scene.title.pinyin),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.tt.bodySmall?.copyWith(
+                              color: p.inkMuted,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const Spacer(),
                     Row(

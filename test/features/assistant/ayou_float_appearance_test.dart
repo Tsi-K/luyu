@@ -61,6 +61,24 @@ Future<AyouAssistantController> _pumpPanel(
 }
 
 void main() {
+  testWidgets('气泡提醒可关闭也能在设置里重新打开', (WidgetTester tester) async {
+    final AyouAssistantController controller = await _pumpPanel(tester);
+    final Finder toggle = find.byKey(
+      const ValueKey<String>('settings.ayou.bubbleReminders'),
+    );
+    expect(toggle, findsOneWidget);
+    await tester.ensureVisible(toggle);
+    expect(controller.muted, isFalse);
+    await tester.tap(toggle);
+    await tester.pump();
+    expect(controller.muted, isTrue);
+    expect(find.textContaining('已关闭主动提醒'), findsOneWidget);
+    await tester.tap(toggle);
+    await tester.pump();
+    expect(controller.muted, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
   test('浮窗外观设置：默认值、范围校验、恢复默认并随助手存档恢复', () async {
     final MemoryJsonStore store = MemoryJsonStore();
     final AcademyController academy =

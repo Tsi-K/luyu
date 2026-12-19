@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/app_language.dart';
 import '../../core/level_guide.dart';
 
 import '../../content/content_models.dart';
+import '../../content/content_purpose.dart';
 import '../../content/guide_photo.dart';
 import '../../content/scene_photo.dart';
 import '../../content/content_schema.dart';
@@ -16,6 +18,8 @@ import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/content_audience_tag.dart';
+import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/app_hover_scale.dart';
 
 /// 板块页：一个板块 = 一组同类练习。
@@ -50,6 +54,8 @@ class BoardPage extends StatelessWidget {
                     done: progress.done,
                     total: progress.total,
                   ),
+                  const SizedBox(height: AppSpace.md),
+                  PurposeNote(_boardPurpose(context, board)),
                   const SizedBox(height: AppSpace.xl),
                   ..._sections(context, bundle, learning),
                   const SizedBox(height: AppSpace.xl),
@@ -73,6 +79,42 @@ class BoardPage extends StatelessWidget {
         return '${bundle.dialogue.scenes.length} ${context.t('board.unit.scenes')}';
       case BoardId.oral:
         return '${bundle.oral.tasks.length} ${context.t('board.unit.tasks')}';
+    }
+  }
+
+  String _boardPurpose(BuildContext context, BoardId board) {
+    final String zh;
+    final String en;
+    final String ms;
+    switch (board) {
+      case BoardId.expressions:
+        zh = '这一板块集中练能直接说出口的短句：逐句听、跟读，再按场景和岗位找到最贴近现场的一组。';
+        en = 'Ready-to-use sentences for the front line: listen, shadow, then find the set closest to your role and setting.';
+        ms = 'Ayat sedia guna untuk barisan hadapan: dengar, ikut sebut, kemudian cari set yang paling rapat dengan peranan dan situasi anda.';
+        break;
+      case BoardId.guide:
+        zh = '这一板块练成段讲解：用中文把景点、美食与手艺的看点和来历讲清楚，适合带团与景点讲解。';
+        en = 'Full spoken presentations: explain the highlight, story and practical details of places, food and crafts in Chinese.';
+        ms = 'Pembentangan lisan penuh: terangkan tarikan, kisah dan maklumat praktikal tempat, makanan dan kraftangan dalam bahasa Cina.';
+        break;
+      case BoardId.dialogue:
+        zh = '这一板块练一问一答：先听懂客人问什么，再比较不同答法，点气泡就能听示范。';
+        en = 'Question-and-answer practice: understand the guest first, compare replies, then tap a bubble to hear the model.';
+        ms = 'Latihan soal jawab: fahami tetamu dahulu, bandingkan jawapan, kemudian ketik gelembung untuk mendengar contoh.';
+        break;
+      case BoardId.oral:
+        zh = '这一板块练独立开口：给自己录音并听回放，系统按要点覆盖和识别文字给出参考，不代替老师评分。';
+        en = 'Independent speaking: record, play back and get a reference score from key points and an on-device transcript — not a teacher’s grade.';
+        ms = 'Pertuturan bebas: rakam, main semula dan dapatkan skor rujukan daripada isi utama serta transkripsi pada peranti — bukan gred guru.';
+        break;
+    }
+    switch (context.language) {
+      case AppLanguage.zh:
+        return zh;
+      case AppLanguage.en:
+        return en;
+      case AppLanguage.ms:
+        return ms;
     }
   }
 
@@ -130,19 +172,19 @@ class BoardPage extends StatelessWidget {
     ExpressionModule module,
     LearningController learning,
   ) {
-    final String roleId =
+    final String currentRole =
         context.account.account?.roleId.trim().isNotEmpty == true
             ? context.account.account!.roleId.trim()
             : context.settings.onboardingRoleId;
     final List<ExpressionGroup> ordered = module.groups.toList(growable: false)
-      ..sort((ExpressionGroup a, ExpressionGroup b) => a.order - b.order);
-    final List<ExpressionGroup> groups = <ExpressionGroup>[
-      ...ordered.where((ExpressionGroup g) => g.roleId == roleId),
-      ...ordered.where((ExpressionGroup g) => g.roleId == null),
-      ...ordered.where(
-        (ExpressionGroup g) => g.roleId != null && g.roleId != roleId,
-      ),
-    ];
+      ..sort((ExpressionGroup a, ExpressionGroup b) {
+        final int ra =
+            contentAudienceRank(a.audience, a.roleId, currentRole);
+        final int rb =
+            contentAudienceRank(b.audience, b.roleId, currentRole);
+        return ra != rb ? ra - rb : a.order - b.order;
+      });
+    final List<ExpressionGroup> groups = ordered;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -151,7 +193,6 @@ class BoardPage extends StatelessWidget {
           _ExpressionGroupCard(
             index: i + 1,
             group: groups[i],
-            roleTag: groups[i].roleId == roleId,
             done: groups[i]
                 .items
                 .where((ContentItem it) => learning.isItemDone(it.id))
@@ -578,13 +619,11 @@ class _ExpressionGroupCard extends StatelessWidget {
   const _ExpressionGroupCard({
     required this.index,
     required this.group,
-    required this.roleTag,
     required this.done,
   });
 
   final int index;
   final ExpressionGroup group;
-  final bool roleTag;
   final int done;
 
   @override
@@ -624,14 +663,11 @@ class _ExpressionGroupCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpace.xs),
-              if (roleTag) ...<Widget>[
-                AppTag(
-                  label: context.t('board.expressions.roleTag'),
-                  tone: AppTagTone.primary,
-                  dense: true,
-                ),
-                const SizedBox(width: AppSpace.xs),
-              ],
+              ContentAudienceTag(
+                audience: group.audience,
+                roleId: group.roleId,
+              ),
+              const SizedBox(width: AppSpace.xs),
               AppTag(
                 label: levelRangeLabel(
                   context,
@@ -744,10 +780,20 @@ class _GuideRow extends StatelessWidget {
       subtitle: parts.join(' · '),
       showDivider: showDivider,
       leading: GuideThumb(id: script.id, size: 48),
-      trailing: Icon(
-        Icons.chevron_right_rounded,
-        size: 18,
-        color: context.palette.inkMuted,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          ContentAudienceTag(
+            audience: script.audience,
+            roleId: script.roleId,
+          ),
+          const SizedBox(width: AppSpace.xs),
+          Icon(
+            Icons.chevron_right_rounded,
+            size: 18,
+            color: context.palette.inkMuted,
+          ),
+        ],
       ),
       onTap: () => Routes.openGuide(context, script),
     );
@@ -768,10 +814,20 @@ class _DialogueRow extends StatelessWidget {
           '${scene.exchanges.length} ${context.t('board.unit.exchanges')}',
       showDivider: showDivider,
       leading: SceneThumb(topic: scene.topic, size: 48),
-      trailing: Icon(
-        Icons.chevron_right_rounded,
-        size: 18,
-        color: context.palette.inkMuted,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          ContentAudienceTag(
+            audience: scene.audience,
+            roleId: scene.roleId,
+          ),
+          const SizedBox(width: AppSpace.xs),
+          Icon(
+            Icons.chevron_right_rounded,
+            size: 18,
+            color: context.palette.inkMuted,
+          ),
+        ],
       ),
       onTap: () => Routes.openDialogue(context, scene),
     );
@@ -818,7 +874,7 @@ String _dialogueLevelLabel(BuildContext context, String level) {
 }
 
 String _dialogueTopicLabel(BuildContext context, String topic) {
-  return dialogueTopicLabel(topic) == topic ? topic : context.t('topic.$topic');
+  return sceneTopicName(topic, context.language);
 }
 
 /// 对话主题的中文标签。主题是内容契约里的固定枚举，所以写在 UI 侧即可。
@@ -864,8 +920,15 @@ class _OralCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String currentRole = currentContentRole(context);
     final List<OralTask> sorted = tasks.toList(growable: false)
-      ..sort((OralTask a, OralTask b) => a.order - b.order);
+      ..sort((OralTask a, OralTask b) {
+        final int ra =
+            contentAudienceRank(a.audience, a.roleId, currentRole);
+        final int rb =
+            contentAudienceRank(b.audience, b.roleId, currentRole);
+        return ra != rb ? ra - rb : a.order - b.order;
+      });
     if (sorted.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -885,10 +948,20 @@ class _OralCard extends StatelessWidget {
                   letterSpacing: 1.2,
                 ),
               ),
-              trailing: Icon(
-                Icons.chevron_right_rounded,
-                size: 18,
-                color: context.palette.inkMuted,
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  ContentAudienceTag(
+                    audience: sorted[i].audience,
+                    roleId: sorted[i].roleId,
+                  ),
+                  const SizedBox(width: AppSpace.xs),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: context.palette.inkMuted,
+                  ),
+                ],
               ),
               onTap: () => Routes.openOralTask(context, sorted[i]),
             ),

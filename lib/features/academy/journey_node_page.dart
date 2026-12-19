@@ -108,22 +108,24 @@ class JourneyNodePage extends StatelessWidget {
         SectionHeader(
           title: academyText(
             context,
-            node.track == JourneyTrack.job ? '六步闯关' : '五步走读',
+            node.track == JourneyTrack.job
+                ? '${node.stages.length} 步闯关'
+                : '${node.stages.length} 步走读',
             en: node.track == JourneyTrack.job
-                ? 'Six-step challenge'
-                : 'Five-step city walk',
+                ? '${node.stages.length}-step challenge'
+                : '${node.stages.length}-step city walk',
             ms: node.track == JourneyTrack.job
-                ? 'Cabaran enam langkah'
-                : 'Jalan-jalan lima langkah',
+                ? 'Cabaran ${node.stages.length} langkah'
+                : 'Jalan-jalan ${node.stages.length} langkah',
           ),
           subtitle: node.track == JourneyTrack.job
-              ? academyText(context, '听辨 → 词汇 → 拼句 → 对话 → 开口 → 突发 Boss',
+              ? academyText(context, '听辨 → 词汇 → 拼句 → 对话 → 开口 → Boss → 进阶听辨 → 巩固开口',
                   en:
-                      'Listening → Words → Sentences → Dialogue → Speaking → Boss',
-                  ms: 'Dengar → Perkataan → Ayat → Dialog → Bertutur → Boss')
-              : academyText(context, '听一听、认认词、拼成句，再在真实情境里说出来',
-                  en: 'Listen, learn words, build sentences, then speak in real situations',
-                  ms: 'Dengar, kenal perkataan, bina ayat, kemudian bertutur dalam situasi sebenar'),
+                      'Listening → Words → Sentences → Dialogue → Speaking → Boss → Extra listening → Consolidation speaking',
+                  ms: 'Dengar → Perkataan → Ayat → Dialog → Bertutur → Boss → Dengar lanjutan → Bertutur pengukuhan')
+              : academyText(context, '听、词、句、情境、开口，再加进阶听辨与巩固开口',
+                  en: 'Listen, words, sentences, situations, speaking, plus extra listening and consolidation speaking',
+                  ms: 'Dengar, perkataan, ayat, situasi, bertutur, serta dengar lanjutan dan bertutur pengukuhan'),
         ),
         const SizedBox(height: AppSpace.sm),
         for (int i = 0; i < node.stages.length; i++)

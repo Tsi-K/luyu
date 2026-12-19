@@ -13,6 +13,7 @@ import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/asr_model_reminder.dart';
 import '../../design/widgets/speech_playback_toggle.dart';
 import 'widgets/practice_recorder.dart';
 import 'widgets/rubric_panel.dart';
@@ -201,6 +202,8 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
                     ),
                   ),
                   const SizedBox(height: AppSpace.lg),
+                  const AsrModelReminder(),
+                  const SizedBox(height: AppSpace.md),
                   AppCard(
                     padding: const EdgeInsets.all(AppSpace.xl),
                     child: Column(

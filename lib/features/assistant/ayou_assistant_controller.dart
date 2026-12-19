@@ -1437,7 +1437,7 @@ class AyouAssistantController extends ChangeNotifier {
     if (!_expanded || _bubble == null) {
       return null;
     }
-    return _bubble!.localize(language);
+    return _bubble!.localize(language).copyWith(muted: _muted);
   }
 
   /// 当前展开发送的主按钮动作类型（未展开时为 none）。

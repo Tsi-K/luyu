@@ -283,6 +283,36 @@ void main() {
       expect(taps, <String>['chat']);
     });
 
+    testWidgets('静音后气泡提供恢复提醒入口，与「先不提醒」共用同一开关', (
+      WidgetTester tester,
+    ) async {
+      final List<String> taps = <String>[];
+      await tester.pumpWidget(
+        _host(
+          Padding(
+            padding: const EdgeInsets.all(AppSpace.lg),
+            child: AyouBubbleView(
+              bubble: fullBubble.copyWith(muted: true),
+              onDismiss: () => taps.add('dismiss'),
+              onAction: () => taps.add('action'),
+              onOpenChat: () => taps.add('chat'),
+              onMute: () => taps.add('restore'),
+            ),
+          ),
+        ),
+      );
+      expect(find.byTooltip('先不提醒'), findsNothing);
+      expect(find.byTooltip('恢复气泡提醒'), findsOneWidget);
+      expect(find.byIcon(Icons.notifications_active_outlined),
+          findsOneWidget);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('ayou.bubble.mute')),
+      );
+      await tester.pump();
+      expect(taps, <String>['restore']);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('默认尾巴向下，可切换向上并指定指向；三语标签正确', (
       WidgetTester tester,
     ) async {

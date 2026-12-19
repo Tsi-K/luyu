@@ -2005,6 +2005,25 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'home.rolePhrases.action': <String>['去练', 'Practise', 'Latih'],
   'board.expressions.roleTag': <String>['我的岗位', 'My role', 'Peranan saya'],
   'courses.levelGuide': <String>['等级说明', 'Level guide', 'Panduan tahap'],
+  'taxonomy.general': <String>['通用', 'General', 'Umum'],
+  'taxonomy.role': <String>['职业', 'Role-specific', 'Khusus peranan'],
+  'taxonomy.myRole': <String>['我的职业', 'My role', 'Peranan saya'],
+  'taxonomy.otherRole': <String>['其他职业', 'Other role', 'Peranan lain'],
+  'taxonomy.other': <String>['其他', 'Other', 'Lain-lain'],
+  'taxonomy.filterAll': <String>['全部内容', 'All', 'Semua'],
+  'taxonomy.filterGeneral': <String>['通用优先', 'General', 'Umum'],
+  'taxonomy.filterMyRole': <String>['我的职业', 'My role', 'Peranan saya'],
+  'taxonomy.filterOther': <String>['其他 / 拓展', 'Other', 'Lain-lain'],
+  'taxonomy.matchedHint': <String>[
+    '按你的档案岗位优先显示相关职业内容，其他职业与拓展内容排在后面；它们仍是可选内容。',
+    'Content for your profile role comes first; other-role and extension material move later and stay optional.',
+    'Kandungan untuk peranan profil anda diutamakan; peranan lain dan bahan lanjutan kemudian dan kekal pilihan.',
+  ],
+  'taxonomy.noRoleHint': <String>[
+    '到「我的」补上职业后，这里会优先显示你的岗位内容，并把其他职业弱化到后面。',
+    'Add your role in Me and role-specific material will move to the front while other roles sit later.',
+    'Tambah peranan anda dalam Saya supaya bahan khusus peranan anda diutamakan dan peranan lain kemudian.',
+  ],
 
   // --- 端侧离线语音识别（模型管理 / 加载进度 / 错误提示） ---------------------
   'asr.model.title': <String>[
@@ -2051,6 +2070,41 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'asr.model.installed': <String>['已下载', 'Downloaded', 'Telah dimuat turun'],
   'asr.model.notInstalled': <String>['未下载', 'Not downloaded', 'Belum dimuat turun'],
   'asr.model.recommended': <String>['推荐', 'Recommended', 'Disyorkan'],
+  'asr.model.bundleNote': <String>[
+    '模型不随安装包附带，下载源只有 hf-mirror 与 Hugging Face（可自建镜像）。选择只会记下你想用哪一个，下载并校验完成后才会真正参与识别。',
+    'Models are not bundled with the installer. They download only from hf-mirror or Hugging Face (or your own mirror). Selecting one only saves your preference; it starts recognising after the download is verified.',
+    'Model tidak dibundelkan dengan pemasang. Ia dimuat turun hanya dari hf-mirror atau Hugging Face (atau cermin sendiri). Memilih hanya menyimpan pilihan anda; ia mula mengecam selepas muat turun disahkan.',
+  ],
+  'asr.model.selectedPending': <String>[
+    '已选 · 待下载',
+    'Selected · not downloaded',
+    'Dipilih · belum dimuat turun',
+  ],
+  'asr.reminder.title': <String>[
+    '离线识别模型还没有下载',
+    'Offline recognition model not downloaded yet',
+    'Model pengecaman luar talian belum dimuat turun',
+  ],
+  'asr.reminder.body': <String>[
+    '现在仍可听示范、录音回放和自评，但不会生成识别文字与参考分。到「语音模型」下载约 82 MB 的轻量模型后即可离线评分，模型只需下载一次。',
+    'You can still listen, record, play back and self-rate, but there is no transcript or reference score yet. Download the ~82 MB lightweight model once in Speech models to enable offline scoring.',
+    'Anda masih boleh mendengar, merakam, main semula dan menilai sendiri, tetapi belum ada transkripsi atau skor rujukan. Muat turun model ringan ~82 MB sekali dalam Model pertuturan untuk penilaian luar talian.',
+  ],
+  'asr.reminder.action': <String>[
+    '去下载识别模型',
+    'Get recognition model',
+    'Dapatkan model pengecaman',
+  ],
+  'asr.models.pageTitle': <String>[
+    '语音模型',
+    'Speech models',
+    'Model pertuturan',
+  ],
+  'asr.models.pageSubtitle': <String>[
+    '只下载识别所需的模型；示范音已随包提供',
+    'Download only the recognition model; demo audio is bundled',
+    'Muat turun hanya model pengecaman; audio demo sudah dibundel',
+  ],
   'asr.action.download': <String>[
     '下载并使用',
     'Download and use',

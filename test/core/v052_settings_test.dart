@@ -60,7 +60,7 @@ void main() {
         reason: '88 字 ÷ 2.2 字/秒 ≈ 40 秒');
   });
 
-  test('12 个情景话题都有对应配图', () {
+  test('24 个情景话题都有对应配图', () {
     const topics = <String>[
       'directions',
       'payment',
@@ -74,6 +74,18 @@ void main() {
       'taxi',
       'clinic',
       'bank',
+      'luggage',
+      'ticket',
+      'tour',
+      'facilities',
+      'laundry',
+      'maintenance',
+      'recommend',
+      'allergy',
+      'bargain',
+      'refund',
+      'lost',
+      'weather',
     ];
     for (final String topic in topics) {
       expect(sceneImagePath(topic), 'assets/images/scene/$topic.jpg');

@@ -11,6 +11,7 @@ import '../../audio/scoring/oral_scorer.dart';
 import '../../core/app_scope.dart';
 
 import '../../content/content_models.dart';
+import '../../content/content_purpose.dart';
 import '../../content/content_scope.dart';
 import '../../content/learning_relations.dart';
 import '../../design/tokens.dart';
@@ -20,6 +21,9 @@ import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/asr_status_line.dart';
+import '../../design/widgets/asr_model_reminder.dart';
+import '../../design/widgets/content_audience_tag.dart';
+import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/playing_bars.dart';
 import '../practice/widgets/script_link_card.dart';
 import 'widgets/oral_result_card.dart';
@@ -91,8 +95,16 @@ class OralTaskPage extends StatelessWidget {
                       ),
                       if (task.level.isNotEmpty)
                         AppTag(label: task.level, dense: true),
+                      ContentAudienceTag(
+                        audience: task.audience,
+                        roleId: task.roleId,
+                      ),
                     ],
                   ),
+                  const SizedBox(height: AppSpace.md),
+                  PurposeNote(oralTaskPurpose(context, task)),
+                  const SizedBox(height: AppSpace.sm),
+                  const AsrModelReminder(compact: true),
                   if (script != null) ...<Widget>[
                     const SizedBox(height: AppSpace.lg),
                     ScriptLinkCard(script: script),

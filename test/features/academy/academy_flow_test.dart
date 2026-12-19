@@ -147,7 +147,7 @@ void main() {
     Routes.openJourneyNode(home, node);
     await tester.pumpAndSettle();
     expect(find.byType(JourneyNodePage), findsOneWidget);
-    expect(find.text('六步闯关'), findsOneWidget);
+    expect(find.text('8 步闯关'), findsOneWidget);
     // 节点页有 6 个阶段：先确认 Boss 关存在，再滚回词汇桥打开。
     await _reveal(
       tester,
@@ -1186,7 +1186,7 @@ void main() {
     // 节点详情页也做一次宽屏检查。
     Routes.openJourneyNode(home, nodeById('place.melaka')!);
     await tester.pumpAndSettle();
-    expect(find.text('五步走读'), findsOneWidget);
+    expect(find.text('7 步走读'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

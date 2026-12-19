@@ -486,7 +486,7 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
                 onDismiss: c.dismissBubble,
                 onAction: _openBubbleAction,
                 onOpenChat: c.openChat,
-                onMute: () => c.setMuted(true),
+                onMute: c.toggleMuted,
                 tail: below ? AyouBubbleTail.up : AyouBubbleTail.down,
                 tailAlignment: tailAlignment,
                 maxWidth: bubbleWidth,

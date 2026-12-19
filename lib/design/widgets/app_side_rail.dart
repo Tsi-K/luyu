@@ -1,3 +1,5 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/material.dart';
 
 import '../../core/app_scope.dart';
@@ -11,9 +13,79 @@ import 'placeholders.dart';
 /// 桌面宽屏可由右上角按钮收起为仅图标的窄栏（[collapsed]），把更多宽度
 /// 还给正文。滚动仅作为极矮窗口的兜底，且不绘制常驻滚动条：常规高度下
 /// 内容恰好铺满视口，不会出现一根贯穿整条侧栏的长滑条。
-class AppSideRail extends StatelessWidget {
+class AppSideRail extends StatefulWidget {
   const AppSideRail({
     super.key,
+    required this.items,
+    required this.currentIndex,
+    required this.onSelect,
+    this.collapsed = false,
+    this.onToggle,
+  });
+
+  final List<AppNavItem> items;
+  final int currentIndex;
+  final ValueChanged<int> onSelect;
+  final bool collapsed;
+  final VoidCallback? onToggle;
+
+  @override
+  State<AppSideRail> createState() => _AppSideRailState();
+}
+
+/// 宽度与内容一起过渡：先收窄再交叉淡入图标栏，反之亦然。
+///
+/// 用 [OverflowBox] 固定两种内容各自的排版宽度，动画中途不会让标题反复换行或抖动；
+/// 当系统开启「减弱动态效果」时时长归零，直接落到目标宽度。
+class _AppSideRailState extends State<AppSideRail> {
+  @override
+  Widget build(BuildContext context) {
+    final Duration motion = AppMotion.resolve(context, AppMotion.slow);
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: widget.collapsed ? 1.0 : 0.0),
+      duration: motion,
+      curve: Curves.easeOutCubic,
+      builder: (BuildContext context, double t, Widget? _) {
+        final double progress = t.clamp(0.0, 1.0);
+        final bool collapsed = progress >= 0.5;
+        final double width = lerpDouble(
+          AppLayout.sideRailWidth,
+          AppLayout.sideRailCollapsedWidth,
+          progress,
+        )!;
+        final double opacity = collapsed
+            ? ((progress - 0.5) * 2).clamp(0.0, 1.0)
+            : ((0.5 - progress) * 2).clamp(0.0, 1.0);
+        final double contentWidth = collapsed
+            ? AppLayout.sideRailCollapsedWidth
+            : AppLayout.sideRailWidth;
+        return SizedBox(
+          width: width,
+          child: ClipRect(
+            child: OverflowBox(
+              alignment: Alignment.centerLeft,
+              minWidth: contentWidth,
+              maxWidth: contentWidth,
+              child: Opacity(
+                opacity: opacity,
+                child: _AppSideRailBody(
+                  items: widget.items,
+                  currentIndex: widget.currentIndex,
+                  onSelect: widget.onSelect,
+                  collapsed: collapsed,
+                  onToggle: widget.onToggle,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _AppSideRailBody extends StatelessWidget {
+  const _AppSideRailBody({
     required this.items,
     required this.currentIndex,
     required this.onSelect,

@@ -31,6 +31,7 @@ class AyouBubbleData {
     this.actionLabel,
     this.action = AyouAssistantBubbleAction.none,
     this.showMute = true,
+    this.muted = false,
   });
 
   final String title;
@@ -40,6 +41,9 @@ class AyouBubbleData {
 
   /// 是否在气泡上提供「静默」入口（用户主动点开的问候气泡也允许静默）。
   final bool showMute;
+
+  /// 主动提醒当前是否已静音；静音时气泡仍可手动展开，入口变为「恢复提醒」。
+  final bool muted;
 
   bool get hasAction =>
       action != AyouAssistantBubbleAction.none &&
@@ -52,6 +56,7 @@ class AyouBubbleData {
     String? actionLabel,
     AyouAssistantBubbleAction? action,
     bool? showMute,
+    bool? muted,
   }) {
     return AyouBubbleData(
       title: title ?? this.title,
@@ -59,6 +64,7 @@ class AyouBubbleData {
       actionLabel: actionLabel ?? this.actionLabel,
       action: action ?? this.action,
       showMute: showMute ?? this.showMute,
+      muted: muted ?? this.muted,
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'content_schema.dart';
+import 'content_taxonomy.dart';
 
 /// 三语文本。允许 en/ms 为空（未翻译），但 zh 必填。
 class L10n {
@@ -80,6 +81,7 @@ class ExpressionGroup {
     required this.items,
     this.level = 'A1',
     this.roleId,
+    this.audience = ContentAudience.general,
   });
 
   final String id;
@@ -90,6 +92,9 @@ class ExpressionGroup {
 
   /// 岗位专属短句所属的岗位 id；通用表达为空。
   final String? roleId;
+
+  /// 通用 / 职业 / 其他：由内容包提供，界面据此着色、排序与筛选。
+  final ContentAudience audience;
 
   factory ExpressionGroup.fromJson(Object? json, String path) {
     final Map<String, dynamic> map = _obj(json, path);
@@ -102,6 +107,10 @@ class ExpressionGroup {
       roleId: ((map['roleId'] as String?)?.trim().isEmpty ?? true)
           ? null
           : (map['roleId'] as String).trim(),
+      audience: ContentAudienceX.fromWire(
+        map['audience'],
+        roleId: map['roleId'] is String ? map['roleId'] as String : null,
+      ),
       items: <ContentItem>[
         for (int i = 0; i < rawItems.length; i++)
           ContentItem.fromJson(rawItems[i], '$path.items[$i]'),
@@ -148,6 +157,8 @@ class GuideScript {
     this.keywords = const <String>[],
     this.level = 'B1',
     this.mediaId = '',
+    this.roleId,
+    this.audience = ContentAudience.general,
   });
 
   final String id;
@@ -159,6 +170,8 @@ class GuideScript {
   final List<String> keywords;
   final String level;
   final String mediaId;
+  final String? roleId;
+  final ContentAudience audience;
 
   int get charCount =>
       sentences.fold(0, (int s, ContentItem i) => s + i.text.zh.length);
@@ -174,6 +187,11 @@ class GuideScript {
       order: _requireInt(map, 'order', path),
       level: _str(map['level'], fallback: 'B1'),
       mediaId: _str(map['mediaId']),
+      roleId: _str(map['roleId']).isEmpty ? null : _str(map['roleId']),
+      audience: ContentAudienceX.fromWire(
+        map['audience'],
+        roleId: _str(map['roleId']),
+      ),
       keywords: <String>[
         for (final Object? k in _rawList(map['keywords']))
           if (k is String && k.trim().isNotEmpty) k.trim(),
@@ -250,6 +268,8 @@ class DialogueScene {
     required this.order,
     required this.exchanges,
     this.level = 'A1',
+    this.roleId,
+    this.audience = ContentAudience.general,
   });
 
   final String id;
@@ -258,6 +278,8 @@ class DialogueScene {
   final int order;
   final List<DialogueExchange> exchanges;
   final String level;
+  final String? roleId;
+  final ContentAudience audience;
 
   factory DialogueScene.fromJson(Object? json, String path) {
     final Map<String, dynamic> map = _obj(json, path);
@@ -268,6 +290,11 @@ class DialogueScene {
       title: L10n.fromJson(map['title'], '$path.title'),
       order: _requireInt(map, 'order', path),
       level: _str(map['level'], fallback: 'A1'),
+      roleId: _str(map['roleId']).isEmpty ? null : _str(map['roleId']),
+      audience: ContentAudienceX.fromWire(
+        map['audience'],
+        roleId: _str(map['roleId']),
+      ),
       exchanges: <DialogueExchange>[
         for (int i = 0; i < raw.length; i++)
           DialogueExchange.fromJson(raw[i], '$path.exchanges[$i]'),
@@ -393,6 +420,8 @@ class OralTask {
     this.keywords = const <String>[],
     this.constraints = const ProfileConstraints(),
     this.sourceRef = '',
+    this.roleId,
+    this.audience = ContentAudience.general,
   });
 
   final String id;
@@ -412,6 +441,8 @@ class OralTask {
   final List<String> keywords;
   final ProfileConstraints constraints;
   final String sourceRef;
+  final String? roleId;
+  final ContentAudience audience;
 
   String get displayAnswer => draft ? '' : sampleAnswer;
 
@@ -445,6 +476,11 @@ class OralTask {
       constraints:
           ProfileConstraints.fromJson(map['constraints'], '$path.constraints'),
       sourceRef: _str(map['sourceRef']),
+      roleId: _str(map['roleId']).isEmpty ? null : _str(map['roleId']),
+      audience: ContentAudienceX.fromWire(
+        map['audience'],
+        roleId: _str(map['roleId']),
+      ),
     );
   }
 }

@@ -62,7 +62,9 @@
           "level": "A2",
           "sourceRef": "docx:guide:klcc"
         }
-      ]
+      ],
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gd.merdeka",
@@ -133,7 +135,9 @@
           "level": "B1",
           "sourceRef": "docx:guide:merdeka"
         }
-      ]
+      ],
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gd.tanjungaru",
@@ -196,7 +200,9 @@
           "level": "A2",
           "sourceRef": "docx:guide:tanjungaru"
         }
-      ]
+      ],
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gd.tunkuabdulrahman",
@@ -260,7 +266,9 @@
           "level": "A2",
           "sourceRef": "docx:guide:tunkuabdulrahman"
         }
-      ]
+      ],
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gd.peranakan",
@@ -342,7 +350,9 @@
           "level": "B1",
           "sourceRef": "docx:guide:peranakan"
         }
-      ]
+      ],
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gd.bakkutteh",
@@ -425,7 +435,8 @@
           "level": "B1",
           "sourceRef": "docx:guide:bakkutteh"
         }
-      ]
+      ],
+      "audience": "general"
     },
     {
       "id": "gd.satay",
@@ -518,7 +529,8 @@
           "level": "B1",
           "sourceRef": "docx:guide:satay"
         }
-      ]
+      ],
+      "audience": "general"
     },
     {
       "id": "gd.nyonya",
@@ -601,7 +613,8 @@
           "level": "B1",
           "sourceRef": "docx:guide:nyonya"
         }
-      ]
+      ],
+      "audience": "general"
     },
     {
       "id": "gd.musangking",
@@ -683,7 +696,8 @@
           "level": "B1",
           "sourceRef": "docx:guide:musangking"
         }
-      ]
+      ],
+      "audience": "general"
     },
     {
       "id": "gd.pewter",
@@ -765,7 +779,8 @@
           "level": "B1",
           "sourceRef": "docx:guide:pewter"
         }
-      ]
+      ],
+      "audience": "general"
     },
     {
       "id": "gd.georgetown",
@@ -846,7 +861,9 @@
           "level": "B1",
           "sourceRef": "v03:guide"
         }
-      ]
+      ],
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gd.kekloksi",
@@ -927,7 +944,9 @@
           "level": "B1",
           "sourceRef": "v03:guide"
         }
-      ]
+      ],
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gd.batuferringhi",
@@ -999,7 +1018,9 @@
           "level": "B1",
           "sourceRef": "v03:guide"
         }
-      ]
+      ],
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gd.stadthuys",
@@ -1070,7 +1091,9 @@
           "level": "B1",
           "sourceRef": "v03:guide"
         }
-      ]
+      ],
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gd.afamosa",
@@ -1142,7 +1165,9 @@
           "level": "B1",
           "sourceRef": "v03:guide"
         }
-      ]
+      ],
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gd.jonker",
@@ -1223,7 +1248,9 @@
           "level": "B1",
           "sourceRef": "v03:guide"
         }
-      ]
+      ],
+      "audience": "role",
+      "roleId": "guide"
     },
     {
       "id": "gd.nasilemak",
@@ -1294,7 +1321,8 @@
           "level": "B1",
           "sourceRef": "v03:guide"
         }
-      ]
+      ],
+      "audience": "general"
     },
     {
       "id": "gd.laksa",
@@ -1375,7 +1403,8 @@
           "level": "B1",
           "sourceRef": "v03:guide"
         }
-      ]
+      ],
+      "audience": "general"
     },
     {
       "id": "gd.tehtarik",
@@ -1446,7 +1475,8 @@
           "level": "B1",
           "sourceRef": "v03:guide"
         }
-      ]
+      ],
+      "audience": "general"
     },
     {
       "id": "gd.roticanai",
@@ -1513,7 +1543,8 @@
           "level": "B1",
           "sourceRef": "v03:guide"
         }
-      ]
+      ],
+      "audience": "general"
     },
     {
       "id": "gd.batik",
@@ -1594,7 +1625,8 @@
           "level": "B1",
           "sourceRef": "v03:guide"
         }
-      ]
+      ],
+      "audience": "other"
     },
     {
       "id": "gd.songket",
@@ -1661,7 +1693,8 @@
           "level": "B1",
           "sourceRef": "v03:guide"
         }
-      ]
+      ],
+      "audience": "other"
     },
     {
       "id": "gd.clinic",
@@ -1728,7 +1761,8 @@
           "level": "B1",
           "sourceRef": "v03:guide"
         }
-      ]
+      ],
+      "audience": "general"
     },
     {
       "id": "gd.bank",
@@ -1794,6 +1828,1832 @@
           "ms": "Selepas menukar wang, kira semula wang tunai anda dan simpan resit; kadar di lapangan terbang biasanya tidak sebaik di bandar, jadi eloklah membandingkan beberapa tempat.",
           "level": "B1",
           "sourceRef": "v03:guide"
+        }
+      ],
+      "audience": "general"
+    },
+    {
+      "id": "gd.petronas",
+      "kind": "attraction",
+      "city": "吉隆坡",
+      "title": {
+        "zh": "国油双峰塔",
+        "pinyin": "guó yóu shuāng fēng tǎ",
+        "en": "Petronas Twin Towers",
+        "ms": "Menara Berkembar Petronas"
+      },
+      "order": 25,
+      "level": "A2",
+      "mediaId": "img.petronas",
+      "keywords": [
+        "国油双峰塔",
+        "四百五十二米",
+        "空中天桥",
+        "晚上灯光"
+      ],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.petronas.p1",
+          "order": 1,
+          "zh": "欢迎来到吉隆坡市中心，眼前这座银色的建筑就是国油双峰塔。",
+          "pinyin": "huān yíng lái dào jí lóng pō shì zhōng xīn，yǎn qián zhè zuò yín sè de jiàn zhù jiù shì guó yóu shuāng fēng tǎ。",
+          "en": "Welcome to central Kuala Lumpur. The silver building in front of you is the Petronas Twin Towers.",
+          "ms": "Selamat datang ke pusat bandar Kuala Lumpur. Bangunan perak di hadapan anda ialah Menara Berkembar Petronas.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.petronas.p2",
+          "order": 2,
+          "zh": "两座塔楼高四百五十二米，曾经是世界上最高的建筑。",
+          "pinyin": "liǎng zuò tǎ lóu gāo sì bǎi wǔ shí èr mǐ，céng jīng shì shì jiè shàng zuì gāo de jiàn zhù。",
+          "en": "The two towers are 452 metres tall and were once the tallest buildings in the world.",
+          "ms": "Dua menara ini setinggi 452 meter dan pernah menjadi bangunan tertinggi di dunia.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.petronas.p3",
+          "order": 3,
+          "zh": "塔身的设计融入了伊斯兰几何图案，看起来像两座闪亮的宝石。",
+          "pinyin": "tǎ shēn de shè jì róng rù le yī sī lán jǐ hé tú àn，kàn qǐ lái xiàng liǎng zuò shǎn liàng de bǎo shí。",
+          "en": "The design uses Islamic geometric patterns, making the towers look like two shining gems.",
+          "ms": "Reka bentuknya menggunakan corak geometri Islam, menjadikan menara ini seperti dua permata berkilau.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.petronas.p4",
+          "order": 4,
+          "zh": "两塔之间的空中天桥在四十一层和四十二层，把两座楼连在一起。",
+          "pinyin": "liǎng tǎ zhī jiān de kōng zhōng tiān qiáo zài sì shí yī céng hé sì shí èr céng，bǎ liǎng zuò lóu lián zài yì qǐ。",
+          "en": "The skybridge on floors 41 and 42 connects the two towers.",
+          "ms": "Jambatan udara di tingkat 41 dan 42 menghubungkan kedua-dua menara.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.petronas.p5",
+          "order": 5,
+          "zh": "晚上灯光亮起，整座塔倒映在喷泉池里，非常适合拍照。",
+          "pinyin": "wǎn shàng dēng guāng liàng qǐ，zhěng zuò tǎ dào yìng zài pēn quán chí lǐ，fēi cháng shì hé pāi zhào。",
+          "en": "At night the towers are lit up and reflected in the fountain pool — a great spot for photos.",
+          "ms": "Pada waktu malam menara diterangi dan terpantul di kolam pancuran — tempat yang baik untuk bergambar.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.petronas.p6",
+          "order": 6,
+          "zh": "我们在前面的广场停留二十分钟，记得留意随身物品。",
+          "pinyin": "wǒ men zài qián miàn de guǎng chǎng tíng liú èr shí fēn zhōng，jì de liú yì suí shēn wù pǐn。",
+          "en": "We will stop at the plaza ahead for twenty minutes; please keep an eye on your belongings.",
+          "ms": "Kita akan berhenti di dataran hadapan selama dua puluh minit; jaga barang anda.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.batucaves",
+      "kind": "attraction",
+      "city": "吉隆坡",
+      "title": {
+        "zh": "黑风洞",
+        "pinyin": "hēi fēng dòng",
+        "en": "Batu Caves",
+        "ms": "Batu Caves"
+      },
+      "order": 26,
+      "level": "A2",
+      "mediaId": "img.batucaves",
+      "keywords": [
+        "黑风洞",
+        "金色神像",
+        "彩色台阶",
+        "猴子"
+      ],
+      "audience": "role",
+      "roleId": "guide",
+      "sentences": [
+        {
+          "id": "gd.batucaves.p1",
+          "order": 1,
+          "zh": "我们现在来到吉隆坡北边的黑风洞。",
+          "pinyin": "wǒ men xiàn zài lái dào jí lóng pō běi biān de hēi fēng dòng。",
+          "en": "We are now at Batu Caves, north of Kuala Lumpur.",
+          "ms": "Sekarang kita berada di Batu Caves, utara Kuala Lumpur.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.batucaves.p2",
+          "order": 2,
+          "zh": "入口处最显眼的是那尊金色的穆鲁干神像，高约四十二米。",
+          "pinyin": "rù kǒu chù zuì xiǎn yǎn de shì nà zūn jīn sè de mù lǔ gàn shén xiàng，gāo yuē sì shí èr mǐ。",
+          "en": "The most striking feature at the entrance is the golden statue of Lord Murugan, about 42 metres tall.",
+          "ms": "Tarikan utama di pintu masuk ialah patung emas Dewa Murugan yang setinggi kira-kira 42 meter.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.batucaves.p3",
+          "order": 3,
+          "zh": "游客要爬两百七十二级彩色台阶，才能到达上面的神庙。",
+          "pinyin": "yóu kè yào pá liǎng bǎi qī shí èr jí cǎi sè tái jiē，cái néng dào dá shàng miàn de shén miào。",
+          "en": "Visitors climb 272 brightly painted steps to reach the temple caves above.",
+          "ms": "Pelawat perlu mendaki 272 anak tangga berwarna-warni untuk sampai ke kuil di atas.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.batucaves.p4",
+          "order": 4,
+          "zh": "这里的石灰岩洞穴据说已经有四亿年的历史。",
+          "pinyin": "zhè lǐ de shí huī yán dòng xué jù shuō yǐ jīng yǒu sì yì nián de lì shǐ。",
+          "en": "These limestone caves are said to be around 400 million years old.",
+          "ms": "Gua batu kapur ini dikatakan berusia kira-kira 400 juta tahun.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.batucaves.p5",
+          "order": 5,
+          "zh": "台阶上常有猴子，请不要喂食，也要看好眼镜和手机。",
+          "pinyin": "tái jiē shàng cháng yǒu hóu zi，qǐng bú yào wèi shí，yě yào kàn hǎo yǎn jìng hé shǒu jī。",
+          "en": "Monkeys often appear on the steps; do not feed them and keep your glasses and phone safe.",
+          "ms": "Monyet sering muncul di tangga; jangan beri makan dan jaga cermin mata serta telefon anda.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.putrajaya",
+      "kind": "attraction",
+      "city": "吉隆坡",
+      "title": {
+        "zh": "布城粉红清真寺",
+        "pinyin": "bù chéng fěn hóng qīng zhēn sì",
+        "en": "Putra Mosque, Putrajaya",
+        "ms": "Masjid Putra, Putrajaya"
+      },
+      "order": 27,
+      "level": "A2",
+      "mediaId": "img.putrajaya",
+      "keywords": [
+        "布城",
+        "粉红清真寺",
+        "湖边",
+        "头巾"
+      ],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.putrajaya.p1",
+          "order": 1,
+          "zh": "布城是马来西亚的行政中心，离吉隆坡大约半小时车程。",
+          "pinyin": "bù chéng shì mǎ lái xī yà de xíng zhèng zhōng xīn，lí jí lóng pō dà yuē bàn xiǎo shí chē chéng。",
+          "en": "Putrajaya is Malaysia’s administrative centre, about half an hour from Kuala Lumpur by car.",
+          "ms": "Putrajaya ialah pusat pentadbiran Malaysia, kira-kira setengah jam memandu dari Kuala Lumpur.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.putrajaya.p2",
+          "order": 2,
+          "zh": "我们眼前的粉红清真寺，官方名称是布特拉清真寺。",
+          "pinyin": "wǒ men yǎn qián de fěn hóng qīng zhēn sì，guān fāng míng chēng shì bù tè lā qīng zhēn sì。",
+          "en": "The Pink Mosque in front of us is officially called the Putra Mosque.",
+          "ms": "Masjid Merah Jambu di hadapan kita dinamakan secara rasmi Masjid Putra.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.putrajaya.p3",
+          "order": 3,
+          "zh": "它建在湖边上，粉红色的圆顶和宣礼塔在阳光下非常醒目。",
+          "pinyin": "tā jiàn zài hú biān shàng，fěn hóng sè de yuán dǐng hé xuān lǐ tǎ zài yáng guāng xià fēi cháng xǐng mù。",
+          "en": "It stands by the lake, and its pink dome and minaret stand out in the sunlight.",
+          "ms": "Ia terletak di tepi tasik, dan kubah serta menara merah jambunya menonjol di bawah cahaya matahari.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.putrajaya.p4",
+          "order": 4,
+          "zh": "清真寺内部可以容纳上万人同时礼拜。",
+          "pinyin": "qīng zhēn sì nèi bù kě yǐ róng nà shàng wàn rén tóng shí lǐ bài。",
+          "en": "The prayer hall can hold more than ten thousand worshippers at once.",
+          "ms": "Dewan solatnya boleh memuatkan lebih sepuluh ribu jemaah pada satu masa.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.putrajaya.p5",
+          "order": 5,
+          "zh": "游客入内要穿长袖长裤，女性需要领取头巾，并且脱鞋参观。",
+          "pinyin": "yóu kè rù nèi yào chuān cháng xiù cháng kù，nǚ xìng xū yào lǐng qǔ tóu jīn，bìng qiě tuō xié cān guān。",
+          "en": "Visitors wear long sleeves and trousers, women borrow a headscarf, and everyone removes their shoes.",
+          "ms": "Pelawat memakai baju berlengan panjang dan seluar panjang, wanita meminjam tudung, dan semua menanggalkan kasut.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.putrajaya.p6",
+          "order": 6,
+          "zh": "礼拜时间清真寺会暂停对游客开放，请先看门口的告示。",
+          "pinyin": "lǐ bài shí jiān qīng zhēn sì huì zàn tíng duì yóu kè kāi fàng，qǐng xiān kān mén kǒu de gào shì。",
+          "en": "The mosque pauses visitor entry at prayer times; check the notice at the entrance first.",
+          "ms": "Masjid menutup lawatan pelawat semasa waktu solat; semak notis di pintu masuk dahulu.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.penanghill",
+      "kind": "attraction",
+      "city": "槟城",
+      "title": {
+        "zh": "升旗山",
+        "pinyin": "shēng qí shān",
+        "en": "Penang Hill",
+        "ms": "Bukit Bendera"
+      },
+      "order": 28,
+      "level": "A2",
+      "mediaId": "img.penanghill",
+      "keywords": [
+        "升旗山",
+        "缆车",
+        "观景台",
+        "上午"
+      ],
+      "audience": "role",
+      "roleId": "guide",
+      "sentences": [
+        {
+          "id": "gd.penanghill.p1",
+          "order": 1,
+          "zh": "升旗山是槟城人周末避暑的地方，山顶比市区凉快很多。",
+          "pinyin": "shēng qí shān shì bīn chéng rén zhōu mò bì shǔ de dì fāng，shān dǐng bǐ shì qū liáng kuài hěn duō。",
+          "en": "Penang Hill is a weekend escape for locals; the top is much cooler than the city.",
+          "ms": "Bukit Bendera ialah tempat berehat hujung minggu penduduk tempatan; puncaknya jauh lebih sejuk daripada bandar.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.penanghill.p2",
+          "order": 2,
+          "zh": "我们可以坐缆车上山，全程大约十分钟。",
+          "pinyin": "wǒ men kě yǐ zuò lǎn chē shàng shān，quán chéng dà yuē shí fēn zhōng。",
+          "en": "We can take the funicular up; the ride takes about ten minutes.",
+          "ms": "Kita boleh menaiki funikular; perjalanan mengambil masa kira-kira sepuluh minit.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.penanghill.p3",
+          "order": 3,
+          "zh": "山顶的观景台能看到乔治市、槟威大桥和远处的海。",
+          "pinyin": "shān dǐng de guān jǐng tái néng kàn dào qiáo zhì shì、bīn wēi dà qiáo hé yuǎn chù de hǎi。",
+          "en": "From the viewing deck you can see George Town, the Penang Bridge and the sea beyond.",
+          "ms": "Dari dek pandangan anda dapat melihat George Town, Jambatan Pulau Pinang dan laut di kejauhan.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.penanghill.p4",
+          "order": 4,
+          "zh": "山上有百年历史的缆车轨道和殖民时期的老别墅。",
+          "pinyin": "shān shàng yǒu bǎi nián lì shǐ de lǎn chē guǐ dào hé zhí mín shí qī de lǎo bié shù。",
+          "en": "The hill has a century-old funicular track and old colonial bungalows.",
+          "ms": "Bukit ini mempunyai landasan funikular berusia seabad dan banglo kolonial lama.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.penanghill.p5",
+          "order": 5,
+          "zh": "下午山上容易起雾，如果想看清风景，建议上午来。",
+          "pinyin": "xià wǔ shān shàng róng yì qǐ wù，rú guǒ xiǎng kàn qīng fēng jǐng，jiàn yì shàng wǔ lái。",
+          "en": "Afternoons are often misty; come in the morning if you want a clear view.",
+          "ms": "Petang sering berkabus; datang pagi jika mahu pemandangan yang jelas.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.penanghill.p6",
+          "order": 6,
+          "zh": "上山前请先看天气，雷雨时缆车可能会暂停服务。",
+          "pinyin": "shàng shān qián qǐng xiān kàn tiān qì，léi yǔ shí lǎn chē kě néng huì zàn tíng fú wù。",
+          "en": "Check the weather before heading up; the funicular may pause during thunderstorms.",
+          "ms": "Semak cuaca sebelum naik; funikular mungkin berhenti semasa ribut petir.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.langkawi",
+      "kind": "attraction",
+      "city": "吉打",
+      "title": {
+        "zh": "兰卡威天空之桥",
+        "pinyin": "lán kǎ wēi tiān kōng zhī qiáo",
+        "en": "Langkawi Sky Bridge",
+        "ms": "Jambatan Langit Langkawi"
+      },
+      "order": 29,
+      "level": "A2",
+      "mediaId": "img.langkawi",
+      "keywords": [
+        "兰卡威",
+        "天空之桥",
+        "缆车",
+        "安达曼海"
+      ],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.langkawi.p1",
+          "order": 1,
+          "zh": "兰卡威是马来西亚西北部的一个群岛，以海岛和地质公园闻名。",
+          "pinyin": "lán kǎ wēi shì mǎ lái xī yà xī běi bù de yí gè qún dǎo，yǐ hǎi dǎo hé dì zhì gōng yuán wén míng。",
+          "en": "Langkawi is an archipelago in north-western Malaysia, known for its islands and geopark.",
+          "ms": "Langkawi ialah gugusan pulau di barat laut Malaysia, terkenal dengan pulau dan geoparknya.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.langkawi.p2",
+          "order": 2,
+          "zh": "天空之桥建在六百多米高的山顶，全长大约一百二十五米。",
+          "pinyin": "tiān kōng zhī qiáo jiàn zài liù bǎi duō mǐ gāo de shān dǐng，quán zhǎng dà yuē yì bǎi èr shí wǔ mǐ。",
+          "en": "The Sky Bridge sits on a peak over 600 metres high and is about 125 metres long.",
+          "ms": "Jambatan Langit terletak di puncak setinggi lebih 600 meter dan panjangnya kira-kira 125 meter.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.langkawi.p3",
+          "order": 3,
+          "zh": "桥面是弯的，走在上面可以看到安达曼海和周围的岛屿。",
+          "pinyin": "qiáo miàn shì wān de，zǒu zài shàng miàn kě yǐ kàn dào ān dá màn hǎi hé zhōu wéi de dǎo yǔ。",
+          "en": "The walkway curves, giving views of the Andaman Sea and nearby islands.",
+          "ms": "Laluannya melengkung, menghadap Laut Andaman dan pulau-pulau berdekatan.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.langkawi.p4",
+          "order": 4,
+          "zh": "游客可以搭缆车上山，再走一小段路到桥上。",
+          "pinyin": "yóu kè kě yǐ dā lǎn chē shàng shān，zài zǒu yī xiǎo duàn lù dào qiáo shàng。",
+          "en": "Visitors take the cable car up, then walk a short way to the bridge.",
+          "ms": "Pelawat menaiki kereta kabel, kemudian berjalan sedikit ke jambatan.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.langkawi.p5",
+          "order": 5,
+          "zh": "遇到大风或雷雨，桥和缆车会暂时关闭，出发前要先确认。",
+          "pinyin": "yù dào dà fēng huò léi yǔ，qiáo hé lǎn chē huì zàn shí guān bì，chū fā qián yào xiān què rèn。",
+          "en": "The bridge and cable car close temporarily in strong wind or storms, so check before you go.",
+          "ms": "Jambatan dan kereta kabel ditutup sementara semasa angin kuat atau ribut, jadi semak dahulu.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.cameron",
+      "kind": "attraction",
+      "city": "彭亨",
+      "title": {
+        "zh": "金马仑高原",
+        "pinyin": "jīn mǎ lún gāo yuán",
+        "en": "Cameron Highlands",
+        "ms": "Tanah Tinggi Cameron"
+      },
+      "order": 30,
+      "level": "A2",
+      "mediaId": "img.cameron",
+      "keywords": [
+        "金马仑高原",
+        "茶园",
+        "茶厂",
+        "薄外套"
+      ],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.cameron.p1",
+          "order": 1,
+          "zh": "金马仑高原在彭亨州的山上，海拔一千多米，气候凉爽。",
+          "pinyin": "jīn mǎ lún gāo yuán zài péng hēng zhōu de shān shàng，hǎi bá yī qiān duō mǐ，qì hòu liáng shuǎng。",
+          "en": "Cameron Highlands sits over 1,000 metres up in Pahang and has a cool climate.",
+          "ms": "Tanah Tinggi Cameron terletak lebih 1,000 meter di Pahang dan beriklim sejuk.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.cameron.p2",
+          "order": 2,
+          "zh": "这里最有名的是层层叠叠的茶园，绿色山坡一眼望不到边。",
+          "pinyin": "zhè lǐ zuì yǒu míng de shì céng céng dié dié de chá yuán，lǜ sè shān pō yī yǎn wàng bú dào biān。",
+          "en": "It is best known for layered tea plantations whose green slopes stretch into the distance.",
+          "ms": "Ia terkenal dengan ladang teh bertingkat yang lereng hijaunya terbentang jauh.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.cameron.p3",
+          "order": 3,
+          "zh": "游客可以参观茶厂，了解采茶、烘焙和制茶的过程。",
+          "pinyin": "yóu kè kě yǐ cān guān chá chǎng，liǎo jiě cǎi chá、hōng bèi hé zhì chá de guò chéng。",
+          "en": "Visitors can tour a tea factory and learn how leaves are picked, roasted and processed.",
+          "ms": "Pelawat boleh melawat kilang teh dan mempelajari cara daun dipetik, dipanggang dan diproses.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.cameron.p4",
+          "order": 4,
+          "zh": "山上也种了很多蔬菜、草莓和鲜花。",
+          "pinyin": "shān shàng yě zhǒng le hěn duō shū cài、cǎo méi hé xiān huā。",
+          "en": "The highlands also grow plenty of vegetables, strawberries and flowers.",
+          "ms": "Tanah tinggi ini juga menanam banyak sayur, strawberi dan bunga.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.cameron.p5",
+          "order": 5,
+          "zh": "周末山路容易堵车，建议平日出发，并带一件薄外套。",
+          "pinyin": "zhōu mò shān lù róng yì dǔ chē，jiàn yì píng rì chū fā，bìng dài yī jiàn báo wài tào。",
+          "en": "Mountain roads get busy at weekends; travel on a weekday and bring a light jacket.",
+          "ms": "Jalan bukit sibuk pada hujung minggu; pergi pada hari biasa dan bawa jaket nipis.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.cameron.p6",
+          "order": 6,
+          "zh": "茶园多在傍晚起雾，想拍清楚山坡的话，早上光线最好。",
+          "pinyin": "chá yuán duō zài bàng wǎn qǐ wù，xiǎng pāi qīng chǔ shān pō de huà，zǎo shàng guāng xiàn zuì hǎo。",
+          "en": "Tea estates often mist over in the evening; morning light is best for photographing the slopes.",
+          "ms": "Ladang teh sering berkabus pada petang; cahaya pagi paling baik untuk merakam lerengnya.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.tioman",
+      "kind": "attraction",
+      "city": "彭亨",
+      "title": {
+        "zh": "刁曼岛",
+        "pinyin": "diāo màn dǎo",
+        "en": "Tioman Island",
+        "ms": "Pulau Tioman"
+      },
+      "order": 31,
+      "level": "A2",
+      "mediaId": "img.tioman",
+      "keywords": [
+        "刁曼岛",
+        "东海岸",
+        "浮潜",
+        "季风"
+      ],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.tioman.p1",
+          "order": 1,
+          "zh": "刁曼岛在马来西亚半岛的东海岸，坐船大约一到两个小时。",
+          "pinyin": "diāo màn dǎo zài mǎ lái xī yà bàn dǎo de dōng hǎi àn，zuò chuán dà yuē yī dào liǎng gè xiǎo shí。",
+          "en": "Tioman lies off Malaysia’s east coast, about one to two hours away by boat.",
+          "ms": "Tioman terletak di luar pantai timur Semenanjung Malaysia, kira-kira satu hingga dua jam dengan bot.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.tioman.p2",
+          "order": 2,
+          "zh": "岛周围的海水很清，能看到珊瑚和五颜六色的鱼。",
+          "pinyin": "dǎo zhōu wéi de hǎi shuǐ hěn qīng，néng kàn dào shān hú hé wǔ yán liù sè de yú。",
+          "en": "The water around the island is clear, with coral and colourful fish in view.",
+          "ms": "Air di sekitar pulau ini jernih, dengan terumbu karang dan ikan berwarna-warni kelihatan.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.tioman.p3",
+          "order": 3,
+          "zh": "这里适合浮潜、潜水和在海边慢慢散步。",
+          "pinyin": "zhè lǐ shì hé fú qián、qián shuǐ hé zài hǎi biān màn màn sàn bù。",
+          "en": "It is a good place for snorkelling, diving and slow walks by the sea.",
+          "ms": "Ia sesuai untuk snorkel, menyelam dan berjalan santai di tepi laut.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.tioman.p4",
+          "order": 4,
+          "zh": "岛上的住宿多集中在几个小海滩，晚上很安静。",
+          "pinyin": "dǎo shàng de zhù sù duō jí zhōng zài jǐ gè xiǎo hǎi tān，wǎn shàng hěn ān jìng。",
+          "en": "Most places to stay cluster around a few small beaches, and nights are quiet.",
+          "ms": "Kebanyakan penginapan tertumpu di beberapa pantai kecil, dan malamnya tenang.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.tioman.p5",
+          "order": 5,
+          "zh": "季风季节风浪较大，部分船班和度假村会暂停营业。",
+          "pinyin": "jì fēng jì jié fēng làng jiào dà，bù fèn chuán bān hé dù jià cūn huì zàn tíng yíng yè。",
+          "en": "In the monsoon season the sea is rough and some boats and resorts close temporarily.",
+          "ms": "Pada musim tengkujuh laut bergelora dan sesetengah bot serta pusat peranginan tutup sementara.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.tioman.p6",
+          "order": 6,
+          "zh": "岛上的垃圾要自己带走，浮潜时也不要踩踏珊瑚。",
+          "pinyin": "dǎo shàng de lā jī yào zì jǐ dài zǒu，fú qián shí yě bú yào cǎi tà shān hú。",
+          "en": "Take your rubbish back with you and never stand on coral while snorkelling.",
+          "ms": "Bawa balik sampah anda dan jangan memijak karang semasa snorkel.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.perhentian",
+      "kind": "attraction",
+      "city": "登嘉楼",
+      "title": {
+        "zh": "停泊岛",
+        "pinyin": "tíng bó dǎo",
+        "en": "Perhentian Islands",
+        "ms": "Pulau Perhentian"
+      },
+      "order": 32,
+      "level": "A2",
+      "mediaId": "img.perhentian",
+      "keywords": [
+        "停泊岛",
+        "白沙滩",
+        "海龟",
+        "季风"
+      ],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.perhentian.p1",
+          "order": 1,
+          "zh": "停泊岛位于登嘉楼外海，由大小两座岛组成。",
+          "pinyin": "tíng bó dǎo wèi yú dēng jiā lóu wài hǎi，yóu dà xiǎo liǎng zuò dǎo zǔ chéng。",
+          "en": "The Perhentian Islands lie off Terengganu and consist of a large and a small island.",
+          "ms": "Pulau Perhentian terletak di luar Terengganu dan terdiri daripada pulau besar serta kecil.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.perhentian.p2",
+          "order": 2,
+          "zh": "这里的白沙滩和蓝绿色海水，是许多游客心里的海岛天堂。",
+          "pinyin": "zhè lǐ de bái shā tān hé lán lǜ sè hǎi shuǐ，shì xǔ duō yóu kè xīn lǐ de hǎi dǎo tiān táng。",
+          "en": "Its white beaches and turquoise water make it an island paradise for many visitors.",
+          "ms": "Pantainya yang putih dan air biru kehijauan menjadikannya syurga pulau bagi ramai pelawat.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.perhentian.p3",
+          "order": 3,
+          "zh": "你可以在岸边浮潜，也有机会看到海龟。",
+          "pinyin": "nǐ kě yǐ zài àn biān fú qián，yě yǒu jī huì kàn dào hǎi guī。",
+          "en": "You can snorkel off the shore and may even spot sea turtles.",
+          "ms": "Anda boleh snorkel di tepi pantai dan berpeluang melihat penyu.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.perhentian.p4",
+          "order": 4,
+          "zh": "岛上大多是民宿和小木屋，适合放慢节奏。",
+          "pinyin": "dǎo shàng dà duō shì mín sù hé xiǎo mù wū，shì hé fàng màn jié zòu。",
+          "en": "The islands are mostly guesthouses and wooden chalets — ideal for slowing down.",
+          "ms": "Pulau ini kebanyakannya rumah tetamu dan chalet kayu — sesuai untuk berehat perlahan.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.perhentian.p5",
+          "order": 5,
+          "zh": "每年季风期间，来往岛屿的船只会停航，计划前要查清楚。",
+          "pinyin": "měi nián jì fēng qī jiān，lái wǎng dǎo yǔ de chuán zhī huì tíng háng，jì huà qián yào chá qīng chǔ。",
+          "en": "Boats stop running during the yearly monsoon, so check before planning a trip.",
+          "ms": "Bot berhenti beroperasi semasa musim tengkujuh, jadi semak dahulu sebelum merancang.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.mulu",
+      "kind": "attraction",
+      "city": "砂拉越",
+      "title": {
+        "zh": "姆鲁山洞",
+        "pinyin": "mǔ lǔ shān dòng",
+        "en": "Mulu Caves",
+        "ms": "Gua Mulu"
+      },
+      "order": 33,
+      "level": "B1",
+      "mediaId": "img.mulu",
+      "keywords": [
+        "姆鲁山",
+        "石灰岩洞穴",
+        "砂拉越洞室",
+        "蝙蝠",
+        "向导"
+      ],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.mulu.p1",
+          "order": 1,
+          "zh": "姆鲁山国家公园在砂拉越内陆，要坐小飞机才能到达。",
+          "pinyin": "mǔ lǔ shān guó jiā gōng yuán zài shā lā yuè nèi lù，yào zuò xiǎo fēi jī cái néng dào dá。",
+          "en": "Gunung Mulu National Park is deep in Sarawak and reached by small plane.",
+          "ms": "Taman Negara Gunung Mulu terletak di pedalaman Sarawak dan dicapai dengan kapal terbang kecil.",
+          "level": "B1",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.mulu.p2",
+          "order": 2,
+          "zh": "这里以巨大的石灰岩洞穴和热带雨林闻名。",
+          "pinyin": "zhè lǐ yǐ jù dà de shí huī yán dòng xué hé rè dài yǔ lín wén míng。",
+          "en": "It is famous for vast limestone caves and rainforest.",
+          "ms": "Ia terkenal dengan gua batu kapur yang besar dan hutan hujan tropika.",
+          "level": "B1",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.mulu.p3",
+          "order": 3,
+          "zh": "最著名的是砂拉越洞室，据说可以装下几十架大型客机。",
+          "pinyin": "zuì zhù míng de shì shā lā yuè dòng shì，jù shuō kě yǐ zhuāng xià jǐ shí jià dà xíng kè jī。",
+          "en": "The best known is the Sarawak Chamber, said to fit dozens of large passenger jets.",
+          "ms": "Yang paling terkenal ialah Sarawak Chamber, dikatakan boleh memuatkan puluhan pesawat penumpang besar.",
+          "level": "B1",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.mulu.p4",
+          "order": 4,
+          "zh": "傍晚在洞口，可以看到成千上万只蝙蝠飞出去觅食。",
+          "pinyin": "bàng wǎn zài dòng kǒu，kě yǐ kàn dào chéng qiān shàng wàn zhǐ biān fú fēi chū qù mì shí。",
+          "en": "At dusk, thousands of bats stream out of the cave mouth to feed.",
+          "ms": "Pada waktu senja, beribu-ribu kelawar keluar dari mulut gua untuk mencari makanan.",
+          "level": "B1",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.mulu.p5",
+          "order": 5,
+          "zh": "参观洞穴需要跟着公园向导，要准备好头灯和防滑鞋。",
+          "pinyin": "cān guān dòng xué xū yào gēn zhe gōng yuán xiàng dǎo，yào zhǔn bèi hǎo tóu dēng hé fáng huá xié。",
+          "en": "Cave visits require a park guide; bring a headlamp and non-slip shoes.",
+          "ms": "Lawatan gua memerlukan pemandu taman; bawa lampu kepala dan kasut tidak licin.",
+          "level": "B1",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.mulu.p6",
+          "order": 6,
+          "zh": "公园里信号很弱，进山前要跟家人朋友说明行程。",
+          "pinyin": "gōng yuán lǐ xìn hào hěn ruò，jìn shān qián yào gēn jiā rén péng yǒu shuō míng xíng chéng。",
+          "en": "Phone signal is weak in the park; tell family or friends your plans before heading in.",
+          "ms": "Isyarat telefon lemah di dalam taman; beritahu keluarga atau rakan rancangan anda sebelum masuk.",
+          "level": "B1",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.kinabalu",
+      "kind": "attraction",
+      "city": "沙巴",
+      "title": {
+        "zh": "京那巴鲁山",
+        "pinyin": "jīng nà bā lǔ shān",
+        "en": "Mount Kinabalu",
+        "ms": "Gunung Kinabalu"
+      },
+      "order": 34,
+      "level": "A2",
+      "mediaId": "img.kinabalu",
+      "keywords": [
+        "京那巴鲁山",
+        "四千零九十五米",
+        "登山",
+        "向导"
+      ],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.kinabalu.p1",
+          "order": 1,
+          "zh": "京那巴鲁山位于沙巴，是东南亚著名的高山。",
+          "pinyin": "jīng nà bā lǔ shān wèi yú shā bā，shì dōng nán yà zhù míng de gāo shān。",
+          "en": "Mount Kinabalu in Sabah is one of Southeast Asia’s best-known mountains.",
+          "ms": "Gunung Kinabalu di Sabah ialah salah satu gunung terkenal di Asia Tenggara.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.kinabalu.p2",
+          "order": 2,
+          "zh": "它的高度是四千零九十五米，被当地人视为神山。",
+          "pinyin": "tā de gāo dù shì sì qiān líng jiǔ shí wǔ mǐ，bèi dāng dì rén shì wèi shén shān。",
+          "en": "At 4,095 metres, it is regarded by locals as a sacred mountain.",
+          "ms": "Setinggi 4,095 meter, ia dianggap gunung suci oleh penduduk tempatan.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.kinabalu.p3",
+          "order": 3,
+          "zh": "登山者通常要用两天，中途会在山上的小屋休息。",
+          "pinyin": "dēng shān zhě tōng cháng yào yòng liǎng tiān，zhōng tú huì zài shān shàng de xiǎo wū xiū xī。",
+          "en": "Climbers usually take two days, resting at a mountain hut overnight.",
+          "ms": "Pendaki biasanya mengambil dua hari, bermalam di pondok di gunung.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.kinabalu.p4",
+          "order": 4,
+          "zh": "山顶的日出和云海非常壮观，但清晨气温很低。",
+          "pinyin": "shān dǐng de rì chū hé yún hǎi fēi cháng zhuàng guān，dàn qīng chén qì wēn hěn dī。",
+          "en": "Sunrise and the sea of clouds at the summit are spectacular, but dawn is very cold.",
+          "ms": "Matahari terbit dan lautan awan di puncak sungguh hebat, tetapi waktu subuh sangat sejuk.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.kinabalu.p5",
+          "order": 5,
+          "zh": "登山需要提前登记和聘请向导，也要量力而行。",
+          "pinyin": "dēng shān xū yào tí qián dēng jì hé pìn qǐng xiàng dǎo，yě yào liàng lì ér xíng。",
+          "en": "Climbing requires advance registration and a guide; know your limits.",
+          "ms": "Pendakian memerlukan pendaftaran awal dan pemandu; kenali had kemampuan anda.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.kinabalu.p6",
+          "order": 6,
+          "zh": "山上天气变化快，请带好雨衣和保暖衣物，并听从向导安排。",
+          "pinyin": "shān shàng tiān qì biàn huà kuài，qǐng dài hǎo yǔ yī hé bǎo nuǎn yī wù，bìng tīng cóng xiàng dǎo ān pái。",
+          "en": "Mountain weather changes fast; bring a raincoat and warm layers, and follow your guide’s instructions.",
+          "ms": "Cuaca gunung cepat berubah; bawa baju hujan dan pakaian hangat, serta ikut arahan pemandu.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.sepilok",
+      "kind": "attraction",
+      "city": "沙巴",
+      "title": {
+        "zh": "西必洛人猿庇护中心",
+        "pinyin": "xī bì luò rén yuán bì hù zhōng xīn",
+        "en": "Sepilok Orangutan Rehabilitation Centre",
+        "ms": "Pusat Pemuliharaan Orang Utan Sepilok"
+      },
+      "order": 35,
+      "level": "A2",
+      "mediaId": "img.sepilok",
+      "keywords": [
+        "西必洛",
+        "红毛猩猩",
+        "观景台",
+        "不要喂食"
+      ],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.sepilok.p1",
+          "order": 1,
+          "zh": "西必洛人猿庇护中心在沙巴的山打根附近。",
+          "pinyin": "xī bì luò rén yuán bì hù zhōng xīn zài shā bā de shān dǎ gēn fù jìn。",
+          "en": "Sepilok Orangutan Rehabilitation Centre is near Sandakan in Sabah.",
+          "ms": "Pusat Pemuliharaan Orang Utan Sepilok terletak berhampiran Sandakan di Sabah.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.sepilok.p2",
+          "order": 2,
+          "zh": "这里收留了许多失去家园或受伤的红毛猩猩。",
+          "pinyin": "zhè lǐ shōu liú le xǔ duō shī qù jiā yuán huò shòu shāng de hóng máo xīng xīng。",
+          "en": "It takes in many orangutans that have lost their homes or been injured.",
+          "ms": "Ia menerima banyak orang utan yang kehilangan habitat atau cedera.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.sepilok.p3",
+          "order": 3,
+          "zh": "中心会训练年幼的人猿爬树、找食物，学会回到森林生活。",
+          "pinyin": "zhōng xīn huì xùn liàn nián yòu de rén yuán pá shù、zhǎo shí wù，xué huì huí dào sēn lín shēng huó。",
+          "en": "Young orangutans learn to climb, find food and return to life in the forest.",
+          "ms": "Orang utan muda dilatih memanjat, mencari makanan dan kembali hidup di hutan.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.sepilok.p4",
+          "order": 4,
+          "zh": "游客可以在观景台看它们进食，但不要大声喧哗。",
+          "pinyin": "yóu kè kě yǐ zài guān jǐng tái kàn tā men jìn shí，dàn bú yào dà shēng xuān huá。",
+          "en": "Visitors can watch them feed from the viewing platform, but please keep quiet.",
+          "ms": "Pelawat boleh melihat mereka makan dari dek pandangan, tetapi jangan bising.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.sepilok.p5",
+          "order": 5,
+          "zh": "请大家不要触摸或喂食人猿，也尽量不用塑料瓶。",
+          "pinyin": "qǐng dà jiā bú yào chù mō huò wèi shí rén yuán，yě jǐn liàng bù yòng sù liào píng。",
+          "en": "Please do not touch or feed the orangutans, and avoid plastic bottles where possible.",
+          "ms": "Jangan sentuh atau beri makan orang utan, dan elakkan botol plastik.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.bako",
+      "kind": "attraction",
+      "city": "砂拉越",
+      "title": {
+        "zh": "巴哥国家公园",
+        "pinyin": "bā gē guó jiā gōng yuán",
+        "en": "Bako National Park",
+        "ms": "Taman Negara Bako"
+      },
+      "order": 36,
+      "level": "A2",
+      "mediaId": "img.bako",
+      "keywords": [
+        "巴哥国家公园",
+        "红树林",
+        "长鼻猴",
+        "垃圾"
+      ],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.bako.p1",
+          "order": 1,
+          "zh": "巴哥国家公园在砂拉越古晋附近，是最古老的国家公园之一。",
+          "pinyin": "bā gē guó jiā gōng yuán zài shā lā yuè gǔ jìn fù jìn，shì zuì gǔ lǎo de guó jiā gōng yuán zhī yī。",
+          "en": "Bako National Park near Kuching in Sarawak is one of Malaysia’s oldest national parks.",
+          "ms": "Taman Negara Bako berhampiran Kuching, Sarawak ialah salah satu taman negara tertua di Malaysia.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.bako.p2",
+          "order": 2,
+          "zh": "公园里有红树林、白色沙滩和各种奇特的岩石。",
+          "pinyin": "gōng yuán lǐ yǒu hóng shù lín、bái sè shā tān hé gè zhǒng qí tè de yán shí。",
+          "en": "The park has mangroves, white beaches and unusual rock formations.",
+          "ms": "Taman ini mempunyai hutan bakau, pantai putih dan formasi batu yang unik.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.bako.p3",
+          "order": 3,
+          "zh": "这里是长鼻猴和野猪的家，早上或傍晚比较容易看见。",
+          "pinyin": "zhè lǐ shì zhǎng bí hóu hé yě zhū de jiā，zǎo shàng huò bàng wǎn bǐ jiào róng yì kàn jiàn。",
+          "en": "It is home to proboscis monkeys and wild boars, easier to spot in the morning or evening.",
+          "ms": "Ia menjadi rumah monyet belanda dan babi hutan, lebih mudah dilihat pada pagi atau petang.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.bako.p4",
+          "order": 4,
+          "zh": "进入公园要搭船，栈道上也要注意脚下和头顶的树枝。",
+          "pinyin": "jìn rù gōng yuán yào dā chuán，zhàn dào shàng yě yào zhù yì jiǎo xià hé tóu dǐng de shù zhī。",
+          "en": "You reach the park by boat, and on the boardwalks watch your step and the branches overhead.",
+          "ms": "Anda masuk ke taman dengan bot, dan di laluan kayu perhatikan langkah serta dahan di atas.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.bako.p5",
+          "order": 5,
+          "zh": "请把垃圾带走，不要打扰野生动物的生活。",
+          "pinyin": "qǐng bǎ lā jī dài zǒu，bú yào dǎ rǎo yě shēng dòng wù de shēng huó。",
+          "en": "Please take your rubbish with you and do not disturb the wildlife.",
+          "ms": "Sila bawa balik sampah anda dan jangan ganggu hidupan liar.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.charkwayteow",
+      "kind": "food",
+      "city": "槟城",
+      "title": {
+        "zh": "炒粿条",
+        "pinyin": "chǎo guǒ tiáo",
+        "en": "Char kway teow",
+        "ms": "Char kway teow"
+      },
+      "order": 37,
+      "level": "A2",
+      "mediaId": "img.charkwayteow",
+      "keywords": [
+        "炒粿条",
+        "大火快炒",
+        "黑酱油",
+        "血蚶"
+      ],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.charkwayteow.p1",
+          "order": 1,
+          "zh": "炒粿条是槟城人最爱的街头美食之一。",
+          "pinyin": "chǎo guǒ tiáo shì bīn chéng rén zuì ài de jiē tóu měi shí zhī yī。",
+          "en": "Char kway teow is one of Penang’s best-loved street foods.",
+          "ms": "Char kway teow ialah salah satu makanan jalanan kegemaran di Pulau Pinang.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.charkwayteow.p2",
+          "order": 2,
+          "zh": "主料是扁平的粿条，配上虾、鸡蛋、豆芽和韭菜。",
+          "pinyin": "zhǔ liào shì biǎn píng de guǒ tiáo，pèi shàng xiā、jī dàn、dòu yá hé jiǔ cài。",
+          "en": "It uses flat rice noodles with prawns, egg, bean sprouts and chives.",
+          "ms": "Ia menggunakan kuetiau leper dengan udang, telur, taugeh dan kucai.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.charkwayteow.p3",
+          "order": 3,
+          "zh": "老板会用大火快炒，加入黑酱油和辣椒，香气很浓。",
+          "pinyin": "lǎo bǎn huì yòng dà huǒ kuài chǎo，jiā rù hēi jiàng yóu hé là jiāo，xiāng qì hěn nóng。",
+          "en": "The hawker fries it over high heat with dark soy sauce and chilli, giving a rich aroma.",
+          "ms": "Penjual menggorengnya dengan api besar bersama kicap pekat dan cili, menghasilkan aroma yang wangi.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.charkwayteow.p4",
+          "order": 4,
+          "zh": "有些摊位会放血蚶，不吃的话可以提前告诉老板。",
+          "pinyin": "yǒu xiē tān wèi huì fàng xiě hān，bù chī de huà kě yǐ tí qián gào sù lǎo bǎn。",
+          "en": "Some stalls add cockles; tell the hawker in advance if you would rather not have them.",
+          "ms": "Sesetengah gerai menambah kerang darah; beritahu penjual awal jika anda tidak mahu.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.charkwayteow.p5",
+          "order": 5,
+          "zh": "刚拿到时很烫，请小心品尝，也可以配一杯冰饮。",
+          "pinyin": "gāng ná dào shí hěn tàng，qǐng xiǎo xīn pǐn cháng，yě kě yǐ pèi yī bēi bīng yǐn。",
+          "en": "It is piping hot when served, so eat carefully — perhaps with a cold drink.",
+          "ms": "Ia sangat panas semasa dihidangkan, jadi makan berhati-hati — mungkin dengan minuman sejuk.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.nasikerabu",
+      "kind": "food",
+      "city": "吉兰丹",
+      "title": {
+        "zh": "蓝花饭",
+        "pinyin": "lán huā fàn",
+        "en": "Nasi kerabu",
+        "ms": "Nasi kerabu"
+      },
+      "order": 38,
+      "level": "A2",
+      "mediaId": "img.nasikerabu",
+      "keywords": [
+        "蓝花饭",
+        "蝶豆花",
+        "炸鸡",
+        "东海岸"
+      ],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.nasikerabu.p1",
+          "order": 1,
+          "zh": "蓝花饭是马来西亚东海岸的传统美食。",
+          "pinyin": "lán huā fàn shì mǎ lái xī yà dōng hǎi àn de chuán tǒng měi shí。",
+          "en": "Nasi kerabu is a traditional dish from Malaysia’s east coast.",
+          "ms": "Nasi kerabu ialah hidangan tradisional pantai timur Malaysia.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.nasikerabu.p2",
+          "order": 2,
+          "zh": "米饭用蝶豆花染成蓝色，再配上香茅、黄瓜和参巴酱。",
+          "pinyin": "mǐ fàn yòng dié dòu huā rǎn chéng lán sè，zài pèi shàng xiāng máo、huáng guā hé cān bā jiàng。",
+          "en": "The rice is coloured blue with butterfly-pea flower and served with lemongrass, cucumber and sambal.",
+          "ms": "Nasi diwarnakan biru dengan bunga telang dan dihidangkan bersama serai, timun dan sambal.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.nasikerabu.p3",
+          "order": 3,
+          "zh": "常见的配菜有炸鸡、烤鱼和咸蛋。",
+          "pinyin": "cháng jiàn de pèi cài yǒu zhà jī、kǎo yú hé xián dàn。",
+          "en": "Common sides are fried chicken, grilled fish and salted egg.",
+          "ms": "Lauk biasa ialah ayam goreng, ikan bakar dan telur masin.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.nasikerabu.p4",
+          "order": 4,
+          "zh": "蓝花本身没有特别的味道，主要是给米饭添上自然的颜色。",
+          "pinyin": "lán huā běn shēn méi yǒu tè bié de wèi dào，zhǔ yào shì gěi mǐ fàn tiān shàng zì rán de yán sè。",
+          "en": "The flower adds little flavour; its main role is the rice’s natural colour.",
+          "ms": "Bunga itu hampir tidak berasa; peranannya memberi warna semula jadi pada nasi.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.nasikerabu.p5",
+          "order": 5,
+          "zh": "用手抓着吃是当地的习惯，餐厅里也可以使用餐具。",
+          "pinyin": "yòng shǒu zhuā zhe chī shì dāng dì de xí guàn，cān tīng lǐ yě kě yǐ shǐ yòng cān jù。",
+          "en": "Eating with your hand is a local custom, though cutlery is available in restaurants.",
+          "ms": "Makan dengan tangan ialah adat tempatan, tetapi sudu dan garpu disediakan di restoran.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.rendang",
+      "kind": "food",
+      "city": "森美兰",
+      "title": {
+        "zh": "仁当",
+        "pinyin": "rén dāng",
+        "en": "Rendang",
+        "ms": "Rendang"
+      },
+      "order": 39,
+      "level": "A2",
+      "mediaId": "img.rendang",
+      "keywords": [
+        "仁当",
+        "椰浆",
+        "慢火炖煮",
+        "节庆"
+      ],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.rendang.p1",
+          "order": 1,
+          "zh": "仁当是马来家庭在节庆时经常准备的一道菜。",
+          "pinyin": "rén dāng shì mǎ lái jiā tíng zài jié qìng shí jīng cháng zhǔn bèi de yī dào cài。",
+          "en": "Rendang is a dish Malay families often prepare for festivals.",
+          "ms": "Rendang ialah hidangan yang sering disediakan keluarga Melayu semasa perayaan.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.rendang.p2",
+          "order": 2,
+          "zh": "它用椰浆、香茅、南姜和辣椒慢火炖煮，直到汤汁收干。",
+          "pinyin": "tā yòng yē jiāng、xiāng máo、nán jiāng hé là jiāo màn huǒ dùn zhǔ，zhí dào tāng zhī shōu gàn。",
+          "en": "It is simmered with coconut milk, lemongrass, galangal and chilli until almost dry.",
+          "ms": "Ia direneh dengan santan, serai, lengkuas dan cili sehingga hampir kering.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.rendang.p3",
+          "order": 3,
+          "zh": "最常用的是牛肉，也有鸡肉或羊肉的版本。",
+          "pinyin": "zuì cháng yòng de shì niú ròu，yě yǒu jī ròu huò yáng ròu de bǎn běn。",
+          "en": "Beef is most common, but there are chicken and lamb versions too.",
+          "ms": "Daging lembu paling biasa, tetapi ada juga versi ayam atau kambing.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.rendang.p4",
+          "order": 4,
+          "zh": "炖得越久，肉越软，香料的味道也越浓。",
+          "pinyin": "dùn dé yuè jiǔ，ròu yuè ruǎn，xiāng liào de wèi dào yě yuè nóng。",
+          "en": "The longer it cooks, the softer the meat and the deeper the spice flavour.",
+          "ms": "Lebih lama dimasak, lebih lembut dagingnya dan lebih pekat rasa rempahnya.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.rendang.p5",
+          "order": 5,
+          "zh": "仁当通常配白饭或椰浆饭，味道偏辣，可以先尝一小口。",
+          "pinyin": "rén dāng tōng cháng pèi bái fàn huò yē jiāng fàn，wèi dào piān là，kě yǐ xiān cháng yī xiǎo kǒu。",
+          "en": "Rendang usually comes with plain or coconut rice; it can be spicy, so try a small bite first.",
+          "ms": "Rendang biasanya dimakan dengan nasi putih atau nasi lemak; ia pedas, jadi cuba sedikit dahulu.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.rojak",
+      "kind": "food",
+      "city": "槟城",
+      "title": {
+        "zh": "罗惹",
+        "pinyin": "luó rě",
+        "en": "Rojak",
+        "ms": "Rojak"
+      },
+      "order": 40,
+      "level": "A2",
+      "mediaId": "img.rojak",
+      "keywords": [
+        "罗惹",
+        "虾膏",
+        "花生碎",
+        "虾过敏"
+      ],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.rojak.p1",
+          "order": 1,
+          "zh": "罗惹是马来西亚很受欢迎的小吃，有水果罗惹和印度罗惹两种。",
+          "pinyin": "luó rě shì mǎ lái xī yà hěn shòu huān yíng de xiǎo chī，yǒu shuǐ guǒ luó rě hé yìn dù luó rě liǎng zhǒng。",
+          "en": "Rojak is a popular Malaysian snack, with fruit rojak and Indian rojak being the best known.",
+          "ms": "Rojak ialah snek popular di Malaysia, dengan rojak buah dan rojak India yang paling dikenali.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.rojak.p2",
+          "order": 2,
+          "zh": "水果罗惹把黄梨、黄瓜、沙葛和油条切块，拌在一起。",
+          "pinyin": "shuǐ guǒ luó rě bǎ huáng lí、huáng guā、shā gé hé yóu tiáo qiè kuài，bàn zài yì qǐ。",
+          "en": "Fruit rojak mixes chunks of pineapple, cucumber, jicama and fried dough.",
+          "ms": "Rojak buah mencampurkan nenas, timun, sengkuang dan cakoi yang dipotong.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.rojak.p3",
+          "order": 3,
+          "zh": "酱汁由虾膏、糖、酸柑和辣椒调成，味道又甜又辣。",
+          "pinyin": "jiàng zhī yóu xiā gāo、táng、suān gān hé là jiāo diào chéng，wèi dào yòu tián yòu là。",
+          "en": "The dressing uses shrimp paste, sugar, lime and chilli — both sweet and spicy.",
+          "ms": "Sosnya diperbuat daripada belacan, gula, limau dan cili — manis dan pedas.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.rojak.p4",
+          "order": 4,
+          "zh": "上面会撒花生碎，吃之前要拌匀。",
+          "pinyin": "shàng miàn huì sā huā shēng suì，chī zhī qián yào bàn yún。",
+          "en": "Crushed peanuts are scattered on top; mix well before eating.",
+          "ms": "Kacang tanah tumbuk ditabur di atas; gaul rata sebelum makan.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.rojak.p5",
+          "order": 5,
+          "zh": "如果您对虾过敏，请先问清楚酱汁里有没有虾膏。",
+          "pinyin": "rú guǒ nín duì xiā guò mǐn，qǐng xiān wèn qīng chǔ jiàng zhī lǐ yǒu méi yǒu xiā gāo。",
+          "en": "If you are allergic to shellfish, ask whether the sauce contains shrimp paste.",
+          "ms": "Jika anda alah kepada makanan laut, tanya sama ada sos mengandungi belacan.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.cendol",
+      "kind": "food",
+      "city": "槟城",
+      "title": {
+        "zh": "煎蕊",
+        "pinyin": "jiān ruǐ",
+        "en": "Cendol",
+        "ms": "Cendol"
+      },
+      "order": 41,
+      "level": "A1",
+      "mediaId": "img.cendol",
+      "keywords": [
+        "煎蕊",
+        "香兰叶",
+        "椰浆",
+        "棕榈糖浆"
+      ],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.cendol.p1",
+          "order": 1,
+          "zh": "煎蕊是东南亚很受欢迎的消暑甜品。",
+          "pinyin": "jiān ruǐ shì dōng nán yà hěn shòu huān yíng de xiāo shǔ tián pǐn。",
+          "en": "Cendol is a popular cooling dessert in Southeast Asia.",
+          "ms": "Cendol ialah pencuci mulut penyejuk yang popular di Asia Tenggara.",
+          "level": "A1",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.cendol.p2",
+          "order": 2,
+          "zh": "绿色的粉条用香兰叶汁做成，泡在椰浆和刨冰里。",
+          "pinyin": "lǜ sè de fěn tiáo yòng xiāng lán yè zhī zuò chéng，pào zài yē jiāng hé bào bīng lǐ。",
+          "en": "Green jelly strands made with pandan juice sit in coconut milk and shaved ice.",
+          "ms": "Jeli hijau daripada air pandan direndam dalam santan dan ais serut.",
+          "level": "A1",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.cendol.p3",
+          "order": 3,
+          "zh": "里面通常还有红豆、玉米和棕榈糖浆。",
+          "pinyin": "lǐ miàn tōng cháng hái yǒu hóng dòu、yù mǐ hé zōng lǘ táng jiāng。",
+          "en": "It usually also has red beans, sweet corn and palm-sugar syrup.",
+          "ms": "Ia biasanya juga mengandungi kacang merah, jagung manis dan sirap gula melaka.",
+          "level": "A1",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.cendol.p4",
+          "order": 4,
+          "zh": "吃之前把糖浆和椰浆拌匀，味道会更加均匀。",
+          "pinyin": "chī zhī qián bǎ táng jiāng hé yē jiāng bàn yún，wèi dào huì gèng jiā jūn yún。",
+          "en": "Stir the syrup and coconut milk together before eating for an even taste.",
+          "ms": "Kacau sirap dan santan bersama sebelum makan supaya rasanya sekata.",
+          "level": "A1",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.cendol.p5",
+          "order": 5,
+          "zh": "有些摊位可以少放糖，怕甜可以提前告诉老板。",
+          "pinyin": "yǒu xiē tān wèi kě yǐ shǎo fàng táng，pà tián kě yǐ tí qián gào sù lǎo bǎn。",
+          "en": "Some stalls can add less sugar; tell them in advance if you prefer it less sweet.",
+          "ms": "Sesetengah gerai boleh kurangkan gula; beritahu awal jika tidak mahu terlalu manis.",
+          "level": "A1",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.dimsum",
+      "kind": "food",
+      "city": "吉隆坡",
+      "title": {
+        "zh": "点心",
+        "pinyin": "diǎn xīn",
+        "en": "Dim sum",
+        "ms": "Dim sum"
+      },
+      "order": 42,
+      "level": "A2",
+      "mediaId": "img.dimsum",
+      "keywords": [],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.dimsum.p1",
+          "order": 1,
+          "zh": "点心在马来西亚的茶楼和早市都很常见。",
+          "pinyin": "diǎn xīn zài mǎ lái xī yà de chá lóu hé zǎo shì dōu hěn cháng jiàn。",
+          "en": "Dim sum is common in Malaysian tea houses and morning markets.",
+          "ms": "Dim sum biasa dijumpai di kedai teh dan pasar pagi Malaysia.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.dimsum.p2",
+          "order": 2,
+          "zh": "一笼笼的点心包括烧卖、虾饺、叉烧包和糯米鸡。",
+          "pinyin": "yī lóng lóng de diǎn xīn bāo kuò shāo mài、xiā jiǎo、chā shāo bāo hé nuò mǐ jī。",
+          "en": "Baskets of dim sum include siew mai, prawn dumplings, char siu buns and glutinous rice.",
+          "ms": "Bakul dim sum termasuk siew mai, ladu udang, pau char siu dan pulut ayam.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.dimsum.p3",
+          "order": 3,
+          "zh": "客人可以自己选，也可以让服务员推荐当天新鲜的款式。",
+          "pinyin": "kè rén kě yǐ zì jǐ xuǎn，yě kě yǐ ràng fú wù yuán tuī jiàn dàng tiān xīn xiān de kuǎn shì。",
+          "en": "You can choose yourself or ask the server what is fresh that day.",
+          "ms": "Anda boleh memilih sendiri atau bertanya kepada pelayan apa yang segar hari itu.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.dimsum.p4",
+          "order": 4,
+          "zh": "喝茶和吃点心常同时进行，所以叫“饮茶”。",
+          "pinyin": "hē chá hé chī diǎn xīn cháng tóng shí jìn xíng，suǒ yǐ jiào“yǐn chá”。",
+          "en": "Tea and dim sum go together, which is why it is called “yum cha”.",
+          "ms": "Teh dan dim sum dinikmati bersama, sebab itu ia dipanggil “yum cha”.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.dimsum.p5",
+          "order": 5,
+          "zh": "有些点心含猪肉或虾，点之前请先确认食材。",
+          "pinyin": "yǒu xiē diǎn xīn hán zhū ròu huò xiā，diǎn zhī qián qǐng xiān què rèn shí cái。",
+          "en": "Some dim sum contains pork or prawn; check the ingredients before ordering.",
+          "ms": "Sesetengah dim sum mengandungi babi atau udang; semak ramuan sebelum memesan.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.wayang",
+      "kind": "craft",
+      "city": "吉兰丹",
+      "title": {
+        "zh": "皮影戏",
+        "pinyin": "pí yǐng xì",
+        "en": "Wayang Kulit shadow puppetry",
+        "ms": "Wayang Kulit"
+      },
+      "order": 43,
+      "level": "B1",
+      "mediaId": "img.wayang",
+      "keywords": [
+        "皮影戏",
+        "吉兰丹",
+        "白色幕布",
+        "传统表演"
+      ],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.wayang.p1",
+          "order": 1,
+          "zh": "吉兰丹的皮影戏叫 Wayang Kulit，是马来西亚传统的表演艺术。",
+          "pinyin": "jí lán dān de pí yǐng xì jiào Wayang Kulit，shì mǎ lái xī yà chuán tǒng de biǎo yǎn yì shù。",
+          "en": "Kelantan’s shadow puppetry is called Wayang Kulit, a traditional Malaysian performing art.",
+          "ms": "Wayang Kulit di Kelantan ialah seni persembahan tradisional Malaysia.",
+          "level": "B1",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.wayang.p2",
+          "order": 2,
+          "zh": "艺人在白色幕布后面，用灯照着皮制人偶演出。",
+          "pinyin": "yì rén zài bái sè mù bù hòu miàn，yòng dēng zhào zhe pí zhì rén ǒu yǎn chū。",
+          "en": "Behind a white screen, the puppeteer lights leather puppets to tell the story.",
+          "ms": "Di belakang layar putih, dalang menyuluh patung kulit untuk menyampaikan cerita.",
+          "level": "B1",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.wayang.p3",
+          "order": 3,
+          "zh": "每个故事都有不同的角色，配乐用鼓、锣和笛子。",
+          "pinyin": "měi gè gù shì dōu yǒu bù tóng de jué sè，pèi yuè yòng gǔ、luó hé dí zi。",
+          "en": "Each story has different characters, with music from drums, gongs and flutes.",
+          "ms": "Setiap cerita mempunyai watak berbeza, dengan muzik gendang, gong dan seruling.",
+          "level": "B1",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.wayang.p4",
+          "order": 4,
+          "zh": "过去，皮影戏常在村庄的节庆和婚礼上演出。",
+          "pinyin": "guò qù，pí yǐng xì cháng zài cūn zhuāng de jié qìng hé hūn lǐ shàng yǎn chū。",
+          "en": "In the past it was performed at village festivals and weddings.",
+          "ms": "Dahulu ia dipersembahkan di perayaan kampung dan majlis perkahwinan.",
+          "level": "B1",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.wayang.p5",
+          "order": 5,
+          "zh": "现在年轻人也尝试把新故事放进传统表演里。",
+          "pinyin": "xiàn zài nián qīng rén yě cháng shì bǎ xīn gù shì fàng jìn chuán tǒng biǎo yǎn lǐ。",
+          "en": "Today young artists also bring new stories into this traditional form.",
+          "ms": "Hari ini seniman muda turut membawa cerita baharu ke dalam bentuk tradisional ini.",
+          "level": "B1",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.wau",
+      "kind": "craft",
+      "city": "吉兰丹",
+      "title": {
+        "zh": "月亮风筝",
+        "pinyin": "yuè liàng fēng zhēng",
+        "en": "Wau Bulan moon kite",
+        "ms": "Wau Bulan"
+      },
+      "order": 44,
+      "level": "A2",
+      "mediaId": "img.wau",
+      "keywords": [],
+      "audience": "other",
+      "sentences": [
+        {
+          "id": "gd.wau.p1",
+          "order": 1,
+          "zh": "月亮风筝是马来西亚东海岸的传统风筝，形状像一弯新月。",
+          "pinyin": "yuè liàng fēng zhēng shì mǎ lái xī yà dōng hǎi àn de chuán tǒng fēng zhēng，xíng zhuàng xiàng yī wān xīn yuè。",
+          "en": "Wau Bulan is a traditional east-coast kite shaped like a crescent moon.",
+          "ms": "Wau Bulan ialah layang-layang tradisional pantai timur yang berbentuk bulan sabit.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.wau.p2",
+          "order": 2,
+          "zh": "它用竹条做骨架，再用彩色纸和花纹装饰。",
+          "pinyin": "tā yòng zhú tiáo zuò gǔ jià，zài yòng cǎi sè zhǐ hé huā wén zhuāng shì。",
+          "en": "A bamboo frame is covered with coloured paper and decorative patterns.",
+          "ms": "Rangka buluh ditutup dengan kertas berwarna dan corak hiasan.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.wau.p3",
+          "order": 3,
+          "zh": "筝面上常画着花草和几何图案，颜色很鲜艳。",
+          "pinyin": "zhēng miàn shàng cháng huà zhe huā cǎo hé jǐ hé tú àn，yán sè hěn xiān yàn。",
+          "en": "The sail is often painted with flowers and geometric designs in vivid colours.",
+          "ms": "Layarnya sering dilukis bunga dan corak geometri berwarna cerah.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.wau.p4",
+          "order": 4,
+          "zh": "放风筝需要合适的海风，所以多在稻田收割后举行比赛。",
+          "pinyin": "fàng fēng zhēng xū yào hé shì de hǎi fēng，suǒ yǐ duō zài dào tián shōu gē hòu jǔ xíng bǐ sài。",
+          "en": "It needs a steady sea breeze, so competitions are often held after the rice harvest.",
+          "ms": "Ia memerlukan angin laut yang sederhana, jadi pertandingan sering diadakan selepas musim menuai padi.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.wau.p5",
+          "order": 5,
+          "zh": "风太大或太小都不容易起飞，要看天气。",
+          "pinyin": "fēng tài dà huò tài xiǎo dōu bù róng yì qǐ fēi，yào kàn tiān qì。",
+          "en": "Too much or too little wind makes launching hard — check the weather.",
+          "ms": "Angin terlalu kuat atau lemah menyukarkan ia terbang — semak cuaca.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.gasing",
+      "kind": "craft",
+      "city": "马六甲",
+      "title": {
+        "zh": "马来陀螺",
+        "pinyin": "mǎ lái tuó luó",
+        "en": "Gasing, the Malay top",
+        "ms": "Gasing Melayu"
+      },
+      "order": 45,
+      "level": "A2",
+      "mediaId": "img.gasing",
+      "keywords": [],
+      "audience": "other",
+      "sentences": [
+        {
+          "id": "gd.gasing.p1",
+          "order": 1,
+          "zh": "马来陀螺是一种用硬木制成的传统玩具。",
+          "pinyin": "mǎ lái tuó luó shì yī zhǒng yòng yìng mù zhì chéng de chuán tǒng wán jù。",
+          "en": "Gasing is a traditional top carved from hardwood.",
+          "ms": "Gasing ialah permainan tradisional yang diukir daripada kayu keras.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.gasing.p2",
+          "order": 2,
+          "zh": "玩家先用绳子把陀螺绕好，再用力甩出去。",
+          "pinyin": "wán jiā xiān yòng shéng zi bǎ tuó luó rào hǎo，zài yòng lì shuǎi chū qù。",
+          "en": "Players wind a string around the top and pull it hard to send it spinning.",
+          "ms": "Pemain melilit tali pada gasing dan menariknya kuat untuk memutarkannya.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.gasing.p3",
+          "order": 3,
+          "zh": "转得最久、撞得最稳的陀螺会赢得比赛。",
+          "pinyin": "zhuǎn dé zuì jiǔ、zhuàng dé zuì wěn de tuó luó huì yíng dé bǐ sài。",
+          "en": "The top that spins longest and stays steadiest after collisions wins.",
+          "ms": "Gasing yang paling lama berputar dan stabil selepas berlanggar akan menang.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.gasing.p4",
+          "order": 4,
+          "zh": "马六甲的陀螺比赛通常在节庆或周末举行。",
+          "pinyin": "mǎ liù jiǎ de tuó luó bǐ sài tōng cháng zài jié qìng huò zhōu mò jǔ xíng。",
+          "en": "Gasing competitions in Melaka are usually held at festivals or weekends.",
+          "ms": "Pertandingan gasing di Melaka biasanya diadakan semasa perayaan atau hujung minggu.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.gasing.p5",
+          "order": 5,
+          "zh": "看比赛时请站在围栏外，不要走进场地。",
+          "pinyin": "kàn bǐ sài shí qǐng zhàn zài wéi lán wài，bú yào zǒu jìn chǎng dì。",
+          "en": "When watching, stay outside the barrier and do not walk into the playing area.",
+          "ms": "Semasa menonton, duduk di luar pagar dan jangan masuk ke kawasan permainan.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.kris",
+      "kind": "craft",
+      "city": "登嘉楼",
+      "title": {
+        "zh": "马来短剑",
+        "pinyin": "mǎ lái duǎn jiàn",
+        "en": "Kris, the Malay dagger",
+        "ms": "Kris Melayu"
+      },
+      "order": 46,
+      "level": "B1",
+      "mediaId": "img.kris",
+      "keywords": [],
+      "audience": "other",
+      "sentences": [
+        {
+          "id": "gd.kris.p1",
+          "order": 1,
+          "zh": "马来短剑 Kris 是马来文化中很有象征意义的传统武器。",
+          "pinyin": "mǎ lái duǎn jiàn Kris shì mǎ lái wén huà zhōng hěn yǒu xiàng zhēng yì yì de chuán tǒng wǔ qì。",
+          "en": "The kris is a traditional weapon rich in symbolic meaning in Malay culture.",
+          "ms": "Kris ialah senjata tradisional yang penuh makna simbolik dalam budaya Melayu.",
+          "level": "B1",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.kris.p2",
+          "order": 2,
+          "zh": "它的刀刃大多是波浪形的，剑柄常刻有鸟头或花卉图案。",
+          "pinyin": "tā de dāo rèn dà duō shì bō làng xíng de，jiàn bǐng cháng kè yǒu niǎo tóu huò huā huì tú àn。",
+          "en": "Its blade is often wavy, and the hilt is carved with bird heads or floral motifs.",
+          "ms": "Matanya selalunya berombak, dan hulunya diukir dengan kepala burung atau bunga.",
+          "level": "B1",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.kris.p3",
+          "order": 3,
+          "zh": "在传统马来家庭里，短剑常被视为勇气和身份的象征。",
+          "pinyin": "zài chuán tǒng mǎ lái jiā tíng lǐ，duǎn jiàn cháng bèi shì wéi yǒng qì hé shēn fèn de xiàng zhēng。",
+          "en": "In traditional Malay homes, the kris is often seen as a symbol of courage and status.",
+          "ms": "Dalam rumah Melayu tradisional, kris sering dianggap simbol keberanian dan kedudukan.",
+          "level": "B1",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.kris.p4",
+          "order": 4,
+          "zh": "制作一把短剑需要反复锻打、打磨和雕刻，非常花时间。",
+          "pinyin": "zhì zuò yī bǎ duǎn jiàn xū yào fǎn fù duàn dǎ、dǎ mó hé diāo kè，fēi cháng huā shí jiān。",
+          "en": "Making a kris takes repeated forging, polishing and carving — a very slow craft.",
+          "ms": "Membuat kris memerlukan penempaan, penggilapan dan ukiran berulang — kraf yang perlahan.",
+          "level": "B1",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.kris.p5",
+          "order": 5,
+          "zh": "参观时请不要随便触碰，特别是放在展柜里的老物件。",
+          "pinyin": "cān guān shí qǐng bú yào suí biàn chù pèng，tè bié shì fàng zài zhǎn guì lǐ de lǎo wù jiàn。",
+          "en": "Please do not touch the pieces on display, especially old kris in glass cases.",
+          "ms": "Jangan sentuh barang yang dipamerkan, terutamanya kris lama dalam bekas kaca.",
+          "level": "B1",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.klsentral",
+      "kind": "service",
+      "city": "吉隆坡",
+      "title": {
+        "zh": "吉隆坡中央车站",
+        "pinyin": "jí lóng pō zhōng yāng chē zhàn",
+        "en": "KL Sentral",
+        "ms": "KL Sentral"
+      },
+      "order": 47,
+      "level": "A2",
+      "mediaId": "img.klsentral",
+      "keywords": [
+        "吉隆坡中央车站",
+        "机场快线",
+        "值机",
+        "高峰时间"
+      ],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.klsentral.p1",
+          "order": 1,
+          "zh": "吉隆坡中央车站是城市的主要交通枢纽。",
+          "pinyin": "jí lóng pō zhōng yāng chē zhàn shì chéng shì de zhǔ yào jiāo tōng shū niǔ。",
+          "en": "KL Sentral is the city’s main transport hub.",
+          "ms": "KL Sentral ialah hab pengangkutan utama bandar.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.klsentral.p2",
+          "order": 2,
+          "zh": "从这里可以搭机场快线、轻轨、地铁和长途巴士。",
+          "pinyin": "cóng zhè lǐ kě yǐ dā jī chǎng kuài xiàn、qīng guǐ、dì tiě hé cháng tú bā shì。",
+          "en": "From here you can catch the airport express, LRT, MRT and long-distance buses.",
+          "ms": "Dari sini anda boleh menaiki ekspres lapangan terbang, LRT, MRT dan bas jarak jauh.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.klsentral.p3",
+          "order": 3,
+          "zh": "车站里有机场值机柜台，部分航班可以提前办理托运。",
+          "pinyin": "chē zhàn lǐ yǒu jī chǎng zhí jī guì tái，bù fèn háng bān kě yǐ tí qián bàn lǐ tuō yùn。",
+          "en": "There is an airport check-in desk inside, where some flights can check bags early.",
+          "ms": "Terdapat kaunter daftar masuk lapangan terbang di dalam; sesetengah penerbangan boleh daftar bagasi awal.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.klsentral.p4",
+          "order": 4,
+          "zh": "去机场的快线大约半小时一班，车程约半小时。",
+          "pinyin": "qù jī chǎng de kuài xiàn dà yuē bàn xiǎo shí yī bān，chē chéng yuē bàn xiǎo shí。",
+          "en": "The airport express runs about every half hour and takes around thirty minutes.",
+          "ms": "Ekspres lapangan terbang berlepas kira-kira setiap setengah jam dan mengambil masa sekitar tiga puluh minit.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.klsentral.p5",
+          "order": 5,
+          "zh": "高峰时间人很多，请预留时间并看好随身行李。",
+          "pinyin": "gāo fēng shí jiān rén hěn duō，qǐng yù liú shí jiān bìng kàn hǎo suí shēn xíng lǐ。",
+          "en": "It gets crowded at peak times — allow extra time and watch your bags.",
+          "ms": "Ia sesak pada waktu puncak — luangkan masa dan jaga bagasi anda.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.klsentral.p6",
+          "order": 6,
+          "zh": "如果行李太多，可以先寄存在车站的储物柜，再轻松换乘。",
+          "pinyin": "rú guǒ xíng lǐ tài duō，kě yǐ xiān jì cún zài chē zhàn de chǔ wù guì，zài qīng sōng huàn chéng。",
+          "en": "If you have too much luggage, store it in a station locker before changing trains.",
+          "ms": "Jika bagasi terlalu banyak, simpan di lokar stesen dahulu sebelum bertukar tren.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        }
+      ]
+    },
+    {
+      "id": "gd.klia",
+      "kind": "service",
+      "city": "雪兰莪",
+      "title": {
+        "zh": "吉隆坡国际机场",
+        "pinyin": "jí lóng pō guó jì jī chǎng",
+        "en": "Kuala Lumpur International Airport",
+        "ms": "Lapangan Terbang Antarabangsa Kuala Lumpur"
+      },
+      "order": 48,
+      "level": "A2",
+      "mediaId": "img.klia",
+      "keywords": [
+        "吉隆坡国际机场",
+        "航站楼",
+        "提前三小时",
+        "登机口"
+      ],
+      "audience": "general",
+      "sentences": [
+        {
+          "id": "gd.klia.p1",
+          "order": 1,
+          "zh": "吉隆坡国际机场有两个航站楼，出发前要确认自己的航班在哪一座。",
+          "pinyin": "jí lóng pō guó jì jī chǎng yǒu liǎng gè háng zhàn lóu，chū fā qián yào què rèn zì jǐ de háng bān zài nǎ yī zuò。",
+          "en": "KLIA has two terminals; check which one your flight departs from.",
+          "ms": "KLIA mempunyai dua terminal; semak terminal mana penerbangan anda.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.klia.p2",
+          "order": 2,
+          "zh": "第一航站楼主要服务全服务航空公司，第二航站楼多是廉价航空。",
+          "pinyin": "dì yī háng zhàn lóu zhǔ yào fú wù quán fú wù háng kōng gōng sī，dì èr háng zhàn lóu duō shì lián jià háng kōng。",
+          "en": "Terminal 1 mostly serves full-service airlines, while Terminal 2 handles many low-cost carriers.",
+          "ms": "Terminal 1 kebanyakannya untuk syarikat penerbangan perkhidmatan penuh, Terminal 2 untuk banyak syarikat tambang murah.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.klia.p3",
+          "order": 3,
+          "zh": "国际航班通常建议提前三小时到机场。",
+          "pinyin": "guó jì háng bān tōng cháng jiàn yì tí qián sān xiǎo shí dào jī chǎng。",
+          "en": "For international flights, arriving three hours early is usually advised.",
+          "ms": "Untuk penerbangan antarabangsa, tiba tiga jam lebih awal biasanya disyorkan.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.klia.p4",
+          "order": 4,
+          "zh": "过关后可以跟着黄色指示牌找到登机口。",
+          "pinyin": "guò guān hòu kě yǐ gēn zhe huáng sè zhǐ shì pái zhǎo dào dēng jī kǒu。",
+          "en": "After immigration, follow the yellow signs to your boarding gate.",
+          "ms": "Selepas imigresen, ikut papan tanda kuning ke pintu menaiki pesawat.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.klia.p5",
+          "order": 5,
+          "zh": "如果时间紧，可以询问工作人员走优先通道。",
+          "pinyin": "rú guǒ shí jiān jǐn，kě yǐ xún wèn gōng zuò rén yuán zǒu yōu xiān tōng dào。",
+          "en": "If you are short on time, ask staff about the priority lane.",
+          "ms": "Jika kesuntukan masa, tanya kakitangan tentang laluan keutamaan.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
+        },
+        {
+          "id": "gd.klia.p6",
+          "order": 6,
+          "zh": "离开机场前请再检查护照、登机牌和随身行李，别把东西落在候机区。",
+          "pinyin": "lí kāi jī chǎng qián qǐng zài jiǎn chá hù zhào、dēng jī pái hé suí shēn xíng lǐ，bié bǎ dōng xī luò zài hòu jī qū。",
+          "en": "Before leaving the airport, check your passport, boarding pass and bags once more so nothing is left behind.",
+          "ms": "Sebelum meninggalkan lapangan terbang, semak pasport, kad menaiki pesawat dan beg sekali lagi supaya tiada tertinggal.",
+          "level": "A2",
+          "sourceRef": "v093:guides"
         }
       ]
     }

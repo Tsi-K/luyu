@@ -31,6 +31,18 @@ class ContentSchema {
     'taxi',
     'clinic',
     'bank',
+    'luggage',
+    'ticket',
+    'tour',
+    'facilities',
+    'laundry',
+    'maintenance',
+    'recommend',
+    'allergy',
+    'bargain',
+    'refund',
+    'lost',
+    'weather',
   };
 
   static const Set<String> guideKinds = <String>{

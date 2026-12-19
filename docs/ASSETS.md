@@ -278,7 +278,7 @@ assets/content/
 ├── oral.json          # 18 随机问答 + 10 讲解练习 + 3 行程规划
 ├── lexicon.json       # 40 词
 ├── manifest.json      # schema 版本与条目计数
-└── media.json         # audio 791 条已登记（TTS 演示版，含学院听辨/语音挑战 26 条）；讲解配图 10 张在 assets/images/guide/，情景配图 12 张在 assets/images/scene/
+└── media.json         # audio 1239 条已登记（TTS 演示版，含学院核心 26 条 + 加练 26 条）；讲解配图 48 张在 assets/images/guide/，情景配图 24 张在 assets/images/scene/；v0.9.3 新图许可见 IMAGE_CREDITS_V093.md
 ```
 
 页面不读 Excel，只认这些 JSON；`docs/CONTENT.md` 记录了 xlsx 列约定与构建命令。

@@ -88,6 +88,31 @@ class _OnDeviceAsrModelPanelState extends State<OnDeviceAsrModelPanel> {
                 height: 1.6,
               ),
             ),
+            const SizedBox(height: 6),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(
+                    Icons.inventory_2_outlined,
+                    size: 14,
+                    color: p.inkMuted,
+                  ),
+                ),
+                const SizedBox(width: AppSpace.sm),
+                Expanded(
+                  child: Text(
+                    context.t('asr.model.bundleNote'),
+                    key: const ValueKey<String>('asr.model.bundleNote'),
+                    style: context.tt.bodySmall?.copyWith(
+                      color: p.inkMuted,
+                      height: 1.6,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             if (kIsWeb) ...<Widget>[
               const SizedBox(height: 4),
               Text(
@@ -248,12 +273,19 @@ class _OnDeviceAsrModelPanelState extends State<OnDeviceAsrModelPanel> {
                         p.surface,
                         p.primary,
                       ),
-                    if (selected)
+                    if (selected && installed)
                       _pill(
                         context,
                         context.t('asr.model.inUse'),
                         p.primary,
                         p.onPrimary,
+                      ),
+                    if (selected && !installed)
+                      _pill(
+                        context,
+                        context.t('asr.model.selectedPending'),
+                        p.surface,
+                        p.inkSecondary,
                       ),
                   ],
                 ),

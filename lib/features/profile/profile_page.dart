@@ -21,6 +21,7 @@ import '../../design/widgets/app_empty_state.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/placeholders.dart';
 import '../../design/widgets/section_header.dart';
 import '../../design/widgets/font_picker.dart';
@@ -255,6 +256,13 @@ class ProfilePage extends StatelessWidget {
                   ),
 
                   // --- 收藏的生词 ----------------------------------------
+                  PurposeNote(_profileText(
+                    context,
+                    '「我的」用来管理你的学习身份与偏好：核对岗位和等级，收藏生词，调整字号、语言、主题，或去右上角齿轮找更新、账号和识别模型。',
+                    'Me is where you manage your learner profile and preferences: check role and level, saved words, text size, language and theme; use the gear for updates, account and speech models.',
+                    'Saya mengurus profil dan pilihan pembelajaran anda: semak peranan dan tahap, perkataan disimpan, saiz teks, bahasa dan tema; guna ikon gear untuk kemas kini, akaun dan model pertuturan.',
+                  )),
+                  const SizedBox(height: AppSpace.md),
                   SectionHeader(
                     title: context.t('profile.savedWords'),
                     subtitle: '${saved.length} ${context.t('common.words')}',
@@ -577,6 +585,17 @@ class _Dash extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(width: AppStroke.hair, height: 36, color: color);
+  }
+}
+
+String _profileText(BuildContext context, String zh, String en, String ms) {
+  switch (context.language) {
+    case AppLanguage.zh:
+      return zh;
+    case AppLanguage.en:
+      return en;
+    case AppLanguage.ms:
+      return ms;
   }
 }
 
