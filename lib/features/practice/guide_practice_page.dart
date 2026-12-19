@@ -89,8 +89,7 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
       return;
     }
     if (speech.supportsTts) {
-      await speech.speak(sentence.text.zh,
-          rate: context.settings.speechRate);
+      await speech.speak(sentence.text.zh, rate: context.settings.speechRate);
     }
   }
 
@@ -180,7 +179,7 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
                     height: 44,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
-                      clipBehavior: Clip.none,
+                      clipBehavior: Clip.hardEdge,
                       itemCount: _list.length,
                       separatorBuilder: (BuildContext context, int _) =>
                           const SizedBox(width: AppSpace.sm),

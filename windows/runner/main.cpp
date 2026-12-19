@@ -2,8 +2,11 @@
 #include <flutter/flutter_view_controller.h>
 #include <windows.h>
 
+#include <algorithm>
+
 #include "flutter_window.h"
 #include "utils.h"
+#include "window_limits.h"
 
 namespace {
 
@@ -81,19 +84,21 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
       ::MulDiv(work_area.right - work_area.left, 96, dpi);
   const int work_height =
       ::MulDiv(work_area.bottom - work_area.top, 96, dpi);
+  const int min_width = std::min(kMinWindowWidth, work_width);
+  const int min_height = std::min(kMinWindowHeight, work_height);
   int width = work_width - 48;
   if (width > 1280) {
     width = 1280;
   }
-  if (width < 480) {
-    width = work_width;
+  if (width < min_width) {
+    width = min_width;
   }
   int height = work_height - 48;
   if (height > 820) {
     height = 820;
   }
-  if (height < 560) {
-    height = work_height;
+  if (height < min_height) {
+    height = min_height;
   }
   Win32Window::Point origin((work_width - width) / 2,
                             (work_height - height) / 2);

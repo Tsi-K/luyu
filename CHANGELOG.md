@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.9.0 — Windows 最小窗口、卡片裁切、Tab 纯键盘焦点模式与视觉交互统一（2026-12-19）
+
+- **Windows 窗口限制**：新增 `windows/runner/window_limits.h`（逻辑 1000×640）；`win32_window.cpp` 处理 `WM_GETMINMAXINFO`，按 `FlutterDesktopGetDpiForMonitor` 的 DPI 缩放并用 `GetMonitorInfoW` 工作区钳制；`main.cpp` 初始尺寸也遵守下限（不超过工作区）。静态契约测试锁定常量与消息分支。
+- **卡片越界修复**：主页推荐横向 `ListView` 与讲解练习选项列表由 `Clip.none` 改为 `Clip.hardEdge`，推荐列表加尾部间距；新增 1280 两栏 / 1000 单栏视口的 `Viewport.clipBehavior` 与边界测试，以及两处源码禁止 `Clip.none` 的契约测试。
+- **纯键盘无障碍模式**：新增 `AppKeyboardFocusRegion` + `KeyboardFocusRingPainter`，包在 `MaterialApp.builder` 输出外。默认 / Ctrl / Alt 不显示任何框；按 Tab / Shift+Tab 才启用，沿用系统焦点遍历，绘制品牌主色圆角描边 + 柔和光晕并跟随焦点 / 滚动 / 缩放；鼠标移动、滚轮或指针按下立即退出移除；设置页底部新增 11px 低对比度图标 + 三语提示。移除阿游独立焦点环、指针来源状态与高亮模式监听，键盘移动 / 展开 / 聊天 / 语义保留，鼠标点按后永无白环。新增 `test/design/keyboard_focus_mode_test.dart` 并调整阿游测试。
+- **美学与交互**：`AppCard` 可点击态统一为 5% 悬停 / 11% 涟漪 / 6% 高亮并关闭默认焦点色；首页头像改为圆形 `Material + InkWell + _TapPulse`（品牌色悬停 / 涟漪、0.97× 回弹、Tooltip）；统一品牌焦点框与阿游高亮，裁切修复让两栏布局更整洁。
+- **验证 / 文档**：`0.9.0+36`、`AppMeta.version=0.9.0`；`flutter analyze --no-fatal-infos` 无问题；全量 `flutter test --no-pub` **487 passed / 1 skipped / 0 failed**；Web release 构建成功。更新 README，新增 [v0.9.0 发布说明](docs/release-notes-v0.9.0.md)。
+
 ## v0.8.9 — 主页卡片点击反馈与 Windows Ctrl / Alt 阿游白环修复（2026-12-19）
 
 - **主页卡片点击反馈**：今日卡（`_TodayHeroCard`）与通关卡（`_AcademyHomeCard`）改为 `Material + Ink/InkWell`，加入悬停放大（1.004× / 1.003×）、按下缩回（0.992×）、更明显的涟漪 / 高亮与指针忙碌态；按下态由 `Listener` 当帧驱动，不等待 Tap 判定。点击整卡、右上箭头、行动行与右侧箭头圆钮均有同一套反馈并进入对应页面。两个胶囊从 `GestureDetector` 改为独立 `InkWell + _TapPulse`（按下 0.97×、涟漪、悬停、`StadiumBorder`、按钮语义）；`home.shiftDeskLink` 仍进双线通关图，`home.academyOverview` 仍进通关总览 / 错题本，互不误触。新增 `test/features/home_card_feedback_test.dart` 验证箭头悬停 / 按下 / 松开导航和两个胶囊各自目标页。

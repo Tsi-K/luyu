@@ -185,25 +185,41 @@ class HomePage extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpace.md),
-        GestureDetector(
-          key: const ValueKey<String>('home.avatar'),
-          onTap: () {
-            // 首页头像就是「我的」入口：直接切到主框架第 4 个标签，
-            // 由侧栏 / 底栏承载返回，不再额外推一层没有导航上下文的页面。
-            final ShellNavigationController? navigation =
-                ShellNavigationScope.maybeOf(context);
-            if (navigation != null) {
-              navigation.select(3);
-            } else {
-              Routes.openProfile(context);
-            }
-          },
-          child: AvatarMark(
-            initials:
-                context.account.account?.name.characters.take(2).toString() ??
-                    '旅',
-            size: 44,
-            toneIndex: 1,
+        Tooltip(
+          message: context.t('nav.profile'),
+          child: _TapPulse(
+            child: Material(
+              color: Colors.transparent,
+              shape: const CircleBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                key: const ValueKey<String>('home.avatar'),
+                customBorder: const CircleBorder(),
+                focusColor: Colors.transparent,
+                hoverColor: fade(p.primary, 0.12),
+                splashColor: fade(p.primary, 0.18),
+                highlightColor: fade(p.primary, 0.10),
+                onTap: () {
+                  // 首页头像就是「我的」入口：直接切到主框架第 4 个标签，
+                  // 由侧栏 / 底栏承载返回，不再额外推一层没有导航上下文的页面。
+                  final ShellNavigationController? navigation =
+                      ShellNavigationScope.maybeOf(context);
+                  if (navigation != null) {
+                    navigation.select(3);
+                  } else {
+                    Routes.openProfile(context);
+                  }
+                },
+                child: AvatarMark(
+                  initials: context.account.account?.name.characters
+                          .take(2)
+                          .toString() ??
+                      '旅',
+                  size: 44,
+                  toneIndex: 1,
+                ),
+              ),
+            ),
           ),
         ),
       ],
@@ -308,8 +324,12 @@ class HomePage extends StatelessWidget {
         SizedBox(
           height: 214,
           child: ListView.separated(
+            key: const ValueKey<String>('home.recommendList'),
             scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.none,
+            // 推荐卡是横向滚动条，只能在自己的视口内裁切；此前 Clip.none 会
+            // 让卡片越过所在栏 / 页面边界，压到相邻内容上。
+            clipBehavior: Clip.hardEdge,
+            padding: const EdgeInsets.only(right: AppSpace.xs),
             itemCount: recommendedScenes.length,
             separatorBuilder: (BuildContext context, int index) =>
                 const SizedBox(width: AppSpace.md),

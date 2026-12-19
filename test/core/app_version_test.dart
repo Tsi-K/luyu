@@ -26,12 +26,12 @@ void main() {
     expect(int.parse(match.group(2)!), greaterThan(0));
   });
 
-  test('0.8.9 主页卡片点击反馈与 Windows Ctrl/Alt 白环修复的版本为 0.8.9+35', () {
+  test('0.9.0 窗口限制、卡片裁切、纯键盘焦点模式与美学升级的版本为 0.9.0+36', () {
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(
-      RegExp(r'^version:\s*0\.8\.9\+35\s*$', multiLine: true).hasMatch(pubspec),
+      RegExp(r'^version:\s*0\.9\.0\+36\s*$', multiLine: true).hasMatch(pubspec),
       isTrue,
     );
-    expect(AppMeta.version, '0.8.9');
+    expect(AppMeta.version, '0.9.0');
   });
 }

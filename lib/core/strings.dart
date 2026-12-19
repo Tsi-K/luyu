@@ -1425,6 +1425,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Elapsed {elapsed}, target {target}',
     'Berlalu {elapsed}, sasaran {target}',
   ],
+  'settings.keyboardHint': <String>[
+    '键盘操作：按 Tab 显示焦点框，移动或点击鼠标即退出',
+    'Keyboard navigation: press Tab to show focus outlines; move or click the mouse to exit',
+    'Navigasi papan kekunci: tekan Tab untuk memaparkan fokus; gerakkan atau klik tetikus untuk keluar',
+  ],
   'practice.again': <String>['再录一次', 'Record again', 'Rakam semula'],
   'practice.recording': <String>['录音中…', 'Recording…', 'Merakam…'],
   'practice.recognizing': <String>['正在识别…', 'Listening…', 'Mendengar…'],

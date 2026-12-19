@@ -19,6 +19,7 @@ import 'core/onboarding_store.dart';
 import 'core/shift_controller.dart';
 import 'design/app_theme.dart';
 import 'design/tokens.dart';
+import 'design/widgets/keyboard_focus_region.dart';
 import 'features/content_error/content_error_page.dart';
 import 'features/academy/academy_controller.dart';
 import 'features/assistant/ayou_ai_service.dart';
@@ -295,16 +296,18 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
           );
         }
         if (!assistant) {
-          return app;
+          return AppKeyboardFocusRegion(child: app);
         }
-        return AyouGlobalAssistant(
-          controller: _assistant,
-          navigatorKey: _navigatorKey,
-          onboardingHome: home is OnboardingPage,
-          child: AppDesktopFrame(
-            key: _desktopFrameKey,
+        return AppKeyboardFocusRegion(
+          child: AyouGlobalAssistant(
+            controller: _assistant,
             navigatorKey: _navigatorKey,
-            child: app,
+            onboardingHome: home is OnboardingPage,
+            child: AppDesktopFrame(
+              key: _desktopFrameKey,
+              navigatorKey: _navigatorKey,
+              child: app,
+            ),
           ),
         );
       },

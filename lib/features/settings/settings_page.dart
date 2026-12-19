@@ -376,6 +376,32 @@ class SettingsPage extends StatelessWidget {
                       ),
                     ),
                   ),
+                  const SizedBox(height: AppSpace.md),
+                  Center(
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 6,
+                      runSpacing: 2,
+                      children: <Widget>[
+                        Icon(
+                          Icons.keyboard_outlined,
+                          size: 13,
+                          color: fade(p.inkMuted, 0.72),
+                        ),
+                        Text(
+                          context.t('settings.keyboardHint'),
+                          key: const Key('settings.keyboardHint'),
+                          textAlign: TextAlign.center,
+                          style: context.tt.labelSmall?.copyWith(
+                            color: fade(p.inkMuted, 0.82),
+                            fontSize: 11,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),

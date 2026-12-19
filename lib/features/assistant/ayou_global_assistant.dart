@@ -51,8 +51,6 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
 
   final FocusNode _dockFocus = FocusNode(debugLabel: 'ayou-dock');
   bool _focused = false;
-  bool _showKeyboardFocus = false;
-  bool _focusRequestedByPointer = false;
   bool _dragging = false;
 
   /// 拖动/键盘微调后的本地归一化位置（null 表示跟随存档）。
@@ -75,7 +73,6 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
   void initState() {
     super.initState();
     _dockFocus.addListener(_onDockFocusChanged);
-    FocusManager.instance.addHighlightModeListener(_onHighlightModeChanged);
     widget.controller.configureHost(onboardingHome: widget.onboardingHome);
     // 额外套一层 Overlay：MaterialApp.builder 位于 Navigator/Overlay 之上，
     // 气泡/面板里的 Tooltip 需要一个 Overlay 祖先才能工作。
@@ -103,52 +100,18 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
   @override
   void dispose() {
     _dockFocus.removeListener(_onDockFocusChanged);
-    FocusManager.instance.removeHighlightModeListener(_onHighlightModeChanged);
     _dockFocus.dispose();
     super.dispose();
   }
 
-  void _onHighlightModeChanged(FocusHighlightMode mode) {
-    _syncFocusVisual();
-  }
-
   void _onDockFocusChanged() {
-    // 只在真正从“有焦点”变为“失焦”时清掉指针来源；requestFocus() 可能
-    // 异步生效，不能在尚未聚焦的中间态把它误清掉，否则 Windows 上随后
-    // 切到传统高亮模式仍会冒出描边。
-    if (!_dockFocus.hasFocus && _focused) {
-      _focusRequestedByPointer = false;
-    }
-    _syncFocusVisual();
-  }
-
-  /// 触屏 / 鼠标点按也会把焦点给浮窗（方便随后用键盘方向键移动），但不应
-  /// 留下可见的“键盘焦点环”。只有传统键盘导航模式才显示中性描边，避免
-  /// Android / 触屏上点一下阿游就出现一圈常驻的蓝色外框。
-  void _syncFocusVisual() {
     if (!mounted) {
       return;
     }
     final bool focused = _dockFocus.hasFocus;
-    final bool keyboardRing = focused &&
-        !_focusRequestedByPointer &&
-        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
-    if (_focused == focused && _showKeyboardFocus == keyboardRing) {
-      return;
+    if (_focused != focused) {
+      setState(() => _focused = focused);
     }
-    setState(() {
-      _focused = focused;
-      _showKeyboardFocus = keyboardRing;
-    });
-  }
-
-  /// 鼠标 / 触屏按下浮标时请求焦点（便于随后方向键微调），同时记住焦点
-  /// 来自指针，不画键盘焦点环；桌面默认的传统高亮模式也不能让鼠标点按
-  /// 后留下一个常驻描边。
-  void _handleDockTap() {
-    _focusRequestedByPointer = true;
-    _dockFocus.requestFocus();
-    _syncFocusVisual();
   }
 
   double get _fx {
@@ -207,10 +170,6 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
       // Windows 深色主题下闪出白色圆环。
       return KeyEventResult.ignored;
     }
-    if (_focusRequestedByPointer) {
-      _focusRequestedByPointer = false;
-      _syncFocusVisual();
-    }
     final AyouAssistantController c = widget.controller;
     if (key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter ||
@@ -254,10 +213,6 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
   }
 
   void _onPanStart(DragStartDetails details) {
-    if (_focused && !_focusRequestedByPointer) {
-      _focusRequestedByPointer = true;
-      _syncFocusVisual();
-    }
     setState(() {
       _dragging = true;
       _localFx = _localFx ?? _currentFx;
@@ -577,24 +532,6 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
                   opacity: c.floatOpacity,
                   labelLanguage: lang,
                 ),
-                if (_showKeyboardFocus)
-                  Positioned(
-                    top: -1.5 * floatScale,
-                    child: IgnorePointer(
-                      child: Container(
-                        key: const ValueKey<String>('ayou.dock.focusRing'),
-                        width: 67 * floatScale,
-                        height: 67 * floatScale,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: p.ink,
-                            width: (2.2 * floatScale).clamp(1.8, 2.8),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
                 if (c.muted)
                   Positioned(
                     top: -2 * floatScale,
@@ -652,7 +589,7 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
               label: _dockLabel(context, c),
               hint: _dockHint(context),
               onTap: () {
-                _handleDockTap();
+                _dockFocus.requestFocus();
                 c.toggleExpanded();
               },
               child: Focus(
@@ -665,7 +602,7 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
-                      _handleDockTap();
+                      _dockFocus.requestFocus();
                       c.toggleExpanded();
                     },
                     onPanStart: _onPanStart,

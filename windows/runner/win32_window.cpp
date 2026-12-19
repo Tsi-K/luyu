@@ -3,7 +3,10 @@
 #include <dwmapi.h>
 #include <flutter_windows.h>
 
+#include <algorithm>
+
 #include "resource.h"
+#include "window_limits.h"
 
 namespace {
 
@@ -179,6 +182,39 @@ Win32Window::MessageHandler(HWND hwnd,
                             WPARAM const wparam,
                             LPARAM const lparam) noexcept {
   switch (message) {
+    case WM_GETMINMAXINFO: {
+      // Enforce a readable desktop minimum size (logical 1000×640 at 96 dpi),
+      // scaled for the monitor DPI and clamped to the work area on tiny screens.
+      auto* info = reinterpret_cast<MINMAXINFO*>(lparam);
+      LRESULT result = DefWindowProc(hwnd, message, wparam, lparam);
+      HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+      UINT dpi = FlutterDesktopGetDpiForMonitor(monitor);
+      if (dpi == 0) {
+        dpi = 96;
+      }
+      const double scale = dpi / 96.0;
+      int min_width = Scale(kMinWindowWidth, scale);
+      int min_height = Scale(kMinWindowHeight, scale);
+      MONITORINFO monitor_info{};
+      monitor_info.cbSize = sizeof(monitor_info);
+      if (::GetMonitorInfoW(monitor, &monitor_info)) {
+        min_width =
+            std::min(min_width, static_cast<int>(monitor_info.rcWork.right -
+                                                 monitor_info.rcWork.left));
+        min_height = std::min(
+            min_height,
+            static_cast<int>(monitor_info.rcWork.bottom -
+                             monitor_info.rcWork.top));
+      }
+      info->ptMinTrackSize.x = std::max(
+          static_cast<LONG>(info->ptMinTrackSize.x),
+          static_cast<LONG>(min_width));
+      info->ptMinTrackSize.y = std::max(
+          static_cast<LONG>(info->ptMinTrackSize.y),
+          static_cast<LONG>(min_height));
+      return result;
+    }
+
     case WM_DESTROY:
       window_handle_ = nullptr;
       Destroy();
