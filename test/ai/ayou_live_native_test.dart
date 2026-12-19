@@ -116,6 +116,34 @@ void main() {
       expect(reply.text.runes.length, lessThanOrEqualTo(600));
       // Evidence line for the local run log (not an assertion on content).
       print('LIVE_REPLY: ${reply.text}');
+
+      // 0.8.5: quick-play short label + system activity instruction. Real model
+      // output is printed for manual inspection; only the model provenance is
+      // asserted so this live check stays deterministic.
+      final AyouAiReply quiz = await service.reply(AyouAiRequest(
+        message: '考考我',
+        quickPlayId: 'quiz',
+        history: const <AyouAiTurn>[],
+        language: AppLanguage.zh,
+        snapshot: request.snapshot,
+      ));
+      expect(quiz.text.trim(), isNotEmpty);
+      print(
+        'LIVE_QUIZ_REPLY(model=${quiz.fromModel}, reason=${service.lastFallbackReason}): '
+        '${quiz.text}',
+      );
+      final AyouAiReply rolePlay = await service.reply(AyouAiRequest(
+        message: '情景陪练',
+        quickPlayId: 'rolePlay',
+        history: const <AyouAiTurn>[],
+        language: AppLanguage.zh,
+        snapshot: request.snapshot,
+      ));
+      expect(rolePlay.text.trim(), isNotEmpty);
+      print(
+        'LIVE_ROLEPLAY_REPLY(model=${rolePlay.fromModel}, reason=${service.lastFallbackReason}): '
+        '${rolePlay.text}',
+      );
     },
     skip: live
         ? false

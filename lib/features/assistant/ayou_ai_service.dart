@@ -52,6 +52,7 @@ class AyouAiRequest {
     required this.history,
     required this.language,
     required this.snapshot,
+    this.quickPlayId,
   });
 
   final String message;
@@ -62,6 +63,10 @@ class AyouAiRequest {
 
   /// 本机真实学习进度快照，供规则提示或模型提示词落地使用。
   final AyouStudySnapshot snapshot;
+
+  /// 当前进行的互动玩法 id（`quiz` / `rolePlay` / `rephrase` / `cheer`）。
+  /// 它是给模型看的结构化活动状态，不会替换用户实际说的短标签。
+  final String? quickPlayId;
 }
 
 class AyouAiTurn {
@@ -208,8 +213,8 @@ List<String> ayouDefaultSuggestions(AppLanguage language) {
   }
 }
 
-/// 阿游的四种互动玩法。界面显示短标签，发送时把对应的 [prompt] 交给
-/// 模型，避免让很小的端侧模型去猜「考考我」应该如何开局。
+/// 阿游的四种互动玩法。界面与用户消息只显示短标签；[prompt] 是模型侧
+/// 的活动指令，由提示词构建器放进 system 消息，绝不当作学员原话发给模型。
 class AyouQuickPlay {
   const AyouQuickPlay({
     required this.id,
@@ -341,18 +346,78 @@ AyouQuickPlay? ayouQuickPlayForLabel(String text, AppLanguage language) {
   return null;
 }
 
-/// 把玩法展开后的请求（或历史里的标签）识别回玩法，供规则回复分支使用。
-AyouQuickPlay? ayouQuickPlayForRequest(String text, AppLanguage language) {
-  final AyouQuickPlay? label = ayouQuickPlayForLabel(text, language);
-  if (label != null) {
-    return label;
+/// 按玩法 id 取当前界面语言的活动指令。
+AyouQuickPlay? ayouQuickPlayById(String? id, AppLanguage language) {
+  if (id == null || id.isEmpty) {
+    return null;
   }
   for (final AyouQuickPlay play in ayouQuickPlays(language)) {
-    if (text.contains(play.label)) {
+    if (play.id == id) {
       return play;
     }
   }
   return null;
+}
+
+/// 互动玩法的模型输出是否足够像一条可以直接给学员看的回复。
+///
+/// 0.3B / 0.5B 小模型在「考考我」「情景陪练」上容易复述要求、解释自己无法
+/// 出题、先写一大段元说明或把角色说反；与其把这类草稿当成本机模型回答，
+/// 不如如实回退到规则给出的干净开头（`fromModel=false`）。校验只用于互动
+/// 玩法，不限制普通开放问答；合格的真实模型输出仍原样透传。
+bool ayouQuickPlayReplyUsable({
+  required String playId,
+  required String text,
+  required bool firstTurn,
+}) {
+  final String value = text.trim();
+  if (value.runes.length < 4) {
+    return false;
+  }
+  final String lower = value.toLowerCase();
+  final RegExp meta = RegExp(
+    r'我理解您的|根据当前信息|我无法提供|无法提供符合|我可以为您生成|需要说明：|'
+    r'i cannot provide|cannot provide|as an ai|saya tidak dapat menyediakan|'
+    r'当前互动任务|请和我玩|结合我当前页面|只出一道适合|先只出题|'
+    r'等我回答后|活动指令|active practice task|jangan ulang atau petik',
+    caseSensitive: false,
+  );
+  if (meta.hasMatch(lower)) {
+    return false;
+  }
+  // 系统要求纯文本；夹着 Markdown 星号 / 代码块的小模型草稿通常还带元说明。
+  if (value.contains('**') || value.contains('```')) {
+    return false;
+  }
+  switch (playId) {
+    case 'quiz':
+      final int marks = RegExp(r'[？?]').allMatches(value).length;
+      if (marks < 1 || marks > 2) {
+        return false;
+      }
+      if (firstTurn && value.runes.length > 160) {
+        return false;
+      }
+    case 'rolePlay':
+      if (RegExp(
+        r'我扮演|我是一名|我是一位|我作为|i am playing|i play the role|saya berperanan',
+        caseSensitive: false,
+      ).hasMatch(value)) {
+        return false;
+      }
+      if (firstTurn && value.runes.length > 120) {
+        return false;
+      }
+    case 'rephrase':
+      if (firstTurn && value.runes.length > 240) {
+        return false;
+      }
+    case 'cheer':
+      if (firstTurn && value.runes.length > 220) {
+        return false;
+      }
+  }
+  return true;
 }
 
 String _taskLabel(String key, AppLanguage language) {
@@ -398,8 +463,7 @@ String ayouRuleReply(AyouAiRequest request) {
 
   // 0. 互动玩法：规则模式先给出一个可马上使用的开头，并如实说明不能
   // 逐轮点评 / 连续角色扮演。下载并加载本机模型后由模型真正接续对话。
-  final AyouQuickPlay? play = ayouQuickPlayForRequest(request.message, lang) ??
-      ayouQuickPlayForLabel(request.message, lang);
+  final AyouQuickPlay? play = ayouQuickPlayForLabel(request.message, lang);
   if (play != null) {
     return _quickPlayRuleReply(play.id, s, lang);
   }
@@ -652,15 +716,15 @@ String _quickPlayRuleReply(
         case AppLanguage.zh:
           final String question =
               quiz ?? '一位中国游客在酒店前台问：“请问早餐几点开始？”请你用一句礼貌的中文回答。';
-          return '考考你：$question\n规则模式只能先出题，暂时不能逐轮点评；下载本机模型后可以接着练。';
+          return '考考你：$question\n先试着自己回答。本机规则模式只提供题目，不逐轮点评。';
         case AppLanguage.en:
           final String question = quiz ??
               'A Chinese guest at a hotel front desk asks: “What time does breakfast start?” How would you answer politely in one Chinese sentence?';
-          return 'Quiz me: $question\nRule mode can ask the question, but cannot review your answers turn by turn yet. Download the on-device model to keep practising.';
+          return 'Quiz me: $question\nRule mode only gives the question and does not review answers turn by turn.';
         case AppLanguage.ms:
           final String question = quiz ??
               'Seorang tetamu China di meja hadapan hotel bertanya: “Pukul berapa sarapan bermula?” Bagaimana anda menjawab dengan sopan dalam satu ayat bahasa Cina?';
-          return 'Uji saya: $question\nMod peraturan boleh memberi soalan, tetapi belum boleh menyemak jawapan anda satu demi satu. Muat turun model pada peranti untuk terus berlatih.';
+          return 'Uji saya: $question\nMod peraturan hanya memberi soalan dan tidak menyemak jawapan satu demi satu.';
       }
     case 'rolePlay':
       final String? node = s.nextNodeTitle?.trim();
@@ -670,31 +734,31 @@ String _quickPlayRuleReply(
               ? '假设你正在「$node」值班。'
               : '假设你正在岗位现场值班。';
           return '好，我来当游客。$place我走近说：“您好，我第一次来，有点不熟悉，能麻烦您帮我一下吗？”'
-              ' 轮到你用一句中文回应我。规则模式只能先开个头，下载本机模型后可以一轮一轮练。';
+              ' 轮到你用一句中文回应我。本机规则模式只能先开个头，不继续扮演。';
         case AppLanguage.en:
           final String place = node != null && node.isNotEmpty
               ? 'Imagine you are on duty at “$node”. '
               : 'Imagine you are on duty at your workplace. ';
           return 'Okay, I am the tourist. ${place}I walk up and say: “Hello, it is my first time here and I am not familiar with the area. Could you help me, please?” '
-              'Your turn — reply to me in one Chinese sentence. Rule mode can only open the scene; download the on-device model to practise turn by turn.';
+              'Your turn — reply to me in one Chinese sentence. Rule mode can only open the scene and does not continue the role-play.';
         case AppLanguage.ms:
           final String place = node != null && node.isNotEmpty
               ? 'Bayangkan anda bertugas di “$node”. '
               : 'Bayangkan anda bertugas di tempat kerja anda. ';
           return 'Baik, saya pelancongnya. ${place}Saya menghampiri dan berkata: “Helo, ini kali pertama saya datang dan saya kurang biasa dengan tempat ini. Boleh anda tolong saya?” '
-              'Sekarang giliran anda — balas kepada saya dalam satu ayat bahasa Cina. Mod peraturan hanya boleh membuka situasi; muat turun model pada peranti untuk berlatih satu pusingan demi satu pusingan.';
+              'Sekarang giliran anda — balas kepada saya dalam satu ayat bahasa Cina. Mod peraturan hanya boleh membuka situasi dan tidak meneruskan main peranan.';
       }
     case 'rephrase':
       switch (lang) {
         case AppLanguage.zh:
           return '换个说法：规则模式先给你一个例子——先称呼，再礼貌请求，最后确认。比如“我要这个”可以说成：'
-              '“您好，麻烦您拿这个给我看看，可以吗？” 想让我逐句帮你改，请先下载本机模型。';
+              '“您好，麻烦您拿这个给我看看，可以吗？” 本机规则模式只给这个例子，不逐句改写。';
         case AppLanguage.en:
           return 'For “Say it another way”, rule mode can give one example: greet first, then make a polite request, then check. For example, “I want this” becomes: '
-              '“Hello, could you show me this, please?” To rewrite your own lines one by one, download the on-device model first.';
+              '“Hello, could you show me this, please?” Rule mode gives this one example only; it does not rewrite your own lines.';
         case AppLanguage.ms:
           return 'Untuk “Cakap dengan cara lain”, mod peraturan boleh beri satu contoh: beri sapaan dahulu, kemudian permintaan sopan, dan akhir sekali pengesahan. Contohnya, “Saya mahu ini” menjadi: '
-              '“Helo, boleh tunjukkan ini kepada saya?” Untuk mengubah ayat anda sendiri satu demi satu, muat turun model pada peranti dahulu.';
+              '“Helo, boleh tunjukkan ini kepada saya?” Mod peraturan hanya memberi satu contoh ini dan tidak mengubah ayat anda sendiri.';
       }
     case 'cheer':
       final String streakZh = s.streakDays > 0 ? '，连续学习 ${s.streakDays} 天' : '';

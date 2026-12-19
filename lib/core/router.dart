@@ -158,8 +158,7 @@ class Routes {
       _material<void>(const AcademyHomePage(), academy);
 
   /// 错题本空状态里的「去闯关」：回到通关图/总览。
-  static Future<void> openJourney(BuildContext context) =>
-      openAcademy(context);
+  static Future<void> openJourney(BuildContext context) => openAcademy(context);
 
   static Future<void> openJourneyNode(BuildContext context, JourneyNode node) {
     return Navigator.of(context).push<void>(
@@ -259,11 +258,24 @@ class Routes {
   }
 
   /// 通用详情页：表达 / 讲解稿 / 对话。
-  static Future<void> openExpression(BuildContext context, ContentItem item) {
+  static Future<void> openExpression(
+    BuildContext context,
+    ContentItem item, {
+    bool replace = false,
+  }) {
     context.learning.markItemDone(item.id);
-    return Navigator.of(context).push<void>(
-      _material<void>(ContentDetailPage.expression(item: item), contentDetail),
+    final Route<void> route = _material<void>(
+      ContentDetailPage.expression(item: item),
+      contentDetail,
     );
+    if (replace) {
+      // 「同类表达」是同一组里的平级切换：替换当前详情页而不是继续压栈，
+      // 否则连续点几句后返回要一层层退。返回键会直接回到进入详情前的页面。
+      return Navigator.of(context)
+          .pushReplacement<void, void>(route)
+          .then((_) {});
+    }
+    return Navigator.of(context).push<void>(route);
   }
 
   static Future<void> openGuide(BuildContext context, GuideScript script) {

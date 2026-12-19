@@ -183,5 +183,50 @@ void main() {
       expect(bundle.messages.first.content,
           contains('Halaman semasa: Kaunter hotel'));
     });
+
+    test('互动活动指令只放入 system，用户消息保留短标签，并明确要求不要复述', () {
+      const String instruction = '请和我玩“考考我”：只出一道简短文旅中文题，不要给答案。';
+      for (final String lang in <String>['zh', 'en', 'ms']) {
+        final AyouPromptBundle bundle = AyouPromptBuilder.build(
+          AyouPromptRequest(
+            message: '考考我',
+            languageCode: lang,
+            activityInstruction: instruction,
+            context: const AyouPromptContext(pageTitle: '情景对话 · 酒店前台'),
+          ),
+        );
+        final String system = bundle.messages.first.content;
+        expect(system, contains(instruction), reason: lang);
+        expect(bundle.messages.last.role, 'user');
+        expect(bundle.messages.last.content, '考考我', reason: lang);
+        expect(
+          bundle.messages
+              .any((AyouPromptMessage m) => m.content == instruction),
+          isFalse,
+          reason: '$lang: 活动指令不能作为单独聊天消息出现',
+        );
+        if (lang == 'zh') {
+          expect(system, contains('不要复述'));
+        } else if (lang == 'en') {
+          expect(system, contains('do not repeat or quote'));
+        } else {
+          expect(system, contains('jangan ulang atau petik'));
+        }
+        expect(
+          system.runes.length,
+          lessThanOrEqualTo(AyouPromptLimits.maxPromptSystemRunes),
+        );
+      }
+      expect(
+        AyouPromptBuilder.build(
+          const AyouPromptRequest(
+            message: '你好',
+            languageCode: 'zh',
+            activityInstruction: '   ',
+          ),
+        ).messages.first.content,
+        isNot(contains('当前互动任务')),
+      );
+    });
   });
 }

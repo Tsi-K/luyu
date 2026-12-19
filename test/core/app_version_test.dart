@@ -24,12 +24,12 @@ void main() {
     expect(int.parse(match.group(2)!), greaterThan(0));
   });
 
-  test('0.8.4 字号、模型切换与互动玩法的 pubspec 版本为 0.8.4+28', () {
+  test('0.8.5 互动质量、同类表达与录音滚动修复的 pubspec 版本为 0.8.5+29', () {
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(
-      RegExp(r'^version:\s*0\.8\.4\+28\s*$', multiLine: true).hasMatch(pubspec),
+      RegExp(r'^version:\s*0\.8\.5\+29\s*$', multiLine: true).hasMatch(pubspec),
       isTrue,
     );
-    expect(AppMeta.version, '0.8.4');
+    expect(AppMeta.version, '0.8.5');
   });
 }

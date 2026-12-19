@@ -261,12 +261,28 @@ class AyouOnDeviceAiService extends AyouAiService {
           AyouPromptTurn(fromUser: turn.fromUser, text: turn.text),
       ],
       context: context,
+      activityInstruction:
+          ayouQuickPlayById(request.quickPlayId, request.language)?.prompt,
     );
 
     try {
       final AyouEngineAnswer answer = await _engine.generate(promptRequest);
       if (_disposed) {
         return _fallback(request, 'disposed');
+      }
+      final AyouQuickPlay? quickPlay =
+          ayouQuickPlayById(request.quickPlayId, request.language);
+      if (quickPlay != null &&
+          !ayouQuickPlayReplyUsable(
+            playId: quickPlay.id,
+            text: answer.text,
+            firstTurn: ayouQuickPlayForLabel(
+                  request.message,
+                  request.language,
+                ) !=
+                null,
+          )) {
+        return _fallback(request, 'quick_play_output_rejected');
       }
       _lastFallbackReason = null;
       return AyouAiReply(
@@ -297,9 +313,18 @@ class AyouOnDeviceAiService extends AyouAiService {
       'disposed',
       'snapshot_rule_route',
     };
-    final bool prefix = !notReadyReasons.contains(reason);
+    final String? prefixText;
+    if (reason == 'quick_play_output_rejected') {
+      // 模型已就绪但这次互动草稿不合格：说明是这次输出质量兜底，不谎称
+      // 没有模型，也不把复述要求 / 元说明当成模型回答展示。
+      prefixText = _rejectedReplyPrefix(request.language);
+    } else if (!notReadyReasons.contains(reason)) {
+      prefixText = _fallbackPrefix(request.language);
+    } else {
+      prefixText = null;
+    }
     final String text =
-        prefix ? '${_fallbackPrefix(request.language)}\n$ruleText' : ruleText;
+        prefixText == null ? ruleText : '$prefixText\n$ruleText';
     return AyouAiReply(
       text: text,
       fromModel: false,
@@ -315,6 +340,17 @@ class AyouOnDeviceAiService extends AyouAiService {
         return 'The on-device model could not answer just now, so here is a rule-based hint:';
       case AppLanguage.ms:
         return 'Model pada peranti tidak dapat menjawab sebentar tadi, jadi ini petunjuk berperaturan:';
+    }
+  }
+
+  static String _rejectedReplyPrefix(AppLanguage language) {
+    switch (language) {
+      case AppLanguage.zh:
+        return '本机小模型这次的互动回复不够合格，先用规则提示给出干净的开头：';
+      case AppLanguage.en:
+        return 'The on-device model’s activity reply was not usable this time, so here is a clear rule-based starter:';
+      case AppLanguage.ms:
+        return 'Balasan aktiviti model pada peranti tidak cukup sesuai kali ini, jadi ini pembuka berasaskan peraturan yang jelas:';
     }
   }
 

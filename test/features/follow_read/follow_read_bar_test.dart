@@ -173,4 +173,55 @@ void main() {
     expect(find.textContaining('语音识别已关闭'), findsOneWidget);
     expect(find.text('很流利'), findsOneWidget);
   });
+
+  testWidgets('录音时滚到长列表底部不会停掉麦克风；滚回后仍能停止并显示识别文字', (
+    WidgetTester tester,
+  ) async {
+    final FakeRecorder recorder = FakeRecorder();
+    final FakeRecognizer recognizer = FakeRecognizer(
+      transcripts: const <String>['欢迎光临吉隆坡'],
+    );
+    final ScrollController scroll = ScrollController();
+    addTearDown(scroll.dispose);
+
+    await tester.pumpWidget(wrap(
+      ListView(
+        controller: scroll,
+        children: <Widget>[
+          const FollowReadBar(target: '欢迎光临'),
+          for (int i = 0; i < 40; i++)
+            SizedBox(height: 120, child: Center(child: Text('占位 $i'))),
+        ],
+      ),
+      recorder: recorder,
+      recognizer: recognizer,
+    ));
+
+    await tester.tap(find.text('跟读'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(recorder.current, RecorderState.recording);
+
+    // 滚出 ListView 的可视区与 cacheExtent：修复前跟读条会被 dispose 并停麦克风。
+    scroll.jumpTo(scroll.position.maxScrollExtent);
+    await tester.pump();
+    expect(find.text('占位 39'), findsOneWidget);
+    expect(recorder.current, RecorderState.recording,
+        reason: '进入底部查看文字时不能自动停止录音');
+
+    scroll.jumpTo(0);
+    await tester.pump();
+    expect(find.text('停止'), findsOneWidget);
+    await tester.tap(find.text('停止'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('欢迎光临吉隆坡'), findsOneWidget);
+
+    // 滚走再滚回，结果也不应因组件被回收而消失。
+    scroll.jumpTo(scroll.position.maxScrollExtent);
+    await tester.pump();
+    scroll.jumpTo(0);
+    await tester.pump();
+    expect(find.text('欢迎光临吉隆坡'), findsOneWidget);
+  });
 }

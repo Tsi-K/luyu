@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.8.5 — 阿游互动质量兜底、同类表达不叠页、滚动不中断录音（2026-12-19）
+
+- **阿游互动回答修复（根因 + 兜底）**：0.8.4 把「考考我 / 情景陪练」展开后的长指令直接当作学员的用户消息，并在历史里再次展开；0.3B / 0.5B 小模型把它当成待复述的文本，于是出现复述要求、先写“我理解您的需求 / 我无法提供”元说明、角色说反（阿游去演酒店前台而不是中国游客）或输出在 96 token 处截断。0.8.5 改为：用户消息与历史始终只保留短标签，控制器用独立的 `quickPlayId` 保存当前活动；`AyouPromptBuilder` 把活动指令放进 system 块（明确“直接进入任务、不要复述或引用”，学员转向别的问题就先正常回答），并将系统提示词上限从 1400 调到 1800 runes。新增 `ayouQuickPlayReplyUsable` 校验互动草稿：拒绝要求复述、元说明 / 拒绝套话、Markdown 草稿、过长开场、没有问句的所谓“题目”以及把角色说反的输出；不合格时回退到干净规则开头，`fromModel=false`、`lastFallbackReason='quick_play_output_rejected'`，并明确说明“小模型这次的互动回复不够合格”，不谎称模型未下载。规则开头不再写“下载本机模型后才能练”（模型已就绪但不合格时会造成误导）。规则回答后释放活动状态，普通追问不会被强行留在旧活动里；开放问答不受互动质量校验影响。**本地真实缓存的 MNN-Pocket 0.3B live 验证**：修复前 `考考我` 输出元说明并以 `**如何向客人推荐附近的餐厅？**` 开头、`情景陪练` 输出“我扮演酒店前台实习生…”；修复后两段草稿均被拒绝（`quick_play_output_rejected`）并返回干净规则开头，原有开放问答仍 `fromModel=true`。Qwen 0.5B 仅通过单元 / Fake 路径校验，未做本轮 live 复测。**
+- **常用表达「同类表达」不再嵌套页面**：`Routes.openExpression` 新增 `replace` 参数，表达详情中的同类表达点击改用 `pushReplacement` 替换当前详情页；其他从首页 / 板块 / 岗位短句进入的入口仍正常 `push`。连续点同类表达只保留一层详情，返回一次直接回到进入详情前的页面；详情切换仍会记录已学内容并刷新当前表达。新增 `detail_related_navigation_test.dart` 连续点三句后验证一次返回即回入口页。
+- **滚动不再中断录音**：根因是表达详情与口语练习页都使用 `AppScrollView` 的 `ListView`，录音条滚出缓存区后会被销毁，`dispose()` 按“离开页面”的兜底逻辑停掉录音 / 取消识别，识别文字与结果也随之丢失。`FollowReadBar` 与 `PracticeRecorder` 现混入 `AutomaticKeepAliveClientMixin`，在启动录音、录音中、识别中、评分中或已产生录音 / 识别 / 结果时 `wantKeepAlive=true`，并在 `build` 调用 `super.build(context)`；滚到长列表底部不再停麦，滚回后仍可停止并看到结果。真正离开页面时继续由 `dispose()` 安全收麦。新增两条长列表滚动回归测试（跟读 + 口语练习）。
+- **版本与验证**：版本升至 `0.8.5+29`（`AppMeta.version = 0.8.5`）；`flutter analyze --no-fatal-infos` 无问题；`flutter test --no-pub` **463 passed / 1 skipped / 0 failed**；已完成 `flutter build web --release`；`LUYU_AI_LIVE=1 flutter test --no-pub test/ai/ayou_live_native_test.dart` 在真实缓存 MNN-Pocket 0.3B 上通过并输出上述拒绝 / 回退证据。跳过的是默认不运行的 live 用例。Windows 与 Android 产物由发布 CI 构建；本机没有 Android SDK / Visual Studio C++ 工具链，真机与安装版内聊天的最终冒烟仍以 CI 产物和实际设备为准。
+- **文档**：更新 [端侧 AI 说明](docs/AI.md)（0.8.5 修正与 live 证据）、README，新增 [v0.8.5 发布说明](docs/release-notes-v0.8.5.md)。未改模型权重、模型目录、下载源或 llama.cpp 推理运行时；未实现 0.8.4 答复中讨论的语音替换方案。
+
 ## v0.8.4 — 字号小号、双模型切换与阿游互动玩法（2026-12-19）
 
 - **正文字号新增「小号」**：`AppTextScales` 增加 `small = 0.9`，四档改为小号 / 标准 / 大 / 特大（0.9 / 1.0 / 1.12 / 1.25），默认仍为标准；设置页与「我的 → 字号与字体」共用同一个选择器，三语标签为「小号 / Small / Kecil」，点选即时作用于全应用并持久化。既有用户已存的字号值原样保留。

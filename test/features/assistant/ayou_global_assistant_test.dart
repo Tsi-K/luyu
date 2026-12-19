@@ -484,7 +484,7 @@ void main() {
     await _disposeApp(tester);
   });
 
-  testWidgets('聊天面板：互动玩法入口可见，点击发送展开指令但界面只显示短标签', (
+  testWidgets('聊天面板：互动玩法入口可见，点击只发送短标签并单独传玩法 id', (
     WidgetTester tester,
   ) async {
     final _FakeAiService fake = _FakeAiService();
@@ -509,11 +509,12 @@ void main() {
     final AyouQuickPlay quiz = ayouQuickPlays(AppLanguage.zh).first;
     await tester.tap(find.byKey(const ValueKey<String>('ayou.quick.0')));
     await tester.pumpAndSettle();
-    expect(fake.lastRequest?.message, quiz.prompt);
-    expect(find.text('model:${quiz.prompt}'), findsOneWidget);
+    expect(fake.lastRequest?.message, quiz.label);
+    expect(fake.lastRequest?.quickPlayId, quiz.id);
+    expect(find.text('model:${quiz.label}'), findsOneWidget);
     expect(find.text('考考我'), findsWidgets);
     expect(find.text(quiz.prompt), findsNothing,
-        reason: '展开指令只送给模型，不应替代用户的短标签气泡');
+        reason: '玩法指令不作为用户消息显示，也绝不应当成学员原话发给模型');
     await _disposeApp(tester);
   });
 }

@@ -147,6 +147,7 @@ class _Backend implements AyouGenerationBackend {
 AyouAiRequest _request({
   String message = '客人问附近有什么好吃的，我该怎么回答？',
   AppLanguage language = AppLanguage.zh,
+  String? quickPlayId,
 }) {
   return AyouAiRequest(
     message: message,
@@ -155,6 +156,7 @@ AyouAiRequest _request({
       AyouAiTurn(fromUser: false, text: '好，我们先练推荐美食。'),
     ],
     language: language,
+    quickPlayId: quickPlayId,
     snapshot: const AyouStudySnapshot(
       doneTaskKeys: <String>{'vocab'},
       dueReviews: 2,
@@ -454,25 +456,103 @@ void main() {
     expect(await service.switchModel('not-a-model'), isFalse);
   });
 
-  test('四种互动玩法的展开指令不会被确定性快照规则误拦截，中英文都真正走模型', () async {
+  test('互动玩法：用户消息仍是短标签，活动指令只进 system；后续回答保留活动 id', () async {
     store.installedPath = '/verified/mnn.gguf';
     service = buildService();
     await pumpEventQueue(times: 10);
     expect(service.status.state, AyouAiModelState.ready);
+    const Map<String, String> validReply = <String, String>{
+      'quiz': '中国游客问：“洗手间在哪里？”你会怎么用中文回答？',
+      'rolePlay': '您好，我第一次来，能麻烦您帮我一下吗？',
+      'rephrase': '“我要这个”可以改成：“您好，麻烦您拿这个给我看看，可以吗？”',
+      'cheer': '你已经完成了词汇打卡，很棒！下一步只练两分钟对话吧。',
+    };
     for (final AppLanguage language in <AppLanguage>[
       AppLanguage.zh,
       AppLanguage.en,
     ]) {
       for (final AyouQuickPlay play in ayouQuickPlays(language)) {
+        backend.resultText = validReply[play.id]!;
         final AyouAiReply reply = await service.reply(
-          _request(message: play.prompt, language: language),
+          _request(
+            message: play.label,
+            language: language,
+            quickPlayId: play.id,
+          ),
         );
         expect(reply.fromModel, isTrue,
             reason: '${language.name}:${play.id} 不应被规则路由拦截');
         expect(service.lastFallbackReason, isNull);
+        final List<AyouPromptMessage> messages = backend.lastRequest!.messages;
+        expect(messages.first.role, 'system');
+        expect(messages.first.content, contains(play.prompt));
+        expect(messages.last.role, 'user');
+        expect(messages.last.content, play.label, reason: '不能把展开的规则当成学员原话发给模型');
+        expect(
+          messages.every((AyouPromptMessage m) => m.content != play.prompt),
+          isTrue,
+          reason: '长指令不应出现在任何聊天消息里（只应在 system 块内）',
+        );
+        if (language == AppLanguage.zh) {
+          expect(messages.first.content, contains('不要复述'));
+        } else {
+          expect(messages.first.content, contains('do not repeat'));
+        }
       }
     }
     expect(backend.generateCalls, 8);
+
+    // 学员接着回答时仍带同一个活动 id，但当前用户消息只是回答本身。
+    backend.resultText = validReply['quiz']!;
+    final AyouAiReply followUp = await service.reply(
+      _request(message: '我试试回答', quickPlayId: 'quiz'),
+    );
+    expect(followUp.fromModel, isTrue);
+    expect(backend.lastRequest!.messages.last.content, '我试试回答');
+    expect(
+      backend.lastRequest!.messages.first.content,
+      contains(ayouQuickPlays(AppLanguage.zh).first.prompt),
+    );
+    expect(backend.generateCalls, 9);
+  });
+
+  test('互动玩法：小模型复述要求 / 元说明 / 角色说反时拒绝并回退干净规则开头', () async {
+    store.installedPath = '/verified/mnn.gguf';
+    service = buildService();
+    await pumpEventQueue(times: 10);
+    expect(service.status.state, AyouAiModelState.ready);
+    final AyouAiRequest quiz = _request(
+      message: '考考我',
+      quickPlayId: 'quiz',
+    );
+    backend.resultText = '我理解您的需求，但需要说明：根据当前信息，我无法提供符合要求的中文题目的完整内容。\n\n'
+        '**如何向客人推荐附近的餐厅？**\n请用简单、';
+    final AyouAiReply quizReply = await service.reply(quiz);
+    expect(quizReply.fromModel, isFalse);
+    expect(quizReply.text, endsWith(ayouRuleReply(quiz)));
+    expect(quizReply.text, contains('这次的互动回复不够合格'));
+    expect(service.lastFallbackReason, 'quick_play_output_rejected');
+    expect(service.lastModelId, isNotNull, reason: '模型仍然就绪，只是这次输出不适合展示');
+
+    final AyouAiRequest role = _request(
+      message: '情景陪练',
+      quickPlayId: 'rolePlay',
+    );
+    backend.resultText = '我扮演酒店前台实习生，想和你聊点日常。\n你问怎么推荐餐厅？我来帮你说清楚。';
+    final AyouAiReply roleReply = await service.reply(role);
+    expect(roleReply.fromModel, isFalse);
+    expect(roleReply.text, endsWith(ayouRuleReply(role)));
+    expect(service.lastFallbackReason, 'quick_play_output_rejected');
+    expect(roleReply.text, contains('我来当游客'));
+    expect(roleReply.text, isNot(contains('我扮演酒店前台实习生')));
+
+    // 开放问答不受互动输出校验影响。
+    backend.resultText = '可以推荐附近一家本地人常去的小馆子，并说明步行五分钟。';
+    final AyouAiReply open = await service.reply(
+      _request(message: '客人问附近有什么好吃的，我该怎么推荐？'),
+    );
+    expect(open.fromModel, isTrue);
+    expect(open.text, contains('本地人常去'));
   });
 
   test('选择的模型会持久化；重启后恢复上次选择，未安装时不自动下载', () async {

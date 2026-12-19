@@ -1018,7 +1018,7 @@ class _RelatedExpressions extends StatelessWidget {
                   subtitle: e.text.pinyin.isEmpty ? null : e.text.pinyin,
                   showDivider: e != related.last,
                   trailing: AppTag(label: e.level, dense: true),
-                  onTap: () => Routes.openExpression(context, e),
+                  onTap: () => Routes.openExpression(context, e, replace: true),
                 ),
             ],
           ),

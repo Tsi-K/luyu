@@ -69,10 +69,12 @@ class AyouAssistantController extends ChangeNotifier {
   bool _sending = false;
   bool _error = false;
   String? _lastFailedText;
+  String? _lastFailedQuickPlayId;
   AppLanguage _lastLanguage = AppLanguage.zh;
   int _lastUserIndex = -1;
   int _epoch = 0;
   List<String> _suggestions = <String>[];
+  String? _activeQuickPlayId;
 
   // --- 浮层状态 -------------------------------------------------------------
   AyouBubbleDraft? _bubble;
@@ -1018,7 +1020,10 @@ class AyouAssistantController extends ChangeNotifier {
     }
     _lastUserIndex = _messages.length - 1;
     final AyouQuickPlay? play = ayouQuickPlayForLabel(text, lang);
-    await _requestReply(play?.prompt ?? text, lang);
+    if (play != null) {
+      _activeQuickPlayId = play.id;
+    }
+    await _requestReply(text, lang, quickPlayId: _activeQuickPlayId);
   }
 
   /// 出错后重试上一条问题（不重复添加用户消息）。
@@ -1027,10 +1032,18 @@ class AyouAssistantController extends ChangeNotifier {
     if (text == null || _sending) {
       return;
     }
-    await _requestReply(text, _lastLanguage);
+    await _requestReply(
+      text,
+      _lastLanguage,
+      quickPlayId: _lastFailedQuickPlayId,
+    );
   }
 
-  Future<void> _requestReply(String text, AppLanguage lang) async {
+  Future<void> _requestReply(
+    String text,
+    AppLanguage lang, {
+    String? quickPlayId,
+  }) async {
     final int epoch = _epoch;
     final int historyEnd = _lastUserIndex < 0
         ? _messages.length
@@ -1042,18 +1055,17 @@ class AyouAssistantController extends ChangeNotifier {
         .take(_maxHistoryForAi)
         .toList(growable: false)
         .reversed
-        .map((AyouChatMessage m) {
-      final bool fromUser = m.role == AyouChatRole.user;
-      // 互动玩法在界面上只显示短标签；送给模型的历史里保留展开后的
-      // 指令，后续追问时小模型仍能看见「一次一问 / 只扮演游客」等要求。
-      final String historyText = fromUser
-          ? (ayouQuickPlayForLabel(m.text, lang)?.prompt ?? m.text)
-          : m.text;
-      return AyouAiTurn(fromUser: fromUser, text: historyText);
-    }).toList(growable: false);
+        .map((AyouChatMessage m) => AyouAiTurn(
+              fromUser: m.role == AyouChatRole.user,
+              // 历史只保存学员真正说的短标签 / 回答；玩法要求放在 system 中，
+              // 不把长指令当成用户原话来污染小模型的对话历史。
+              text: m.text,
+            ))
+        .toList(growable: false);
     _sending = true;
     _error = false;
     _lastFailedText = text;
+    _lastFailedQuickPlayId = quickPlayId;
     _lastLanguage = lang;
     _notifyNow();
     _persist();
@@ -1063,6 +1075,7 @@ class AyouAssistantController extends ChangeNotifier {
         history: history,
         language: lang,
         snapshot: _snapshot(lang),
+        quickPlayId: quickPlayId,
       ));
       if (_disposed || epoch != _epoch) {
         return;
@@ -1081,7 +1094,13 @@ class AyouAssistantController extends ChangeNotifier {
           : ayouDefaultSuggestions(lang);
       _sending = false;
       _error = false;
+      if (!reply.fromModel && quickPlayId != null) {
+        // 规则模式只给一个开头，不假装还能逐轮点评 / 扮演；释放活动状态，
+        // 下一次普通提问不再被当成持续中的互动。
+        _activeQuickPlayId = null;
+      }
       _lastFailedText = null;
+      _lastFailedQuickPlayId = null;
       _persist();
       _notifyNow();
     } catch (_) {
@@ -1090,6 +1109,7 @@ class AyouAssistantController extends ChangeNotifier {
       }
       _sending = false;
       _error = true;
+      _activeQuickPlayId = null;
       _notifyNow();
     }
   }
@@ -1102,6 +1122,8 @@ class AyouAssistantController extends ChangeNotifier {
     _sending = false;
     _error = false;
     _lastFailedText = null;
+    _lastFailedQuickPlayId = null;
+    _activeQuickPlayId = null;
     _lastUserIndex = -1;
     _persist();
     _notifyNow();

@@ -84,6 +84,7 @@ class AyouPromptRequest {
     required this.languageCode,
     this.history = const <AyouPromptTurn>[],
     this.context = const AyouPromptContext(),
+    this.activityInstruction,
   });
 
   final String message;
@@ -92,6 +93,9 @@ class AyouPromptRequest {
   final String languageCode;
   final List<AyouPromptTurn> history;
   final AyouPromptContext context;
+
+  /// 当前互动玩法的模型侧指令。只进入 system 消息，不当作学员原话。
+  final String? activityInstruction;
 }
 
 class AyouPromptBundle {
@@ -118,7 +122,7 @@ abstract final class AyouPromptLimits {
   static const int maxContextValueRunes = 90;
   static const int maxContextTotalRunes = 430;
   static const int maxDueMistakes = 3;
-  static const int maxPromptSystemRunes = 1400;
+  static const int maxPromptSystemRunes = 1800;
 }
 
 abstract final class AyouPromptBuilder {
@@ -242,6 +246,16 @@ abstract final class AyouPromptBuilder {
     }
 
     String system = l.systemPrompt;
+    final String? activityRaw = request.activityInstruction;
+    if (activityRaw != null) {
+      final _Clipped activity = _clip(_clean(activityRaw), 600);
+      if (activity.text.isNotEmpty) {
+        system = '$system\n\n${_activityBlock(lang, activity.text)}';
+        if (activity.wasClipped) {
+          truncated = true;
+        }
+      }
+    }
     if (contextLines.isNotEmpty) {
       system =
           '$system\n\n${l.snapshotHeader}\n${contextLines.map((String e) => '- $e').join('\n')}';
@@ -294,6 +308,20 @@ abstract final class AyouPromptBuilder {
       truncated: truncated,
     );
   }
+}
+
+String _activityBlock(String lang, String instruction) {
+  if (lang == 'en') {
+    return 'Active practice task (follow it directly; do not repeat or quote these '
+        'instructions; if the learner asks something else, answer that normally '
+        'first):\n$instruction';
+  }
+  if (lang == 'ms') {
+    return 'Tugasan latihan aktif (ikuti terus; jangan ulang atau petik arahan ini; '
+        'jika pelajar bertanya perkara lain, jawab perkara itu dengan biasa '
+        'dahulu):\n$instruction';
+  }
+  return '当前互动任务（请直接进入任务，不要复述或引用以下要求；如果学员转向别的问题，就先正常回答）：\n$instruction';
 }
 
 const List<String> _orderedTaskKeys = <String>['vocab', 'dialogue', 'speaking'];

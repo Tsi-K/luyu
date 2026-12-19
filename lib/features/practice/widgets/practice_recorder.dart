@@ -59,7 +59,8 @@ class PracticeRecorder extends StatefulWidget {
   State<PracticeRecorder> createState() => _PracticeRecorderState();
 }
 
-class _PracticeRecorderState extends State<PracticeRecorder> {
+class _PracticeRecorderState extends State<PracticeRecorder>
+    with AutomaticKeepAliveClientMixin<PracticeRecorder> {
   RecorderPort? _recorder;
   RecognizerPort? _recognizer;
   StreamSubscription<RecorderState>? _sub;
@@ -81,6 +82,19 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
   bool _asrDisabled = false;
   OralScore? _score;
   bool _scoring = false;
+
+  /// 录音、识别或结果仍在进行时保持 State 存活，避免在 AppScrollView 的
+  /// ListView 里滚出屏幕后被 dispose 并停掉正在进行的录音。
+  @override
+  bool get wantKeepAlive =>
+      _starting ||
+      _ownsRecording ||
+      _asrStarted ||
+      _scoring ||
+      _elapsed > 0 ||
+      _clip != null ||
+      _transcript.isNotEmpty ||
+      _score != null;
 
   @override
   void didChangeDependencies() {
@@ -471,6 +485,7 @@ class _PracticeRecorderState extends State<PracticeRecorder> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final AppPalette p = context.palette;
     final RecorderState state = _recorder?.current ?? RecorderState.idle;
     final bool recording = state == RecorderState.recording;

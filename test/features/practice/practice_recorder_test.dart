@@ -275,6 +275,56 @@ void main() {
     expect(recorder.current, isNot(RecorderState.recording));
     expect(recognizer.listening, isFalse);
   });
+
+  testWidgets('练习录音时滚到长列表底部不会停麦克风，滚回后仍能结束并看到文字', (
+    WidgetTester tester,
+  ) async {
+    final FakeRecorder recorder = FakeRecorder(
+      clipBytes: const <int>[1, 2, 3],
+      clipDuration: const Duration(seconds: 2),
+    );
+    final FakeRecognizer recognizer = FakeRecognizer(
+      transcripts: const <String>['欢迎来到吉隆坡'],
+    );
+    final ScrollController scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      wrap(
+        recorder: recorder,
+        recognizer: recognizer,
+        child: ListView(
+          controller: scroll,
+          children: <Widget>[
+            const PracticeRecorder(targetSeconds: 10),
+            for (int i = 0; i < 40; i++)
+              SizedBox(height: 120, child: Center(child: Text('占位 $i'))),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('开始说'));
+    await tester.pump();
+    await tester.pump();
+    expect(recorder.current, RecorderState.recording);
+
+    scroll.jumpTo(scroll.position.maxScrollExtent);
+    await tester.pump();
+    // 录音态的卡片高度与开始前不同：让弹性滚动在高度变化后回弹到新的底部。
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('占位 39'), findsOneWidget);
+    expect(recorder.current, RecorderState.recording,
+        reason: '滚到底部看文字时不能自动停止录音');
+
+    scroll.jumpTo(0);
+    await tester.pump();
+    expect(find.text('说完了'), findsOneWidget);
+    await tester.tap(find.text('说完了'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(recorder.current, isNot(RecorderState.recording));
+    expect(find.text('欢迎来到吉隆坡'), findsOneWidget);
+  });
 }
 
 /// 启动 Future 一直挂起、由测试手动放行的识别器：模拟“说完了”点得比

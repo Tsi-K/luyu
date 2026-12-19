@@ -70,7 +70,8 @@ class FollowReadBar extends StatefulWidget {
   State<FollowReadBar> createState() => _FollowReadBarState();
 }
 
-class _FollowReadBarState extends State<FollowReadBar> {
+class _FollowReadBarState extends State<FollowReadBar>
+    with AutomaticKeepAliveClientMixin<FollowReadBar> {
   RecorderPort? _recorder;
   SpeechPlayer? _speech;
   RecognizerPort? _recognizer;
@@ -97,6 +98,23 @@ class _FollowReadBarState extends State<FollowReadBar> {
   bool _asrListening = false;
   bool _asrFailed = false;
   bool _asrDisabled = false;
+
+  /// 录音、识别或结果仍在进行时，滚动列表即使把跟读条滚出缓存区也要保留
+  /// 这份 State；否则 ListView 会 dispose 组件并顺带停掉麦克风 / 清空识别文字。
+  @override
+  bool get wantKeepAlive =>
+      _ownsRecording ||
+      _startingSession ||
+      _busy ||
+      _asrAttempted ||
+      _asrStarted ||
+      _asrListening ||
+      _scoring ||
+      _seconds > 0 ||
+      _clip != null ||
+      _transcript.isNotEmpty;
+
+  bool _startingSession = false;
 
   @override
   void didChangeDependencies() {
@@ -187,7 +205,8 @@ class _FollowReadBarState extends State<FollowReadBar> {
       final RecordingClip? clip = await recorder.stop();
       String? finalText;
       final RecognizerPort? recognizer = _recognizer;
-      final ClipRecognizer? clipAsr = recognizer is ClipRecognizer ? recognizer : null;
+      final ClipRecognizer? clipAsr =
+          recognizer is ClipRecognizer ? recognizer : null;
       if (clipAsr == null &&
           session == _session &&
           recognizer != null &&
@@ -243,12 +262,14 @@ class _FollowReadBarState extends State<FollowReadBar> {
     }
     _busy = true;
     _ownsRecording = true;
+    _startingSession = true;
     final int session = ++_session;
     try {
       unawaited(_speech?.stop());
       await recorder.start();
     } on Object {
       _ownsRecording = false;
+      _startingSession = false;
       _busy = false;
       if (mounted) {
         setState(() => _denied = true);
@@ -256,6 +277,7 @@ class _FollowReadBarState extends State<FollowReadBar> {
       return;
     }
     final bool recording = recorder.current == RecorderState.recording;
+    _startingSession = false;
     if (!mounted) {
       _busy = false;
       if (_ownsRecording || recording) {
@@ -420,9 +442,10 @@ class _FollowReadBarState extends State<FollowReadBar> {
           return;
         }
       } else {
-        final String candidate = finalText != null && finalText.trim().isNotEmpty
-            ? finalText.trim()
-            : _transcript.trim();
+        final String candidate =
+            finalText != null && finalText.trim().isNotEmpty
+                ? finalText.trim()
+                : _transcript.trim();
         transcript = candidate.isEmpty ? null : candidate;
       }
     }
@@ -555,6 +578,7 @@ class _FollowReadBarState extends State<FollowReadBar> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final AppPalette p = context.palette;
     final RecorderState state = _recorder?.current ?? RecorderState.idle;
     final bool recording = state == RecorderState.recording;
@@ -1000,7 +1024,9 @@ class _ClipAsrPanel extends StatelessWidget {
                   ),
                   if (status.busy)
                     Text(
-                      context.t(recording ? 'follow.asrListening' : 'asr.status.transcribing'),
+                      context.t(recording
+                          ? 'follow.asrListening'
+                          : 'asr.status.transcribing'),
                       style: context.tt.labelSmall?.copyWith(color: p.primary),
                     ),
                 ],

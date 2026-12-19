@@ -43,7 +43,7 @@ void main() {
     ai.dispose();
   });
 
-  test('三种语言各四种玩法：界面保留短标签，模型收到展开指令，历史也带指令', () async {
+  test('三种语言各四种玩法：界面、消息与历史都保留短标签，玩法 id 独立传给模型', () async {
     await controller.load();
     for (final AppLanguage language in AppLanguage.values) {
       final List<AyouQuickPlay> plays = ayouQuickPlays(language);
@@ -57,10 +57,12 @@ void main() {
         await controller.send(play.label, language: language);
         expect(controller.messages[before].text, play.label,
             reason: '${language.name}:${play.id}');
-        expect(ai.requests.last.message, play.prompt,
+        expect(ai.requests.last.message, play.label,
+            reason: '${language.name}:${play.id}');
+        expect(ai.requests.last.quickPlayId, play.id,
             reason: '${language.name}:${play.id}');
         expect(ai.requests.last.language, language);
-        expect(controller.messages[before + 1].text, 'reply:${play.prompt}');
+        expect(controller.messages[before + 1].text, 'reply:${play.label}');
         expect(controller.messages[before + 1].fromModel, isTrue);
       }
     }
@@ -70,16 +72,17 @@ void main() {
     await controller.send('我试试回答', language: AppLanguage.zh);
     final AyouAiRequest followUp = ai.requests.last;
     expect(followUp.message, '我试试回答');
-    expect(
-      followUp.history.any(
-        (AyouAiTurn turn) => turn.fromUser && turn.text == quiz.prompt,
-      ),
-      isTrue,
-      reason: '后续追问仍要把展开后的玩法指令带给模型',
-    );
+    expect(followUp.quickPlayId, 'quiz');
     expect(
       followUp.history.any(
         (AyouAiTurn turn) => turn.fromUser && turn.text == quiz.label,
+      ),
+      isTrue,
+      reason: '历史保留用户真正说的短标签，不把长指令当成用户原话',
+    );
+    expect(
+      followUp.history.any(
+        (AyouAiTurn turn) => turn.fromUser && turn.text == quiz.prompt,
       ),
       isFalse,
     );
@@ -122,9 +125,10 @@ void main() {
       for (final AyouQuickPlay play in ayouQuickPlays(language)) {
         final AyouAiReply reply = await LocalRuleAyouAiService().reply(
           AyouAiRequest(
-            message: play.prompt,
+            message: play.label,
             history: const <AyouAiTurn>[],
             language: language,
+            quickPlayId: play.id,
             snapshot: const AyouStudySnapshot(
               nextNodeTitle: '酒店入住',
               currentQuestion: '客人问：附近有什么好吃的？',
