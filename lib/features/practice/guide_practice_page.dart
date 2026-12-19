@@ -13,7 +13,7 @@ import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_tag.dart';
-import '../../design/widgets/playing_bars.dart';
+import '../../design/widgets/speech_playback_toggle.dart';
 import 'widgets/practice_recorder.dart';
 import 'widgets/rubric_panel.dart';
 import 'widgets/script_link_card.dart';
@@ -46,7 +46,6 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
   List<OralTask>? _tasks;
   int _index = 0;
   int _round = 0;
-  String? _playingSentenceId;
   SpeechPlayer? _speech;
   final Map<String, int> _scores = <String, int>{};
   OralScore? _autoScore;
@@ -75,21 +74,28 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
     super.dispose();
   }
 
-  Future<void> _playSentence(ContentItem sentence) async {
+  Future<void> _startSentence(ContentItem sentence) async {
     final SpeechPlayer speech = context.speech;
     _speech = speech;
-    if (speech.playing.value) {
-      await speech.stop();
-      return;
+    if (context.recorder.current == RecorderState.playing) {
+      await context.recorder.stopPlayback();
     }
-    _playingSentenceId = sentence.id;
     final String? asset =
         ContentScope.of(context).bundle.media.audioFor(sentence.id);
-    if (asset != null && await speech.playAsset(asset)) {
-      return;
+    final double rate = context.settings.speechRate;
+    if (asset != null) {
+      try {
+        if (await speech.playAsset(asset)) {
+          return;
+        }
+      } on Object {
+        // 资源不可播时退回系统 TTS。
+      }
     }
     if (speech.supportsTts) {
-      await speech.speak(sentence.text.zh, rate: context.settings.speechRate);
+      try {
+        await speech.speak(sentence.text.zh, rate: rate);
+      } on Object {}
     }
   }
 
@@ -106,6 +112,7 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
     if (!next) {
       return;
     }
+    _speech?.stop();
     setState(() {
       if (_list.length > 1) {
         _index = (_index + 1) % _list.length;
@@ -113,7 +120,6 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
       _round += 1;
       _scores.clear();
       _autoScore = null;
-      _playingSentenceId = null;
     });
   }
 
@@ -124,7 +130,6 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
       _round += 1;
       _scores.clear();
       _autoScore = null;
-      _playingSentenceId = null;
     });
   }
 
@@ -303,27 +308,30 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
                         children: <Widget>[
                           GuidePhoto(id: script.id),
                           const SizedBox(height: AppSpace.sm),
-                          ValueListenableBuilder<bool>(
-                            valueListenable: context.speech.playing,
-                            builder: (BuildContext context, bool playing,
-                                Widget? _) {
-                              return Column(
-                                children: <Widget>[
-                                  for (int i = 0;
-                                      i < script.sentences.length;
-                                      i++)
-                                    _ScriptSentence(
+                          Column(
+                            children: <Widget>[
+                              for (int i = 0; i < script.sentences.length; i++)
+                                SpeechPlaybackToggle(
+                                  key: ValueKey<String>(
+                                    'gp.speech.${script.sentences[i].id}',
+                                  ),
+                                  player: context.speech,
+                                  onStart: () =>
+                                      _startSentence(script.sentences[i]),
+                                  builder: (
+                                    BuildContext context,
+                                    SpeechPlaybackVisual visual,
+                                    VoidCallback toggle,
+                                  ) {
+                                    return _ScriptSentence(
                                       sentence: script.sentences[i],
                                       index: i + 1,
-                                      playing: playing &&
-                                          _playingSentenceId ==
-                                              script.sentences[i].id,
-                                      onPlay: () =>
-                                          _playSentence(script.sentences[i]),
-                                    ),
-                                ],
-                              );
-                            },
+                                      visual: visual,
+                                      onPlay: toggle,
+                                    );
+                                  },
+                                ),
+                            ],
                           ),
                         ],
                       ),
@@ -382,23 +390,29 @@ class _ScriptSentence extends StatelessWidget {
   const _ScriptSentence({
     required this.sentence,
     required this.index,
-    required this.playing,
+    required this.visual,
     required this.onPlay,
   });
 
   final ContentItem sentence;
   final int index;
-  final bool playing;
+  final SpeechPlaybackVisual visual;
   final VoidCallback onPlay;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
 
-    return InkWell(
-      onTap: onPlay,
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-      child: Container(
+    return Tooltip(
+      message: speechPlaybackLabel(
+        context,
+        visual,
+        idleLabel: context.t('detail.listen'),
+      ),
+      child: InkWell(
+        onTap: onPlay,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: Container(
         margin: const EdgeInsets.only(top: AppSpace.xs),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpace.sm,
@@ -442,17 +456,20 @@ class _ScriptSentence extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpace.xs),
-            playing
-                ? Padding(
-                    padding: const EdgeInsets.only(top: AppSpace.xs),
-                    child: PlayingBars(size: 14, color: p.primary),
-                  )
-                : Icon(
-                    Icons.volume_up_rounded,
-                    size: 18,
-                    color: p.primary,
-                  ),
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.xs),
+              child: AnimatedSwitcher(
+                duration: AppMotion.fast,
+                child: SpeechPlaybackStateIcon(
+                  key: ValueKey<SpeechPlaybackVisual>(visual),
+                  visual: visual,
+                  size: 18,
+                  color: p.primary,
+                ),
+              ),
+            ),
           ],
+        ),
         ),
       ),
     );

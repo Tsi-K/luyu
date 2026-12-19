@@ -150,4 +150,51 @@ void main() {
     expect(find.text('听一遍'), findsOneWidget);
     expect(find.text('示范音'), findsNothing);
   });
+
+  testWidgets('讲解稿示范音可暂停与继续，按钮与悬停提示同步给出下一步动作', (
+    WidgetTester tester,
+  ) async {
+    final FakeSpeechPlayer player =
+        FakeSpeechPlayer(delay: const Duration(milliseconds: 500));
+    await pumpApp(tester, player);
+
+    await tester.tap(find.text('暂时跳过'));
+    await tester.pumpAndSettle();
+    await openBoard(tester, '第二步 · 讲一段');
+    final Finder script = find.text('国油双峰塔').first;
+    await tester.ensureVisible(script);
+    await tester.pumpAndSettle();
+    await tester.tap(script);
+    await tester.pumpAndSettle();
+
+    final Finder sentence = find.text('我们现在来到的是石油双塔');
+    await tester.tap(sentence);
+    await tester.pump();
+    expect(player.playing.value, isTrue);
+    expect(find.byTooltip('暂停'), findsOneWidget);
+
+    await tester.tap(sentence);
+    await tester.pump();
+    expect(player.playing.value, isFalse);
+    expect(player.paused.value, isTrue);
+    expect(find.byTooltip('继续播放'), findsOneWidget);
+
+    // 暂停期间即使经过很久也不会播完或丢失位置。
+    await tester.pump(const Duration(seconds: 2));
+    expect(player.paused.value, isTrue);
+    expect(find.byTooltip('继续播放'), findsOneWidget);
+
+    await tester.tap(sentence);
+    await tester.pump();
+    expect(player.resumeCalls, 1);
+    expect(player.playing.value, isTrue);
+    expect(player.paused.value, isFalse);
+    expect(find.byTooltip('暂停'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(player.playing.value, isFalse);
+    expect(find.byTooltip('继续播放'), findsNothing);
+    expect(find.byTooltip('暂停'), findsNothing);
+  });
 }

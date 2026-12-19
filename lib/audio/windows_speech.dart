@@ -39,7 +39,28 @@ try {
   if ($rate -gt 10) { $rate = 10 }
   $synth.Rate = $rate
   $synth.Volume = 100
-  $synth.Speak($text)
+  $pending = [Console]::In.ReadLineAsync()
+  [void]$synth.SpeakAsync($text)
+  while ($synth.State -ne [System.Speech.Synthesis.SynthesizerState]::Ready) {
+    if ($pending.IsCompleted) {
+      $line = $pending.Result
+      if ($null -eq $line) { break }
+      switch ($line.Trim().ToUpperInvariant()) {
+        'PAUSE' {
+          if ($synth.State -eq [System.Speech.Synthesis.SynthesizerState]::Speaking) {
+            $synth.Pause()
+          }
+        }
+        'RESUME' {
+          if ($synth.State -eq [System.Speech.Synthesis.SynthesizerState]::Paused) {
+            $synth.Resume()
+          }
+        }
+      }
+      $pending = [Console]::In.ReadLineAsync()
+    }
+    Start-Sleep -Milliseconds 25
+  }
 } finally {
   $synth.Dispose()
 }
@@ -82,6 +103,12 @@ abstract interface class SpeechProcessHandle {
   Future<int> get exitCode;
 
   bool kill();
+
+  /// 让 System.Speech 暂停朗读（保留当前朗读位置）。
+  Future<void> pause();
+
+  /// 从暂停位置继续朗读。
+  Future<void> resume();
 }
 
 typedef SpeechProcessLauncher = Future<SpeechProcessHandle> Function(
@@ -99,6 +126,26 @@ class _DartProcessHandle implements SpeechProcessHandle {
 
   @override
   bool kill() => _process.kill(ProcessSignal.sigkill);
+
+  @override
+  Future<void> pause() async {
+    try {
+      _process.stdin.writeln('PAUSE');
+      await _process.stdin.flush();
+    } on Object {
+      // 子进程可能刚刚自然结束；忽略即可。
+    }
+  }
+
+  @override
+  Future<void> resume() async {
+    try {
+      _process.stdin.writeln('RESUME');
+      await _process.stdin.flush();
+    } on Object {
+      // 子进程可能刚刚自然结束；忽略即可。
+    }
+  }
 }
 
 /// 真实启动一次 Windows 朗读子进程。文本走环境变量，绝不出现在参数里。
@@ -147,9 +194,11 @@ class WindowsSpeechBackend {
 
   SpeechProcessHandle? _current;
   bool _playing = false;
+  bool _paused = false;
   int _token = 0;
 
   bool get isPlaying => _playing;
+  bool get isPaused => _paused;
 
   void _setPlaying(bool value) {
     if (_playing == value) {
@@ -175,6 +224,7 @@ class WindowsSpeechBackend {
       return;
     }
     final int token = _token;
+    _paused = false;
     _setPlaying(true);
     SpeechProcessHandle? handle;
     try {
@@ -194,14 +244,44 @@ class WindowsSpeechBackend {
         _current = null;
       }
       if (_token == token) {
+        _paused = false;
         _setPlaying(false);
       }
     }
   }
 
+  /// 暂停当前朗读进程；暂停期间 [isPlaying] 为 false、[isPaused] 为 true。
+  Future<void> pause() async {
+    if (_paused || !_playing) {
+      return;
+    }
+    final SpeechProcessHandle? handle = _current;
+    if (handle == null) {
+      return;
+    }
+    _paused = true;
+    _setPlaying(false);
+    await handle.pause();
+  }
+
+  /// 从暂停位置继续；朗读自然结束后 [isPlaying] 再回到 false。
+  Future<void> resume() async {
+    if (!_paused) {
+      return;
+    }
+    final SpeechProcessHandle? handle = _current;
+    _paused = false;
+    if (handle == null) {
+      return;
+    }
+    _setPlaying(true);
+    await handle.resume();
+  }
+
   /// 立刻停声：令牌先失效，再终止子进程；在途的启动恢复后会自行退出。
   Future<void> stop() async {
     _token += 1;
+    _paused = false;
     _setPlaying(false);
     final SpeechProcessHandle? handle = _current;
     _current = null;

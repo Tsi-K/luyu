@@ -31,6 +31,11 @@ class PracticeRecorder extends StatefulWidget {
     this.onTranscript,
     this.task,
     this.onScore,
+    this.referenceText,
+    this.scoringKeywords = const <String>[],
+    this.scoringTargetSeconds,
+    this.scoreKindLabel,
+    this.scoreNoScoreKindLabel,
   });
 
   /// 参考时长：按示例答案字数估算，不是硬指标。
@@ -55,6 +60,20 @@ class PracticeRecorder extends StatefulWidget {
   /// 再决定是否记录分数。
   final ValueChanged<OralScore?>? onScore;
 
+  /// 没有 [OralTask] 时也能做本机参考分：参考文本（例如语音挑战目标句）。
+  /// 传入任意一个 [referenceText] / [scoringKeywords] 即启用自动评分。
+  final String? referenceText;
+
+  /// 要点关键词；不传时使用 [task] 的要点或只做内容对齐 + 流利节奏。
+  final List<String> scoringKeywords;
+
+  /// 参考时长（秒）；不传时沿用 [targetSeconds]。
+  final int? scoringTargetSeconds;
+
+  /// 结果卡标题覆盖（三语由调用方准备）；默认按 [task] 类型选择。
+  final String? scoreKindLabel;
+  final String? scoreNoScoreKindLabel;
+
   @override
   State<PracticeRecorder> createState() => _PracticeRecorderState();
 }
@@ -62,6 +81,7 @@ class PracticeRecorder extends StatefulWidget {
 class _PracticeRecorderState extends State<PracticeRecorder>
     with AutomaticKeepAliveClientMixin<PracticeRecorder> {
   RecorderPort? _recorder;
+  SpeechPlayer? _speech;
   RecognizerPort? _recognizer;
   StreamSubscription<RecorderState>? _sub;
   Timer? _ticker;
@@ -104,6 +124,7 @@ class _PracticeRecorderState extends State<PracticeRecorder>
     }
     final AudioScope scope = AudioScope.of(context);
     _recorder = scope.recorder;
+    _speech = scope.player;
     _recognizer = scope.recognizer;
     _sub = _recorder!.state.listen((RecorderState state) {
       if (!mounted) {
@@ -208,6 +229,10 @@ class _PracticeRecorderState extends State<PracticeRecorder>
     if (recorder.current == RecorderState.playing) {
       await recorder.stopPlayback();
     }
+    // 开始录音一律先停示范音（包括已暂停的会话），避免示范音与录音重叠。
+    try {
+      await _speech?.stop();
+    } on Object {}
     if (!mounted) {
       _starting = false;
       return;
@@ -418,7 +443,11 @@ class _PracticeRecorderState extends State<PracticeRecorder>
     int session,
   ) async {
     final OralTask? task = widget.task;
-    if (task == null || clip == null || clip.bytes.isEmpty) {
+    final bool hasReference = (widget.referenceText ?? '').trim().isNotEmpty ||
+        widget.scoringKeywords.isNotEmpty;
+    if ((task == null && !hasReference) ||
+        clip == null ||
+        clip.bytes.isEmpty) {
       return;
     }
     if (!mounted || session != _session) {
@@ -433,6 +462,9 @@ class _PracticeRecorderState extends State<PracticeRecorder>
         return OralScorer.score(
           wavBytes: Uint8List.fromList(clip.bytes),
           task: task,
+          referenceText: widget.referenceText,
+          keywords: widget.scoringKeywords,
+          targetSec: widget.scoringTargetSeconds ?? widget.targetSeconds,
           transcript: transcript,
         );
       } on Object {
@@ -619,6 +651,8 @@ class _PracticeRecorderState extends State<PracticeRecorder>
           OralResultCard(
             score: _score!,
             isGuide: widget.task?.type == 'guidePractice',
+            kindLabel: widget.scoreKindLabel,
+            noScoreKindLabel: widget.scoreNoScoreKindLabel,
           ),
         ],
         if (clipRecognizer != null) ...<Widget>[

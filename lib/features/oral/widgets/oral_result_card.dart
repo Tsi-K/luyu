@@ -16,10 +16,18 @@ class OralResultCard extends StatelessWidget {
     super.key,
     required this.score,
     this.isGuide = false,
+    this.kindLabel,
+    this.noScoreKindLabel,
   });
 
   final OralScore score;
   final bool isGuide;
+
+  /// 可选的结果卡标题覆盖（例如「语音挑战 · 本机参考分」）。
+  final String? kindLabel;
+
+  /// 未出分时的标题覆盖；不传时沿用 [isGuide] 的默认标题。
+  final String? noScoreKindLabel;
 
   String _sec(double value) {
     final String fixed = value.toStringAsFixed(1);
@@ -27,9 +35,10 @@ class OralResultCard extends StatelessWidget {
   }
 
   Widget _unscored(BuildContext context) {
-    final String kindLabel = isGuide
-        ? context.t('oral.auto.kindGuideNoScore')
-        : context.t('oral.auto.kindNoScore');
+    final String kindLabel = noScoreKindLabel ??
+        (isGuide
+            ? context.t('oral.auto.kindGuideNoScore')
+            : context.t('oral.auto.kindNoScore'));
     final List<String> facts = <String>[
       if (score.totalSeconds > 0)
         context.tn('oral.auto.factSpoke', <String, String>{
@@ -108,9 +117,10 @@ class OralResultCard extends StatelessWidget {
     final int? keyPoints = score.keyPointScore;
     final bool hasKeywords = score.keywordsTotal > 0 && keyPoints != null;
 
-    final String kindLabel = isGuide
-        ? context.t('oral.auto.kindGuide')
-        : context.t('oral.auto.kind');
+    final String resolvedKindLabel = kindLabel ??
+        (isGuide
+            ? context.t('oral.auto.kindGuide')
+            : context.t('oral.auto.kind'));
 
     final String bandLabel;
     if (overall >= 85) {
@@ -246,10 +256,10 @@ class OralResultCard extends StatelessWidget {
         return;
       }
       suggestions.add(ScoreSuggestionView(
-        title: values.isEmpty
-            ? context.t(titleKey)
-            : context.tn(titleKey, values),
-        detail: values.isEmpty ? context.t(bodyKey) : context.tn(bodyKey, values),
+        title:
+            values.isEmpty ? context.t(titleKey) : context.tn(titleKey, values),
+        detail:
+            values.isEmpty ? context.t(bodyKey) : context.tn(bodyKey, values),
       ));
     }
 
@@ -294,8 +304,7 @@ class OralResultCard extends StatelessWidget {
     void addFlow() {
       final int pauseScore = score.pauseScore ?? 100;
       final int paceScore = score.paceScore ?? 100;
-      final double pauseLoss =
-          (100 - pauseScore) * SpeechTiming.pauseWeight;
+      final double pauseLoss = (100 - pauseScore) * SpeechTiming.pauseWeight;
       final double paceLoss = (100 - paceScore) * SpeechTiming.paceWeight;
       if (pauseLoss >= paceLoss && pauseLoss > 0) {
         addSuggestion(
@@ -346,12 +355,11 @@ class OralResultCard extends StatelessWidget {
       addFlow();
     }
     if (suggestions.isEmpty) {
-      addSuggestion(
-          'oral.auto.suggestGoodTitle', 'oral.auto.suggestGoodBody');
+      addSuggestion('oral.auto.suggestGoodTitle', 'oral.auto.suggestGoodBody');
     }
 
     return ScoreResultCard(
-      kindLabel: kindLabel,
+      kindLabel: resolvedKindLabel,
       score: overall,
       bandLabel: bandLabel,
       confidence: confidence,

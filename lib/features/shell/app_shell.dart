@@ -111,7 +111,7 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final List<AppNavItem> items = appShellNavItems(context);
-    final Widget pages = IndexedStack(
+    final Widget pages = _AnimatedShellPages(
       index: _index,
       children: const <Widget>[
         HomePage(),
@@ -136,6 +136,82 @@ class _AppShellState extends State<AppShell> {
         currentIndex: _index,
         onSelect: _select,
       ),
+    );
+  }
+}
+
+/// 一级标签共用的轻量切换动效：页面沿用 IndexedStack 常驻（滚动位置、
+/// 表单与录音状态不丢），只在外层做一次短促的淡入 + 横向轻移，方向跟随
+/// 标签顺序。系统开启「减弱动态效果」时直接落到终态。
+class _AnimatedShellPages extends StatefulWidget {
+  const _AnimatedShellPages({
+    required this.index,
+    required this.children,
+  });
+
+  final int index;
+  final List<Widget> children;
+
+  @override
+  State<_AnimatedShellPages> createState() => _AnimatedShellPagesState();
+}
+
+class _AnimatedShellPagesState extends State<_AnimatedShellPages>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: AppMotion.page,
+    value: 1,
+  );
+  int _direction = 1;
+
+  @override
+  void didUpdateWidget(covariant _AnimatedShellPages oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.index == oldWidget.index) {
+      return;
+    }
+    _direction = widget.index >= oldWidget.index ? 1 : -1;
+    final Duration duration = AppMotion.resolve(context, AppMotion.page);
+    _controller.duration = duration;
+    if (duration == Duration.zero) {
+      _controller.value = 1;
+    } else {
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      child: IndexedStack(
+        index: widget.index,
+        children: widget.children,
+      ),
+      builder: (BuildContext context, Widget? child) {
+        final double eased = Curves.easeOutCubic.transform(_controller.value);
+        final double opacity = 0.72 + 0.28 * eased;
+        final Offset shift = Offset(
+          0.018 * _direction * (1 - eased),
+          0,
+        );
+        return Opacity(
+          key: const ValueKey<String>('shell.pageFade'),
+          opacity: opacity,
+          child: FractionalTranslation(
+            key: const ValueKey<String>('shell.pageSlide'),
+            translation: shift,
+            child: child,
+          ),
+        );
+      },
     );
   }
 }

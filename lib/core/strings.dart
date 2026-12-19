@@ -1018,6 +1018,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'detail.answerOption': <String>['答法 {n}', 'Reply {n}', 'Balasan {n}'],
   'detail.listen': <String>['听一遍', 'Listen', 'Dengar'],
   'detail.playing': <String>['播放中', 'Playing', 'Sedang main'],
+  'audio.pause': <String>['暂停', 'Pause', 'Jeda'],
+  'audio.resume': <String>['继续播放', 'Resume', 'Sambung'],
+  'audio.paused': <String>['已暂停', 'Paused', 'Dijeda'],
   'detail.playUnavailable': <String>[
     '当前设备无法播放这段素材',
     'Audio cannot be played on this device',

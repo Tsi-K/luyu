@@ -426,6 +426,12 @@ class AppMotion {
   static const Curve exit = Curves.easeInCubic;
   static const Curve emphasized = Curves.easeInOutCubic;
   static const Curve spring = Curves.easeOutBack;
+
+  /// 遵循系统「减弱动态效果」：需要动画时长时用它替代写死的 Duration。
+  static Duration resolve(BuildContext context, Duration duration) {
+    final MediaQueryData? data = MediaQuery.maybeOf(context);
+    return data?.disableAnimations == true ? Duration.zero : duration;
+  }
 }
 
 // ---------------------------------------------------------------------------

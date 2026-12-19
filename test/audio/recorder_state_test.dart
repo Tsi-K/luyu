@@ -55,4 +55,41 @@ void main() {
     expect(player.spoken, <String>['欢迎来到吉隆坡']);
     expect(player.wasStopped, isTrue);
   });
+
+  test('示范音支持暂停与继续：暂停时不出声但保留会话，继续后恢复，stop 清空', () async {
+    final FakeSpeechPlayer player =
+        FakeSpeechPlayer(delay: const Duration(seconds: 2));
+    final Future<void> playback = player.speak('你好');
+    await Future<void>.delayed(Duration.zero);
+    expect(player.playing.value, isTrue);
+    expect(player.paused.value, isFalse);
+
+    await player.pause();
+    expect(player.playing.value, isFalse);
+    expect(player.paused.value, isTrue);
+    expect(player.pauseCalls, 1);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(player.paused.value, isTrue, reason: '暂停期间不得自行播完');
+
+    await player.resume();
+    expect(player.resumeCalls, 1);
+    expect(player.playing.value, isTrue);
+    expect(player.paused.value, isFalse);
+
+    await player.pause();
+    await player.stop();
+    await playback;
+    expect(player.playing.value, isFalse);
+    expect(player.paused.value, isFalse);
+    expect(player.wasStopped, isTrue);
+  });
+
+  test('Fake 示范音自然播完会复位播放与暂停状态', () async {
+    final FakeSpeechPlayer player =
+        FakeSpeechPlayer(delay: const Duration(milliseconds: 30));
+    await player.playAsset('assets/audio/demo.mp3');
+    expect(player.playedAssets, <String>['assets/audio/demo.mp3']);
+    expect(player.playing.value, isFalse);
+    expect(player.paused.value, isFalse);
+  });
 }

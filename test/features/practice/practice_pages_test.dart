@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luyu/audio/audio_fake.dart';
+import 'package:luyu/audio/audio_port.dart';
 import 'package:luyu/audio/audio_scope.dart';
 import 'package:luyu/audio/scoring/oral_scorer.dart';
 import 'package:luyu/audio/scoring/score_status.dart';
@@ -40,6 +41,7 @@ void main() {
     required ContentBundle bundle,
     FakeRecorder? recorder,
     FakeClipRecognizer? recognizer,
+    FakeSpeechPlayer? player,
   }) {
     return AppScope(
       settings: settings,
@@ -47,7 +49,7 @@ void main() {
       child: AudioScope(
         recognizer: recognizer ?? FakeRecognizer(supported: false),
         recorder: recorder ?? FakeRecorder(),
-        player: FakeSpeechPlayer(),
+        player: player ?? FakeSpeechPlayer(),
         child: ContentScope(
           result: ContentLoadResult(
             bundle: bundle,
@@ -88,6 +90,51 @@ void main() {
     expect(learning.isPractised('qa.001'), isTrue);
   });
 
+  testWidgets('随机问答示范音可暂停继续，开始说时自动停掉示范音', (
+    WidgetTester tester,
+  ) async {
+    final ContentBundle bundle = buildBundle(
+      tasks: <OralTask>[oralTask('qa.001')],
+    );
+    final FakeRecorder recorder = FakeRecorder();
+    final FakeSpeechPlayer player =
+        FakeSpeechPlayer(delay: const Duration(seconds: 2));
+    await tester.pumpWidget(page(
+      const RandomQaPage(),
+      bundle: bundle,
+      recorder: recorder,
+      player: player,
+    ));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const ValueKey<String>('randomQa.listen')));
+    await tester.pump();
+    expect(player.playing.value, isTrue);
+    expect(find.byTooltip('暂停'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('randomQa.listen')));
+    await tester.pump();
+    expect(player.paused.value, isTrue);
+    expect(find.byTooltip('继续播放'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('randomQa.listen')));
+    await tester.pump();
+    expect(player.resumeCalls, 1);
+    expect(player.playing.value, isTrue);
+
+    await tester.tap(find.text('开始说'));
+    await tester.pump();
+    await tester.pump();
+    expect(recorder.current, RecorderState.recording);
+    expect(player.playing.value, isFalse);
+    expect(player.paused.value, isFalse);
+    expect(player.stopCalls, greaterThanOrEqualTo(1));
+
+    await tester.tap(find.text('说完了'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+  });
+
   testWidgets('讲解练习：讲解稿按句展开', (WidgetTester tester) async {
     final ContentBundle bundle = buildBundle(
       tasks: <OralTask>[
@@ -110,6 +157,54 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('双峰塔高四百五十二米。'), findsOneWidget);
+  });
+
+  testWidgets('讲解练习逐句示范音可暂停与继续，不重新开始另一段', (
+    WidgetTester tester,
+  ) async {
+    final ContentBundle bundle = buildBundle(
+      tasks: <OralTask>[
+        oralTask(
+          'gp.klcc',
+          type: 'guidePractice',
+          promptZh: '景点讲解：双峰塔',
+        ),
+      ],
+    );
+    final FakeSpeechPlayer player =
+        FakeSpeechPlayer(delay: const Duration(seconds: 2));
+    await tester.pumpWidget(page(
+      const GuidePracticePage(),
+      bundle: bundle,
+      player: player,
+    ));
+    await tester.pump();
+
+    final Finder sentence = find.text('双峰塔高四百五十二米。');
+    await tester.scrollUntilVisible(
+      sentence,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump();
+    await tester.tap(sentence);
+    await tester.pump();
+    expect(player.playing.value, isTrue);
+    expect(player.spoken, <String>['双峰塔高四百五十二米。']);
+    expect(find.byTooltip('暂停'), findsOneWidget);
+
+    await tester.tap(sentence);
+    await tester.pump();
+    expect(player.paused.value, isTrue);
+    expect(find.byTooltip('继续播放'), findsOneWidget);
+    await tester.tap(sentence);
+    await tester.pump();
+    expect(player.resumeCalls, 1);
+    expect(player.spoken, hasLength(1),
+        reason: '继续示范音不能重新调用语音合成');
+
+    await player.stop();
+    await tester.pump();
   });
 
   testWidgets('行程规划：从画像拼出行程骨架', (WidgetTester tester) async {

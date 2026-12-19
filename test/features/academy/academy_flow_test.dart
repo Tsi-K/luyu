@@ -1,10 +1,14 @@
 import 'dart:io';
+import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luyu/app.dart';
 import 'package:luyu/audio/audio_fake.dart';
+import 'package:luyu/audio/scoring/oral_scorer.dart';
+import 'package:luyu/audio/scoring/speech_energy.dart';
 import 'package:luyu/content/content_repository.dart';
 import 'package:luyu/core/app_language.dart';
 import 'package:luyu/core/app_scope.dart';
@@ -15,6 +19,7 @@ import 'package:luyu/features/academy/academy_home_page.dart';
 import 'package:luyu/features/academy/academy_models.dart';
 import 'package:luyu/features/academy/culture_bridge_page.dart';
 import 'package:luyu/features/academy/culture_catalog.dart';
+import 'package:luyu/features/academy/foundation_catalog.dart';
 import 'package:luyu/features/academy/foundation_pages.dart';
 import 'package:luyu/features/academy/journey_node_page.dart';
 import 'package:luyu/features/academy/legacy_handover_page.dart';
@@ -638,6 +643,151 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('语音挑战：端侧识别终稿对照目标句、要点与节奏给出本机参考分并保存最高分', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'luyu.account.v1': _account,
+      'luyu.onboarded.v1': true,
+    });
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(420, 1900);
+    addTearDown(tester.view.reset);
+    final JourneyNode node = nodeById('job.pickup')!;
+    final JourneyStage stage = node.stages
+        .firstWhere((JourneyStage s) => s.kind == JourneyStageKind.speaking);
+    final SpeakingTask task = stage.speaking!;
+    final Uint8List wav = _toneWav(3.0);
+    final FakeRecorder recorder = FakeRecorder(
+      clipBytes: wav,
+      clipDuration: const Duration(seconds: 3),
+    );
+    final FakeClipRecognizer recognizer =
+        FakeClipRecognizer(reply: task.targetZh);
+    final FakeSpeechPlayer player = FakeSpeechPlayer();
+    await tester.pumpWidget(LuyuApp(
+      askProfile: false,
+      repository: ContentRepository(
+        loader: (String path) async => File(path).readAsStringSync(),
+      ),
+      recorder: recorder,
+      recognizer: recognizer,
+      player: player,
+    ));
+    await tester.pumpAndSettle();
+    final BuildContext home = _homeContext(tester);
+    Routes.openStage(home, node, stage);
+    await tester.pumpAndSettle();
+
+    final Finder start = find.text('开始说');
+    await _reveal(tester, start, StagePlayerPage);
+    await tester.tap(start);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.text('说完了'));
+    await tester.pumpAndSettle();
+
+    final OralScore expected = OralScorer.score(
+      wavBytes: wav,
+      referenceText: task.targetZh,
+      keywords: task.keywords,
+      targetSec: task.targetSeconds,
+      transcript: task.targetZh,
+    )!;
+    expect(expected.isScored, isTrue);
+    expect(
+        find.byKey(const ValueKey<String>('score.resultCard')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('score.unscoredCard')), findsNothing);
+    expect(find.textContaining('语音挑战 · 本机参考分'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.dim.content')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.dim.keywords')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.dim.fluency')),
+        findsOneWidget);
+    expect(find.textContaining('内容对齐'), findsWidgets);
+    expect(find.textContaining('要点覆盖'), findsWidgets);
+    expect(find.textContaining('流利节奏'), findsWidgets);
+    expect(find.text('语音挑战 · 本机参考分'), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey<String>('score.mainValue')))
+          .data,
+      '${expected.overall}',
+    );
+    final AcademyController academy = _academy(tester);
+    expect(home.learning.bestScoreFor(stage.id), expected.overall);
+
+    // 自评星级入口保留：本机参考分只做练习反馈，不替代学习者自评。
+    final Finder full = find.byKey(const ValueKey<String>('speaking.full'));
+    await _reveal(tester, full, StagePlayerPage);
+    expect(find.textContaining('本机参考分对照目标句'), findsOneWidget);
+    await tester.tap(full);
+    await tester.pumpAndSettle();
+    expect(academy.starsFor(stage.id), 3);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('语音挑战：端侧模型不可用时不出分、不写伪低分，仍可回放与自评', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'luyu.account.v1': _account,
+      'luyu.onboarded.v1': true,
+    });
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(420, 1700);
+    addTearDown(tester.view.reset);
+    final JourneyNode node = nodeById('job.pickup')!;
+    final JourneyStage stage = node.stages
+        .firstWhere((JourneyStage s) => s.kind == JourneyStageKind.speaking);
+    final FakeClipRecognizer recognizer =
+        FakeClipRecognizer(installed: const <String>[]);
+    await tester.pumpWidget(LuyuApp(
+      askProfile: false,
+      repository: ContentRepository(
+        loader: (String path) async => File(path).readAsStringSync(),
+      ),
+      recorder: FakeRecorder(
+        clipBytes: _toneWav(3.0),
+        clipDuration: const Duration(seconds: 3),
+      ),
+      recognizer: recognizer,
+      player: FakeSpeechPlayer(),
+    ));
+    await tester.pumpAndSettle();
+    final BuildContext home = _homeContext(tester);
+    Routes.openStage(home, node, stage);
+    await tester.pumpAndSettle();
+
+    final Finder start = find.text('开始说');
+    await _reveal(tester, start, StagePlayerPage);
+    await tester.tap(start);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.text('说完了'));
+    await tester.pumpAndSettle();
+
+    expect(home.learning.bestScoreFor(stage.id), isNull);
+    expect(find.byKey(const ValueKey<String>('score.unscoredCard')),
+        findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('score.resultCard')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('score.mainValue')), findsNothing);
+    expect(find.textContaining('语音挑战 · 本次未出分'), findsOneWidget);
+    expect(find.textContaining('还没有下载识别模型'), findsOneWidget);
+    final Finder full = find.byKey(const ValueKey<String>('speaking.full'));
+    await _reveal(tester, full, StagePlayerPage);
+    expect(full, findsOneWidget);
+    await tester.tap(full);
+    await tester.pumpAndSettle();
+    expect(_academy(tester).starsFor(stage.id), 3);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('英文与马来文语音挑战：操作提示和发音建议本地化，中文目标句保留', (
     WidgetTester tester,
   ) async {
@@ -697,6 +847,113 @@ void main() {
     expect(find.text(target), findsOneWidget);
     expect(find.text('轮到你开口'), findsNothing);
     expect(find.textContaining('用前台接待的语气'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('关卡「听示范」可暂停、继续并从同一位置恢复播放', (
+    WidgetTester tester,
+  ) async {
+    final FakeSpeechPlayer player =
+        FakeSpeechPlayer(delay: const Duration(seconds: 2));
+    await _pumpApp(tester, player: player);
+    final BuildContext home = _homeContext(tester);
+    final JourneyNode checkin = nodeById('job.checkin')!;
+    final JourneyStage speaking = checkin.stages.firstWhere(
+      (JourneyStage s) => s.kind == JourneyStageKind.speaking,
+    );
+    Routes.openStage(home, checkin, speaking);
+    await tester.pumpAndSettle();
+    final Finder listen = find.byKey(const ValueKey<String>('stage.listen'));
+    await _reveal(tester, listen, StagePlayerPage);
+
+    await tester.tap(listen);
+    await tester.pump();
+    expect(player.playing.value, isTrue);
+    expect(find.text('暂停'), findsOneWidget);
+
+    await tester.tap(listen);
+    await tester.pump();
+    expect(player.paused.value, isTrue);
+    expect(find.text('继续播放'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    expect(player.paused.value, isTrue);
+
+    await tester.tap(listen);
+    await tester.pump();
+    expect(player.resumeCalls, 1);
+    expect(player.playing.value, isTrue);
+    expect(find.text('暂停'), findsOneWidget);
+
+    await player.stop();
+    await tester.pump();
+    expect(find.byKey(const ValueKey<String>('stage.listen')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('零基础启蒙营与错题回炉的示范音同样可暂停、继续', (
+    WidgetTester tester,
+  ) async {
+    final FakeSpeechPlayer player =
+        FakeSpeechPlayer(delay: const Duration(seconds: 2));
+    await _pumpApp(tester, player: player);
+    final BuildContext home = _homeContext(tester);
+    final FoundationLesson lesson = kFoundationLessons.first;
+    Routes.openFoundation(home, lesson: lesson);
+    await tester.pumpAndSettle();
+    final Finder lessonSpeak = find.byKey(ValueKey<String>(
+      'foundation.speak.${lesson.steps.first.examples.first.zh}',
+    ));
+    await _reveal(tester, lessonSpeak, FoundationLessonPage);
+    await tester.tap(lessonSpeak);
+    await tester.pump();
+    expect(player.playing.value, isTrue);
+    expect(find.byTooltip('暂停'), findsOneWidget);
+    await tester.tap(lessonSpeak);
+    await tester.pump();
+    expect(player.paused.value, isTrue);
+    expect(find.byTooltip('继续播放'), findsOneWidget);
+    await tester.tap(lessonSpeak);
+    await tester.pump();
+    expect(player.resumeCalls, 1);
+    await player.stop();
+    await tester.pump();
+
+    Navigator.of(tester.element(find.byType(FoundationLessonPage))).pop();
+    await tester.pumpAndSettle();
+    final DateTime now = DateTime.now();
+    final ReviewItem seed = ReviewItem(
+      id: 'review.speech.demo',
+      category: ReviewCategory.pronunciation,
+      format: ReviewFormat.listeningMeaning,
+      prompt: '哪一句是「请跟我走」？',
+      options: const <String>['请跟我走。', '请慢走。'],
+      correctIndex: 0,
+      explanation: '「请跟我走」是带路的礼貌说法。',
+      dueAt: now,
+      createdAt: now,
+      answer: '请跟我走。',
+      pinyin: 'qǐng gēn wǒ zǒu',
+    );
+    _academy(tester)
+        .recordMistake(seed, at: now.subtract(const Duration(days: 2)));
+    Routes.openReview(home);
+    await tester.pumpAndSettle();
+    final Finder listen = find.byKey(const ValueKey<String>('review.listen'));
+    await _reveal(tester, listen, ReviewPage);
+    await tester.tap(listen);
+    await tester.pump();
+    expect(player.playing.value, isTrue);
+    expect(find.text('暂停'), findsOneWidget);
+    await tester.tap(listen);
+    await tester.pump();
+    expect(player.paused.value, isTrue);
+    expect(find.text('继续播放'), findsOneWidget);
+    await tester.tap(listen);
+    await tester.pump();
+    expect(player.resumeCalls, 2);
+    expect(player.playing.value, isTrue);
+    await player.stop();
+    await tester.pump();
     expect(tester.takeException(), isNull);
   });
 
@@ -929,4 +1186,34 @@ void main() {
     expect(find.text('五步走读'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+}
+
+Uint8List _toneWav(double seconds) {
+  final int n = (seconds * SpeechEnergy.sampleRate).round();
+  final ByteData data = ByteData(44 + n * 2);
+  void str(int offset, String value) {
+    for (int i = 0; i < value.length; i++) {
+      data.setUint8(offset + i, value.codeUnitAt(i));
+    }
+  }
+
+  str(0, 'RIFF');
+  data.setUint32(4, 36 + n * 2, Endian.little);
+  str(8, 'WAVE');
+  str(12, 'fmt ');
+  data.setUint32(16, 16, Endian.little);
+  data.setUint16(20, 1, Endian.little);
+  data.setUint16(22, 1, Endian.little);
+  data.setUint32(24, SpeechEnergy.sampleRate, Endian.little);
+  data.setUint32(28, SpeechEnergy.sampleRate * 2, Endian.little);
+  data.setUint16(32, 2, Endian.little);
+  data.setUint16(34, 16, Endian.little);
+  str(36, 'data');
+  data.setUint32(40, n * 2, Endian.little);
+  for (int i = 0; i < n; i++) {
+    final double value =
+        0.2 * math.sin(2 * math.pi * 220 * i / SpeechEnergy.sampleRate);
+    data.setInt16(44 + i * 2, (value * 32767).round(), Endian.little);
+  }
+  return data.buffer.asUint8List();
 }

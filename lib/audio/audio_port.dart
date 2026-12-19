@@ -91,6 +91,10 @@ abstract interface class SpeechPlayer {
   /// （或失败、被下一次播放打断）时才完成，页面据此点亮动效。
   ValueListenable<bool> get playing;
 
+  /// 当前是否停在暂停位置；暂停期间 [playing] 为 false，但播放会话仍保留，
+  /// 调用 [resume] 会从原位置继续，不会从头重读。
+  ValueListenable<bool> get paused;
+
   Future<void> speak(String text, {double rate = 1.0});
 
   /// 播放一条已登记在 `media.json` 里的示范音。
@@ -99,5 +103,12 @@ abstract interface class SpeechPlayer {
   /// [speak]（浏览器语音合成）。页面不关心音频来自 mp3 还是 TTS。
   Future<bool> playAsset(String assetPath);
 
+  /// 暂停当前示范音（TTS 或音频素材）。只在正在出声时生效，重复调用无副作用。
+  Future<void> pause();
+
+  /// 从暂停位置继续当前示范音；没有暂停会话时无副作用。
+  Future<void> resume();
+
+  /// 停止并清空当前播放（包括暂停中的会话）。
   Future<void> stop();
 }

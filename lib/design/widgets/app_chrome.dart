@@ -134,8 +134,8 @@ class AppNavItem {
   final String label;
 }
 
-/// 底部导航。图标在选中时收进一枚浅色药丸里，文字加重——
-/// 比 Material 默认的「整块染色」更克制。
+/// 底部导航：选中高亮是一枚独立的浅色药丸，切换标签时沿横向滑到位；
+/// 鼠标悬停项有更轻的品牌色底和轻微放大，离开即恢复。
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
@@ -151,6 +151,10 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final Duration motion = AppMotion.resolve(context, AppMotion.slow);
+    const double pillWidth = 46;
+    const double pillHeight = 28;
+    const double pillTop = 9;
     return Container(
       decoration: BoxDecoration(
         color: p.surfaceRaised,
@@ -161,57 +165,179 @@ class AppBottomNav extends StatelessWidget {
         top: false,
         child: SizedBox(
           height: 62,
-          child: Row(
-            children: List<Widget>.generate(items.length, (int i) {
-              final AppNavItem item = items[i];
-              final bool active = i == currentIndex;
-              return Expanded(
-                child: Semantics(
-                  button: true,
-                  selected: active,
-                  label: item.label,
-                  child: InkWell(
-                    onTap: () => onSelect(i),
-                    focusColor: Colors.transparent,
-                    splashColor: Colors.transparent,
-                    highlightColor: Colors.transparent,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        AnimatedContainer(
-                          duration: AppMotion.base,
-                          curve: AppMotion.enter,
-                          width: active ? 46 : 34,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: active ? p.primarySoft : Colors.transparent,
-                            borderRadius: BorderRadius.circular(AppRadius.pill),
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final double slot = items.isEmpty
+                  ? 0
+                  : constraints.maxWidth / items.length;
+              final int safeIndex =
+                  currentIndex.clamp(0, items.isEmpty ? 0 : items.length - 1);
+              final double pillLeft =
+                  safeIndex * slot + (slot - pillWidth) / 2;
+              return Stack(
+                children: <Widget>[
+                  AnimatedPositioned(
+                    duration: motion,
+                    curve: AppMotion.emphasized,
+                    left: pillLeft,
+                    top: pillTop,
+                    width: pillWidth,
+                    height: pillHeight,
+                    child: DecoratedBox(
+                      key: const ValueKey<String>('bottomNav.highlight'),
+                      decoration: BoxDecoration(
+                        color: p.primarySoft,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        border: Border.all(
+                          color: fade(
+                            p.primary,
+                            p.isDark ? 0.34 : 0.16,
                           ),
-                          child: Icon(
-                            active ? item.activeIcon : item.icon,
-                            size: 20,
-                            color: active ? p.primary : p.inkMuted,
-                          ),
+                          width: AppStroke.hair,
                         ),
-                        const SizedBox(height: 3),
-                        AnimatedDefaultTextStyle(
-                          duration: AppMotion.base,
-                          style: TextStyle(
-                            fontSize: 11,
-                            height: 1.2,
-                            letterSpacing: 0.4,
-                            fontWeight:
-                                active ? FontWeight.w600 : FontWeight.w500,
-                            color: active ? p.primary : p.inkMuted,
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: fade(p.primary, p.isDark ? 0.18 : 0.09),
+                            blurRadius: 9,
+                            offset: const Offset(0, 2),
                           ),
-                          child: Text(item.label),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
+                  Row(
+                    children: List<Widget>.generate(items.length, (int i) {
+                      return Expanded(
+                        child: _BottomNavItem(
+                          item: items[i],
+                          index: i,
+                          active: i == currentIndex,
+                          onTap: () => onSelect(i),
+                        ),
+                      );
+                    }),
+                  ),
+                ],
               );
-            }),
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BottomNavItem extends StatefulWidget {
+  const _BottomNavItem({
+    required this.item,
+    required this.index,
+    required this.active,
+    required this.onTap,
+  });
+
+  final AppNavItem item;
+  final int index;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  State<_BottomNavItem> createState() => _BottomNavItemState();
+}
+
+class _BottomNavItemState extends State<_BottomNavItem> {
+  bool _hovered = false;
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final bool active = widget.active;
+    final bool highlightText = active || _hovered;
+    final Duration motion = AppMotion.resolve(context, AppMotion.fast);
+    return Semantics(
+      button: true,
+      selected: active,
+      label: widget.item.label,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() {
+          _hovered = false;
+          _pressed = false;
+        }),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            key: ValueKey<String>('bottomNav.item.${widget.index}'),
+            onTap: widget.onTap,
+            onHighlightChanged: (bool value) =>
+                setState(() => _pressed = value),
+            focusColor: Colors.transparent,
+            splashColor: fade(p.primary, 0.10),
+            highlightColor: fade(p.primary, 0.05),
+            hoverColor: Colors.transparent,
+            child: AnimatedScale(
+              scale: _pressed ? 0.96 : (_hovered ? 1.04 : 1.0),
+              duration: motion,
+              curve: AppMotion.enter,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  AnimatedContainer(
+                    key: ValueKey<String>('bottomNav.surface.${widget.index}'),
+                    duration: motion,
+                    curve: AppMotion.enter,
+                    width: 46,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: active
+                          ? Colors.transparent
+                          : _hovered
+                              ? fade(p.primary, p.isDark ? 0.12 : 0.07)
+                              : Colors.transparent,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    child: AnimatedSwitcher(
+                      duration: motion,
+                      switchInCurve: AppMotion.enter,
+                      transitionBuilder: (Widget child, Animation<double> a) {
+                        return FadeTransition(
+                          opacity: a,
+                          child: ScaleTransition(
+                            scale: Tween<double>(begin: 0.88, end: 1).animate(a),
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: Icon(
+                        active ? widget.item.activeIcon : widget.item.icon,
+                        key: ValueKey<String>(
+                          'bottomNav.icon.${widget.index}.${active ? 'on' : 'off'}',
+                        ),
+                        size: 20,
+                        color: highlightText ? p.primary : p.inkMuted,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  AnimatedDefaultTextStyle(
+                    duration: motion,
+                    curve: AppMotion.enter,
+                    style: TextStyle(
+                      fontSize: 11,
+                      height: 1.2,
+                      letterSpacing: 0.4,
+                      fontWeight:
+                          highlightText ? FontWeight.w600 : FontWeight.w500,
+                      color: active
+                          ? p.primary
+                          : (_hovered ? p.ink : p.inkMuted),
+                    ),
+                    child: Text(widget.item.label),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

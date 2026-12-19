@@ -34,6 +34,7 @@ SpeechPlayer createSpeechPlayer() =>
 
 class _UnavailableSpeech implements SpeechPlayer {
   final ValueNotifier<bool> _playing = ValueNotifier<bool>(false);
+  final ValueNotifier<bool> _paused = ValueNotifier<bool>(false);
 
   @override
   bool get supportsTts => false;
@@ -42,10 +43,19 @@ class _UnavailableSpeech implements SpeechPlayer {
   ValueListenable<bool> get playing => _playing;
 
   @override
+  ValueListenable<bool> get paused => _paused;
+
+  @override
   Future<void> speak(String text, {double rate = 1.0}) async {}
 
   @override
   Future<bool> playAsset(String assetPath) async => false;
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
 
   @override
   Future<void> stop() async {}
@@ -281,6 +291,9 @@ class _NativeSpeech implements SpeechPlayer {
       _windowsSpeech = WindowsSpeechBackend(
         onPlayingChanged: (bool value) {
           _playing.value = value;
+          if (value) {
+            _paused.value = false;
+          }
         },
       );
     }
@@ -291,17 +304,22 @@ class _NativeSpeech implements SpeechPlayer {
   WindowsSpeechBackend? _windowsSpeech;
   bool _init = false;
   final ValueNotifier<bool> _playing = ValueNotifier<bool>(false);
+  final ValueNotifier<bool> _paused = ValueNotifier<bool>(false);
   int _token = 0;
   Completer<void>? _assetDone;
+  Completer<void>? _ttsDone;
+  Completer<void>? _cancelAck;
+  bool _ttsActive = false;
+  bool _assetActive = false;
+  int _ignoreCancel = 0;
+  String? _ttsText;
+  double _ttsRate = 1.0;
 
   @override
   ValueListenable<bool> get playing => _playing;
 
-  void _setPlaying(bool value, int token) {
-    if (_token == token) {
-      _playing.value = value;
-    }
-  }
+  @override
+  ValueListenable<bool> get paused => _paused;
 
   Future<void> _ensureTts() async {
     if (_init || _windowsSpeech != null) {
@@ -311,11 +329,98 @@ class _NativeSpeech implements SpeechPlayer {
     try {
       final FlutterTts tts = FlutterTts();
       _tts = tts;
+      // 统一由平台回调推进播放态，不再 awaitSpeakCompletion(true)：暂停时
+      // 不同平台对在途 speak Future 的结束方式不同，交给回调才能保证
+      // 「暂停 → 继续」仍是同一个播放会话，播完才收起点亮态与按钮。
+      tts.setStartHandler(() {
+        if (_ttsActive && !_paused.value) {
+          _playing.value = true;
+        }
+      });
+      tts.setPauseHandler(() {
+        if (_ttsActive) {
+          _playing.value = false;
+          _paused.value = true;
+        }
+      });
+      tts.setContinueHandler(() {
+        if (_ttsActive) {
+          _paused.value = false;
+          _playing.value = true;
+        }
+      });
+      tts.setCompletionHandler(_finishTts);
+      tts.setCancelHandler(() {
+        final Completer<void>? ack = _cancelAck;
+        if (ack != null) {
+          _cancelAck = null;
+          if (!ack.isCompleted) {
+            ack.complete();
+          }
+          return;
+        }
+        if (_ignoreCancel > 0) {
+          _ignoreCancel -= 1;
+          return;
+        }
+        _finishTts();
+      });
+      tts.setErrorHandler((dynamic _) => _finishTts());
       await tts.setLanguage('zh-CN');
       await tts.setPitch(1.0);
       await tts.setVolume(1.0);
-      await tts.awaitSpeakCompletion(true);
+      await tts.awaitSpeakCompletion(false);
     } on Object {}
+  }
+
+  void _finishTts() {
+    if (!_ttsActive) {
+      return;
+    }
+    _ttsActive = false;
+    _playing.value = false;
+    _paused.value = false;
+    _ttsText = null;
+    final Completer<void>? done = _ttsDone;
+    _ttsDone = null;
+    if (done != null && !done.isCompleted) {
+      done.complete();
+    }
+  }
+
+  /// 停掉正在朗读的 TTS，并确认平台的 cancel 回调到达后再允许下一句开始，
+  /// 避免旧句子的迟到 cancel 回调错误地结束新句子。
+  Future<void> _haltTts() async {
+    final bool wasActive = _ttsActive;
+    _ttsActive = false;
+    _ttsText = null;
+    _playing.value = false;
+    _paused.value = false;
+    final Completer<void>? done = _ttsDone;
+    _ttsDone = null;
+    if (done != null && !done.isCompleted) {
+      done.complete();
+    }
+    final FlutterTts? tts = _tts;
+    if (!wasActive || tts == null) {
+      return;
+    }
+    final Completer<void> ack = Completer<void>();
+    _cancelAck = ack;
+    try {
+      await tts.stop();
+    } on Object {}
+    bool acked = false;
+    try {
+      await ack.future.timeout(const Duration(milliseconds: 180));
+      acked = true;
+    } on Object {}
+    if (identical(_cancelAck, ack)) {
+      _cancelAck = null;
+    }
+    if (!acked) {
+      _ignoreCancel += 1;
+    }
   }
 
   @override
@@ -335,17 +440,121 @@ class _NativeSpeech implements SpeechPlayer {
     }
     await _ensureTts();
     await stop();
-    // stop() 自己会递增 _token；令牌必须在它之后取，否则自然播完时
-    // _setPlaying(false, token) 会因令牌过期被忽略，播放态永远停在「播放中」。
+    final FlutterTts? tts = _tts;
+    if (tts == null) {
+      return;
+    }
+    // stop() 自己会递增 _token；令牌必须在它之后取，避免旧句子的迟到回调
+    // 把新句子的播放态收掉。
     final int token = _token;
+    final Completer<void> done = Completer<void>();
+    _ttsDone = done;
+    _ttsActive = true;
+    _ttsText = text;
+    _ttsRate = rate;
     _playing.value = true;
+    _paused.value = false;
     try {
       // FlutterTts 的 rate 是 0–1，0.5 接近自然语速。
-      await _tts?.setSpeechRate((0.5 * rate).clamp(0.2, 0.8));
-      await _tts?.speak(text);
+      await tts.setSpeechRate((0.5 * rate).clamp(0.2, 0.8));
+      await tts.speak(text);
     } on Object {
-    } finally {
-      _setPlaying(false, token);
+      if (_token == token) {
+        _finishTts();
+      }
+      return;
+    }
+    await done.future;
+  }
+
+  @override
+  Future<void> pause() async {
+    if (_paused.value) {
+      return;
+    }
+    final WindowsSpeechBackend? windows = _windowsSpeech;
+    if (windows != null) {
+      if (!windows.isPlaying) {
+        return;
+      }
+      _playing.value = false;
+      _paused.value = true;
+      await windows.pause();
+      return;
+    }
+    if (_assetActive) {
+      if (!_playing.value) {
+        return;
+      }
+      _playing.value = false;
+      _paused.value = true;
+      try {
+        await _player?.pause();
+      } on Object {
+        _paused.value = false;
+        _playing.value = true;
+      }
+      return;
+    }
+    if (_ttsActive) {
+      if (!_playing.value) {
+        return;
+      }
+      _playing.value = false;
+      _paused.value = true;
+      try {
+        await _tts?.pause();
+      } on Object {}
+    }
+  }
+
+  @override
+  Future<void> resume() async {
+    if (!_paused.value) {
+      return;
+    }
+    final WindowsSpeechBackend? windows = _windowsSpeech;
+    if (windows != null) {
+      await windows.resume();
+      if (windows.isPlaying) {
+        _paused.value = false;
+        _playing.value = true;
+      }
+      return;
+    }
+    if (_assetActive) {
+      _paused.value = false;
+      try {
+        await _player?.resume();
+        _playing.value = true;
+      } on Object {
+        _playing.value = false;
+        _paused.value = false;
+        _assetActive = false;
+        final Completer<void>? done = _assetDone;
+        _assetDone = null;
+        if (done != null && !done.isCompleted) {
+          done.complete();
+        }
+      }
+      return;
+    }
+    if (_ttsActive) {
+      final String? text = _ttsText;
+      final FlutterTts? tts = _tts;
+      if (text == null || tts == null) {
+        return;
+      }
+      _paused.value = false;
+      _playing.value = true;
+      try {
+        await tts.setSpeechRate((0.5 * _ttsRate).clamp(0.2, 0.8));
+        // Android / iOS / macOS 的 flutter_tts 在 paused 状态下再次调用
+        // speak(同一句文本) 会从暂停处继续，而不是重新创建一句。
+        await tts.speak(text);
+      } on Object {
+        _finishTts();
+      }
     }
   }
 
@@ -355,32 +564,45 @@ class _NativeSpeech implements SpeechPlayer {
     if (rel.isEmpty) {
       return false;
     }
+    int token = -1;
     try {
       await stop();
       // 同上：先 stop() 再取令牌，保证播完后能把 playing 复位。
-      final int token = _token;
+      token = _token;
       final AudioPlayer player = _player ??= AudioPlayer();
       final Completer<void> done = Completer<void>();
       _assetDone = done;
+      _assetActive = true;
       final StreamSubscription<void> sub = player.onPlayerComplete.listen((_) {
         if (!done.isCompleted) {
           done.complete();
         }
       });
       _playing.value = true;
+      _paused.value = false;
       try {
         await player.play(AssetSource(rel));
-        // 等播完或被 stop() 打断，播放动效才能跟着声音结束。
+        // 等播完或被 stop() 打断；暂停期间 Future 继续挂起，继续后同一
+        // 音频从原位置接着播，结束才复位播放态。
         await done.future;
       } finally {
         await sub.cancel();
         if (identical(_assetDone, done)) {
           _assetDone = null;
         }
-        _setPlaying(false, token);
+        if (_token == token) {
+          _assetActive = false;
+          _playing.value = false;
+          _paused.value = false;
+        }
       }
       return true;
     } on Object {
+      if (_token == token) {
+        _assetActive = false;
+        _playing.value = false;
+        _paused.value = false;
+      }
       return false;
     }
   }
@@ -389,14 +611,14 @@ class _NativeSpeech implements SpeechPlayer {
   Future<void> stop() async {
     _token += 1;
     _playing.value = false;
+    _paused.value = false;
+    _assetActive = false;
     final Completer<void>? done = _assetDone;
     _assetDone = null;
     if (done != null && !done.isCompleted) {
       done.complete();
     }
-    try {
-      await _tts?.stop();
-    } on Object {}
+    await _haltTts();
     try {
       await _windowsSpeech?.stop();
     } on Object {}

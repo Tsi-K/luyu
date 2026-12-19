@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../audio/audio_scope.dart';
 import '../../audio/audio_port.dart';
+import '../../audio/scoring/oral_scorer.dart';
 import '../../content/content_scope.dart';
 import '../../core/answer_shuffle.dart';
 import '../../core/app_scope.dart';
@@ -10,6 +11,7 @@ import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/speech_playback_toggle.dart';
 import '../practice/widgets/practice_recorder.dart';
 import '../assistant/ayou_assistant_scope.dart';
 import 'academy_controller.dart';
@@ -82,6 +84,7 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
   int _recordedSeconds = 0;
   String _transcript = '';
   bool _answersPrepared = false;
+  OralScore? _score;
 
   JourneyStage get stage => widget.stage;
   AcademyController get _academy => context.academy;
@@ -489,6 +492,7 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
     setState(() {
       _hasRecording = true;
       _recordedSeconds = seconds;
+      _score = null;
     });
   }
 
@@ -531,6 +535,7 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
       _hasRecording = false;
       _recordedSeconds = 0;
       _transcript = '';
+      _score = null;
       _recorderEpoch += 1;
     });
   }
@@ -1131,8 +1136,33 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
               PracticeRecorder(
                 key: ValueKey<String>('stage.recorder.$_recorderEpoch'),
                 targetSeconds: task.targetSeconds,
+                referenceText: task.targetZh,
+                scoringKeywords: task.keywords,
+                scoringTargetSeconds: task.targetSeconds,
+                scoreKindLabel: _stageUi(
+                  context,
+                  '语音挑战 · 本机参考分',
+                  'Voice challenge · On-device reference',
+                  'Cabaran bertutur · Rujukan peranti',
+                ),
+                scoreNoScoreKindLabel: _stageUi(
+                  context,
+                  '语音挑战 · 本次未出分',
+                  'Voice challenge · No score this time',
+                  'Cabaran bertutur · Tiada markah kali ini',
+                ),
                 onStopped: _onSpoken,
                 onTranscript: _onTranscript,
+                onScore: (OralScore? score) {
+                  if (!mounted) {
+                    return;
+                  }
+                  setState(() => _score = score);
+                  final int? overall = score?.overall;
+                  if (score != null && score.isScored && overall != null) {
+                    context.learning.recordFollowScore(stage.id, overall);
+                  }
+                },
               ),
             ],
           ),
@@ -1214,9 +1244,9 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
           Text(
             _stageUi(
               context,
-              '识别文字只作参考，不参与星级；星级来自你的自评。${_recordedSeconds > 0 ? '本次录音 $_recordedSeconds 秒。' : ''}',
-              'The transcript is reference only and does not affect stars; stars come from your self-check.${_recordedSeconds > 0 ? ' This recording: $_recordedSeconds s.' : ''}',
-              'Teks hanya rujukan dan tidak mempengaruhi bintang; bintang berdasarkan penilaian sendiri.${_recordedSeconds > 0 ? ' Rakaman ini: $_recordedSeconds saat.' : ''}',
+              '${_score?.isScored == true ? '本机参考分对照目标句、要点与节奏，仅供练习；' : '识别文字只作参考，'}星级仍由你对照目标自评。${_recordedSeconds > 0 ? '本次录音 $_recordedSeconds 秒。' : ''}',
+              '${_score?.isScored == true ? 'The on-device reference compares your line, key points and rhythm for practice only; ' : 'The transcript is reference only; '}stars come from your self-check.${_recordedSeconds > 0 ? ' This recording: $_recordedSeconds s.' : ''}',
+              '${_score?.isScored == true ? 'Rujukan peranti membandingkan ayat, kata kunci dan rentak untuk latihan sahaja; ' : 'Teks hanya rujukan; '}bintang berdasarkan penilaian sendiri.${_recordedSeconds > 0 ? ' Rakaman ini: $_recordedSeconds saat.' : ''}',
             ),
             style:
                 context.tt.labelSmall?.copyWith(color: p.inkMuted, height: 1.5),
@@ -1233,9 +1263,9 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
           ),
           message: _stageUi(
             context,
-            '回到本关可以再练一次；如果选了「还不太熟」，这句已进入错题回炉，明天再见。',
-            'You can practise again from this stage; if you chose "Still unsure", this line has been added to your review queue for tomorrow.',
-            'Anda boleh berlatih semula dari peringkat ini; jika memilih "Masih belum lancar", ayat ini masuk senarai ulang kaji esok.',
+            '${_score?.isScored == true ? '本次本机参考分 ${_score!.overall}/100（仅供练习）。' : ''}回到本关可以再练一次；如果选了「还不太熟」，这句已进入错题回炉，明天再见。',
+            '${_score?.isScored == true ? 'On-device reference this time: ${_score!.overall}/100 (practice only). ' : ''}You can practise again from this stage; if you chose "Still unsure", this line has been added to your review queue for tomorrow.',
+            '${_score?.isScored == true ? 'Rujukan peranti kali ini: ${_score!.overall}/100 (latihan sahaja). ' : ''}Anda boleh berlatih semula dari peringkat ini; jika memilih "Masih belum lancar", ayat ini masuk senarai ulang kaji esok.',
           ),
           explanation: journeySpeakingTip(stage, task, context.language),
         ),
@@ -1360,7 +1390,7 @@ class _DoneBar extends StatelessWidget {
   }
 }
 
-class _ListenButton extends StatefulWidget {
+class _ListenButton extends StatelessWidget {
   const _ListenButton({
     required this.text,
     required this.label,
@@ -1372,53 +1402,59 @@ class _ListenButton extends StatefulWidget {
   final bool compact;
   final String? mediaId;
 
-  @override
-  State<_ListenButton> createState() => _ListenButtonState();
-}
-
-class _ListenButtonState extends State<_ListenButton> {
-  bool _busy = false;
-
-  Future<void> _speak() async {
-    if (_busy || widget.text.isEmpty) return;
-    setState(() => _busy = true);
+  Future<void> _start(BuildContext context) async {
+    if (text.isEmpty) {
+      return;
+    }
     final SpeechPlayer speech = context.speech;
-    final String? asset = widget.mediaId == null
+    final String? asset = mediaId == null
         ? null
-        : ContentScope.maybeOf(context)?.bundle.media.audioFor(widget.mediaId!);
+        : ContentScope.maybeOf(context)?.bundle.media.audioFor(mediaId!);
     final double rate = context.settings.speechRate;
     try {
       if (asset != null && await speech.playAsset(asset)) {
         return;
       }
-      await speech.speak(widget.text, rate: rate);
-    } catch (_) {
+      await speech.speak(text, rate: rate);
+    } on Object {
       // 设备不支持朗读时仍可看文字提示继续练习。
-    } finally {
-      if (mounted) setState(() => _busy = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    return FilledButton.icon(
-      key: const ValueKey<String>('stage.listen'),
-      onPressed: _speak,
-      style: FilledButton.styleFrom(
-        backgroundColor: p.primary,
-        foregroundColor: p.onPrimary,
-        padding: EdgeInsets.symmetric(
-            horizontal: widget.compact ? 12 : 18,
-            vertical: widget.compact ? 8 : 12),
-      ),
-      icon: Icon(_busy ? Icons.graphic_eq_rounded : Icons.volume_up_rounded,
-          size: 18),
-      label: Text(
-        _busy
-            ? _stageUi(context, '正在播放…', 'Playing…', 'Sedang bermain…')
-            : widget.label,
-      ),
+    return SpeechPlaybackToggle(
+      player: context.speech,
+      onStart: () => _start(context),
+      builder: (
+        BuildContext context,
+        SpeechPlaybackVisual visual,
+        VoidCallback toggle,
+      ) {
+        return FilledButton.icon(
+          key: const ValueKey<String>('stage.listen'),
+          onPressed: toggle,
+          style: FilledButton.styleFrom(
+            backgroundColor: p.primary,
+            foregroundColor: p.onPrimary,
+            padding: EdgeInsets.symmetric(
+                horizontal: compact ? 12 : 18, vertical: compact ? 8 : 12),
+          ),
+          icon: SpeechPlaybackStateIcon(
+            visual: visual,
+            size: 18,
+            color: p.onPrimary,
+          ),
+          label: Text(
+            speechPlaybackLabel(
+              context,
+              visual,
+              idleLabel: label,
+            ),
+          ),
+        );
+      },
     );
   }
 }

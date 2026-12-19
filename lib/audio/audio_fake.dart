@@ -131,29 +131,72 @@ class FakeSpeechPlayer implements SpeechPlayer {
   final List<String> playedAssets = <String>[];
   bool _stopped = false;
   final ValueNotifier<bool> _playing = ValueNotifier<bool>(false);
+  final ValueNotifier<bool> _paused = ValueNotifier<bool>(false);
   int _token = 0;
+  Timer? _timer;
+  Completer<void>? _pending;
+  int pauseCalls = 0;
+  int resumeCalls = 0;
+  int stopCalls = 0;
 
   bool get wasStopped => _stopped;
 
   @override
   ValueListenable<bool> get playing => _playing;
 
-  Future<void> _hold(int token) async {
-    if (delay > Duration.zero) {
-      await Future<void>.delayed(delay);
+  @override
+  ValueListenable<bool> get paused => _paused;
+
+  Future<void> _hold(int token) {
+    if (delay <= Duration.zero) {
+      if (token == _token) {
+        _playing.value = false;
+        _paused.value = false;
+      }
+      return Future<void>.value();
     }
-    if (token == _token) {
+    final Completer<void> pending = Completer<void>();
+    _pending = pending;
+    _schedule(token, delay);
+    return pending.future;
+  }
+
+  void _schedule(int token, Duration wait) {
+    _timer?.cancel();
+    _timer = Timer(wait, () {
+      _timer = null;
+      if (token != _token) {
+        return;
+      }
       _playing.value = false;
+      _paused.value = false;
+      _finishPending();
+    });
+  }
+
+  void _finishPending() {
+    _timer?.cancel();
+    _timer = null;
+    final Completer<void>? pending = _pending;
+    _pending = null;
+    if (pending != null && !pending.isCompleted) {
+      pending.complete();
     }
+  }
+
+  Future<void> _startPlayback() async {
+    _finishPending();
+    final int token = ++_token;
+    _paused.value = false;
+    _playing.value = true;
+    await _hold(token);
   }
 
   @override
   Future<bool> playAsset(String assetPath) async {
     playedAssets.add(assetPath);
     _stopped = false;
-    final int token = ++_token;
-    _playing.value = true;
-    await _hold(token);
+    await _startPlayback();
     return true;
   }
 
@@ -161,16 +204,43 @@ class FakeSpeechPlayer implements SpeechPlayer {
   Future<void> speak(String text, {double rate = 1.0}) async {
     spoken.add(text);
     _stopped = false;
-    final int token = ++_token;
+    await _startPlayback();
+  }
+
+  @override
+  Future<void> pause() async {
+    if (!_playing.value || _paused.value) {
+      return;
+    }
+    pauseCalls += 1;
+    _timer?.cancel();
+    _timer = null;
+    _playing.value = false;
+    _paused.value = true;
+  }
+
+  @override
+  Future<void> resume() async {
+    if (!_paused.value) {
+      return;
+    }
+    resumeCalls += 1;
+    _paused.value = false;
+    if (_pending == null) {
+      return;
+    }
     _playing.value = true;
-    await _hold(token);
+    _schedule(_token, delay);
   }
 
   @override
   Future<void> stop() async {
     _stopped = true;
+    stopCalls += 1;
     _token += 1;
     _playing.value = false;
+    _paused.value = false;
+    _finishPending();
   }
 }
 

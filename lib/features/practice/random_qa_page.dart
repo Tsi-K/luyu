@@ -13,7 +13,7 @@ import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_tag.dart';
-import '../../design/widgets/playing_bars.dart';
+import '../../design/widgets/speech_playback_toggle.dart';
 import 'widgets/answer_reveal.dart';
 import 'widgets/practice_recorder.dart';
 import 'widgets/rubric_panel.dart';
@@ -66,6 +66,7 @@ class _RandomQaPageState extends State<RandomQaPage> {
     if (_list.isEmpty) {
       return;
     }
+    _speech?.stop();
     context.learning.markPractised(
       _task.id,
       selfScore: _totalScore > 0
@@ -84,17 +85,27 @@ class _RandomQaPageState extends State<RandomQaPage> {
     });
   }
 
-  /// 先播预制示范音，没有音频时退回系统 TTS。
-  Future<void> _play() async {
+  /// 先播预制示范音，没有音频时退回系统 TTS；暂停 / 继续由按钮状态机处理。
+  Future<void> _startPrompt() async {
     final SpeechPlayer speaker = context.speech;
     _speech = speaker;
+    if (context.recorder.current == RecorderState.playing) {
+      await context.recorder.stopPlayback();
+    }
+    final String prompt = _task.prompt.zh;
     final String? asset =
         ContentScope.of(context).bundle.media.audioFor('${_task.id}.q');
-    if (asset != null && await speaker.playAsset(asset)) {
-      return;
+    if (asset != null) {
+      try {
+        if (await speaker.playAsset(asset)) {
+          return;
+        }
+      } on Object {}
     }
     if (speaker.supportsTts) {
-      await speaker.speak(_task.prompt.zh, rate: 0.9);
+      try {
+        await speaker.speak(prompt, rate: 0.9);
+      } on Object {}
     }
   }
 
@@ -158,18 +169,29 @@ class _RandomQaPageState extends State<RandomQaPage> {
                             const SizedBox(width: AppSpace.sm),
                             AppTag(label: task.level, dense: true),
                             const Spacer(),
-                            ValueListenableBuilder<bool>(
-                              valueListenable: context.speech.playing,
-                              builder: (BuildContext context, bool speaking,
-                                  Widget? _) {
+                            SpeechPlaybackToggle(
+                              key: ValueKey<String>('randomQa.listen.${task.id}'),
+                              player: context.speech,
+                              onStart: _startPrompt,
+                              builder: (
+                                BuildContext context,
+                                SpeechPlaybackVisual visual,
+                                VoidCallback toggle,
+                              ) {
                                 return IconButton(
-                                  tooltip: context.t('detail.listen'),
+                                  key: const ValueKey<String>('randomQa.listen'),
+                                  tooltip: speechPlaybackLabel(
+                                    context,
+                                    visual,
+                                    idleLabel: context.t('detail.listen'),
+                                  ),
                                   visualDensity: VisualDensity.compact,
-                                  icon: speaking
-                                      ? const PlayingBars(size: 14)
-                                      : Icon(Icons.volume_up_rounded,
-                                          size: 18, color: p.primary),
-                                  onPressed: _play,
+                                  icon: SpeechPlaybackStateIcon(
+                                    visual: visual,
+                                    size: 18,
+                                    color: p.primary,
+                                  ),
+                                  onPressed: toggle,
                                 );
                               },
                             ),

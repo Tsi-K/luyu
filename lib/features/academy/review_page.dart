@@ -9,6 +9,7 @@ import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/speech_playback_toggle.dart';
 import 'academy_catalog.dart';
 import 'academy_controller.dart';
 import 'academy_models.dart';
@@ -510,14 +511,37 @@ class _ReviewCardState extends State<_ReviewCard> {
         runSpacing: AppSpace.sm,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: <Widget>[
-          FilledButton.icon(
-            key: const ValueKey<String>('review.listen'),
-            onPressed: () => context.speech.speak(
-                item.answer.isEmpty ? item.prompt : item.answer,
-                rate: 0.86),
-            icon: const Icon(Icons.volume_up_rounded, size: 18),
-            label: Text(
-                item.category == ReviewCategory.pronunciation ? '听示范' : '听发音'),
+          SpeechPlaybackToggle(
+            key: ValueKey<String>('review.listenToggle.${item.id}'),
+            player: context.speech,
+            onStart: () => context.speech.speak(
+              item.answer.isEmpty ? item.prompt : item.answer,
+              rate: 0.86,
+            ),
+            builder: (
+              BuildContext context,
+              SpeechPlaybackVisual visual,
+              VoidCallback toggle,
+            ) {
+              return FilledButton.icon(
+                key: const ValueKey<String>('review.listen'),
+                onPressed: toggle,
+                icon: SpeechPlaybackStateIcon(
+                  visual: visual,
+                  size: 18,
+                  color: p.onPrimary,
+                ),
+                label: Text(
+                  speechPlaybackLabel(
+                    context,
+                    visual,
+                    idleLabel: item.category == ReviewCategory.pronunciation
+                        ? '听示范'
+                        : '听发音',
+                  ),
+                ),
+              );
+            },
           ),
           if (revealed)
             Text(

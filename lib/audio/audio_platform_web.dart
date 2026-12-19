@@ -209,10 +209,14 @@ class WebRecorder implements RecorderPort {
 
 class WebSpeechPlayer implements SpeechPlayer {
   final ValueNotifier<bool> _playing = ValueNotifier<bool>(false);
+  final ValueNotifier<bool> _paused = ValueNotifier<bool>(false);
   int _token = 0;
 
   @override
   ValueListenable<bool> get playing => _playing;
+
+  @override
+  ValueListenable<bool> get paused => _paused;
 
   @override
   bool get supportsTts {
@@ -220,14 +224,17 @@ class WebSpeechPlayer implements SpeechPlayer {
     return raw != null && _Api(raw).supported('tts');
   }
 
-  void _begin() {
-    _token += 1;
+  int _begin() {
+    final int token = ++_token;
+    _paused.value = false;
     _playing.value = true;
+    return token;
   }
 
   void _end(int token) {
     if (token == _token) {
       _playing.value = false;
+      _paused.value = false;
     }
   }
 
@@ -237,8 +244,7 @@ class WebSpeechPlayer implements SpeechPlayer {
     if (raw == null) {
       return;
     }
-    final int token = ++_token;
-    _playing.value = true;
+    final int token = _begin();
     try {
       // JS 侧返回 Promise，朗读结束 / 出错 / 被取消时才 resolve。
       await _Api(raw).call('tts', text.toJS, rate.toJS);
@@ -256,8 +262,7 @@ class WebSpeechPlayer implements SpeechPlayer {
     // Flutter Web 把声明的 assets 再挂到 `assets/` 下：
     // `assets/audio/x.mp3`（pubspec key）→ 实际 URL `assets/assets/audio/x.mp3`。
     final String url = 'assets/$assetPath';
-    _begin();
-    final int token = _token;
+    final int token = _begin();
     try {
       return await _Api(raw).call('playUrl', url.toJS) == true;
     } finally {
@@ -266,9 +271,42 @@ class WebSpeechPlayer implements SpeechPlayer {
   }
 
   @override
+  Future<void> pause() async {
+    if (!_playing.value || _paused.value) {
+      return;
+    }
+    _playing.value = false;
+    _paused.value = true;
+    final JSObject? raw = _apiObject();
+    if (raw == null) {
+      return;
+    }
+    final _Api api = _Api(raw);
+    api.fire('pauseTts');
+    api.fire('pauseAsset');
+  }
+
+  @override
+  Future<void> resume() async {
+    if (!_paused.value) {
+      return;
+    }
+    _paused.value = false;
+    _playing.value = true;
+    final JSObject? raw = _apiObject();
+    if (raw == null) {
+      return;
+    }
+    final _Api api = _Api(raw);
+    api.fire('resumeTts');
+    api.fire('resumeAsset');
+  }
+
+  @override
   Future<void> stop() async {
     _token += 1;
     _playing.value = false;
+    _paused.value = false;
     final JSObject? raw = _apiObject();
     if (raw != null) {
       _Api(raw).fire('stopTts');

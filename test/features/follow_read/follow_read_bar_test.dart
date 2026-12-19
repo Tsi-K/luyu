@@ -15,6 +15,7 @@ void main() {
     Widget child, {
     required FakeRecorder recorder,
     FakeRecognizer? recognizer,
+    FakeSpeechPlayer? player,
   }) {
     return AppScope(
       settings: settings,
@@ -22,7 +23,7 @@ void main() {
       child: AudioScope(
           recognizer: recognizer ?? FakeRecognizer(supported: false),
           recorder: recorder,
-          player: FakeSpeechPlayer(),
+          player: player ?? FakeSpeechPlayer(),
           child: MaterialApp(home: Scaffold(body: child))),
     );
   }
@@ -109,6 +110,51 @@ void main() {
     await tester.pump();
 
     expect(player.spoken, <String>['慢慢走']);
+  });
+
+  testWidgets('跟读示范音可暂停继续；开始录音时自动停止暂停中的示范音', (
+    WidgetTester tester,
+  ) async {
+    final FakeRecorder recorder = FakeRecorder();
+    final FakeSpeechPlayer player =
+        FakeSpeechPlayer(delay: const Duration(seconds: 2));
+    await tester.pumpWidget(wrap(
+      const FollowReadBar(target: '欢迎光临'),
+      recorder: recorder,
+      player: player,
+    ));
+
+    await tester.tap(find.text('示范音'));
+    await tester.pump();
+    expect(player.playing.value, isTrue);
+    expect(find.text('暂停'), findsOneWidget);
+
+    await tester.tap(find.text('暂停'));
+    await tester.pump();
+    expect(player.paused.value, isTrue);
+    expect(find.text('继续播放'), findsOneWidget);
+
+    await tester.tap(find.text('继续播放'));
+    await tester.pump();
+    expect(player.resumeCalls, 1);
+    expect(player.playing.value, isTrue);
+
+    await tester.tap(find.text('暂停'));
+    await tester.pump();
+    expect(player.paused.value, isTrue);
+
+    await tester.tap(find.text('跟读'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(recorder.current, RecorderState.recording);
+    expect(player.playing.value, isFalse);
+    expect(player.paused.value, isFalse);
+    expect(player.stopCalls, greaterThanOrEqualTo(1));
+    expect(find.text('示范音'), findsOneWidget,
+        reason: '开始录音后示范音按钮回到空闲态');
+
+    await tester.tap(find.text('停止'));
+    await tester.pump();
   });
   testWidgets('离开页面时停止正在进行的录音', (WidgetTester tester) async {
     final FakeRecorder recorder = FakeRecorder();

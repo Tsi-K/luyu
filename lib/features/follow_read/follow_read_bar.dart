@@ -18,6 +18,7 @@ import '../../design/tokens.dart';
 import '../../design/widgets/asr_status_line.dart';
 import '../../design/widgets/playing_bars.dart';
 import '../../design/widgets/app_card.dart';
+import '../../design/widgets/speech_playback_toggle.dart';
 import 'widgets/follow_result_card.dart';
 
 export 'widgets/follow_result_card.dart' show FollowResultCard;
@@ -265,7 +266,17 @@ class _FollowReadBarState extends State<FollowReadBar>
     _startingSession = true;
     final int session = ++_session;
     try {
-      unawaited(_speech?.stop());
+      // 开始录音前先停掉所有示范音（包括暂停中的会话），避免麦克风与
+      // 朗读同时工作、也避免示范音盖住学员自己的发音。
+      try {
+        await _speech?.stop();
+      } on Object {}
+      if (!mounted || session != _session) {
+        _ownsRecording = false;
+        _startingSession = false;
+        _busy = false;
+        return;
+      }
       await recorder.start();
     } on Object {
       _ownsRecording = false;
@@ -589,19 +600,34 @@ class _FollowReadBarState extends State<FollowReadBar>
         _recognizer is ClipRecognizer ? _recognizer as ClipRecognizer : null;
 
     final SpeechPlayer? speech = _speech;
-    final Widget demo = ValueListenableBuilder<bool>(
-      valueListenable: speech?.playing ?? ValueNotifier<bool>(false),
-      builder: (BuildContext context, bool speaking, Widget? _) {
-        return TextButton.icon(
-          onPressed: _demo,
-          icon: speaking
-              ? const PlayingBars(size: 14)
-              : const Icon(Icons.graphic_eq_rounded, size: 18),
-          label: Text(context.t('follow.demo')),
-          style: TextButton.styleFrom(foregroundColor: p.primary),
-        );
-      },
-    );
+    final Widget demo = speech == null
+        ? const SizedBox.shrink()
+        : SpeechPlaybackToggle(
+            player: speech,
+            onStart: _startDemo,
+            builder: (
+              BuildContext context,
+              SpeechPlaybackVisual visual,
+              VoidCallback toggle,
+            ) {
+              return TextButton.icon(
+                onPressed: toggle,
+                icon: SpeechPlaybackStateIcon(
+                  visual: visual,
+                  size: 18,
+                  idleIcon: Icons.graphic_eq_rounded,
+                ),
+                label: Text(
+                  speechPlaybackLabel(
+                    context,
+                    visual,
+                    idleLabel: context.t('follow.demo'),
+                  ),
+                ),
+                style: TextButton.styleFrom(foregroundColor: p.primary),
+              );
+            },
+          );
 
     final Widget recordButton = FilledButton.icon(
       onPressed: _denied ? null : _toggleRecording,
@@ -768,7 +794,7 @@ class _FollowReadBarState extends State<FollowReadBar>
     );
   }
 
-  Future<void> _demo() async {
+  Future<void> _startDemo() async {
     final SpeechPlayer? speech = _speech;
     if (speech == null) {
       return;

@@ -33,13 +33,14 @@ void main() {
     required FakeRecorder recorder,
     required RecognizerPort recognizer,
     required Widget child,
+    FakeSpeechPlayer? player,
   }) {
     return AppScope(
       settings: settings,
       learning: learning,
       child: AudioScope(
         recorder: recorder,
-        player: FakeSpeechPlayer(),
+        player: player ?? FakeSpeechPlayer(),
         recognizer: recognizer,
         child: MaterialApp(home: Scaffold(body: child)),
       ),
@@ -324,6 +325,40 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(recorder.current, isNot(RecorderState.recording));
     expect(find.text('欢迎来到吉隆坡'), findsOneWidget);
+  });
+
+  testWidgets('开始录音会自动停止正在播放或已暂停的示范音', (WidgetTester tester) async {
+    final FakeRecorder recorder = FakeRecorder();
+    final FakeSpeechPlayer player =
+        FakeSpeechPlayer(delay: const Duration(seconds: 2));
+    final Future<void> demo = player.speak('示范句');
+    await tester.pumpWidget(
+      wrap(
+        recorder: recorder,
+        recognizer: FakeRecognizer(supported: false),
+        player: player,
+        child: const SingleChildScrollView(
+          child: PracticeRecorder(targetSeconds: 10),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(player.playing.value, isTrue);
+    await player.pause();
+    expect(player.paused.value, isTrue);
+
+    await tester.tap(find.text('开始说'));
+    await tester.pump();
+    await tester.pump();
+    expect(recorder.current, RecorderState.recording);
+    expect(player.playing.value, isFalse);
+    expect(player.paused.value, isFalse);
+    expect(player.stopCalls, greaterThanOrEqualTo(1));
+
+    await tester.tap(find.text('说完了'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await demo;
   });
 }
 

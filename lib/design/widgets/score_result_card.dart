@@ -140,7 +140,8 @@ class UnscoredResultCard extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Icon(Icons.info_outline_rounded, size: 14, color: p.inkSecondary),
+                Icon(Icons.info_outline_rounded,
+                    size: 14, color: p.inkSecondary),
                 const SizedBox(width: 5),
                 Text(
                   copy.unscoredBadge,
@@ -776,8 +777,7 @@ class _DimensionBlock extends StatelessWidget {
     final AppPalette p = context.palette;
     final int? value = dimension.value;
     final bool measured = value != null;
-    final Color barColor =
-        dimension.isFocus ? p.accent : p.primary;
+    final Color barColor = dimension.isFocus ? p.accent : p.primary;
     final double fraction =
         value != null ? (value.clamp(0, 100) / 100).toDouble() : 0;
 
@@ -875,11 +875,19 @@ class _DimensionBlock extends StatelessWidget {
           if (measured)
             ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.pill),
-              child: LinearProgressIndicator(
-                value: fraction,
-                minHeight: 6,
-                backgroundColor: p.surfaceMuted,
-                valueColor: AlwaysStoppedAnimation<Color>(barColor),
+              child: TweenAnimationBuilder<double>(
+                key: ValueKey<String>('score.bar.${dimension.key}'),
+                tween: Tween<double>(begin: 0, end: fraction),
+                duration: AppMotion.resolve(context, AppMotion.slow * 2),
+                curve: AppMotion.enter,
+                builder: (BuildContext context, double value, Widget? _) {
+                  return LinearProgressIndicator(
+                    value: value,
+                    minHeight: 6,
+                    backgroundColor: p.surfaceMuted,
+                    valueColor: AlwaysStoppedAnimation<Color>(barColor),
+                  );
+                },
               ),
             )
           else

@@ -7,6 +7,10 @@ import 'package:luyu/audio/windows_speech.dart';
 class _FakeHandle implements SpeechProcessHandle {
   final Completer<int> _exit = Completer<int>();
   bool killed = false;
+  bool paused = false;
+  bool resumed = false;
+  int pauseCalls = 0;
+  int resumeCalls = 0;
 
   @override
   Future<int> get exitCode => _exit.future;
@@ -18,6 +22,19 @@ class _FakeHandle implements SpeechProcessHandle {
       _exit.complete(-1);
     }
     return true;
+  }
+
+  @override
+  Future<void> pause() async {
+    pauseCalls += 1;
+    paused = true;
+  }
+
+  @override
+  Future<void> resume() async {
+    resumeCalls += 1;
+    paused = false;
+    resumed = true;
   }
 
   void finish([int code = 0]) {
@@ -45,7 +62,10 @@ void main() {
       expect(windowsSpeechScript, contains(r'$env:LUYU_TTS_RATE'));
       expect(windowsSpeechScript, contains('System.Speech'));
       expect(windowsSpeechScript, contains(r'zh-CN'));
-      expect(windowsSpeechScript, contains(r'$synth.Speak($text)'));
+      expect(windowsSpeechScript, contains(r'$synth.SpeakAsync($text)'));
+      expect(windowsSpeechScript, contains(r'$synth.Pause()'));
+      expect(windowsSpeechScript, contains(r'$synth.Resume()'));
+      expect(windowsSpeechScript, contains('ReadLineAsync'));
     });
 
     test('语速换算到 System.Speech 的 -10..10 整数并钳制', () {
@@ -117,6 +137,49 @@ void main() {
       expect(handles.single.killed, isTrue);
       expect(backend.isPlaying, isFalse);
       await speaking;
+      expect(states, <bool>[true, false]);
+    });
+
+    test('pause / resume 向朗读子进程发控制命令，状态与播放态同步', () async {
+      final Future<void> speaking = backend.speak('欢迎光临');
+      await Future<void>.delayed(Duration.zero);
+      final _FakeHandle handle = handles.single;
+      expect(handle.pauseCalls, 0);
+
+      await backend.pause();
+      expect(handle.paused, isTrue);
+      expect(handle.pauseCalls, 1);
+      expect(backend.isPlaying, isFalse);
+      expect(backend.isPaused, isTrue);
+      expect(states, <bool>[true, false]);
+
+      // 暂停期间重复 pause 不应再次下发。
+      await backend.pause();
+      expect(handle.pauseCalls, 1);
+
+      await backend.resume();
+      expect(handle.paused, isFalse);
+      expect(handle.resumeCalls, 1);
+      expect(backend.isPlaying, isTrue);
+      expect(backend.isPaused, isFalse);
+      expect(states, <bool>[true, false, true]);
+
+      handle.finish(0);
+      await speaking;
+      expect(backend.isPlaying, isFalse);
+      expect(backend.isPaused, isFalse);
+      expect(states, <bool>[true, false, true, false]);
+    });
+
+    test('stop 会清除暂停态；暂停后 stop 仍终止子进程', () async {
+      final Future<void> speaking = backend.speak('一路平安');
+      await Future<void>.delayed(Duration.zero);
+      await backend.pause();
+      await backend.stop();
+      await speaking;
+      expect(handles.single.killed, isTrue);
+      expect(backend.isPlaying, isFalse);
+      expect(backend.isPaused, isFalse);
       expect(states, <bool>[true, false]);
     });
 

@@ -18,8 +18,8 @@ import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_tag.dart';
-import '../../design/widgets/playing_bars.dart';
 import '../../design/widgets/section_header.dart';
+import '../../design/widgets/speech_playback_toggle.dart';
 import '../follow_read/follow_read_bar.dart';
 
 /// 通用详情页：表达 / 讲解稿 / 对话共用。
@@ -54,9 +54,6 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
   ContentItem? get item => widget.item;
   GuideScript? get script => widget.script;
   DialogueScene? get scene => widget.scene;
-
-  /// 正在播放的内容 id（用于只给被点的那一行点亮播放动效）。
-  String? _playingMediaId;
 
   /// 本页正在使用的播放器；dispose 时停掉，避免退出页面后声音还在响。
   SpeechPlayer? _speech;
@@ -153,15 +150,7 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
               child: AppScrollView(
                 maxWidth: 860,
                 children: <Widget>[
-                  _Hero(
-                    title: _title,
-                    pinyin: context.settings.showPinyin ? _pinyin : '',
-                    level: _level,
-                    playing: item != null && _playingMediaId == item!.id,
-                    onPlay: item == null
-                        ? null
-                        : () => _play(context, item!.id, item!.text.zh),
-                  ),
+                  _buildHero(context),
                   if (script != null) ...<Widget>[
                     const SizedBox(height: AppSpace.md),
                     GuidePhoto(id: script!.id, height: 176),
@@ -201,8 +190,7 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
         const _SubHeader(labelKey: 'detail.sentences'),
         _SentenceList(
           sentences: script!.sentences,
-          playingId: _playingMediaId,
-          onPlay: (int index) => _play(
+          onStart: (int index) => _playMedia(
             context,
             script!.sentences[index].id,
             script!.sentences[index].text.zh,
@@ -215,11 +203,39 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
       const _SubHeader(labelKey: 'detail.exchanges'),
       _ExchangeList(
         scene: scene!,
-        playingId: _playingMediaId,
-        onPlay: (String id, String text) => _play(context, id, text),
+        onStart: (String id, String text) => _playMedia(context, id, text),
       ),
       ..._nextStep(context),
     ];
+  }
+
+  Widget _buildHero(BuildContext context) {
+    final ContentItem? current = item;
+    if (current == null) {
+      return _Hero(
+        title: _title,
+        pinyin: context.settings.showPinyin ? _pinyin : '',
+        level: _level,
+      );
+    }
+    return SpeechPlaybackToggle(
+      key: ValueKey<String>('detail.hero.play.${current.id}'),
+      player: context.speech,
+      onStart: () => _playMedia(context, current.id, current.text.zh),
+      builder: (
+        BuildContext context,
+        SpeechPlaybackVisual visual,
+        VoidCallback toggle,
+      ) {
+        return _Hero(
+          title: _title,
+          pinyin: context.settings.showPinyin ? _pinyin : '',
+          level: _level,
+          visual: visual,
+          onPlay: toggle,
+        );
+      },
+    );
   }
 
   /// 把这一页接到下一站：表达 → 场景对话，讲解 → 口语训练，
@@ -380,41 +396,45 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
     );
   }
 
-  /// 播放一条内容：优先 media.json 里登记的 mp3，其次浏览器 TTS；
-  /// 两者都不可用（桌面端离线构建）时才提示「示范音待接入」。
-  Future<void> _play(BuildContext context, String mediaId, String text) async {
-    final SpeechPlayer speaker = context.speech;
+  /// 播放一条内容：优先 media.json 里登记的 mp3，其次系统 TTS；
+  /// 两者都不可用时提示「示范音待接入」。暂停 / 继续由外层按钮状态机处理。
+  Future<void> _playMedia(
+    BuildContext pageContext,
+    String mediaId,
+    String text,
+  ) async {
+    final SpeechPlayer speaker = pageContext.speech;
     _speech = speaker;
     final String? asset =
-        ContentScope.maybeOf(context)?.bundle.media.audioFor(mediaId);
-    if (mounted) {
-      setState(() => _playingMediaId = mediaId);
-    }
+        ContentScope.maybeOf(pageContext)?.bundle.media.audioFor(mediaId);
+    final double rate = pageContext.settings.speechRate;
     try {
       if (asset != null && await speaker.playAsset(asset)) {
         return;
       }
-      if (speaker.supportsTts) {
-        await speaker.speak(text, rate: context.settings.speechRate);
+    } on Object {
+      // 示范音资源不可播时继续尝试系统 TTS。
+    }
+    if (speaker.supportsTts) {
+      try {
+        await speaker.speak(text, rate: rate);
         return;
-      }
-      if (!context.mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(context.t('detail.playUnavailable')),
-            behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 2),
-          ),
-        );
-    } finally {
-      if (mounted && _playingMediaId == mediaId) {
-        setState(() => _playingMediaId = null);
+      } on Object {
+        // 落到统一不可用提示。
       }
     }
+    if (!pageContext.mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(pageContext)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(pageContext.t('detail.playUnavailable')),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
   }
 }
 
@@ -427,14 +447,14 @@ class _Hero extends StatelessWidget {
     required this.title,
     required this.pinyin,
     required this.level,
-    this.playing = false,
+    this.visual = SpeechPlaybackVisual.idle,
     this.onPlay,
   });
 
   final String title;
   final String pinyin;
   final String level;
-  final bool playing;
+  final SpeechPlaybackVisual visual;
   final VoidCallback? onPlay;
 
   @override
@@ -497,7 +517,7 @@ class _Hero extends StatelessWidget {
                       const SizedBox.shrink(),
                     const Spacer(),
                     if (onPlay != null)
-                      _ListenButton(onTap: onPlay!, playing: playing),
+                      _ListenButton(onTap: onPlay!, visual: visual),
                   ],
                 ),
                 const SizedBox(height: AppSpace.lg + 2),
@@ -532,14 +552,19 @@ class _Hero extends StatelessWidget {
 /// 「听一遍」：详情页唯一一个主动播放入口，用描边胶囊而不是实心按钮，
 /// 免得和页面主按钮抢视觉重量。
 class _ListenButton extends StatelessWidget {
-  const _ListenButton({required this.onTap, this.playing = false});
+  const _ListenButton({
+    required this.onTap,
+    this.visual = SpeechPlaybackVisual.idle,
+  });
 
   final VoidCallback onTap;
-  final bool playing;
+  final SpeechPlaybackVisual visual;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final bool active = visual == SpeechPlaybackVisual.playing ||
+        visual == SpeechPlaybackVisual.paused;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -552,21 +577,27 @@ class _ListenButton extends StatelessWidget {
             vertical: AppSpace.xs,
           ),
           decoration: BoxDecoration(
-            color: playing ? p.primarySoft : p.primary,
+            color: active ? p.primarySoft : p.primary,
             borderRadius: BorderRadius.circular(AppRadius.pill),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              if (playing)
-                PlayingBars(size: 14, color: p.primary)
-              else
-                Icon(Icons.volume_up_outlined, size: 16, color: p.onPrimary),
+              SpeechPlaybackStateIcon(
+                visual: visual,
+                size: 16,
+                color: active ? p.primary : p.onPrimary,
+                idleIcon: Icons.volume_up_outlined,
+              ),
               const SizedBox(width: AppSpace.xxs),
               Text(
-                context.t(playing ? 'detail.playing' : 'detail.listen'),
+                speechPlaybackLabel(
+                  context,
+                  visual,
+                  idleLabel: context.t('detail.listen'),
+                ),
                 style: context.tt.labelSmall?.copyWith(
-                  color: playing ? p.primary : p.onPrimary,
+                  color: active ? p.primary : p.onPrimary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -643,13 +674,11 @@ class _TranslationRow extends StatelessWidget {
 class _SentenceList extends StatelessWidget {
   const _SentenceList({
     required this.sentences,
-    required this.onPlay,
-    this.playingId,
+    required this.onStart,
   });
 
   final List<ContentItem> sentences;
-  final void Function(int index) onPlay;
-  final String? playingId;
+  final Future<void> Function(int index) onStart;
 
   @override
   Widget build(BuildContext context) {
@@ -664,79 +693,105 @@ class _SentenceList extends StatelessWidget {
       child: Column(
         children: <Widget>[
           for (int i = 0; i < sentences.length; i++)
-            InkWell(
-              onTap: () => onPlay(i),
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
-                decoration: BoxDecoration(
-                  border: i < sentences.length - 1
-                      ? Border(
-                          bottom: BorderSide(
-                            color: p.lineSoft,
-                            width: AppStroke.hair,
-                          ),
-                        )
-                      : null,
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Padding(
-                      padding: const EdgeInsets.only(top: 3),
-                      child: Text(
-                        '${i + 1}'.padLeft(2, '0'),
-                        style: context.tt.labelSmall?.copyWith(
-                          color: p.inkMuted,
-                          letterSpacing: 1.0,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpace.sm),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            sentences[i].text.zh,
-                            style: context.tt.bodyLarge?.copyWith(height: 1.6),
-                          ),
-                          if (context.settings.showPinyin &&
-                              sentences[i].text.pinyin.isNotEmpty) ...<Widget>[
-                            const SizedBox(height: 3),
-                            Text(
-                              sentences[i].text.pinyin,
-                              style: context.tt.bodySmall?.copyWith(
-                                color: p.inkMuted,
+            SpeechPlaybackToggle(
+              key: ValueKey<String>('detail.sentence.play.${sentences[i].id}'),
+              player: context.speech,
+              onStart: () => onStart(i),
+              builder: (
+                BuildContext context,
+                SpeechPlaybackVisual visual,
+                VoidCallback toggle,
+              ) {
+                final bool active = visual == SpeechPlaybackVisual.playing ||
+                    visual == SpeechPlaybackVisual.paused;
+                return Tooltip(
+                  message: speechPlaybackLabel(
+                    context,
+                    visual,
+                    idleLabel: context.t('detail.listen'),
+                  ),
+                  child: InkWell(
+                    onTap: toggle,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(vertical: AppSpace.md),
+                    decoration: BoxDecoration(
+                      border: i < sentences.length - 1
+                          ? Border(
+                              bottom: BorderSide(
+                                color: p.lineSoft,
+                                width: AppStroke.hair,
                               ),
-                            ),
-                          ],
-                          if (sentences[i].text.en.isNotEmpty) ...<Widget>[
-                            const SizedBox(height: 3),
-                            Text(
-                              sentences[i].text.en,
-                              style: context.tt.bodySmall?.copyWith(
-                                color: p.inkSecondary,
-                                height: 1.5,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
+                            )
+                          : null,
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(left: AppSpace.xs),
-                      child: sentences[i].id == playingId
-                          ? PlayingBars(size: 16, color: p.primary)
-                          : Icon(
-                              Icons.volume_up_outlined,
-                              size: 18,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text(
+                            '${i + 1}'.padLeft(2, '0'),
+                            style: context.tt.labelSmall?.copyWith(
                               color: p.inkMuted,
+                              letterSpacing: 1.0,
                             ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpace.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                sentences[i].text.zh,
+                                style: context.tt.bodyLarge
+                                    ?.copyWith(height: 1.6),
+                              ),
+                              if (context.settings.showPinyin &&
+                                  sentences[i].text.pinyin
+                                      .isNotEmpty) ...<Widget>[
+                                const SizedBox(height: 3),
+                                Text(
+                                  sentences[i].text.pinyin,
+                                  style: context.tt.bodySmall?.copyWith(
+                                    color: p.inkMuted,
+                                  ),
+                                ),
+                              ],
+                              if (sentences[i].text.en.isNotEmpty) ...<Widget>[
+                                const SizedBox(height: 3),
+                                Text(
+                                  sentences[i].text.en,
+                                  style: context.tt.bodySmall?.copyWith(
+                                    color: p.inkSecondary,
+                                    height: 1.5,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(left: AppSpace.xs),
+                          child: AnimatedSwitcher(
+                            duration: AppMotion.fast,
+                            child: SpeechPlaybackStateIcon(
+                              key: ValueKey<SpeechPlaybackVisual>(visual),
+                              visual: visual,
+                              size: 18,
+                              color: active ? p.primary : p.inkMuted,
+                              idleIcon: Icons.volume_up_outlined,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
+                    ),
+                  ),
+                );
+              },
             ),
         ],
       ),
@@ -747,13 +802,11 @@ class _SentenceList extends StatelessWidget {
 class _ExchangeList extends StatefulWidget {
   const _ExchangeList({
     required this.scene,
-    required this.onPlay,
-    this.playingId,
+    required this.onStart,
   });
 
   final DialogueScene scene;
-  final void Function(String id, String text) onPlay;
-  final String? playingId;
+  final Future<void> Function(String id, String text) onStart;
 
   @override
   State<_ExchangeList> createState() => _ExchangeListState();
@@ -790,16 +843,30 @@ class _ExchangeListState extends State<_ExchangeList> {
       children: <Widget>[
         for (int i = 0; i < exchanges.length; i++) ...<Widget>[
           if (i > 0) const SizedBox(height: AppSpace.xs),
-          _Bubble(
-            bubbleKey: ValueKey<String>('detail.bubble.${exchanges[i].id}.q'),
-            side: 'question',
-            text: exchanges[i].prompt.text.zh,
-            pinyin: exchanges[i].prompt.text.pinyin,
-            en: exchanges[i].prompt.text.en,
-            first: true,
-            playing: '${exchanges[i].id}.q' == widget.playingId,
-            onTap: () =>
-                widget.onPlay('${exchanges[i].id}.q', exchanges[i].prompt.text.zh),
+          SpeechPlaybackToggle(
+            key: ValueKey<String>('detail.play.${exchanges[i].id}.q'),
+            player: context.speech,
+            onStart: () => widget.onStart(
+              '${exchanges[i].id}.q',
+              exchanges[i].prompt.text.zh,
+            ),
+            builder: (
+              BuildContext context,
+              SpeechPlaybackVisual visual,
+              VoidCallback toggle,
+            ) {
+              return _Bubble(
+                bubbleKey:
+                    ValueKey<String>('detail.bubble.${exchanges[i].id}.q'),
+                side: 'question',
+                text: exchanges[i].prompt.text.zh,
+                pinyin: exchanges[i].prompt.text.pinyin,
+                en: exchanges[i].prompt.text.en,
+                first: true,
+                visual: visual,
+                onTap: toggle,
+              );
+            },
           ),
           if (exchanges[i].answers.length > 1)
             Padding(
@@ -848,21 +915,33 @@ class _ExchangeListState extends State<_ExchangeList> {
                 exchanges[i].answers.length - 1,
               );
               final ContentItem answer = exchanges[i].answers[chosen];
-              return _Bubble(
-                bubbleKey: ValueKey<String>(
-                  'detail.bubble.${exchanges[i].id}.a${chosen + 1}',
+              return SpeechPlaybackToggle(
+                key: ValueKey<String>(
+                  'detail.play.${exchanges[i].id}.a${chosen + 1}',
                 ),
-                side: 'answer',
-                text: answer.text.zh,
-                pinyin: answer.text.pinyin,
-                en: answer.text.en,
-                first: true,
-                playing:
-                    '${exchanges[i].id}.a${chosen + 1}' == widget.playingId,
-                onTap: () => widget.onPlay(
+                player: context.speech,
+                onStart: () => widget.onStart(
                   '${exchanges[i].id}.a${chosen + 1}',
                   answer.text.zh,
                 ),
+                builder: (
+                  BuildContext context,
+                  SpeechPlaybackVisual visual,
+                  VoidCallback toggle,
+                ) {
+                  return _Bubble(
+                    bubbleKey: ValueKey<String>(
+                      'detail.bubble.${exchanges[i].id}.a${chosen + 1}',
+                    ),
+                    side: 'answer',
+                    text: answer.text.zh,
+                    pinyin: answer.text.pinyin,
+                    en: answer.text.en,
+                    first: true,
+                    visual: visual,
+                    onTap: toggle,
+                  );
+                },
               );
             },
           ),
@@ -935,7 +1014,7 @@ class _Bubble extends StatelessWidget {
     required this.en,
     required this.first,
     required this.onTap,
-    this.playing = false,
+    this.visual = SpeechPlaybackVisual.idle,
   });
 
   /// 气泡本体的 key，供布局回归测试定位实际着色的气泡矩形。
@@ -948,7 +1027,7 @@ class _Bubble extends StatelessWidget {
   final String en;
   final bool first;
 
-  final bool playing;
+  final SpeechPlaybackVisual visual;
   final VoidCallback onTap;
 
   @override
@@ -957,6 +1036,8 @@ class _Bubble extends StatelessWidget {
     final bool isAsk = side == 'question';
     final Color bg = isAsk ? p.surface : p.primarySoft;
     final Color fg = isAsk ? p.ink : p.primary;
+    final bool active = visual == SpeechPlaybackVisual.playing ||
+        visual == SpeechPlaybackVisual.paused;
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
@@ -975,10 +1056,16 @@ class _Bubble extends StatelessWidget {
           child: Align(
             // 问句锚左、答句（含备选说法）锚右：真正的左右交替对话。
             alignment: isAsk ? Alignment.topLeft : Alignment.topRight,
-            child: GestureDetector(
-              onTap: onTap,
-              behavior: HitTestBehavior.opaque,
-              child: ConstrainedBox(
+            child: Tooltip(
+              message: speechPlaybackLabel(
+                context,
+                visual,
+                idleLabel: context.t('detail.listen'),
+              ),
+              child: GestureDetector(
+                onTap: onTap,
+                behavior: HitTestBehavior.opaque,
+                child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: maxWidth),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -1060,21 +1147,23 @@ class _Bubble extends StatelessWidget {
                           const SizedBox(width: AppSpace.sm),
                           Padding(
                             padding: const EdgeInsets.only(top: 3),
-                            child: playing
-                                ? PlayingBars(
-                                    size: 16,
-                                    color: isAsk ? p.primary : p.ink,
-                                  )
-                                : Icon(
-                                    Icons.volume_up_rounded,
-                                    size: 16,
-                                    color: isAsk ? p.inkMuted : p.primary,
-                                  ),
+                            child: AnimatedSwitcher(
+                              duration: AppMotion.fast,
+                              child: SpeechPlaybackStateIcon(
+                                key: ValueKey<SpeechPlaybackVisual>(visual),
+                                visual: visual,
+                                size: 16,
+                                color: active
+                                    ? (isAsk ? p.primary : p.ink)
+                                    : (isAsk ? p.inkMuted : p.primary),
+                              ),
+                            ),
                           ),
                         ],
                       ),
                     ),
                   ],
+                ),
                 ),
               ),
             ),

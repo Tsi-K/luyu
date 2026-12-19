@@ -141,14 +141,12 @@ class AppSideRail extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpace.md),
-        for (int i = 0; i < items.length; i++) ...<Widget>[
-          _SideRailItem(
-            item: items[i],
-            active: i == currentIndex,
-            onTap: () => onSelect(i),
-          ),
-          const SizedBox(height: AppSpace.xs),
-        ],
+        _RailItems(
+          items: items,
+          currentIndex: currentIndex,
+          onSelect: onSelect,
+          collapsed: false,
+        ),
         const Spacer(),
         _RailNote(compact: false),
         const SizedBox(height: AppSpace.md),
@@ -177,15 +175,12 @@ class AppSideRail extends StatelessWidget {
           onToggle: onToggle ?? () {},
         ),
         const SizedBox(height: AppSpace.lg),
-        for (int i = 0; i < items.length; i++) ...<Widget>[
-          _SideRailItem(
-            item: items[i],
-            active: i == currentIndex,
-            onTap: () => onSelect(i),
-            collapsed: true,
-          ),
-          const SizedBox(height: AppSpace.xs),
-        ],
+        _RailItems(
+          items: items,
+          currentIndex: currentIndex,
+          onSelect: onSelect,
+          collapsed: true,
+        ),
         const Spacer(),
         _RailNote(compact: true),
       ],
@@ -297,108 +292,222 @@ class _RailNote extends StatelessWidget {
   }
 }
 
-class _SideRailItem extends StatelessWidget {
+/// 侧栏导航项 + 独立高亮层：切换标签时高亮块沿纵向平滑移动，而不是
+/// 每个项目各自淡入淡出。每项固定 48 高、4 间距，收起 / 展开共用同一
+/// 套坐标，折叠时只改变宽度。
+class _RailItems extends StatelessWidget {
+  const _RailItems({
+    required this.items,
+    required this.currentIndex,
+    required this.onSelect,
+    required this.collapsed,
+  });
+
+  static const double _itemHeight = 48;
+  static const double _gap = AppSpace.xs;
+
+  final List<AppNavItem> items;
+  final int currentIndex;
+  final ValueChanged<int> onSelect;
+  final bool collapsed;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final Duration motion = AppMotion.resolve(context, AppMotion.slow);
+    final int safeIndex =
+        currentIndex.clamp(0, items.isEmpty ? 0 : items.length - 1);
+    final double stride = _itemHeight + _gap;
+    final double height = items.isEmpty
+        ? 0
+        : items.length * _itemHeight + (items.length - 1) * _gap;
+    return SizedBox(
+      height: height,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          AnimatedPositioned(
+            duration: motion,
+            curve: AppMotion.emphasized,
+            left: 0,
+            right: 0,
+            top: safeIndex * stride,
+            height: _itemHeight,
+            child: DecoratedBox(
+              key: const ValueKey<String>('sideRail.highlight'),
+              decoration: BoxDecoration(
+                color: p.primarySoft,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(
+                  color: fade(p.primary, p.isDark ? 0.32 : 0.14),
+                  width: AppStroke.hair,
+                ),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: fade(p.primary, p.isDark ? 0.18 : 0.07),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          for (int i = 0; i < items.length; i++)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: i * stride,
+              height: _itemHeight,
+              child: _SideRailItem(
+                index: i,
+                item: items[i],
+                active: i == currentIndex,
+                onTap: () => onSelect(i),
+                collapsed: collapsed,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SideRailItem extends StatefulWidget {
   const _SideRailItem({
+    required this.index,
     required this.item,
     required this.active,
     required this.onTap,
     this.collapsed = false,
   });
 
+  final int index;
   final AppNavItem item;
   final bool active;
   final VoidCallback onTap;
   final bool collapsed;
 
   @override
+  State<_SideRailItem> createState() => _SideRailItemState();
+}
+
+class _SideRailItemState extends State<_SideRailItem> {
+  bool _hovered = false;
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    if (collapsed) {
-      return Semantics(
-        button: true,
-        selected: active,
-        label: item.label,
-        child: Tooltip(
-          message: item.label,
-          excludeFromSemantics: true,
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              splashColor: fade(p.primary, 0.06),
-              highlightColor: fade(p.primary, 0.03),
-              focusColor: Colors.transparent,
-              child: AnimatedContainer(
-                duration: AppMotion.base,
-                curve: AppMotion.enter,
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: active ? p.primarySoft : Colors.transparent,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: Icon(
-                  active ? item.activeIcon : item.icon,
-                  size: 22,
-                  color: active ? p.primary : p.inkMuted,
+    final bool active = widget.active;
+    final bool collapsed = widget.collapsed;
+    final bool emphasize = active || _hovered;
+    final Duration motion = AppMotion.resolve(context, AppMotion.fast);
+    final Widget icon = AnimatedSwitcher(
+      duration: motion,
+      switchInCurve: AppMotion.enter,
+      transitionBuilder: (Widget child, Animation<double> animation) {
+        return FadeTransition(
+          opacity: animation,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.88, end: 1).animate(animation),
+            child: child,
+          ),
+        );
+      },
+      child: Icon(
+        active ? widget.item.activeIcon : widget.item.icon,
+        key: ValueKey<String>(
+          'sideRail.icon.${widget.index}.${active ? 'on' : 'off'}',
+        ),
+        size: collapsed ? 22 : 20,
+        color: emphasize ? p.primary : p.inkMuted,
+      ),
+    );
+    final Widget content = collapsed
+        ? Center(child: icon)
+        : Row(
+            children: <Widget>[
+              icon,
+              const SizedBox(width: AppSpace.md),
+              Expanded(
+                child: AnimatedDefaultTextStyle(
+                  duration: motion,
+                  curve: AppMotion.enter,
+                  style: (context.tt.labelLarge ?? const TextStyle()).copyWith(
+                    color: active
+                        ? p.primary
+                        : (_hovered ? p.ink : p.inkSecondary),
+                    fontWeight: emphasize ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                  child: Text(widget.item.label),
                 ),
               ),
-            ),
-          ),
-        ),
-      );
-    }
+              AnimatedScale(
+                scale: active ? 1 : 0,
+                duration: motion,
+                curve: AppMotion.enter,
+                child: Container(
+                  width: 5,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: p.primary,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ],
+          );
     return Semantics(
       button: true,
       selected: active,
-      label: item.label,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          splashColor: fade(p.primary, 0.06),
-          highlightColor: fade(p.primary, 0.03),
-          focusColor: Colors.transparent,
-          child: AnimatedContainer(
-            duration: AppMotion.base,
-            curve: AppMotion.enter,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpace.md,
-              vertical: AppSpace.md,
-            ),
-            decoration: BoxDecoration(
-              color: active ? p.primarySoft : Colors.transparent,
+      label: widget.item.label,
+      child: Tooltip(
+        message: widget.item.label,
+        excludeFromSemantics: true,
+        waitDuration: const Duration(milliseconds: 500),
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() {
+            _hovered = false;
+            _pressed = false;
+          }),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              key: ValueKey<String>('sideRail.item.${widget.index}'),
+              onTap: widget.onTap,
+              onHighlightChanged: (bool value) =>
+                  setState(() => _pressed = value),
               borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            child: Row(
-              children: <Widget>[
-                Icon(
-                  active ? item.activeIcon : item.icon,
-                  size: 20,
-                  color: active ? p.primary : p.inkMuted,
+              splashColor: fade(p.primary, 0.07),
+              highlightColor: fade(p.primary, 0.04),
+              focusColor: Colors.transparent,
+              hoverColor: Colors.transparent,
+              child: AnimatedContainer(
+                key: ValueKey<String>('sideRail.surface.${widget.index}'),
+                duration: motion,
+                curve: AppMotion.enter,
+                padding: collapsed
+                    ? EdgeInsets.zero
+                    : const EdgeInsets.symmetric(horizontal: AppSpace.md),
+                decoration: BoxDecoration(
+                  color: active
+                      ? Colors.transparent
+                      : _hovered
+                          ? fade(p.primary, p.isDark ? 0.11 : 0.06)
+                          : Colors.transparent,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                const SizedBox(width: AppSpace.md),
-                Expanded(
-                  child: Text(
-                    item.label,
-                    style: context.tt.labelLarge?.copyWith(
-                      color: active ? p.primary : p.inkSecondary,
-                      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                    ),
-                  ),
+                child: AnimatedScale(
+                  scale: _pressed ? 0.97 : (_hovered && !active ? 1.015 : 1.0),
+                  alignment:
+                      collapsed ? Alignment.center : Alignment.centerLeft,
+                  duration: motion,
+                  curve: AppMotion.enter,
+                  child: content,
                 ),
-                if (active)
-                  Container(
-                    width: 5,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: p.primary,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-              ],
+              ),
             ),
           ),
         ),

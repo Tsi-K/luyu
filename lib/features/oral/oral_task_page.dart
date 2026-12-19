@@ -371,6 +371,7 @@ class _PracticePanelState extends State<_PracticePanel> {
   Timer? _ticker;
   int _elapsed = 0;
   RecorderPort? _recorder;
+  SpeechPlayer? _speech;
   RecognizerPort? _recognizer;
   StreamSubscription<RecorderState>? _sub;
   String _transcript = '';
@@ -398,6 +399,7 @@ class _PracticePanelState extends State<_PracticePanel> {
     }
     final AudioScope scope = AudioScope.of(context);
     _recorder = scope.recorder;
+    _speech = scope.player;
     _recognizer = scope.recognizer;
     _sub = _recorder!.state.listen((RecorderState state) {
       if (!mounted) {
@@ -505,6 +507,13 @@ class _PracticePanelState extends State<_PracticePanel> {
       return;
     }
     if (session != _session) {
+      return;
+    }
+    // 开始录音前先停掉任何示范音（包括暂停中的会话）。
+    try {
+      await _speech?.stop();
+    } on Object {}
+    if (!mounted || session != _session) {
       return;
     }
     setState(() {

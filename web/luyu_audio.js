@@ -117,6 +117,8 @@
    * Dart 侧用它来开关「播放中」动效。 */
   function tts(text, rate) {
     if (!('speechSynthesis' in window)) return Promise.resolve(false);
+    stopTts();
+    stopAsset();
     return new Promise(function (resolve) {
       var done = false;
       var finish = function (ok) {
@@ -137,8 +139,20 @@
   }
 
   function stopTts() {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     if (ttsFinish) ttsFinish(false);
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
+
+  function pauseTts() {
+    if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+      try { window.speechSynthesis.pause(); } catch (err) {}
+    }
+  }
+
+  function resumeTts() {
+    if ('speechSynthesis' in window && window.speechSynthesis.paused) {
+      try { window.speechSynthesis.resume(); } catch (err) {}
+    }
   }
 
   /* 播放一条 assets/audio 下的示范音（media.json 登记过的 mp3）。
@@ -146,14 +160,41 @@
    * 返回 Promise<boolean>：解码失败 / 浏览器拦截自动播放时为 false，
    * Dart 侧会回退到 TTS。 */
   var assetAudio = null;
+  var assetFinish = null;
 
   function stopAsset() {
+    if (assetAudio) {
+      try {
+        assetAudio.pause();
+        assetAudio.currentTime = 0;
+      } catch (err) {}
+      assetAudio = null;
+    }
+    if (assetFinish) assetFinish(false);
+  }
+
+  function pauseAsset() {
     if (!assetAudio) return;
+    try { assetAudio.pause(); } catch (err) {}
+  }
+
+  function resumeAsset() {
+    if (!assetAudio) return;
+    var audio = assetAudio;
+    var started;
     try {
-      assetAudio.pause();
-      assetAudio.currentTime = 0;
-    } catch (err) {}
-    assetAudio = null;
+      started = audio.play();
+    } catch (err) {
+      if (assetAudio === audio) assetAudio = null;
+      if (assetFinish) assetFinish(false);
+      return;
+    }
+    if (started && typeof started.catch === 'function') {
+      started.catch(function () {
+        if (assetAudio === audio) assetAudio = null;
+        if (assetFinish) assetFinish(false);
+      });
+    }
   }
 
   function playUrl(url) {
@@ -161,21 +202,29 @@
     stopAsset();
     if (!window.Audio) return Promise.resolve(false);
     return new Promise(function (resolve) {
+      var done = false;
+      var finish = function (ok) {
+        if (done) return;
+        done = true;
+        if (assetFinish === finish) assetFinish = null;
+        resolve(ok);
+      };
+      assetFinish = finish;
       var audio = new Audio(String(url));
       assetAudio = audio;
       audio.onended = function () {
         if (assetAudio === audio) assetAudio = null;
-        resolve(true);
+        finish(true);
       };
       audio.onerror = function () {
         if (assetAudio === audio) assetAudio = null;
-        resolve(false);
+        finish(false);
       };
       var started = audio.play();
       if (started && typeof started.then === 'function') {
         started.catch(function () {
           if (assetAudio === audio) assetAudio = null;
-          resolve(false);
+          finish(false);
         });
       }
     });
@@ -310,8 +359,12 @@
     stopBlob: stopBlob,
     tts: tts,
     stopTts: stopTts,
+    pauseTts: pauseTts,
+    resumeTts: resumeTts,
     playUrl: playUrl,
     stopAsset: stopAsset,
+    pauseAsset: pauseAsset,
+    resumeAsset: resumeAsset,
     startPcm: startPcm,
     stopPcm: stopPcm,
     supported: {
