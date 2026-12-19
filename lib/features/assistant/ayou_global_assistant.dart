@@ -191,11 +191,26 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    final LogicalKeyboardKey key = event.logicalKey;
+    final bool isDockActionKey = key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter ||
+        key == LogicalKeyboardKey.space ||
+        key == LogicalKeyboardKey.keyC ||
+        key == LogicalKeyboardKey.escape ||
+        key == LogicalKeyboardKey.arrowLeft ||
+        key == LogicalKeyboardKey.arrowRight ||
+        key == LogicalKeyboardKey.arrowUp ||
+        key == LogicalKeyboardKey.arrowDown;
+    if (!isDockActionKey) {
+      // Ctrl / Alt / Shift / Meta 等修饰键、系统快捷键不是“键盘导航到浮标”：
+      // 不能因此清掉指针来源标记或画出焦点环，否则按住 Ctrl / Alt 就会在
+      // Windows 深色主题下闪出白色圆环。
+      return KeyEventResult.ignored;
+    }
     if (_focusRequestedByPointer) {
       _focusRequestedByPointer = false;
       _syncFocusVisual();
     }
-    final LogicalKeyboardKey key = event.logicalKey;
     final AyouAssistantController c = widget.controller;
     if (key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter ||

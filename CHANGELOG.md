@@ -1,5 +1,11 @@
 # 更新日志
 
+## v0.8.9 — 主页卡片点击反馈与 Windows Ctrl / Alt 阿游白环修复（2026-12-19）
+
+- **主页卡片点击反馈**：今日卡（`_TodayHeroCard`）与通关卡（`_AcademyHomeCard`）改为 `Material + Ink/InkWell`，加入悬停放大（1.004× / 1.003×）、按下缩回（0.992×）、更明显的涟漪 / 高亮与指针忙碌态；按下态由 `Listener` 当帧驱动，不等待 Tap 判定。点击整卡、右上箭头、行动行与右侧箭头圆钮均有同一套反馈并进入对应页面。两个胶囊从 `GestureDetector` 改为独立 `InkWell + _TapPulse`（按下 0.97×、涟漪、悬停、`StadiumBorder`、按钮语义）；`home.shiftDeskLink` 仍进双线通关图，`home.academyOverview` 仍进通关总览 / 错题本，互不误触。新增 `test/features/home_card_feedback_test.dart` 验证箭头悬停 / 按下 / 松开导航和两个胶囊各自目标页。
+- **Windows Ctrl / Alt 白环根因修复**：0.8.7 的阿游焦点环在深色主题为近白色；`_onDockKey` 原先在识别按键前清掉 `_focusRequestedByPointer`，所以鼠标点过阿游后按 Ctrl / Alt / Shift 等修饰键就会误显示白环。现在只有 Enter、Space、C、Escape、方向键等浮标操作 / 导航键才清除指针来源；修饰键与其它系统键直接忽略。鼠标点按后按 Ctrl / Alt 无环，真正方向键操作后仍显示中性细环，再指针按下立即隐藏；`ayou_global_assistant_test.dart` 增加 CtrlLeft / AltLeft 回归步骤。
+- **版本 / 验证 / 文档**：`0.8.9+35`、`AppMeta.version=0.8.9`；`flutter analyze --no-fatal-infos` 无问题；全量 `flutter test --no-pub` **481 passed / 1 skipped / 0 failed**；Web release 构建成功。更新 README，新增 [v0.8.9 发布说明](docs/release-notes-v0.8.9.md)。
+
 ## v0.8.8 — 键盘白框 / 双下划线、头像切标签、神经示范音、界面三语与答句切换（2026-12-19）
 
 - **Ctrl / Alt 白框**：Flutter 键盘高亮模式会让已聚焦的 `InkWell` 叠默认 `focusColor`（深色主题 12% 白）。`AppTheme` 统一将 `focusColor` 设为透明，侧栏导航项、底部导航与折叠按钮显式透明焦点色；悬停 / 按下反馈与语义保留。测试断言主题与导航项样式不再出现白块。

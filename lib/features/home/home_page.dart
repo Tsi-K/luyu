@@ -664,14 +664,24 @@ class _GreetingBlock extends StatelessWidget {
 }
 
 /// 今日开口一句：深色焦点卡，挑一句还没学过的表达，直接从「听」进入跟读。
-class _TodayHeroCard extends StatelessWidget {
+class _TodayHeroCard extends StatefulWidget {
   const _TodayHeroCard({required this.item, required this.groupTitle});
 
   final ContentItem item;
   final String groupTitle;
 
   @override
+  State<_TodayHeroCard> createState() => _TodayHeroCardState();
+}
+
+class _TodayHeroCardState extends State<_TodayHeroCard> {
+  bool _hovered = false;
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
+    final ContentItem item = widget.item;
+    final String groupTitle = widget.groupTitle;
     final AppPalette p = context.palette;
     final Color fg = p.isDark ? p.ink : p.onPrimary;
     final Color top = p.isDark ? p.primarySoft : p.primary;
@@ -681,202 +691,238 @@ class _TodayHeroCard extends StatelessWidget {
       AppLanguage.en => item.text.en.isNotEmpty ? item.text.en : item.text.ms,
       AppLanguage.ms => item.text.ms.isNotEmpty ? item.text.ms : item.text.en,
     };
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.xl),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: <Color>[top, bottom],
-          ),
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () => Routes.openExpression(context, item),
-            splashColor: fade(fg, 0.10),
-            highlightColor: fade(fg, 0.05),
-            child: Stack(
-              children: <Widget>[
-                Positioned(
-                  right: -54,
-                  top: -70,
-                  child: IgnorePointer(
-                    child: Container(
-                      width: 200,
-                      height: 200,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: fade(fg, 0.06),
+    return Listener(
+      onPointerDown: (_) {
+        if (!_pressed) {
+          setState(() => _pressed = true);
+        }
+      },
+      onPointerUp: (_) {
+        if (_pressed) {
+          setState(() => _pressed = false);
+        }
+      },
+      onPointerCancel: (_) {
+        if (_pressed) {
+          setState(() => _pressed = false);
+        }
+      },
+      child: AnimatedScale(
+        key: const ValueKey<String>('home.todayCard'),
+        scale: _pressed ? 0.992 : (_hovered ? 1.004 : 1.0),
+        duration: const Duration(milliseconds: 90),
+        curve: Curves.easeOut,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: <Color>[top, bottom],
+              ),
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => Routes.openExpression(context, item),
+                onHover: (bool value) {
+                  if (_hovered != value) {
+                    setState(() => _hovered = value);
+                  }
+                },
+                onHighlightChanged: (bool value) {
+                  if (_pressed != value) {
+                    setState(() => _pressed = value);
+                  }
+                },
+                focusColor: Colors.transparent,
+                hoverColor: fade(fg, 0.07),
+                splashColor: fade(fg, 0.20),
+                highlightColor: fade(fg, 0.10),
+                child: Stack(
+                  children: <Widget>[
+                    Positioned(
+                      right: -54,
+                      top: -70,
+                      child: IgnorePointer(
+                        child: Container(
+                          width: 200,
+                          height: 200,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: fade(fg, 0.06),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                Positioned(
-                  left: -36,
-                  bottom: -78,
-                  child: IgnorePointer(
-                    child: Container(
-                      width: 160,
-                      height: 160,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: fade(fg, 0.08), width: 1.2),
+                    Positioned(
+                      left: -36,
+                      bottom: -78,
+                      child: IgnorePointer(
+                        child: Container(
+                          width: 160,
+                          height: 160,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border:
+                                Border.all(color: fade(fg, 0.08), width: 1.2),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                Positioned(
-                  right: 12,
-                  top: -30,
-                  child: IgnorePointer(
-                    child: Text(
-                      '“',
-                      style: TextStyle(
-                        fontSize: 132,
-                        height: 1,
-                        fontWeight: FontWeight.w700,
-                        color: fade(fg, 0.10),
+                    Positioned(
+                      right: 12,
+                      top: -30,
+                      child: IgnorePointer(
+                        child: Text(
+                          '“',
+                          style: TextStyle(
+                            fontSize: 132,
+                            height: 1,
+                            fontWeight: FontWeight.w700,
+                            color: fade(fg, 0.10),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpace.xl,
-                    AppSpace.xl,
-                    AppSpace.xl,
-                    AppSpace.lg,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Row(
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpace.xl,
+                        AppSpace.xl,
+                        AppSpace.xl,
+                        AppSpace.lg,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: fade(fg, 0.14),
-                              borderRadius:
-                                  BorderRadius.circular(AppRadius.pill),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                Icon(
-                                  Icons.wb_sunny_outlined,
-                                  size: 14,
-                                  color: p.accent,
+                          Row(
+                            children: <Widget>[
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
                                 ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  context.t('home.todayLine'),
-                                  style: context.tt.labelSmall?.copyWith(
-                                    color: fg,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: 0.4,
-                                  ),
+                                decoration: BoxDecoration(
+                                  color: fade(fg, 0.14),
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.pill),
                                 ),
-                              ],
-                            ),
-                          ),
-                          const Spacer(),
-                          Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: fade(fg, 0.12),
-                            ),
-                            child: Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 17,
-                              color: fg,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpace.xl),
-                      Text(
-                        item.text.zh,
-                        style: context.tt.displaySmall?.copyWith(
-                          color: fg,
-                          fontWeight: FontWeight.w600,
-                          height: 1.4,
-                          letterSpacing: 0.4,
-                        ),
-                      ),
-                      if (item.text.pinyin.isNotEmpty) ...<Widget>[
-                        const SizedBox(height: 6),
-                        Text(
-                          item.text.pinyin,
-                          style: context.tt.bodyMedium?.copyWith(
-                            color: fade(fg, 0.72),
-                            letterSpacing: 0.2,
-                          ),
-                        ),
-                      ],
-                      if (aux.isNotEmpty) ...<Widget>[
-                        const SizedBox(height: 4),
-                        Text(
-                          aux,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.tt.bodySmall?.copyWith(
-                            color: fade(fg, 0.80),
-                            height: 1.55,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: AppSpace.xl),
-                      Row(
-                        children: <Widget>[
-                          Icon(
-                            Icons.graphic_eq_rounded,
-                            size: 16,
-                            color: fade(fg, 0.72),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              context.t('home.todayLineHint'),
-                              style: context.tt.labelSmall?.copyWith(
-                                color: fade(fg, 0.68),
-                                height: 1.45,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    Icon(
+                                      Icons.wb_sunny_outlined,
+                                      size: 14,
+                                      color: p.accent,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      context.t('home.todayLine'),
+                                      style: context.tt.labelSmall?.copyWith(
+                                        color: fg,
+                                        fontWeight: FontWeight.w600,
+                                        letterSpacing: 0.4,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
+                              const Spacer(),
+                              Container(
+                                width: 32,
+                                height: 32,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: fade(fg, 0.12),
+                                ),
+                                child: Icon(
+                                  Icons.arrow_forward_rounded,
+                                  size: 17,
+                                  color: fg,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpace.xl),
+                          Text(
+                            item.text.zh,
+                            style: context.tt.displaySmall?.copyWith(
+                              color: fg,
+                              fontWeight: FontWeight.w600,
+                              height: 1.4,
+                              letterSpacing: 0.4,
                             ),
                           ),
-                          const SizedBox(width: AppSpace.sm),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: fade(fg, 0.12),
-                              borderRadius:
-                                  BorderRadius.circular(AppRadius.pill),
-                              border: Border.all(color: fade(fg, 0.16)),
-                            ),
-                            child: Text(
-                              groupTitle,
-                              style: context.tt.labelSmall?.copyWith(
-                                color: fg,
-                                fontWeight: FontWeight.w600,
+                          if (item.text.pinyin.isNotEmpty) ...<Widget>[
+                            const SizedBox(height: 6),
+                            Text(
+                              item.text.pinyin,
+                              style: context.tt.bodyMedium?.copyWith(
+                                color: fade(fg, 0.72),
                                 letterSpacing: 0.2,
                               ),
                             ),
+                          ],
+                          if (aux.isNotEmpty) ...<Widget>[
+                            const SizedBox(height: 4),
+                            Text(
+                              aux,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.tt.bodySmall?.copyWith(
+                                color: fade(fg, 0.80),
+                                height: 1.55,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: AppSpace.xl),
+                          Row(
+                            children: <Widget>[
+                              Icon(
+                                Icons.graphic_eq_rounded,
+                                size: 16,
+                                color: fade(fg, 0.72),
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  context.t('home.todayLineHint'),
+                                  style: context.tt.labelSmall?.copyWith(
+                                    color: fade(fg, 0.68),
+                                    height: 1.45,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: AppSpace.sm),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: fade(fg, 0.12),
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.pill),
+                                  border: Border.all(color: fade(fg, 0.16)),
+                                ),
+                                child: Text(
+                                  groupTitle,
+                                  style: context.tt.labelSmall?.copyWith(
+                                    color: fg,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 0.2,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -1143,13 +1189,22 @@ class _DialogueMiniCard extends StatelessWidget {
 
 /// 首页的「南洋通关 · 阿游伴学」入口：深色票根卡。
 /// 整张卡直接进入当前推荐关卡；下方小按钮进入双线通关图（交班台）。
-class _AcademyHomeCard extends StatelessWidget {
+class _AcademyHomeCard extends StatefulWidget {
   const _AcademyHomeCard({required this.roleName});
 
   final String roleName;
 
   @override
+  State<_AcademyHomeCard> createState() => _AcademyHomeCardState();
+}
+
+class _AcademyHomeCardState extends State<_AcademyHomeCard> {
+  bool _hovered = false;
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
+    final String roleName = widget.roleName;
     final AppPalette p = context.palette;
     return ListenableBuilder(
       listenable: context.academy,
@@ -1177,207 +1232,252 @@ class _AcademyHomeCard extends StatelessWidget {
             : (stage == null
                 ? '回访这一关'
                 : '${stage.kind.label} · ${stage.title} · 约 2 分钟');
-        return GestureDetector(
-          key: const ValueKey<String>('home.shiftCard'),
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            if (node != null && stage != null) {
-              Routes.openStage(context, node, stage);
-            } else if (node != null) {
-              Routes.openJourneyNode(context, node);
-            } else {
-              Routes.openAcademy(context);
+        return Listener(
+          onPointerDown: (_) {
+            if (!_pressed) {
+              setState(() => _pressed = true);
             }
           },
-          child: Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: <Color>[bg1, bg2],
+          onPointerUp: (_) {
+            if (_pressed) {
+              setState(() => _pressed = false);
+            }
+          },
+          onPointerCancel: (_) {
+            if (_pressed) {
+              setState(() => _pressed = false);
+            }
+          },
+          child: AnimatedScale(
+            key: const ValueKey<String>('home.shiftCardScale'),
+            scale: _pressed ? 0.992 : (_hovered ? 1.003 : 1.0),
+            duration: const Duration(milliseconds: 90),
+            curve: Curves.easeOut,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+                boxShadow: AppShadow.of(context, level: 2),
               ),
-              boxShadow: AppShadow.of(context, level: 2),
-            ),
-            child: Stack(
-              children: <Widget>[
-                Positioned(
-                  right: -34,
-                  top: -44,
-                  child: Container(
-                    width: 170,
-                    height: 170,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+                child: Material(
+                  color: Colors.transparent,
+                  child: Ink(
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: fade(fg, 0.09),
-                        width: 24,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: <Color>[bg1, bg2],
                       ),
                     ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(AppSpace.xl),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Wrap(
-                        spacing: AppSpace.sm,
-                        runSpacing: AppSpace.xs,
-                        crossAxisAlignment: WrapCrossAlignment.center,
+                    child: InkWell(
+                      key: const ValueKey<String>('home.shiftCard'),
+                      onTap: () {
+                        if (node != null && stage != null) {
+                          Routes.openStage(context, node, stage);
+                        } else if (node != null) {
+                          Routes.openJourneyNode(context, node);
+                        } else {
+                          Routes.openAcademy(context);
+                        }
+                      },
+                      onHover: (bool value) {
+                        if (_hovered != value) {
+                          setState(() => _hovered = value);
+                        }
+                      },
+                      onHighlightChanged: (bool value) {
+                        if (_pressed != value) {
+                          setState(() => _pressed = value);
+                        }
+                      },
+                      focusColor: Colors.transparent,
+                      hoverColor: fade(fg, 0.06),
+                      splashColor: fade(fg, 0.18),
+                      highlightColor: fade(fg, 0.09),
+                      child: Stack(
                         children: <Widget>[
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
+                          Positioned(
+                            right: -34,
+                            top: -44,
+                            child: Container(
+                              width: 170,
+                              height: 170,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: fade(fg, 0.09),
+                                  width: 24,
+                                ),
+                              ),
                             ),
-                            decoration: BoxDecoration(
-                              color: fade(p.accent, 0.22),
-                              borderRadius:
-                                  BorderRadius.circular(AppRadius.pill),
-                              border: Border.all(color: fade(p.accent, 0.45)),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(AppSpace.xl),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
-                                Icon(Icons.explore_rounded,
-                                    size: 14, color: p.accent),
-                                const SizedBox(width: 4),
+                                Wrap(
+                                  spacing: AppSpace.sm,
+                                  runSpacing: AppSpace.xs,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: <Widget>[
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: fade(p.accent, 0.22),
+                                        borderRadius: BorderRadius.circular(
+                                            AppRadius.pill),
+                                        border: Border.all(
+                                            color: fade(p.accent, 0.45)),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: <Widget>[
+                                          Icon(Icons.explore_rounded,
+                                              size: 14, color: p.accent),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            '南洋通关 · 阿游伴学',
+                                            style:
+                                                context.tt.labelSmall?.copyWith(
+                                              color: p.accent,
+                                              fontWeight: FontWeight.w700,
+                                              letterSpacing: 0.6,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Text(
+                                      '连续 ${academy.streakDays} 天 · ${academy.totalStars}★ · $roleName',
+                                      style: context.tt.labelSmall?.copyWith(
+                                        color: fade(fg, 0.78),
+                                        fontWeight: FontWeight.w600,
+                                        letterSpacing: 0.3,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: AppSpace.lg),
                                 Text(
-                                  '南洋通关 · 阿游伴学',
-                                  style: context.tt.labelSmall?.copyWith(
-                                    color: p.accent,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.6,
+                                  headline,
+                                  style: context.tt.displaySmall?.copyWith(
+                                    color: fg,
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.25,
                                   ),
+                                ),
+                                const SizedBox(height: AppSpace.sm),
+                                Text(
+                                  hook,
+                                  style: context.tt.bodyLarge?.copyWith(
+                                    color: fade(fg, 0.9),
+                                    height: 1.6,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpace.sm),
+                                Text(
+                                  detail,
+                                  style: context.tt.bodySmall?.copyWith(
+                                    color: fade(fg, 0.72),
+                                    height: 1.6,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpace.lg),
+                                Row(
+                                  children: <Widget>[
+                                    Icon(
+                                      stage == null
+                                          ? Icons.auto_awesome_rounded
+                                          : Icons.play_circle_outline_rounded,
+                                      size: 18,
+                                      color: fade(fg, 0.8),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        action,
+                                        style: context.tt.labelMedium?.copyWith(
+                                          color: fade(fg, 0.86),
+                                          fontWeight: FontWeight.w500,
+                                          height: 1.45,
+                                        ),
+                                      ),
+                                    ),
+                                    if (due > 0) ...<Widget>[
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 9, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: fade(p.accent, 0.2),
+                                          borderRadius: BorderRadius.circular(
+                                              AppRadius.pill),
+                                        ),
+                                        child: Text(
+                                          '到期回炉 $due 题',
+                                          style:
+                                              context.tt.labelSmall?.copyWith(
+                                            color: p.accent,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: AppSpace.sm),
+                                    ],
+                                    Container(
+                                      width: 36,
+                                      height: 36,
+                                      decoration: BoxDecoration(
+                                        color: fade(p.accent, 0.95),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Icon(
+                                        Icons.arrow_forward_rounded,
+                                        size: 19,
+                                        color: p.onAccent,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: AppSpace.md),
+                                Wrap(
+                                  spacing: AppSpace.sm,
+                                  runSpacing: AppSpace.sm,
+                                  children: <Widget>[
+                                    _homeChip(
+                                      context,
+                                      fg,
+                                      Icons.grid_view_rounded,
+                                      '打开双线通关图 · 八岗五站',
+                                      key: const ValueKey<String>(
+                                          'home.shiftDeskLink'),
+                                      onTap: () =>
+                                          Routes.openShiftDesk(context),
+                                    ),
+                                    _homeChip(
+                                      context,
+                                      fg,
+                                      Icons.auto_graph_rounded,
+                                      '学习总览与错题本',
+                                      key: const ValueKey<String>(
+                                          'home.academyOverview'),
+                                      onTap: () => Routes.openAcademy(context),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
                           ),
-                          Text(
-                            '连续 ${academy.streakDays} 天 · ${academy.totalStars}★ · $roleName',
-                            style: context.tt.labelSmall?.copyWith(
-                              color: fade(fg, 0.78),
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.3,
-                            ),
-                          ),
                         ],
                       ),
-                      const SizedBox(height: AppSpace.lg),
-                      Text(
-                        headline,
-                        style: context.tt.displaySmall?.copyWith(
-                          color: fg,
-                          fontWeight: FontWeight.w600,
-                          height: 1.25,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpace.sm),
-                      Text(
-                        hook,
-                        style: context.tt.bodyLarge?.copyWith(
-                          color: fade(fg, 0.9),
-                          height: 1.6,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpace.sm),
-                      Text(
-                        detail,
-                        style: context.tt.bodySmall?.copyWith(
-                          color: fade(fg, 0.72),
-                          height: 1.6,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpace.lg),
-                      Row(
-                        children: <Widget>[
-                          Icon(
-                            stage == null
-                                ? Icons.auto_awesome_rounded
-                                : Icons.play_circle_outline_rounded,
-                            size: 18,
-                            color: fade(fg, 0.8),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              action,
-                              style: context.tt.labelMedium?.copyWith(
-                                color: fade(fg, 0.86),
-                                fontWeight: FontWeight.w500,
-                                height: 1.45,
-                              ),
-                            ),
-                          ),
-                          if (due > 0) ...<Widget>[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 9, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: fade(p.accent, 0.2),
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.pill),
-                              ),
-                              child: Text(
-                                '到期回炉 $due 题',
-                                style: context.tt.labelSmall?.copyWith(
-                                  color: p.accent,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: AppSpace.sm),
-                          ],
-                          Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              color: fade(p.accent, 0.95),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 19,
-                              color: p.onAccent,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpace.md),
-                      Wrap(
-                        spacing: AppSpace.sm,
-                        runSpacing: AppSpace.sm,
-                        children: <Widget>[
-                          GestureDetector(
-                            key: const ValueKey<String>('home.shiftDeskLink'),
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => Routes.openShiftDesk(context),
-                            child: _homeChip(
-                              context,
-                              fg,
-                              Icons.grid_view_rounded,
-                              '打开双线通关图 · 八岗五站',
-                            ),
-                          ),
-                          GestureDetector(
-                            key: const ValueKey<String>('home.academyOverview'),
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => Routes.openAcademy(context),
-                            child: _homeChip(
-                              context,
-                              fg,
-                              Icons.auto_graph_rounded,
-                              '学习总览与错题本',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ],
+              ),
             ),
           ),
         );
@@ -1389,33 +1489,93 @@ class _AcademyHomeCard extends StatelessWidget {
     BuildContext context,
     Color fg,
     IconData icon,
-    String label,
-  ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: fade(fg, 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: fade(fg, 0.2)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(icon, size: 14, color: fade(fg, 0.9)),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              label,
-              style: context.tt.labelSmall?.copyWith(
-                color: fade(fg, 0.9),
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.3,
+    String label, {
+    required Key key,
+    required VoidCallback onTap,
+  }) {
+    return _TapPulse(
+      child: Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          type: MaterialType.transparency,
+          child: Ink(
+            decoration: BoxDecoration(
+              color: fade(fg, 0.08),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              border: Border.all(color: fade(fg, 0.2)),
+            ),
+            child: InkWell(
+              key: key,
+              onTap: onTap,
+              customBorder: const StadiumBorder(),
+              focusColor: Colors.transparent,
+              hoverColor: fade(fg, 0.10),
+              splashColor: fade(fg, 0.20),
+              highlightColor: fade(fg, 0.12),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(icon, size: 14, color: fade(fg, 0.9)),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: context.tt.labelSmall?.copyWith(
+                          color: fade(fg, 0.9),
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    Icon(Icons.chevron_right_rounded,
+                        size: 16, color: fade(fg, 0.85)),
+                  ],
+                ),
               ),
             ),
           ),
-          const SizedBox(width: 2),
-          Icon(Icons.chevron_right_rounded, size: 16, color: fade(fg, 0.85)),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 给按钮类点击区加一层即时的按压缩放：不依赖长按判定，鼠标 / 手指按下
+/// 的同一帧就能看到反馈；内部仍由 InkWell 负责涟漪与动作。
+class _TapPulse extends StatefulWidget {
+  const _TapPulse({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_TapPulse> createState() => _TapPulseState();
+}
+
+class _TapPulseState extends State<_TapPulse> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed != value) {
+      setState(() => _pressed = value);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: (_) => _setPressed(true),
+      onPointerUp: (_) => _setPressed(false),
+      onPointerCancel: (_) => _setPressed(false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.97 : 1.0,
+        duration: const Duration(milliseconds: 90),
+        curve: Curves.easeOut,
+        child: widget.child,
       ),
     );
   }

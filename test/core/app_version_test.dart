@@ -26,12 +26,12 @@ void main() {
     expect(int.parse(match.group(2)!), greaterThan(0));
   });
 
-  test('0.8.8 修复键盘白框、头像切标签、神经语音、外文提示与答句切换的版本为 0.8.8+34', () {
+  test('0.8.9 主页卡片点击反馈与 Windows Ctrl/Alt 白环修复的版本为 0.8.9+35', () {
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(
-      RegExp(r'^version:\s*0\.8\.8\+34\s*$', multiLine: true).hasMatch(pubspec),
+      RegExp(r'^version:\s*0\.8\.9\+35\s*$', multiLine: true).hasMatch(pubspec),
       isTrue,
     );
-    expect(AppMeta.version, '0.8.8');
+    expect(AppMeta.version, '0.8.9');
   });
 }

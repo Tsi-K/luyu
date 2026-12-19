@@ -631,6 +631,17 @@ void main() {
       reason: 'Windows 桌面的传统高亮模式也不能在被鼠标点过后常驻描边',
     );
 
+    // Windows：鼠标点过阿游后，只按 Ctrl / Alt 等修饰键不能触发白环。
+    await tester.sendKeyEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.altLeft);
+    await tester.pump();
+    expect(
+      ring,
+      findsNothing,
+      reason: '单击 Ctrl / Alt 只是修饰键，不能把指针焦点变成键盘焦点环',
+    );
+
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pump();
     expect(ring, findsOneWidget);
