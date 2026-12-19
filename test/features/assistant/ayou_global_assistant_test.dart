@@ -10,6 +10,7 @@ import 'package:luyu/content/content_repository.dart';
 import 'package:luyu/core/app_language.dart';
 import 'package:luyu/core/app_scope.dart';
 import 'package:luyu/core/router.dart';
+import 'package:luyu/design/tokens.dart';
 import 'package:luyu/features/academy/stage_player_page.dart';
 import 'package:luyu/features/assistant/ayou_ai_service.dart';
 import 'package:luyu/features/assistant/ayou_assistant_controller.dart';
@@ -587,6 +588,73 @@ void main() {
     expect(badge().scale, 1.0);
     expect(badge().opacity, 1.0);
     expect(badge().highlight, isTrue);
+    await _disposeApp(tester);
+  });
+
+  testWidgets('触屏与桌面鼠标点按阿游不显示焦点环；键盘操作才显示中性描边', (
+    WidgetTester tester,
+  ) async {
+    final _FakeAiService fake = _FakeAiService();
+    addTearDown(fake.dispose);
+    final FocusHighlightStrategy previous =
+        FocusManager.instance.highlightStrategy;
+    addTearDown(() {
+      FocusManager.instance.highlightStrategy = previous;
+    });
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTouch;
+    await _pumpApp(tester, fake);
+    final Finder dock = find.byKey(_dockKey);
+    expect(dock, findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('ayou.dock.focusRing')),
+        findsNothing);
+
+    // Android / 触屏点按仍把焦点给浮窗（便于随后键盘操作），但不画蓝框。
+    await tester.tap(dock);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'ayou-dock');
+    expect(
+      find.byKey(const ValueKey<String>('ayou.dock.focusRing')),
+      findsNothing,
+      reason: '触屏点按后不能出现常驻的键盘焦点环',
+    );
+
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTraditional;
+    await tester.pump();
+    final Finder ring = find.byKey(
+      const ValueKey<String>('ayou.dock.focusRing'),
+    );
+    expect(
+      ring,
+      findsNothing,
+      reason: 'Windows 桌面的传统高亮模式也不能在被鼠标点过后常驻描边',
+    );
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(ring, findsOneWidget);
+    final Container ringBox = tester.widget<Container>(ring);
+    final Border ringBorder =
+        (ringBox.decoration! as BoxDecoration).border! as Border;
+    expect(
+      ringBorder.top.color,
+      tester.element(dock).palette.ink,
+      reason: '键盘焦点环使用中性描边，不再使用主题蓝色',
+    );
+
+    await tester.tap(dock);
+    await tester.pump();
+    expect(
+      ring,
+      findsNothing,
+      reason: '键盘操作后再次用鼠标/手指按下，焦点环应静默隐藏',
+    );
+
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTouch;
+    await tester.pump();
+    expect(ring, findsNothing);
     await _disposeApp(tester);
   });
 }

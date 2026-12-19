@@ -210,18 +210,22 @@ class _RailToggleButton extends StatelessWidget {
       onPressed: onToggle,
       iconSize: 20,
       padding: EdgeInsets.zero,
-      constraints: const BoxConstraints.tightFor(width: 44, height: 44),
       style: IconButton.styleFrom(
-        backgroundColor: p.primarySoft,
-        foregroundColor: p.primary,
+        // 低存在感：无底色的小号弱化图标，悬停才出现很轻的提示底。
+        backgroundColor: Colors.transparent,
+        foregroundColor: p.inkMuted,
+        hoverColor: fade(p.primary, 0.06),
+        highlightColor: fade(p.primary, 0.08),
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(32, 32),
+        fixedSize: const Size(32, 32),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
       ),
       icon: Icon(
-        collapsed
-            ? Icons.keyboard_double_arrow_right_rounded
-            : Icons.keyboard_double_arrow_left_rounded,
+        collapsed ? Icons.chevron_right_rounded : Icons.chevron_left_rounded,
       ),
     );
   }

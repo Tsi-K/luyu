@@ -26,12 +26,12 @@ void main() {
     expect(int.parse(match.group(2)!), greaterThan(0));
   });
 
-  test('0.8.6 三段版本、侧栏与阿游浮窗外观修复的版本为 0.8.6+32', () {
+  test('0.8.7 修复 Android 阿游焦点蓝框的版本为 0.8.7+33', () {
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(
-      RegExp(r'^version:\s*0\.8\.6\+32\s*$', multiLine: true).hasMatch(pubspec),
+      RegExp(r'^version:\s*0\.8\.7\+33\s*$', multiLine: true).hasMatch(pubspec),
       isTrue,
     );
-    expect(AppMeta.version, '0.8.6');
+    expect(AppMeta.version, '0.8.7');
   });
 }

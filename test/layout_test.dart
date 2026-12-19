@@ -182,7 +182,8 @@ void main() {
       findsOneWidget,
       reason: '主框架与 push 路由之上应常驻全局阿游浮标',
     );
-    expect(find.byKey(const ValueKey<String>('academy.mapLink')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('academy.mapLink')), findsOneWidget);
 
     // 从创新学习主场一步进入双线通关图，再返回 tab。
     await tester.tap(find.byKey(const ValueKey<String>('academy.mapLink')));
@@ -219,12 +220,12 @@ void main() {
     final double courseLeft = pageLeftFor(
       viewport,
       maxWidth: AppLayout.contentMaxWidth,
-      rail: false,
+      rail: expectRail,
     );
     expect(
       tester.getTopLeft(find.byType(AppTopBar)).dx,
-      moreOrLessEquals(0),
-      reason: '场景课作为独立页面推入时从屏幕左缘铺满',
+      moreOrLessEquals(expectRail ? AppLayout.sideRailWidth : 0),
+      reason: '场景课等二级页面推入后，宽屏侧栏保留在左侧，正文从侧栏右侧开始',
     );
     expect(
       tester.getTopLeft(find.byType(AppCard).first).dx,
@@ -243,8 +244,10 @@ void main() {
     expect(find.byType(CoursesPage), findsOneWidget);
     await goBack(tester);
     await tester.pumpAndSettle();
-    expect(find.byType(AppSideRail), expectRail ? findsOneWidget : findsNothing);
-    expect(find.byType(AppBottomNav), expectRail ? findsNothing : findsOneWidget);
+    expect(
+        find.byType(AppSideRail), expectRail ? findsOneWidget : findsNothing);
+    expect(
+        find.byType(AppBottomNav), expectRail ? findsNothing : findsOneWidget);
 
     // ---- 5. 学习进度 --------------------------------------------------
     await tester.tap(find.descendant(of: nav, matching: find.text('进度')));

@@ -4,7 +4,6 @@ import '../../core/account.dart';
 import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_chrome.dart';
-import '../../design/widgets/app_side_rail.dart';
 import '../academy/academy_home_page.dart';
 import '../assistant/ayou_assistant_controller.dart';
 import '../assistant/ayou_assistant_scope.dart';
@@ -12,8 +11,12 @@ import '../home/home_page.dart';
 import '../profile/account_sheet.dart';
 import '../profile/profile_page.dart';
 import '../progress/progress_page.dart';
+import 'app_shell_navigation.dart';
 
 /// 主框架：四个一级页面用 IndexedStack 常驻，切换时保留滚动位置与状态。
+///
+/// 宽屏的左侧栏由 Navigator 外侧的 `AppDesktopFrame` 常驻绘制，主框架只
+/// 负责正文；窄屏由本框架提供底部导航。
 class AppShell extends StatefulWidget {
   const AppShell({super.key, this.askProfile = true});
 
@@ -25,10 +28,12 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
-  int _index = 0;
+  int _localIndex = 0;
   bool _askedProfile = false;
-  bool _railCollapsed = false;
   AyouAssistantController? _assistant;
+  ShellNavigationController? _navigation;
+
+  int get _index => _navigation?.index ?? _localIndex;
 
   @override
   void initState() {
@@ -41,6 +46,15 @@ class _AppShellState extends State<AppShell> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final ShellNavigationController? navigation =
+        ShellNavigationScope.maybeOf(context);
+    if (!identical(navigation, _navigation)) {
+      _navigation?.removeListener(_onNavigationChanged);
+      _navigation = navigation;
+      navigation?.addListener(_onNavigationChanged);
+    }
+    navigation?.setShellMounted(true);
+
     final AyouAssistantController? assistant = AyouAssistantScope.read(context);
     if (!identical(assistant, _assistant)) {
       _assistant?.setShellMounted(false);
@@ -50,8 +64,18 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  void _onNavigationChanged() {
+    if (!mounted) {
+      return;
+    }
+    setState(() {});
+    _assistant?.setShellTab(_index);
+  }
+
   @override
   void dispose() {
+    _navigation?.removeListener(_onNavigationChanged);
+    _navigation?.setShellMounted(false);
     _assistant?.setShellMounted(false);
     super.dispose();
   }
@@ -73,31 +97,20 @@ class _AppShellState extends State<AppShell> {
     await showAccountSheet(context, firstRun: true);
   }
 
+  void _select(int value) {
+    final ShellNavigationController? navigation = _navigation;
+    if (navigation != null) {
+      navigation.select(value);
+    } else {
+      setState(() => _localIndex = value);
+    }
+    // 全局阿游只在首页标签弹「今日任务」提醒，切到其他标签不主动打扰。
+    _assistant?.setShellTab(value);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final List<AppNavItem> items = <AppNavItem>[
-      AppNavItem(
-        icon: Icons.home_outlined,
-        activeIcon: Icons.home_rounded,
-        label: context.t('nav.home'),
-      ),
-      AppNavItem(
-        icon: Icons.explore_outlined,
-        activeIcon: Icons.explore_rounded,
-        label: context.t('nav.academy'),
-      ),
-      AppNavItem(
-        icon: Icons.insights_outlined,
-        activeIcon: Icons.insights_rounded,
-        label: context.t('nav.progress'),
-      ),
-      AppNavItem(
-        icon: Icons.person_outline_rounded,
-        activeIcon: Icons.person_rounded,
-        label: context.t('nav.profile'),
-      ),
-    ];
-
+    final List<AppNavItem> items = appShellNavItems(context);
     final Widget pages = IndexedStack(
       index: _index,
       children: const <Widget>[
@@ -107,43 +120,22 @@ class _AppShellState extends State<AppShell> {
         ProfilePage(embedded: true),
       ],
     );
-    final void Function(int) select = (int value) {
-      setState(() => _index = value);
-      // 全局阿游只在首页标签弹「今日任务」提醒，切到其他标签不主动打扰。
-      _assistant?.setShellTab(value);
-    };
-
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final bool wide = constraints.maxWidth >= AppLayout.sidebarBreakpoint;
-        if (wide) {
-          return Scaffold(
-            backgroundColor: context.palette.canvas,
-            body: Row(
-              children: <Widget>[
-                AppSideRail(
-                  items: items,
-                  currentIndex: _index,
-                  onSelect: select,
-                  collapsed: _railCollapsed,
-                  onToggle: () =>
-                      setState(() => _railCollapsed = !_railCollapsed),
-                ),
-                Expanded(child: pages),
-              ],
-            ),
-          );
-        }
-        return Scaffold(
-          backgroundColor: context.palette.canvas,
-          body: pages,
-          bottomNavigationBar: AppBottomNav(
-            items: items,
-            currentIndex: _index,
-            onSelect: select,
-          ),
-        );
-      },
+    final bool wide =
+        MediaQuery.sizeOf(context).width >= AppLayout.sidebarBreakpoint;
+    if (wide) {
+      return Scaffold(
+        backgroundColor: context.palette.canvas,
+        body: pages,
+      );
+    }
+    return Scaffold(
+      backgroundColor: context.palette.canvas,
+      body: pages,
+      bottomNavigationBar: AppBottomNav(
+        items: items,
+        currentIndex: _index,
+        onSelect: _select,
+      ),
     );
   }
 }

@@ -28,6 +28,7 @@ import 'features/assistant/ayou_global_assistant.dart';
 import 'features/assistant/ayou_on_device_ai_service.dart';
 import 'features/onboarding/onboarding_page.dart';
 import 'features/shell/app_shell.dart';
+import 'features/shell/app_desktop_frame.dart';
 
 /// 应用根组件。
 ///
@@ -106,6 +107,9 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
   late final Future<bool> _onboarded = _onboarding.isDone();
   late Future<ContentLoadResult> _load = _content.load();
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  // 全局阿游浮层会在内部 Overlay 里重建下层 child；给桌面外壳一个稳定
+  // GlobalKey，保证切换字号/主题等整树重建时不会重置当前标签或折叠状态。
+  final GlobalKey _desktopFrameKey = GlobalKey();
   late final AyouAiService? _ownedAiService = widget.aiService == null
       ? AyouOnDeviceAiService(
           selectionStore: const PrefsJsonStore('luyu.ai_model.v1'),
@@ -297,7 +301,11 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
           controller: _assistant,
           navigatorKey: _navigatorKey,
           onboardingHome: home is OnboardingPage,
-          child: app,
+          child: AppDesktopFrame(
+            key: _desktopFrameKey,
+            navigatorKey: _navigatorKey,
+            child: app,
+          ),
         );
       },
       home: home,

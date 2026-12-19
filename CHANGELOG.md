@@ -1,5 +1,14 @@
 # 更新日志
 
+## v0.8.7 — 阿游焦点环修复、静默侧栏按钮、二级页常驻侧栏与返回键排查（2026-12-19）
+
+- **Android / Windows 阿游异常蓝框**：根因是 0.8.6 新增的 `p.primary` 焦点环在点按 `requestFocus()` 后常驻，Windows 桌面传统高亮模式也会画出。`AyouGlobalAssistant` 现记录指针请求焦点状态：触屏 / 鼠标点按或拖动、以及鼠标点过后即使处于传统高亮模式都不画焦点环；只有真正键盘导航时才显示中性 `ink` 细环，再次指针按下立刻隐藏；键盘微调与读屏 `Semantics.focused` 保持。新增触屏 / 桌面鼠标 / 键盘 / 再次点按全链路测试。
+- **侧栏收起按钮弱化**：`_RailToggleButton` 由 44px 浅底方块改为 32px 无底色弱化 chevron（`inkMuted`，hover 才出现轻提示底），三语 Tooltip / 读屏标签保留；测试锁定尺寸 ≤34。
+- **宽屏二级页常驻侧栏**：新增 `lib/features/shell/app_shell_navigation.dart`（`ShellNavigationController` / `ShellNavigationScope` / `appShellNavItems`）与 `app_desktop_frame.dart`（`AppDesktopFrame`）。`MaterialApp.builder` 把桌面外壳放在根 Navigator 外侧，宽屏进入设置、课程、题目、详情等所有二级路由时仍保留同一个 `AppSideRail`；点击导航先 `popUntil(isFirst)` 回主框架并切到对应标签，二级页折叠只改宽度、不重置路由，折叠状态跨页保持；窄屏仍由 AppShell 显示底部导航；引导/加载页不显示。`app.dart` 给外壳稳定 `GlobalKey`，修复切换字号 / 主题 / 语言触发 `AyouGlobalAssistant` 内层重建时当前标签被重置（导致从「我的」设置后跳到首页）的问题。`AppShell` 移除自有侧栏、使用共享状态。
+- **设置页返回按钮排查**：设置页 `AppTopBar(back: true, onBack: maybePop)` 始终无条件渲染，不存在按 `canPop` 隐藏的分支。实际可造成“偶尔看不到”的路径是阿游浮标可拖到左上并持久化、压在二级页返回箭头上：现在非主框架路由为顶栏预留 96 逻辑像素，浮标只能停在顶栏下方。新测试覆盖设置页切英文 + 特大字号后把阿游拖到左上，浮标不压顶栏、返回键可见可点并回到「我的」；以及在设置页点侧栏 Home 回到主框架第 0 个标签、侧栏折叠后仍停留设置页。
+- **测试与验证**：`flutter analyze --no-fatal-infos` 无问题；全量 `flutter test --no-pub` **474 passed / 1 skipped / 0 failed**；`flutter build web --release` 成功。参数化桌面布局测试更新为二级页也扣侧栏宽度；新增持久侧栏 / 返回键 / 焦点环 / 按钮尺寸断言。Windows / Android / Web 由标签 CI 构建并校验，真机与实际桌面渲染以设备验收为准。
+- **版本与文档**：版本 `0.8.7+33` / `AppMeta.version=0.8.7`（继续三段版本号）；更新 README，新增 [v0.8.7 发布说明](docs/release-notes-v0.8.7.md)。
+
 ## v0.8.6 — 三段版本号、桌面侧栏折叠与阿游浮窗外观（2026-12-19）
 
 - **版本号统一为三段，移除四段热修覆盖**：`pubspec.yaml` 升至 `0.8.6+32`，`AppMeta.version=0.8.6`，标签 `v0.8.6`，Android APK 由 Flutter 从 pubspec 生成 `versionCode=32`、`versionName=0.8.6`，三者与 Release 标签完全同源。移除 `android/gradle.properties` 的 `luyu.versionName` 属性与 `android/app/build.gradle.kts` 的完整版本覆盖（恢复 `versionName = flutter.versionName`）；0.8.4 / 0.8.5.1 / 0.8.5.2 存量用户均可直接覆盖升级到 v0.8.6（同签名、code 32 更大、版本名一致），不卸载。`app_version_test.dart` 与 `android_update_config_test.dart` 改为锁定三段版本来源并禁止再次配置四段覆盖；PUBLISH / ANDROID_UPDATE 文档同步。
