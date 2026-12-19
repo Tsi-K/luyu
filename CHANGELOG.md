@@ -1,5 +1,12 @@
 # 更新日志
 
+## v0.8.5.2 — 修复 Android 热修版本名与安装包不匹配（2026-12-19）
+
+- **问题**：0.8.4 / 0.8.5.1 在 Android 上检查更新到 v0.8.5.1 时，下载完成后提示“安装包与当前应用不匹配，已停止安装”。根因是 v0.8.5.1 的 `AppMeta.version` / Release 标签为四段 `0.8.5.1`，但 APK 的 `versionName` 仍由 pubspec `0.8.5+30` 生成，为 `0.8.5`；原生安装器严格比较二者不相等，返回 `version_name_mismatch`，Dart 映射为 `packageMismatch`。签名、包名、摘要与权限均无问题。
+- **修复**：`android/gradle.properties` 增加 `luyu.versionName=0.8.5.2`；`android/app/build.gradle.kts` 的 `defaultConfig` 优先使用该完整版本作为 `versionName`，未配置时才回退 `flutter.versionName`。`pubspec` 升至 `0.8.5+31`（versionCode 31），`AppMeta.version` 升至 `0.8.5.2`，标签 `v0.8.5.2`；新 APK 的 `versionName` 与 Release 版本一致。旧版 0.8.4（code 28）与 0.8.5.1（code 30）都会通过“版本名一致 + versionCode 严格增大 + 同一签名证书”的校验，不需要卸载或更换证书。
+- **测试与文档**：`test/core/android_update_config_test.dart` 新增断言：Gradle 读取 `luyu.versionName`、`gradle.properties` 的完整版本必须等于 `AppMeta.version`，且按旧版安装器的比较口径与 Release 标签版本逐字一致。更新 README、`docs/PUBLISH.md`、`docs/ANDROID_UPDATE.md` 与 [v0.8.5.2 发布说明](docs/release-notes-v0.8.5.2.md)，并在 [v0.8.5.1 发布说明](docs/release-notes-v0.8.5.1.md) 标注该版 Android APK 的版本名问题已被 0.8.5.2 取代。未改模型、互动按钮、提示逻辑、签名或其它平台更新实现。
+- **验证**：`flutter analyze --no-fatal-infos` 无问题；全量测试 **467 passed / 1 skipped / 0 failed**；`flutter build web --release` 成功；标签 CI 构建 Windows / Android 产物并校验签名。发布后下载实际 APK 核对 `versionName=0.8.5.2` / `versionCode=31`、附件摘要和下载链接；真机安装器最终确认以设备验收为准。
+
 ## v0.8.5.1 — 内置互动按钮可用化、桌面单实例与按题提示（2026-12-19）
 
 - **四个互动按钮重新分工，模型适配更诚实**：

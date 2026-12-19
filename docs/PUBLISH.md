@@ -33,7 +33,8 @@ Release 正文取对应版本的 `docs/release-notes-<tag>.md`（例如 tag `v0.
 ```bash
 # 在仓库根目录执行；下列 vX.Y.Z 需替换为实际版本号
 # 1) 如需更新内容：编辑 content/source/luyu_content.xlsx，再运行 python tools/content_build.py
-# 2) 同步修改 pubspec.yaml 的 version 与 lib/core/app_meta.dart 的 AppMeta.version
+# 2) 同步修改 pubspec.yaml 的 version、lib/core/app_meta.dart 的 AppMeta.version
+#    与 android/gradle.properties 的 luyu.versionName（完整发布版本，四段热修如 0.8.5.2）
 # 3) 先写好 docs/release-notes-vX.Y.Z.md 并提交，再创建、推送同名标签
 git add -A && git commit -m "release: vX.Y.Z"
 git tag -a vX.Y.Z -m "vX.Y.Z"
@@ -66,7 +67,8 @@ pwsh -File tools/verify_windows_bundle.ps1
 ### Android 签名与版本校验（0.8.1 起）
 
 - `build-android` 在 `flutter build apk --release` 后运行 `tools/verify_android_signing.sh`，用 `apksigner` 校验唯一的签名证书为 `Luyu App`（SHA-256 `8be4ff52e377a5c65c490b729b0e87648b3d9b284706c03d3400b9cc96b1ba7f`）；误用 debug 证书会直接阻断发布。
-- 应用内更新器只接受更高 `versionCode`、相同包名与相同签名证书的 APK；因此每次发版必须递增 `pubspec.yaml` 的构建号（0.8.1 为 `0.8.1+25`），并保持 `android/app/luyu-release.p12` 不变。不得为修复更新问题而更换现有证书，否则 v0.1.3+ 用户无法覆盖安装。
+- 应用内更新器只接受更高 `versionCode`、相同包名、相同签名证书，以及 `versionName` 与 Release 版本逐字相等的 APK；因此每次发版必须递增 `pubspec.yaml` 的构建号（0.8.1 为 `0.8.1+25`），并保持 `android/app/luyu-release.p12` 不变。不得为修复更新问题而更换现有证书，否则 v0.1.3+ 用户无法覆盖安装。
+- **四段热修版本必须同步 `android/gradle.properties` 的 `luyu.versionName`**：pubspec 只支持三段版本（如 `0.8.5+31`），Android `versionName` 默认会是 `0.8.5`；而 Release 标签和 `AppMeta.version` 若是四段（如 `0.8.5.2`），旧版原生安装器的 `archive.versionName == expectedVersionName` 比较会失败并报“安装包与当前应用不匹配”。`android/app/build.gradle.kts` 已优先读取 `luyu.versionName`，发布前由 `android_update_config_test.dart` 检查它与 `AppMeta.version` 一致。0.8.5.1 即因遗漏此项而由 0.8.5.2 修复。
 - 发布前由 CI 完成编译与签名校验；安装授权返回与系统安装器兼容性仍需在真机验收。实现说明见 [Android 应用内更新](ANDROID_UPDATE.md)。
 
 ## 3. 仓库设置（一次配好即可）

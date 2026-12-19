@@ -29,12 +29,12 @@ void main() {
     expect(int.parse(match.group(2)!), greaterThan(0));
   });
 
-  test('0.8.5.1 互动按钮、桌面单实例与按题提示修复的版本为 0.8.5+30', () {
+  test('0.8.5.2 Android 热修版本号与安装器匹配修复的版本为 0.8.5+31', () {
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(
-      RegExp(r'^version:\s*0\.8\.5\+30\s*$', multiLine: true).hasMatch(pubspec),
+      RegExp(r'^version:\s*0\.8\.5\+31\s*$', multiLine: true).hasMatch(pubspec),
       isTrue,
     );
-    expect(AppMeta.version, '0.8.5.1');
+    expect(AppMeta.version, '0.8.5.2');
   });
 }

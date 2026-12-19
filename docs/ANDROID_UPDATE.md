@@ -50,9 +50,8 @@ Windows 安装版自 0.8.3 起有独立的 Inno Setup 应用内更新流程，�
   已发布 APK 的 Luyu App 证书一致（SHA-256
   `8B:E4:FF:52:E3:77:A5:C6:5C:49:0B:72:9B:0E:87:64:8B:3D:9B:28:47:06:C0:3D:34:00:B9:CC:96:B1:BA:7F`）。
   不能换 key，否则所有存量用户无法覆盖安装。
-- `applicationId` 保持 `my.luyu.luyu`；`versionCode`/`versionName` 来自 `pubspec.yaml`
-  （0.8.1+25 → code 25 / name 0.8.1）。每次发版必须递增构建号，tag 的版本名需与 APK
-  `versionName` 一致。
+- `applicationId` 保持 `my.luyu.luyu`；`versionCode` 来自 `pubspec.yaml` 构建号（0.8.5.2 为 `0.8.5+31` → code 31）；`versionName` 优先取 `android/gradle.properties` 的 `luyu.versionName`（0.8.5.2 → name 0.8.5.2），未配置时才回退 Flutter 的 `versionName`。每次发版必须递增构建号，tag 的版本名需与 APK `versionName` 逐字一致。
+- **不要只改三段 pubspec**：四段热修（如 `0.8.5.2`）时 Flutter 自动生成的 `versionName` 只有 `0.8.5`，会被原生安装器判为 `version_name_mismatch`（Dart 映射为“安装包与当前应用不匹配，已停止安装”）。必须同步 `luyu.versionName` 与 `AppMeta.version`；0.8.5.1 曾遗漏此项，由 0.8.5.2 修复。
 - v0.1.0–0.1.2 曾用各不相同的 debug 证书签名，无法覆盖升级到后续版本，也不在本应用内
   更新的可覆盖范围内（需卸载重装，会清本机数据）。v0.1.3–v0.1.8 虽 versionCode 同为 5，
   但签名与当前一致，code 25 严格更大，可直接覆盖升级到 0.8.1。
