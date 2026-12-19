@@ -38,15 +38,9 @@ android {
         // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
         // flag during build.
         versionCode = flutter.versionCode
-        // Android 的 versionName 必须与 GitHub Release 标签版本逐字一致：
-        // 旧版原生安装器会比较 archive.versionName 与 release.version。pubspec
-        // 只支持三段版本，所以四段热修版本用 luyu.versionName 覆盖，避免
-        // 0.8.5.2 的 APK 仍报 0.8.5 而被原生安装器拒绝。未配置时退回 Flutter 值。
-        val fullVersionName: String? =
-            (project.findProperty("luyu.versionName") as String?)
-                ?.trim()
-                ?.takeIf { it.isNotEmpty() }
-        versionName = fullVersionName ?: flutter.versionName
+        // 发布版本统一用三段式（0.8.6）：Flutter 生成的 versionName 与
+        // AppMeta.version / Release 标签逐字一致，Android 原生安装器可直接核对。
+        versionName = flutter.versionName
     }
 
     signingConfigs {

@@ -12,6 +12,10 @@ import 'package:luyu/core/app_scope.dart';
 import 'package:luyu/core/router.dart';
 import 'package:luyu/features/academy/stage_player_page.dart';
 import 'package:luyu/features/assistant/ayou_ai_service.dart';
+import 'package:luyu/features/assistant/ayou_assistant_controller.dart';
+import 'package:luyu/features/assistant/ayou_assistant_scope.dart';
+import 'package:luyu/features/assistant/ayou_bubble_view.dart';
+import 'package:luyu/features/assistant/ayou_float_badge.dart';
 import 'package:luyu/features/home/home_page.dart';
 import 'package:luyu/features/onboarding/onboarding_page.dart';
 import 'package:luyu/features/settings/settings_page.dart';
@@ -521,6 +525,68 @@ void main() {
     expect(fake.calls, callsBefore);
     expect(find.textContaining('考考你（第 1/4 题）'), findsOneWidget);
     expect(find.text('互动练习'), findsOneWidget);
+    await _disposeApp(tester);
+  });
+
+  testWidgets('浮窗外观设置：高亮徽标、大小、透明度和配色立即作用于浮标与气泡', (
+    WidgetTester tester,
+  ) async {
+    final _FakeAiService fake = _FakeAiService();
+    addTearDown(fake.dispose);
+    await _pumpApp(tester, fake);
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pump();
+    final Finder dockFinder = find.byKey(_dockKey);
+    expect(dockFinder, findsOneWidget);
+    expect(find.byKey(_bubbleKey), findsOneWidget);
+    final AyouAssistantController controller =
+        AyouAssistantScope.read(tester.element(dockFinder))!;
+    AyouFloatBadge badge() => tester.widget<AyouFloatBadge>(
+          find.byKey(const ValueKey<String>('ayou.floatBadge')),
+        );
+
+    expect(badge().palette.id, 'sun');
+    expect(badge().scale, 1.0);
+    expect(badge().opacity, 1.0);
+    expect(badge().highlight, isTrue);
+    expect(tester.getSize(dockFinder), const Size(64, 74));
+    AyouBubbleView bubble =
+        tester.widget<AyouBubbleView>(find.byType(AyouBubbleView));
+    expect(bubble.accentColor, controller.floatPalette.color);
+    expect(bubble.highlight, isTrue);
+
+    controller.setFloatScale(1.2);
+    controller.setFloatOpacity(0.7);
+    controller.setFloatPalette('teal');
+    controller.setFloatHighlight(false);
+    await tester.pump();
+    await tester.pump();
+    expect(badge().scale, 1.2);
+    expect(badge().opacity, 0.7);
+    expect(badge().palette.id, 'teal');
+    expect(badge().highlight, isFalse);
+    expect(tester.getSize(dockFinder), const Size(64 * 1.2, 74 * 1.2));
+    bubble = tester.widget<AyouBubbleView>(find.byType(AyouBubbleView));
+    expect(bubble.accentColor, controller.floatPalette.color);
+    expect(bubble.highlight, isFalse);
+    expect(
+      find.ancestor(
+        of: find.byKey(_bubbleKey),
+        matching: find.byWidgetPredicate(
+          (Widget widget) =>
+              widget is Opacity && (widget.opacity - 0.7).abs() < 1e-6,
+        ),
+      ),
+      findsOneWidget,
+    );
+
+    controller.resetFloatAppearance();
+    await tester.pump();
+    await tester.pump();
+    expect(badge().palette.id, 'sun');
+    expect(badge().scale, 1.0);
+    expect(badge().opacity, 1.0);
+    expect(badge().highlight, isTrue);
     await _disposeApp(tester);
   });
 }

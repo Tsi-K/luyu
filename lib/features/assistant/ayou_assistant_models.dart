@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart' show Color;
+
 import '../../core/app_language.dart';
 import '../../core/strings.dart';
 
@@ -167,3 +169,104 @@ enum AyouBubbleKind { home, stay, wrong, pageHint, greeting, model }
 /// 便捷构造三语气泡文案。
 L10nText ayouL10n(String zh, String en, String ms) =>
     L10nText(zh: zh, en: en, ms: ms);
+
+/// 阿游浮窗可选的高对比强调色。默认「暖阳金」在明暗主题都与常见页面
+/// 背景拉开；每个配色都带适合作为徽标底色的深色文字色。
+class AyouFloatPalette {
+  const AyouFloatPalette({
+    required this.id,
+    required this.colorValue,
+    required this.onColorValue,
+    required this.nameZh,
+    required this.nameEn,
+    required this.nameMs,
+  });
+
+  final String id;
+  final int colorValue;
+  final int onColorValue;
+  final String nameZh;
+  final String nameEn;
+  final String nameMs;
+
+  Color get color => Color(colorValue);
+  Color get onColor => Color(onColorValue);
+
+  String label(AppLanguage language) {
+    switch (language) {
+      case AppLanguage.zh:
+        return nameZh;
+      case AppLanguage.en:
+        return nameEn;
+      case AppLanguage.ms:
+        return nameMs;
+    }
+  }
+}
+
+const String defaultAyouFloatPaletteId = 'sun';
+
+const List<AyouFloatPalette> ayouFloatPalettes = <AyouFloatPalette>[
+  AyouFloatPalette(
+    id: 'sun',
+    colorValue: 0xFFF2B441,
+    onColorValue: 0xFF3A2500,
+    nameZh: '暖阳金',
+    nameEn: 'Sun gold',
+    nameMs: 'Emas suria',
+  ),
+  AyouFloatPalette(
+    id: 'teal',
+    colorValue: 0xFF35C2B0,
+    onColorValue: 0xFF052F2A,
+    nameZh: '松石绿',
+    nameEn: 'Turquoise',
+    nameMs: 'Firus',
+  ),
+  AyouFloatPalette(
+    id: 'coral',
+    colorValue: 0xFFFF7A66,
+    onColorValue: 0xFF3D100B,
+    nameZh: '珊瑚橙',
+    nameEn: 'Coral',
+    nameMs: 'Karang',
+  ),
+  AyouFloatPalette(
+    id: 'violet',
+    colorValue: 0xFFB79CFF,
+    onColorValue: 0xFF211340,
+    nameZh: '紫藤',
+    nameEn: 'Violet',
+    nameMs: 'Ungu',
+  ),
+  AyouFloatPalette(
+    id: 'sky',
+    colorValue: 0xFF63BDFF,
+    onColorValue: 0xFF062744,
+    nameZh: '天空蓝',
+    nameEn: 'Sky blue',
+    nameMs: 'Biru langit',
+  ),
+];
+
+AyouFloatPalette ayouFloatPaletteById(String? id) {
+  for (final AyouFloatPalette palette in ayouFloatPalettes) {
+    if (palette.id == id) {
+      return palette;
+    }
+  }
+  return ayouFloatPalettes.first;
+}
+
+/// 浮窗外观的默认值与有效范围。
+class AyouFloatStyleLimits {
+  const AyouFloatStyleLimits._();
+
+  static const double minScale = 0.85;
+  static const double maxScale = 1.25;
+  static const double minOpacity = 0.55;
+  static const double maxOpacity = 1.0;
+  static const double defaultScale = 1.0;
+  static const double defaultOpacity = 1.0;
+  static const bool defaultHighlight = true;
+}

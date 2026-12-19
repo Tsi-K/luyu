@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.8.6 — 三段版本号、桌面侧栏折叠与阿游浮窗外观（2026-12-19）
+
+- **版本号统一为三段，移除四段热修覆盖**：`pubspec.yaml` 升至 `0.8.6+32`，`AppMeta.version=0.8.6`，标签 `v0.8.6`，Android APK 由 Flutter 从 pubspec 生成 `versionCode=32`、`versionName=0.8.6`，三者与 Release 标签完全同源。移除 `android/gradle.properties` 的 `luyu.versionName` 属性与 `android/app/build.gradle.kts` 的完整版本覆盖（恢复 `versionName = flutter.versionName`）；0.8.4 / 0.8.5.1 / 0.8.5.2 存量用户均可直接覆盖升级到 v0.8.6（同签名、code 32 更大、版本名一致），不卸载。`app_version_test.dart` 与 `android_update_config_test.dart` 改为锁定三段版本来源并禁止再次配置四段覆盖；PUBLISH / ANDROID_UPDATE 文档同步。
+- **桌面侧栏去长滚动条并加展开/收起**：根因是原 `SingleChildScrollView` 最小内容高度少扣了 4px 上下内边距（实际 44px 只扣 40px），叠加桌面自动滚动条后出现贯穿整栏的长滑条。现按实际内边距精确计算最小高度，并用 `ScrollConfiguration(scrollbars:false, overscroll:false)` 去掉侧栏自动滚动条（仅极矮窗口可滚动且无滑条）。`AppSideRail` 增加 `collapsed` / `onToggle` 与 `sideRail.toggle` 按钮（三语 `nav.railCollapse/nav.railExpand` Tooltip），`AppLayout.sideRailCollapsedWidth=76`；展开 232px 显示品牌、标签、提示卡与标语，收起后仅保留品牌、44px 提示入口、带 Tooltip/语义的 48px 导航图标及当前项高亮；`AppShell` 保存当前会话的折叠状态，正文宽度随动，折叠/展开不改变已选页面。
+- **阿游浮窗高亮与可调外观**：新增 `AyouFloatBadge`（浮层与设置预览共用）：默认暖阳金高亮光环 + 对比色圆环 + 双层光晕 + 实色名称徽标；`AyouBubbleView` 接受 `accentColor` / `highlight`，气泡标题图标、描边和光晕同步强调色，关闭高亮仍有强调色描边。新增 `AyouFloatPalette` 5 套配色（暖阳金 / 松石绿 / 珊瑚橙 / 紫藤 / 天空蓝）、`AyouFloatStyleLimits`（大小 0.85–1.25、透明度 0.55–1.0）与 `lib/features/settings/ayou_appearance_panel.dart`，在设置页「阿游的浮窗外观」提供实时预览、大小/透明度滑块、色块、高亮开关与恢复默认；`AyouAssistantController` 新增 `floatScale/floatOpacity/floatPalette/floatHighlight` 及 setter/reset，持久化到 `luyu.assistant.v1`，加载时校验/夹取，损坏或旧存档回退默认。浮层定位按缩放后的浮标尺寸重新夹取；透明度只作用于浮标与气泡，对话面板保持不透明。三语文案与窄屏换行完整。
+- **测试与验证**：`test/features/side_rail_collapse_test.dart`（无 Scrollbar、收起宽度/正文变宽/展开恢复）；`test/features/assistant/ayou_float_appearance_test.dart`（控制器默认/校验/持久化/损坏回退、面板交互/预览/三语窄屏、恢复默认）；`ayou_global_assistant_test.dart` 新增外观设置即时作用于浮标与气泡、缩放后尺寸和透明度验证。`flutter analyze --no-fatal-infos` 无问题；全量 `flutter test --no-pub` **472 passed / 1 skipped / 0 failed**；`flutter build web --release` 成功。Windows / Android / Web 发布产物由标签 CI 构建并校验，真实桌面视觉与 Android 真机升级以实际设备验收为准。
+- **文档**：更新 README、[PUBLISH](docs/PUBLISH.md)、[ANDROID_UPDATE](docs/ANDROID_UPDATE.md)，新增 [v0.8.6 发布说明](docs/release-notes-v0.8.6.md)。
+
 ## v0.8.5.2 — 修复 Android 热修版本名与安装包不匹配（2026-12-19）
 
 - **问题**：0.8.4 / 0.8.5.1 在 Android 上检查更新到 v0.8.5.1 时，下载完成后提示“安装包与当前应用不匹配，已停止安装”。根因是 v0.8.5.1 的 `AppMeta.version` / Release 标签为四段 `0.8.5.1`，但 APK 的 `versionName` 仍由 pubspec `0.8.5+30` 生成，为 `0.8.5`；原生安装器严格比较二者不相等，返回 `version_name_mismatch`，Dart 映射为 `packageMismatch`。签名、包名、摘要与权限均无问题。

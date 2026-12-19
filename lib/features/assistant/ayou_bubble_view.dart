@@ -42,6 +42,8 @@ class AyouBubbleView extends StatelessWidget {
     this.tail = AyouBubbleTail.down,
     this.tailAlignment = 0.5,
     this.maxWidth = 320,
+    this.accentColor,
+    this.highlight = false,
   });
 
   final AyouBubbleData bubble;
@@ -58,9 +60,14 @@ class AyouBubbleView extends StatelessWidget {
   final double tailAlignment;
   final double maxWidth;
 
+  /// 设置里的阿游浮窗强调色；为空时保持原始主题配色。
+  final Color? accentColor;
+  final bool highlight;
+
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final Color accent = accentColor ?? p.clay;
     final bool tailUp = tail == AyouBubbleTail.up;
     const double tailHeight = 10;
     final double horizontal = compact ? AppSpace.lg : AppSpace.xl;
@@ -88,7 +95,7 @@ class AyouBubbleView extends StatelessWidget {
                 child: Icon(
                   Icons.auto_awesome_rounded,
                   size: 16,
-                  color: p.clay,
+                  color: accent,
                 ),
               ),
               const SizedBox(width: AppSpace.sm),
@@ -174,8 +181,16 @@ class AyouBubbleView extends StatelessWidget {
         child: CustomPaint(
           painter: _AyouBubblePainter(
             fill: p.surfaceRaised,
-            stroke: p.line,
-            shadows: AppShadow.of(context, level: 2),
+            stroke: accentColor == null ? p.line : fade(accent, 0.58),
+            shadows: <BoxShadow>[
+              if (accentColor != null && highlight)
+                BoxShadow(
+                  color: fade(accent, 0.36),
+                  blurRadius: 18,
+                  spreadRadius: 1,
+                ),
+              ...AppShadow.of(context, level: 2),
+            ],
             tailUp: tailUp,
             tailAlignment: tailAlignment,
           ),

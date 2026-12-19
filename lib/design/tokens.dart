@@ -307,6 +307,9 @@ class AppLayout {
   /// 左侧导航栏宽度（逻辑像素）。
   static const double sideRailWidth = 232;
 
+  /// 左侧导航栏收起为仅图标时的宽度（逻辑像素）。
+  static const double sideRailCollapsedWidth = 76;
+
   /// 正文最大宽度：宽屏内容居中在这个范围里，手机 / 平板则自然铺满。
   static const double contentMaxWidth = 1000;
 

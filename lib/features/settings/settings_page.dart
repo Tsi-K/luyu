@@ -8,6 +8,7 @@ import '../../audio/audio_port.dart';
 import '../../audio/audio_scope.dart';
 import '../../audio/recognizer_port.dart';
 import 'asr_model_panel.dart';
+import 'ayou_appearance_panel.dart';
 import 'ayou_model_panel.dart';
 import '../../content/content_scope.dart';
 import '../../core/app_language.dart';
@@ -304,6 +305,13 @@ class SettingsPage extends StatelessWidget {
                   AppCard(
                     padding: const EdgeInsets.all(AppSpace.lg),
                     child: const AyouModelSettingsPanel(),
+                  ),
+
+                  // --- 阿游的浮窗外观 ---------------------------------------
+                  const SectionHeader(title: '阿游的浮窗外观'),
+                  AppCard(
+                    padding: const EdgeInsets.all(AppSpace.lg),
+                    child: const AyouAppearanceSettingsPanel(),
                   ),
 
                   // --- 关于 -------------------------------------------------

@@ -1,8 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/app_meta.dart';
-import 'package:luyu/core/update_checker.dart';
 
 /// 本机/CI 不含 Android SDK 时仍要守住应用内更新的原生契约：
 /// 权限、FileProvider、签名核验分支、固定 release 签名与构建号来源。
@@ -56,12 +54,11 @@ void main() {
     expect(filePaths, isNot(contains('external-path')));
   });
 
-  test('Gradle：固定 release 签名与 applicationId，versionName 与发布版本同步', () {
+  test('Gradle：固定 release 签名与 applicationId，versionName 由三段 pubspec 版本生成', () {
     expect(gradle, contains('applicationId = "my.luyu.luyu"'));
     expect(gradle, contains('versionCode = flutter.versionCode'));
-    expect(gradle, contains('luyu.versionName'));
-    expect(gradle,
-        contains('versionName = fullVersionName ?: flutter.versionName'));
+    expect(gradle, contains('versionName = flutter.versionName'));
+    expect(gradle, isNot(contains('luyu.versionName')));
     expect(gradle, contains('signingConfigs.getByName("release")'));
     expect(gradle, contains('storeFile = file("luyu-release.p12")'));
     expect(gradle, contains('storeType = "PKCS12"'));
@@ -70,22 +67,8 @@ void main() {
     expect(File('android/app/luyu-release.p12').existsSync(), isTrue,
         reason: '必须继续使用 v0.1.3+ 以来同一把发布证书，不能换签名');
     final String props = File('android/gradle.properties').readAsStringSync();
-    final RegExpMatch? version = RegExp(
-      r'^luyu\.versionName\s*=\s*(\S+)\s*$',
-      multiLine: true,
-    ).firstMatch(props);
-    expect(version, isNotNull, reason: '必须配置与发布标签一致的 Android versionName');
-    expect(version!.group(1), AppMeta.version);
-    expect(
-      ReleaseInfo(
-        tag: 'v${AppMeta.version}',
-        pageUrl: AppMeta.releasesUrl,
-        notes: '',
-        assets: const <String, String>{},
-      ).version,
-      version.group(1),
-      reason: '旧版 Android 安装器会把 Release 标签版本与 APK 的 versionName 逐字比较',
-    );
+    expect(props, isNot(contains('luyu.versionName')),
+        reason: '不再维护四段版本覆盖；三段版本直接来自 pubspec.yaml');
   });
 
   test('Kotlin：包名/版本/签名证书校验完整，覆盖 API 24–27 与 28+', () {

@@ -8,11 +8,11 @@ import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
 import '../../core/router.dart';
 import '../../design/tokens.dart';
-import '../handover/ayou_companion.dart' show AyouMascot;
 import 'ayou_assistant_controller.dart';
 import 'ayou_assistant_models.dart';
 import 'ayou_assistant_panel_view.dart';
 import 'ayou_bubble_view.dart';
+import 'ayou_float_badge.dart';
 
 /// 全局阿游浮层：挂在 `MaterialApp.builder` 里，位于 Navigator/Overlay 之上，
 /// 因此主框架和所有 push 路由（含详情、练习、弹窗背后的页面）都能看到它。
@@ -345,6 +345,11 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
         final Size screen = mq.size;
         final bool narrowShell =
             c.isOnShellRoute && screen.width < AppLayout.sidebarBreakpoint;
+        final AppPalette p = context.palette;
+        final double floatScale = c.floatScale;
+        final double dockW = _dockWidth * floatScale;
+        final double dockH = _dockHeight * floatScale;
+        final Color floatAccent = c.floatPalette.color;
 
         // 安全边界：状态栏/刘海、底部安全区、主框架底部导航与键盘。
         final double topReserve = mq.viewPadding.top + _edge + 4;
@@ -359,12 +364,12 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
         _minLeft = _edge + mq.viewPadding.left;
         _maxLeft = math.max(
           _minLeft,
-          screen.width - _dockWidth - _edge - mq.viewPadding.right,
+          screen.width - dockW - _edge - mq.viewPadding.right,
         );
         _minTop = topReserve;
         _maxTop = math.max(
           _minTop,
-          screen.height - _dockHeight - bottomReserve,
+          screen.height - dockH - bottomReserve,
         );
         _rangeX = _maxLeft - _minLeft;
         _rangeY = _maxTop - _minTop;
@@ -373,8 +378,8 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
         final double dockLeft = _minLeft + _currentFx * _rangeX;
         final double dockTop = _minTop + _currentFy * _rangeY;
         final Offset dockCenter = Offset(
-          dockLeft + _dockWidth / 2,
-          dockTop + _dockHeight / 2,
+          dockLeft + dockW / 2,
+          dockTop + dockH / 2,
         );
 
         final AyouBubbleData? bubble = c.bubbleData(lang);
@@ -446,12 +451,14 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
                     .toDouble();
             final double spaceAbove = dockTop - topReserve - 4;
             final double spaceBelow =
-                screen.height - bottomReserve - (dockTop + _dockHeight) - 4;
+                screen.height - bottomReserve - (dockTop + dockH) - 4;
             final bool below = spaceAbove < 180 && spaceBelow > spaceAbove;
             final Widget bubbleWidget = KeyedSubtree(
               key: const ValueKey<String>('ayou.bubble'),
               child: AyouBubbleView(
                 bubble: bubble,
+                accentColor: floatAccent,
+                highlight: c.floatHighlight,
                 onDismiss: c.dismissBubble,
                 onAction: _openBubbleAction,
                 onOpenChat: c.openChat,
@@ -464,80 +471,65 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
             if (below) {
               overlay.add(Positioned(
                 left: bubbleLeft,
-                top: dockTop + _dockHeight + 2,
+                top: dockTop + dockH + 2,
                 width: bubbleWidth,
-                child: bubbleWidget,
+                child: Opacity(
+                  opacity: c.floatOpacity,
+                  child: bubbleWidget,
+                ),
               ));
             } else {
               overlay.add(Positioned(
                 left: bubbleLeft,
                 bottom: screen.height - dockTop + 2,
                 width: bubbleWidth,
-                child: bubbleWidget,
+                child: Opacity(
+                  opacity: c.floatOpacity,
+                  child: bubbleWidget,
+                ),
               ));
             }
           }
 
           // 角色浮标：可拖、可点、可键盘聚焦。
-          final AppPalette p = context.palette;
           final bool hasBadge = c.hasCollapsedBubble;
           final Widget dockVisual = SizedBox(
-            width: _dockWidth,
-            height: _dockHeight,
+            width: dockW,
+            height: dockH,
             child: Stack(
               clipBehavior: Clip.none,
               alignment: Alignment.topCenter,
               children: <Widget>[
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 120),
-                  width: 58,
-                  height: 58,
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: p.surfaceRaised,
-                    border: Border.all(
-                      color: _focused ? p.primary : p.lineSoft,
-                      width: _focused ? 2.5 : 1,
-                    ),
-                    boxShadow: AppShadow.of(context, level: 2),
-                  ),
-                  child: const AyouMascot(size: 52),
+                AyouFloatBadge(
+                  key: const ValueKey<String>('ayou.floatBadge'),
+                  palette: c.floatPalette,
+                  scale: floatScale,
+                  highlight: c.floatHighlight,
+                  opacity: c.floatOpacity,
+                  labelLanguage: lang,
                 ),
-                Positioned(
-                  bottom: 0,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.sm,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: p.surfaceRaised,
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                      border: Border.all(color: p.line, width: AppStroke.hair),
-                    ),
-                    child: Text(
-                      switch (lang) {
-                        AppLanguage.zh => '阿游',
-                        AppLanguage.en => 'Ayou',
-                        AppLanguage.ms => 'Ayou',
-                      },
-                      style: context.tt.labelSmall?.copyWith(
-                        color: p.primary,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.3,
-                        height: 1.25,
+                if (_focused)
+                  Positioned(
+                    top: -2,
+                    left: -2,
+                    right: -2,
+                    bottom: 2,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: p.primary, width: 2),
+                        ),
                       ),
                     ),
                   ),
-                ),
                 if (c.muted)
                   Positioned(
-                    top: -2,
+                    top: -2 * floatScale,
                     right: 0,
                     child: Container(
-                      width: 20,
-                      height: 20,
+                      width: (20 * floatScale).clamp(18.0, 24.0).toDouble(),
+                      height: (20 * floatScale).clamp(18.0, 24.0).toDouble(),
                       decoration: BoxDecoration(
                         color: p.surfaceRaised,
                         shape: BoxShape.circle,
@@ -554,11 +546,11 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
                 else if (hasBadge)
                   Positioned(
                     top: 0,
-                    right: 4,
+                    right: 4 * floatScale,
                     child: Container(
                       key: const ValueKey<String>('ayou.dock.badge'),
-                      width: 12,
-                      height: 12,
+                      width: 12 * floatScale,
+                      height: 12 * floatScale,
                       decoration: BoxDecoration(
                         color: p.clay,
                         shape: BoxShape.circle,
@@ -576,8 +568,8 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
           final Widget dock = Positioned(
             left: dockLeft,
             top: dockTop,
-            width: _dockWidth,
-            height: _dockHeight,
+            width: dockW,
+            height: dockH,
             child: Semantics(
               key: const ValueKey<String>('ayou.dock'),
               container: true,

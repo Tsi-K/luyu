@@ -73,6 +73,8 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'nav.progress': <String>['进度', 'Progress', 'Kemajuan'],
   'nav.profile': <String>['我的', 'Me', 'Saya'],
   'nav.railLabel': <String>['学习空间', 'Workspace', 'Ruang belajar'],
+  'nav.railCollapse': <String>['收起侧栏', 'Collapse sidebar', 'Runtuhkan bar sisi'],
+  'nav.railExpand': <String>['展开侧栏', 'Expand sidebar', 'Kembangkan bar sisi'],
   'nav.railNote': <String>[
     '今天也练一句，现场更从容',
     'One line a day, more ease on the floor',

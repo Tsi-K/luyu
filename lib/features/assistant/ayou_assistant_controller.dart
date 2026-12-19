@@ -63,6 +63,10 @@ class AyouAssistantController extends ChangeNotifier {
 
   // --- 持久化状态 -----------------------------------------------------------
   bool _muted = false;
+  double _floatScale = AyouFloatStyleLimits.defaultScale;
+  double _floatOpacity = AyouFloatStyleLimits.defaultOpacity;
+  String _floatPaletteId = defaultAyouFloatPaletteId;
+  bool _floatHighlight = AyouFloatStyleLimits.defaultHighlight;
   final List<AyouChatMessage> _messages = <AyouChatMessage>[];
   int _messageSeq = 0;
 
@@ -110,6 +114,13 @@ class AyouAssistantController extends ChangeNotifier {
   AyouAiService get aiService => _ai;
 
   bool get muted => _muted;
+
+  /// 悬浮头像与提示气泡的大小（0.85–1.25 倍）、透明度（0.55–1.0）、
+  /// 强调色与高亮光环；对话面板保持正常尺寸与不透明，保证阅读。
+  double get floatScale => _floatScale;
+  double get floatOpacity => _floatOpacity;
+  AyouFloatPalette get floatPalette => ayouFloatPaletteById(_floatPaletteId);
+  bool get floatHighlight => _floatHighlight;
 
   bool get chatOpen => _chatOpen;
 
@@ -246,6 +257,27 @@ class AyouAssistantController extends ChangeNotifier {
           final Object? decoded = jsonDecode(raw);
           if (decoded is Map<String, dynamic>) {
             _muted = decoded['muted'] == true;
+            _floatScale = _normalizeFloatValue(
+              decoded['floatScale'],
+              fallback: AyouFloatStyleLimits.defaultScale,
+              min: AyouFloatStyleLimits.minScale,
+              max: AyouFloatStyleLimits.maxScale,
+            );
+            _floatOpacity = _normalizeFloatValue(
+              decoded['floatOpacity'],
+              fallback: AyouFloatStyleLimits.defaultOpacity,
+              min: AyouFloatStyleLimits.minOpacity,
+              max: AyouFloatStyleLimits.maxOpacity,
+            );
+            final Object? palette = decoded['floatPalette'];
+            _floatPaletteId = palette is String &&
+                    ayouFloatPalettes
+                        .any((AyouFloatPalette p) => p.id == palette)
+                ? palette
+                : defaultAyouFloatPaletteId;
+            _floatHighlight = decoded['floatHighlight'] is bool
+                ? decoded['floatHighlight'] as bool
+                : AyouFloatStyleLimits.defaultHighlight;
             final Object? list = decoded['messages'];
             if (list is List) {
               _messages.clear();
@@ -295,6 +327,10 @@ class AyouAssistantController extends ChangeNotifier {
     final String encoded = jsonEncode(<String, Object?>{
       'version': 1,
       'muted': _muted,
+      'floatScale': _floatScale,
+      'floatOpacity': _floatOpacity,
+      'floatPalette': _floatPaletteId,
+      'floatHighlight': _floatHighlight,
       'updatedAt': _clock().toIso8601String(),
       'messages': _messages.map((AyouChatMessage m) => m.toJson()).toList(),
     });
@@ -973,6 +1009,88 @@ class AyouAssistantController extends ChangeNotifier {
   }
 
   void toggleMuted() => setMuted(!_muted);
+
+  static double _normalizeFloatValue(
+    Object? value, {
+    required double fallback,
+    required double min,
+    required double max,
+  }) {
+    if (value is! num || !value.isFinite) {
+      return fallback;
+    }
+    final double rounded = (value.toDouble() * 100).round() / 100;
+    return rounded.clamp(min, max).toDouble();
+  }
+
+  /// 更新浮窗大小（0.85–1.25 倍）；点选设置后立即作用于悬浮头像与气泡。
+  void setFloatScale(double value) {
+    final double next = _normalizeFloatValue(
+      value,
+      fallback: _floatScale,
+      min: AyouFloatStyleLimits.minScale,
+      max: AyouFloatStyleLimits.maxScale,
+    );
+    if ((next - _floatScale).abs() < 0.0001) {
+      return;
+    }
+    _floatScale = next;
+    _persist();
+    _notifyNow();
+  }
+
+  /// 更新浮窗透明度（0.55–1.0）；不降低提问面板文字的可读性。
+  void setFloatOpacity(double value) {
+    final double next = _normalizeFloatValue(
+      value,
+      fallback: _floatOpacity,
+      min: AyouFloatStyleLimits.minOpacity,
+      max: AyouFloatStyleLimits.maxOpacity,
+    );
+    if ((next - _floatOpacity).abs() < 0.0001) {
+      return;
+    }
+    _floatOpacity = next;
+    _persist();
+    _notifyNow();
+  }
+
+  /// 切换浮窗强调色；未知 id 忽略，不写入偏好。
+  void setFloatPalette(String id) {
+    if (!ayouFloatPalettes.any((AyouFloatPalette p) => p.id == id) ||
+        id == _floatPaletteId) {
+      return;
+    }
+    _floatPaletteId = id;
+    _persist();
+    _notifyNow();
+  }
+
+  /// 是否显示强调色光环与高亮徽标。关闭后仍保留强调色描边以便辨认。
+  void setFloatHighlight(bool value) {
+    if (_floatHighlight == value) {
+      return;
+    }
+    _floatHighlight = value;
+    _persist();
+    _notifyNow();
+  }
+
+  /// 恢复浮窗外观默认值（大小 / 透明度 / 配色 / 高亮）。
+  void resetFloatAppearance() {
+    if (_floatScale == AyouFloatStyleLimits.defaultScale &&
+        _floatOpacity == AyouFloatStyleLimits.defaultOpacity &&
+        _floatPaletteId == defaultAyouFloatPaletteId &&
+        _floatHighlight == AyouFloatStyleLimits.defaultHighlight) {
+      return;
+    }
+    _floatScale = AyouFloatStyleLimits.defaultScale;
+    _floatOpacity = AyouFloatStyleLimits.defaultOpacity;
+    _floatPaletteId = defaultAyouFloatPaletteId;
+    _floatHighlight = AyouFloatStyleLimits.defaultHighlight;
+    _persist();
+    _notifyNow();
+  }
 
   // ---------------------------------------------------------------------------
   // 聊天

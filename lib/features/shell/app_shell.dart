@@ -27,6 +27,7 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _index = 0;
   bool _askedProfile = false;
+  bool _railCollapsed = false;
   AyouAssistantController? _assistant;
 
   @override
@@ -124,6 +125,9 @@ class _AppShellState extends State<AppShell> {
                   items: items,
                   currentIndex: _index,
                   onSelect: select,
+                  collapsed: _railCollapsed,
+                  onToggle: () =>
+                      setState(() => _railCollapsed = !_railCollapsed),
                 ),
                 Expanded(child: pages),
               ],

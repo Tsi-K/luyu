@@ -1,0 +1,420 @@
+import 'package:flutter/material.dart';
+
+import '../../core/app_language.dart';
+import '../../core/app_scope.dart';
+import '../../design/tokens.dart';
+import '../assistant/ayou_assistant_controller.dart';
+import '../assistant/ayou_assistant_models.dart';
+import '../assistant/ayou_assistant_scope.dart';
+import '../assistant/ayou_float_badge.dart';
+
+String _appearanceText(
+  BuildContext context,
+  String zh,
+  String en,
+  String ms,
+) {
+  switch (context.language) {
+    case AppLanguage.zh:
+      return zh;
+    case AppLanguage.en:
+      return en;
+    case AppLanguage.ms:
+      return ms;
+  }
+}
+
+/// 设置页的「阿游浮窗外观」：大小、不透明度、强调色与高亮光环。
+///
+/// 直接读写 [AyouAssistantController] 的持久化外观字段，并复用浮层正在
+/// 使用的 [AyouFloatBadge] 做实时预览；滑动/点选后全局悬浮头像与提示气泡
+/// 立即更新，对话面板保持正常大小与不透明以保证可读性。
+class AyouAppearanceSettingsPanel extends StatelessWidget {
+  const AyouAppearanceSettingsPanel({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final AyouAssistantController? controller =
+        AyouAssistantScope.maybeOf(context);
+    if (controller == null) {
+      return Text(
+        _appearanceText(
+          context,
+          '当前未接入阿游浮层，外观设置暂不可用。',
+          'The Ayou overlay is not connected, so appearance settings are unavailable.',
+          'Tindanan Ayou tidak disambungkan, jadi tetapan rupa tidak tersedia.',
+        ),
+        style: context.tt.bodySmall?.copyWith(
+          color: context.palette.inkSecondary,
+          height: 1.6,
+        ),
+      );
+    }
+    final AppPalette p = context.palette;
+    final AppLanguage language = context.language;
+    final int scalePercent = (controller.floatScale * 100).round();
+    final int opacityPercent = (controller.floatOpacity * 100).round();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(
+          _appearanceText(
+            context,
+            '给阿游加一圈高亮光环、对比色描边和醒目的名称徽标，深色或浅色背景下都更容易找到。'
+                '外观只影响悬浮头像与提示气泡，设置保存在本机并立即生效。',
+            'A glowing halo, contrasting outline and solid name badge help Ayou stand out on '
+                'both dark and light backgrounds. These settings affect the floating avatar '
+                'and tip bubble only, are saved locally and apply immediately.',
+            'Halo bercahaya, garis luar berbeza warna dan lencana nama membantu Ayou menonjol '
+                'pada latar gelap atau cerah. Tetapan ini hanya menjejaskan avatar terapung '
+                'dan gelembung petua, disimpan secara setempat dan terpakai serta-merta.',
+          ),
+          style: context.tt.bodySmall?.copyWith(
+            color: p.inkSecondary,
+            height: 1.65,
+          ),
+        ),
+        const SizedBox(height: AppSpace.md),
+        Container(
+          padding: const EdgeInsets.all(AppSpace.md),
+          decoration: BoxDecoration(
+            color: p.surfaceMuted,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          child: Row(
+            children: <Widget>[
+              SizedBox(
+                width: 104,
+                height: 98,
+                child: Center(
+                  child: AyouFloatBadge(
+                    key: const ValueKey<String>('settings.ayou.preview'),
+                    palette: controller.floatPalette,
+                    scale: controller.floatScale,
+                    highlight: controller.floatHighlight,
+                    opacity: controller.floatOpacity,
+                    labelLanguage: language,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpace.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      _appearanceText(
+                        context,
+                        '当前效果',
+                        'Live preview',
+                        'Pratonton langsung',
+                      ),
+                      style: context.tt.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpace.xs),
+                    Text(
+                      '${controller.floatPalette.label(language)} · $scalePercent% · '
+                      '$opacityPercent%',
+                      style: context.tt.labelSmall?.copyWith(
+                        color: p.inkSecondary,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpace.xs),
+                    Text(
+                      _appearanceText(
+                        context,
+                        '对话面板保持清晰，不随浮窗变淡。',
+                        'The chat panel stays clear even when the floating icon is faded.',
+                        'Panel sembang kekal jelas walaupun ikon terapung dilunturkan.',
+                      ),
+                      style: context.tt.labelSmall?.copyWith(
+                        color: p.inkMuted,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpace.lg),
+        _AppearanceSlider(
+          sliderKey: const ValueKey<String>('settings.ayou.floatScale'),
+          label: _appearanceText(
+            context,
+            '浮窗大小',
+            'Floating icon size',
+            'Saiz ikon terapung',
+          ),
+          valueLabel: '$scalePercent%',
+          value: controller.floatScale,
+          min: AyouFloatStyleLimits.minScale,
+          max: AyouFloatStyleLimits.maxScale,
+          divisions: 8,
+          onChanged: controller.setFloatScale,
+        ),
+        const SizedBox(height: AppSpace.sm),
+        _AppearanceSlider(
+          sliderKey: const ValueKey<String>('settings.ayou.floatOpacity'),
+          label: _appearanceText(
+            context,
+            '不透明度',
+            'Opacity',
+            'Kelegapan',
+          ),
+          valueLabel: '$opacityPercent%',
+          value: controller.floatOpacity,
+          min: AyouFloatStyleLimits.minOpacity,
+          max: AyouFloatStyleLimits.maxOpacity,
+          divisions: 9,
+          onChanged: controller.setFloatOpacity,
+        ),
+        const SizedBox(height: AppSpace.md),
+        Text(
+          _appearanceText(
+            context,
+            '强调色',
+            'Accent colour',
+            'Warna aksen',
+          ),
+          style: context.tt.titleSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: AppSpace.sm),
+        Wrap(
+          spacing: AppSpace.sm,
+          runSpacing: AppSpace.sm,
+          children: <Widget>[
+            for (final AyouFloatPalette palette in ayouFloatPalettes)
+              _PaletteSwatch(
+                palette: palette,
+                language: language,
+                selected: controller.floatPalette.id == palette.id,
+                onTap: () => controller.setFloatPalette(palette.id),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpace.md),
+        Container(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.md,
+            AppSpace.xs,
+            AppSpace.xs,
+            AppSpace.xs,
+          ),
+          decoration: BoxDecoration(
+            color: p.surfaceMuted,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      _appearanceText(
+                        context,
+                        '高亮光环',
+                        'Highlight halo',
+                        'Halo sorotan',
+                      ),
+                      style: context.tt.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _appearanceText(
+                        context,
+                        '关闭后仍保留强调色描边和实色名称徽标。',
+                        'When off, the accent outline and solid name badge remain.',
+                        'Apabila dimatikan, garis luar aksen dan lencana nama kekal.',
+                      ),
+                      style: context.tt.labelSmall?.copyWith(
+                        color: p.inkSecondary,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Switch(
+                key: const ValueKey<String>('settings.ayou.highlight'),
+                value: controller.floatHighlight,
+                onChanged: controller.setFloatHighlight,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpace.sm),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                _appearanceText(
+                  context,
+                  '深色 / 浅色主题共用所选强调色；高亮关闭时仍可用描边辨认阿游。',
+                  'The accent works in dark and light themes; the outline keeps Ayou easy to spot when the halo is off.',
+                  'Aksen berfungsi dalam tema gelap dan cerah; garis luar kekal membezakan Ayou apabila halo dimatikan.',
+                ),
+                style: context.tt.labelSmall?.copyWith(
+                  color: p.inkMuted,
+                  height: 1.5,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpace.sm),
+            TextButton(
+              key: const ValueKey<String>('settings.ayou.reset'),
+              onPressed: controller.resetFloatAppearance,
+              child: Text(
+                _appearanceText(
+                  context,
+                  '恢复默认',
+                  'Reset',
+                  'Tetapkan semula',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _AppearanceSlider extends StatelessWidget {
+  const _AppearanceSlider({
+    required this.sliderKey,
+    required this.label,
+    required this.valueLabel,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.divisions,
+    required this.onChanged,
+  });
+
+  final Key sliderKey;
+  final String label;
+  final String valueLabel;
+  final double value;
+  final double min;
+  final double max;
+  final int divisions;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                label,
+                style: context.tt.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Text(
+              valueLabel,
+              key: ValueKey<String>(
+                  '${(sliderKey as ValueKey<String>).value}.value'),
+              style: context.tt.labelMedium?.copyWith(
+                color: p.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            trackHeight: 4,
+            overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+          ),
+          child: Slider(
+            key: sliderKey,
+            value: value,
+            min: min,
+            max: max,
+            divisions: divisions,
+            label: valueLabel,
+            semanticFormatterCallback: (double v) => '${(v * 100).round()}%',
+            onChanged: onChanged,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PaletteSwatch extends StatelessWidget {
+  const _PaletteSwatch({
+    required this.palette,
+    required this.language,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AyouFloatPalette palette;
+  final AppLanguage language;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final String name = palette.label(language);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: name,
+      child: Tooltip(
+        message: name,
+        excludeFromSemantics: true,
+        child: InkWell(
+          key: ValueKey<String>('settings.ayou.palette.${palette.id}'),
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: Container(
+            width: 44,
+            height: 44,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: selected ? p.ink : Colors.transparent,
+                width: 2,
+              ),
+            ),
+            child: Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: palette.color,
+                border: Border.all(color: p.lineSoft, width: AppStroke.hair),
+              ),
+              child: selected
+                  ? Icon(
+                      Icons.check_rounded,
+                      size: 20,
+                      color: palette.onColor,
+                    )
+                  : null,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
