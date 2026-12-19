@@ -1,5 +1,15 @@
 # 更新日志
 
+## v0.8.8 — 键盘白框 / 双下划线、头像切标签、神经示范音、界面三语与答句切换（2026-12-19）
+
+- **Ctrl / Alt 白框**：Flutter 键盘高亮模式会让已聚焦的 `InkWell` 叠默认 `focusColor`（深色主题 12% 白）。`AppTheme` 统一将 `focusColor` 设为透明，侧栏导航项、底部导航与折叠按钮显式透明焦点色；悬停 / 按下反馈与语义保留。测试断言主题与导航项样式不再出现白块。
+- **侧栏「学习空间 / WORKSPACE」双下划线**：侧栏在 Navigator 外侧缺少 `Material` 默认文字样式，继承了兜底双下划线。`AppSideRail` 包透明 `Material`，`AppType.eyebrow` 明确 `TextDecoration.none`；测试锁定合并样式无 underline / double。
+- **首页头像切标签**：`HomePage` 头像改为 `ShellNavigationScope.select(3)`，桌面侧栏 / 手机底栏直接切到「我的」标签，不压入新路由；`Routes.openProfile` 等独立页的返回修复保留但不从头像触发。宽屏 / 手机测试断言标签 index、canPop=false、可切回首页。
+- **语音挑战示范音自然化**：根因是 `StagePlayerPage._ListenButton` 调系统 TTS（Windows System.Speech / flutter_tts），没走已生成的 Edge TTS mp3。扩展 `tools/tts_build.py` 从学院 catalog 提取 13 条听辨门 + 13 条语音挑战，用 `zh-CN-XiaoxiaoNeural`（-10%）生成 26 条随包 mp3（新增约 0.95MB），登记 `media.json` 共 **791 条**；`_ListenButton` 先查 `academy.<stageId>` 并 `playAsset`，缺失 / 失败才回退系统 TTS。新增音频覆盖测试、实际播放路径测试与英文 / 马来文界面测试。
+- **外文界面中文提示**：新增 `academy_l10n.dart` 统一关卡类型标签 / hint、节点名与 13 个语音挑战的英 / 马提示与发音建议；`StagePlayerPage` 所有按钮、状态、计时环、自评与完成提示三语化；`TimerRing` 新增 `timer.running/target/semantics` 三语；`JourneyNodePage` / `AcademyHomePage` 的标题、入口、标签、统计与报告文案本地化。中文目标句、拼音、关键词、备选答句与详解仍保留中文学习内容。测试覆盖英文 / 马来文语音挑战无中文操作提示，修复马来文 streak 标签 4.3px 溢出。
+- **可替换答句真正切换**：`_ExchangeList` 改为 Stateful，每个回合默认只显示选中的答句气泡；有多个答句时显示「可替换答句 / Switch reply」和「答法 1 / Reply 1 …」胶囊（`detail.replyOption.<exchangeId>.<n>`），点击即替换文本 / 拼音 / 英文 / 气泡 key / 播放音频 id；新增 `detail.answerOption` 三语文案与 `_AnswerChoice`。更新气泡测试为“默认 a1、切 a2 后 a1 消失且只播 a2、三答法依次替换、英文、暗色、布局右锚”。
+- **版本 / 验证 / 文档**：`0.8.8+34`、`AppMeta.version=0.8.8`；`flutter analyze --no-fatal-infos` 无问题；全量 `flutter test --no-pub` **480 passed / 1 skipped / 0 failed**；Web release 构建成功。更新 README、ASSETS / CONTENT / DESIGN 音频口径（765→791），新增 [v0.8.8 发布说明](docs/release-notes-v0.8.8.md)。
+
 ## v0.8.7 — 阿游焦点环修复、静默侧栏按钮、二级页常驻侧栏与返回键排查（2026-12-19）
 
 - **Android / Windows 阿游异常蓝框**：根因是 0.8.6 新增的 `p.primary` 焦点环在点按 `requestFocus()` 后常驻，Windows 桌面传统高亮模式也会画出。`AyouGlobalAssistant` 现记录指针请求焦点状态：触屏 / 鼠标点按或拖动、以及鼠标点过后即使处于传统高亮模式都不画焦点环；只有真正键盘导航时才显示中性 `ink` 细环，再次指针按下立刻隐藏；键盘微调与读屏 `Semantics.focused` 保持。新增触屏 / 桌面鼠标 / 键盘 / 再次点按全链路测试。

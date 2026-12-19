@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../audio/audio_scope.dart';
+import '../../audio/audio_port.dart';
+import '../../content/content_scope.dart';
 import '../../core/answer_shuffle.dart';
 import '../../core/app_scope.dart';
 import '../../core/strings.dart';
@@ -11,9 +13,18 @@ import '../../design/widgets/app_tag.dart';
 import '../practice/widgets/practice_recorder.dart';
 import '../assistant/ayou_assistant_scope.dart';
 import 'academy_controller.dart';
+import 'academy_l10n.dart';
 import 'academy_models.dart';
 import 'academy_review.dart';
 import 'academy_widgets.dart';
+
+String _stageUi(
+  BuildContext context,
+  String zh,
+  String en,
+  String ms,
+) =>
+    academyText(context, zh, en: en, ms: ms);
 
 /// 通用关卡播放器：听辨门 / 词汇桥 / 句型拼图 / 角色对话 / 语音挑战 / Boss 关。
 /// 所有错误自动转成错题种子入库；完成时写入星级与每日任务进度。
@@ -111,7 +122,9 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
 
   String _questionTextForContext() {
     final int? beat = _contextBeatIndex;
-    return beat == null ? stage.prompt : stage.beats[beat].guest;
+    return beat == null
+        ? journeyStagePrompt(stage, context.language)
+        : stage.beats[beat].guest;
   }
 
   String _questionHintForContext() {
@@ -125,7 +138,7 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
     }
     return stage.explanation.trim().isNotEmpty
         ? stage.explanation.trim()
-        : stage.kind.hint;
+        : journeyStageKindHint(stage.kind, context.language);
   }
 
   void _reportAnswer({required bool correct, String? hint}) {
@@ -280,7 +293,12 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
     final int? left = _leftSelected;
     if (left == null) {
       setState(() {
-        _vocabMessage = '先点左边的中文词，再点右边对应的意思。';
+        _vocabMessage = _stageUi(
+          context,
+          '先点左边的中文词，再点右边对应的意思。',
+          'First tap a Chinese word on the left, then its meaning on the right.',
+          'Ketik perkataan Cina di kiri dahulu, kemudian maksudnya di kanan.',
+        );
         _vocabMessageGood = false;
       });
       return;
@@ -290,8 +308,12 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
         _matchedPairs.add(left);
         _leftSelected = null;
         _rightSelected = null;
-        _vocabMessage =
-            '配对成功：${stage.pairs[left].zh}（${stage.pairs[left].pinyin}）＝ ${stage.pairs[left].en}';
+        _vocabMessage = _stageUi(
+          context,
+          '配对成功：${stage.pairs[left].zh}（${stage.pairs[left].pinyin}）＝ ${stage.pairs[left].en}',
+          'Matched: ${stage.pairs[left].zh} (${stage.pairs[left].pinyin}) = ${stage.pairs[left].en}',
+          'Padan: ${stage.pairs[left].zh} (${stage.pairs[left].pinyin}) = ${stage.pairs[left].en}',
+        );
         _vocabMessageGood = true;
       });
       if (_matchedPairs.length == stage.pairs.length) {
@@ -307,16 +329,24 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
         now: _academy.now,
       ));
       setState(() {
-        _vocabMessage =
-            '「${stage.pairs[left].zh}」和「${stage.pairs[rightIndex].en}」不是一对，再想想。';
+        _vocabMessage = _stageUi(
+          context,
+          '「${stage.pairs[left].zh}」和「${stage.pairs[rightIndex].en}」不是一对，再想想。',
+          '"${stage.pairs[left].zh}" and "${stage.pairs[rightIndex].en}" do not match yet. Try again.',
+          '"${stage.pairs[left].zh}" dan "${stage.pairs[rightIndex].en}" belum sepadan. Cuba lagi.',
+        );
         _vocabMessageGood = false;
         _leftSelected = null;
         _rightSelected = null;
       });
       _reportAnswer(
         correct: false,
-        hint:
-            '「${stage.pairs[left].zh}」和「${stage.pairs[rightIndex].en}」不是一对，再想想。',
+        hint: _stageUi(
+          context,
+          '「${stage.pairs[left].zh}」和「${stage.pairs[rightIndex].en}」不是一对，再想想。',
+          '"${stage.pairs[left].zh}" and "${stage.pairs[rightIndex].en}" do not match yet. Try again.',
+          '"${stage.pairs[left].zh}" dan "${stage.pairs[rightIndex].en}" belum sepadan. Cuba lagi.',
+        ),
       );
     }
   }
@@ -376,13 +406,23 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
           seedFromSentence(node: widget.node, stage: stage, now: _academy.now));
       setState(() {
         _sentenceGood = false;
-        _sentenceFeedback = '顺序还不太对。${stage.explanation}';
+        _sentenceFeedback = _stageUi(
+          context,
+          '顺序还不太对。${stage.explanation}',
+          'Not quite in order yet. Check the word order and try again.',
+          'Urutannya belum betul. Semak susunan perkataan dan cuba lagi.',
+        );
         _built.clear();
         _usedTokens.clear();
       });
       _reportAnswer(
         correct: false,
-        hint: '顺序还不太对。${stage.explanation}',
+        hint: _stageUi(
+          context,
+          '顺序还不太对。${stage.explanation}',
+          'Not quite in order yet. Check the word order and try again.',
+          'Urutannya belum betul. Semak susunan perkataan dan cuba lagi.',
+        ),
       );
     }
   }
@@ -473,7 +513,12 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
       _finish(2);
       _reportAnswer(
         correct: false,
-        hint: '先听清示范的节奏，再把关键词说全；说慢一点没关系。',
+        hint: _stageUi(
+          context,
+          '先听清示范的节奏，再把关键词说全；说慢一点没关系。',
+          'Listen for the rhythm in the demo, then include every key word; speaking slowly is fine.',
+          'Dengar rentak pada demo, kemudian sebut semua kata kunci; bercakap perlahan tidak mengapa.',
+        ),
       );
     } else {
       _finish(3);
@@ -496,9 +541,10 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
     final AppPalette p = context.palette;
     final Color accent = academyAccent(p, widget.node.accentIndex);
     return AcademyPageScaffold(
-      title: stage.title,
-      eyebrow: '${widget.node.title} · ${stage.kind.label}',
-      subtitle: stage.kind.hint,
+      title: journeyStageTitle(stage, context.language),
+      eyebrow:
+          '${journeyNodeTitle(widget.node, context.language)} · ${journeyStageKindLabel(stage.kind, context.language)}',
+      subtitle: journeyStageKindHint(stage.kind, context.language),
       bottomBar: _finished
           ? _DoneBar(
               stars: _stars,
@@ -543,11 +589,15 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(stage.prompt,
+            Text(journeyStagePrompt(stage, context.language),
                 style: context.tt.titleSmall
                     ?.copyWith(fontWeight: FontWeight.w700, height: 1.5)),
             const SizedBox(height: AppSpace.lg),
-            _ListenButton(text: stage.ttsText ?? '', label: '播放示范音'),
+            _ListenButton(
+              text: stage.ttsText ?? '',
+              label: _stageUi(context, '播放示范音', 'Play demo', 'Main demo'),
+              mediaId: 'academy.${stage.id}',
+            ),
             if (solved) ...<Widget>[
               const SizedBox(height: AppSpace.lg),
               Text(stage.ttsText ?? '',
@@ -578,7 +628,14 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
       if (_singleFeedback.isNotEmpty)
         FeedbackCard(
           correct: _singleCorrect,
-          title: _singleCorrect ? '答对了！+$_stars 星' : '还差一点，再试一次',
+          title: _stageUi(
+            context,
+            _singleCorrect ? '答对了！+$_stars 星' : '还差一点，再试一次',
+            _singleCorrect ? 'Correct! +$_stars stars' : 'Almost — try again',
+            _singleCorrect
+                ? 'Betul! +$_stars bintang'
+                : 'Hampir betul — cuba lagi',
+          ),
           message: _singleFeedback,
           explanation: _singleCorrect ? stage.explanation : '',
         ),
@@ -590,7 +647,7 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
     final int n = stage.pairs.length;
     final List<int> rightOrder = _vocabRightOrder;
     return <Widget>[
-      Text(stage.prompt,
+      Text(journeyStagePrompt(stage, context.language),
           style: context.tt.titleSmall
               ?.copyWith(fontWeight: FontWeight.w700, height: 1.5)),
       const SizedBox(height: AppSpace.md),
@@ -640,14 +697,32 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
         FeedbackCard(
           correct: _vocabMessageGood,
           title: _vocabMessageGood
-              ? (_finished ? '全部配对成功！+$_stars 星' : '配对成功')
-              : '这两张还不是一对',
+              ? (_finished
+                  ? _stageUi(
+                      context,
+                      '全部配对成功！+$_stars 星',
+                      'All matched! +$_stars stars',
+                      'Semua padan! +$_stars bintang',
+                    )
+                  : _stageUi(context, '配对成功', 'Matched', 'Padan'))
+              : _stageUi(
+                  context,
+                  '这两张还不是一对',
+                  'Not a pair yet',
+                  'Belum sepadan',
+                ),
           message: _vocabMessage,
-          explanation: _finished ? _vocabSummary() : '',
+          explanation: _finished ? _vocabSummary(context) : '',
         ),
       if (!_finished) ...<Widget>[
         const SizedBox(height: AppSpace.sm),
-        Text('已配对 ${_matchedPairs.length}/$n 对',
+        Text(
+            _stageUi(
+              context,
+              '已配对 ${_matchedPairs.length}/$n 对',
+              'Matched ${_matchedPairs.length}/$n pairs',
+              '${_matchedPairs.length}/$n pasangan dipadan',
+            ),
             style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
       ] else ...<Widget>[
         const SizedBox(height: AppSpace.md),
@@ -656,13 +731,20 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
     ];
   }
 
-  String _vocabSummary() =>
-      '把四个词大声读一遍：${stage.pairs.map((VocabPair p) => p.zh).join('、')}。';
+  String _vocabSummary(BuildContext context) {
+    final String words = stage.pairs.map((VocabPair p) => p.zh).join('、');
+    return _stageUi(
+      context,
+      '把四个词大声读一遍：$words。',
+      'Read all four words aloud: $words.',
+      'Baca kesemua empat perkataan dengan kuat: $words.',
+    );
+  }
 
   List<Widget> _buildSentence(BuildContext context, Color accent) {
     final AppPalette p = context.palette;
     return <Widget>[
-      Text(stage.prompt,
+      Text(journeyStagePrompt(stage, context.language),
           style: context.tt.titleSmall
               ?.copyWith(fontWeight: FontWeight.w700, height: 1.5)),
       const SizedBox(height: AppSpace.md),
@@ -678,7 +760,13 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
         ),
         child: _built.isEmpty
             ? Center(
-                child: Text('点下面的词块，按顺序拼成一句话',
+                child: Text(
+                    _stageUi(
+                      context,
+                      '点下面的词块，按顺序拼成一句话',
+                      'Tap the chunks below in order to build the sentence',
+                      'Ketik serpihan di bawah mengikut urutan untuk membina ayat',
+                    ),
                     style: context.tt.bodySmall?.copyWith(color: p.inkMuted)),
               )
             : Wrap(
@@ -747,12 +835,22 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
               key: const ValueKey<String>('sentence.undo'),
               onPressed: _built.isEmpty ? null : _undoToken,
               icon: const Icon(Icons.backspace_outlined, size: 17),
-              label: const Text('撤销一块'),
+              label: Text(_stageUi(
+                context,
+                '撤销一块',
+                'Undo',
+                'Batal satu',
+              )),
             ),
             TextButton(
               key: const ValueKey<String>('sentence.reset'),
               onPressed: _built.isEmpty ? null : _resetSentence,
-              child: const Text('重新排'),
+              child: Text(_stageUi(
+                context,
+                '重新排',
+                'Reset',
+                'Susun semula',
+              )),
             ),
           ],
         ),
@@ -760,7 +858,16 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
         const SizedBox(height: AppSpace.lg),
         FeedbackCard(
           correct: _sentenceGood,
-          title: _sentenceGood ? '拼对啦！+$_stars 星' : '顺序还不太对',
+          title: _stageUi(
+            context,
+            _sentenceGood ? '拼对啦！+$_stars 星' : '顺序还不太对',
+            _sentenceGood
+                ? 'Sentence built! +$_stars stars'
+                : 'Not quite in order yet',
+            _sentenceGood
+                ? 'Ayat lengkap! +$_stars bintang'
+                : 'Urutannya belum betul',
+          ),
           message: _sentenceGood ? stage.explanation : _sentenceFeedback,
         ),
       ],
@@ -768,7 +875,12 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
         const SizedBox(height: AppSpace.lg),
         AppButton(
           key: const ValueKey<String>('sentence.submit'),
-          label: '提交拼句',
+          label: _stageUi(
+            context,
+            '提交拼句',
+            'Check sentence',
+            'Semak ayat',
+          ),
           expand: true,
           onPressed: _built.isEmpty ? null : _submitSentence,
         ),
@@ -784,13 +896,28 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
       Row(
         children: <Widget>[
           AcademyTag(
-              boss
-                  ? 'Boss 关 · 第 ${_beatIndex + 1}/${stage.beats.length} 轮'
-                  : '第 ${_beatIndex + 1}/${stage.beats.length} 轮',
+              _stageUi(
+                context,
+                boss
+                    ? 'Boss 关 · 第 ${_beatIndex + 1}/${stage.beats.length} 轮'
+                    : '第 ${_beatIndex + 1}/${stage.beats.length} 轮',
+                boss
+                    ? 'Boss · Round ${_beatIndex + 1}/${stage.beats.length}'
+                    : 'Round ${_beatIndex + 1}/${stage.beats.length}',
+                boss
+                    ? 'Boss · Pusingan ${_beatIndex + 1}/${stage.beats.length}'
+                    : 'Pusingan ${_beatIndex + 1}/${stage.beats.length}',
+              ),
               tone: boss ? AppTagTone.clay : AppTagTone.primary),
           const Spacer(),
           if (_wrongAttempts > 0)
-            Text('已尝试 $_wrongAttempts 次，完成仍可得星',
+            Text(
+                _stageUi(
+                  context,
+                  '已尝试 $_wrongAttempts 次，完成仍可得星',
+                  'Attempts: $_wrongAttempts — you can still earn stars',
+                  'Cubaan: $_wrongAttempts — anda masih boleh dapat bintang',
+                ),
                 style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
         ],
       ),
@@ -803,16 +930,29 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
           decoration: BoxDecoration(
               color: fade(p.clay, 0.08),
               borderRadius: BorderRadius.circular(AppRadius.md)),
-          child: Text(stage.prompt,
+          child: Text(journeyStagePrompt(stage, context.language),
               style: context.tt.bodySmall
                   ?.copyWith(height: 1.6, color: p.inkSecondary)),
         ),
       ..._buildChat(context),
       _GuestBubble(
-          text: beat.guest, accent: accent, guestName: boss ? '着急的客人' : '客人'),
+          text: beat.guest,
+          accent: accent,
+          guestName: _stageUi(
+            context,
+            boss ? '着急的客人' : '客人',
+            boss ? 'Anxious guest' : 'Guest',
+            boss ? 'Tetamu cemas' : 'Tetamu',
+          )),
       const SizedBox(height: AppSpace.md),
       if (!_beatSolved) ...<Widget>[
-        Text('你来回应：',
+        Text(
+            _stageUi(
+              context,
+              '你来回应：',
+              'Your reply:',
+              'Jawapan anda:',
+            ),
             style: context.tt.labelMedium
                 ?.copyWith(color: p.inkMuted, fontWeight: FontWeight.w600)),
         const SizedBox(height: AppSpace.sm),
@@ -837,8 +977,25 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
         FeedbackCard(
           correct: _dialogueGood,
           title: _dialogueGood
-              ? (_finished ? '稳住了！+$_stars 星' : '接得好！')
-              : '再想想：这样说会怎样？',
+              ? (_finished
+                  ? _stageUi(
+                      context,
+                      '稳住了！+$_stars 星',
+                      'Handled! +$_stars stars',
+                      'Terkawal! +$_stars bintang',
+                    )
+                  : _stageUi(
+                      context,
+                      '接得好！',
+                      'Good reply!',
+                      'Jawapan bagus!',
+                    ))
+              : _stageUi(
+                  context,
+                  '再想想：这样说会怎样？',
+                  'Think again: how would that sound?',
+                  'Fikir semula: bagaimana bunyinya?',
+                ),
           message: _dialogueFeedback,
           explanation: _finished && _dialogueGood ? stage.explanation : '',
         ),
@@ -847,7 +1004,12 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
         const SizedBox(height: AppSpace.lg),
         AppButton(
           key: const ValueKey<String>('beat.next'),
-          label: '继续 · 下一轮',
+          label: _stageUi(
+            context,
+            '继续 · 下一轮',
+            'Continue · Next round',
+            'Teruskan · Pusingan seterusnya',
+          ),
           expand: true,
           icon: Icons.arrow_forward_rounded,
           onPressed: _nextBeat,
@@ -863,14 +1025,20 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
     for (int i = 0; i + 1 < _chat.length; i += 2) {
       final _ChatLine guest = _chat[i];
       final _ChatLine mine = _chat[i + 1];
-      out.add(Text('第 ${i ~/ 2 + 1} 轮',
+      out.add(Text(
+          _stageUi(
+            context,
+            '第 ${i ~/ 2 + 1} 轮',
+            'Round ${i ~/ 2 + 1}',
+            'Pusingan ${i ~/ 2 + 1}',
+          ),
           style: context.tt.labelSmall
               ?.copyWith(color: context.palette.inkMuted)));
       out.add(const SizedBox(height: 4));
       out.add(_GuestBubble(
           text: guest.text,
           accent: Colors.transparent,
-          guestName: '客人',
+          guestName: _stageUi(context, '客人', 'Guest', 'Tetamu'),
           compact: true));
       out.add(const SizedBox(height: 6));
       out.add(_LearnerBubble(
@@ -883,13 +1051,19 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
   List<Widget> _buildSpeaking(BuildContext context, Color accent) {
     final AppPalette p = context.palette;
     final SpeakingTask task = stage.speaking!;
+    final String covered = _coveredKeywords().join(
+      _stageUi(context, '、', ', ', ', '),
+    );
+    final String keywordsJoined = task.keywords.join(
+      _stageUi(context, '、', ', ', ', '),
+    );
     return <Widget>[
       AcademyPanel(
         tone: AppCardTone.primary,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(stage.prompt,
+            Text(journeyStagePrompt(stage, context.language),
                 style: context.tt.labelMedium
                     ?.copyWith(color: p.inkSecondary, height: 1.5)),
             const SizedBox(height: AppSpace.md),
@@ -912,10 +1086,21 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
             const SizedBox(height: AppSpace.md),
             Row(
               children: <Widget>[
-                _ListenButton(text: task.targetZh, label: '听示范', compact: true),
+                _ListenButton(
+                  text: task.targetZh,
+                  label: _stageUi(context, '听示范', 'Listen', 'Dengar'),
+                  compact: true,
+                  mediaId: 'academy.${stage.id}',
+                ),
                 const SizedBox(width: AppSpace.sm),
                 Expanded(
-                    child: Text('参考 ${task.targetSeconds} 秒',
+                    child: Text(
+                        _stageUi(
+                          context,
+                          '参考 ${task.targetSeconds} 秒',
+                          'About ${task.targetSeconds} sec',
+                          'Kira-kira ${task.targetSeconds} saat',
+                        ),
                         style: context.tt.labelSmall
                             ?.copyWith(color: p.inkMuted))),
               ],
@@ -925,13 +1110,21 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
       ),
       const SizedBox(height: AppSpace.lg),
       InfoNote(
-          text: task.tip, icon: Icons.lightbulb_outline_rounded, color: accent),
+          text: journeySpeakingTip(stage, task, context.language),
+          icon: Icons.lightbulb_outline_rounded,
+          color: accent),
       const SizedBox(height: AppSpace.lg),
       if (!_finished) ...<Widget>[
         AcademyPanel(
           child: Column(
             children: <Widget>[
-              Text('轮到你开口',
+              Text(
+                  _stageUi(
+                    context,
+                    '轮到你开口',
+                    'Your turn to speak',
+                    'Giliran anda bertutur',
+                  ),
                   style: context.tt.titleSmall
                       ?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: AppSpace.md),
@@ -949,14 +1142,30 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
             const SizedBox(height: AppSpace.md),
             InfoNote(
               text: _coveredKeywords().isEmpty
-                  ? '识别到的文字：$_transcript。暂时没匹配到要点关键词，可能是识别偏差或还没说全，可以再录一次；识别文字只作参考，不参与星级。'
-                  : '识别到的文字：$_transcript。已听到要点：${_coveredKeywords().join('、')}（${_coveredKeywords().length}/${task.keywords.length}）。识别文字只作参考，不参与星级。',
+                  ? _stageUi(
+                      context,
+                      '识别到的文字：$_transcript。暂时没匹配到要点关键词，可能是识别偏差或还没说全，可以再录一次；识别文字只作参考，不参与星级。',
+                      'Recognised text: $_transcript. No key words matched yet—recognition may be off or the line is incomplete. You can record again; the transcript is reference only and does not affect stars.',
+                      'Teks dikenali: $_transcript. Belum ada kata kunci yang sepadan—mungkin pengenalan tersasar atau ayat belum lengkap. Anda boleh rakam semula; teks hanya rujukan dan tidak mempengaruhi bintang.',
+                    )
+                  : _stageUi(
+                      context,
+                      '识别到的文字：$_transcript。已听到要点：$covered（${_coveredKeywords().length}/${task.keywords.length}）。识别文字只作参考，不参与星级。',
+                      'Recognised text: $_transcript. Key words heard: $covered (${_coveredKeywords().length}/${task.keywords.length}). The transcript is reference only and does not affect stars.',
+                      'Teks dikenali: $_transcript. Kata kunci didengar: $covered (${_coveredKeywords().length}/${task.keywords.length}). Teks hanya rujukan dan tidak mempengaruhi bintang.',
+                    ),
               icon: Icons.record_voice_over_rounded,
               color: accent,
             ),
           ],
           const SizedBox(height: AppSpace.lg),
-          Text('对照目标句自评：要点（${task.keywords.join('、')}）说到了吗？',
+          Text(
+              _stageUi(
+                context,
+                '对照目标句自评：要点（$keywordsJoined）说到了吗？',
+                'Self-check against the target: did you include the key points ($keywordsJoined)?',
+                'Semak sendiri dengan ayat sasaran: adakah anda menyebut perkara penting ($keywordsJoined)?',
+              ),
               style: context.tt.bodyMedium?.copyWith(height: 1.6)),
           const SizedBox(height: AppSpace.sm),
           Wrap(
@@ -965,21 +1174,36 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
             children: <Widget>[
               AppButton(
                 key: const ValueKey<String>('speaking.full'),
-                label: '都说到了 · 3 星',
+                label: _stageUi(
+                  context,
+                  '都说到了 · 3 星',
+                  'Got them all · 3 stars',
+                  'Semua disebut · 3 bintang',
+                ),
                 size: AppButtonSize.sm,
                 variant: AppButtonVariant.primary,
                 onPressed: () => _selfAssess(full: true),
               ),
               AppButton(
                 key: const ValueKey<String>('speaking.partial'),
-                label: '还不太熟 · 2 星并回炉',
+                label: _stageUi(
+                  context,
+                  '还不太熟 · 2 星并回炉',
+                  'Still unsure · 2 stars + review',
+                  'Masih belum lancar · 2 bintang + ulang kaji',
+                ),
                 size: AppButtonSize.sm,
                 variant: AppButtonVariant.tonal,
                 onPressed: () => _selfAssess(full: false),
               ),
               AppButton(
                 key: const ValueKey<String>('speaking.again'),
-                label: '再录一次',
+                label: _stageUi(
+                  context,
+                  '再录一次',
+                  'Record again',
+                  'Rakam semula',
+                ),
                 size: AppButtonSize.sm,
                 variant: AppButtonVariant.ghost,
                 onPressed: _practiceAgain,
@@ -988,7 +1212,12 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
           ),
           const SizedBox(height: AppSpace.sm),
           Text(
-            '识别文字只作参考，不参与星级；星级来自你的自评。${_recordedSeconds > 0 ? '本次录音 $_recordedSeconds 秒。' : ''}',
+            _stageUi(
+              context,
+              '识别文字只作参考，不参与星级；星级来自你的自评。${_recordedSeconds > 0 ? '本次录音 $_recordedSeconds 秒。' : ''}',
+              'The transcript is reference only and does not affect stars; stars come from your self-check.${_recordedSeconds > 0 ? ' This recording: $_recordedSeconds s.' : ''}',
+              'Teks hanya rujukan dan tidak mempengaruhi bintang; bintang berdasarkan penilaian sendiri.${_recordedSeconds > 0 ? ' Rakaman ini: $_recordedSeconds saat.' : ''}',
+            ),
             style:
                 context.tt.labelSmall?.copyWith(color: p.inkMuted, height: 1.5),
           ),
@@ -996,9 +1225,19 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
       ] else ...<Widget>[
         FeedbackCard(
           correct: true,
-          title: '语音打卡完成！+$_stars 星',
-          message: '回到本关可以再练一次；如果选了「还不太熟」，这句已进入错题回炉，明天再见。',
-          explanation: task.tip,
+          title: _stageUi(
+            context,
+            '语音打卡完成！+$_stars 星',
+            'Voice challenge complete! +$_stars stars',
+            'Cabaran bertutur selesai! +$_stars bintang',
+          ),
+          message: _stageUi(
+            context,
+            '回到本关可以再练一次；如果选了「还不太熟」，这句已进入错题回炉，明天再见。',
+            'You can practise again from this stage; if you chose "Still unsure", this line has been added to your review queue for tomorrow.',
+            'Anda boleh berlatih semula dari peringkat ini; jika memilih "Masih belum lancar", ayat ini masuk senarai ulang kaji esok.',
+          ),
+          explanation: journeySpeakingTip(stage, task, context.language),
         ),
       ],
     ];
@@ -1035,13 +1274,15 @@ class _StageIntro extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text('${node.title} · ${stage.kind.label}',
+              Text(
+                  '${journeyNodeTitle(node, context.language)} · '
+                  '${journeyStageKindLabel(stage.kind, context.language)}',
                   style: context.tt.labelSmall?.copyWith(
                       color: accent,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.4)),
               const SizedBox(height: 2),
-              Text(stage.title,
+              Text(journeyStageTitle(stage, context.language),
                   style: context.tt.titleMedium
                       ?.copyWith(fontWeight: FontWeight.w700)),
             ],
@@ -1080,18 +1321,34 @@ class _DoneBar extends StatelessWidget {
               const SizedBox(width: AppSpace.sm),
               Expanded(
                 child: Text(
-                  stars == 3
-                      ? '满星通过！'
-                      : (stars == 2 ? '通过！再练一次可冲三星' : '完成就是进步，回炉后再来冲星'),
+                  _stageUi(
+                    context,
+                    stars == 3
+                        ? '满星通过！'
+                        : (stars == 2 ? '通过！再练一次可冲三星' : '完成就是进步，回炉后再来冲星'),
+                    stars == 3
+                        ? 'Full marks!'
+                        : (stars == 2
+                            ? 'Passed! Try again for three stars'
+                            : 'Progress counts—review and try for more stars'),
+                    stars == 3
+                        ? 'Markah penuh!'
+                        : (stars == 2
+                            ? 'Lulus! Cuba lagi untuk tiga bintang'
+                            : 'Kemajuan tetap bermakna—ulang kaji dan cuba lagi'),
+                  ),
                   style: context.tt.labelMedium
                       ?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
-              TextButton(onPressed: onRetry, child: const Text('再练')),
+              TextButton(
+                onPressed: onRetry,
+                child: Text(_stageUi(context, '再练', 'Retry', 'Ulang')),
+              ),
               const SizedBox(width: AppSpace.xs),
               AppButton(
                 key: const ValueKey<String>('stage.done'),
-                label: '完成',
+                label: _stageUi(context, '完成', 'Done', 'Selesai'),
                 size: AppButtonSize.sm,
                 onPressed: onDone,
               ),
@@ -1104,11 +1361,16 @@ class _DoneBar extends StatelessWidget {
 }
 
 class _ListenButton extends StatefulWidget {
-  const _ListenButton(
-      {required this.text, required this.label, this.compact = false});
+  const _ListenButton({
+    required this.text,
+    required this.label,
+    this.compact = false,
+    this.mediaId,
+  });
   final String text;
   final String label;
   final bool compact;
+  final String? mediaId;
 
   @override
   State<_ListenButton> createState() => _ListenButtonState();
@@ -1120,12 +1382,21 @@ class _ListenButtonState extends State<_ListenButton> {
   Future<void> _speak() async {
     if (_busy || widget.text.isEmpty) return;
     setState(() => _busy = true);
+    final SpeechPlayer speech = context.speech;
+    final String? asset = widget.mediaId == null
+        ? null
+        : ContentScope.maybeOf(context)?.bundle.media.audioFor(widget.mediaId!);
+    final double rate = context.settings.speechRate;
     try {
-      await context.speech.speak(widget.text, rate: 0.88);
+      if (asset != null && await speech.playAsset(asset)) {
+        return;
+      }
+      await speech.speak(widget.text, rate: rate);
     } catch (_) {
       // 设备不支持朗读时仍可看文字提示继续练习。
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    if (mounted) setState(() => _busy = false);
   }
 
   @override
@@ -1143,7 +1414,11 @@ class _ListenButtonState extends State<_ListenButton> {
       ),
       icon: Icon(_busy ? Icons.graphic_eq_rounded : Icons.volume_up_rounded,
           size: 18),
-      label: Text(_busy ? '正在播放…' : widget.label),
+      label: Text(
+        _busy
+            ? _stageUi(context, '正在播放…', 'Playing…', 'Sedang bermain…')
+            : widget.label,
+      ),
     );
   }
 }
@@ -1323,7 +1598,13 @@ class _VocabSummary extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text('这四个词收进你的工具箱',
+          Text(
+              _stageUi(
+                context,
+                '这四个词收进你的工具箱',
+                'Four words for your toolkit',
+                'Empat perkataan untuk kotak alat anda',
+              ),
               style: context.tt.labelMedium
                   ?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpace.sm),

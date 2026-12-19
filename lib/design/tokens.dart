@@ -603,7 +603,7 @@ class AppType {
       color: p.inkMuted,
       height: 1.3,
       letterSpacing: 1.6,
-    );
+    ).copyWith(decoration: TextDecoration.none);
   }
 }
 

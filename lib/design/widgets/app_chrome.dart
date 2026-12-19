@@ -172,6 +172,7 @@ class AppBottomNav extends StatelessWidget {
                   label: item.label,
                   child: InkWell(
                     onTap: () => onSelect(i),
+                    focusColor: Colors.transparent,
                     splashColor: Colors.transparent,
                     highlightColor: Colors.transparent,
                     child: Column(

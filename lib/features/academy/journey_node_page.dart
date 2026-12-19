@@ -7,6 +7,7 @@ import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/section_header.dart';
 import 'academy_controller.dart';
+import 'academy_l10n.dart';
 import 'academy_models.dart';
 import 'academy_widgets.dart';
 
@@ -24,8 +25,9 @@ class JourneyNodePage extends StatelessWidget {
     final int stars = c.starsInNode(node);
     final int maxStars = c.maxStarsInNode(node);
     return AcademyPageScaffold(
-      title: node.title,
-      eyebrow: '${node.track.label} · ${node.place}',
+      title: journeyNodeTitle(node, context.language),
+      eyebrow:
+          '${journeyTrackLabel(node.track, context.language)} · ${node.place}',
       subtitle: '${node.role} · ${node.subtitle}',
       children: <Widget>[
         Container(
@@ -57,7 +59,7 @@ class JourneyNodePage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(node.title,
+                        Text(journeyNodeTitle(node, context.language),
                             style: context.tt.headlineSmall
                                 ?.copyWith(fontWeight: FontWeight.w700)),
                         const SizedBox(height: 4),
@@ -79,14 +81,24 @@ class JourneyNodePage extends StatelessWidget {
                 children: <Widget>[
                   StarRow(stars: (stars / 3).ceil().clamp(0, 3), size: 18),
                   const SizedBox(width: AppSpace.sm),
-                  Text('$stars / $maxStars 颗星',
+                  Text(
+                      academyText(context, '$stars / $maxStars 颗星',
+                          en: '$stars / $maxStars stars',
+                          ms: '$stars / $maxStars bintang'),
                       style: context.tt.labelMedium
                           ?.copyWith(fontWeight: FontWeight.w600)),
                   const Spacer(),
                   if (c.isNodeCleared(node))
-                    const AcademyTag('已通关', tone: AppTagTone.success, icon: Icons.verified_rounded)
+                    AcademyTag(
+                        academyText(context, '已通关',
+                            en: 'Cleared', ms: 'Selesai'),
+                        tone: AppTagTone.success,
+                        icon: Icons.verified_rounded)
                   else
-                    const AcademyTag('进行中', tone: AppTagTone.primary),
+                    AcademyTag(
+                        academyText(context, '进行中',
+                            en: 'In progress', ms: 'Sedang berjalan'),
+                        tone: AppTagTone.primary),
                 ],
               ),
             ],
@@ -94,10 +106,24 @@ class JourneyNodePage extends StatelessWidget {
         ),
         const SizedBox(height: AppSpace.x2l),
         SectionHeader(
-          title: node.track == JourneyTrack.job ? '六步闯关' : '五步走读',
+          title: academyText(
+            context,
+            node.track == JourneyTrack.job ? '六步闯关' : '五步走读',
+            en: node.track == JourneyTrack.job
+                ? 'Six-step challenge'
+                : 'Five-step city walk',
+            ms: node.track == JourneyTrack.job
+                ? 'Cabaran enam langkah'
+                : 'Jalan-jalan lima langkah',
+          ),
           subtitle: node.track == JourneyTrack.job
-              ? '听辨 → 词汇 → 拼句 → 对话 → 开口 → 突发 Boss'
-              : '听一听、认认词、拼成句，再在真实情境里说出来',
+              ? academyText(context, '听辨 → 词汇 → 拼句 → 对话 → 开口 → 突发 Boss',
+                  en:
+                      'Listening → Words → Sentences → Dialogue → Speaking → Boss',
+                  ms: 'Dengar → Perkataan → Ayat → Dialog → Bertutur → Boss')
+              : academyText(context, '听一听、认认词、拼成句，再在真实情境里说出来',
+                  en: 'Listen, learn words, build sentences, then speak in real situations',
+                  ms: 'Dengar, kenal perkataan, bina ayat, kemudian bertutur dalam situasi sebenar'),
         ),
         const SizedBox(height: AppSpace.sm),
         for (int i = 0; i < node.stages.length; i++)
@@ -110,15 +136,27 @@ class JourneyNodePage extends StatelessWidget {
           ),
         const SizedBox(height: AppSpace.lg),
         InfoNote(
-          text: '星级规则：一次答对/说清得 3 星；试过一两次得 2 星；完成即至少 1 星。'
-              '答错不会扣星，会自动收进「错题回炉」，1 天后再提醒你复习。',
+          text: academyText(
+            context,
+            '星级规则：一次答对/说清得 3 星；试过一两次得 2 星；完成即至少 1 星。'
+            '答错不会扣星，会自动收进「错题回炉」，1 天后再提醒你复习。',
+            en: 'Stars: 3 for a clear first try, 2 after one or two attempts, at least 1 for finishing. '
+                'Mistakes never cost stars and are added to your review queue for tomorrow.',
+            ms: 'Bintang: 3 untuk percubaan pertama yang betul, 2 selepas satu atau dua cubaan, sekurang-kurangnya 1 untuk menamatkan. '
+                'Kesilapan tidak mengurangkan bintang dan masuk senarai ulang kaji esok.',
+          ),
           icon: Icons.stars_rounded,
           color: accent,
         ),
         if (c.weakestNode?.id == node.id) ...<Widget>[
           const SizedBox(height: AppSpace.md),
-          const InfoNote(
-            text: '阿游发现你在这里的错题最多，建议先到「错题回炉」练熟，再回来重拿三星。',
+          InfoNote(
+            text: academyText(
+              context,
+              '阿游发现你在这里的错题最多，建议先到「错题回炉」练熟，再回来重拿三星。',
+              en: 'Ayou notices most of your mistakes are here. Review them first, then come back for three stars.',
+              ms: 'Ayou melihat banyak kesilapan anda di sini. Ulang kaji dahulu, kemudian cuba lagi untuk tiga bintang.',
+            ),
             icon: Icons.replay_circle_filled_rounded,
           ),
         ],
@@ -176,24 +214,34 @@ class _StageRow extends StatelessWidget {
                   runSpacing: 2,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: <Widget>[
-                    Text(stage.kind.label,
+                    Text(journeyStageKindLabel(stage.kind, context.language),
                         style: context.tt.labelSmall?.copyWith(
                           color: boss ? p.clay : p.primary,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.4,
                         )),
                     if (cleared)
-                      const AcademyTag('已过', tone: AppTagTone.success, dense: true)
+                      AcademyTag(
+                        academyText(context, '已过',
+                            en: 'Cleared', ms: 'Selesai'),
+                        tone: AppTagTone.success,
+                        dense: true,
+                      )
                     else
-                      const AcademyTag('待挑战', tone: AppTagTone.neutral, dense: true),
+                      AcademyTag(
+                        academyText(context, '待挑战',
+                            en: 'Try next', ms: 'Cuba seterusnya'),
+                        tone: AppTagTone.neutral,
+                        dense: true,
+                      ),
                   ],
                 ),
                 const SizedBox(height: 2),
-                Text(stage.title,
+                Text(journeyStageTitle(stage, context.language),
                     style: context.tt.titleSmall
                         ?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
-                Text(stage.kind.hint,
+                Text(journeyStageKindHint(stage.kind, context.language),
                     style: context.tt.labelSmall
                         ?.copyWith(color: p.inkMuted, height: 1.45)),
               ],

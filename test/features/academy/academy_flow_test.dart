@@ -29,15 +29,16 @@ const String _account =
     '{"name":"阿明","city":"槟城","level":"A1","roleId":"guide",'
     '"createdAt":"2026-01-01T00:00:00.000"}';
 
-Widget _app() => LuyuApp(
+Widget _app({FakeSpeechPlayer? player}) => LuyuApp(
       askProfile: false,
+      player: player,
       repository: ContentRepository(
         loader: (String path) async => File(path).readAsStringSync(),
       ),
     );
 
 Future<void> _pumpApp(WidgetTester tester,
-    {Size size = const Size(414, 896)}) async {
+    {Size size = const Size(414, 896), FakeSpeechPlayer? player}) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'luyu.account.v1': _account,
     'luyu.onboarded.v1': true,
@@ -45,15 +46,14 @@ Future<void> _pumpApp(WidgetTester tester,
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(_app());
+  await tester.pumpWidget(_app(player: player));
   await tester.pumpAndSettle();
 }
 
 BuildContext _homeContext(WidgetTester tester) =>
     tester.element(find.byType(HomePage, skipOffstage: false));
 
-AcademyController _academy(WidgetTester tester) =>
-    _homeContext(tester).academy;
+AcademyController _academy(WidgetTester tester) => _homeContext(tester).academy;
 
 Finder _scrollOf(Type page) => find
     .descendant(of: find.byType(page), matching: find.byType(Scrollable))
@@ -88,7 +88,8 @@ void main() {
 
     expect(find.byType(AcademyHomePage), findsOneWidget);
     expect(find.text('南洋通关'), findsWidgets);
-    expect(find.byKey(const ValueKey<String>('academy.node.job.pickup')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('academy.node.job.pickup')),
+        findsOneWidget);
     expect(find.text('阿游的每日任务'), findsOneWidget);
 
     await _tapRevealed(
@@ -102,7 +103,8 @@ void main() {
     // 故意选错：第二项是点单场景的干扰项。
     final Finder wrong = find.byKey(const ValueKey<String>('stage.option.1'));
     await _tapRevealed(tester, wrong, StagePlayerPage);
-    expect(find.byKey(const ValueKey<String>('feedback.wrong')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('feedback.wrong')), findsOneWidget);
     final AcademyController c = _academy(tester);
     expect(c.allReviewItems, hasLength(1));
     expect(c.allReviewItems.first.category, ReviewCategory.vocabulary);
@@ -110,7 +112,8 @@ void main() {
 
     final Finder right = find.byKey(const ValueKey<String>('stage.option.0'));
     await _tapRevealed(tester, right, StagePlayerPage);
-    expect(find.byKey(const ValueKey<String>('feedback.correct')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('feedback.correct')), findsOneWidget);
     expect(c.starsFor('job.pickup.listening'), 2);
     expect(c.dailyDone('vocab'), isFalse);
     // 重复点其他选项不会扣星或重复记错题。
@@ -147,7 +150,8 @@ void main() {
       find.byKey(const ValueKey<String>('journey.stage.job.pickup.boss')),
       JourneyNodePage,
     );
-    expect(find.byKey(const ValueKey<String>('journey.stage.job.pickup.boss')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('journey.stage.job.pickup.boss')),
+        findsOneWidget);
     await _tapRevealed(
       tester,
       find.byKey(const ValueKey<String>('journey.stage.job.pickup.vocab')),
@@ -171,7 +175,8 @@ void main() {
     expect(c.starsFor('job.pickup.vocab'), 3);
     expect(c.dailyDone('vocab'), isTrue);
     expect(c.allReviewItems, isEmpty);
-    expect(find.byKey(const ValueKey<String>('feedback.correct')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('feedback.correct')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('stage.done')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -341,13 +346,15 @@ void main() {
   ) async {
     await _pumpApp(tester);
     String? copied;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (MethodCall call) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform, (MethodCall call) async {
       if (call.method == 'Clipboard.setData') {
         copied = '${(call.arguments as Map<dynamic, dynamic>)['text']}';
       }
       return null;
     });
-    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null));
     final BuildContext home = _homeContext(tester);
     final RolePlayMission mission = kRolePlayMissions.first;
     Routes.openRolePlay(home);
@@ -362,16 +369,19 @@ void main() {
     expect(find.byType(RolePlayMissionPage), findsOneWidget);
 
     for (int round = 0; round < mission.rounds.length; round++) {
-      final Finder best = find.byKey(ValueKey<String>('roleplay.reply.$round.0'));
+      final Finder best =
+          find.byKey(ValueKey<String>('roleplay.reply.$round.0'));
       await _tapRevealed(tester, best, RolePlayMissionPage);
-      expect(find.byKey(const ValueKey<String>('roleplay.next')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey<String>('roleplay.next')), findsOneWidget);
       await _tapRevealed(
         tester,
         find.byKey(const ValueKey<String>('roleplay.next')),
         RolePlayMissionPage,
       );
     }
-    expect(find.byKey(const ValueKey<String>('roleplay.result')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('roleplay.result')), findsOneWidget);
     final AcademyController c = _academy(tester);
     expect(c.rolePlayBest(mission.id), mission.maxScore);
     expect(c.rolePlayClearedCount, 1);
@@ -388,7 +398,8 @@ void main() {
     expect(copied, contains('游客来了话术卡'));
     expect(copied, contains(mission.phraseCard.first));
     expect(find.textContaining('话术卡已复制'), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('roleplay.nextMission')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('roleplay.nextMission')),
+        findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -402,7 +413,8 @@ void main() {
     expect(find.byType(CultureBridgePage), findsOneWidget);
     final CultureCase first = kCultureCases.first;
 
-    final Finder wrong = find.byKey(ValueKey<String>('culture.option.${first.id}.1'));
+    final Finder wrong =
+        find.byKey(ValueKey<String>('culture.option.${first.id}.1'));
     await _tapRevealed(tester, wrong, CultureBridgePage);
     final AcademyController c = _academy(tester);
     expect(c.cultureSolved(first.id), isFalse);
@@ -411,7 +423,8 @@ void main() {
     expect(c.allReviewItems.first.category, ReviewCategory.culture);
     expect(find.text('再想一想'), findsOneWidget);
 
-    final Finder right = find.byKey(ValueKey<String>('culture.option.${first.id}.0'));
+    final Finder right =
+        find.byKey(ValueKey<String>('culture.option.${first.id}.0'));
     await _tapRevealed(tester, right, CultureBridgePage);
     expect(c.cultureSolved(first.id), isTrue);
     expect(c.cultureCorrect, 1);
@@ -424,20 +437,27 @@ void main() {
     expect(find.byType(ReviewPage), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('review.empty')), findsOneWidget);
     await _tapRevealed(tester, find.text('提前回炉全部错题'), ReviewPage);
-    expect(find.byKey(ValueKey<String>('review.card.$reviewId')), findsOneWidget);
+    expect(
+        find.byKey(ValueKey<String>('review.card.$reviewId')), findsOneWidget);
     final Finder answer = find.byKey(const ValueKey<String>('review.option.0'));
     await _tapRevealed(tester, answer, ReviewPage);
     final ReviewItem updated = c.reviewById(reviewId)!;
     expect(updated.step, 1);
-    expect(updated.dueAt.difference(DateTime(c.now.year, c.now.month, c.now.day)).inDays, 3);
-    expect(find.byKey(const ValueKey<String>('feedback.correct')), findsOneWidget);
+    expect(
+        updated.dueAt
+            .difference(DateTime(c.now.year, c.now.month, c.now.day))
+            .inDays,
+        3);
+    expect(
+        find.byKey(const ValueKey<String>('feedback.correct')), findsOneWidget);
     expect(find.textContaining('下次复习在'), findsOneWidget);
     await _tapRevealed(
       tester,
       find.byKey(const ValueKey<String>('review.next')),
       ReviewPage,
     );
-    expect(find.byKey(const ValueKey<String>('review.sessionDone')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('review.sessionDone')),
+        findsOneWidget);
     expect(c.reviewSessions, 1);
     expect(tester.takeException(), isNull);
   });
@@ -463,12 +483,14 @@ void main() {
     await tester.pumpAndSettle();
 
     // 第二题：先选错一次，得到解释后再选对。
-    final Finder wrong = find.byKey(const ValueKey<String>('foundation.option.1'));
+    final Finder wrong =
+        find.byKey(const ValueKey<String>('foundation.option.1'));
     await _reveal(tester, wrong, FoundationLessonPage);
     await tester.tap(wrong);
     await tester.pumpAndSettle();
     expect(find.text('再听一听、想一想'), findsOneWidget);
-    final Finder right = find.byKey(const ValueKey<String>('foundation.option.0'));
+    final Finder right =
+        find.byKey(const ValueKey<String>('foundation.option.0'));
     await _reveal(tester, right, FoundationLessonPage);
     await tester.tap(right);
     await tester.pumpAndSettle();
@@ -477,7 +499,8 @@ void main() {
     await tester.tap(next);
     await tester.pumpAndSettle();
 
-    final Finder right2 = find.byKey(const ValueKey<String>('foundation.option.0'));
+    final Finder right2 =
+        find.byKey(const ValueKey<String>('foundation.option.0'));
     await _reveal(tester, right2, FoundationLessonPage);
     await tester.tap(right2);
     await tester.pumpAndSettle();
@@ -485,7 +508,8 @@ void main() {
     await tester.tap(next);
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey<String>('foundation.done')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('foundation.done')), findsOneWidget);
     final AcademyController c = _academy(tester);
     expect(c.foundationStars('foundation.pinyin'), 2);
     expect(c.foundationCleared, 1);
@@ -511,7 +535,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(414, 896);
     addTearDown(tester.view.reset);
-    final FakeRecorder recorder = FakeRecorder(clipDuration: const Duration(seconds: 6));
+    final FakeRecorder recorder =
+        FakeRecorder(clipDuration: const Duration(seconds: 6));
     final FakeClipRecognizer recognizer = FakeClipRecognizer(
       reply: '欢迎来到马来西亚，我是您的导游，请问您是王先生吗',
     );
@@ -527,7 +552,8 @@ void main() {
     await tester.pumpAndSettle();
     final BuildContext home = _homeContext(tester);
     final JourneyNode node = nodeById('job.pickup')!;
-    final JourneyStage stage = node.stages.firstWhere((JourneyStage s) => s.kind == JourneyStageKind.speaking);
+    final JourneyStage stage = node.stages
+        .firstWhere((JourneyStage s) => s.kind == JourneyStageKind.speaking);
     Routes.openStage(home, node, stage);
     await tester.pumpAndSettle();
     expect(find.byType(StagePlayerPage), findsOneWidget);
@@ -560,7 +586,117 @@ void main() {
     expect(c.starsFor(stage.id), 3);
     expect(c.dailyDone('speaking'), isTrue);
     expect(c.allReviewItems, isEmpty);
-    expect(find.byKey(const ValueKey<String>('feedback.correct')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('feedback.correct')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('语音挑战与听辨门优先播放神经语音 mp3，不再调用系统 TTS', (
+    WidgetTester tester,
+  ) async {
+    expect(
+      File('assets/audio/academy_job_checkin_speaking.mp3').existsSync(),
+      isTrue,
+      reason: '语音挑战示范句的神经语音 mp3 必须随包提供',
+    );
+    final FakeSpeechPlayer player = FakeSpeechPlayer();
+    await _pumpApp(tester, player: player);
+    final BuildContext home = _homeContext(tester);
+    final JourneyNode checkin = nodeById('job.checkin')!;
+    final JourneyStage speaking = checkin.stages.firstWhere(
+      (JourneyStage s) => s.kind == JourneyStageKind.speaking,
+    );
+    Routes.openStage(home, checkin, speaking);
+    await tester.pumpAndSettle();
+    final Finder listen = find.byKey(const ValueKey<String>('stage.listen'));
+    await _reveal(tester, listen, StagePlayerPage);
+    await tester.tap(listen);
+    await tester.pump();
+    expect(
+      player.playedAssets,
+      contains('assets/audio/academy_job_checkin_speaking.mp3'),
+      reason: '语音挑战示范音应走已经登记在 media.json 的神经语音资源',
+    );
+    expect(player.spoken, isEmpty, reason: '有 mp3 时不能退回系统 TTS');
+
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    final JourneyNode pickup = nodeById('job.pickup')!;
+    final JourneyStage listening = pickup.stages.firstWhere(
+      (JourneyStage s) => s.kind == JourneyStageKind.listening,
+    );
+    Routes.openStage(home, pickup, listening);
+    await tester.pumpAndSettle();
+    await _reveal(tester, listen, StagePlayerPage);
+    await tester.tap(listen);
+    await tester.pump();
+    expect(
+      player.playedAssets,
+      contains('assets/audio/academy_job_pickup_listening.mp3'),
+    );
+    expect(player.spoken, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('英文与马来文语音挑战：操作提示和发音建议本地化，中文目标句保留', (
+    WidgetTester tester,
+  ) async {
+    await _pumpApp(tester);
+    final BuildContext home = _homeContext(tester);
+    final SettingsController settings = AppScope.of(home).settings;
+    final JourneyNode node = nodeById('job.checkin')!;
+    final JourneyStage stage = node.stages.firstWhere(
+      (JourneyStage s) => s.kind == JourneyStageKind.speaking,
+    );
+    final String target = stage.speaking!.targetZh;
+    settings.setLanguage(AppLanguage.en);
+    await tester.pumpAndSettle();
+    Routes.openStage(home, node, stage);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hotel check-in · Voice challenge'), findsWidgets);
+    expect(
+      find.text('Say the whole line, play it back and refine'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Use a front-desk tone and say this sentence clearly.'),
+      findsOneWidget,
+    );
+    expect(find.text('Listen'), findsOneWidget);
+    expect(find.text('About 15 sec'), findsOneWidget);
+    expect(
+      find.textContaining('Keep 「欢迎光临」 light and upbeat'),
+      findsOneWidget,
+    );
+    expect(find.text('Your turn to speak'), findsOneWidget);
+    expect(find.text('Target 0:15'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
+    expect(find.text(target), findsOneWidget, reason: '中文目标句仍是学习内容');
+    for (final String zh in <String>[
+      '语音挑战',
+      '听示范',
+      '轮到你开口',
+      '用前台接待的语气，清楚地说出这句话。',
+    ]) {
+      expect(find.text(zh), findsNothing, reason: '英文界面不应出现中文提示：$zh');
+    }
+
+    settings.setLanguage(AppLanguage.ms);
+    await tester.pumpAndSettle();
+    expect(find.text('Daftar masuk hotel · Cabaran bertutur'), findsWidgets);
+    expect(
+      find.text(
+          'Gunakan nada penyambut tetamu dan sebut ayat ini dengan jelas.'),
+      findsOneWidget,
+    );
+    expect(find.text('Dengar'), findsOneWidget);
+    expect(find.text('Giliran anda bertutur'), findsOneWidget);
+    expect(find.text('Sasaran 0:15'), findsOneWidget);
+    expect(find.text('Mula'), findsOneWidget);
+    expect(find.text(target), findsOneWidget);
+    expect(find.text('轮到你开口'), findsNothing);
+    expect(find.textContaining('用前台接待的语气'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -590,7 +726,8 @@ void main() {
 
     await tester.tap(find.text('再练'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('stage.option.0')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('stage.option.0')), findsOneWidget);
     await _tapRevealed(
       tester,
       find.byKey(const ValueKey<String>('stage.option.0')),
@@ -604,8 +741,8 @@ void main() {
     await _pumpApp(tester);
     final BuildContext home = _homeContext(tester);
     final JourneyNode node = nodeById('job.pickup')!;
-    final JourneyStage stage = node.stages
-        .firstWhere((JourneyStage s) => s.id == 'job.pickup.vocab');
+    final JourneyStage stage =
+        node.stages.firstWhere((JourneyStage s) => s.id == 'job.pickup.vocab');
     Routes.openStage(home, node, stage);
     await tester.pumpAndSettle();
 
@@ -747,13 +884,15 @@ void main() {
     final BuildContext home = _homeContext(tester);
     Routes.openAcademy(home);
     await tester.pumpAndSettle();
-    final Finder legacyLink = find.byKey(const ValueKey<String>('academy.legacyHandover'));
+    final Finder legacyLink =
+        find.byKey(const ValueKey<String>('academy.legacyHandover'));
     await _reveal(tester, legacyLink, AcademyHomePage);
     await tester.tap(legacyLink);
     await tester.pumpAndSettle();
     expect(find.text('经典交班台'), findsOneWidget);
     expect(find.textContaining('3 张值班卡'), findsWidgets);
-    final Finder first = find.byKey(const ValueKey<String>('legacy.task.frontdesk-chen'));
+    final Finder first =
+        find.byKey(const ValueKey<String>('legacy.task.frontdesk-chen'));
     await _reveal(tester, first, LegacyHandoverPage);
     expect(first, findsOneWidget);
     await tester.tap(first);
@@ -770,7 +909,8 @@ void main() {
   ) async {
     await _pumpApp(tester, size: const Size(1280, 800));
     final BuildContext home = _homeContext(tester);
-    for (final void Function(BuildContext) open in <void Function(BuildContext)>[
+    for (final void Function(BuildContext) open
+        in <void Function(BuildContext)>[
       Routes.openAcademy,
       Routes.openRolePlay,
       Routes.openCultureBridge,

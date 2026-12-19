@@ -744,7 +744,7 @@ class _SentenceList extends StatelessWidget {
   }
 }
 
-class _ExchangeList extends StatelessWidget {
+class _ExchangeList extends StatefulWidget {
   const _ExchangeList({
     required this.scene,
     required this.onPlay,
@@ -756,10 +756,33 @@ class _ExchangeList extends StatelessWidget {
   final String? playingId;
 
   @override
+  State<_ExchangeList> createState() => _ExchangeListState();
+}
+
+class _ExchangeListState extends State<_ExchangeList> {
+  /// 每组对话当前选中的答句下标；默认第一句，点「答法 N」真正替换气泡。
+  late List<int> _selected = List<int>.filled(
+    widget.scene.exchanges.length,
+    0,
+  );
+
+  @override
+  void didUpdateWidget(covariant _ExchangeList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.scene.id != widget.scene.id ||
+        oldWidget.scene.exchanges.length != widget.scene.exchanges.length) {
+      _selected = List<int>.filled(widget.scene.exchanges.length, 0);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final List<DialogueExchange> exchanges = scene.exchanges
+    final List<DialogueExchange> exchanges = widget.scene.exchanges
         .toList(growable: false)
       ..sort((DialogueExchange a, DialogueExchange b) => a.order - b.order);
+    if (_selected.length != exchanges.length) {
+      _selected = List<int>.filled(exchanges.length, 0);
+    }
     return Column(
       // 让每个气泡行都拿到整行宽度，问句才能贴左缘、答句贴右缘；
       // 默认的 center 会把各自收缩包裹的气泡按自身宽度居中（0.8.0 的位置异常）。
@@ -774,27 +797,75 @@ class _ExchangeList extends StatelessWidget {
             pinyin: exchanges[i].prompt.text.pinyin,
             en: exchanges[i].prompt.text.en,
             first: true,
-            playing: '${exchanges[i].id}.q' == playingId,
+            playing: '${exchanges[i].id}.q' == widget.playingId,
             onTap: () =>
-                onPlay('${exchanges[i].id}.q', exchanges[i].prompt.text.zh),
+                widget.onPlay('${exchanges[i].id}.q', exchanges[i].prompt.text.zh),
           ),
-          for (int j = 0; j < exchanges[i].answers.length; j++)
-            _Bubble(
-              bubbleKey: ValueKey<String>(
-                  'detail.bubble.${exchanges[i].id}.a${j + 1}'),
-              side: 'answer',
-              text: exchanges[i].answers[j].text.zh,
-              pinyin: exchanges[i].answers[j].text.pinyin,
-              en: exchanges[i].answers[j].text.en,
-              first: j == 0,
-              // 一组多个备选说法时，「可替换答句」只在第一个备选上方出现一次。
-              showOptionsLabel: j == 1,
-              playing: '${exchanges[i].id}.a${j + 1}' == playingId,
-              onTap: () => onPlay(
-                '${exchanges[i].id}.a${j + 1}',
-                exchanges[i].answers[j].text.zh,
+          if (exchanges[i].answers.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(
+                top: AppSpace.sm,
+                bottom: AppSpace.xxs,
+              ),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppSpace.xs,
+                  runSpacing: AppSpace.xs,
+                  children: <Widget>[
+                    Text(
+                      context.t('detail.answerOptions'),
+                      style: context.tt.labelSmall?.copyWith(
+                        color: context.palette.inkMuted,
+                      ),
+                    ),
+                    for (int j = 0; j < exchanges[i].answers.length; j++)
+                      _AnswerChoice(
+                        key: ValueKey<String>(
+                          'detail.replyOption.${exchanges[i].id}.${j + 1}',
+                        ),
+                        label: context.tn(
+                          'detail.answerOption',
+                          <String, String>{'n': '${j + 1}'},
+                        ),
+                        selected: (_selected[i]).clamp(
+                              0,
+                              exchanges[i].answers.length - 1,
+                            ) ==
+                            j,
+                        onTap: () => setState(() => _selected[i] = j),
+                      ),
+                  ],
+                ),
               ),
             ),
+          Builder(
+            builder: (BuildContext context) {
+              final int chosen = _selected[i].clamp(
+                0,
+                exchanges[i].answers.length - 1,
+              );
+              final ContentItem answer = exchanges[i].answers[chosen];
+              return _Bubble(
+                bubbleKey: ValueKey<String>(
+                  'detail.bubble.${exchanges[i].id}.a${chosen + 1}',
+                ),
+                side: 'answer',
+                text: answer.text.zh,
+                pinyin: answer.text.pinyin,
+                en: answer.text.en,
+                first: true,
+                playing:
+                    '${exchanges[i].id}.a${chosen + 1}' == widget.playingId,
+                onTap: () => widget.onPlay(
+                  '${exchanges[i].id}.a${chosen + 1}',
+                  answer.text.zh,
+                ),
+              );
+            },
+          ),
           const SizedBox(height: AppSpace.md),
         ],
       ],
@@ -806,6 +877,55 @@ class _ExchangeList extends StatelessWidget {
 /// 820，气泡上限 640，留出对侧呼吸区；长短句都不会拉成通栏。
 const double _bubbleMaxWidth = 640;
 
+/// 答组切换按钮：点一下把当前回合的答语气泡真正替换为这一句。
+class _AnswerChoice extends StatelessWidget {
+  const _AnswerChoice({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: Material(
+        color: selected ? p.primarySoft : p.surface,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: selected ? p.primary : p.line,
+            width: AppStroke.hair,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          focusColor: Colors.transparent,
+          customBorder: const StadiumBorder(),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+            child: Text(
+              label,
+              style: context.tt.labelSmall?.copyWith(
+                color: selected ? p.primary : p.inkSecondary,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Bubble extends StatelessWidget {
   const _Bubble({
     this.bubbleKey,
@@ -814,7 +934,6 @@ class _Bubble extends StatelessWidget {
     required this.pinyin,
     required this.en,
     required this.first,
-    this.showOptionsLabel = false,
     required this.onTap,
     this.playing = false,
   });
@@ -829,8 +948,6 @@ class _Bubble extends StatelessWidget {
   final String en;
   final bool first;
 
-  /// 是否为「答组里的第二个答案」：只在这里显示一次「可替换答句」提示。
-  final bool showOptionsLabel;
   final bool playing;
   final VoidCallback onTap;
 
@@ -879,15 +996,6 @@ class _Bubble extends StatelessWidget {
                             color: p.inkMuted,
                             letterSpacing: 1.2,
                           ),
-                        ),
-                      ),
-                    if (showOptionsLabel)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpace.xxs),
-                        child: Text(
-                          context.t('detail.answerOptions'),
-                          style: context.tt.labelSmall
-                              ?.copyWith(color: p.inkMuted),
                         ),
                       ),
                     Container(

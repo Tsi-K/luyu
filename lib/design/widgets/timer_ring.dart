@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/app_scope.dart';
 import '../tokens.dart';
 
 /// 计时环：目标时长内画一圈进度，中间是已用时间。
@@ -32,9 +33,14 @@ class TimerRing extends StatelessWidget {
     final double raw =
         target.inSeconds <= 0 ? 0 : elapsed.inSeconds / target.inSeconds;
     final double progress = raw.clamp(0.0, 1.0);
+    final String elapsedText = _fmt(elapsed);
+    final String targetText = _fmt(target);
 
     return Semantics(
-      label: '已用 ${_fmt(elapsed)}，目标 ${_fmt(target)}',
+      label: context.tn('timer.semantics', <String, String>{
+        'elapsed': elapsedText,
+        'target': targetText,
+      }),
       child: SizedBox(
         width: size,
         height: size,
@@ -51,7 +57,7 @@ class TimerRing extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Text(
-                  _fmt(elapsed),
+                  elapsedText,
                   style: context.tt.headlineSmall?.copyWith(
                     color: p.ink,
                     fontFeatures: const <FontFeature>[
@@ -61,7 +67,11 @@ class TimerRing extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  running ? '进行中' : '目标 ${_fmt(target)}',
+                  running
+                      ? context.t('timer.running')
+                      : context.tn('timer.target', <String, String>{
+                          'target': targetText,
+                        }),
                   style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
                 ),
               ],

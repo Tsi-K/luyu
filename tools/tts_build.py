@@ -19,6 +19,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -34,6 +35,7 @@ VOICE_MAN = "zh-CN-YunxiNeural"
 RATE_EXP = "-10%"
 RATE_DIALOGUE = "-10%"
 RATE_GUIDE = "-5%"
+RATE_ACADEMY = "-10%"
 
 
 def load_json(name: str) -> dict:
@@ -100,6 +102,53 @@ def collect_lines() -> list[dict]:
                 rate=RATE_EXP,
             )
         )
+
+    # 南洋通关：听辨门 / 语音挑战的示范句。此前这两处只走系统 TTS，
+    # Android / Windows 原生语音听起来机械；这里一并生成神经语音并登记，
+    # 页面优先播放这些 mp3，资源缺失时才回退系统 TTS。
+    lines.extend(collect_academy_lines())
+    return lines
+
+
+def _dart_string(raw: str) -> str:
+    return raw.replace(r"\'", "'").replace(r"\\", "\\")
+
+
+def collect_academy_lines() -> list[dict]:
+    """从学院关卡数据里提取 ttsText（听辨门）与 speaking.targetZh（语音挑战）。"""
+    lines: list[dict] = []
+    academy = ROOT / "lib" / "features" / "academy"
+    for name in ("academy_catalog.dart", "academy_places.dart"):
+        source = (academy / name).read_text(encoding="utf-8")
+        for chunk in source.split("JourneyStage(")[1:]:
+            id_match = re.search(r"id:\s*'([^']+)'", chunk)
+            if id_match is None:
+                continue
+            audio_id = f"academy.{id_match.group(1)}"
+            tts_match = re.search(r"ttsText:\s*'((?:\\.|[^'])*)'", chunk)
+            if tts_match is not None:
+                lines.append(
+                    dict(
+                        id=audio_id,
+                        text=_dart_string(tts_match.group(1)),
+                        voice=VOICE_WOMAN,
+                        rate=RATE_ACADEMY,
+                    )
+                )
+            if "speaking: SpeakingTask(" in chunk:
+                speaking = chunk.split("speaking: SpeakingTask(", 1)[1]
+                target_match = re.search(
+                    r"targetZh:\s*'((?:\\.|[^'])*)'", speaking
+                )
+                if target_match is not None:
+                    lines.append(
+                        dict(
+                            id=audio_id,
+                            text=_dart_string(target_match.group(1)),
+                            voice=VOICE_WOMAN,
+                            rate=RATE_ACADEMY,
+                        )
+                    )
     return lines
 
 

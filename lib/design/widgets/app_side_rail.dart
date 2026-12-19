@@ -55,33 +55,36 @@ class AppSideRail extends StatelessWidget {
           right: BorderSide(color: p.lineSoft, width: AppStroke.hair),
         ),
       ),
-      child: SafeArea(
-        right: false,
-        child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            final double minContentHeight =
-                constraints.maxHeight > topPadding + bottomPadding
-                    ? constraints.maxHeight - topPadding - bottomPadding
-                    : 0;
-            return ScrollConfiguration(
-              behavior: ScrollConfiguration.of(context).copyWith(
-                scrollbars: false,
-                overscroll: false,
-              ),
-              child: SingleChildScrollView(
-                key: const Key('sideRail.scroll'),
-                padding: padding,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: minContentHeight),
-                  child: IntrinsicHeight(
-                    child: collapsed
-                        ? _buildCollapsed(context)
-                        : _buildExpanded(context),
+      child: Material(
+        type: MaterialType.transparency,
+        child: SafeArea(
+          right: false,
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final double minContentHeight =
+                  constraints.maxHeight > topPadding + bottomPadding
+                      ? constraints.maxHeight - topPadding - bottomPadding
+                      : 0;
+              return ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context).copyWith(
+                  scrollbars: false,
+                  overscroll: false,
+                ),
+                child: SingleChildScrollView(
+                  key: const Key('sideRail.scroll'),
+                  padding: padding,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: minContentHeight),
+                    child: IntrinsicHeight(
+                      child: collapsed
+                          ? _buildCollapsed(context)
+                          : _buildExpanded(context),
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -214,6 +217,7 @@ class _RailToggleButton extends StatelessWidget {
         // 低存在感：无底色的小号弱化图标，悬停才出现很轻的提示底。
         backgroundColor: Colors.transparent,
         foregroundColor: p.inkMuted,
+        focusColor: Colors.transparent,
         hoverColor: fade(p.primary, 0.06),
         highlightColor: fade(p.primary, 0.08),
         padding: EdgeInsets.zero,
@@ -324,6 +328,7 @@ class _SideRailItem extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.md),
               splashColor: fade(p.primary, 0.06),
               highlightColor: fade(p.primary, 0.03),
+              focusColor: Colors.transparent,
               child: AnimatedContainer(
                 duration: AppMotion.base,
                 curve: AppMotion.enter,
@@ -355,6 +360,7 @@ class _SideRailItem extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.md),
           splashColor: fade(p.primary, 0.06),
           highlightColor: fade(p.primary, 0.03),
+          focusColor: Colors.transparent,
           child: AnimatedContainer(
             duration: AppMotion.base,
             curve: AppMotion.enter,

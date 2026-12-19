@@ -60,6 +60,33 @@ void main() {
       find.descendant(of: rail, matching: find.text('首页')),
       findsOneWidget,
     );
+    final Finder railLabel = find.text('学习空间');
+    final TextStyle mergedLabelStyle = DefaultTextStyle.of(
+      tester.element(railLabel),
+    ).style.merge(tester.widget<Text>(railLabel).style);
+    expect(
+      mergedLabelStyle.decoration,
+      isNot(TextDecoration.underline),
+      reason: '侧栏分组标题不应继承 Flutter 缺失 Material 祖先的红黄双下划线',
+    );
+    expect(mergedLabelStyle.decorationStyle, isNot(TextDecorationStyle.double));
+    expect(
+      Theme.of(tester.element(rail)).focusColor,
+      Colors.transparent,
+      reason: '按住 Ctrl / Alt 进入键盘高亮模式时不能叠出默认白色焦点块',
+    );
+    final List<InkWell> railInkWells = tester
+        .widgetList<InkWell>(
+          find.descendant(of: rail, matching: find.byType(InkWell)),
+        )
+        .toList(growable: false);
+    final List<InkWell> explicitFocus = railInkWells
+        .where((InkWell ink) => ink.focusColor != null)
+        .toList(growable: false);
+    expect(explicitFocus.length, greaterThanOrEqualTo(4));
+    for (final InkWell ink in explicitFocus) {
+      expect(ink.focusColor, Colors.transparent);
+    }
     expect(find.byTooltip('收起侧栏'), findsOneWidget);
     expect(
       tester.getSize(find.byKey(const Key('sideRail.toggle'))).width,
@@ -199,56 +226,67 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('宽屏首页头像进入独立「我的」页带返回键，可逐级返回首页', (
+  testWidgets('宽屏首页头像直接切换到侧栏「我的」标签，不推入新路由', (
     WidgetTester tester,
   ) async {
     await _pumpDesktop(tester);
     final Finder rail = find.byType(AppSideRail);
     final Finder avatar = find.byKey(const ValueKey<String>('home.avatar'));
+    final Finder stackFinder = find.descendant(
+      of: find.byType(AppShell),
+      matching: find.byType(IndexedStack),
+    );
     expect(avatar, findsOneWidget);
+    expect(tester.widget<IndexedStack>(stackFinder).index, 0);
     await tester.tap(avatar);
     await tester.pumpAndSettle();
     expect(find.byType(ProfilePage), findsOneWidget);
     expect(
-      find.byIcon(Icons.arrow_back_rounded),
-      findsOneWidget,
-      reason: '独立推入的「我的」页不能沿用主框架 embedded 的隐藏返回设置',
+      tester.widget<IndexedStack>(stackFinder).index,
+      3,
+      reason: '头像应切换到主框架「我的」标签',
     );
-    expect(find.byTooltip('返回'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back_rounded), findsNothing,
+        reason: '一级标签由常驻侧栏导航，不出现二级返回箭头');
+    expect(
+      tester.state<NavigatorState>(find.byType(Navigator)).canPop(),
+      isFalse,
+      reason: '不再推入独立页面，避免出现返回路径不一致',
+    );
     expect(rail, findsOneWidget);
 
-    // 从首页头像进入的「我的」再进设置，设置返回应回到带返回键的「我的」。
-    await tester.tap(find.byKey(const Key('profile.settingsAction')));
+    // 侧栏点首页即可切回；头像入口与侧栏标签行为完全一致。
+    await tester.tap(find.descendant(of: rail, matching: find.text('首页')));
     await tester.pumpAndSettle();
-    expect(find.byType(SettingsPage), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
-    await tester.pumpAndSettle();
-    expect(find.byType(SettingsPage), findsNothing);
-    expect(find.byType(ProfilePage), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
-    await tester.pumpAndSettle();
-    expect(find.byType(ProfilePage), findsNothing);
+    expect(tester.widget<IndexedStack>(stackFinder).index, 0);
     expect(avatar, findsOneWidget);
-    expect(rail, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('手机首页头像进入独立「我的」页有返回键且能返回首页', (
+  testWidgets('手机首页头像切换到「我的」底部标签，可回首页且不压入路由', (
     WidgetTester tester,
   ) async {
     await _pumpDesktop(tester, size: const Size(414, 896));
     final Finder avatar = find.byKey(const ValueKey<String>('home.avatar'));
+    final Finder stackFinder = find.descendant(
+      of: find.byType(AppShell),
+      matching: find.byType(IndexedStack),
+    );
     expect(avatar, findsOneWidget);
     await tester.tap(avatar);
     await tester.pumpAndSettle();
     expect(find.byType(ProfilePage), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
-    expect(find.byTooltip('返回'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    expect(tester.widget<IndexedStack>(stackFinder).index, 3);
+    expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
+    expect(
+      tester.state<NavigatorState>(find.byType(Navigator)).canPop(),
+      isFalse,
+    );
+    final Finder bottomNav = find.byType(AppBottomNav);
+    expect(bottomNav, findsOneWidget);
+    await tester.tap(find.descendant(of: bottomNav, matching: find.text('首页')));
     await tester.pumpAndSettle();
-    expect(find.byType(ProfilePage), findsNothing);
+    expect(tester.widget<IndexedStack>(stackFinder).index, 0);
     expect(avatar, findsOneWidget);
     expect(tester.takeException(), isNull);
   });

@@ -8,6 +8,7 @@ import 'package:luyu/audio/audio_scope.dart';
 import 'package:luyu/content/content_models.dart';
 import 'package:luyu/content/content_repository.dart';
 import 'package:luyu/content/content_scope.dart';
+import 'package:luyu/core/app_language.dart';
 import 'package:luyu/core/app_scope.dart';
 import 'package:luyu/design/app_theme.dart';
 import 'package:luyu/design/tokens.dart';
@@ -38,11 +39,12 @@ void main() {
     required DialogueScene scene,
     required FakeSpeechPlayer player,
     Brightness brightness = Brightness.light,
+    AppLanguage language = AppLanguage.zh,
   }) async {
     final ContentLoadResult result = await ContentRepository(
       loader: (String path) async => File(path).readAsStringSync(),
     ).load();
-    final SettingsController settings = SettingsController();
+    final SettingsController settings = SettingsController(language: language);
     addTearDown(settings.dispose);
     await tester.pumpWidget(AppScope(
       settings: settings,
@@ -74,7 +76,7 @@ void main() {
     (name: '窄屏 320', width: 320),
     (name: '桌面 1280', width: 1280),
   ]) {
-    testWidgets('${viewport.name}：问句贴左、全部答句贴右，宽度受 640/可用宽约束',
+    testWidgets('${viewport.name}：问句贴左、当前答句贴右，宽度受 640/可用宽约束',
         (WidgetTester tester) async {
       final DialogueScene scene = await loadDining(tester, viewport.width);
       final FakeSpeechPlayer player = FakeSpeechPlayer();
@@ -98,7 +100,8 @@ void main() {
               keyPattern.hasMatch((widget.key! as ValueKey<String>).value))
           .evaluate()
           .toList();
-      expect(bubbles.length, 15, reason: '5 个回合 × (1 问 + 2 个备选答句) 全部应已构建');
+      expect(bubbles.length, 10,
+          reason: '5 个回合 × (1 问 + 1 个当前选中的答句)，不再把所有备选同时堆在对话里');
 
       for (final Element element in bubbles) {
         final String key = (element.widget.key! as ValueKey<String>).value;
@@ -126,19 +129,15 @@ void main() {
         }
       }
 
-      // 每个回合内：答句整体位于问句右侧，两个备选答句右边界一致（真交替）。
+      // 每个回合内：当前答句整体位于问句右侧并贴右锚（真交替）。
       for (final DialogueExchange exchange in scene.exchanges) {
         final Rect q = tester.getRect(
             find.byKey(ValueKey<String>('detail.bubble.${exchange.id}.q')));
         final Rect a1 = tester.getRect(
             find.byKey(ValueKey<String>('detail.bubble.${exchange.id}.a1')));
-        final Rect a2 = tester.getRect(
-            find.byKey(ValueKey<String>('detail.bubble.${exchange.id}.a2')));
         expect(a1.left, greaterThan(q.left));
         expect(a1.right, greaterThan(q.right));
-        expect(a2.left, greaterThan(q.left));
-        expect(a2.right, greaterThan(q.right));
-        expect(a1.right, moreOrLessEquals(a2.right, epsilon: 0.01));
+        expect(a1.right, moreOrLessEquals(contentRight, epsilon: 0.01));
       }
 
       final String firstQ = scene.exchanges.first.prompt.text.zh;
@@ -157,26 +156,55 @@ void main() {
     });
   }
 
-  testWidgets('气泡带显式喇叭提示；点备选答句播放它自己的音频并显示声波', (WidgetTester tester) async {
+  testWidgets('可替换答句真正切换：选答法 2 替换气泡，再点气泡只播选中句的音频', (
+    WidgetTester tester,
+  ) async {
     final DialogueScene scene = await loadDining(tester, 390, height: 844);
     final FakeSpeechPlayer player =
         FakeSpeechPlayer(delay: const Duration(milliseconds: 300));
     await pumpDialogue(tester, scene: scene, player: player);
+    final DialogueExchange exchange = scene.exchanges.first;
 
     final Finder firstAnswer =
         find.byKey(const ValueKey<String>('detail.bubble.dlg.dining.01.a1'));
-    final Finder secondAnswer =
-        find.byKey(const ValueKey<String>('detail.bubble.dlg.dining.01.a2'));
-    await tester.ensureVisible(secondAnswer);
-    await tester.pumpAndSettle();
+    expect(firstAnswer, findsOneWidget);
     expect(
-      find.descendant(
-          of: firstAnswer, matching: find.byIcon(Icons.volume_up_rounded)),
+      find.byKey(const ValueKey<String>('detail.bubble.dlg.dining.01.a2')),
+      findsNothing,
+      reason: '默认只显示主答句，备选句由切换按钮替换而非全部堆叠',
+    );
+    expect(
+      find.text('可替换答句'),
+      findsNWidgets(scene.exchanges.length),
+      reason: '每个有多句备选答句的回合各有一个组级切换提示',
+    );
+    expect(
+      find.byKey(const ValueKey<String>('detail.replyOption.dlg.dining.01.1')),
       findsOneWidget,
     );
     expect(
+      find.byKey(const ValueKey<String>('detail.replyOption.dlg.dining.01.2')),
+      findsOneWidget,
+    );
+
+    final Finder secondChoice = find.byKey(
+      const ValueKey<String>('detail.replyOption.dlg.dining.01.2'),
+    );
+    await tester.ensureVisible(secondChoice);
+    await tester.tap(secondChoice);
+    await tester.pump();
+    expect(firstAnswer, findsNothing);
+    final Finder secondAnswer =
+        find.byKey(const ValueKey<String>('detail.bubble.dlg.dining.01.a2'));
+    expect(secondAnswer, findsOneWidget);
+    expect(find.text(exchange.answers[1].text.zh), findsOneWidget);
+    expect(find.text(exchange.answers[1].text.pinyin), findsOneWidget);
+    expect(find.text(exchange.answers[0].text.zh), findsNothing);
+    expect(
       find.descendant(
-          of: secondAnswer, matching: find.byIcon(Icons.volume_up_rounded)),
+        of: secondAnswer,
+        matching: find.byIcon(Icons.volume_up_rounded),
+      ),
       findsOneWidget,
     );
 
@@ -189,16 +217,56 @@ void main() {
       findsOneWidget,
       reason: '播放中的气泡把喇叭换成声波动效',
     );
-    expect(
-      find.descendant(
-          of: firstAnswer, matching: find.byIcon(Icons.volume_up_rounded)),
-      findsOneWidget,
-      reason: '未播放的备选答句保持喇叭图标',
-    );
 
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.byType(PlayingBars), findsNothing);
+
+    // 再切回答法 1：内容和音频 id 都真正回到第一句。
+    await tester.tap(
+      find.byKey(const ValueKey<String>('detail.replyOption.dlg.dining.01.1')),
+    );
+    await tester.pump();
+    expect(
+      find.byKey(const ValueKey<String>('detail.bubble.dlg.dining.01.a1')),
+      findsOneWidget,
+    );
+    expect(secondAnswer, findsNothing);
+    expect(find.text(exchange.answers[0].text.zh), findsOneWidget);
+    await tester.tap(firstAnswer);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(player.playedAssets, contains('assets/audio/dlg_dining_01_a1.mp3'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('英文界面切换答句：标签与选项走英文，点击仍按所选音频播放', (
+    WidgetTester tester,
+  ) async {
+    final DialogueScene scene = await loadDining(tester, 390, height: 844);
+    final FakeSpeechPlayer player = FakeSpeechPlayer();
+    await pumpDialogue(
+      tester,
+      scene: scene,
+      player: player,
+      language: AppLanguage.en,
+    );
+    expect(find.text('Switch reply'), findsNWidgets(scene.exchanges.length));
+    expect(find.text('Reply 1'), findsNWidgets(scene.exchanges.length));
+    expect(find.text('Reply 2'), findsNWidgets(scene.exchanges.length));
+    expect(find.text('可替换答句'), findsNothing);
+    await tester.tap(
+      find.byKey(const ValueKey<String>('detail.replyOption.dlg.dining.01.2')),
+    );
+    await tester.pump();
+    expect(find.text(scene.exchanges.first.answers[1].text.zh), findsOneWidget);
+    await tester.tap(
+      find.byKey(const ValueKey<String>('detail.bubble.dlg.dining.01.a2')),
+    );
+    await tester.pumpAndSettle();
+    expect(player.playedAssets, contains('assets/audio/dlg_dining_01_a2.mp3'));
     expect(tester.takeException(), isNull);
   });
 
@@ -210,10 +278,10 @@ void main() {
     expect(tester.takeException(), isNull);
     final Rect q = tester.getRect(
         find.byKey(const ValueKey<String>('detail.bubble.dlg.dining.01.q')));
-    final Rect a2 = tester.getRect(
-        find.byKey(const ValueKey<String>('detail.bubble.dlg.dining.01.a2')));
+    final Rect a1 = tester.getRect(
+        find.byKey(const ValueKey<String>('detail.bubble.dlg.dining.01.a1')));
     expect(q.left, moreOrLessEquals(20, epsilon: 0.01));
-    expect(a2.right, moreOrLessEquals(370, epsilon: 0.01));
+    expect(a1.right, moreOrLessEquals(370, epsilon: 0.01));
     // 暗色下问句仍用 surface 底、正文用 ink；不引入硬编码颜色。
     final Container box = tester.widget<Container>(
         find.byKey(const ValueKey<String>('detail.bubble.dlg.dining.01.q')));
@@ -221,7 +289,9 @@ void main() {
     expect(decoration.color, AppPalette.dark.surface);
   });
 
-  testWidgets('一组三个备选说法：只在第一个备选上方提示一次「可替换答句」', (WidgetTester tester) async {
+  testWidgets('一组三个备选说法：点答法 2 / 3 真正替换当前答句气泡且只保留一个', (
+    WidgetTester tester,
+  ) async {
     final DialogueScene base = await loadDining(tester, 390);
     final DialogueExchange first = base.exchanges.first;
     final ContentItem third = ContentItem(
@@ -256,18 +326,51 @@ void main() {
     expect(tester.takeException(), isNull);
 
     expect(find.text('答'), findsOneWidget, reason: '主答句只标一次「答」');
-    expect(find.text('可替换答句'), findsOneWidget, reason: '两个备选说法共享一次组级提示，不逐条重复');
-    // 三个答句仍全部右锚，内部文字左对齐。
-    for (final String suffix in <String>['a1', 'a2', 'a3']) {
-      final Finder bubble =
-          find.byKey(ValueKey<String>('detail.bubble.dlg.dining.01.$suffix'));
-      expect(bubble, findsOneWidget);
+    expect(find.text('可替换答句'), findsOneWidget);
+    for (int j = 1; j <= 3; j++) {
       expect(
-          tester.getRect(bubble).right, moreOrLessEquals(370, epsilon: 0.01));
+        find.byKey(ValueKey<String>('detail.replyOption.dlg.dining.01.$j')),
+        findsOneWidget,
+      );
     }
+    final Finder a1 =
+        find.byKey(const ValueKey<String>('detail.bubble.dlg.dining.01.a1'));
+    final Finder a2 =
+        find.byKey(const ValueKey<String>('detail.bubble.dlg.dining.01.a2'));
+    final Finder a3 =
+        find.byKey(const ValueKey<String>('detail.bubble.dlg.dining.01.a3'));
+    expect(a1, findsOneWidget);
+    expect(a2, findsNothing);
+    expect(a3, findsNothing);
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('detail.replyOption.dlg.dining.01.3')),
+    );
+    await tester.pump();
+    expect(a1, findsNothing);
+    expect(a2, findsNothing);
+    expect(a3, findsOneWidget);
+    expect(
+      tester.getRect(a3).right,
+      moreOrLessEquals(370, epsilon: 0.01),
+    );
     expect(
       tester.widget<Text>(find.text('也可以换成叁巴酱。')).textAlign,
       TextAlign.start,
     );
+    expect(
+      tester.getRect(a3).width,
+      lessThanOrEqualTo(
+        math.min(640, 350 - (350 < 420 ? 16 : 32)) + 0.01,
+      ),
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('detail.replyOption.dlg.dining.01.2')),
+    );
+    await tester.pump();
+    expect(a3, findsNothing);
+    expect(a2, findsOneWidget);
+    expect(find.text(first.answers[1].text.zh), findsOneWidget);
+    expect(find.text('也可以换成叁巴酱。'), findsNothing);
   });
 }

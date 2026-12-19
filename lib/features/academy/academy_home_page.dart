@@ -10,6 +10,7 @@ import '../../design/widgets/section_header.dart';
 import '../handover/ayou_companion.dart' show AyouMascot;
 import 'academy_catalog.dart';
 import 'academy_controller.dart';
+import 'academy_l10n.dart';
 import 'academy_models.dart';
 import 'academy_widgets.dart';
 import 'ayou_companion.dart';
@@ -32,9 +33,15 @@ class AcademyHomePage extends StatelessWidget {
     final AyouAdvice advice = ayouAdvice(c);
     final AyouReport report = ayouReport(c);
     return AcademyPageScaffold(
-      title: '南洋通关',
-      eyebrow: '阿游伴学',
-      subtitle: '岗位线 × 地点线 · 每天一点点，现场更从容',
+      title: academyText(context, '南洋通关', en: 'Route map', ms: 'Peta laluan'),
+      eyebrow:
+          academyText(context, '阿游伴学', en: 'Ayou companion', ms: 'Rakan Ayou'),
+      subtitle: academyText(
+        context,
+        '岗位线 × 地点线 · 每天一点点，现场更从容',
+        en: 'Job track × Places track · a little each day, calmer on the floor',
+        ms: 'Laluan kerja × laluan destinasi · sedikit setiap hari, lebih tenang di tempat kerja',
+      ),
       maxWidth: 1040,
       embedded: embedded,
       actions: <Widget>[
@@ -52,65 +59,115 @@ class AcademyHomePage extends StatelessWidget {
         const SizedBox(height: AppSpace.x2l),
         _JourneySection(
           track: JourneyTrack.job,
-          title: '岗位线 · 八个现场',
-          subtitle: '从接机到应急，按真实服务流程闯关',
+          title: academyText(context, '岗位线 · 八个现场',
+              en: 'Job track · 8 real scenarios',
+              ms: 'Laluan kerja · 8 situasi sebenar'),
+          subtitle: academyText(context, '从接机到应急，按真实服务流程闯关',
+              en: 'From airport pickup to emergencies, follow the real service flow',
+              ms: 'Dari jemputan lapangan terbang hingga kecemasan, ikut aliran perkhidmatan sebenar'),
           controller: c,
         ),
         const SizedBox(height: AppSpace.x2l),
         _JourneySection(
           track: JourneyTrack.place,
-          title: '地点线 · 五座目的地',
-          subtitle: '把语言放回在地文化里，一站一站走',
+          title: academyText(context, '地点线 · 五座目的地',
+              en: 'Places track · 5 destinations',
+              ms: 'Laluan destinasi · 5 destinasi'),
+          subtitle: academyText(context, '把语言放回在地文化里，一站一站走',
+              en: 'Learn the language through local culture, one stop at a time',
+              ms: 'Pelajari bahasa melalui budaya tempatan, satu perhentian demi satu'),
           controller: c,
         ),
         const SizedBox(height: AppSpace.x2l),
         SectionHeader(
-          title: '更多练法',
-          kicker: '同一个目标，换一种方式练',
-          subtitle: '角色扮演、文化桥、错题回炉与零基础启蒙',
+          title: academyText(context, '更多练法',
+              en: 'More ways to practise', ms: 'Lebih banyak cara berlatih'),
+          kicker: academyText(context, '同一个目标，换一种方式练',
+              en: 'Same goal, a different way to practise',
+              ms: 'Sasaran sama, cara berlatih berbeza'),
+          subtitle: academyText(context, '角色扮演、文化桥、错题回炉与零基础启蒙',
+              en: 'Role play, culture bridge, review queue and beginner foundations',
+              ms: 'Main peranan, titian budaya, ulang kaji dan asas untuk pemula'),
         ),
         const SizedBox(height: AppSpace.md),
         LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
             final bool wide = constraints.maxWidth >= 680;
-            final double w = wide ? (constraints.maxWidth - AppSpace.md) / 2 : constraints.maxWidth;
+            final double w = wide
+                ? (constraints.maxWidth - AppSpace.md) / 2
+                : constraints.maxWidth;
             final List<Widget> cards = <Widget>[
               _FeatureCard(
                 keyValue: 'academy.roleplayCard',
                 icon: Icons.theater_comedy_rounded,
                 color: p.clay,
-                title: '游客来了 · 情景角色扮演',
-                subtitle: '${kRolePlayMissions.length} 个剧本 · 5 种游客 · 7 类突发',
-                detail: '已通关 ${c.rolePlayClearedCount}/${kRolePlayMissions.length} · 生成可复制话术卡',
+                title: academyText(context, '游客来了 · 情景角色扮演',
+                    en: 'Visitors are here · Role play',
+                    ms: 'Tetamu tiba · Main peranan'),
+                subtitle: academyText(
+                    context, '${kRolePlayMissions.length} 个剧本 · 5 种游客 · 7 类突发',
+                    en: '${kRolePlayMissions.length} scripts · 5 visitor types · 7 incidents',
+                    ms: '${kRolePlayMissions.length} skrip · 5 jenis pelawat · 7 kejadian'),
+                detail: academyText(context,
+                    '已通关 ${c.rolePlayClearedCount}/${kRolePlayMissions.length} · 生成可复制话术卡',
+                    en: 'Cleared ${c.rolePlayClearedCount}/${kRolePlayMissions.length} · copyable phrase card',
+                    ms: 'Selesai ${c.rolePlayClearedCount}/${kRolePlayMissions.length} · kad frasa boleh disalin'),
                 onTap: () => Routes.openRolePlay(context),
               ),
               _FeatureCard(
                 keyValue: 'academy.cultureCard',
                 icon: Icons.balance_rounded,
                 color: p.primary,
-                title: '文化桥 · 跨文化沟通',
-                subtitle: '${kCultureCategories.length} 个主题 · ${kCultureCases.length} 道题',
-                detail: '答对 ${c.cultureCorrect}/${kCultureCases.length} · 称呼、饮食、礼仪与常见误解',
+                title: academyText(context, '文化桥 · 跨文化沟通',
+                    en: 'Culture bridge · Cross-cultural communication',
+                    ms: 'Titian budaya · Komunikasi rentas budaya'),
+                subtitle: academyText(context,
+                    '${kCultureCategories.length} 个主题 · ${kCultureCases.length} 道题',
+                    en: '${kCultureCategories.length} topics · ${kCultureCases.length} questions',
+                    ms: '${kCultureCategories.length} topik · ${kCultureCases.length} soalan'),
+                detail: academyText(context,
+                    '答对 ${c.cultureCorrect}/${kCultureCases.length} · 称呼、饮食、礼仪与常见误解',
+                    en: 'Correct ${c.cultureCorrect}/${kCultureCases.length} · names, food, etiquette and common misunderstandings',
+                    ms: 'Betul ${c.cultureCorrect}/${kCultureCases.length} · sapaan, makanan, adab dan salah faham biasa'),
                 onTap: () => Routes.openCultureBridge(context),
               ),
               _FeatureCard(
                 keyValue: 'academy.reviewCard',
                 icon: Icons.replay_circle_filled_rounded,
                 color: p.warning,
-                title: '错题回炉 · 间隔复习',
-                subtitle: '1 天 → 3 天 → 7 天 · 到期 ${c.dueReviewCount()} 题',
+                title: academyText(context, '错题回炉 · 间隔复习',
+                    en: 'Review queue · Spaced review',
+                    ms: 'Ulang kaji · Ulang kaji berselang'),
+                subtitle: academyText(
+                    context, '1 天 → 3 天 → 7 天 · 到期 ${c.dueReviewCount()} 题',
+                    en: '1 day → 3 days → 7 days · ${c.dueReviewCount()} due',
+                    ms: '1 hari → 3 hari → 7 hari · ${c.dueReviewCount()} perlu diulang'),
                 detail: c.allReviewItems.isEmpty
-                    ? '还没有错题。闯关时答错会自动收进来。'
-                    : '待回炉 ${c.allReviewItems.length} 题 · 已掌握 ${c.masteredReviewCount} 题',
+                    ? academyText(context, '还没有错题。闯关时答错会自动收进来。',
+                        en:
+                            'No mistakes yet. Wrong answers are added automatically.',
+                        ms:
+                            'Belum ada kesilapan. Jawapan salah ditambah secara automatik.')
+                    : academyText(context,
+                        '待回炉 ${c.allReviewItems.length} 题 · 已掌握 ${c.masteredReviewCount} 题',
+                        en: '${c.allReviewItems.length} to review · ${c.masteredReviewCount} mastered',
+                        ms: '${c.allReviewItems.length} untuk diulang · ${c.masteredReviewCount} dikuasai'),
                 onTap: () => Routes.openReview(context),
               ),
               _FeatureCard(
                 keyValue: 'academy.foundationCard',
                 icon: Icons.school_rounded,
                 color: p.success,
-                title: '零基础启蒙营 · A1 入门',
-                subtitle: '拼音 · 四声 · 首批生存词句',
-                detail: '已过关 ${c.foundationCleared}/${kFoundationLessons.length} 课 · 不认识汉字也能开始',
+                title: academyText(context, '零基础启蒙营 · A1 入门',
+                    en: 'Foundations camp · A1 starter',
+                    ms: 'Kem asas · Permulaan A1'),
+                subtitle: academyText(context, '拼音 · 四声 · 首批生存词句',
+                    en: 'Pinyin · four tones · first survival words',
+                    ms: 'Pinyin · empat nada · perkataan asas pertama'),
+                detail: academyText(context,
+                    '已过关 ${c.foundationCleared}/${kFoundationLessons.length} 课 · 不认识汉字也能开始',
+                    en: 'Cleared ${c.foundationCleared}/${kFoundationLessons.length} lessons · start even without Chinese characters',
+                    ms: 'Selesai ${c.foundationCleared}/${kFoundationLessons.length} pelajaran · mula walaupun belum kenal aksara Cina'),
                 onTap: () => Routes.openFoundation(context),
               ),
             ];
@@ -194,9 +251,24 @@ class _HeroCard extends StatelessWidget {
                         spacing: AppSpace.sm,
                         runSpacing: AppSpace.xs,
                         children: <Widget>[
-                          AcademyTag('阿游伴学', tone: AppTagTone.sand, icon: Icons.auto_awesome_rounded),
-                          AcademyTag('连续学习 ${controller.streakDays} 天', tone: AppTagTone.success, icon: Icons.local_fire_department_rounded),
-                          AcademyTag('${controller.xp} 成长值', tone: AppTagTone.primary, icon: Icons.bolt_rounded),
+                          AcademyTag(
+                              academyText(context, '阿游伴学',
+                                  en: 'Ayou companion', ms: 'Rakan Ayou'),
+                              tone: AppTagTone.sand,
+                              icon: Icons.auto_awesome_rounded),
+                          AcademyTag(
+                              academyText(
+                                  context, '连续学习 ${controller.streakDays} 天',
+                                  en: '${controller.streakDays}-day streak',
+                                  ms: '${controller.streakDays} hari berterusan'),
+                              tone: AppTagTone.success,
+                              icon: Icons.local_fire_department_rounded),
+                          AcademyTag(
+                              academyText(context, '${controller.xp} 成长值',
+                                  en: '${controller.xp} XP',
+                                  ms: '${controller.xp} XP'),
+                              tone: AppTagTone.primary,
+                              icon: Icons.bolt_rounded),
                         ],
                       ),
                     ),
@@ -206,7 +278,9 @@ class _HeroCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpace.lg),
                 Text(
-                  '把中文，练成现场的本事',
+                  academyText(context, '把中文，练成现场的本事',
+                      en: 'Turn Chinese into real on-the-job skills',
+                      ms: 'Jadikan bahasa Cina kemahiran di tempat kerja'),
                   style: context.tt.displaySmall?.copyWith(
                     color: fg,
                     fontWeight: FontWeight.w700,
@@ -242,7 +316,12 @@ class _HeroCard extends StatelessWidget {
                         ),
                         icon: const Icon(Icons.play_arrow_rounded, size: 20),
                         label: Text(
-                          '继续闯关 · ${nextNode.title} · ${nextStage.kind.label}',
+                          academyText(
+                            context,
+                            '继续闯关 · ${nextNode.title} · ${nextStage.kind.label}',
+                            en: 'Continue · ${journeyNodeTitle(nextNode, AppLanguage.en)} · ${journeyStageKindLabel(nextStage.kind, AppLanguage.en)}',
+                            ms: 'Teruskan · ${journeyNodeTitle(nextNode, AppLanguage.ms)} · ${journeyStageKindLabel(nextStage.kind, AppLanguage.ms)}',
+                          ),
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
@@ -265,10 +344,26 @@ class _HeroCard extends StatelessWidget {
                   spacing: AppSpace.xl,
                   runSpacing: AppSpace.sm,
                   children: <Widget>[
-                    _Stat(label: '星星', value: '${controller.totalStars} / ${kJourneyNodes.fold<int>(0, (int s, JourneyNode n) => s + n.stages.length * 3)}'),
-                    _Stat(label: '岗位线', value: '${controller.clearedCountInTrack(JourneyTrack.job)} / ${kJobNodes.length}'),
-                    _Stat(label: '地点线', value: '${controller.clearedCountInTrack(JourneyTrack.place)} / ${kPlaceNodes.length}'),
-                    _Stat(label: '徽章', value: '${controller.earnedBadgeIds.length} / ${kAcademyBadges.length}'),
+                    _Stat(
+                        label: academyText(context, '星星',
+                            en: 'Stars', ms: 'Bintang'),
+                        value:
+                            '${controller.totalStars} / ${kJourneyNodes.fold<int>(0, (int s, JourneyNode n) => s + n.stages.length * 3)}'),
+                    _Stat(
+                        label: academyText(context, '岗位线',
+                            en: 'Job track', ms: 'Laluan kerja'),
+                        value:
+                            '${controller.clearedCountInTrack(JourneyTrack.job)} / ${kJobNodes.length}'),
+                    _Stat(
+                        label: academyText(context, '地点线',
+                            en: 'Places track', ms: 'Laluan destinasi'),
+                        value:
+                            '${controller.clearedCountInTrack(JourneyTrack.place)} / ${kPlaceNodes.length}'),
+                    _Stat(
+                        label: academyText(context, '徽章',
+                            en: 'Badges', ms: 'Lencana'),
+                        value:
+                            '${controller.earnedBadgeIds.length} / ${kAcademyBadges.length}'),
                   ],
                 ),
               ],
@@ -340,13 +435,11 @@ class _DailyCard extends StatelessWidget {
     final AppPalette p = context.palette;
     final String languageCode = context.language.code;
     final List<AyouDailyItem> items = ayouDailyItems(controller);
-    final List<AyouDailyItem> remaining = items
-        .where((AyouDailyItem item) => !item.done)
-        .toList(growable: false);
+    final List<AyouDailyItem> remaining =
+        items.where((AyouDailyItem item) => !item.done).toList(growable: false);
     final bool allDone = controller.allDailyDone;
     final String remainingLabels = remaining
-        .map((AyouDailyItem item) =>
-            ayouDailyShortLabel(item, languageCode))
+        .map((AyouDailyItem item) => ayouDailyShortLabel(item, languageCode))
         .join(languageCode == 'zh' ? '、' : ', ');
     final String statusText = allDone
         ? context.t('academy.daily.allDone')
@@ -446,7 +539,9 @@ class _DailyRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Icon(
-            item.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+            item.done
+                ? Icons.check_circle_rounded
+                : Icons.radio_button_unchecked_rounded,
             size: 19,
             color: item.done ? p.success : p.inkMuted,
           ),
@@ -545,7 +640,14 @@ class _NodeCard extends StatelessWidget {
             Routes.openJourneyNode(context, node);
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('先通过上一关，下一站就会为你打开。')),
+              SnackBar(
+                content: Text(academyText(
+                  context,
+                  '先通过上一关，下一站就会为你打开。',
+                  en: 'Clear the previous stage to unlock this one.',
+                  ms: 'Selesaikan peringkat sebelum ini untuk membukanya.',
+                )),
+              ),
             );
           }
         },
@@ -576,20 +678,27 @@ class _NodeCard extends StatelessWidget {
                     runSpacing: 4,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
-                      Text(node.title,
+                      Text(journeyNodeTitle(node, context.language),
                           style: context.tt.titleMedium
                               ?.copyWith(fontWeight: FontWeight.w700)),
                       if (cleared)
-                        AcademyTag('已通关', tone: AppTagTone.success, icon: Icons.verified_rounded)
+                        AcademyTag(
+                            academyText(context, '已通关',
+                                en: 'Cleared', ms: 'Selesai'),
+                            tone: AppTagTone.success,
+                            icon: Icons.verified_rounded)
                       else if (unlocked)
-                        AcademyTag(node.stages.first.kind.label,
+                        AcademyTag(
+                            journeyStageKindLabel(
+                                node.stages.first.kind, context.language),
                             tone: AppTagTone.neutral),
                     ],
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '${node.place} · ${node.role}',
-                    style: context.tt.bodySmall?.copyWith(color: p.inkSecondary),
+                    style:
+                        context.tt.bodySmall?.copyWith(color: p.inkSecondary),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -603,7 +712,8 @@ class _NodeCard extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: <Widget>[
-                StarRow(stars: stars, max: maxStars > 3 ? 3 : maxStars, size: 15),
+                StarRow(
+                    stars: stars, max: maxStars > 3 ? 3 : maxStars, size: 15),
                 const SizedBox(height: 2),
                 Text(
                   '$stars/$maxStars',
@@ -611,7 +721,9 @@ class _NodeCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Icon(
-                  unlocked ? Icons.chevron_right_rounded : Icons.lock_outline_rounded,
+                  unlocked
+                      ? Icons.chevron_right_rounded
+                      : Icons.lock_outline_rounded,
                   color: p.inkMuted,
                   size: 20,
                 ),
@@ -675,7 +787,8 @@ class _FeatureCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpace.md),
           Text(detail,
-              style: context.tt.bodySmall?.copyWith(color: p.inkSecondary, height: 1.55)),
+              style: context.tt.bodySmall
+                  ?.copyWith(color: p.inkSecondary, height: 1.55)),
         ],
       ),
     );
@@ -694,9 +807,16 @@ class _BadgeSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         SectionHeader(
-          title: '徽章册',
-          kicker: '成长印记',
-          subtitle: '已获得 ${earned.length}/${kAcademyBadges.length} 枚 · 每一枚都对应一种真实能力',
+          title: academyText(context, '徽章册',
+              en: 'Badge collection', ms: 'Koleksi lencana'),
+          kicker: academyText(context, '成长印记',
+              en: 'Proof of growth', ms: 'Tanda perkembangan'),
+          subtitle: academyText(
+            context,
+            '已获得 ${earned.length}/${kAcademyBadges.length} 枚 · 每一枚都对应一种真实能力',
+            en: '${earned.length}/${kAcademyBadges.length} earned · each badge maps to a real skill',
+            ms: '${earned.length}/${kAcademyBadges.length} diperoleh · setiap lencana mewakili kemahiran sebenar',
+          ),
         ),
         const SizedBox(height: AppSpace.sm),
         Wrap(
@@ -712,7 +832,9 @@ class _BadgeSection extends StatelessWidget {
                   color: earned.contains(b.id) ? p.primarySoft : p.surfaceMuted,
                   borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(
-                    color: earned.contains(b.id) ? fade(p.primary, 0.3) : Colors.transparent,
+                    color: earned.contains(b.id)
+                        ? fade(p.primary, 0.3)
+                        : Colors.transparent,
                   ),
                 ),
                 child: Column(
@@ -764,7 +886,12 @@ class _ReportCard extends StatelessWidget {
             children: <Widget>[
               Icon(Icons.insights_rounded, size: 20, color: p.primary),
               const SizedBox(width: AppSpace.sm),
-              Text('阿游的学习报告', style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+              Text(
+                  academyText(context, '阿游的学习报告',
+                      en: "Ayou's learning report",
+                      ms: 'Laporan pembelajaran Ayou'),
+                  style: context.tt.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700)),
             ],
           ),
           const SizedBox(height: AppSpace.md),
@@ -772,15 +899,32 @@ class _ReportCard extends StatelessWidget {
             spacing: AppSpace.xl,
             runSpacing: AppSpace.md,
             children: <Widget>[
-              _MiniMetric(value: '${report.clearedStages}', label: '已过小关'),
-              _MiniMetric(value: '${report.speakingStars}★', label: '语音挑战星数'),
-              _MiniMetric(value: '${report.rolePlayCleared}', label: '角色扮演通关'),
-              _MiniMetric(value: '${report.cultureCorrect}', label: '文化桥答对'),
-              _MiniMetric(value: '${report.reviewSessions}', label: '回炉答对'),
+              _MiniMetric(
+                  value: '${report.clearedStages}',
+                  label: academyText(context, '已过小关',
+                      en: 'Stages cleared', ms: 'Peringkat selesai')),
+              _MiniMetric(
+                  value: '${report.speakingStars}★',
+                  label: academyText(context, '语音挑战星数',
+                      en: 'Voice stars', ms: 'Bintang bertutur')),
+              _MiniMetric(
+                  value: '${report.rolePlayCleared}',
+                  label: academyText(context, '角色扮演通关',
+                      en: 'Role plays cleared', ms: 'Main peranan selesai')),
+              _MiniMetric(
+                  value: '${report.cultureCorrect}',
+                  label: academyText(context, '文化桥答对',
+                      en: 'Culture correct', ms: 'Budaya betul')),
+              _MiniMetric(
+                  value: '${report.reviewSessions}',
+                  label: academyText(context, '回炉答对',
+                      en: 'Reviews correct', ms: 'Ulang kaji betul')),
             ],
           ),
           const SizedBox(height: AppSpace.md),
-          Text(report.suggestion, style: context.tt.bodySmall?.copyWith(height: 1.6, color: p.inkSecondary)),
+          Text(report.suggestion,
+              style: context.tt.bodySmall
+                  ?.copyWith(height: 1.6, color: p.inkSecondary)),
         ],
       ),
     );
@@ -798,8 +942,12 @@ class _MiniMetric extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(value, style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-        Text(label, style: context.tt.labelSmall?.copyWith(color: context.palette.inkMuted)),
+        Text(value,
+            style:
+                context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+        Text(label,
+            style: context.tt.labelSmall
+                ?.copyWith(color: context.palette.inkMuted)),
       ],
     );
   }
@@ -815,7 +963,9 @@ class _LegacyHandoverLink extends StatelessWidget {
         onPressed: () => Routes.openLegacyHandover(context),
         icon: Icon(Icons.swap_horiz_rounded, size: 18, color: p.inkMuted),
         label: Text(
-          '经典交班台 · 3 张值班卡（综合实战回访）',
+          academyText(context, '经典交班台 · 3 张值班卡（综合实战回访）',
+              en: 'Classic handover desk · 3 shift cards (integrated review)',
+              ms: 'Meja serah tugas klasik · 3 kad syif (ulang kaji bersepadu)'),
           style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
         ),
       ),

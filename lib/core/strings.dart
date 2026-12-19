@@ -1012,9 +1012,10 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'detail.answer': <String>['答', 'Answer', 'Jawab'],
   'detail.answerOptions': <String>[
     '可替换答句',
-    'Other ways to answer',
-    'Jawapan pilihan'
+    'Switch reply',
+    'Tukar jawapan'
   ],
+  'detail.answerOption': <String>['答法 {n}', 'Reply {n}', 'Balasan {n}'],
   'detail.listen': <String>['听一遍', 'Listen', 'Dengar'],
   'detail.playing': <String>['播放中', 'Playing', 'Sedang main'],
   'detail.playUnavailable': <String>[
@@ -1417,6 +1418,13 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'practice.language': <String>['语言', 'Language', 'Bahasa'],
   'practice.fluency': <String>['流利', 'Fluency', 'Kefasihan'],
   'practice.start': <String>['开始说', 'Start', 'Mula'],
+  'timer.running': <String>['进行中', 'In progress', 'Sedang berjalan'],
+  'timer.target': <String>['目标 {target}', 'Target {target}', 'Sasaran {target}'],
+  'timer.semantics': <String>[
+    '已用 {elapsed}，目标 {target}',
+    'Elapsed {elapsed}, target {target}',
+    'Berlalu {elapsed}, sasaran {target}',
+  ],
   'practice.again': <String>['再录一次', 'Record again', 'Rakam semula'],
   'practice.recording': <String>['录音中…', 'Recording…', 'Merakam…'],
   'practice.recognizing': <String>['正在识别…', 'Listening…', 'Mendengar…'],

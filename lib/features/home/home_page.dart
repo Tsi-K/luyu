@@ -11,6 +11,7 @@ import '../../content/scene_photo.dart';
 import '../../content/content_scope.dart';
 import '../academy/academy_controller.dart';
 import '../academy/academy_models.dart';
+import '../shell/app_shell_navigation.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_frame.dart';
@@ -186,7 +187,17 @@ class HomePage extends StatelessWidget {
         const SizedBox(width: AppSpace.md),
         GestureDetector(
           key: const ValueKey<String>('home.avatar'),
-          onTap: () => Routes.openProfile(context),
+          onTap: () {
+            // 首页头像就是「我的」入口：直接切到主框架第 4 个标签，
+            // 由侧栏 / 底栏承载返回，不再额外推一层没有导航上下文的页面。
+            final ShellNavigationController? navigation =
+                ShellNavigationScope.maybeOf(context);
+            if (navigation != null) {
+              navigation.select(3);
+            } else {
+              Routes.openProfile(context);
+            }
+          },
           child: AvatarMark(
             initials:
                 context.account.account?.name.characters.take(2).toString() ??
@@ -1153,7 +1164,8 @@ class _AcademyHomeCard extends StatelessWidget {
             ? Color.lerp(p.ink, p.primaryPressed, 0.55)!
             : Color.lerp(p.surfaceRaised, p.primary, 0.18)!;
         final Color fg = light ? p.inkInverse : p.ink;
-        final String headline = node == null ? '把中文，练成现场的本事' : '下一站，${node.title}';
+        final String headline =
+            node == null ? '把中文，练成现场的本事' : '下一站，${node.title}';
         final String hook = node?.hook.isNotEmpty == true
             ? node!.hook
             : '两条地图线、情景角色扮演、文化桥与错题回炉，阿游陪你一句一句练。';

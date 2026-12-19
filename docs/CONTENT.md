@@ -23,7 +23,7 @@ python tools/content_build.py            # 读 content/source/luyu_content.xlsx
 | `dialogue.json` | 情景对话（问路 / 付款 / 时间 / 用餐 / 入住 / 房间 / 餐饮 / 购物 / 接机 / 打车 / 就医 / 银行） | 12 场景 / 60 回合，44 组一问多答 |
 | `oral.json` | 口语任务：随机问答 40、讲解练习 20、行程规划 3 | 63 |
 | `lexicon.json` | 词表（HSK 1–2 词汇 + 讲解关键词），拼音空格分词 | 300 |
-| `media.json` | 媒体清单：`audio` 为内容 ID 到示范音路径的映射（当前 765 条）；`images` 为配图映射（当前为空，界面配图按条目标识由代码内映射读取） | — |
+| `media.json` | 媒体清单：`audio` 为内容 ID 到示范音路径的映射（当前 791 条；含学院关卡 26 条）；`images` 为配图映射（当前为空，界面配图按条目标识由代码内映射读取） | — |
 | `manifest.json` | 内容版本号 + 各模块 id 列表（加载校验锚点） | — |
 
 合计 **684 条条目**：四个学习板块共 384 条（132 + 129 + 60 + 63），词表 300 词。构建报告在 `content/report/content_report.md`，当前 `0 错误 / 2 警告`（2 条换汇语境的人民币货币提醒；63 条口语示例答案已补齐）。分批新增语料可用 `python tools/import_v03.py` 幂等合入 xlsx。
@@ -118,12 +118,13 @@ python tools/tts_build.py --force --provider edge
 
 - 文件命名 = 内容 id 把 `.` 换成 `_`（`gd.klcc.p1` → `gd_klcc_p1.mp3`），回填 `media.json.audio`。
 - 音量与语速按角色区分：表达/问句 `XiaoxiaoNeural`、答句/讲解 `YunxiNeural`。
+- 学院关卡：`tts_build.py` 从 `academy_catalog.dart` / `academy_places.dart` 提取 13 条听辨门 `ttsText` 与 13 条语音挑战 `targetZh`，以 `XiaoxiaoNeural`（-10%）生成 `academy_<stage_id>.mp3` 并登记为 `academy.<stageId>`；`StagePlayerPage` 优先播放它们，缺失才回退系统 TTS。
 - 生成后跑一次 `python tools/content_build.py`，报告里 `audioMissingCount` 应为 0。
 
 ## 已知缺口
 
 1. 2 条警告：银行为换汇语境的「人民币」货币警告（口径统一为 RM）；63 条口语任务示例答案已补齐，仍待教研人工定稿。
-2. 765 条示范音是 Edge TTS 演示版，音质仅供内测；正式发布前按 `MATERIALS.md` 第 2 节替换。
+2. 791 条示范音（内容包 765 + 学院关卡 26）是 Edge TTS 演示版，音质仅供内测；正式发布前按 `MATERIALS.md` 第 2 节替换。
 3. 讲解配图 10 张 + 情景对话场景配图 12 张均来自 Wikimedia Commons（CC0 / CC BY / CC BY-SA），逐张出处见 `docs/IMAGE_CREDITS.md`；另有 14 篇新讲解暂无专题配图。
 4. 讲解未覆盖所有州属；诗巫、怡保等城市尚未入库。
 5. 「南洋通关 · 阿游伴学」的关卡、角色扮演、文化桥与启蒙营内容位于 `lib/features/academy/` 的纯 Dart 目录文件；经典交班台的 3 张值班卡、回应话块与交接单字段位于 `lib/features/handover/shift_catalog.dart`。它们独立于 Excel 内容包，不计入 684 条与校验报告；若后续扩为大规模正式内容，可再拆出 schema 纳入 `content_build.py`。

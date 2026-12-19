@@ -93,6 +93,10 @@ class AppTheme {
       canvasColor: p.canvas,
       dividerColor: p.lineSoft,
       iconTheme: IconThemeData(color: p.inkSecondary, size: 22),
+      // Flutter 的 InkWell / 默认按钮会在键盘高亮模式下叠加 12% 白色焦点块；
+      // 在桌面上按住 Ctrl / Alt 就会让已聚焦的导航项闪出白框。焦点仍可
+      // 通过读屏语义与键盘操作，但不绘制这层默认底色。
+      focusColor: Colors.transparent,
       visualDensity: VisualDensity.standard,
       // 平台原生动效：iOS 用横向推入，Android 用 Material 缩放淡入。
       pageTransitionsTheme: const PageTransitionsTheme(
