@@ -484,7 +484,7 @@ void main() {
     await _disposeApp(tester);
   });
 
-  testWidgets('聊天面板：互动玩法入口可见，点击只发送短标签并单独传玩法 id', (
+  testWidgets('聊天面板：单轮玩法只发短标签与 id，考考我使用本地互动练习且不调用模型', (
     WidgetTester tester,
   ) async {
     final _FakeAiService fake = _FakeAiService();
@@ -506,15 +506,21 @@ void main() {
     expect(find.text('考考我'), findsOneWidget);
     expect(find.text('情景陪练'), findsOneWidget);
 
-    final AyouQuickPlay quiz = ayouQuickPlays(AppLanguage.zh).first;
+    // 换个说法走模型：用户消息仍是短标签，活动 id 独立传递。
+    final AyouQuickPlay rephrase = ayouQuickPlays(AppLanguage.zh)[2];
+    await tester.tap(find.byKey(const ValueKey<String>('ayou.quick.2')));
+    await tester.pumpAndSettle();
+    expect(fake.lastRequest?.message, rephrase.label);
+    expect(fake.lastRequest?.quickPlayId, rephrase.id);
+    expect(find.text('model:${rephrase.label}'), findsOneWidget);
+
+    // 考考我用本地题库多轮出题，不依赖小模型；界面明确标为互动练习。
+    final int callsBefore = fake.calls;
     await tester.tap(find.byKey(const ValueKey<String>('ayou.quick.0')));
     await tester.pumpAndSettle();
-    expect(fake.lastRequest?.message, quiz.label);
-    expect(fake.lastRequest?.quickPlayId, quiz.id);
-    expect(find.text('model:${quiz.label}'), findsOneWidget);
-    expect(find.text('考考我'), findsWidgets);
-    expect(find.text(quiz.prompt), findsNothing,
-        reason: '玩法指令不作为用户消息显示，也绝不应当成学员原话发给模型');
+    expect(fake.calls, callsBefore);
+    expect(find.textContaining('考考你（第 1/4 题）'), findsOneWidget);
+    expect(find.text('互动练习'), findsOneWidget);
     await _disposeApp(tester);
   });
 }

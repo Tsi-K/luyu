@@ -130,6 +130,11 @@ class _CultureCaseCardState extends State<_CultureCaseCard> {
     _answersPrepared = true;
     final AnswerShuffler shuffler = context.answerShuffler;
     _optionOrder = shuffler.permutation(item.options.length);
+  }
+
+  /// 只在用户真正作答某一张题卡时上报；多个题卡同页铺开时，不能在各自
+  /// 初始化时全部上报，否则最后一张卡会覆盖“当前正在做的题”。
+  void _reportQuestionContext() {
     final String tip = item.explanation.trim().isNotEmpty
         ? item.explanation.trim()
         : '先看场合和对象，再决定怎么说。';
@@ -143,6 +148,7 @@ class _CultureCaseCardState extends State<_CultureCaseCard> {
   void _choose(int index) {
     final AcademyController c = context.academy;
     if (c.cultureSolved(item.id)) return;
+    _reportQuestionContext();
     final StageOption option = item.options[index];
     if (option.correct) {
       c.recordCulture(item.id, correct: true);

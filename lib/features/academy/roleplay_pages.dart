@@ -234,7 +234,15 @@ class _RolePlayMissionPageState extends State<RolePlayMissionPage> {
 
   void _reportContext() {
     final RolePlayRound round = mission.rounds[_round];
-    final String tip = _round == 0 ? mission.summary : round.guest;
+    RolePlayReply? best;
+    for (final RolePlayReply reply in round.replies) {
+      if (best == null || reply.total > best.total) {
+        best = reply;
+      }
+    }
+    final String tip = best != null && best.feedback.trim().isNotEmpty
+        ? best.feedback.trim()
+        : round.guest;
     AyouAssistantScope.read(context)?.reportQuestionContext(
       pageId: 'roleplay:${mission.id}:round$_round',
       hint: L10nText(zh: tip, en: tip, ms: tip),
@@ -321,6 +329,7 @@ class _RolePlayMissionPageState extends State<RolePlayMissionPage> {
         _totals[d] = 0;
       }
     });
+    _reportContext();
   }
 
   @override

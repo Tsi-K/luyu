@@ -331,6 +331,67 @@ void main() {
     await tester.pump(const Duration(milliseconds: 80));
   });
 
+  testWidgets('提示跟随当前正在作答的题：同页换题后连续答错会使用新题的反馈与提示', (
+    WidgetTester tester,
+  ) async {
+    setUpController();
+    await controller.load();
+    controller.configureHost(onboardingHome: false);
+    controller.handleRoutePush(_page('/shell'));
+    await tester.pump(const Duration(milliseconds: 30));
+    controller.dismissBubble();
+    controller.handleRoutePush(_page('/academy/culture'));
+    controller.reportQuestionContext(
+      pageId: 'culture:q1',
+      hint: const L10nText(
+        zh: '第一题提示：初次见面用姓氏加女士。',
+        en: 'Q1 hint: use surname plus title.',
+        ms: 'Petunjuk Q1: guna nama keluarga dan gelaran.',
+      ),
+      question: '第一题：第一次见面怎么称呼王女士？',
+    );
+    controller.reportAnswer(correct: false, hint: '第一题反馈：称呼太随意了。');
+    expect(controller.bubbleData(AppLanguage.zh), isNull);
+    controller.reportQuestionContext(
+      pageId: 'culture:q2',
+      hint: const L10nText(
+        zh: '第二题提示：先回应请求，再告知试衣间位置。',
+        en: 'Q2 hint: answer the request, then give the fitting room.',
+        ms: 'Petunjuk Q2: jawab permintaan dahulu, kemudian tunjukkan bilik persalinan.',
+      ),
+      question: '第二题：游客问“可以试一下这件衣服吗？”怎样回应最礼貌？',
+    );
+    controller.reportAnswer(correct: false, hint: '第二题反馈：先回应“当然可以”。');
+    final AyouBubbleData? wrong = controller.bubbleData(AppLanguage.zh);
+    expect(wrong, isNotNull);
+    expect(wrong!.message, contains('第二题反馈'));
+    expect(wrong.message, isNot(contains('第一题反馈')));
+    expect(wrong.message, isNot(contains('王女士')));
+    controller.dismissBubble();
+
+    // 手动点开阿游时也优先当前题的反馈，而不是页面级或上一题的提示。
+    controller.toggleExpanded();
+    expect(controller.bubbleData(AppLanguage.zh)?.message, contains('第二题反馈'));
+    controller.dismissBubble();
+
+    // 再换一道题：提示与保存的当前题目都切到新题。
+    controller.reportQuestionContext(
+      pageId: 'culture:q3',
+      hint: const L10nText(
+        zh: '第三题提示：先观察对方反应。',
+        en: 'Q3 hint: observe the other person first.',
+        ms: 'Petunjuk Q3: perhatikan reaksi orang lain dahulu.',
+      ),
+      question: '第三题：孩子一直盯着你的甜品，怎么办？',
+    );
+    controller.reportAnswer(correct: false);
+    await tester.pump(const Duration(milliseconds: 30));
+    final AyouBubbleData? latest = controller.bubbleData(AppLanguage.zh);
+    expect(latest, isNotNull);
+    expect(latest!.message, contains('第三题提示'));
+    expect(latest.message, isNot(contains('第二题')));
+  });
+
   testWidgets('模型状态变化会驱动界面状态，未就绪时诚实显示规则提示与下载入口', (
     WidgetTester tester,
   ) async {

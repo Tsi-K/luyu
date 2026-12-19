@@ -529,8 +529,8 @@ void main() {
         '**如何向客人推荐附近的餐厅？**\n请用简单、';
     final AyouAiReply quizReply = await service.reply(quiz);
     expect(quizReply.fromModel, isFalse);
-    expect(quizReply.text, endsWith(ayouRuleReply(quiz)));
-    expect(quizReply.text, contains('这次的互动回复不够合格'));
+    expect(quizReply.text, ayouRuleReply(quiz));
+    expect(quizReply.text, isNot(contains('不够合格')));
     expect(service.lastFallbackReason, 'quick_play_output_rejected');
     expect(service.lastModelId, isNotNull, reason: '模型仍然就绪，只是这次输出不适合展示');
 
@@ -541,7 +541,7 @@ void main() {
     backend.resultText = '我扮演酒店前台实习生，想和你聊点日常。\n你问怎么推荐餐厅？我来帮你说清楚。';
     final AyouAiReply roleReply = await service.reply(role);
     expect(roleReply.fromModel, isFalse);
-    expect(roleReply.text, endsWith(ayouRuleReply(role)));
+    expect(roleReply.text, ayouRuleReply(role));
     expect(service.lastFallbackReason, 'quick_play_output_rejected');
     expect(roleReply.text, contains('我来当游客'));
     expect(roleReply.text, isNot(contains('我扮演酒店前台实习生')));

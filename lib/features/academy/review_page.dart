@@ -371,7 +371,7 @@ class _ReviewCardState extends State<_ReviewCard> {
         ? item.explanation.trim()
         : '回炉题别急着选：先想这道题考的是哪个场景，再回忆上次为什么错。';
     AyouAssistantScope.read(context)?.reportQuestionContext(
-      pageId: 'review:session',
+      pageId: 'review:${item.id}:step${item.step}',
       hint: L10nText(zh: tip, en: tip, ms: tip),
       question: item.prompt,
     );

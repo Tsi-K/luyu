@@ -409,10 +409,38 @@ bool ayouQuickPlayReplyUsable({
         return false;
       }
     case 'rephrase':
+      if (!const <String>[
+        '请',
+        '麻烦',
+        '您好',
+        '谢谢',
+        '可以吗',
+        '请问',
+        '能不能',
+        '不好意思',
+      ].any(value.contains)) {
+        return false;
+      }
       if (firstTurn && value.runes.length > 240) {
         return false;
       }
     case 'cheer':
+      if (RegExp(
+        r'谢谢你的鼓励|谢谢您的鼓励|我正在努力|我会努力|我会加油|我来听你说|我也来试|'
+        r"thank you for (your )?encouragement|i am trying|i will keep trying|i'll try",
+        caseSensitive: false,
+      ).hasMatch(value)) {
+        return false;
+      }
+      final bool addressesLearner = value.contains('你') ||
+          value.contains('您') ||
+          lower.contains(' you ') ||
+          lower.contains('your ') ||
+          value.contains('awak') ||
+          value.contains('anda');
+      if (!addressesLearner) {
+        return false;
+      }
       if (firstTurn && value.runes.length > 220) {
         return false;
       }
@@ -716,15 +744,15 @@ String _quickPlayRuleReply(
         case AppLanguage.zh:
           final String question =
               quiz ?? '一位中国游客在酒店前台问：“请问早餐几点开始？”请你用一句礼貌的中文回答。';
-          return '考考你：$question\n先试着自己回答。本机规则模式只提供题目，不逐轮点评。';
+          return '考考你：$question\n先试着自己回答，再对照关键词检查。';
         case AppLanguage.en:
           final String question = quiz ??
               'A Chinese guest at a hotel front desk asks: “What time does breakfast start?” How would you answer politely in one Chinese sentence?';
-          return 'Quiz me: $question\nRule mode only gives the question and does not review answers turn by turn.';
+          return 'Quiz me: $question\nTry answering it yourself, then check the key words.';
         case AppLanguage.ms:
           final String question = quiz ??
               'Seorang tetamu China di meja hadapan hotel bertanya: “Pukul berapa sarapan bermula?” Bagaimana anda menjawab dengan sopan dalam satu ayat bahasa Cina?';
-          return 'Uji saya: $question\nMod peraturan hanya memberi soalan dan tidak menyemak jawapan satu demi satu.';
+          return 'Uji saya: $question\nCuba jawab sendiri dahulu, kemudian semak kata kunci.';
       }
     case 'rolePlay':
       final String? node = s.nextNodeTitle?.trim();
@@ -734,31 +762,31 @@ String _quickPlayRuleReply(
               ? '假设你正在「$node」值班。'
               : '假设你正在岗位现场值班。';
           return '好，我来当游客。$place我走近说：“您好，我第一次来，有点不熟悉，能麻烦您帮我一下吗？”'
-              ' 轮到你用一句中文回应我。本机规则模式只能先开个头，不继续扮演。';
+              ' 轮到你用一句中文回应我。';
         case AppLanguage.en:
           final String place = node != null && node.isNotEmpty
               ? 'Imagine you are on duty at “$node”. '
               : 'Imagine you are on duty at your workplace. ';
           return 'Okay, I am the tourist. ${place}I walk up and say: “Hello, it is my first time here and I am not familiar with the area. Could you help me, please?” '
-              'Your turn — reply to me in one Chinese sentence. Rule mode can only open the scene and does not continue the role-play.';
+              'Your turn — reply to me in one Chinese sentence.';
         case AppLanguage.ms:
           final String place = node != null && node.isNotEmpty
               ? 'Bayangkan anda bertugas di “$node”. '
               : 'Bayangkan anda bertugas di tempat kerja anda. ';
           return 'Baik, saya pelancongnya. ${place}Saya menghampiri dan berkata: “Helo, ini kali pertama saya datang dan saya kurang biasa dengan tempat ini. Boleh anda tolong saya?” '
-              'Sekarang giliran anda — balas kepada saya dalam satu ayat bahasa Cina. Mod peraturan hanya boleh membuka situasi dan tidak meneruskan main peranan.';
+              'Sekarang giliran anda — balas kepada saya dalam satu ayat bahasa Cina.';
       }
     case 'rephrase':
       switch (lang) {
         case AppLanguage.zh:
-          return '换个说法：规则模式先给你一个例子——先称呼，再礼貌请求，最后确认。比如“我要这个”可以说成：'
-              '“您好，麻烦您拿这个给我看看，可以吗？” 本机规则模式只给这个例子，不逐句改写。';
+          return '换个说法：先称呼，再礼貌请求，最后确认。比如“我要这个”可以说成：'
+              '“您好，麻烦您拿这个给我看看，可以吗？”';
         case AppLanguage.en:
-          return 'For “Say it another way”, rule mode can give one example: greet first, then make a polite request, then check. For example, “I want this” becomes: '
-              '“Hello, could you show me this, please?” Rule mode gives this one example only; it does not rewrite your own lines.';
+          return 'For “Say it another way”, try greeting first, then a polite request, then a check. For example, “I want this” becomes: '
+              '“Hello, could you show me this, please?”';
         case AppLanguage.ms:
-          return 'Untuk “Cakap dengan cara lain”, mod peraturan boleh beri satu contoh: beri sapaan dahulu, kemudian permintaan sopan, dan akhir sekali pengesahan. Contohnya, “Saya mahu ini” menjadi: '
-              '“Helo, boleh tunjukkan ini kepada saya?” Mod peraturan hanya memberi satu contoh ini dan tidak mengubah ayat anda sendiri.';
+          return 'Untuk “Cakap dengan cara lain”, cuba beri sapaan dahulu, kemudian permintaan sopan, dan akhir sekali pengesahan. Contohnya, “Saya mahu ini” menjadi: '
+              '“Helo, boleh tunjukkan ini kepada saya?”';
       }
     case 'cheer':
       final String streakZh = s.streakDays > 0 ? '，连续学习 ${s.streakDays} 天' : '';

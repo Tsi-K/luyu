@@ -69,6 +69,7 @@ class AyouChatMessage {
     required this.text,
     this.fromModel = false,
     this.isError = false,
+    this.isPractice = false,
   });
 
   final String id;
@@ -79,11 +80,15 @@ class AyouChatMessage {
   final bool fromModel;
   final bool isError;
 
+  /// 来自内置互动练习（本地题库 / 角色脚本），不是模型生成，也不同于普通规则提示。
+  final bool isPractice;
+
   Map<String, Object?> toJson() => <String, Object?>{
         'id': id,
         'role': role.name,
         'text': text,
         'fromModel': fromModel,
+        'isPractice': isPractice,
       };
 }
 

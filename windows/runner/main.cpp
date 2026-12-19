@@ -5,8 +5,51 @@
 #include "flutter_window.h"
 #include "utils.h"
 
+namespace {
+
+constexpr wchar_t kWindowTitle[] = L"\u65C5\u8BED Luyu";
+constexpr wchar_t kWindowClassName[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
+constexpr wchar_t kSingleInstanceMutex[] =
+    L"Local\\Luyu.Desktop.SingleInstance";
+
+// 桌面上重复双击时不再启动第二个进程：把已经运行的窗口唤回前台即可。
+void FocusExistingWindow() {
+  HWND existing = nullptr;
+  // 首个实例可能正在创建窗口，短暂等待它出现。
+  for (int attempt = 0; attempt < 50 && existing == nullptr; ++attempt) {
+    existing = ::FindWindowW(kWindowClassName, kWindowTitle);
+    if (existing == nullptr) {
+      ::Sleep(100);
+    }
+  }
+  if (existing == nullptr) {
+    return;
+  }
+  if (::IsIconic(existing)) {
+    ::ShowWindow(existing, SW_RESTORE);
+  } else {
+    ::ShowWindow(existing, SW_SHOW);
+  }
+  ::BringWindowToTop(existing);
+  ::SetForegroundWindow(existing);
+}
+
+}  // namespace
+
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
+  // 单实例限制限定在当前登录会话内：同一用户反复打开程序只会保留一个
+  // 窗口；不同用户 / 远程桌面会话各自仍可打开一份。CreateMutex 失败时
+  // 不阻止启动，避免系统资源异常导致应用完全无法打开。
+  HANDLE single_instance_mutex =
+      ::CreateMutexW(nullptr, TRUE, kSingleInstanceMutex);
+  if (single_instance_mutex != nullptr &&
+      ::GetLastError() == ERROR_ALREADY_EXISTS) {
+    ::CloseHandle(single_instance_mutex);
+    FocusExistingWindow();
+    return EXIT_SUCCESS;
+  }
+
   // Attach to console when present (e.g., 'flutter run') or create a
   // new console when running with a debugger.
   if (!::AttachConsole(ATTACH_PARENT_PROCESS) && ::IsDebuggerPresent()) {
@@ -55,7 +98,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   Win32Window::Point origin((work_width - width) / 2,
                             (work_height - height) / 2);
   Win32Window::Size size(width, height);
-  if (!window.Create(L"\u65C5\u8BED Luyu", origin, size)) {
+  if (!window.Create(kWindowTitle, origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);
@@ -66,6 +109,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     ::DispatchMessage(&msg);
   }
 
+  if (single_instance_mutex != nullptr) {
+    ::CloseHandle(single_instance_mutex);
+  }
   ::CoUninitialize();
   return EXIT_SUCCESS;
 }

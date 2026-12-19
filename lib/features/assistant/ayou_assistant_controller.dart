@@ -11,6 +11,7 @@ import '../academy/ayou_companion.dart';
 import '../academy/academy_models.dart';
 import 'ayou_ai_service.dart';
 import 'ayou_assistant_models.dart';
+import 'ayou_quick_play_engine.dart';
 
 /// 全局阿游助手控制器（0.8.3）。
 ///
@@ -74,7 +75,8 @@ class AyouAssistantController extends ChangeNotifier {
   int _lastUserIndex = -1;
   int _epoch = 0;
   List<String> _suggestions = <String>[];
-  String? _activeQuickPlayId;
+  AyouQuickPlaySession? _scriptedPlay;
+  int _scriptedSeed = 0;
 
   // --- 浮层状态 -------------------------------------------------------------
   AyouBubbleDraft? _bubble;
@@ -263,6 +265,7 @@ class AyouAssistantController extends ChangeNotifier {
                       : AyouChatRole.assistant,
                   text: text,
                   fromModel: item['fromModel'] == true,
+                  isPractice: item['isPractice'] == true,
                 ));
               }
               if (_messages.length > _maxMessages) {
@@ -760,17 +763,28 @@ class AyouAssistantController extends ChangeNotifier {
     required L10nText hint,
     String? question,
   }) {
-    if (_questionPageId != pageId) {
+    _applyQuestionContext(pageId: pageId, hint: hint, question: question);
+    _armStayTimer();
+  }
+
+  /// 更新“当前正在做的题”。同一路由内换到下一题时保留连续答错计数（让
+  /// “连续错 2 次”跨题仍成立），但重置该题自己的主动提示去重标记；当前
+  /// 题目的文本与提示始终以最后一次真实交互的题为准。
+  void _applyQuestionContext({
+    required String pageId,
+    required L10nText hint,
+    String? question,
+  }) {
+    final bool changed = _questionPageId != pageId;
+    if (changed) {
       _questionPageId = pageId;
       _questionText = null;
-      _consecutiveWrong = 0;
       _wrongHintShown = false;
     }
     _questionHint = hint;
     if (question != null && question.trim().isNotEmpty) {
       _questionText = question.trim();
     }
-    _armStayTimer();
   }
 
   /// 任意页面（如交班台）上报自己的现场提示；用户点开阿游时优先显示它。
@@ -795,7 +809,26 @@ class AyouAssistantController extends ChangeNotifier {
 
   /// 题目页上报一次作答结果。连续答错达到阈值时弹一次上下文提示；
   /// 同一页面访问内只提示一次，答对即清零，关闭/静默后不再重复。
-  void reportAnswer({required bool correct, String? hint}) {
+  void reportAnswer({
+    required bool correct,
+    String? hint,
+    String? pageId,
+    String? question,
+    L10nText? contextHint,
+  }) {
+    if (pageId != null && contextHint != null) {
+      _applyQuestionContext(
+        pageId: pageId,
+        hint: contextHint,
+        question: question,
+      );
+    }
+    if (!correct && hint != null && hint.trim().isNotEmpty) {
+      // 答错后的下一次提示、点开阿游看到的题目提示，都以这道题刚给出的
+      // 反馈为准，而不是还停留在上一个题卡或页面级提示。
+      final String feedback = hint.trim();
+      _questionHint = ayouL10n(feedback, feedback, feedback);
+    }
     if (correct) {
       _consecutiveWrong = 0;
       if (_bubble != null && _bubble!.kind == AyouBubbleKind.wrong) {
@@ -820,8 +853,8 @@ class AyouAssistantController extends ChangeNotifier {
     if (!_canShowProactive) {
       return;
     }
-    final String pageId = _questionPageId ?? _topPageName ?? 'question';
-    final String key = 'wrong:$pageId:$_visitId';
+    final String questionKey = _questionPageId ?? _topPageName ?? 'question';
+    final String key = 'wrong:$questionKey:$_visitId';
     if (_shownKeys.contains(key)) {
       _wrongHintShown = true;
       return;
@@ -855,18 +888,6 @@ class AyouAssistantController extends ChangeNotifier {
   // 气泡展开/收起/关闭/静默
   // ---------------------------------------------------------------------------
   AyouBubbleDraft _manualDraft() {
-    if (_pageHint != null) {
-      return AyouBubbleDraft(
-        kind: AyouBubbleKind.pageHint,
-        key: 'manual:page:${_pageHintId ?? _topPageName}',
-        title: ayouL10n(
-          '阿游的现场提示',
-          'Ayou’s tip for this page',
-          'Petunjuk Ayou di halaman ini',
-        ),
-        message: _pageHint!,
-      );
-    }
     if (_questionHint != null) {
       return AyouBubbleDraft(
         kind: AyouBubbleKind.pageHint,
@@ -877,6 +898,18 @@ class AyouAssistantController extends ChangeNotifier {
           'Sedikit petunjuk daripada Ayou',
         ),
         message: _questionHint!,
+      );
+    }
+    if (_pageHint != null) {
+      return AyouBubbleDraft(
+        kind: AyouBubbleKind.pageHint,
+        key: 'manual:page:${_pageHintId ?? _topPageName}',
+        title: ayouL10n(
+          '阿游的现场提示',
+          'Ayou’s tip for this page',
+          'Petunjuk Ayou di halaman ini',
+        ),
+        message: _pageHint!,
       );
     }
     return AyouBubbleDraft(
@@ -1021,9 +1054,65 @@ class AyouAssistantController extends ChangeNotifier {
     _lastUserIndex = _messages.length - 1;
     final AyouQuickPlay? play = ayouQuickPlayForLabel(text, lang);
     if (play != null) {
-      _activeQuickPlayId = play.id;
+      _scriptedPlay = null;
+      final AyouQuickPlaySession? session = AyouQuickPlaySession.start(
+        play.id,
+        seed: _scriptedSeed,
+        language: lang,
+      );
+      if (session != null) {
+        _scriptedSeed += 1;
+        final AyouQuickPlayTurn turn = session.begin();
+        if (!turn.complete) {
+          _scriptedPlay = session;
+        }
+        _appendLocalPracticeReply(turn.text, lang);
+        return;
+      }
+      if (_ai.status.state != AyouAiModelState.ready) {
+        // 不要把单轮按钮也变成“模型不可用提示”：直接给可用的内置示范。
+        final String fallback = ayouRuleReply(AyouAiRequest(
+          message: text,
+          history: const <AyouAiTurn>[],
+          language: lang,
+          snapshot: _snapshot(lang),
+          quickPlayId: play.id,
+        ));
+        _appendLocalPracticeReply(fallback, lang);
+        return;
+      }
+      await _requestReply(text, lang, quickPlayId: play.id);
+      return;
     }
-    await _requestReply(text, lang, quickPlayId: _activeQuickPlayId);
+    final AyouQuickPlaySession? scripted = _scriptedPlay;
+    if (scripted != null) {
+      final AyouQuickPlayTurn turn = scripted.reply(text);
+      if (turn.complete) {
+        _scriptedPlay = null;
+      }
+      _appendLocalPracticeReply(turn.text, lang);
+      return;
+    }
+    await _requestReply(text, lang);
+  }
+
+  void _appendLocalPracticeReply(String text, AppLanguage lang) {
+    _messages.add(AyouChatMessage(
+      id: _newMessageId(),
+      role: AyouChatRole.assistant,
+      text: text,
+      isPractice: true,
+    ));
+    if (_messages.length > _maxMessages) {
+      _messages.removeRange(0, _messages.length - _maxMessages);
+    }
+    _suggestions = List<String>.unmodifiable(ayouDefaultSuggestions(lang));
+    _sending = false;
+    _error = false;
+    _lastFailedText = null;
+    _lastFailedQuickPlayId = null;
+    _persist();
+    _notifyNow();
   }
 
   /// 出错后重试上一条问题（不重复添加用户消息）。
@@ -1080,11 +1169,22 @@ class AyouAssistantController extends ChangeNotifier {
       if (_disposed || epoch != _epoch) {
         return;
       }
+      final bool practiceFallback = quickPlayId != null && !reply.fromModel;
+      final String replyText = practiceFallback
+          ? ayouRuleReply(AyouAiRequest(
+              message: text,
+              history: const <AyouAiTurn>[],
+              language: lang,
+              snapshot: _snapshot(lang),
+              quickPlayId: quickPlayId,
+            ))
+          : reply.text;
       _messages.add(AyouChatMessage(
         id: _newMessageId(),
         role: AyouChatRole.assistant,
-        text: reply.text,
-        fromModel: reply.fromModel,
+        text: replyText,
+        fromModel: practiceFallback ? false : reply.fromModel,
+        isPractice: practiceFallback,
       ));
       if (_messages.length > _maxMessages) {
         _messages.removeRange(0, _messages.length - _maxMessages);
@@ -1094,11 +1194,6 @@ class AyouAssistantController extends ChangeNotifier {
           : ayouDefaultSuggestions(lang);
       _sending = false;
       _error = false;
-      if (!reply.fromModel && quickPlayId != null) {
-        // 规则模式只给一个开头，不假装还能逐轮点评 / 扮演；释放活动状态，
-        // 下一次普通提问不再被当成持续中的互动。
-        _activeQuickPlayId = null;
-      }
       _lastFailedText = null;
       _lastFailedQuickPlayId = null;
       _persist();
@@ -1109,7 +1204,17 @@ class AyouAssistantController extends ChangeNotifier {
       }
       _sending = false;
       _error = true;
-      _activeQuickPlayId = null;
+      if (quickPlayId != null) {
+        final String fallback = ayouRuleReply(AyouAiRequest(
+          message: text,
+          history: const <AyouAiTurn>[],
+          language: lang,
+          snapshot: _snapshot(lang),
+          quickPlayId: quickPlayId,
+        ));
+        _appendLocalPracticeReply(fallback, lang);
+        return;
+      }
       _notifyNow();
     }
   }
@@ -1123,7 +1228,7 @@ class AyouAssistantController extends ChangeNotifier {
     _error = false;
     _lastFailedText = null;
     _lastFailedQuickPlayId = null;
-    _activeQuickPlayId = null;
+    _scriptedPlay = null;
     _lastUserIndex = -1;
     _persist();
     _notifyNow();

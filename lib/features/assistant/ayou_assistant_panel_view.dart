@@ -391,6 +391,7 @@ class _AyouAssistantPanelViewState extends State<AyouAssistantPanelView> {
               previous.role == AyouChatRole.assistant &&
               message.role == AyouChatRole.assistant &&
               previous.fromModel == message.fromModel &&
+              previous.isPractice == message.isPractice &&
               previous.isError == message.isError;
           return Padding(
             padding: const EdgeInsets.only(bottom: AppSpace.md),
@@ -1250,6 +1251,18 @@ class _AyouMessageTile extends StatelessWidget {
                 ),
                 color: p.danger,
                 background: fade(p.danger, 0.10),
+              )
+            else if (message.isPractice)
+              _SourceBadge(
+                icon: Icons.school_outlined,
+                label: _panelText(
+                  context,
+                  '互动练习',
+                  'Practice activity',
+                  'Latihan interaktif',
+                ),
+                color: p.clay,
+                background: fade(p.clay, 0.12),
               )
             else if (message.fromModel)
               _SourceBadge(

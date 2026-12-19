@@ -144,6 +144,30 @@ void main() {
         'LIVE_ROLEPLAY_REPLY(model=${rolePlay.fromModel}, reason=${service.lastFallbackReason}): '
         '${rolePlay.text}',
       );
+      final AyouAiReply rephrase = await service.reply(AyouAiRequest(
+        message: '换个说法',
+        quickPlayId: 'rephrase',
+        history: const <AyouAiTurn>[],
+        language: AppLanguage.zh,
+        snapshot: request.snapshot,
+      ));
+      expect(rephrase.text.trim(), isNotEmpty);
+      print(
+        'LIVE_REPHRASE_REPLY(model=${rephrase.fromModel}, reason=${service.lastFallbackReason}): '
+        '${rephrase.text}',
+      );
+      final AyouAiReply cheer = await service.reply(AyouAiRequest(
+        message: '给我打气',
+        quickPlayId: 'cheer',
+        history: const <AyouAiTurn>[],
+        language: AppLanguage.zh,
+        snapshot: request.snapshot,
+      ));
+      expect(cheer.text.trim(), isNotEmpty);
+      print(
+        'LIVE_CHEER_REPLY(model=${cheer.fromModel}, reason=${service.lastFallbackReason}): '
+        '${cheer.text}',
+      );
     },
     skip: live
         ? false

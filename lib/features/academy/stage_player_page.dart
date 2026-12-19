@@ -86,20 +86,56 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
 
   /// 向全局阿游上报当前题目上下文：停留过久或连续答错时据此给提示。
   void _reportQuestionContext() {
-    final String tip = stage.explanation.trim().isNotEmpty
-        ? stage.explanation.trim()
-        : stage.kind.hint;
+    final String tip = _questionHintForContext();
     AyouAssistantScope.read(context)?.reportQuestionContext(
-      pageId: 'stage:${stage.id}',
+      pageId: _questionContextId(),
       hint: L10nText(zh: tip, en: tip, ms: tip),
-      question: stage.prompt,
+      question: _questionTextForContext(),
     );
   }
 
+  /// 对话 / Boss 的当前小回合；其它关卡只有一道题。
+  int? get _contextBeatIndex {
+    if (stage.kind != JourneyStageKind.dialogue &&
+        stage.kind != JourneyStageKind.boss) {
+      return null;
+    }
+    if (stage.beats.isEmpty) return null;
+    return _beatIndex.clamp(0, stage.beats.length - 1);
+  }
+
+  String _questionContextId() {
+    final int? beat = _contextBeatIndex;
+    return beat == null ? 'stage:${stage.id}' : 'stage:${stage.id}:beat$beat';
+  }
+
+  String _questionTextForContext() {
+    final int? beat = _contextBeatIndex;
+    return beat == null ? stage.prompt : stage.beats[beat].guest;
+  }
+
+  String _questionHintForContext() {
+    final int? beat = _contextBeatIndex;
+    if (beat != null) {
+      for (final StageOption reply in stage.beats[beat].replies) {
+        if (reply.correct && reply.feedback.trim().isNotEmpty) {
+          return reply.feedback.trim();
+        }
+      }
+    }
+    return stage.explanation.trim().isNotEmpty
+        ? stage.explanation.trim()
+        : stage.kind.hint;
+  }
+
   void _reportAnswer({required bool correct, String? hint}) {
+    final String tip = _questionHintForContext();
     AyouAssistantScope.read(context)?.reportAnswer(
       correct: correct,
       hint: hint,
+      pageId: _questionContextId(),
+      question: _questionTextForContext(),
+      contextHint: L10nText(zh: tip, en: tip, ms: tip),
     );
   }
 
@@ -402,6 +438,7 @@ class _StagePlayerPageState extends State<StagePlayerPage> {
       _dialogueFeedback = '';
       _dialogueGood = false;
     });
+    _reportQuestionContext();
   }
 
   // ---------------------------------------------------------------------------
