@@ -147,7 +147,7 @@ void main() {
     }
     expect(find.byKey(const Key('font.option.en.system')), findsNothing);
     expect(find.byKey(const Key('font.option.ms.system')), findsNothing);
-    expect(find.byType(ChoiceChip), findsNWidgets(6));
+    expect(find.byType(ChoiceChip), findsNWidgets(7));
     expect(
         _chip(tester, const Key('textScale.option.standard')).selected, isTrue);
     expect(_chip(tester, const Key('font.option.zh.system')).selected, isTrue);
@@ -294,7 +294,7 @@ void main() {
     }
     expect(find.byKey(const Key('font.option.zh.system')), findsNothing);
     expect(find.byKey(const Key('font.option.ms.system')), findsNothing);
-    expect(find.byType(ChoiceChip), findsNWidgets(6));
+    expect(find.byType(ChoiceChip), findsNWidgets(7));
     expect(find.text('Text size & font'), findsWidgets);
     await _tapVisible(
       tester,
@@ -335,7 +335,7 @@ void main() {
     }
     expect(find.byKey(const Key('font.option.zh.system')), findsNothing);
     expect(find.byKey(const Key('font.option.en.system')), findsNothing);
-    expect(find.byType(ChoiceChip), findsNWidgets(6));
+    expect(find.byType(ChoiceChip), findsNWidgets(7));
     await _tapVisible(tester, find.byKey(const Key('textScale.option.large')));
     await _tapVisible(tester, find.byKey(const Key('font.option.ms.andika')));
     expect(settings.textScale, AppTextScales.large);
@@ -421,7 +421,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TextScalePicker), findsOneWidget);
     expect(find.byType(FontPicker), findsOneWidget);
-    expect(find.byType(ChoiceChip), findsNWidgets(6));
+    expect(find.byType(ChoiceChip), findsNWidgets(7));
     expect(find.text('Saiz teks & fon'), findsOneWidget);
     expect(tester.takeException(), isNull);
     final Finder sheetScroll = find

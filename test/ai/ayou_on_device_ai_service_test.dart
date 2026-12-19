@@ -7,6 +7,7 @@ import 'package:luyu/ai/ayou_generation.dart';
 import 'package:luyu/ai/ayou_local_ai_engine.dart';
 import 'package:luyu/ai/ayou_model_store.dart';
 import 'package:luyu/core/app_language.dart';
+import 'package:luyu/core/json_store.dart';
 import 'package:luyu/features/assistant/ayou_ai_service.dart';
 import 'package:luyu/features/assistant/ayou_assistant_models.dart';
 import 'package:luyu/features/assistant/ayou_on_device_ai_service.dart';
@@ -417,6 +418,98 @@ void main() {
     await pumpEventQueue(times: 20);
     expect(service.status.state, AyouAiModelState.notDownloaded);
     expect(backend.generateCalls, 0);
+  });
+
+  test('模型目录与切换：两个可选模型、未安装不自动下载，切回已下载模型不重复下载', () async {
+    service = buildService();
+    await pumpEventQueue(times: 10);
+    expect(
+      service.modelChoices.map((AyouChatModelSpec spec) => spec.id).toList(),
+      <String>[mnnPocketQ4Model.id, qwen25HalfBModel.id],
+    );
+    expect(service.selectedModelChoice.id, mnnPocketQ4Model.id);
+    expect(await service.isModelInstalled(mnnPocketQ4Model.id), isFalse);
+    expect(await service.isModelInstalled('not-a-model'), isFalse);
+    expect(store.downloadCalls, 0);
+
+    expect(await service.switchModel(qwen25HalfBModel.id), isTrue);
+    await pumpEventQueue(times: 10);
+    expect(service.selectedModelChoice.id, qwen25HalfBModel.id);
+    expect(service.status.state, AyouAiModelState.notDownloaded);
+    expect(store.downloadCalls, 0, reason: '切换本身不应偷偷下载');
+    expect(backend.generateCalls, 0);
+
+    expect(await service.downloadModel(), isTrue);
+    await pumpEventQueue(times: 20);
+    expect(service.status.state, AyouAiModelState.ready);
+    expect(service.status.modelName, contains('Qwen'));
+    expect(await service.isModelInstalled(qwen25HalfBModel.id), isTrue);
+    expect(store.downloadCalls, 1);
+
+    expect(await service.switchModel(mnnPocketQ4Model.id), isTrue);
+    await pumpEventQueue(times: 20);
+    expect(service.selectedModelChoice.id, mnnPocketQ4Model.id);
+    expect(service.status.state, AyouAiModelState.ready);
+    expect(backend.generateCalls, 0);
+    expect(await service.switchModel('not-a-model'), isFalse);
+  });
+
+  test('四种互动玩法的展开指令不会被确定性快照规则误拦截，中英文都真正走模型', () async {
+    store.installedPath = '/verified/mnn.gguf';
+    service = buildService();
+    await pumpEventQueue(times: 10);
+    expect(service.status.state, AyouAiModelState.ready);
+    for (final AppLanguage language in <AppLanguage>[
+      AppLanguage.zh,
+      AppLanguage.en,
+    ]) {
+      for (final AyouQuickPlay play in ayouQuickPlays(language)) {
+        final AyouAiReply reply = await service.reply(
+          _request(message: play.prompt, language: language),
+        );
+        expect(reply.fromModel, isTrue,
+            reason: '${language.name}:${play.id} 不应被规则路由拦截');
+        expect(service.lastFallbackReason, isNull);
+      }
+    }
+    expect(backend.generateCalls, 8);
+  });
+
+  test('选择的模型会持久化；重启后恢复上次选择，未安装时不自动下载', () async {
+    final MemoryJsonStore selection = MemoryJsonStore();
+    backend = _Backend();
+    engine = AyouLocalAiEngine(
+      store: store,
+      backendFactory: () => backend,
+      seedGenerator: () => 7,
+    );
+    service = AyouOnDeviceAiService(
+      engine: engine,
+      selectionStore: selection,
+    );
+    await pumpEventQueue(times: 10);
+    expect(service.selectedModelChoice.id, defaultAyouChatModelId);
+    expect(await service.switchModel(qwen25HalfBModel.id), isTrue);
+    await pumpEventQueue(times: 10);
+    expect(service.selectedModelChoice.id, qwen25HalfBModel.id);
+    expect(selection.value, contains(qwen25HalfBModel.id));
+    service.dispose();
+    await pumpEventQueue(times: 10);
+
+    backend = _Backend();
+    engine = AyouLocalAiEngine(
+      store: store,
+      backendFactory: () => backend,
+      seedGenerator: () => 7,
+    );
+    service = AyouOnDeviceAiService(
+      engine: engine,
+      selectionStore: selection,
+    );
+    await pumpEventQueue(times: 10);
+    expect(service.selectedModelChoice.id, qwen25HalfBModel.id);
+    expect(service.status.state, AyouAiModelState.notDownloaded);
+    expect(store.downloadCalls, 0);
   });
 
   test('不支持的 Android ABI：不下载不加载；状态 error，downloadModel 返回 false，规则兜底',

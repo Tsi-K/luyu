@@ -471,6 +471,7 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Adjust text size across the app; cards and buttons wrap automatically.',
     'Laraskan saiz teks seluruh aplikasi; kad dan butang akan melipat baris.',
   ],
+  'settings.textSizeSmall': <String>['小号', 'Small', 'Kecil'],
   'settings.textSizeStandard': <String>['标准', 'Standard', 'Standard'],
   'settings.textSizeLarge': <String>['大', 'Large', 'Besar'],
   'settings.textSizeXLarge': <String>['特大', 'Extra large', 'Sangat besar'],

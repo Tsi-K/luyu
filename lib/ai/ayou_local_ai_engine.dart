@@ -371,6 +371,19 @@ class AyouLocalAiEngine {
     await _loadModel(path);
   }
 
+  /// Cheap installation check for the settings model picker (manifest + length);
+  /// never downloads or loads a model. Unsupported platforms report false.
+  Future<bool> isModelInstalled(AyouChatModelSpec spec) async {
+    if (_unsupportedPlatformReason != null) {
+      return false;
+    }
+    try {
+      return await _store.isInstalled(spec);
+    } on Object {
+      return false;
+    }
+  }
+
   /// Switches the active model. Only allowed while idle.
   Future<void> selectModel(AyouChatModelSpec spec) async {
     _ensureNotDisposed();

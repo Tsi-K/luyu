@@ -106,8 +106,11 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
   late final Future<bool> _onboarded = _onboarding.isDone();
   late Future<ContentLoadResult> _load = _content.load();
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
-  late final AyouAiService? _ownedAiService =
-      widget.aiService == null ? AyouOnDeviceAiService() : null;
+  late final AyouAiService? _ownedAiService = widget.aiService == null
+      ? AyouOnDeviceAiService(
+          selectionStore: const PrefsJsonStore('luyu.ai_model.v1'),
+        )
+      : null;
   late final AyouAiService _aiService = widget.aiService ?? _ownedAiService!;
   late final AyouAssistantController _assistant = AyouAssistantController(
     aiService: _aiService,

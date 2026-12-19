@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../ai/ayou_chat_models.dart';
 import '../../core/app_language.dart';
 import 'ayou_assistant_models.dart';
 
@@ -138,6 +139,18 @@ abstract class AyouAiService extends ChangeNotifier {
   /// 加载失败后的重试入口（真实模型服务可覆写，例如重新加载本机模型）。
   /// 默认什么也不做：规则服务永远可用，不需要重试模型。
   Future<void> retryLoad() async {}
+
+  /// 设置页可列出的本机模型。规则服务默认没有可切换模型。
+  List<AyouChatModelSpec> get modelChoices => const <AyouChatModelSpec>[];
+
+  /// 当前选中（可能尚未下载）的模型；没有可选模型时为 null。
+  AyouChatModelSpec? get selectedModelChoice => null;
+
+  /// 查询某个模型是否已下载且通过本地清单检查。失败按未安装处理。
+  Future<bool> isModelInstalled(String modelId) async => false;
+
+  /// 切换选中模型。返回 false 表示服务暂忙、ID 未知或当前不可切换。
+  Future<bool> switchModel(String modelId) async => false;
 }
 
 /// 默认服务：本机没有对话模型时，用可解释的规则提示回答。
@@ -195,6 +208,153 @@ List<String> ayouDefaultSuggestions(AppLanguage language) {
   }
 }
 
+/// 阿游的四种互动玩法。界面显示短标签，发送时把对应的 [prompt] 交给
+/// 模型，避免让很小的端侧模型去猜「考考我」应该如何开局。
+class AyouQuickPlay {
+  const AyouQuickPlay({
+    required this.id,
+    required this.label,
+    required this.prompt,
+  });
+
+  final String id;
+  final String label;
+  final String prompt;
+}
+
+List<AyouQuickPlay> ayouQuickPlays(AppLanguage language) {
+  switch (language) {
+    case AppLanguage.zh:
+      return const <AyouQuickPlay>[
+        AyouQuickPlay(
+          id: 'quiz',
+          label: '考考我',
+          prompt: '请和我玩“考考我”：结合我当前页面或推荐关卡，只出一道适合我难度的简短文旅中文题。'
+              '先只出题，不要给答案；等我回答后再点评，并只出下一题。',
+        ),
+        AyouQuickPlay(
+          id: 'rolePlay',
+          label: '情景陪练',
+          prompt: '请和我玩“情景陪练”：你扮演我岗位现场的一位中国游客，结合我当前页面或推荐关卡，'
+              '先用一句自然的中文开场，然后等我的回应。每次只推进一轮，不要替我回答。',
+        ),
+        AyouQuickPlay(
+          id: 'rephrase',
+          label: '换个说法',
+          prompt: '请帮我“换个说法”：结合我当前页面或推荐关卡，挑一句我可能会用到的岗位中文，'
+              '给出一个更礼貌、自然、简短的版本，并用一句话说明什么时候说。',
+        ),
+        AyouQuickPlay(
+          id: 'cheer',
+          label: '给我打气',
+          prompt: '请“给我打气”：根据我的学习进度、连续学习天数和学习记录，用两三句真诚、简短的话鼓励我，'
+              '并告诉我接下来只做哪一小步。',
+        ),
+      ];
+    case AppLanguage.en:
+      return const <AyouQuickPlay>[
+        AyouQuickPlay(
+          id: 'quiz',
+          label: 'Quiz me',
+          prompt:
+              'Let\'s play "Quiz me": based on my current page or recommended stage, '
+              'ask one short vocational Chinese question at my level. Only ask the question first; '
+              'after I reply, respond briefly and ask one new question.',
+        ),
+        AyouQuickPlay(
+          id: 'rolePlay',
+          label: 'Role-play practice',
+          prompt:
+              'Let\'s play "Role-play practice": you are a Chinese tourist at my workplace. '
+              'Using my current page or recommended stage, open with one natural Chinese line '
+              'and wait for me to reply. Move one turn at a time and do not answer for me.',
+        ),
+        AyouQuickPlay(
+          id: 'rephrase',
+          label: 'Say it another way',
+          prompt:
+              'Help me "Say it another way": choose one line of workplace Chinese from my '
+              'current page or recommended stage. Give me a more polite, natural and shorter '
+              'version, then explain in one sentence when to use it.',
+        ),
+        AyouQuickPlay(
+          id: 'cheer',
+          label: 'Cheer me on',
+          prompt:
+              'Cheer me on: based on my learning progress, streak and completed check-ins, '
+              'give me two or three sincere, short sentences of encouragement, then name just '
+              'one tiny step to take.',
+        ),
+      ];
+    case AppLanguage.ms:
+      return const <AyouQuickPlay>[
+        AyouQuickPlay(
+          id: 'quiz',
+          label: 'Uji saya',
+          prompt:
+              'Mari main "Uji saya": berdasarkan halaman semasa atau peringkat cadangan, '
+              'tanya saya satu soalan pendek bahasa Cina untuk kerja. Tanya soalan itu sahaja '
+              'dahulu; selepas saya jawab, beri respons ringkas dan tanya satu soalan baharu.',
+        ),
+        AyouQuickPlay(
+          id: 'rolePlay',
+          label: 'Latihan main peranan',
+          prompt:
+              'Mari buat "Latihan main peranan": kamu seorang pelancong China di tempat kerja saya. '
+              'Berdasarkan halaman semasa atau peringkat cadangan, buka dengan satu ayat bahasa Cina '
+              'yang natural dan tunggu jawapan saya. Satu pusingan setiap kali; jangan jawab untuk saya.',
+        ),
+        AyouQuickPlay(
+          id: 'rephrase',
+          label: 'Cakap dengan cara lain',
+          prompt:
+              'Tolong "Cakap dengan cara lain": pilih satu ayat bahasa Cina untuk kerja daripada '
+              'halaman semasa atau peringkat cadangan. Beri versi yang lebih sopan, natural dan ringkas, '
+              'kemudian jelaskan dalam satu ayat bila hendak menggunakannya.',
+        ),
+        AyouQuickPlay(
+          id: 'cheer',
+          label: 'Beri saya semangat',
+          prompt:
+              'Beri saya semangat: berdasarkan kemajuan belajar dan bilangan hari berturut-turut saya, '
+              'berikan dua atau tiga ayat galakan yang ikhlas dan ringkas, kemudian sebut satu langkah '
+              'kecil sahaja untuk saya buat.',
+        ),
+      ];
+  }
+}
+
+String _normalizeQuickLabel(String text) =>
+    text.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
+/// 用户点击（或原样输入）某个玩法标签时，找到对应玩法。
+AyouQuickPlay? ayouQuickPlayForLabel(String text, AppLanguage language) {
+  final String target = _normalizeQuickLabel(text);
+  if (target.isEmpty) {
+    return null;
+  }
+  for (final AyouQuickPlay play in ayouQuickPlays(language)) {
+    if (_normalizeQuickLabel(play.label) == target) {
+      return play;
+    }
+  }
+  return null;
+}
+
+/// 把玩法展开后的请求（或历史里的标签）识别回玩法，供规则回复分支使用。
+AyouQuickPlay? ayouQuickPlayForRequest(String text, AppLanguage language) {
+  final AyouQuickPlay? label = ayouQuickPlayForLabel(text, language);
+  if (label != null) {
+    return label;
+  }
+  for (final AyouQuickPlay play in ayouQuickPlays(language)) {
+    if (text.contains(play.label)) {
+      return play;
+    }
+  }
+  return null;
+}
+
 String _taskLabel(String key, AppLanguage language) {
   switch (key) {
     case 'vocab':
@@ -235,6 +395,14 @@ String ayouRuleReply(AyouAiRequest request) {
   final AyouStudySnapshot s = request.snapshot;
   final String q = request.message.toLowerCase();
   bool hasAny(List<String> needles) => needles.any(q.contains);
+
+  // 0. 互动玩法：规则模式先给出一个可马上使用的开头，并如实说明不能
+  // 逐轮点评 / 连续角色扮演。下载并加载本机模型后由模型真正接续对话。
+  final AyouQuickPlay? play = ayouQuickPlayForRequest(request.message, lang) ??
+      ayouQuickPlayForLabel(request.message, lang);
+  if (play != null) {
+    return _quickPlayRuleReply(play.id, s, lang);
+  }
 
   // 1. 问模型/AI 本身：如实说明当前是规则模式。
   if (hasAny(<String>[
@@ -465,6 +633,94 @@ String ayouRuleReply(AyouAiRequest request) {
           'seterusnya, ulang kaji dan petunjuk halaman. Cuba soalan cadangan di '
           'bawah. $next';
   }
+}
+
+String _quickPlayRuleReply(
+  String id,
+  AyouStudySnapshot s,
+  AppLanguage lang,
+) {
+  switch (id) {
+    case 'quiz':
+      final String? current = s.currentQuestion?.trim();
+      final String? quiz = current != null && current.isNotEmpty
+          ? current
+          : (s.dueMistakePrompts.isNotEmpty
+              ? s.dueMistakePrompts.first.trim()
+              : null);
+      switch (lang) {
+        case AppLanguage.zh:
+          final String question =
+              quiz ?? '一位中国游客在酒店前台问：“请问早餐几点开始？”请你用一句礼貌的中文回答。';
+          return '考考你：$question\n规则模式只能先出题，暂时不能逐轮点评；下载本机模型后可以接着练。';
+        case AppLanguage.en:
+          final String question = quiz ??
+              'A Chinese guest at a hotel front desk asks: “What time does breakfast start?” How would you answer politely in one Chinese sentence?';
+          return 'Quiz me: $question\nRule mode can ask the question, but cannot review your answers turn by turn yet. Download the on-device model to keep practising.';
+        case AppLanguage.ms:
+          final String question = quiz ??
+              'Seorang tetamu China di meja hadapan hotel bertanya: “Pukul berapa sarapan bermula?” Bagaimana anda menjawab dengan sopan dalam satu ayat bahasa Cina?';
+          return 'Uji saya: $question\nMod peraturan boleh memberi soalan, tetapi belum boleh menyemak jawapan anda satu demi satu. Muat turun model pada peranti untuk terus berlatih.';
+      }
+    case 'rolePlay':
+      final String? node = s.nextNodeTitle?.trim();
+      switch (lang) {
+        case AppLanguage.zh:
+          final String place = node != null && node.isNotEmpty
+              ? '假设你正在「$node」值班。'
+              : '假设你正在岗位现场值班。';
+          return '好，我来当游客。$place我走近说：“您好，我第一次来，有点不熟悉，能麻烦您帮我一下吗？”'
+              ' 轮到你用一句中文回应我。规则模式只能先开个头，下载本机模型后可以一轮一轮练。';
+        case AppLanguage.en:
+          final String place = node != null && node.isNotEmpty
+              ? 'Imagine you are on duty at “$node”. '
+              : 'Imagine you are on duty at your workplace. ';
+          return 'Okay, I am the tourist. ${place}I walk up and say: “Hello, it is my first time here and I am not familiar with the area. Could you help me, please?” '
+              'Your turn — reply to me in one Chinese sentence. Rule mode can only open the scene; download the on-device model to practise turn by turn.';
+        case AppLanguage.ms:
+          final String place = node != null && node.isNotEmpty
+              ? 'Bayangkan anda bertugas di “$node”. '
+              : 'Bayangkan anda bertugas di tempat kerja anda. ';
+          return 'Baik, saya pelancongnya. ${place}Saya menghampiri dan berkata: “Helo, ini kali pertama saya datang dan saya kurang biasa dengan tempat ini. Boleh anda tolong saya?” '
+              'Sekarang giliran anda — balas kepada saya dalam satu ayat bahasa Cina. Mod peraturan hanya boleh membuka situasi; muat turun model pada peranti untuk berlatih satu pusingan demi satu pusingan.';
+      }
+    case 'rephrase':
+      switch (lang) {
+        case AppLanguage.zh:
+          return '换个说法：规则模式先给你一个例子——先称呼，再礼貌请求，最后确认。比如“我要这个”可以说成：'
+              '“您好，麻烦您拿这个给我看看，可以吗？” 想让我逐句帮你改，请先下载本机模型。';
+        case AppLanguage.en:
+          return 'For “Say it another way”, rule mode can give one example: greet first, then make a polite request, then check. For example, “I want this” becomes: '
+              '“Hello, could you show me this, please?” To rewrite your own lines one by one, download the on-device model first.';
+        case AppLanguage.ms:
+          return 'Untuk “Cakap dengan cara lain”, mod peraturan boleh beri satu contoh: beri sapaan dahulu, kemudian permintaan sopan, dan akhir sekali pengesahan. Contohnya, “Saya mahu ini” menjadi: '
+              '“Helo, boleh tunjukkan ini kepada saya?” Untuk mengubah ayat anda sendiri satu demi satu, muat turun model pada peranti dahulu.';
+      }
+    case 'cheer':
+      final String streakZh = s.streakDays > 0 ? '，连续学习 ${s.streakDays} 天' : '';
+      final String streakEn =
+          s.streakDays > 0 ? ' and a ${s.streakDays}-day streak' : '';
+      final String streakMs =
+          s.streakDays > 0 ? ' dan ${s.streakDays} hari berturut-turut' : '';
+      switch (lang) {
+        case AppLanguage.zh:
+          if (s.allDailyDone) {
+            return '今天 3 项打卡都完成了$streakZh。别急着加码，先挑一站文化桥轻松聊两分钟，保持开口的手感。';
+          }
+          return '你已经完成了 ${s.dailyDoneCount}/3 项打卡$streakZh。别急着一次全对，先打开还没完成的一项，只练 2 分钟也算向前一步。';
+        case AppLanguage.en:
+          if (s.allDailyDone) {
+            return 'All 3 check-ins are done today$streakEn. Do not pile on more pressure; pick a two-minute Culture Bridge chat and keep your speaking warm.';
+          }
+          return 'You have completed ${s.dailyDoneCount}/3 check-ins$streakEn. You do not need to get everything right at once — open one unfinished task and practise for just 2 minutes.';
+        case AppLanguage.ms:
+          if (s.allDailyDone) {
+            return 'Ketiga-tiga daftar hari ini sudah selesai$streakMs. Jangan terus menambah beban; pilih satu perbualan Jambatan Budaya dua minit untuk kekalkan kelancaran bertutur.';
+          }
+          return 'Anda sudah menyelesaikan ${s.dailyDoneCount}/3 daftar$streakMs. Tidak perlu betul semuanya sekali gus — buka satu tugasan yang belum selesai dan berlatih 2 minit sahaja.';
+      }
+  }
+  return '';
 }
 
 String _nextStepText(AyouStudySnapshot s, AppLanguage lang) {

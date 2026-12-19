@@ -159,11 +159,13 @@ void main() {
     expect(find.text('字号与字体'), findsWidgets, reason: '列表项与面板标题均可出现');
     expect(find.text('正文字号'), findsOneWidget, reason: '面板内的字号分组标题');
     expect(find.text('标准'), findsWidgets);
+    expect(find.byKey(const Key('textScale.option.small')), findsOneWidget);
     expect(find.byKey(const Key('textScale.option.standard')), findsOneWidget);
     expect(find.byKey(const Key('textScale.option.large')), findsOneWidget);
     expect(find.byKey(const Key('textScale.option.xlarge')), findsOneWidget);
     expect(find.text('大'), findsOneWidget);
     expect(find.text('特大'), findsOneWidget);
+    expect(find.text('小号'), findsOneWidget);
     expect(_chipSelected(tester, 'standard'), isTrue);
     expect(_chipSelected(tester, 'large'), isFalse);
     expect(_chipSelected(tester, 'xlarge'), isFalse);

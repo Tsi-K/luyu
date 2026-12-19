@@ -8,8 +8,12 @@ import '../support/harness.dart';
 
 void main() {
   test('字号档位与边界', () {
-    expect(AppTextScales.options.length, 3);
-    expect(AppTextScales.options.first, AppTextScales.standard);
+    expect(AppTextScales.options.length, 4);
+    expect(AppTextScales.options.first, AppTextScales.small);
+    expect(AppTextScales.options, contains(AppTextScales.standard));
+    expect(AppTextScales.options, contains(AppTextScales.large));
+    expect(AppTextScales.options, contains(AppTextScales.xlarge));
+    expect(AppTextScales.small, 0.9);
     expect(AppTextScales.clamp(0.5), 0.9);
     expect(AppTextScales.clamp(3), 1.35);
   });

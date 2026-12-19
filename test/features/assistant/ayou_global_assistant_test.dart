@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luyu/app.dart';
 import 'package:luyu/content/content_repository.dart';
+import 'package:luyu/core/app_language.dart';
 import 'package:luyu/core/app_scope.dart';
 import 'package:luyu/core/router.dart';
 import 'package:luyu/features/academy/stage_player_page.dart';
@@ -480,6 +481,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('0/3'), findsWidgets);
     expect(find.text('规则提示'), findsWidgets);
+    await _disposeApp(tester);
+  });
+
+  testWidgets('聊天面板：互动玩法入口可见，点击发送展开指令但界面只显示短标签', (
+    WidgetTester tester,
+  ) async {
+    final _FakeAiService fake = _FakeAiService();
+    addTearDown(fake.dispose);
+    await _pumpApp(tester, fake);
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey<String>('ayou.bubble.chat')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey<String>('ayou.quick.0')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('ayou.quick.1')),
+      findsOneWidget,
+    );
+    expect(find.text('考考我'), findsOneWidget);
+    expect(find.text('情景陪练'), findsOneWidget);
+
+    final AyouQuickPlay quiz = ayouQuickPlays(AppLanguage.zh).first;
+    await tester.tap(find.byKey(const ValueKey<String>('ayou.quick.0')));
+    await tester.pumpAndSettle();
+    expect(fake.lastRequest?.message, quiz.prompt);
+    expect(find.text('model:${quiz.prompt}'), findsOneWidget);
+    expect(find.text('考考我'), findsWidgets);
+    expect(find.text(quiz.prompt), findsNothing,
+        reason: '展开指令只送给模型，不应替代用户的短标签气泡');
     await _disposeApp(tester);
   });
 }

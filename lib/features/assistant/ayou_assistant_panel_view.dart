@@ -6,6 +6,7 @@ import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
 import '../handover/ayou_companion.dart' show AyouMascot, AyouMood;
+import 'ayou_ai_service.dart';
 import 'ayou_assistant_models.dart';
 
 String _panelText(BuildContext context, String zh, String en, String ms) {
@@ -138,6 +139,7 @@ class _AyouAssistantPanelViewState extends State<AyouAssistantPanelView> {
           children: <Widget>[
             _buildHeader(context),
             Expanded(child: _buildBody(context)),
+            if (!state.isSending) _buildQuickPlays(context),
             if (state.suggestions.isNotEmpty && !state.isSending)
               _buildSuggestions(context, state.suggestions),
             _buildComposer(context),
@@ -474,6 +476,35 @@ class _AyouAssistantPanelViewState extends State<AyouAssistantPanelView> {
               key: ValueKey<String>('ayou.suggestion.$index'),
               label: suggestion,
               onTap: () => _pickSuggestion(suggestion),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  /// 互动玩法单独成一行，固定在建议问题上方，让「考考我」「情景陪练」
+  /// 等入口不用横向滑动也能看见；发送时与建议问题一起收起。
+  Widget _buildQuickPlays(BuildContext context) {
+    final List<AyouQuickPlay> plays = ayouQuickPlays(context.language);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.xs),
+      child: SizedBox(
+        height: 44,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.xl),
+          itemCount: plays.length,
+          separatorBuilder: (BuildContext context, int index) =>
+              const SizedBox(width: AppSpace.sm),
+          itemBuilder: (BuildContext context, int index) {
+            final AyouQuickPlay play = plays[index];
+            return _SuggestionChip(
+              key: ValueKey<String>('ayou.quick.$index'),
+              label: play.label,
+              icon: _quickPlayIcon(play.id),
+              highlighted: true,
+              onTap: () => _pickSuggestion(play.label),
             );
           },
         ),
@@ -1465,18 +1496,25 @@ class _SuggestionChip extends StatelessWidget {
     super.key,
     required this.label,
     required this.onTap,
+    this.icon = Icons.north_east_rounded,
+    this.highlighted = false,
   });
 
   final String label;
   final VoidCallback onTap;
+  final IconData icon;
+  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     return Material(
-      color: p.surfaceMuted,
+      color: highlighted ? p.primarySoft : p.surfaceMuted,
       shape: StadiumBorder(
-        side: BorderSide(color: p.line, width: AppStroke.hair),
+        side: BorderSide(
+          color: highlighted ? fade(p.primary, 0.24) : p.line,
+          width: AppStroke.hair,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -1491,7 +1529,7 @@ class _SuggestionChip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Icon(Icons.north_east_rounded, size: 14, color: p.primary),
+                Icon(icon, size: 14, color: p.primary),
                 const SizedBox(width: AppSpace.sm),
                 Text(
                   label,
@@ -1507,5 +1545,20 @@ class _SuggestionChip extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+IconData _quickPlayIcon(String id) {
+  switch (id) {
+    case 'quiz':
+      return Icons.quiz_outlined;
+    case 'rolePlay':
+      return Icons.theater_comedy_outlined;
+    case 'rephrase':
+      return Icons.auto_fix_high_rounded;
+    case 'cheer':
+      return Icons.emoji_events_outlined;
+    default:
+      return Icons.chat_bubble_outline_rounded;
   }
 }

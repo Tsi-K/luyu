@@ -1017,7 +1017,8 @@ class AyouAssistantController extends ChangeNotifier {
       _messages.removeRange(0, _messages.length - _maxMessages);
     }
     _lastUserIndex = _messages.length - 1;
-    await _requestReply(text, lang);
+    final AyouQuickPlay? play = ayouQuickPlayForLabel(text, lang);
+    await _requestReply(play?.prompt ?? text, lang);
   }
 
   /// 出错后重试上一条问题（不重复添加用户消息）。
@@ -1041,11 +1042,15 @@ class AyouAssistantController extends ChangeNotifier {
         .take(_maxHistoryForAi)
         .toList(growable: false)
         .reversed
-        .map((AyouChatMessage m) => AyouAiTurn(
-              fromUser: m.role == AyouChatRole.user,
-              text: m.text,
-            ))
-        .toList(growable: false);
+        .map((AyouChatMessage m) {
+      final bool fromUser = m.role == AyouChatRole.user;
+      // 互动玩法在界面上只显示短标签；送给模型的历史里保留展开后的
+      // 指令，后续追问时小模型仍能看见「一次一问 / 只扮演游客」等要求。
+      final String historyText = fromUser
+          ? (ayouQuickPlayForLabel(m.text, lang)?.prompt ?? m.text)
+          : m.text;
+      return AyouAiTurn(fromUser: fromUser, text: historyText);
+    }).toList(growable: false);
     _sending = true;
     _error = false;
     _lastFailedText = text;

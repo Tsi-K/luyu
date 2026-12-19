@@ -30,15 +30,21 @@ import 'strings.dart';
 /// ============================================================================
 
 /// 设置：界面语言 + 主题模式。
-/// 可选的正文字号倍率（标准 / 大 / 特大）。
+/// 可选的正文字号倍率（小号 / 标准 / 大 / 特大）。
 class AppTextScales {
   const AppTextScales._();
 
+  static const double small = 0.9;
   static const double standard = 1.0;
   static const double large = 1.12;
   static const double xlarge = 1.25;
 
-  static const List<double> options = <double>[standard, large, xlarge];
+  static const List<double> options = <double>[
+    small,
+    standard,
+    large,
+    xlarge,
+  ];
 
   static double clamp(double value) => value.clamp(0.9, 1.35).toDouble();
 }
@@ -285,8 +291,7 @@ class SettingsController extends ChangeNotifier {
     required int goalMinutes,
   }) {
     final String role = roleId.trim().isEmpty ? 'guide' : roleId.trim();
-    final String safeLevel =
-        CefrLevel.codes.contains(level) ? level : 'A1';
+    final String safeLevel = CefrLevel.codes.contains(level) ? level : 'A1';
     final int goal = goalMinutes.clamp(5, 120);
     if (role == _onboardingRoleId &&
         safeLevel == _onboardingLevel &&

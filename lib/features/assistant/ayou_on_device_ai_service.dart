@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
 import '../../ai/ayou_chat_models.dart';
 import '../../ai/ayou_local_ai_engine.dart';
 import '../../ai/ayou_local_ai_factory.dart';
 import '../../ai/ayou_prompt.dart';
 import '../../core/app_language.dart';
+import '../../core/json_store.dart';
 import 'ayou_ai_service.dart';
 import 'ayou_assistant_models.dart';
 
@@ -25,7 +27,9 @@ class AyouOnDeviceAiService extends AyouAiService {
     AyouLocalAiEngine? engine,
     bool autoInitialize = true,
     this.enableMalayModel = false,
-  }) : _engine = engine ?? createDefaultAyouLocalAiEngine() {
+    JsonStore? selectionStore,
+  })  : _engine = engine ?? createDefaultAyouLocalAiEngine(),
+        _selectionStore = selectionStore {
     _status = _mapStatus(_engine.status);
     _subscription = _engine.statusStream.listen(_onEngineStatus);
     if (autoInitialize) {
@@ -34,6 +38,7 @@ class AyouOnDeviceAiService extends AyouAiService {
   }
 
   final AyouLocalAiEngine _engine;
+  final JsonStore? _selectionStore;
   StreamSubscription<AyouEngineStatus>? _subscription;
 
   /// MNN-Pocket/Qwen instruction data is strongest in Chinese and English.
@@ -60,9 +65,51 @@ class AyouOnDeviceAiService extends AyouAiService {
         : null;
   }
 
-  /// Checks the installed model (verifying SHA-256) and loads it if present.
-  /// Never downloads automatically.
-  Future<void> initialize() => _engine.initialize();
+  /// Restores the last selected model, then checks the installed model
+  /// (verifying SHA-256) and loads it if present. Never downloads automatically.
+  Future<void> initialize() async {
+    await _restoreSelection();
+    await _engine.initialize();
+  }
+
+  Future<void> _restoreSelection() async {
+    final JsonStore? store = _selectionStore;
+    if (store == null) {
+      return;
+    }
+    try {
+      final String? raw = await store.read();
+      if (raw == null || raw.isEmpty) {
+        return;
+      }
+      final Object? decoded = jsonDecode(raw);
+      final String id = decoded is Map
+          ? '${decoded['modelId'] ?? ''}'
+          : (decoded is String ? decoded : '');
+      final AyouChatModelSpec? spec = ayouChatModelById(id);
+      if (spec == null || spec.id == _engine.modelSpec.id) {
+        return;
+      }
+      await _engine.selectModel(spec);
+    } catch (_) {
+      // 损坏的偏好不能阻挡启动：继续用默认模型。
+    }
+  }
+
+  Future<void> _persistSelection(String modelId) async {
+    final JsonStore? store = _selectionStore;
+    if (store == null) {
+      return;
+    }
+    try {
+      await store.write(jsonEncode(<String, Object?>{
+        'version': 1,
+        'modelId': modelId,
+      }));
+    } catch (_) {
+      // 写入失败不逆转已经生效的切换。
+    }
+  }
 
   /// Retries loading after a previous load/generation failure.
   Future<void> retryLoad() => _engine.retryLoad();
@@ -70,6 +117,41 @@ class AyouOnDeviceAiService extends AyouAiService {
   /// Switches the selected model while idle. Installed models load at once;
   /// otherwise the state becomes not-downloaded until [downloadModel].
   Future<void> selectModel(AyouChatModelSpec spec) => _engine.selectModel(spec);
+
+  @override
+  List<AyouChatModelSpec> get modelChoices => ayouChatModelCatalog;
+
+  @override
+  AyouChatModelSpec get selectedModelChoice => _engine.modelSpec;
+
+  @override
+  Future<bool> isModelInstalled(String modelId) async {
+    final AyouChatModelSpec? spec = ayouChatModelById(modelId);
+    if (spec == null) {
+      return false;
+    }
+    return _engine.isModelInstalled(spec);
+  }
+
+  /// Switches models only while idle. A busy engine (downloading, loading or
+  /// generating) returns false and leaves the current model untouched.
+  @override
+  Future<bool> switchModel(String modelId) async {
+    if (_disposed) {
+      return false;
+    }
+    final AyouChatModelSpec? spec = ayouChatModelById(modelId);
+    if (spec == null) {
+      return false;
+    }
+    try {
+      await _engine.selectModel(spec);
+      await _persistSelection(spec.id);
+      return true;
+    } on StateError {
+      return false;
+    }
+  }
 
   /// Cancels the active download; state returns to not-downloaded on settle.
   void cancelDownload() => _engine.cancelDownload();

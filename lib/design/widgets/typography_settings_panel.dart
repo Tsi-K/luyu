@@ -49,7 +49,7 @@ class TypographyGlyph extends StatelessWidget {
 ///
 /// 字号与字体是两种正交偏好：复用设置页的 [TextScalePicker] 与 [FontPicker]，
 /// 点选即写入同一份设置并实时预览。字体只列当前界面语言的三款（系统默认 +
-/// 两款随包字体），字号三档和字体三款都在同一滚动面板内，完成按钮只负责收起。
+/// 两款随包字体），字号四档和字体三款都在同一滚动面板内，完成按钮只负责收起。
 class TypographySettingsPanel extends StatelessWidget {
   const TypographySettingsPanel({
     super.key,
