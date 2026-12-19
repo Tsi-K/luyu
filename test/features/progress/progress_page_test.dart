@@ -41,7 +41,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('口语训练'), findsOneWidget);
+    expect(find.text('口语训练'), findsWidgets);
     expect(find.text('四大板块完成度'), findsOneWidget);
     expect(find.text('跟读次数'), findsOneWidget);
     expect(find.text('练过的题'), findsOneWidget);

@@ -5,10 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luyu/app.dart';
 import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/features/academy/academy_home_page.dart';
-import 'package:luyu/features/academy/stage_player_page.dart';
+import 'package:luyu/design/widgets/app_hover_scale.dart';
+import 'package:luyu/design/widgets/app_list_tile.dart';
+import 'package:luyu/design/widgets/app_side_rail.dart';
+import 'package:luyu/features/courses/courses_page.dart';
 import 'package:luyu/features/detail/content_detail_page.dart';
-import 'package:luyu/features/handover/shift_desk_page.dart';
+import 'package:luyu/features/profile/profile_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _account =
@@ -38,40 +40,42 @@ Future<void> _pop(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+double _scaleOf(WidgetTester tester, Finder hoverScale) {
+  final Finder animated = find.descendant(
+    of: hoverScale,
+    matching: find.byType(AnimatedScale),
+  );
+  return tester.widget<AnimatedScale>(animated).scale;
+}
+
 void main() {
-  testWidgets('主页今日卡与通关卡有按压缩放 / 悬停 / 涟漪反馈和正确点击目标', (
+  testWidgets('今日卡与可点击卡片悬停微放大、按下缩回；列表行不再叠直角高亮', (
     WidgetTester tester,
   ) async {
     await _pumpHome(tester);
 
+    // 今日卡：右上角箭头/整卡悬停放大，按下缩回，松开进入表达详情。
     final Finder today = find.byKey(const ValueKey<String>('home.todayCard'));
-    final Finder shift = find.byKey(const ValueKey<String>('home.shiftCard'));
     expect(today, findsOneWidget);
-    expect(shift, findsOneWidget);
-
     final InkWell todayInk = tester.widget<InkWell>(
       find.descendant(of: today, matching: find.byType(InkWell)).first,
     );
     expect(todayInk.onTap, isNotNull);
     expect(todayInk.focusColor, Colors.transparent);
     expect(todayInk.splashColor?.a ?? 0, greaterThan(0.1));
-    expect(todayInk.hoverColor?.a ?? 0, greaterThan(0));
 
-    // 今日卡右上角箭头：悬停轻微放大，按下缩回并立刻有按压态；松开进入表达详情。
     final Finder todayArrow = find.descendant(
       of: today,
       matching: find.byIcon(Icons.arrow_forward_rounded),
     );
-    expect(todayArrow, findsOneWidget);
     final Offset todayArrowCenter = tester.getCenter(todayArrow);
-    final TestGesture mouse = await tester.createGesture(
-      kind: PointerDeviceKind.mouse,
-    );
+    final TestGesture mouse =
+        await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: todayArrowCenter);
     await mouse.moveTo(todayArrowCenter);
-    await tester.pump();
+    await tester.pumpAndSettle();
     AnimatedScale todayScale() => tester.widget<AnimatedScale>(today);
-    expect(todayScale().scale, greaterThan(1.0), reason: '悬停应有轻微抬起反馈');
+    expect(todayScale().scale, greaterThan(1.0), reason: '悬停应轻微放大');
     await mouse.down(todayArrowCenter);
     await tester.pump();
     expect(todayScale().scale, lessThan(1.0), reason: '按下必须立刻缩回可感知');
@@ -81,66 +85,77 @@ void main() {
     await _pop(tester);
     await mouse.removePointer();
 
-    // 通关卡：外层 InkWell 自带按压缩放与涟漪；悬停 / 按下也都有状态变化。
-    await tester.ensureVisible(shift);
-    await tester.pumpAndSettle();
-    final InkWell shiftInk = tester.widget<InkWell>(shift);
-    expect(shiftInk.onTap, isNotNull);
-    expect(shiftInk.focusColor, Colors.transparent);
-    expect(shiftInk.splashColor?.a ?? 0, greaterThan(0.1));
-    final Finder shiftArrow = find.descendant(
-      of: shift,
-      matching: find.byIcon(Icons.arrow_forward_rounded),
+    // 可点击的「课程」主线卡：同样悬停微放大，按下缩回，松开切换标签。
+    final Finder courseCard =
+        find.byKey(const ValueKey<String>('home.module.courses'));
+    final Finder courseHover = find.descendant(
+      of: courseCard,
+      matching: find.byType(AppHoverScale),
     );
-    expect(shiftArrow, findsOneWidget);
-    final Offset shiftArrowCenter = tester.getCenter(shiftArrow);
-    final TestGesture shiftMouse = await tester.createGesture(
-      kind: PointerDeviceKind.mouse,
-    );
-    await shiftMouse.addPointer(location: shiftArrowCenter);
-    await shiftMouse.moveTo(shiftArrowCenter);
-    await tester.pump();
-    AnimatedScale shiftScale() => tester.widget<AnimatedScale>(
-          find.byKey(const ValueKey<String>('home.shiftCardScale')),
-        );
-    expect(shiftScale().scale, greaterThan(1.0), reason: '通关卡悬停应有抬起反馈');
-    await shiftMouse.down(shiftArrowCenter);
-    await tester.pump();
-    expect(shiftScale().scale, lessThan(1.0), reason: '通关卡按下必须立刻缩回');
-    await shiftMouse.up();
+    expect(courseHover, findsOneWidget);
+    final Offset courseCenter = tester.getCenter(courseCard);
+    final TestGesture cardMouse =
+        await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await cardMouse.addPointer(location: courseCenter);
+    await cardMouse.moveTo(courseCenter);
     await tester.pumpAndSettle();
-    expect(find.byType(StagePlayerPage), findsOneWidget);
-    await _pop(tester);
-    await shiftMouse.removePointer();
+    expect(_scaleOf(tester, courseHover), greaterThan(1.005),
+        reason: '每个可点击卡片鼠标悬停时应微微放大');
+    await cardMouse.down(courseCenter);
+    await tester.pump();
+    expect(_scaleOf(tester, courseHover), lessThan(1.0));
+    await cardMouse.up();
+    await tester.pumpAndSettle();
+    expect(find.byType(CoursesPage), findsOneWidget, reason: '松开后应进入课程标签');
+    await cardMouse.removePointer();
 
-    // 两个胶囊是独立点击目标：各自进入不同页面，并有自己的 InkWell 反馈。
-    for (final ({Key key, Type page}) target in <({Key key, Type page})>[
-      (
-        key: const ValueKey<String>('home.shiftDeskLink'),
-        page: ShiftDeskPage,
+    // 回到首页，从侧栏进「我的」，检查列表行：不再有直角悬停块，只有轻微放大。
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppSideRail),
+        matching: find.text('首页'),
       ),
-      (
-        key: const ValueKey<String>('home.academyOverview'),
-        page: AcademyHomePage,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppSideRail),
+        matching: find.text('我的'),
       ),
-    ]) {
-      final Finder chip = find.byKey(target.key);
-      await tester.ensureVisible(chip);
-      await tester.pumpAndSettle();
-      final InkWell chipInk = tester.widget<InkWell>(chip);
-      expect(chipInk.onTap, isNotNull);
-      expect(chipInk.focusColor, Colors.transparent);
-      expect(chipInk.splashColor?.a ?? 0, greaterThan(0.1));
-      expect(chipInk.hoverColor?.a ?? 0, greaterThan(0));
-      await tester.tap(chip);
-      await tester.pumpAndSettle();
-      expect(
-        find.byType(target.page),
-        findsOneWidget,
-        reason: '${target.key} 应进入自己的目标页',
-      );
-      await _pop(tester);
-    }
+    );
+    await tester.pumpAndSettle();
+    final Finder listTile = find.widgetWithText(AppListTile, '岗位短句');
+    await tester.scrollUntilVisible(
+      listTile,
+      260,
+      scrollable: find
+          .descendant(
+            of: find.byType(ProfilePage),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    final Finder tileHover = find.descendant(
+      of: listTile,
+      matching: find.byType(AppHoverScale),
+    );
+    final InkWell tileInk = tester.widget<InkWell>(
+      find.descendant(of: listTile, matching: find.byType(InkWell)).first,
+    );
+    expect(tileInk.hoverColor, Colors.transparent, reason: '列表行不再叠默认直角悬停底色');
+    final Offset tileCenter = tester.getCenter(listTile);
+    final TestGesture tileMouse =
+        await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await tileMouse.addPointer(location: tileCenter);
+    await tileMouse.moveTo(tileCenter);
+    await tester.pumpAndSettle();
+    expect(_scaleOf(tester, tileHover), greaterThan(1.003),
+        reason: '鼠标停在可点击列表行上时也应微微放大');
+    await tileMouse.moveTo(const Offset(700, 200));
+    await tester.pumpAndSettle();
+    expect(_scaleOf(tester, tileHover), closeTo(1.0, 0.0001));
+    await tileMouse.removePointer();
     expect(tester.takeException(), isNull);
   });
 }

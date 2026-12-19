@@ -11,6 +11,7 @@ import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/app_hover_scale.dart';
 import '../../design/widgets/speech_playback_toggle.dart';
 import '../practice/widgets/practice_recorder.dart';
 import '../assistant/ayou_assistant_scope.dart';
@@ -1432,25 +1433,28 @@ class _ListenButton extends StatelessWidget {
         SpeechPlaybackVisual visual,
         VoidCallback toggle,
       ) {
-        return FilledButton.icon(
-          key: const ValueKey<String>('stage.listen'),
-          onPressed: toggle,
-          style: FilledButton.styleFrom(
-            backgroundColor: p.primary,
-            foregroundColor: p.onPrimary,
-            padding: EdgeInsets.symmetric(
-                horizontal: compact ? 12 : 18, vertical: compact ? 8 : 12),
-          ),
-          icon: SpeechPlaybackStateIcon(
-            visual: visual,
-            size: 18,
-            color: p.onPrimary,
-          ),
-          label: Text(
-            speechPlaybackLabel(
-              context,
-              visual,
-              idleLabel: label,
+        return SizedBox(
+          width: compact ? 132 : 172,
+          child: FilledButton.icon(
+            key: const ValueKey<String>('stage.listen'),
+            onPressed: toggle,
+            style: FilledButton.styleFrom(
+              backgroundColor: p.primary,
+              foregroundColor: p.onPrimary,
+              padding: EdgeInsets.symmetric(
+                  horizontal: compact ? 12 : 18, vertical: compact ? 8 : 12),
+            ),
+            icon: SpeechPlaybackStateIcon(
+              visual: visual,
+              size: 18,
+              color: p.onPrimary,
+            ),
+            label: Text(
+              speechPlaybackLabel(
+                context,
+                visual,
+                idleLabel: label,
+              ),
             ),
           ),
         );
@@ -1573,47 +1577,56 @@ class _MatchTile extends StatelessWidget {
     }
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.sm),
-      child: Material(
-        color: bg,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: InkWell(
-          onTap: matched ? null : onTap,
+      child: AppHoverScale(
+        enabled: !matched,
+        hoverScale: 1.012,
+        pressedScale: 0.992,
+        child: Material(
+          color: bg,
           borderRadius: BorderRadius.circular(AppRadius.md),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-                horizontal: AppSpace.md, vertical: AppSpace.md),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: border, width: AppStroke.thick),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        text,
-                        style: context.tt.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          height: 1.4,
-                          color: matched ? p.inkSecondary : p.ink,
+          child: InkWell(
+            onTap: matched ? null : onTap,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            focusColor: Colors.transparent,
+            hoverColor: fade(p.primary, 0.045),
+            splashColor: fade(p.primary, 0.08),
+            highlightColor: fade(p.primary, 0.05),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.md, vertical: AppSpace.md),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(color: border, width: AppStroke.thick),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          text,
+                          style: context.tt.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            height: 1.4,
+                            color: matched ? p.inkSecondary : p.ink,
+                          ),
                         ),
                       ),
-                    ),
-                    if (matched)
-                      Icon(Icons.check_circle_rounded,
-                          size: 18, color: p.success),
+                      if (matched)
+                        Icon(Icons.check_circle_rounded,
+                            size: 18, color: p.success),
+                    ],
+                  ),
+                  if (sub != null) ...<Widget>[
+                    const SizedBox(height: 2),
+                    Text(sub!,
+                        style: context.tt.labelSmall
+                            ?.copyWith(color: p.inkMuted, height: 1.4)),
                   ],
-                ),
-                if (sub != null) ...<Widget>[
-                  const SizedBox(height: 2),
-                  Text(sub!,
-                      style: context.tt.labelSmall
-                          ?.copyWith(color: p.inkMuted, height: 1.4)),
                 ],
-              ],
+              ),
             ),
           ),
         ),

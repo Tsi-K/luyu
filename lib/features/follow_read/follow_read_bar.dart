@@ -610,21 +610,25 @@ class _FollowReadBarState extends State<FollowReadBar>
               SpeechPlaybackVisual visual,
               VoidCallback toggle,
             ) {
-              return TextButton.icon(
-                onPressed: toggle,
-                icon: SpeechPlaybackStateIcon(
-                  visual: visual,
-                  size: 18,
-                  idleIcon: Icons.graphic_eq_rounded,
-                ),
-                label: Text(
-                  speechPlaybackLabel(
-                    context,
-                    visual,
-                    idleLabel: context.t('follow.demo'),
+              return SizedBox(
+                key: const ValueKey<String>('follow.demoButton'),
+                width: 140,
+                child: TextButton.icon(
+                  onPressed: toggle,
+                  icon: SpeechPlaybackStateIcon(
+                    visual: visual,
+                    size: 18,
+                    idleIcon: Icons.graphic_eq_rounded,
                   ),
+                  label: Text(
+                    speechPlaybackLabel(
+                      context,
+                      visual,
+                      idleLabel: context.t('follow.demo'),
+                    ),
+                  ),
+                  style: TextButton.styleFrom(foregroundColor: p.primary),
                 ),
-                style: TextButton.styleFrom(foregroundColor: p.primary),
               );
             },
           );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens.dart';
+import 'app_hover_scale.dart';
 
 /// 通用列表项：左侧可放图标/封面缩略，中间标题 + 副标题，右侧尾部组件。
 class AppListTile extends StatelessWidget {
@@ -62,12 +63,26 @@ class AppListTile extends StatelessWidget {
 
     final Widget content = onTap == null
         ? Padding(padding: padding, child: row)
-        : Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: onTap,
-              splashColor: fade(p.primary, 0.05),
-              child: Padding(padding: padding, child: row),
+        : AppHoverScale(
+            hoverScale: 1.008,
+            pressedScale: 0.992,
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                customBorder: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(
+                    Radius.circular(AppRadius.md),
+                  ),
+                ),
+                focusColor: Colors.transparent,
+                // 行本身只用轻微放大反馈；不再叠一块直角的默认悬停底。
+                hoverColor: Colors.transparent,
+                splashColor: fade(p.primary, 0.09),
+                highlightColor: fade(p.primary, 0.04),
+                child: Padding(padding: padding, child: row),
+              ),
             ),
           );
 

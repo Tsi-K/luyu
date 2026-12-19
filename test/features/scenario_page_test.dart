@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:luyu/app.dart';
 import 'package:luyu/audio/audio_fake.dart';
 import 'package:luyu/content/content_repository.dart';
+import 'package:luyu/features/courses/courses_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 岗位场景：四个岗位入口，每岗三个场景，点开就是真实对话。
@@ -35,14 +36,19 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
-    // 第二入口已换成通关；场景课仍从首页推荐区的「全部场景课」可达。
-    await tester.scrollUntilVisible(
-      find.text('全部场景课'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    // 情景课统一在「课程」页：先看推荐情景，再按岗位看场景。
+    await tester.tap(find.text('课程'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('全部场景课'));
+    await tester.scrollUntilVisible(
+      find.text('岗位场景'),
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byType(CoursesPage),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('岗位场景'));
     await tester.pumpAndSettle();

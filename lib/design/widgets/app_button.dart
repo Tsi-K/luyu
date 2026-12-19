@@ -104,14 +104,19 @@ class AppButton extends StatelessWidget {
                 Icon(icon, size: size == AppButtonSize.md ? 19 : 17, color: fg),
                 const SizedBox(width: AppSpace.sm),
               ],
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: fontSize,
-                  fontWeight: FontWeight.w600,
-                  color: fg,
-                  height: 1.2,
-                  letterSpacing: 0.4,
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w600,
+                    color: fg,
+                    height: 1.2,
+                    letterSpacing: 0.4,
+                  ),
                 ),
               ),
               if (trailingIcon != null) ...<Widget>[

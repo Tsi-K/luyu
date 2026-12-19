@@ -11,6 +11,7 @@ import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
+import '../../design/widgets/app_hover_scale.dart';
 
 /// 岗位场景：把情景对话按「真实工作岗位」重新分组。
 ///
@@ -167,74 +168,83 @@ class _SceneRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     final bool done = context.learning.isItemDone(scene.id);
-    return InkWell(
-      onTap: () => Routes.openDialogue(context, scene),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpace.lg,
-          vertical: AppSpace.md,
-        ),
-        decoration: BoxDecoration(
-          border: last
-              ? null
-              : Border(
-                  bottom: BorderSide(
-                    color: p.lineSoft,
-                    width: AppStroke.hair,
-                  ),
-                ),
-        ),
-        child: Row(
-          children: <Widget>[
-            Stack(
-              clipBehavior: Clip.none,
-              children: <Widget>[
-                SceneThumb(topic: scene.topic, size: 44, radius: 12),
-                if (done)
-                  Positioned(
-                    right: -3,
-                    bottom: -3,
-                    child: Container(
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                        color: p.surface,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: p.line,
-                          width: AppStroke.hair,
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.check_rounded,
-                        size: 12,
-                        color: p.success,
-                      ),
+    return AppHoverScale(
+      hoverScale: 1.008,
+      pressedScale: 0.994,
+      child: InkWell(
+        onTap: () => Routes.openDialogue(context, scene),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        focusColor: Colors.transparent,
+        hoverColor: fade(p.primary, 0.035),
+        splashColor: fade(p.primary, 0.08),
+        highlightColor: fade(p.primary, 0.05),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.lg,
+            vertical: AppSpace.md,
+          ),
+          decoration: BoxDecoration(
+            border: last
+                ? null
+                : Border(
+                    bottom: BorderSide(
+                      color: p.lineSoft,
+                      width: AppStroke.hair,
                     ),
                   ),
-              ],
-            ),
-            const SizedBox(width: AppSpace.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          ),
+          child: Row(
+            children: <Widget>[
+              Stack(
+                clipBehavior: Clip.none,
                 children: <Widget>[
-                  Text(
-                    _pick(scene.title, context.language),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.tt.bodyMedium
-                        ?.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${scene.exchanges.length} ${context.t('common.rounds')} · ${scene.level}',
-                    style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-                  ),
+                  SceneThumb(topic: scene.topic, size: 44, radius: 12),
+                  if (done)
+                    Positioned(
+                      right: -3,
+                      bottom: -3,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: p.surface,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: p.line,
+                            width: AppStroke.hair,
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.check_rounded,
+                          size: 12,
+                          color: p.success,
+                        ),
+                      ),
+                    ),
                 ],
               ),
-            ),
-            Icon(Icons.chevron_right_rounded, color: p.inkMuted, size: 20),
-          ],
+              const SizedBox(width: AppSpace.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      _pick(scene.title, context.language),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.tt.bodyMedium
+                          ?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${scene.exchanges.length} ${context.t('common.rounds')} · ${scene.level}',
+                      style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: p.inkMuted, size: 20),
+            ],
+          ),
         ),
       ),
     );

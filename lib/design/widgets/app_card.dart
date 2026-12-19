@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens.dart';
+import 'app_hover_scale.dart';
 
 enum AppCardTone {
   /// 白纸卡片（默认）
@@ -73,8 +74,7 @@ class AppCard extends StatelessWidget {
 
     final Widget body = Padding(padding: padding, child: child);
 
-    return Container(
-      margin: margin,
+    final Widget surface = Container(
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(radius),
@@ -97,6 +97,12 @@ class AppCard extends StatelessWidget {
               ),
             ),
     );
+    final Widget interactive =
+        onTap == null ? surface : AppHoverScale(child: surface);
+    if (margin == null) {
+      return interactive;
+    }
+    return Padding(padding: margin!, child: interactive);
   }
 }
 

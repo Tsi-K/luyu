@@ -128,11 +128,16 @@ void main() {
     await tester.pump();
     expect(player.playing.value, isTrue);
     expect(find.text('暂停'), findsOneWidget);
+    final Finder demoButton =
+        find.byKey(const ValueKey<String>('follow.demoButton'));
+    final double demoWidth = tester.getSize(demoButton).width;
 
     await tester.tap(find.text('暂停'));
     await tester.pump();
     expect(player.paused.value, isTrue);
     expect(find.text('继续播放'), findsOneWidget);
+    expect(tester.getSize(demoButton).width, closeTo(demoWidth, 0.01),
+        reason: '暂停 / 继续文案切换时按钮宽度应保持稳定');
 
     await tester.tap(find.text('继续播放'));
     await tester.pump();
@@ -150,8 +155,7 @@ void main() {
     expect(player.playing.value, isFalse);
     expect(player.paused.value, isFalse);
     expect(player.stopCalls, greaterThanOrEqualTo(1));
-    expect(find.text('示范音'), findsOneWidget,
-        reason: '开始录音后示范音按钮回到空闲态');
+    expect(find.text('示范音'), findsOneWidget, reason: '开始录音后示范音按钮回到空闲态');
 
     await tester.tap(find.text('停止'));
     await tester.pump();

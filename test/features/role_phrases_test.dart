@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:luyu/app.dart';
 import 'package:luyu/audio/audio_fake.dart';
 import 'package:luyu/content/content_repository.dart';
+import 'package:luyu/features/courses/courses_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// v0.6.1：等级说明可查、岗位可改，岗位短句有独立入口与内容。
@@ -37,16 +38,20 @@ void main() {
 
   testWidgets('场景课分级筛选旁能打开分级标准和三档说明', (WidgetTester tester) async {
     await pumpApp(tester);
+    await tester.tap(find.text('课程'));
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('全部场景课'),
+      find.text('等级说明'),
       300,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find
+          .descendant(
+            of: find.byType(CoursesPage),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('全部场景课'));
-    await tester.pumpAndSettle();
 
-    expect(find.text('A1 · 入门'), findsOneWidget);
     expect(find.text('等级说明'), findsOneWidget);
     await tester.tap(find.text('等级说明'));
     await tester.pumpAndSettle();
@@ -64,7 +69,7 @@ void main() {
     expect(find.text('分级标准'), findsNothing);
   });
 
-  testWidgets('个人页可改岗位，保存后档案与首页同步更新', (WidgetTester tester) async {
+  testWidgets('个人页可改岗位，保存后档案与课程推荐同步更新', (WidgetTester tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('我的'));
     await tester.pumpAndSettle();
@@ -88,13 +93,12 @@ void main() {
 
     await tester.tap(find.text('首页'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('按你的岗位'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    expect(find.byKey(const ValueKey<String>('home.module.courses')),
+        findsOneWidget);
+    await tester.tap(find.text('课程'));
     await tester.pumpAndSettle();
-    expect(find.text('免税零售 · 岗位短句'), findsWidgets);
+    expect(find.byType(CoursesPage), findsOneWidget);
+    expect(find.text('推荐情景课'), findsOneWidget);
   });
 
   testWidgets('岗位短句页按等级分组，点句子进入详情并可听示范', (WidgetTester tester) async {

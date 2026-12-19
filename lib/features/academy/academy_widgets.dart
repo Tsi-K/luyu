@@ -4,12 +4,12 @@ import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
+import '../../design/widgets/app_hover_scale.dart';
 import '../../design/widgets/app_tag.dart';
 import 'academy_models.dart';
 
 /// 新模块的轻量三语选择：学习内容保持中文，界面提示可按语言切换。
-String academyText(BuildContext context, String zh,
-    {String? en, String? ms}) {
+String academyText(BuildContext context, String zh, {String? en, String? ms}) {
   final AppLanguage lang = context.language;
   if (lang == AppLanguage.en) return en ?? zh;
   if (lang == AppLanguage.ms) return ms ?? en ?? zh;
@@ -247,51 +247,60 @@ class AcademyOptionCard extends StatelessWidget {
     }
     return Padding(
       padding: EdgeInsets.only(bottom: dense ? AppSpace.sm : AppSpace.md),
-      child: Material(
-        color: bg,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: InkWell(
-          onTap: onTap,
+      child: AppHoverScale(
+        enabled: onTap != null,
+        hoverScale: 1.008,
+        pressedScale: 0.994,
+        child: Material(
+          color: bg,
           borderRadius: BorderRadius.circular(AppRadius.md),
-          child: Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpace.lg,
-              vertical: dense ? AppSpace.md : AppSpace.lg,
-            ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: border, width: AppStroke.thick),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                if (leading != null) ...<Widget>[
-                  leading!,
-                  const SizedBox(width: AppSpace.md),
-                ],
-                Expanded(
-                  child: Text(
-                    label,
-                    style: context.tt.bodyMedium?.copyWith(
-                      color: fg,
-                      height: 1.55,
-                      fontWeight: state == _OptionState.selected ||
-                              state == _OptionState.correct
-                          ? FontWeight.w600
-                          : FontWeight.w400,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            focusColor: Colors.transparent,
+            hoverColor: fade(p.primary, 0.04),
+            splashColor: fade(p.primary, 0.08),
+            highlightColor: fade(p.primary, 0.05),
+            child: Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpace.lg,
+                vertical: dense ? AppSpace.md : AppSpace.lg,
+              ),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(color: border, width: AppStroke.thick),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  if (leading != null) ...<Widget>[
+                    leading!,
+                    const SizedBox(width: AppSpace.md),
+                  ],
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: context.tt.bodyMedium?.copyWith(
+                        color: fg,
+                        height: 1.55,
+                        fontWeight: state == _OptionState.selected ||
+                                state == _OptionState.correct
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                      ),
                     ),
                   ),
-                ),
-                if (trailing != null) ...<Widget>[
-                  const SizedBox(width: AppSpace.sm),
-                  trailing!,
+                  if (trailing != null) ...<Widget>[
+                    const SizedBox(width: AppSpace.sm),
+                    trailing!,
+                  ],
+                  if (icon != null) ...<Widget>[
+                    const SizedBox(width: AppSpace.sm),
+                    Icon(icon, color: iconColor, size: 22),
+                  ],
                 ],
-                if (icon != null) ...<Widget>[
-                  const SizedBox(width: AppSpace.sm),
-                  Icon(icon, color: iconColor, size: 22),
-                ],
-              ],
+              ),
             ),
           ),
         ),
@@ -505,7 +514,8 @@ class AppBarLite extends StatelessWidget {
                           subtitle!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: context.tt.bodySmall?.copyWith(color: p.inkMuted),
+                          style:
+                              context.tt.bodySmall?.copyWith(color: p.inkMuted),
                         ),
                     ],
                   ),

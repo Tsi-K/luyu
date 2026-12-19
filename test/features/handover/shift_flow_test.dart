@@ -7,7 +7,9 @@ import 'package:luyu/app.dart';
 import 'package:luyu/content/content_repository.dart';
 import 'package:luyu/core/app_scope.dart';
 import 'package:luyu/design/widgets/app_chrome.dart';
+import 'package:luyu/design/widgets/app_side_rail.dart';
 import 'package:luyu/features/academy/academy_catalog.dart';
+import 'package:luyu/features/academy/academy_home_page.dart';
 import 'package:luyu/features/academy/academy_models.dart';
 import 'package:luyu/features/handover/shift_catalog.dart';
 import 'package:luyu/features/handover/shift_desk_page.dart';
@@ -55,8 +57,19 @@ Future<void> _pumpApp(
   await tester.pumpAndSettle();
 }
 
-Finder _homeScroll() => find
-    .descendant(of: find.byType(HomePage), matching: find.byType(Scrollable))
+Future<void> _openChallengeTab(WidgetTester tester) async {
+  final Finder rail = find.byType(AppSideRail);
+  final Finder nav =
+      rail.evaluate().isNotEmpty ? rail : find.byType(AppBottomNav);
+  await tester.tap(find.descendant(of: nav, matching: find.text('闯关')));
+  await tester.pumpAndSettle();
+}
+
+Finder _academyScroll() => find
+    .descendant(
+      of: find.byType(AcademyHomePage),
+      matching: find.byType(Scrollable),
+    )
     .first;
 
 Finder _taskScroll() => find
@@ -234,19 +247,16 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('宽屏：首页卡片直达推荐阶段，值班图入口可打开双线地图', (
+  testWidgets('宽屏：闯关页继续按钮直达推荐阶段，通关图入口可打开双线地图', (
     WidgetTester tester,
   ) async {
     await _pumpApp(tester, const Size(1280, 800), account: _accountA0);
+    await _openChallengeTab(tester);
 
-    final Finder homeCard =
-        find.byKey(const ValueKey<String>('home.shiftCard'));
-    final Finder deskLink = find.byKey(
-      const ValueKey<String>('home.shiftDeskLink'),
-    );
-    await _reveal(tester, deskLink, _homeScroll());
-    expect(homeCard, findsOneWidget);
-    expect(find.textContaining('打开双线通关图'), findsWidgets);
+    final Finder deskLink =
+        find.byKey(const ValueKey<String>('academy.mapLink'));
+    await _reveal(tester, deskLink, _academyScroll());
+    expect(find.byType(AcademyHomePage), findsOneWidget);
 
     await tester.tap(deskLink);
     await tester.pumpAndSettle();
@@ -292,13 +302,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ShiftDeskPage), findsNothing);
 
-    // 0.8.0：首页整张深色卡直接进入阿游推荐的下一阶段，而不是先停在节点目录。
-    await _reveal(tester, homeCard, _homeScroll(), up: true);
+    // 闯关页顶部主按钮直接继续阿游推荐的下一阶段；地图只负责选站。
+    final Finder startNext =
+        find.byKey(const ValueKey<String>('academy.continue'));
+    await _reveal(tester, startNext, _academyScroll(), up: true);
     expect(find.textContaining('南洋通关'), findsWidgets);
-    await tester.tap(homeCard);
+    await tester.tap(startNext);
     await tester.pumpAndSettle();
     expect(find.byType(StagePlayerPage), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('stage.option.0')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('stage.option.0')), findsOneWidget);
     expect(find.text('六步闯关'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -333,12 +346,12 @@ void main() {
       AppScope.of(tester.element(find.byType(HomePage))).shifts.records,
       hasLength(1),
     );
-    expect(find.textContaining('下一站'), findsWidgets);
+    await _openChallengeTab(tester);
 
-    final Finder deskLink = find.byKey(
-      const ValueKey<String>('home.shiftDeskLink'),
-    );
-    await _reveal(tester, deskLink, _homeScroll());
+    final Finder deskLink =
+        find.byKey(const ValueKey<String>('academy.mapLink'));
+    await _reveal(tester, deskLink, _academyScroll());
+    expect(find.textContaining('下一站'), findsWidgets);
     await tester.tap(deskLink);
     await tester.pumpAndSettle();
     expect(find.byType(ShiftDeskPage), findsOneWidget);

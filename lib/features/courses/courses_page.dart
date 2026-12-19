@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../content/content_models.dart';
-import '../../content/content_repository.dart';
 import '../../content/scene_photo.dart';
 import '../../content/content_scope.dart';
 import '../../core/app_scope.dart';
@@ -14,6 +13,8 @@ import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_empty_state.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/section_header.dart';
+import '../home/learning_route.dart';
 
 /// 场景课列表：直接读内容包里的情景对话（`dialogue.json`）。
 ///
@@ -64,6 +65,43 @@ class _CoursesPageState extends State<CoursesPage> {
     'other',
   ];
 
+  List<String> _preferredTopicsForRole(String roleId) {
+    switch (roleId) {
+      case 'guide':
+      case 'interpreter':
+        return <String>['pickup', 'taxi', 'directions', 'dining', 'shopping'];
+      case 'frontdesk':
+      case 'homestay':
+        return <String>['checkin', 'room', 'payment', 'time'];
+      case 'housekeeping':
+        return <String>['room', 'clinic', 'time', 'payment'];
+      case 'fnb':
+        return <String>['dining', 'food', 'shopping'];
+      case 'retail':
+        return <String>['shopping', 'payment', 'time', 'food'];
+      default:
+        return const <String>[];
+    }
+  }
+
+  List<DialogueScene> _recommended(ContentBundle bundle) {
+    final String roleId =
+        context.account.account?.roleId.trim().isNotEmpty == true
+            ? context.account.account!.roleId.trim()
+            : context.settings.onboardingRoleId;
+    final List<String> preferred = _preferredTopicsForRole(roleId);
+    final List<DialogueScene> ordered =
+        bundle.dialogue.scenes.toList(growable: false)
+          ..sort((DialogueScene a, DialogueScene b) {
+            final int ai = preferred.indexOf(a.topic);
+            final int bi = preferred.indexOf(b.topic);
+            final int ar = ai < 0 ? preferred.length : ai;
+            final int br = bi < 0 ? preferred.length : bi;
+            return ar != br ? ar - br : a.order - b.order;
+          });
+    return ordered.take(6).toList(growable: false);
+  }
+
   String _groupOf(String topic) {
     switch (topic) {
       case 'directions':
@@ -96,16 +134,16 @@ class _CoursesPageState extends State<CoursesPage> {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    final ContentLoadResult content = ContentScope.of(context);
+    final ContentBundle bundle = ContentScope.of(context).bundle;
     final Set<String> present = <String>{
-      for (final DialogueScene s in content.bundle.dialogue.scenes)
-        _groupOf(s.topic),
+      for (final DialogueScene s in bundle.dialogue.scenes) _groupOf(s.topic),
     };
     final List<String> groups = <String>[
       for (final String g in _groupOrder)
         if (present.contains(g)) g,
     ];
-    final List<DialogueScene> scenes = _filter(content.bundle.dialogue.scenes);
+    final List<DialogueScene> scenes = _filter(bundle.dialogue.scenes);
+    final List<DialogueScene> recommended = _recommended(bundle);
 
     return Scaffold(
       backgroundColor: p.canvas,
@@ -119,19 +157,55 @@ class _CoursesPageState extends State<CoursesPage> {
               back: !widget.embedded,
               border: false,
             ),
-            ContentFrame(
-              padding: EdgeInsets.zero,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpace.page,
-                      0,
-                      AppSpace.page,
-                      AppSpace.sm,
+            Expanded(
+              child: ContentFrame(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.page,
+                  AppSpace.xs,
+                  AppSpace.page,
+                  AppSpace.x3l,
+                ),
+                child: ListView(
+                  key: const ValueKey<String>('courses.scroll'),
+                  padding: EdgeInsets.zero,
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
+                  children: <Widget>[
+                    SectionHeader(
+                      kicker: context.t('home.route.kicker'),
+                      title: context.t('home.route.title'),
+                      subtitle: context.t('home.route.lead'),
                     ),
-                    child: AppCard(
+                    const LearningRoute(),
+                    const SizedBox(height: AppSpace.x2l),
+                    SectionHeader(
+                      kicker: context.t('course.recommendKicker'),
+                      title: context.t('course.recommendTitle'),
+                    ),
+                    const SizedBox(height: AppSpace.sm),
+                    SizedBox(
+                      height: 214,
+                      child: ListView.separated(
+                        key: const ValueKey<String>('courses.recommendList'),
+                        scrollDirection: Axis.horizontal,
+                        clipBehavior: Clip.hardEdge,
+                        padding: const EdgeInsets.only(right: AppSpace.xs),
+                        itemCount: recommended.length,
+                        separatorBuilder: (BuildContext context, int index) =>
+                            const SizedBox(width: AppSpace.md),
+                        itemBuilder: (BuildContext context, int index) =>
+                            _RecommendedSceneCard(scene: recommended[index]),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpace.x2l),
+                    SectionHeader(
+                      kicker: context.t('course.scenesKicker'),
+                      title: context.t('course.scenesTitle'),
+                      subtitle: context.t('course.scenesSubtitle'),
+                    ),
+                    const SizedBox(height: AppSpace.sm),
+                    AppCard(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpace.lg,
                         vertical: AppSpace.md,
@@ -167,11 +241,8 @@ class _CoursesPageState extends State<CoursesPage> {
                         ],
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: AppSpace.page),
-                    child: _SearchField(
+                    const SizedBox(height: AppSpace.md),
+                    _SearchField(
                       controller: _search,
                       hint: context.t('course.searchHint'),
                       onChanged: (_) => setState(() {}),
@@ -180,63 +251,61 @@ class _CoursesPageState extends State<CoursesPage> {
                         setState(() {});
                       },
                     ),
-                  ),
-                  const SizedBox(height: AppSpace.md),
-                  SizedBox(
-                    height: 38,
-                    child: _EdgeFade(
+                    const SizedBox(height: AppSpace.md),
+                    SizedBox(
+                      height: 38,
+                      child: _EdgeFade(
+                        child: ListView(
+                          scrollDirection: Axis.horizontal,
+                          clipBehavior: Clip.hardEdge,
+                          children: <Widget>[
+                            AppChoiceChip(
+                              label: context.t('common.all'),
+                              selected: _group == null,
+                              onTap: () => setState(() => _group = null),
+                            ),
+                            for (final String group in groups)
+                              Padding(
+                                padding:
+                                    const EdgeInsets.only(left: AppSpace.sm),
+                                child: AppChoiceChip(
+                                  label: context.t('course.group.$group'),
+                                  selected: _group == group,
+                                  onTap: () => setState(
+                                    () =>
+                                        _group = _group == group ? null : group,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpace.sm),
+                    SizedBox(
+                      height: 38,
                       child: ListView(
                         scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpace.page),
+                        clipBehavior: Clip.hardEdge,
                         children: <Widget>[
-                          AppChoiceChip(
-                            label: context.t('common.all'),
-                            selected: _group == null,
-                            onTap: () => setState(() => _group = null),
-                          ),
-                          for (final String group in groups)
+                          for (final String level
+                              in CefrLevel.ordered.map((CefrLevel l) => l.code))
                             Padding(
-                              padding: const EdgeInsets.only(left: AppSpace.sm),
+                              padding:
+                                  const EdgeInsets.only(right: AppSpace.sm),
                               child: AppChoiceChip(
-                                label: context.t('course.group.$group'),
-                                selected: _group == group,
+                                label: levelLabel(context, level),
+                                selected: _level == level,
                                 onTap: () => setState(
-                                  () => _group = _group == group ? null : group,
+                                  () => _level = _level == level ? null : level,
                                 ),
                               ),
                             ),
                         ],
                       ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpace.sm + 2),
-                  SizedBox(
-                    height: 38,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: AppSpace.page),
-                      children: <Widget>[
-                        for (final String level
-                            in CefrLevel.ordered.map((CefrLevel l) => l.code))
-                          Padding(
-                            padding: const EdgeInsets.only(right: AppSpace.sm),
-                            child: AppChoiceChip(
-                              label: levelLabel(context, level),
-                              selected: _level == level,
-                              onTap: () => setState(
-                                () => _level = _level == level ? null : level,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: AppSpace.page),
+                    Align(
+                      alignment: Alignment.centerRight,
                       child: TextButton(
                         onPressed: () => showLevelGuideSheet(context),
                         style: TextButton.styleFrom(
@@ -247,36 +316,30 @@ class _CoursesPageState extends State<CoursesPage> {
                         child: Text(context.t('courses.levelGuide')),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpace.md),
-                ],
+                    const SizedBox(height: AppSpace.sm),
+                    if (scenes.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpace.xl,
+                        ),
+                        child: AppEmptyState(
+                          title: context.t('course.empty'),
+                          message: context.t('course.emptyHint'),
+                          actionLabel: _hasFilter
+                              ? context.t('course.clearFilter')
+                              : null,
+                          onAction: _hasFilter ? _clear : null,
+                        ),
+                      )
+                    else
+                      for (final DialogueScene scene in scenes)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpace.md),
+                          child: _DialogueRow(scene: scene),
+                        ),
+                  ],
+                ),
               ),
-            ),
-            Expanded(
-              child: scenes.isEmpty
-                  ? AppEmptyState(
-                      title: context.t('course.empty'),
-                      message: context.t('course.emptyHint'),
-                      actionLabel:
-                          _hasFilter ? context.t('course.clearFilter') : null,
-                      onAction: _hasFilter ? _clear : null,
-                    )
-                  : ContentFrame(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpace.page,
-                        AppSpace.xs,
-                        AppSpace.page,
-                        AppSpace.x2l,
-                      ),
-                      child: ListView.separated(
-                        padding: EdgeInsets.zero,
-                        itemCount: scenes.length,
-                        separatorBuilder: (BuildContext context, int index) =>
-                            const SizedBox(height: AppSpace.md),
-                        itemBuilder: (BuildContext context, int index) =>
-                            _DialogueRow(scene: scenes[index]),
-                      ),
-                    ),
             ),
           ],
         ),
@@ -343,6 +406,94 @@ IconData _topicIconData(String topic) {
       return Icons.account_balance_outlined;
     default:
       return Icons.map_outlined;
+  }
+}
+
+/// 岗位优先的横向推荐情景卡，只放在「课程」页内，不再重复占用首页。
+class _RecommendedSceneCard extends StatelessWidget {
+  const _RecommendedSceneCard({required this.scene});
+
+  final DialogueScene scene;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return SizedBox(
+      width: 224,
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        clip: true,
+        onTap: () => Routes.openDialogue(context, scene),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            SizedBox(
+              height: 104,
+              width: double.infinity,
+              child: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  ScenePhoto(
+                    topic: scene.topic,
+                    width: double.infinity,
+                    height: 104,
+                    gradient: true,
+                  ),
+                  Positioned(
+                    left: AppSpace.sm,
+                    top: AppSpace.sm,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpace.sm,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.42),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                      ),
+                      child: Text(
+                        scene.level,
+                        style: context.tt.labelSmall?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.md,
+                AppSpace.sm + 2,
+                AppSpace.md,
+                AppSpace.md,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    scene.title.zh,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.tt.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${scene.exchanges.length} 回合 · ${scene.level}',
+                    style:
+                        context.tt.bodySmall?.copyWith(color: p.inkSecondary),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

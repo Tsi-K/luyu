@@ -473,10 +473,10 @@ class _NativeSpeech implements SpeechPlayer {
       return;
     }
     final WindowsSpeechBackend? windows = _windowsSpeech;
-    if (windows != null) {
-      if (!windows.isPlaying) {
-        return;
-      }
+    // Windows 上既有系统 TTS（WindowsSpeechBackend），也有随包 mp3
+    // （AudioPlayer）。只有 Windows TTS 真的在响时才走它的暂停；否则必须
+    // 继续落到 _assetActive，不能因为“存在 Windows TTS 后端”就提前 return。
+    if (windows != null && windows.isPlaying) {
       _playing.value = false;
       _paused.value = true;
       await windows.pause();
@@ -514,7 +514,7 @@ class _NativeSpeech implements SpeechPlayer {
       return;
     }
     final WindowsSpeechBackend? windows = _windowsSpeech;
-    if (windows != null) {
+    if (windows != null && windows.isPaused) {
       await windows.resume();
       if (windows.isPlaying) {
         _paused.value = false;

@@ -387,7 +387,8 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
                 ),
               ),
               SpeechPlaybackToggle(
-                key: ValueKey<String>('foundation.speakToggle.${step.id}.${e.zh}'),
+                key: ValueKey<String>(
+                    'foundation.speakToggle.${step.id}.${e.zh}'),
                 player: context.speech,
                 onStart: () => context.speech.speak(e.zh, rate: 0.82),
                 builder: (
@@ -444,18 +445,21 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
               SpeechPlaybackVisual visual,
               VoidCallback toggle,
             ) {
-              return FilledButton.icon(
-                onPressed: toggle,
-                icon: SpeechPlaybackStateIcon(
-                  visual: visual,
-                  size: 18,
-                  color: p.onPrimary,
-                ),
-                label: Text(
-                  speechPlaybackLabel(
-                    context,
-                    visual,
-                    idleLabel: '再听一次',
+              return SizedBox(
+                width: 124,
+                child: FilledButton.icon(
+                  onPressed: toggle,
+                  icon: SpeechPlaybackStateIcon(
+                    visual: visual,
+                    size: 18,
+                    color: p.onPrimary,
+                  ),
+                  label: Text(
+                    speechPlaybackLabel(
+                      context,
+                      visual,
+                      idleLabel: '再听一次',
+                    ),
                   ),
                 ),
               );
@@ -652,19 +656,22 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
                 SpeechPlaybackVisual visual,
                 VoidCallback toggle,
               ) {
-                return FilledButton.icon(
-                  key: const ValueKey<String>('foundation.listenTarget'),
-                  onPressed: toggle,
-                  icon: SpeechPlaybackStateIcon(
-                    visual: visual,
-                    size: 18,
-                    color: p.onPrimary,
-                  ),
-                  label: Text(
-                    speechPlaybackLabel(
-                      context,
-                      visual,
-                      idleLabel: '听示范',
+                return SizedBox(
+                  width: 124,
+                  child: FilledButton.icon(
+                    key: const ValueKey<String>('foundation.listenTarget'),
+                    onPressed: toggle,
+                    icon: SpeechPlaybackStateIcon(
+                      visual: visual,
+                      size: 18,
+                      color: p.onPrimary,
+                    ),
+                    label: Text(
+                      speechPlaybackLabel(
+                        context,
+                        visual,
+                        idleLabel: '听示范',
+                      ),
                     ),
                   ),
                 );

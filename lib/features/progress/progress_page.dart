@@ -12,6 +12,8 @@ import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_progress.dart';
 import '../../design/widgets/section_header.dart';
+import '../academy/academy_summary_cards.dart';
+import '../academy/ayou_companion.dart';
 
 /// 学习进度：关键指标、四项能力、近七日时长、场景完成情况。
 class ProgressPage extends StatelessWidget {
@@ -66,9 +68,8 @@ class ProgressPage extends StatelessWidget {
     ];
 
     final List<DialogueScene> scenes = bundle.dialogue.scenes;
-    final int doneScenes = scenes
-        .where((DialogueScene s) => learning.isItemDone(s.id))
-        .length;
+    final int doneScenes =
+        scenes.where((DialogueScene s) => learning.isItemDone(s.id)).length;
     final List<int> weekMinutes = learning.lastSevenDayMinutes;
     final DateTime today = DateTime.now();
     final List<String> weekLabels = <String>[
@@ -261,7 +262,8 @@ class ProgressPage extends StatelessWidget {
                   // --- 场景完成情况 --------------------------------------------
                   SectionHeader(
                     title: context.t('progress.sceneList'),
-                    subtitle: '${(scenes.isEmpty ? 0 : (doneScenes * 100 / scenes.length).round())}% · '
+                    subtitle:
+                        '${(scenes.isEmpty ? 0 : (doneScenes * 100 / scenes.length).round())}% · '
                         '$doneScenes/${scenes.length}',
                   ),
                   AppCard(
@@ -295,6 +297,17 @@ class ProgressPage extends StatelessWidget {
                           ),
                       ],
                     ),
+                  ),
+
+                  // --- 闯关成长：徽章册与阿游学习报告 ------------------------
+                  SectionHeader(
+                    title: context.t('progress.growth'),
+                    subtitle: context.t('progress.growthHint'),
+                  ),
+                  AcademyBadgeSection(controller: context.academy),
+                  const SizedBox(height: AppSpace.lg),
+                  AyouLearningReportCard(
+                    report: ayouReport(context.academy),
                   ),
                 ],
               ),

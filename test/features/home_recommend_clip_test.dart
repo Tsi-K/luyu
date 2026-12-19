@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luyu/app.dart';
 import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/features/home/home_page.dart';
+import 'package:luyu/features/courses/courses_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _account =
@@ -35,32 +35,36 @@ void main() {
     Size(1000, 750),
   ]) {
     testWidgets(
-        '${viewport.width.toInt()}×${viewport.height.toInt()}：推荐卡横向列表裁切在自身栏内，不越界绘制',
+        '${viewport.width.toInt()}×${viewport.height.toInt()}：课程页推荐卡横向列表裁切在自身栏内，不越界绘制',
         (
       WidgetTester tester,
     ) async {
       await _pumpAt(tester, viewport);
+      await tester.tap(find.text('课程'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CoursesPage), findsOneWidget);
       final Finder list = find.byKey(
-        const ValueKey<String>('home.recommendList'),
+        const ValueKey<String>('courses.recommendList'),
       );
-      expect(list, findsOneWidget);
+      final Finder courseScroll = find
+          .descendant(
+            of: find.byType(CoursesPage),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(
+        list,
+        240,
+        scrollable: courseScroll,
+      );
+      await tester.pumpAndSettle();
+
       final ListView view = tester.widget<ListView>(list);
       expect(
         view.clipBehavior,
         Clip.hardEdge,
         reason: '推荐卡列表禁止 Clip.none 把卡片画到栏外或相邻内容上',
       );
-      await tester.scrollUntilVisible(
-        find.text('为你推荐'),
-        300,
-        scrollable: find
-            .descendant(
-              of: find.byType(HomePage),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      await tester.pumpAndSettle();
       final Rect listRect = tester.getRect(list);
       final Viewport viewportWidget = tester.widget<Viewport>(
         find.descendant(of: list, matching: find.byType(Viewport)).first,
@@ -76,14 +80,17 @@ void main() {
     });
   }
 
-  test('源码契约：主页与讲解练习的横向列表不再使用 Clip.none', () {
-    expect(
-      File('lib/features/home/home_page.dart').readAsStringSync(),
-      isNot(contains('clipBehavior: Clip.none')),
-    );
-    expect(
-      File('lib/features/practice/guide_practice_page.dart').readAsStringSync(),
-      isNot(contains('clipBehavior: Clip.none')),
-    );
+  test('源码契约：首页与课程页等横向列表不再使用 Clip.none', () {
+    for (final String path in <String>[
+      'lib/features/home/home_page.dart',
+      'lib/features/courses/courses_page.dart',
+      'lib/features/practice/guide_practice_page.dart',
+    ]) {
+      expect(
+        File(path).readAsStringSync(),
+        isNot(contains('clipBehavior: Clip.none')),
+        reason: '$path 不应重新引入 Clip.none',
+      );
+    }
   });
 }

@@ -45,15 +45,17 @@ class SpeechPlaybackStateIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color tint = color ?? context.palette.primary;
-    switch (visual) {
-      case SpeechPlaybackVisual.playing:
-        return PlayingBars(size: size - 2, color: tint);
-      case SpeechPlaybackVisual.paused:
-        return Icon(Icons.play_arrow_rounded, size: size + 2, color: tint);
-      case SpeechPlaybackVisual.idle:
-      case SpeechPlaybackVisual.starting:
-        return Icon(idleIcon, size: size, color: tint);
-    }
+    final Widget glyph = switch (visual) {
+      SpeechPlaybackVisual.playing => PlayingBars(size: size - 2, color: tint),
+      SpeechPlaybackVisual.paused =>
+        Icon(Icons.play_arrow_rounded, size: size + 2, color: tint),
+      SpeechPlaybackVisual.idle ||
+      SpeechPlaybackVisual.starting =>
+        Icon(idleIcon, size: size, color: tint),
+    };
+    // 固定占位，切换「喇叭 / 声波 / 继续」时按钮宽度不跳动，鼠标停在原处
+    // 也能继续点到暂停 / 继续，而不是按钮缩窄后从指针下溜走。
+    return SizedBox(width: size, height: size, child: Center(child: glyph));
   }
 }
 

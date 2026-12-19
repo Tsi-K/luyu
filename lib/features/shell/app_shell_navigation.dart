@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_scope.dart';
 import '../../design/widgets/app_chrome.dart';
 
-/// 主导航四个入口与主框架当前标签的共享状态。
+/// 主导航五个入口（首页 / 课程 / 闯关 / 进度 / 我的）与主框架当前标签的共享状态。
 ///
 /// 宽屏侧栏挂在 [Navigator] 外侧，进入设置、课程、练习等二级页面后仍保留；
 /// 因此当前标签、展开/收起状态不能只存在 [AppShell] 的局部 State 里，而要由
@@ -21,7 +21,7 @@ class ShellNavigationController extends ChangeNotifier {
   bool get railCollapsed => _railCollapsed;
 
   void select(int value) {
-    if (value < 0 || value > 3 || _index == value) {
+    if (value < 0 || value > 4 || _index == value) {
       return;
     }
     _index = value;
@@ -75,6 +75,11 @@ List<AppNavItem> appShellNavItems(BuildContext context) => <AppNavItem>[
         icon: Icons.home_outlined,
         activeIcon: Icons.home_rounded,
         label: context.t('nav.home'),
+      ),
+      AppNavItem(
+        icon: Icons.menu_book_outlined,
+        activeIcon: Icons.menu_book_rounded,
+        label: context.t('nav.courses'),
       ),
       AppNavItem(
         icon: Icons.explore_outlined,

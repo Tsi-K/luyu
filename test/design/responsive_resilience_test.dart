@@ -6,8 +6,8 @@ import 'package:luyu/app.dart';
 import 'package:luyu/content/content_repository.dart';
 import 'package:luyu/core/app_language.dart';
 import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/design/widgets/app_frame.dart';
 import 'package:luyu/design/widgets/app_side_rail.dart';
+import 'package:luyu/features/courses/courses_page.dart';
 import 'package:luyu/features/profile/profile_page.dart';
 import 'package:luyu/features/settings/settings_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -51,7 +51,7 @@ SettingsController _settingsOf(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('宽屏英文/马来文大字号：首页岗位短句信息完整可见且无溢出', (
+  testWidgets('宽屏英文/马来文大字号：首页与课程页完整可见且无溢出', (
     WidgetTester tester,
   ) async {
     await _pumpApp(tester, const Size(1280, 800));
@@ -77,25 +77,34 @@ void main() {
       expect(tester.takeException(), isNull,
           reason: '$language xlarge 首页不应有 RenderFlex 溢出');
 
-      // 岗位短句卡在桌面右栏；滚动后确认底部进度文案与「练」入口都存在。
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppSideRail),
+          matching:
+              find.text(language == AppLanguage.en ? 'Courses' : 'Kursus'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(CoursesPage), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // 学习路线位于课程页顶部；滚动确认英文 / 马来文板块标题不溢出。
+      final Finder courseTitle = find.text(
+        language == AppLanguage.en ? 'Everyday Expressions' : 'Ungkapan Harian',
+      );
       await tester.scrollUntilVisible(
-        find.text(language == AppLanguage.en
-            ? 'Guide · Job phrases'
-            : 'Pemandu · Frasa pekerjaan'),
+        courseTitle,
         260,
         scrollable: find
             .descendant(
-              of: find.byType(AppScrollView),
+              of: find.byType(CoursesPage),
               matching: find.byType(Scrollable),
             )
             .first,
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(
-          find.textContaining(
-              language == AppLanguage.en ? '0/6 practised' : '0/6 dilatih'),
-          findsWidgets);
+      expect(courseTitle, findsOneWidget);
     }
   });
 

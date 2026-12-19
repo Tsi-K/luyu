@@ -35,6 +35,15 @@ void main() {
         File('lib/audio/audio_platform_native.dart').readAsStringSync();
     expect(native, contains('Future<void> pause() async {'));
     expect(native, contains('Future<void> resume() async {'));
+    // Windows 同时拥有系统 TTS 后端与随包 mp3 的 AudioPlayer。暂停 / 继续
+    // 只有在 Windows TTS 真的在播 / 暂停时才能走它，否则 mp3 会永远点不到。
+    expect(native, contains('if (windows != null && windows.isPlaying)'));
+    expect(native, contains('if (windows != null && windows.isPaused)'));
+    expect(
+      native,
+      isNot(contains('if (windows != null) {\n      if (!windows.isPlaying)')),
+      reason: 'Windows 后端存在时不能提前 return，必须继续检查 _assetActive',
+    );
     final String windows =
         File('lib/audio/windows_speech.dart').readAsStringSync();
     expect(windows, contains('Future<void> pause() async {'));

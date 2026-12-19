@@ -93,8 +93,7 @@ void main() {
 
     expect(find.byType(AcademyHomePage), findsOneWidget);
     expect(find.text('南洋通关'), findsWidgets);
-    expect(find.byKey(const ValueKey<String>('academy.node.job.pickup')),
-        findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('academy.hero')), findsOneWidget);
     expect(find.text('阿游的每日任务'), findsOneWidget);
 
     await _tapRevealed(
@@ -865,16 +864,20 @@ void main() {
     await tester.pumpAndSettle();
     final Finder listen = find.byKey(const ValueKey<String>('stage.listen'));
     await _reveal(tester, listen, StagePlayerPage);
+    final double buttonWidth = tester.getSize(listen).width;
 
     await tester.tap(listen);
     await tester.pump();
     expect(player.playing.value, isTrue);
     expect(find.text('暂停'), findsOneWidget);
+    expect(tester.getSize(listen).width, closeTo(buttonWidth, 0.01),
+        reason: '播放中按钮宽度不能缩窄，否则鼠标停在原处就会点不到暂停');
 
     await tester.tap(listen);
     await tester.pump();
     expect(player.paused.value, isTrue);
     expect(find.text('继续播放'), findsOneWidget);
+    expect(tester.getSize(listen).width, closeTo(buttonWidth, 0.01));
     await tester.pump(const Duration(seconds: 3));
     expect(player.paused.value, isTrue);
 

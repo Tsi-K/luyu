@@ -243,7 +243,7 @@ void main() {
     expect(find.byType(ProfilePage), findsOneWidget);
     expect(
       tester.widget<IndexedStack>(stackFinder).index,
-      3,
+      4,
       reason: '头像应切换到主框架「我的」标签',
     );
     expect(find.byIcon(Icons.arrow_back_rounded), findsNothing,
@@ -276,7 +276,7 @@ void main() {
     await tester.tap(avatar);
     await tester.pumpAndSettle();
     expect(find.byType(ProfilePage), findsOneWidget);
-    expect(tester.widget<IndexedStack>(stackFinder).index, 3);
+    expect(tester.widget<IndexedStack>(stackFinder).index, 4);
     expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
     expect(
       tester.state<NavigatorState>(find.byType(Navigator)).canPop(),

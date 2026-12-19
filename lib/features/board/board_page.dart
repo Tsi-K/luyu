@@ -16,6 +16,7 @@ import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/app_hover_scale.dart';
 
 /// 板块页：一个板块 = 一组同类练习。
 ///
@@ -98,7 +99,8 @@ class BoardPage extends StatelessWidget {
           total,
         );
       case BoardId.oral:
-        final Set<String> ids = bundle.oral.tasks.map((OralTask t) => t.id).toSet();
+        final Set<String> ids =
+            bundle.oral.tasks.map((OralTask t) => t.id).toSet();
         final int done = ids.where(learning.isItemDone).length;
         return _Progress(done, ids.length);
     }
@@ -128,12 +130,12 @@ class BoardPage extends StatelessWidget {
     ExpressionModule module,
     LearningController learning,
   ) {
-    final String roleId = context.account.account?.roleId.trim().isNotEmpty == true
-        ? context.account.account!.roleId.trim()
-        : context.settings.onboardingRoleId;
-    final List<ExpressionGroup> ordered =
-        module.groups.toList(growable: false)
-          ..sort((ExpressionGroup a, ExpressionGroup b) => a.order - b.order);
+    final String roleId =
+        context.account.account?.roleId.trim().isNotEmpty == true
+            ? context.account.account!.roleId.trim()
+            : context.settings.onboardingRoleId;
+    final List<ExpressionGroup> ordered = module.groups.toList(growable: false)
+      ..sort((ExpressionGroup a, ExpressionGroup b) => a.order - b.order);
     final List<ExpressionGroup> groups = <ExpressionGroup>[
       ...ordered.where((ExpressionGroup g) => g.roleId == roleId),
       ...ordered.where((ExpressionGroup g) => g.roleId == null),
@@ -150,8 +152,10 @@ class BoardPage extends StatelessWidget {
             index: i + 1,
             group: groups[i],
             roleTag: groups[i].roleId == roleId,
-            done: groups[i].items.where((ContentItem it) =>
-                learning.isItemDone(it.id)).length,
+            done: groups[i]
+                .items
+                .where((ContentItem it) => learning.isItemDone(it.id))
+                .length,
           ),
         ],
       ],
@@ -171,7 +175,8 @@ class BoardPage extends StatelessWidget {
       'service',
     ];
     final List<String> kinds = <String>[
-      ...kindOrder.where((String k) => scripts.any((GuideScript s) => s.kind == k)),
+      ...kindOrder
+          .where((String k) => scripts.any((GuideScript s) => s.kind == k)),
       ...scripts
           .map((GuideScript s) => s.kind)
           .where((String k) => !kindOrder.contains(k))
@@ -184,7 +189,8 @@ class BoardPage extends StatelessWidget {
           if (k > 0) const SizedBox(height: AppSpace.lg),
           _GroupHeader(
             title: _guideKindLabel(context, kinds[k]),
-            trailing: '${scripts.where((GuideScript s) => s.kind == kinds[k]).length} '
+            trailing:
+                '${scripts.where((GuideScript s) => s.kind == kinds[k]).length} '
                 '${context.t('board.unit.scripts')}',
           ),
           const SizedBox(height: AppSpace.sm),
@@ -192,14 +198,16 @@ class BoardPage extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
             child: Column(
               children: <Widget>[
-                for (final (int i, GuideScript script)
-                    in scripts
-                        .where((GuideScript s) => s.kind == kinds[k])
-                        .indexed)
+                for (final (int i, GuideScript script) in scripts
+                    .where((GuideScript s) => s.kind == kinds[k])
+                    .indexed)
                   _GuideRow(
                     script: script,
                     showDivider: i <
-                        scripts.where((GuideScript s) => s.kind == kinds[k]).length - 1,
+                        scripts
+                                .where((GuideScript s) => s.kind == kinds[k])
+                                .length -
+                            1,
                   ),
               ],
             ),
@@ -214,8 +222,8 @@ class BoardPage extends StatelessWidget {
   Widget _dialogue(BuildContext context, DialogueModule module) {
     final List<DialogueScene> scenes = module.scenes.toList(growable: false)
       ..sort((DialogueScene a, DialogueScene b) => a.order - b.order);
-    final List<String> levels = scenes.map((DialogueScene s) => s.level).toSet().toList()
-      ..sort();
+    final List<String> levels =
+        scenes.map((DialogueScene s) => s.level).toSet().toList()..sort();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -232,14 +240,17 @@ class BoardPage extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
             child: Column(
               children: <Widget>[
-                for (final (int i, DialogueScene scene)
-                    in scenes
-                        .where((DialogueScene s) => s.level == levels[l])
-                        .indexed)
+                for (final (int i, DialogueScene scene) in scenes
+                    .where((DialogueScene s) => s.level == levels[l])
+                    .indexed)
                   _DialogueRow(
                     scene: scene,
                     showDivider: i <
-                        scenes.where((DialogueScene s) => s.level == levels[l]).length - 1,
+                        scenes
+                                .where(
+                                    (DialogueScene s) => s.level == levels[l])
+                                .length -
+                            1,
                   ),
               ],
             ),
@@ -451,50 +462,58 @@ class _NextStepCard extends StatelessWidget {
     final AppPalette p = context.palette;
     final BoardId next =
         BoardId.values[(board.index + 1) % BoardId.values.length];
-    return Material(
-      color: p.primarySoft,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Routes.openBoard(context, next),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpace.lg),
-          child: Row(
-            children: <Widget>[
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: p.surface,
-                  borderRadius: BorderRadius.circular(11),
+    return AppHoverScale(
+      hoverScale: 1.012,
+      pressedScale: 0.994,
+      child: Material(
+        color: p.primarySoft,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => Routes.openBoard(context, next),
+          focusColor: Colors.transparent,
+          hoverColor: fade(p.primary, 0.04),
+          splashColor: fade(p.primary, 0.08),
+          highlightColor: fade(p.primary, 0.05),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpace.lg),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: p.surface,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(_boardIcon(next), size: 19, color: p.primary),
                 ),
-                child: Icon(_boardIcon(next), size: 19, color: p.primary),
-              ),
-              const SizedBox(width: AppSpace.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      context.t('board.next'),
-                      style: context.tt.labelSmall?.copyWith(
-                        color: p.inkSecondary,
-                        letterSpacing: 1.2,
+                const SizedBox(width: AppSpace.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        context.t('board.next'),
+                        style: context.tt.labelSmall?.copyWith(
+                          color: p.inkSecondary,
+                          letterSpacing: 1.2,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      context.t('${next.l10nKey}.title'),
-                      style: context.tt.titleMedium?.copyWith(
-                        color: p.ink,
-                        fontWeight: FontWeight.w600,
+                      const SizedBox(height: 2),
+                      Text(
+                        context.t('${next.l10nKey}.title'),
+                        style: context.tt.titleMedium?.copyWith(
+                          color: p.ink,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Icon(Icons.arrow_forward_rounded, size: 20, color: p.primary),
-            ],
+                Icon(Icons.arrow_forward_rounded, size: 20, color: p.primary),
+              ],
+            ),
           ),
         ),
       ),
@@ -650,44 +669,53 @@ class _ExpressionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    return InkWell(
-      onTap: () => Routes.openExpression(context, item),
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      child: Container(
-        decoration: BoxDecoration(
-          border: showDivider
-              ? Border(
-                  bottom: BorderSide(color: p.lineSoft, width: AppStroke.hair),
-                )
-              : null,
-        ),
-        padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: <Widget>[
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(item.text.zh, style: context.tt.titleMedium),
-                  if (item.text.pinyin.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: 3),
-                    Text(
-                      item.text.pinyin,
-                      style: context.tt.bodySmall?.copyWith(
-                        color: p.inkMuted,
-                        letterSpacing: 0.2,
+    return AppHoverScale(
+      hoverScale: 1.008,
+      pressedScale: 0.994,
+      child: InkWell(
+        onTap: () => Routes.openExpression(context, item),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        focusColor: Colors.transparent,
+        hoverColor: fade(p.primary, 0.035),
+        splashColor: fade(p.primary, 0.08),
+        highlightColor: fade(p.primary, 0.05),
+        child: Container(
+          decoration: BoxDecoration(
+            border: showDivider
+                ? Border(
+                    bottom:
+                        BorderSide(color: p.lineSoft, width: AppStroke.hair),
+                  )
+                : null,
+          ),
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(item.text.zh, style: context.tt.titleMedium),
+                    if (item.text.pinyin.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: 3),
+                      Text(
+                        item.text.pinyin,
+                        style: context.tt.bodySmall?.copyWith(
+                          color: p.inkMuted,
+                          letterSpacing: 0.2,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpace.sm),
-            AppTag(label: item.level, dense: true),
-            const SizedBox(width: AppSpace.xxs),
-            Icon(Icons.chevron_right_rounded, size: 18, color: p.inkMuted),
-          ],
+              const SizedBox(width: AppSpace.sm),
+              AppTag(label: item.level, dense: true),
+              const SizedBox(width: AppSpace.xxs),
+              Icon(Icons.chevron_right_rounded, size: 18, color: p.inkMuted),
+            ],
+          ),
         ),
       ),
     );

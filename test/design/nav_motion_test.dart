@@ -63,7 +63,7 @@ void main() {
     await tester.pumpAndSettle();
     final double endX = tester.getCenter(highlight).dx;
     expect(endX, greaterThan(midX + 1));
-    expect(endX, closeTo(414 / 4 * 2.5, 0.6), reason: '高亮停在第三个导航项的中心');
+    expect(endX, closeTo(414 / 5 * 2.5, 0.6), reason: '高亮停在第三个导航项（闯关）的中心');
     expect(
       tester
           .widget<Opacity>(find.byKey(const ValueKey<String>('shell.pageFade')))
@@ -133,10 +133,10 @@ void main() {
     await tester.pumpAndSettle();
     final double endTop = tester.getTopLeft(highlight).dy;
     expect(endTop, greaterThan(midTop + 1));
-    expect(endTop - startTop, closeTo(104, 0.5),
-        reason: '第 3 项与第 1 项相差两个固定行高（48 + 4 间距）');
+    expect(endTop - startTop, closeTo(156, 0.5),
+        reason: '第 4 项与第 1 项相差三个固定行高（48 + 4 间距）');
 
-    const String surfaceKey = 'sideRail.surface.3';
+    const String surfaceKey = 'sideRail.surface.4';
     expect(_surfaceColor(tester, surfaceKey)?.a ?? 0, 0);
     final Offset target = tester.getCenter(
       find.descendant(of: rail, matching: find.text('我的')),

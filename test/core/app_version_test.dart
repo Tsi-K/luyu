@@ -26,12 +26,12 @@ void main() {
     expect(int.parse(match.group(2)!), greaterThan(0));
   });
 
-  test('0.9.1 导航动效、语音挑战评分与示范音暂停的版本为 0.9.1+37', () {
+  test('0.9.2 悬停缩放、Windows 暂停修复与五入口信息架构的版本为 0.9.2+38', () {
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(
-      RegExp(r'^version:\s*0\.9\.1\+37\s*$', multiLine: true).hasMatch(pubspec),
+      RegExp(r'^version:\s*0\.9\.2\+38\s*$', multiLine: true).hasMatch(pubspec),
       isTrue,
     );
-    expect(AppMeta.version, '0.9.1');
+    expect(AppMeta.version, '0.9.2');
   });
 }

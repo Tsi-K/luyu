@@ -1,27 +1,21 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_scope.dart';
-import '../../core/app_language.dart';
-import '../../core/level_guide.dart';
-import '../../core/router.dart';
-import '../../data/mock_data.dart';
 import '../../content/content_models.dart';
-import '../../content/guide_photo.dart';
-import '../../content/scene_photo.dart';
 import '../../content/content_scope.dart';
-import '../academy/academy_controller.dart';
-import '../academy/academy_models.dart';
-import '../shell/app_shell_navigation.dart';
+import '../../content/guide_photo.dart';
+import '../../core/app_language.dart';
+import '../../core/app_scope.dart';
+import '../../core/router.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_frame.dart';
-import '../../design/widgets/app_list_tile.dart';
-import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/placeholders.dart';
 import '../../design/widgets/section_header.dart';
-import 'learning_route.dart';
+import '../academy/academy_controller.dart';
+import '../shell/app_shell_navigation.dart';
 
-/// 首页：先给一句能马上用的中文，再沿着「学 → 练 → 用」的路线往下走。
+/// 首页 = 每日起点：只保留「今天说一句」「继续上次」和三条学习主线的入口，
+/// 不再把课程目录、口语训练、推荐列表、统计和岗位短句重复堆在一页里。
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -94,22 +88,24 @@ class HomePage extends StatelessWidget {
     }
   }
 
-  List<String> _preferredTopicsForRole(String roleId) {
-    switch (roleId) {
-      case 'guide':
-      case 'interpreter':
-        return <String>['pickup', 'taxi', 'directions', 'dining', 'shopping'];
-      case 'frontdesk':
-      case 'homestay':
-        return <String>['checkin', 'room', 'payment', 'time'];
-      case 'housekeeping':
-        return <String>['room', 'clinic', 'time', 'payment'];
-      case 'fnb':
-        return <String>['dining', 'food', 'shopping'];
-      case 'retail':
-        return <String>['shopping', 'payment', 'time', 'food'];
-      default:
-        return const <String>[];
+  void _openModule(BuildContext context, int tab) {
+    final ShellNavigationController? navigation =
+        ShellNavigationScope.maybeOf(context);
+    if (navigation != null) {
+      navigation.select(tab);
+      return;
+    }
+    // 脱离主框架的独立预览兜底：仍直达对应页面。
+    switch (tab) {
+      case 1:
+        Routes.openCourses(context);
+        break;
+      case 2:
+        Routes.openAcademy(context);
+        break;
+      case 3:
+        Routes.openProgressTab(context);
+        break;
     }
   }
 
@@ -118,45 +114,21 @@ class HomePage extends StatelessWidget {
     final AppPalette p = context.palette;
     final LearningController learning = context.learning;
     final ContentBundle content = ContentScope.of(context).bundle;
+    final AcademyController academy = context.academy;
 
     final GuideScript resumeScript = content.guide.scripts.first;
     final String roleId =
         context.account.account?.roleId.trim().isNotEmpty == true
             ? context.account.account!.roleId.trim()
             : context.settings.onboardingRoleId;
-    final String roleName =
-        MockData.roleById(roleId)?.name.of(context.language) ?? roleId;
-    final List<ExpressionGroup> roleGroups = content.expressions.groups
-        .where((ExpressionGroup g) => g.roleId == roleId)
-        .toList(growable: false)
-      ..sort((ExpressionGroup a, ExpressionGroup b) => a.order - b.order);
-    final List<ContentItem> roleItems = <ContentItem>[
-      for (final ExpressionGroup g in roleGroups)
-        ...g.items.toList(growable: false)
-          ..sort((ContentItem a, ContentItem b) => a.order - b.order),
-    ];
-    final int roleDone =
-        roleItems.where((ContentItem it) => learning.isItemDone(it.id)).length;
     final _TodayLine? todayLine = _pickTodayLine(content, learning, roleId);
-    final List<DialogueScene> recommended =
-        content.dialogue.scenes.toList(growable: false)
-          ..sort((DialogueScene a, DialogueScene b) {
-            final List<String> preferred = _preferredTopicsForRole(roleId);
-            final int ai = preferred.indexOf(a.topic);
-            final int bi = preferred.indexOf(b.topic);
-            final int ar = ai < 0 ? preferred.length : ai;
-            final int br = bi < 0 ? preferred.length : bi;
-            return ar != br ? ar - br : a.order - b.order;
-          });
-    final List<DialogueScene> recommendedScenes =
-        recommended.take(6).toList(growable: false);
-    final int doneScenes = content.dialogue.scenes
-        .where((DialogueScene s) => learning.isItemDone(s.id))
-        .length;
-
     final DateTime now = DateTime.now();
     final String dateLine =
         '${_weekdays[now.weekday - 1]} · ${now.month} 月 ${now.day} 日';
+    final int contentCount = content.expressions.itemCount +
+        content.guide.scripts.length +
+        content.dialogue.scenes.length +
+        content.oral.tasks.length;
 
     final Widget header = Row(
       children: <Widget>[
@@ -199,17 +171,7 @@ class HomePage extends StatelessWidget {
                 hoverColor: fade(p.primary, 0.12),
                 splashColor: fade(p.primary, 0.18),
                 highlightColor: fade(p.primary, 0.10),
-                onTap: () {
-                  // 首页头像就是「我的」入口：直接切到主框架第 4 个标签，
-                  // 由侧栏 / 底栏承载返回，不再额外推一层没有导航上下文的页面。
-                  final ShellNavigationController? navigation =
-                      ShellNavigationScope.maybeOf(context);
-                  if (navigation != null) {
-                    navigation.select(3);
-                  } else {
-                    Routes.openProfile(context);
-                  }
-                },
+                onTap: () => _openModule(context, 4),
                 child: AvatarMark(
                   initials: context.account.account?.name.characters
                           .take(2)
@@ -237,169 +199,62 @@ class HomePage extends StatelessWidget {
             groupTitle: todayLine.groupTitle,
           );
     final Widget resume = _ResumeCard(script: resumeScript);
-    final Widget shiftSection = _AcademyHomeCard(roleName: roleName);
-    final Widget roleSection = _RolePhrasesCard(
-      roleId: roleId,
-      roleName: roleName,
-      items: roleItems.take(2).toList(growable: false),
-      total: roleItems.length,
-      done: roleDone,
-    );
-    final Widget routeSection = Column(
+
+    final List<Widget> modules = <Widget>[
+      _HomeModuleCard(
+        key: const ValueKey<String>('home.module.courses'),
+        icon: Icons.menu_book_rounded,
+        color: p.primary,
+        title: context.t('home.module.courses.title'),
+        subtitle: context.t('home.module.courses.subtitle'),
+        meta: context.tn(
+          'home.module.courses.meta',
+          <String, String>{'n': '$contentCount'},
+        ),
+        onTap: () => _openModule(context, 1),
+      ),
+      const SizedBox(height: AppSpace.sm),
+      _HomeModuleCard(
+        key: const ValueKey<String>('home.module.academy'),
+        icon: Icons.explore_rounded,
+        color: p.accent,
+        title: context.t('home.module.academy.title'),
+        subtitle: context.t('home.module.academy.subtitle'),
+        meta: context.tn(
+          'home.module.academy.meta',
+          <String, String>{
+            'done': '${academy.dailyDoneCount}',
+            'due': '${academy.dueReviewCount()}',
+          },
+        ),
+        onTap: () => _openModule(context, 2),
+      ),
+      const SizedBox(height: AppSpace.sm),
+      _HomeModuleCard(
+        key: const ValueKey<String>('home.module.progress'),
+        icon: Icons.insights_rounded,
+        color: p.success,
+        title: context.t('home.module.progress.title'),
+        subtitle: context.t('home.module.progress.subtitle'),
+        meta: context.tn(
+          'home.module.progress.meta',
+          <String, String>{
+            'minutes': '${learning.totalMinutes}',
+            'days': '${learning.streakDays}',
+          },
+        ),
+        onTap: () => _openModule(context, 3),
+      ),
+    ];
+    final Widget modulesSection = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         SectionHeader(
-          kicker: context.t('home.route.kicker'),
-          title: context.t('home.route.title'),
-          subtitle: context.t('home.route.lead'),
+          kicker: context.t('home.modules.kicker'),
+          title: context.t('home.modules.title'),
+          subtitle: context.t('home.modules.lead'),
         ),
-        const LearningRoute(),
-      ],
-    );
-    final Widget practiceSection = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        SectionHeader(
-          title: context.t('practice.section'),
-          subtitle: '${learning.practisedCount} 条练过',
-        ),
-        AppCard(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.lg,
-            AppSpace.xs,
-            AppSpace.lg,
-            AppSpace.xs,
-          ),
-          child: Column(
-            children: <Widget>[
-              AppListTile(
-                title: context.t('practice.randomQa'),
-                subtitle: context.t('practice.randomQaHint'),
-                padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
-                showDivider: true,
-                leading: GuideThumb(id: 'gd.merdeka', size: 44, radius: 12),
-                trailing: Text(
-                  '${content.oral.byType('randomQa').length} 题',
-                  style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-                ),
-                onTap: () => Routes.openRandomQa(context),
-              ),
-              AppListTile(
-                title: context.t('practice.guide'),
-                subtitle: context.t('practice.guideHint'),
-                padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
-                showDivider: true,
-                leading: GuideThumb(id: 'gd.klcc', size: 44, radius: 12),
-                trailing: Text(
-                  '${content.oral.byType('guidePractice').length} 篇',
-                  style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-                ),
-                onTap: () => Routes.openGuidePractice(context),
-              ),
-              AppListTile(
-                title: context.t('practice.itinerary'),
-                subtitle: context.t('practice.itineraryHint'),
-                padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
-                leading: GuideThumb(id: 'gd.tanjungaru', size: 44, radius: 12),
-                trailing: Text(
-                  '${content.oral.byType('itinerary').length} 份',
-                  style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-                ),
-                onTap: () => Routes.openItinerary(context),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-    final Widget recommendSection = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        SectionHeader(
-          title: context.t('home.recommend'),
-          subtitle: context.t('board.dialogue.kicker'),
-          actionLabel: context.t('home.sceneCourses'),
-          onAction: () => Routes.openCourses(context),
-        ),
-        SizedBox(
-          height: 214,
-          child: ListView.separated(
-            key: const ValueKey<String>('home.recommendList'),
-            scrollDirection: Axis.horizontal,
-            // 推荐卡是横向滚动条，只能在自己的视口内裁切；此前 Clip.none 会
-            // 让卡片越过所在栏 / 页面边界，压到相邻内容上。
-            clipBehavior: Clip.hardEdge,
-            padding: const EdgeInsets.only(right: AppSpace.xs),
-            itemCount: recommendedScenes.length,
-            separatorBuilder: (BuildContext context, int index) =>
-                const SizedBox(width: AppSpace.md),
-            itemBuilder: (BuildContext context, int index) =>
-                _DialogueMiniCard(scene: recommendedScenes[index]),
-          ),
-        ),
-      ],
-    );
-    final Widget metricsSection = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        SectionHeader(
-          title: context.t('home.todayTask'),
-          kicker: context.t('common.today'),
-          subtitle: context.t('home.localOnly'),
-        ),
-        AppCard(
-          tone: AppCardTone.muted,
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.lg,
-            AppSpace.lg,
-            AppSpace.lg,
-            AppSpace.md,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Expanded(
-                    child: MetricBlock(
-                      value: '${learning.todayMinutes}',
-                      unit: '/ ${context.settings.dailyGoalMinutes}',
-                      label: context.t('home.todayMinutes'),
-                      color: p.primary,
-                    ),
-                  ),
-                  _MetricDivider(color: p.line),
-                  Expanded(
-                    child: MetricBlock(
-                      value: '${learning.weeklyMinutes}',
-                      unit: context.t('common.minutes'),
-                      label: context.t('home.weekGoal'),
-                      color: p.primary,
-                    ),
-                  ),
-                  _MetricDivider(color: p.line),
-                  Expanded(
-                    child: MetricBlock(
-                      value: '$doneScenes',
-                      unit: '/ ${content.dialogue.scenes.length}',
-                      label: context.t('progress.scenesDone'),
-                      color: p.clay,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpace.md),
-              Text(
-                context.t('home.recordHint'),
-                style: context.tt.labelSmall?.copyWith(
-                  color: p.inkMuted,
-                  height: 1.5,
-                ),
-              ),
-            ],
-          ),
-        ),
+        ...modules,
       ],
     );
 
@@ -424,19 +279,9 @@ class HomePage extends StatelessWidget {
                         todayBlock,
                         const SizedBox(height: AppSpace.section),
                       ],
-                      shiftSection,
+                      modulesSection,
                       const SizedBox(height: AppSpace.section),
                       resume,
-                      const SizedBox(height: AppSpace.section),
-                      roleSection,
-                      const SizedBox(height: AppSpace.section),
-                      routeSection,
-                      const SizedBox(height: AppSpace.section),
-                      practiceSection,
-                      const SizedBox(height: AppSpace.section),
-                      recommendSection,
-                      const SizedBox(height: AppSpace.section),
-                      metricsSection,
                     ],
                   );
                 }
@@ -444,7 +289,7 @@ class HomePage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Expanded(
-                      flex: 58,
+                      flex: 56,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
@@ -454,29 +299,14 @@ class HomePage extends StatelessWidget {
                             todayBlock,
                             const SizedBox(height: AppSpace.section),
                           ],
-                          shiftSection,
-                          const SizedBox(height: AppSpace.section),
                           resume,
-                          const SizedBox(height: AppSpace.section),
-                          routeSection,
                         ],
                       ),
                     ),
                     const SizedBox(width: AppSpace.x3l),
                     Expanded(
-                      flex: 42,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          roleSection,
-                          const SizedBox(height: AppSpace.section),
-                          metricsSection,
-                          const SizedBox(height: AppSpace.section),
-                          practiceSection,
-                          const SizedBox(height: AppSpace.section),
-                          recommendSection,
-                        ],
-                      ),
+                      flex: 44,
+                      child: modulesSection,
                     ),
                   ],
                 );
@@ -491,6 +321,90 @@ class HomePage extends StatelessWidget {
   }
 }
 
+/// 三条学习主线入口卡：每张都说明「这里能做什么」，点击切换对应一级标签。
+class _HomeModuleCard extends StatelessWidget {
+  const _HomeModuleCard({
+    super.key,
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.meta,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final String meta;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpace.lg),
+      onTap: onTap,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: fade(color, p.isDark ? 0.22 : 0.12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+            child: Icon(icon, size: 22, color: color),
+          ),
+          const SizedBox(width: AppSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  title,
+                  style: context.tt.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  subtitle,
+                  style: context.tt.bodySmall?.copyWith(
+                    color: p.inkSecondary,
+                    height: 1.55,
+                  ),
+                ),
+                const SizedBox(height: AppSpace.sm),
+                Text(
+                  meta,
+                  style: context.tt.labelSmall?.copyWith(
+                    color: p.inkMuted,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpace.sm),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(
+              Icons.arrow_forward_rounded,
+              size: 18,
+              color: p.inkMuted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _TodayLine {
   const _TodayLine({required this.item, required this.groupTitle});
 
@@ -499,115 +413,6 @@ class _TodayLine {
 }
 
 /// 岗位短句卡：只露出当前岗位最靠前的两句，点标题或句子分别进入列表/详情。
-class _RolePhrasesCard extends StatelessWidget {
-  const _RolePhrasesCard({
-    required this.roleId,
-    required this.roleName,
-    required this.items,
-    required this.total,
-    required this.done,
-  });
-
-  final String roleId;
-  final String roleName;
-  final List<ContentItem> items;
-  final int total;
-  final int done;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        SectionHeader(
-          kicker: context.t('home.rolePhrases.kicker'),
-          title: context.tn(
-            'home.rolePhrases.title',
-            <String, String>{'role': roleName},
-          ),
-          subtitle: context.t('home.rolePhrases.lead'),
-          actionLabel: context.t('home.rolePhrases.action'),
-          onAction: () => Routes.openRolePhrases(context, roleId: roleId),
-        ),
-        const SizedBox(height: AppSpace.sm),
-        AppCard(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.lg,
-            AppSpace.md,
-            AppSpace.lg,
-            AppSpace.sm,
-          ),
-          child: Column(
-            children: <Widget>[
-              for (int i = 0; i < items.length; i++)
-                AppListTile(
-                  leading: AppTileGlyph(
-                    icon: i == 0
-                        ? Icons.record_voice_over_outlined
-                        : Icons.volume_up_outlined,
-                    size: 40,
-                  ),
-                  title: items[i].text.zh,
-                  subtitle: items[i].text.pinyin.isEmpty
-                      ? null
-                      : items[i].text.pinyin,
-                  trailing: AppTag(
-                    label: levelShort(context, items[i].level),
-                    dense: true,
-                  ),
-                  showDivider: i < items.length - 1,
-                  onTap: () => Routes.openExpression(context, items[i]),
-                ),
-              const SizedBox(height: AppSpace.xs),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      context.tn(
-                        'rolePhrases.levelDone',
-                        <String, String>{'done': '$done', 'total': '$total'},
-                      ),
-                      style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpace.sm),
-                  TextButton(
-                    onPressed: () =>
-                        Routes.openRolePhrases(context, roleId: roleId),
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      minimumSize: const Size(44, 36),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: Text(context.t('rolePhrases.title')),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _MetricDivider extends StatelessWidget {
-  const _MetricDivider({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: AppStroke.hair,
-      height: 34,
-      margin: const EdgeInsets.symmetric(horizontal: AppSpace.xs),
-      color: color,
-    );
-  }
-}
-
 class _GreetingBlock extends StatelessWidget {
   const _GreetingBlock({
     required this.dateLine,
@@ -729,7 +534,7 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
       },
       child: AnimatedScale(
         key: const ValueKey<String>('home.todayCard'),
-        scale: _pressed ? 0.992 : (_hovered ? 1.004 : 1.0),
+        scale: _pressed ? 0.992 : (_hovered ? 1.012 : 1.0),
         duration: const Duration(milliseconds: 90),
         curve: Curves.easeOut,
         child: ClipRRect(
@@ -1119,454 +924,6 @@ class _ResumeCard extends StatelessWidget {
   }
 }
 
-/// 横向推荐卡：真实对话场景。
-class _DialogueMiniCard extends StatelessWidget {
-  const _DialogueMiniCard({required this.scene});
-
-  final DialogueScene scene;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    return SizedBox(
-      width: 224,
-      child: AppCard(
-        padding: EdgeInsets.zero,
-        clip: true,
-        onTap: () => Routes.openDialogue(context, scene),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            SizedBox(
-              height: 104,
-              width: double.infinity,
-              child: Stack(
-                fit: StackFit.expand,
-                children: <Widget>[
-                  ScenePhoto(
-                    topic: scene.topic,
-                    width: double.infinity,
-                    height: 104,
-                    gradient: true,
-                  ),
-                  Positioned(
-                    left: AppSpace.sm,
-                    top: AppSpace.sm,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpace.sm,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.42),
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                      ),
-                      child: Text(
-                        scene.level,
-                        style: context.tt.labelSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.md,
-                AppSpace.sm + 2,
-                AppSpace.md,
-                AppSpace.md,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    scene.title.zh,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.tt.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${scene.exchanges.length} 回合 · ${scene.level}',
-                    style:
-                        context.tt.bodySmall?.copyWith(color: p.inkSecondary),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// 首页的「南洋通关 · 阿游伴学」入口：深色票根卡。
-/// 整张卡直接进入当前推荐关卡；下方小按钮进入双线通关图（交班台）。
-class _AcademyHomeCard extends StatefulWidget {
-  const _AcademyHomeCard({required this.roleName});
-
-  final String roleName;
-
-  @override
-  State<_AcademyHomeCard> createState() => _AcademyHomeCardState();
-}
-
-class _AcademyHomeCardState extends State<_AcademyHomeCard> {
-  bool _hovered = false;
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final String roleName = widget.roleName;
-    final AppPalette p = context.palette;
-    return ListenableBuilder(
-      listenable: context.academy,
-      builder: (BuildContext context, Widget? child) {
-        final AcademyController academy = context.academy;
-        final JourneyNode? node = academy.recommendedNode;
-        final JourneyStage? stage = academy.nextStage;
-        final int due = academy.dueReviewCount();
-        final bool light = !p.isDark;
-        final Color bg1 = light ? p.ink : p.surfaceRaised;
-        final Color bg2 = light
-            ? Color.lerp(p.ink, p.primaryPressed, 0.55)!
-            : Color.lerp(p.surfaceRaised, p.primary, 0.18)!;
-        final Color fg = light ? p.inkInverse : p.ink;
-        final String headline =
-            node == null ? '把中文，练成现场的本事' : '下一站，${node.title}';
-        final String hook = node?.hook.isNotEmpty == true
-            ? node!.hook
-            : '两条地图线、情景角色扮演、文化桥与错题回炉，阿游陪你一句一句练。';
-        final String detail = node == null
-            ? '岗位线八关 · 地点线五站 · 零基础也能开始'
-            : '${node.subtitle} · ${node.place}';
-        final String action = node == null
-            ? '从第一关开始'
-            : (stage == null
-                ? '回访这一关'
-                : '${stage.kind.label} · ${stage.title} · 约 2 分钟');
-        return Listener(
-          onPointerDown: (_) {
-            if (!_pressed) {
-              setState(() => _pressed = true);
-            }
-          },
-          onPointerUp: (_) {
-            if (_pressed) {
-              setState(() => _pressed = false);
-            }
-          },
-          onPointerCancel: (_) {
-            if (_pressed) {
-              setState(() => _pressed = false);
-            }
-          },
-          child: AnimatedScale(
-            key: const ValueKey<String>('home.shiftCardScale'),
-            scale: _pressed ? 0.992 : (_hovered ? 1.003 : 1.0),
-            duration: const Duration(milliseconds: 90),
-            curve: Curves.easeOut,
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.xl),
-                boxShadow: AppShadow.of(context, level: 2),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.xl),
-                child: Material(
-                  color: Colors.transparent,
-                  child: Ink(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: <Color>[bg1, bg2],
-                      ),
-                    ),
-                    child: InkWell(
-                      key: const ValueKey<String>('home.shiftCard'),
-                      onTap: () {
-                        if (node != null && stage != null) {
-                          Routes.openStage(context, node, stage);
-                        } else if (node != null) {
-                          Routes.openJourneyNode(context, node);
-                        } else {
-                          Routes.openAcademy(context);
-                        }
-                      },
-                      onHover: (bool value) {
-                        if (_hovered != value) {
-                          setState(() => _hovered = value);
-                        }
-                      },
-                      onHighlightChanged: (bool value) {
-                        if (_pressed != value) {
-                          setState(() => _pressed = value);
-                        }
-                      },
-                      focusColor: Colors.transparent,
-                      hoverColor: fade(fg, 0.06),
-                      splashColor: fade(fg, 0.18),
-                      highlightColor: fade(fg, 0.09),
-                      child: Stack(
-                        children: <Widget>[
-                          Positioned(
-                            right: -34,
-                            top: -44,
-                            child: Container(
-                              width: 170,
-                              height: 170,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: fade(fg, 0.09),
-                                  width: 24,
-                                ),
-                              ),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.all(AppSpace.xl),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Wrap(
-                                  spacing: AppSpace.sm,
-                                  runSpacing: AppSpace.xs,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: <Widget>[
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 5,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: fade(p.accent, 0.22),
-                                        borderRadius: BorderRadius.circular(
-                                            AppRadius.pill),
-                                        border: Border.all(
-                                            color: fade(p.accent, 0.45)),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: <Widget>[
-                                          Icon(Icons.explore_rounded,
-                                              size: 14, color: p.accent),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            '南洋通关 · 阿游伴学',
-                                            style:
-                                                context.tt.labelSmall?.copyWith(
-                                              color: p.accent,
-                                              fontWeight: FontWeight.w700,
-                                              letterSpacing: 0.6,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Text(
-                                      '连续 ${academy.streakDays} 天 · ${academy.totalStars}★ · $roleName',
-                                      style: context.tt.labelSmall?.copyWith(
-                                        color: fade(fg, 0.78),
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: 0.3,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: AppSpace.lg),
-                                Text(
-                                  headline,
-                                  style: context.tt.displaySmall?.copyWith(
-                                    color: fg,
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.25,
-                                  ),
-                                ),
-                                const SizedBox(height: AppSpace.sm),
-                                Text(
-                                  hook,
-                                  style: context.tt.bodyLarge?.copyWith(
-                                    color: fade(fg, 0.9),
-                                    height: 1.6,
-                                  ),
-                                ),
-                                const SizedBox(height: AppSpace.sm),
-                                Text(
-                                  detail,
-                                  style: context.tt.bodySmall?.copyWith(
-                                    color: fade(fg, 0.72),
-                                    height: 1.6,
-                                  ),
-                                ),
-                                const SizedBox(height: AppSpace.lg),
-                                Row(
-                                  children: <Widget>[
-                                    Icon(
-                                      stage == null
-                                          ? Icons.auto_awesome_rounded
-                                          : Icons.play_circle_outline_rounded,
-                                      size: 18,
-                                      color: fade(fg, 0.8),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Expanded(
-                                      child: Text(
-                                        action,
-                                        style: context.tt.labelMedium?.copyWith(
-                                          color: fade(fg, 0.86),
-                                          fontWeight: FontWeight.w500,
-                                          height: 1.45,
-                                        ),
-                                      ),
-                                    ),
-                                    if (due > 0) ...<Widget>[
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 9, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: fade(p.accent, 0.2),
-                                          borderRadius: BorderRadius.circular(
-                                              AppRadius.pill),
-                                        ),
-                                        child: Text(
-                                          '到期回炉 $due 题',
-                                          style:
-                                              context.tt.labelSmall?.copyWith(
-                                            color: p.accent,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: AppSpace.sm),
-                                    ],
-                                    Container(
-                                      width: 36,
-                                      height: 36,
-                                      decoration: BoxDecoration(
-                                        color: fade(p.accent, 0.95),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        Icons.arrow_forward_rounded,
-                                        size: 19,
-                                        color: p.onAccent,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: AppSpace.md),
-                                Wrap(
-                                  spacing: AppSpace.sm,
-                                  runSpacing: AppSpace.sm,
-                                  children: <Widget>[
-                                    _homeChip(
-                                      context,
-                                      fg,
-                                      Icons.grid_view_rounded,
-                                      '打开双线通关图 · 八岗五站',
-                                      key: const ValueKey<String>(
-                                          'home.shiftDeskLink'),
-                                      onTap: () =>
-                                          Routes.openShiftDesk(context),
-                                    ),
-                                    _homeChip(
-                                      context,
-                                      fg,
-                                      Icons.auto_graph_rounded,
-                                      '学习总览与错题本',
-                                      key: const ValueKey<String>(
-                                          'home.academyOverview'),
-                                      onTap: () => Routes.openAcademy(context),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _homeChip(
-    BuildContext context,
-    Color fg,
-    IconData icon,
-    String label, {
-    required Key key,
-    required VoidCallback onTap,
-  }) {
-    return _TapPulse(
-      child: Semantics(
-        button: true,
-        label: label,
-        child: Material(
-          type: MaterialType.transparency,
-          child: Ink(
-            decoration: BoxDecoration(
-              color: fade(fg, 0.08),
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              border: Border.all(color: fade(fg, 0.2)),
-            ),
-            child: InkWell(
-              key: key,
-              onTap: onTap,
-              customBorder: const StadiumBorder(),
-              focusColor: Colors.transparent,
-              hoverColor: fade(fg, 0.10),
-              splashColor: fade(fg, 0.20),
-              highlightColor: fade(fg, 0.12),
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Icon(icon, size: 14, color: fade(fg, 0.9)),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        label,
-                        style: context.tt.labelSmall?.copyWith(
-                          color: fade(fg, 0.9),
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.3,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 2),
-                    Icon(Icons.chevron_right_rounded,
-                        size: 16, color: fade(fg, 0.85)),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 给按钮类点击区加一层即时的按压缩放：不依赖长按判定，鼠标 / 手指按下
-/// 的同一帧就能看到反馈；内部仍由 InkWell 负责涟漪与动作。
 class _TapPulse extends StatefulWidget {
   const _TapPulse({required this.child});
 

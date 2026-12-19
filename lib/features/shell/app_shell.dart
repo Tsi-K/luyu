@@ -7,13 +7,14 @@ import '../../design/widgets/app_chrome.dart';
 import '../academy/academy_home_page.dart';
 import '../assistant/ayou_assistant_controller.dart';
 import '../assistant/ayou_assistant_scope.dart';
+import '../courses/courses_page.dart';
 import '../home/home_page.dart';
 import '../profile/account_sheet.dart';
 import '../profile/profile_page.dart';
 import '../progress/progress_page.dart';
 import 'app_shell_navigation.dart';
 
-/// 主框架：四个一级页面用 IndexedStack 常驻，切换时保留滚动位置与状态。
+/// 主框架：五个一级页面用 IndexedStack 常驻，切换时保留滚动位置与状态。
 ///
 /// 宽屏的左侧栏由 Navigator 外侧的 `AppDesktopFrame` 常驻绘制，主框架只
 /// 负责正文；窄屏由本框架提供底部导航。
@@ -115,6 +116,7 @@ class _AppShellState extends State<AppShell> {
       index: _index,
       children: const <Widget>[
         HomePage(),
+        CoursesPage(embedded: true),
         AcademyHomePage(embedded: true),
         ProgressPage(embedded: true),
         ProfilePage(embedded: true),

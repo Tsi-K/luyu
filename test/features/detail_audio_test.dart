@@ -5,7 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:luyu/app.dart';
 import 'package:luyu/audio/audio_fake.dart';
 import 'package:luyu/design/widgets/playing_bars.dart';
+import 'package:luyu/design/widgets/app_chrome.dart';
+import 'package:luyu/design/widgets/app_side_rail.dart';
 import 'package:luyu/content/content_repository.dart';
+import 'package:luyu/features/courses/courses_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 详情页「听一遍」链路：点击句子 → 取 media.json 登记的 mp3 → 交给播放器。
@@ -45,13 +48,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// 首页用学习路线进入四个板块，不再并排铺四个入口。
+  /// 「课程」页用学习路线进入四个板块，不再把目录堆在首页。
   Future<void> openBoard(WidgetTester tester, String stepLabel) async {
+    final Finder nav = find.byType(AppSideRail).evaluate().isNotEmpty
+        ? find.byType(AppSideRail)
+        : find.byType(AppBottomNav);
+    await tester.tap(find.descendant(of: nav, matching: find.text('课程')));
+    await tester.pumpAndSettle();
     final Finder step = find.text(stepLabel);
     await tester.scrollUntilVisible(
       step,
       300,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find
+          .descendant(
+            of: find.byType(CoursesPage),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await tester.pumpAndSettle();
     await tester.tap(step);

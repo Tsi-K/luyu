@@ -4,6 +4,7 @@ import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
 import '../../core/router.dart';
 import '../../design/tokens.dart';
+import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/section_header.dart';
@@ -31,7 +32,6 @@ class AcademyHomePage extends StatelessWidget {
     final AppPalette p = context.palette;
     final AcademyController c = context.academy;
     final AyouAdvice advice = ayouAdvice(c);
-    final AyouReport report = ayouReport(c);
     return AcademyPageScaffold(
       title: academyText(context, '南洋通关', en: 'Route map', ms: 'Peta laluan'),
       eyebrow:
@@ -44,40 +44,12 @@ class AcademyHomePage extends StatelessWidget {
       ),
       maxWidth: 1040,
       embedded: embedded,
-      actions: <Widget>[
-        TextButton.icon(
-          key: const ValueKey<String>('academy.mapLink'),
-          onPressed: () => Routes.openShiftDesk(context),
-          icon: const Icon(Icons.map_outlined, size: 18),
-          label: Text(context.t('academy.map')),
-        ),
-      ],
       children: <Widget>[
         _HeroCard(controller: c, advice: advice),
         const SizedBox(height: AppSpace.xl),
         _DailyCard(controller: c),
         const SizedBox(height: AppSpace.x2l),
-        _JourneySection(
-          track: JourneyTrack.job,
-          title: academyText(context, '岗位线 · 八个现场',
-              en: 'Job track · 8 real scenarios',
-              ms: 'Laluan kerja · 8 situasi sebenar'),
-          subtitle: academyText(context, '从接机到应急，按真实服务流程闯关',
-              en: 'From airport pickup to emergencies, follow the real service flow',
-              ms: 'Dari jemputan lapangan terbang hingga kecemasan, ikut aliran perkhidmatan sebenar'),
-          controller: c,
-        ),
-        const SizedBox(height: AppSpace.x2l),
-        _JourneySection(
-          track: JourneyTrack.place,
-          title: academyText(context, '地点线 · 五座目的地',
-              en: 'Places track · 5 destinations',
-              ms: 'Laluan destinasi · 5 destinasi'),
-          subtitle: academyText(context, '把语言放回在地文化里，一站一站走',
-              en: 'Learn the language through local culture, one stop at a time',
-              ms: 'Pelajari bahasa melalui budaya tempatan, satu perhentian demi satu'),
-          controller: c,
-        ),
+        _MapOverviewCard(controller: c),
         const SizedBox(height: AppSpace.x2l),
         SectionHeader(
           title: academyText(context, '更多练法',
@@ -185,9 +157,6 @@ class AcademyHomePage extends StatelessWidget {
           },
         ),
         const SizedBox(height: AppSpace.x2l),
-        _BadgeSection(controller: c),
-        const SizedBox(height: AppSpace.x2l),
-        _ReportCard(report: report),
         const SizedBox(height: AppSpace.xl),
         _LegacyHandoverLink(),
       ],
@@ -562,175 +531,191 @@ class _DailyRow extends StatelessWidget {
   }
 }
 
-class _JourneySection extends StatelessWidget {
-  const _JourneySection({
-    required this.track,
-    required this.title,
-    required this.subtitle,
-    required this.controller,
-  });
+/// 双线通关图的摘要入口：只显示两条线的进度与下一站，具体选站、看提示
+/// 和进入关卡统一在 [ShiftDeskPage]（双线通关图）完成，不再重复铺 13 张节点卡。
+class _MapOverviewCard extends StatelessWidget {
+  const _MapOverviewCard({required this.controller});
 
-  final JourneyTrack track;
-  final String title;
-  final String subtitle;
   final AcademyController controller;
+
+  JourneyNode? _nextNode(List<JourneyNode> nodes) {
+    for (final JourneyNode node in nodes) {
+      if (!controller.isNodeCleared(node)) {
+        return node;
+      }
+    }
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    final List<JourneyNode> nodes = controller.nodesInTrack(track);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        SectionHeader(title: title, subtitle: subtitle),
-        const SizedBox(height: AppSpace.sm),
-        for (int i = 0; i < nodes.length; i++) ...<Widget>[
-          _NodeCard(
-            node: nodes[i],
-            index: i + 1,
-            unlocked: controller.isNodeUnlocked(nodes[i]),
-            stars: controller.starsInNode(nodes[i]),
-            maxStars: controller.maxStarsInNode(nodes[i]),
-            cleared: controller.isNodeCleared(nodes[i]),
-          ),
-          if (i < nodes.length - 1)
-            Padding(
-              padding: const EdgeInsets.only(left: 28),
-              child: Container(
-                width: 2,
-                height: 14,
-                color: fade(p.line, 0.9),
+    final int jobCleared = kJobNodes.where(controller.isNodeCleared).length;
+    final int placeCleared = kPlaceNodes.where(controller.isNodeCleared).length;
+    final JourneyNode? nextJob = _nextNode(kJobNodes);
+    final JourneyNode? nextPlace = _nextNode(kPlaceNodes);
+    return AppCard(
+      key: const ValueKey<String>('academy.mapOverview'),
+      padding: const EdgeInsets.all(AppSpace.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              AcademyIconBadge(
+                icon: Icons.route_rounded,
+                color: p.primary,
+                size: 42,
               ),
+              const SizedBox(width: AppSpace.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      academyText(
+                        context,
+                        '双线通关图',
+                        en: 'Dual-track route map',
+                        ms: 'Peta laluan dua landasan',
+                      ),
+                      style: context.tt.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      academyText(
+                        context,
+                        '两条路线、十三站：先选一站，再按该站步骤闯关。',
+                        en: 'Two lines, 13 stops: pick one stop, then clear its stages.',
+                        ms: 'Dua laluan, 13 perhentian: pilih satu, kemudian selesaikan peringkatnya.',
+                      ),
+                      style: context.tt.labelSmall?.copyWith(
+                        color: p.inkMuted,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.md),
+          _MapTrackLine(
+            icon: Icons.work_outline_rounded,
+            color: p.primary,
+            title: academyText(context, '岗位线 · 八个现场',
+                en: 'Job track · 8 real scenarios',
+                ms: 'Laluan kerja · 8 situasi sebenar'),
+            progress: '$jobCleared/${kJobNodes.length} 站',
+            nextLabel: nextJob == null
+                ? academyText(context, '整条岗位线已通关',
+                    en: 'All job-track stops cleared',
+                    ms: 'Semua perhentian laluan kerja selesai')
+                : academyText(
+                    context,
+                    '下一站：${journeyNodeTitle(nextJob, context.language)}',
+                    en: 'Next: ${journeyNodeTitle(nextJob, context.language)}',
+                    ms: 'Seterusnya: ${journeyNodeTitle(nextJob, context.language)}',
+                  ),
+          ),
+          const SizedBox(height: AppSpace.sm),
+          _MapTrackLine(
+            icon: Icons.location_city_rounded,
+            color: p.clay,
+            title: academyText(context, '地点线 · 五座目的地',
+                en: 'Places track · 5 destinations',
+                ms: 'Laluan destinasi · 5 destinasi'),
+            progress: '$placeCleared/${kPlaceNodes.length} 站',
+            nextLabel: nextPlace == null
+                ? academyText(context, '整条地点线已通关',
+                    en: 'All destination stops cleared',
+                    ms: 'Semua perhentian destinasi selesai')
+                : academyText(
+                    context,
+                    '下一站：${journeyNodeTitle(nextPlace, context.language)}',
+                    en: 'Next: ${journeyNodeTitle(nextPlace, context.language)}',
+                    ms: 'Seterusnya: ${journeyNodeTitle(nextPlace, context.language)}',
+                  ),
+          ),
+          const SizedBox(height: AppSpace.md),
+          AppButton(
+            key: const ValueKey<String>('academy.mapLink'),
+            label: academyText(
+              context,
+              '打开双线通关图',
+              en: 'Open dual-track map',
+              ms: 'Buka peta dua laluan',
             ),
+            icon: Icons.map_outlined,
+            trailingIcon: Icons.arrow_forward_rounded,
+            expand: true,
+            onPressed: () => Routes.openShiftDesk(context),
+          ),
         ],
-      ],
+      ),
     );
   }
 }
 
-class _NodeCard extends StatelessWidget {
-  const _NodeCard({
-    required this.node,
-    required this.index,
-    required this.unlocked,
-    required this.stars,
-    required this.maxStars,
-    required this.cleared,
+class _MapTrackLine extends StatelessWidget {
+  const _MapTrackLine({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.progress,
+    required this.nextLabel,
   });
 
-  final JourneyNode node;
-  final int index;
-  final bool unlocked;
-  final int stars;
-  final int maxStars;
-  final bool cleared;
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String progress;
+  final String nextLabel;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    final Color accent = academyAccent(p, node.accentIndex);
-    return Opacity(
-      opacity: unlocked ? 1 : 0.58,
-      child: AcademyPanel(
-        keyValue: 'academy.node.${node.id}',
-        padding: const EdgeInsets.all(AppSpace.md),
-        tone: cleared ? AppCardTone.primary : AppCardTone.surface,
-        onTap: () {
-          if (unlocked) {
-            Routes.openJourneyNode(context, node);
-          } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(academyText(
-                  context,
-                  '先通过上一关，下一站就会为你打开。',
-                  en: 'Clear the previous stage to unlock this one.',
-                  ms: 'Selesaikan peringkat sebelum ini untuk membukanya.',
-                )),
-              ),
-            );
-          }
-        },
-        child: Row(
-          children: <Widget>[
-            SizedBox(
-              width: 30,
-              child: Text(
-                index.toString().padLeft(2, '0'),
-                style: context.tt.labelMedium?.copyWith(
-                  color: p.inkMuted,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            AcademyIconBadge(
-              icon: unlocked ? journeyIcon(node.iconKey) : Icons.lock_rounded,
-              color: accent,
-              size: 46,
-            ),
-            const SizedBox(width: AppSpace.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Wrap(
-                    spacing: AppSpace.sm,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: <Widget>[
-                      Text(journeyNodeTitle(node, context.language),
-                          style: context.tt.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w700)),
-                      if (cleared)
-                        AcademyTag(
-                            academyText(context, '已通关',
-                                en: 'Cleared', ms: 'Selesai'),
-                            tone: AppTagTone.success,
-                            icon: Icons.verified_rounded)
-                      else if (unlocked)
-                        AcademyTag(
-                            journeyStageKindLabel(
-                                node.stages.first.kind, context.language),
-                            tone: AppTagTone.neutral),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${node.place} · ${node.role}',
-                    style:
-                        context.tt.bodySmall?.copyWith(color: p.inkSecondary),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    node.subtitle,
-                    style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpace.sm),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+    return Container(
+      padding: const EdgeInsets.all(AppSpace.md),
+      decoration: BoxDecoration(
+        color: p.surfaceMuted,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(icon, size: 19, color: color),
+          const SizedBox(width: AppSpace.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                StarRow(
-                    stars: stars, max: maxStars > 3 ? 3 : maxStars, size: 15),
+                Text(
+                  title,
+                  style: context.tt.labelMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
                 const SizedBox(height: 2),
                 Text(
-                  '$stars/$maxStars',
-                  style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-                ),
-                const SizedBox(height: 2),
-                Icon(
-                  unlocked
-                      ? Icons.chevron_right_rounded
-                      : Icons.lock_outline_rounded,
-                  color: p.inkMuted,
-                  size: 20,
+                  nextLabel,
+                  style: context.tt.labelSmall?.copyWith(
+                    color: p.inkMuted,
+                    height: 1.45,
+                  ),
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+          const SizedBox(width: AppSpace.sm),
+          Text(
+            progress,
+            style: context.tt.labelMedium?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -791,164 +776,6 @@ class _FeatureCard extends StatelessWidget {
                   ?.copyWith(color: p.inkSecondary, height: 1.55)),
         ],
       ),
-    );
-  }
-}
-
-class _BadgeSection extends StatelessWidget {
-  const _BadgeSection({required this.controller});
-  final AcademyController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    final Set<String> earned = controller.earnedBadgeIds.toSet();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        SectionHeader(
-          title: academyText(context, '徽章册',
-              en: 'Badge collection', ms: 'Koleksi lencana'),
-          kicker: academyText(context, '成长印记',
-              en: 'Proof of growth', ms: 'Tanda perkembangan'),
-          subtitle: academyText(
-            context,
-            '已获得 ${earned.length}/${kAcademyBadges.length} 枚 · 每一枚都对应一种真实能力',
-            en: '${earned.length}/${kAcademyBadges.length} earned · each badge maps to a real skill',
-            ms: '${earned.length}/${kAcademyBadges.length} diperoleh · setiap lencana mewakili kemahiran sebenar',
-          ),
-        ),
-        const SizedBox(height: AppSpace.sm),
-        Wrap(
-          spacing: AppSpace.sm,
-          runSpacing: AppSpace.sm,
-          children: <Widget>[
-            for (final AcademyBadge b in kAcademyBadges)
-              Container(
-                key: ValueKey<String>('academy.badge.${b.id}'),
-                width: 150,
-                padding: const EdgeInsets.all(AppSpace.md),
-                decoration: BoxDecoration(
-                  color: earned.contains(b.id) ? p.primarySoft : p.surfaceMuted,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  border: Border.all(
-                    color: earned.contains(b.id)
-                        ? fade(p.primary, 0.3)
-                        : Colors.transparent,
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Icon(
-                      earned.contains(b.id)
-                          ? Icons.military_tech_rounded
-                          : Icons.lock_outline_rounded,
-                      size: 22,
-                      color: earned.contains(b.id) ? p.primary : p.inkMuted,
-                    ),
-                    const SizedBox(height: AppSpace.xs),
-                    Text(b.title,
-                        style: context.tt.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: earned.contains(b.id) ? p.ink : p.inkMuted,
-                        )),
-                    const SizedBox(height: 2),
-                    Text(b.description,
-                        style: context.tt.labelSmall?.copyWith(
-                          color: p.inkMuted,
-                          height: 1.45,
-                        )),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _ReportCard extends StatelessWidget {
-  const _ReportCard({required this.report});
-  final AyouReport report;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    return AcademyPanel(
-      tone: AppCardTone.muted,
-      keyValue: 'academy.reportCard',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Icon(Icons.insights_rounded, size: 20, color: p.primary),
-              const SizedBox(width: AppSpace.sm),
-              Text(
-                  academyText(context, '阿游的学习报告',
-                      en: "Ayou's learning report",
-                      ms: 'Laporan pembelajaran Ayou'),
-                  style: context.tt.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700)),
-            ],
-          ),
-          const SizedBox(height: AppSpace.md),
-          Wrap(
-            spacing: AppSpace.xl,
-            runSpacing: AppSpace.md,
-            children: <Widget>[
-              _MiniMetric(
-                  value: '${report.clearedStages}',
-                  label: academyText(context, '已过小关',
-                      en: 'Stages cleared', ms: 'Peringkat selesai')),
-              _MiniMetric(
-                  value: '${report.speakingStars}★',
-                  label: academyText(context, '语音挑战星数',
-                      en: 'Voice stars', ms: 'Bintang bertutur')),
-              _MiniMetric(
-                  value: '${report.rolePlayCleared}',
-                  label: academyText(context, '角色扮演通关',
-                      en: 'Role plays cleared', ms: 'Main peranan selesai')),
-              _MiniMetric(
-                  value: '${report.cultureCorrect}',
-                  label: academyText(context, '文化桥答对',
-                      en: 'Culture correct', ms: 'Budaya betul')),
-              _MiniMetric(
-                  value: '${report.reviewSessions}',
-                  label: academyText(context, '回炉答对',
-                      en: 'Reviews correct', ms: 'Ulang kaji betul')),
-            ],
-          ),
-          const SizedBox(height: AppSpace.md),
-          Text(report.suggestion,
-              style: context.tt.bodySmall
-                  ?.copyWith(height: 1.6, color: p.inkSecondary)),
-        ],
-      ),
-    );
-  }
-}
-
-class _MiniMetric extends StatelessWidget {
-  const _MiniMetric({required this.value, required this.label});
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Text(value,
-            style:
-                context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-        Text(label,
-            style: context.tt.labelSmall
-                ?.copyWith(color: context.palette.inkMuted)),
-      ],
     );
   }
 }

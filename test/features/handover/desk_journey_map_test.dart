@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luyu/app.dart';
 import 'package:luyu/content/content_repository.dart';
+import 'package:luyu/design/widgets/app_chrome.dart';
+import 'package:luyu/design/widgets/app_side_rail.dart';
 import 'package:luyu/features/academy/academy_catalog.dart';
+import 'package:luyu/features/academy/academy_home_page.dart';
 import 'package:luyu/features/academy/academy_models.dart';
 import 'package:luyu/features/academy/culture_bridge_page.dart';
 import 'package:luyu/features/academy/journey_node_page.dart';
@@ -13,7 +16,6 @@ import 'package:luyu/features/academy/review_page.dart';
 import 'package:luyu/features/handover/culture_bridge_catalog.dart';
 import 'package:luyu/features/handover/ayou_companion.dart';
 import 'package:luyu/features/handover/shift_desk_page.dart';
-import 'package:luyu/features/home/home_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _guideAccount =
@@ -43,13 +45,24 @@ Future<void> _openDesk(
   await tester.pumpWidget(_app());
   await tester.pumpAndSettle();
 
-  final Finder homeScroll = find
-      .descendant(of: find.byType(HomePage), matching: find.byType(Scrollable))
+  final Finder rail = find.byType(AppSideRail);
+  final Finder nav =
+      rail.evaluate().isNotEmpty ? rail : find.byType(AppBottomNav);
+  await tester.tap(find.descendant(of: nav, matching: find.text('闯关')));
+  await tester.pumpAndSettle();
+  final Finder academyScroll = find
+      .descendant(
+        of: find.byType(AcademyHomePage),
+        matching: find.byType(Scrollable),
+      )
       .first;
-  final Finder deskLink =
-      find.byKey(const ValueKey<String>('home.shiftDeskLink'));
-  await tester.scrollUntilVisible(deskLink, 240,
-      scrollable: homeScroll, maxScrolls: 80);
+  final Finder deskLink = find.byKey(const ValueKey<String>('academy.mapLink'));
+  await tester.scrollUntilVisible(
+    deskLink,
+    240,
+    scrollable: academyScroll,
+    maxScrolls: 80,
+  );
   await tester.pumpAndSettle();
   await tester.tap(deskLink);
   await tester.pumpAndSettle();

@@ -572,6 +572,8 @@ class _ListenButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.pill),
         child: AnimatedContainer(
           duration: AppMotion.base,
+          constraints: const BoxConstraints(minWidth: 104),
+          alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpace.md,
             vertical: AppSpace.xs,
@@ -714,80 +716,85 @@ class _SentenceList extends StatelessWidget {
                     onTap: toggle,
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                     child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(vertical: AppSpace.md),
-                    decoration: BoxDecoration(
-                      border: i < sentences.length - 1
-                          ? Border(
-                              bottom: BorderSide(
-                                color: p.lineSoft,
-                                width: AppStroke.hair,
+                      padding:
+                          const EdgeInsets.symmetric(vertical: AppSpace.md),
+                      decoration: BoxDecoration(
+                        border: i < sentences.length - 1
+                            ? Border(
+                                bottom: BorderSide(
+                                  color: p.lineSoft,
+                                  width: AppStroke.hair,
+                                ),
+                              )
+                            : null,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: Text(
+                              '${i + 1}'.padLeft(2, '0'),
+                              style: context.tt.labelSmall?.copyWith(
+                                color: p.inkMuted,
+                                letterSpacing: 1.0,
                               ),
-                            )
-                          : null,
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Padding(
-                          padding: const EdgeInsets.only(top: 3),
-                          child: Text(
-                            '${i + 1}'.padLeft(2, '0'),
-                            style: context.tt.labelSmall?.copyWith(
-                              color: p.inkMuted,
-                              letterSpacing: 1.0,
                             ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpace.sm),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(
-                                sentences[i].text.zh,
-                                style: context.tt.bodyLarge
-                                    ?.copyWith(height: 1.6),
-                              ),
-                              if (context.settings.showPinyin &&
-                                  sentences[i].text.pinyin
-                                      .isNotEmpty) ...<Widget>[
-                                const SizedBox(height: 3),
+                          const SizedBox(width: AppSpace.sm),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
                                 Text(
-                                  sentences[i].text.pinyin,
-                                  style: context.tt.bodySmall?.copyWith(
-                                    color: p.inkMuted,
-                                  ),
+                                  sentences[i].text.zh,
+                                  style: context.tt.bodyLarge
+                                      ?.copyWith(height: 1.6),
                                 ),
-                              ],
-                              if (sentences[i].text.en.isNotEmpty) ...<Widget>[
-                                const SizedBox(height: 3),
-                                Text(
-                                  sentences[i].text.en,
-                                  style: context.tt.bodySmall?.copyWith(
-                                    color: p.inkSecondary,
-                                    height: 1.5,
+                                if (context.settings.showPinyin &&
+                                    sentences[i]
+                                        .text
+                                        .pinyin
+                                        .isNotEmpty) ...<Widget>[
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    sentences[i].text.pinyin,
+                                    style: context.tt.bodySmall?.copyWith(
+                                      color: p.inkMuted,
+                                    ),
                                   ),
-                                ),
+                                ],
+                                if (sentences[i]
+                                    .text
+                                    .en
+                                    .isNotEmpty) ...<Widget>[
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    sentences[i].text.en,
+                                    style: context.tt.bodySmall?.copyWith(
+                                      color: p.inkSecondary,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ],
                               ],
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(left: AppSpace.xs),
-                          child: AnimatedSwitcher(
-                            duration: AppMotion.fast,
-                            child: SpeechPlaybackStateIcon(
-                              key: ValueKey<SpeechPlaybackVisual>(visual),
-                              visual: visual,
-                              size: 18,
-                              color: active ? p.primary : p.inkMuted,
-                              idleIcon: Icons.volume_up_outlined,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                          Padding(
+                            padding: const EdgeInsets.only(left: AppSpace.xs),
+                            child: AnimatedSwitcher(
+                              duration: AppMotion.fast,
+                              child: SpeechPlaybackStateIcon(
+                                key: ValueKey<SpeechPlaybackVisual>(visual),
+                                visual: visual,
+                                size: 18,
+                                color: active ? p.primary : p.inkMuted,
+                                idleIcon: Icons.volume_up_outlined,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 );
@@ -1066,104 +1073,105 @@ class _Bubble extends StatelessWidget {
                 onTap: onTap,
                 behavior: HitTestBehavior.opaque,
                 child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: maxWidth),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment:
-                      isAsk ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-                  children: <Widget>[
-                    if (first)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpace.xxs),
-                        child: Text(
-                          isAsk
-                              ? context.t('detail.question')
-                              : context.t('detail.answer'),
-                          style: context.tt.labelSmall?.copyWith(
-                            color: p.inkMuted,
-                            letterSpacing: 1.2,
+                  constraints: BoxConstraints(maxWidth: maxWidth),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: isAsk
+                        ? CrossAxisAlignment.start
+                        : CrossAxisAlignment.end,
+                    children: <Widget>[
+                      if (first)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpace.xxs),
+                          child: Text(
+                            isAsk
+                                ? context.t('detail.question')
+                                : context.t('detail.answer'),
+                            style: context.tt.labelSmall?.copyWith(
+                              color: p.inkMuted,
+                              letterSpacing: 1.2,
+                            ),
                           ),
                         ),
-                      ),
-                    Container(
-                      key: bubbleKey,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpace.lg,
-                        vertical: AppSpace.md,
-                      ),
-                      decoration: BoxDecoration(
-                        color: bg,
-                        borderRadius: BorderRadius.only(
-                          topLeft: const Radius.circular(AppRadius.md),
-                          topRight: const Radius.circular(AppRadius.md),
-                          bottomLeft: Radius.circular(
-                              isAsk ? AppRadius.xs : AppRadius.md),
-                          bottomRight: Radius.circular(
-                              isAsk ? AppRadius.md : AppRadius.xs),
+                      Container(
+                        key: bubbleKey,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpace.lg,
+                          vertical: AppSpace.md,
                         ),
-                      ),
-                      // 无论气泡靠左还是靠右，内部正文、拼音、译文统一左对齐，
-                      // 多行中文/英文的左缘才有稳定基线，不会排成右齐参差块。
-                      // 右侧小喇叭是「点气泡可听」的显式提示，播放中换成声波。
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Flexible(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  text,
-                                  textAlign: TextAlign.start,
-                                  style: context.tt.bodyLarge?.copyWith(
-                                    color: fg,
-                                    height: 1.55,
-                                  ),
-                                ),
-                                if (pinyin.isNotEmpty) ...<Widget>[
-                                  const SizedBox(height: 3),
+                        decoration: BoxDecoration(
+                          color: bg,
+                          borderRadius: BorderRadius.only(
+                            topLeft: const Radius.circular(AppRadius.md),
+                            topRight: const Radius.circular(AppRadius.md),
+                            bottomLeft: Radius.circular(
+                                isAsk ? AppRadius.xs : AppRadius.md),
+                            bottomRight: Radius.circular(
+                                isAsk ? AppRadius.md : AppRadius.xs),
+                          ),
+                        ),
+                        // 无论气泡靠左还是靠右，内部正文、拼音、译文统一左对齐，
+                        // 多行中文/英文的左缘才有稳定基线，不会排成右齐参差块。
+                        // 右侧小喇叭是「点气泡可听」的显式提示，播放中换成声波。
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Flexible(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
                                   Text(
-                                    pinyin,
+                                    text,
                                     textAlign: TextAlign.start,
-                                    style: context.tt.bodySmall
-                                        ?.copyWith(color: p.inkMuted),
-                                  ),
-                                ],
-                                if (en.isNotEmpty) ...<Widget>[
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    en,
-                                    textAlign: TextAlign.start,
-                                    style: context.tt.bodySmall?.copyWith(
-                                      color: isAsk ? p.inkSecondary : p.ink,
-                                      height: 1.5,
+                                    style: context.tt.bodyLarge?.copyWith(
+                                      color: fg,
+                                      height: 1.55,
                                     ),
                                   ),
+                                  if (pinyin.isNotEmpty) ...<Widget>[
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      pinyin,
+                                      textAlign: TextAlign.start,
+                                      style: context.tt.bodySmall
+                                          ?.copyWith(color: p.inkMuted),
+                                    ),
+                                  ],
+                                  if (en.isNotEmpty) ...<Widget>[
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      en,
+                                      textAlign: TextAlign.start,
+                                      style: context.tt.bodySmall?.copyWith(
+                                        color: isAsk ? p.inkSecondary : p.ink,
+                                        height: 1.5,
+                                      ),
+                                    ),
+                                  ],
                                 ],
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: AppSpace.sm),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 3),
-                            child: AnimatedSwitcher(
-                              duration: AppMotion.fast,
-                              child: SpeechPlaybackStateIcon(
-                                key: ValueKey<SpeechPlaybackVisual>(visual),
-                                visual: visual,
-                                size: 16,
-                                color: active
-                                    ? (isAsk ? p.primary : p.ink)
-                                    : (isAsk ? p.inkMuted : p.primary),
                               ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: AppSpace.sm),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 3),
+                              child: AnimatedSwitcher(
+                                duration: AppMotion.fast,
+                                child: SpeechPlaybackStateIcon(
+                                  key: ValueKey<SpeechPlaybackVisual>(visual),
+                                  visual: visual,
+                                  size: 16,
+                                  color: active
+                                      ? (isAsk ? p.primary : p.ink)
+                                      : (isAsk ? p.inkMuted : p.primary),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
                 ),
               ),
             ),

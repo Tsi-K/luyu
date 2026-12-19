@@ -33,7 +33,7 @@ String _text(BuildContext context, String zh, String en, String ms) {
   }
 }
 
-/// 交班台 = 南洋中文通关图：八岗一条线，五城一条线，每次只接一站。
+/// 双线通关图（路由仍沿用 desk 名称）：八岗一条线，五城一条线，每次只接一站。
 ///
 /// 本页只负责「选站 → 看当前站 → 进入闯关」和随行的阿游／文化桥／回炉入口。
 /// 十三站的真实目录、六阶段（地点线五阶段）内容、星级、解锁、错题排期都在
@@ -158,15 +158,15 @@ class _ShiftDeskPageState extends State<ShiftDeskPage> {
                 Column(
                   children: <Widget>[
                     AppTopBar(
-                      eyebrow: _text(context, '值班图 · HANDOVER MAP',
-                          'HANDOVER MAP', 'PETA SYIF'),
-                      title: _text(
-                          context, '交班台', 'Handover desk', 'Meja serahan'),
+                      eyebrow: _text(context, '南洋通关 · ROUTE MAP',
+                          'NANYANG PASS · ROUTE MAP', 'LALUAN NANYANG · PETA'),
+                      title: _text(context, '双线通关图', 'Dual-track map',
+                          'Peta dua laluan'),
                       subtitle: _text(
                         context,
-                        '选一站，接一班，把话交清楚',
-                        'Pick a stop, take a shift, hand over clearly',
-                        'Pilih perhentian, ambil syif, serah dengan jelas',
+                        '岗位线八站 × 地点线五城，选一站再逐关练',
+                        '8 job stops × 5 city stops — pick one, then clear its stages',
+                        '8 perhentian kerja × 5 bandar — pilih satu, kemudian selesaikan peringkatnya',
                       ),
                       back: true,
                       border: false,
@@ -349,7 +349,7 @@ class _DeskHeading extends StatelessWidget {
               Text(
                 _text(
                   context,
-                  '八岗 · 五城 · 每次只接一站',
+                  '八岗 · 五城 · 每次专注一站',
                   '8 roles · 5 cities · one stop at a time',
                   '8 peranan · 5 bandar · satu perhentian setiap kali',
                 ),
@@ -1532,7 +1532,7 @@ class _CultureBridgeSheet extends StatelessWidget {
                 child: AppButton(
                   key: const ValueKey<String>('culture.close'),
                   label: _text(
-                      context, '收好，回值班图', 'Back to the map', 'Kembali ke peta'),
+                      context, '收好，回通关图', 'Back to the map', 'Kembali ke peta'),
                   variant: AppButtonVariant.ghost,
                   onPressed: () => Navigator.of(context).pop(),
                 ),

@@ -68,8 +68,8 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
 
   // 导航
   'nav.home': <String>['首页', 'Home', 'Utama'],
-  'nav.courses': <String>['场景课', 'Scenes', 'Senario'],
-  'nav.academy': <String>['通关', 'Journey', 'Misi'],
+  'nav.courses': <String>['课程', 'Courses', 'Kursus'],
+  'nav.academy': <String>['闯关', 'Challenges', 'Cabaran'],
   'nav.progress': <String>['进度', 'Progress', 'Kemajuan'],
   'nav.profile': <String>['我的', 'Me', 'Saya'],
   'nav.railLabel': <String>['学习空间', 'Workspace', 'Ruang belajar'],
@@ -226,6 +226,68 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     '{done}/{total} siap'
   ],
 
+  // 首页 → 三大功能模块入口
+  'home.modules.kicker': <String>[
+    '功能地图',
+    'How the app fits together',
+    'Peta fungsi',
+  ],
+  'home.modules.title': <String>[
+    '三条主线，各管一件事',
+    'Three areas, one job each',
+    'Tiga bahagian, satu tugas masing-masing',
+  ],
+  'home.modules.lead': <String>[
+    '学内容去「课程」，闯关练去「闯关」，看成长去「进度」。',
+    'Learn in Courses, practise in Challenges, track growth in Progress.',
+    'Belajar di Kursus, berlatih di Cabaran, pantau kemajuan di Kemajuan.',
+  ],
+  'home.module.courses.title': <String>[
+    '课程 · 系统学内容',
+    'Courses · Learn the material',
+    'Kursus · Pelajari kandungan',
+  ],
+  'home.module.courses.subtitle': <String>[
+    '常用表达、导览讲解、情景对话、口语训练，以及可筛选的情景课。',
+    'Everyday expressions, guided narration, situational dialogues, speaking tasks and filterable scene lessons.',
+    'Ungkapan harian, naratif pemandu, dialog situasi, latihan lisan dan pelajaran senario yang boleh ditapis.',
+  ],
+  'home.module.academy.title': <String>[
+    '闯关 · 带着任务练',
+    'Challenges · Practise with goals',
+    'Cabaran · Berlatih dengan sasaran',
+  ],
+  'home.module.academy.subtitle': <String>[
+    '双线通关图、每日任务、角色扮演、文化桥、错题回炉与零基础启蒙营。',
+    'Dual-track route map, daily tasks, role play, culture bridge, review queue and beginner foundations.',
+    'Peta dua laluan, tugasan harian, main peranan, titian budaya, ulang kaji dan kem asas.',
+  ],
+  'home.module.progress.title': <String>[
+    '进度 · 看清成长',
+    'Progress · See your growth',
+    'Kemajuan · Lihat perkembangan',
+  ],
+  'home.module.progress.subtitle': <String>[
+    '学习时长、四大板块完成度、口语统计、徽章册与阿游学习报告。',
+    'Study time, board completion, speaking stats, badges and Ayou’s learning report.',
+    'Masa belajar, penyiapan bahagian, statistik lisan, lencana dan laporan Ayou.',
+  ],
+  'home.module.courses.meta': <String>[
+    '{n} 项内容 · 4 个板块',
+    '{n} items · 4 boards',
+    '{n} item · 4 bahagian',
+  ],
+  'home.module.academy.meta': <String>[
+    '今日任务 {done}/3 · 待回炉 {due} 题',
+    'Today {done}/3 · {due} to review',
+    'Hari ini {done}/3 · {due} untuk diulang',
+  ],
+  'home.module.progress.meta': <String>[
+    '累计 {minutes} 分钟 · 连续 {days} 天',
+    '{minutes} min total · {days}-day streak',
+    '{minutes} min keseluruhan · {days} hari berturut-turut',
+  ],
+
   // 课程
   'course.clearFilter': <String>['清空筛选', 'Clear filters', 'Kosongkan penapis'],
   'course.learned': <String>['已学', 'Learned', 'Dipelajari'],
@@ -243,11 +305,32 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Membeli-belah & kewangan'
   ],
   'course.group.other': <String>['其他场景', 'Other scenes', 'Senario lain'],
-  'course.title': <String>['场景课', 'Scene lessons', 'Pelajaran senario'],
+  'course.title': <String>['课程', 'Courses', 'Kursus'],
   'course.subtitle': <String>[
-    '按岗位与主题筛选',
-    'Filter by role and theme',
-    'Tapis mengikut peranan dan tema'
+    '先学四大板块，再到情景里练',
+    'Learn the four boards, then practise in scenes',
+    'Pelajari empat bahagian, kemudian berlatih dalam senario'
+  ],
+  'course.recommendKicker': <String>[
+    '按你的岗位',
+    'For your role',
+    'Untuk peranan anda',
+  ],
+  'course.recommendTitle': <String>[
+    '推荐情景课',
+    'Recommended scene lessons',
+    'Pelajaran senario disyorkan',
+  ],
+  'course.scenesKicker': <String>['情景课', 'Scene lessons', 'Pelajaran senario'],
+  'course.scenesTitle': <String>[
+    '全部情景课',
+    'All scene lessons',
+    'Semua pelajaran senario',
+  ],
+  'course.scenesSubtitle': <String>[
+    '按主题、等级筛选；也可按岗位查看',
+    'Filter by theme and level, or browse by role',
+    'Tapis mengikut tema dan tahap, atau ikut peranan',
   ],
   'course.searchHint': <String>['搜索场景、关键词', 'Search scenes', 'Cari senario'],
   'course.empty': <String>[
@@ -352,6 +435,12 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
 
   // 进度
   'progress.title': <String>['学习进度', 'Progress', 'Kemajuan'],
+  'progress.growth': <String>['闯关成长', 'Challenge growth', 'Perkembangan cabaran'],
+  'progress.growthHint': <String>[
+    '双线通关的徽章与阿游学习报告',
+    'Badges from the dual-track journey and Ayou’s report',
+    'Lencana laluan dua dan laporan Ayou',
+  ],
   'progress.totalTime': <String>['累计学习', 'Total time', 'Jumlah masa'],
   'progress.scenesDone': <String>['完成场景', 'Scenes done', 'Senario selesai'],
   'progress.wordsLearned': <String>[
@@ -909,14 +998,14 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'board.section': <String>['课程内容', 'Course content', 'Kandungan kursus'],
   'board.more': <String>['查看全部', 'See all', 'Lihat semua'],
   'board.expressions.title': <String>[
+    '常用表达',
+    'Everyday Expressions',
+    'Ungkapan Harian'
+  ],
+  'board.expressions.kicker': <String>[
     '先声夺人',
     'Opening Lines',
     'Pembuka Bicara'
-  ],
-  'board.expressions.kicker': <String>[
-    '常用表达',
-    'Everyday expressions',
-    'Ungkapan harian'
   ],
   'board.expressions.lead': <String>[
     '九组高频句，从打招呼到应急',
@@ -924,29 +1013,33 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Sembilan set ayat harian, daripada sapaan hingga kecemasan',
   ],
   'board.guide.title': <String>[
-    '循声入胜',
-    'Following the Story',
-    'Mengikut Cerita'
+    '导览讲解',
+    'Guided Narration',
+    'Naratif Pemandu'
   ],
-  'board.guide.kicker': <String>['导览讲解', 'Guided narration', 'Naratif pemandu'],
+  'board.guide.kicker': <String>['循声入胜', 'Following the Story', 'Mengikut Cerita'],
   'board.guide.lead': <String>[
     '二十四篇讲解稿，跟读成段',
     'Twenty-four scripts, read them into paragraphs',
     'Dua puluh empat skrip, baca hingga berperenggan',
   ],
-  'board.dialogue.title': <String>['对答如流', 'Give and Take', 'Soal Jawab'],
-  'board.dialogue.kicker': <String>[
+  'board.dialogue.title': <String>[
     '情景对话',
-    'Situational dialogues',
-    'Dialog situasi'
+    'Situational Dialogues',
+    'Dialog Situasi'
+  ],
+  'board.dialogue.kicker': <String>[
+    '对答如流',
+    'Give and Take',
+    'Soal Jawab'
   ],
   'board.dialogue.lead': <String>[
     '十二个场景，一问多答',
     'Twelve scenes, many ways to answer',
     'Dua belas senario, pelbagai jawapan',
   ],
-  'board.oral.title': <String>['声入人心', 'Voiced Confidence', 'Keyakinan Suara'],
-  'board.oral.kicker': <String>['口语闯关', 'Speaking drills', 'Latihan bertutur'],
+  'board.oral.title': <String>['口语训练', 'Speaking Practice', 'Latihan Lisan'],
+  'board.oral.kicker': <String>['声入人心', 'Voiced Confidence', 'Keyakinan Suara'],
   'board.oral.lead': <String>[
     '临场应变，练到能开口',
     'Think on your feet, out loud',

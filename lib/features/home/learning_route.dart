@@ -7,6 +7,7 @@ import '../../core/app_scope.dart';
 import '../../core/router.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
+import '../../design/widgets/app_hover_scale.dart';
 
 /// 学习路线：把四个板块收成一条「学 → 练 → 用」的路径。
 ///
@@ -109,84 +110,92 @@ class _RouteRow extends StatelessWidget {
         .t('home.route.done')
         .replaceAll('{done}', '${step.done}')
         .replaceAll('{total}', '${step.total}');
-    return InkWell(
-      onTap: () => Routes.openBoard(context, step.board),
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpace.md,
-          vertical: AppSpace.md + 2,
-        ),
-        child: Row(
-          children: <Widget>[
-            Container(
-              width: 42,
-              height: 42,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: p.primarySoft,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: Text(
-                '$index'.padLeft(2, '0'),
-                style: context.tt.titleSmall?.copyWith(
-                  color: p.primary,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.6,
+    return AppHoverScale(
+      hoverScale: 1.008,
+      pressedScale: 0.994,
+      child: InkWell(
+        onTap: () => Routes.openBoard(context, step.board),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        focusColor: Colors.transparent,
+        hoverColor: fade(p.primary, 0.035),
+        splashColor: fade(p.primary, 0.08),
+        highlightColor: fade(p.primary, 0.05),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.md,
+            vertical: AppSpace.md + 2,
+          ),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 42,
+                height: 42,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: p.primarySoft,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: Text(
+                  '$index'.padLeft(2, '0'),
+                  style: context.tt.titleSmall?.copyWith(
+                    color: p.primary,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.6,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: AppSpace.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    context.t(step.stepKey),
-                    style: context.tt.labelSmall?.copyWith(
-                      color: p.inkMuted,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    context.t('${step.board.l10nKey}.title'),
-                    style: context.tt.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: AppSpace.sm,
-                    runSpacing: 2,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: <Widget>[
-                      Text(
-                        '${context.t('${step.board.l10nKey}.kicker')} · '
-                        '${step.total} ${context.t(step.unitKey)}',
-                        style: context.tt.bodySmall?.copyWith(
-                          color: p.inkSecondary,
-                        ),
+              const SizedBox(width: AppSpace.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      context.t(step.stepKey),
+                      style: context.tt.labelSmall?.copyWith(
+                        color: p.inkMuted,
+                        letterSpacing: 0.6,
                       ),
-                      Text(
-                        doneText,
-                        style: context.tt.labelSmall?.copyWith(
-                          color: p.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      context.t('${step.board.l10nKey}.title'),
+                      style: context.tt.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: AppSpace.sm,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: <Widget>[
+                        Text(
+                          '${context.t('${step.board.l10nKey}.kicker')} · '
+                          '${step.total} ${context.t(step.unitKey)}',
+                          style: context.tt.bodySmall?.copyWith(
+                            color: p.inkSecondary,
+                          ),
+                        ),
+                        Text(
+                          doneText,
+                          style: context.tt.labelSmall?.copyWith(
+                            color: p.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpace.sm),
-            Icon(
-              Icons.arrow_forward_rounded,
-              size: 18,
-              color: p.inkMuted,
-            ),
-          ],
+              const SizedBox(width: AppSpace.sm),
+              Icon(
+                Icons.arrow_forward_rounded,
+                size: 18,
+                color: p.inkMuted,
+              ),
+            ],
+          ),
         ),
       ),
     );

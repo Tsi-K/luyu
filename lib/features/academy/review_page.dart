@@ -523,21 +523,24 @@ class _ReviewCardState extends State<_ReviewCard> {
               SpeechPlaybackVisual visual,
               VoidCallback toggle,
             ) {
-              return FilledButton.icon(
-                key: const ValueKey<String>('review.listen'),
-                onPressed: toggle,
-                icon: SpeechPlaybackStateIcon(
-                  visual: visual,
-                  size: 18,
-                  color: p.onPrimary,
-                ),
-                label: Text(
-                  speechPlaybackLabel(
-                    context,
-                    visual,
-                    idleLabel: item.category == ReviewCategory.pronunciation
-                        ? '听示范'
-                        : '听发音',
+              return SizedBox(
+                width: 124,
+                child: FilledButton.icon(
+                  key: const ValueKey<String>('review.listen'),
+                  onPressed: toggle,
+                  icon: SpeechPlaybackStateIcon(
+                    visual: visual,
+                    size: 18,
+                    color: p.onPrimary,
+                  ),
+                  label: Text(
+                    speechPlaybackLabel(
+                      context,
+                      visual,
+                      idleLabel: item.category == ReviewCategory.pronunciation
+                          ? '听示范'
+                          : '听发音',
+                    ),
                   ),
                 ),
               );
