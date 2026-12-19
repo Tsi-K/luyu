@@ -18,13 +18,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 const String _account =
     '{"name":"阿明","city":"吉隆坡","level":"A1","createdAt":"2026-01-01T00:00:00.000"}';
 
-Future<void> _pumpDesktop(WidgetTester tester) async {
+Future<void> _pumpDesktop(
+  WidgetTester tester, {
+  Size size = const Size(1280, 900),
+}) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'luyu.account.v1': _account,
     'luyu.onboarded.v1': true,
   });
   tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = const Size(1280, 900);
+  tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     LuyuApp(
@@ -193,6 +196,60 @@ void main() {
       ),
     );
     expect(stack.index, 0, reason: '侧栏点首页应切回主框架第 0 个标签');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('宽屏首页头像进入独立「我的」页带返回键，可逐级返回首页', (
+    WidgetTester tester,
+  ) async {
+    await _pumpDesktop(tester);
+    final Finder rail = find.byType(AppSideRail);
+    final Finder avatar = find.byKey(const ValueKey<String>('home.avatar'));
+    expect(avatar, findsOneWidget);
+    await tester.tap(avatar);
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfilePage), findsOneWidget);
+    expect(
+      find.byIcon(Icons.arrow_back_rounded),
+      findsOneWidget,
+      reason: '独立推入的「我的」页不能沿用主框架 embedded 的隐藏返回设置',
+    );
+    expect(find.byTooltip('返回'), findsOneWidget);
+    expect(rail, findsOneWidget);
+
+    // 从首页头像进入的「我的」再进设置，设置返回应回到带返回键的「我的」。
+    await tester.tap(find.byKey(const Key('profile.settingsAction')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsNothing);
+    expect(find.byType(ProfilePage), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfilePage), findsNothing);
+    expect(avatar, findsOneWidget);
+    expect(rail, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('手机首页头像进入独立「我的」页有返回键且能返回首页', (
+    WidgetTester tester,
+  ) async {
+    await _pumpDesktop(tester, size: const Size(414, 896));
+    final Finder avatar = find.byKey(const ValueKey<String>('home.avatar'));
+    expect(avatar, findsOneWidget);
+    await tester.tap(avatar);
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfilePage), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+    expect(find.byTooltip('返回'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfilePage), findsNothing);
+    expect(avatar, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

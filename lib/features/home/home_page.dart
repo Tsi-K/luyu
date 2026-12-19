@@ -185,6 +185,7 @@ class HomePage extends StatelessWidget {
         ),
         const SizedBox(width: AppSpace.md),
         GestureDetector(
+          key: const ValueKey<String>('home.avatar'),
           onTap: () => Routes.openProfile(context),
           child: AvatarMark(
             initials:

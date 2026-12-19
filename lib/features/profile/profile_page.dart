@@ -33,7 +33,8 @@ import '../../design/widgets/typography_settings_panel.dart';
 /// 排版取舍：顶部用一个「身份卡」替代常见的大头像 + 昵称堆叠，
 /// 让岗位与等级成为信息主体 —— 学习者关心的是「我是不是在学对的东西」。
 class ProfilePage extends StatelessWidget {
-  const ProfilePage({super.key, this.embedded = true});
+  /// 默认按独立页面处理（顶栏带返回）；只有主框架标签使用 `embedded: true`。
+  const ProfilePage({super.key, this.embedded = false});
 
   final bool embedded;
 

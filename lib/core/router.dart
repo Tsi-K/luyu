@@ -120,7 +120,8 @@ class Routes {
 
   static Future<void> openProfile(BuildContext context) {
     return Navigator.of(context).push<void>(
-      _material<void>(const ProfilePage(), profile),
+      // 独立路由的「我的」必须带返回键；AppShell 内嵌的一级页才隐藏返回。
+      _material<void>(const ProfilePage(embedded: false), profile),
     );
   }
 
