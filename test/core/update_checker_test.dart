@@ -68,6 +68,33 @@ void main() {
       );
     });
 
+    test('版本化附件兼容：Android 读取带版本号 APK，Windows 旧更新器仍读兼容别名', () {
+      final ReleaseInfo info =
+          ReleaseInfo.fromGitHubJson(_release(tag: 'v0.9.4', assets: <String>[
+        'luyu-web-0.9.4.zip',
+        'luyu-windows-0.9.4.zip',
+        'luyu-windows-setup-0.9.4.exe',
+        'luyu-windows-setup.exe',
+        'luyu-android-0.9.4.apk',
+      ]));
+      expect(
+        info.downloadFor(UpdatePlatform.android),
+        'https://example.com/luyu-android-0.9.4.apk',
+      );
+      expect(
+        info.windowsInstallerUrl,
+        'https://example.com/luyu-windows-setup.exe',
+        reason: 'v0.9.3 及更早 Windows 更新器固定查找这个兼容别名',
+      );
+      expect(
+        info.downloadFor(UpdatePlatform.windows),
+        anyOf(
+          endsWith('luyu-windows-setup-0.9.4.exe'),
+          endsWith('luyu-windows-setup.exe'),
+        ),
+      );
+    });
+
     test('解析 Release 资产 digest 并可按下载地址取回 SHA-256', () {
       final Map<String, Object?> json = _release(tag: 'v0.8.2');
       json['assets'] = <Object?>[

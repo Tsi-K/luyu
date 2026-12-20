@@ -13,7 +13,7 @@ Inno Setup 安装器。全程不打开浏览器；只有发布根本没有 `luyu
 
 | 层 | 位置 | 职责 |
 | --- | --- | --- |
-| 发布信息 | `lib/core/update_checker.dart` | 读 GitHub Releases `latest`；`ReleaseInfo.windowsInstallerUrl` 只取固定命名的 `luyu-windows-setup.exe`，`digest` 为 GitHub 计算的资产 SHA-256 |
+| 发布信息 | `lib/core/update_checker.dart` | 读 GitHub Releases `latest`；`ReleaseInfo.windowsInstallerUrl` 只取固定命名的 `luyu-windows-setup.exe`（v0.9.4 起因兼容而保留的别名），`digest` 为 GitHub 计算的资产 SHA-256 |
 | 控制器 | `lib/core/app_update_controller.dart` | 与 Android 共用同一套流式下载、进度、超时、取消、Content-Length、SHA-256、`.part` 原子改名与迟到清理逻辑；按平台分支选择安装包与安装桥 |
 | Android 桥 | `ApkInstallBridge` / `MainActivity.kt` | 保持原样：APK 签名、包名、版本与安装权限流程不变 |
 | Windows 桥接口 | `lib/core/windows_update_bridge.dart` | `WindowsInstallerBridge.verifyAndLaunch(WindowsInstallerRequest)`，测试注入 Fake |

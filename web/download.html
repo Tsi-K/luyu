@@ -3,141 +3,624 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>下载旅语 Luyu</title>
-<meta name="description" content="旅语 Luyu：面向马来西亚文旅从业者的职业中文学习 App。Windows 安装版 / 免安装版、Android 安装包、网页版在线可用。">
-<link rel="icon" href="favicon.png">
+<title>下载旅语 Luyu · 职业中文学习</title>
+<meta name="description" content="旅语 Luyu 是面向马来西亚文旅一线从业者的职业中文学习应用。把中文用在真实的导游、酒店、餐饮与零售服务现场，支持 Windows、Android 与网页。">
+<meta name="theme-color" content="#0f6f6b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f6f6b'/%3E%3Cpath d='M14 39c7-2 10-7 12-14 4 4 8 4 12 2 3-1 6 0 9 3' fill='none' stroke='%23f6efe3' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='42' cy='18' r='5' fill='%23e0a458'/%3E%3C/svg%3E">
 <style>
   :root {
-    --paper: #fbf7f0;
-    --paper-2: #f5efe5;
-    --ink: #1e2a2a;
-    --ink-2: #55645f;
+    --paper: #f7f2e9;
+    --paper-deep: #efe7da;
+    --surface: #fffdf8;
+    --surface-2: #f2ece2;
+    --ink: #172725;
+    --ink-2: #435651;
+    --ink-3: #6d7d78;
     --jade: #0f6f6b;
+    --jade-bright: #168a84;
+    --jade-soft: #dceeea;
     --jade-deep: #0a5350;
-    --clay: #d97d4e;
-    --line: rgba(30, 42, 42, .12);
-    --card: #fffdf9;
-    --shadow: 0 18px 50px rgba(30, 42, 42, .10);
+    --clay: #d27a4a;
+    --sand: #e7c58d;
+    --line: rgba(23, 39, 37, .11);
+    --line-strong: rgba(23, 39, 37, .18);
+    --shadow: 0 24px 70px rgba(40, 54, 48, .12);
+    --shadow-soft: 0 12px 34px rgba(40, 54, 48, .08);
+    --radius: 24px;
+    --max: 1160px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --paper: #101614;
-      --paper-2: #141d1a;
-      --ink: #f1ece2;
-      --ink-2: #b9c6bf;
-      --jade: #4fb7ac;
-      --jade-deep: #2d8f86;
-      --clay: #e59a6e;
-      --line: rgba(241, 236, 226, .14);
-      --card: #16201d;
-      --shadow: 0 18px 50px rgba(0, 0, 0, .35);
+      --paper: #0d1514;
+      --paper-deep: #111c1a;
+      --surface: #15201e;
+      --surface-2: #1b2926;
+      --ink: #f2ecdf;
+      --ink-2: #c0ccc6;
+      --ink-3: #93a49d;
+      --jade: #58bdb3;
+      --jade-bright: #75d3c9;
+      --jade-soft: rgba(88, 189, 179, .13);
+      --jade-deep: #2f8e86;
+      --clay: #e49a70;
+      --sand: #d9b57c;
+      --line: rgba(242, 236, 223, .11);
+      --line-strong: rgba(242, 236, 223, .19);
+      --shadow: 0 24px 70px rgba(0, 0, 0, .38);
+      --shadow-soft: 0 12px 34px rgba(0, 0, 0, .25);
     }
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
     background: var(--paper);
     color: var(--ink);
-    font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
-  .wrap { max-width: 680px; margin: 0 auto; padding: 40px 20px 64px; }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .mark {
-    width: 44px; height: 44px; border-radius: 14px;
-    background: linear-gradient(150deg, var(--jade), var(--jade-deep));
-    color: #f7f3ea; display: grid; place-items: center;
-    font: 700 20px/1 "Songti SC", "Noto Serif SC", serif;
+  a { color: inherit; }
+  img { display: block; max-width: 100%; height: auto; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid var(--jade-bright); outline-offset: 3px; border-radius: 8px; }
+  .wrap { width: min(calc(100% - 40px), var(--max)); margin: 0 auto; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 10px; z-index: 50; }
+  .skip:focus { left: 16px; }
+
+  /* header */
+  .site-header { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+  .nav { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; flex: none; }
+  .brand-mark { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(145deg, var(--jade-bright), var(--jade-deep)); display: grid; place-items: center; box-shadow: 0 6px 16px rgba(15, 111, 107, .24); }
+  .brand-mark svg { width: 26px; height: 26px; }
+  .brand-name { display: flex; flex-direction: column; line-height: 1.15; }
+  .brand-name strong { font-size: 16px; letter-spacing: .06em; }
+  .brand-name small { font-size: 10.5px; color: var(--ink-3); letter-spacing: .08em; margin-top: 2px; }
+  .nav-links { display: flex; align-items: center; gap: 26px; font-size: 14px; }
+  .nav-links a { text-decoration: none; color: var(--ink-2); transition: color .16s ease; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-links .nav-cta { color: var(--paper); background: var(--jade); padding: 8px 16px; border-radius: 999px; font-weight: 600; }
+  .nav-links .nav-cta:hover { background: var(--jade-deep); color: #fff; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 1px solid transparent; border-radius: 999px; text-decoration: none; font-size: 14.5px; font-weight: 600; letter-spacing: .01em; cursor: pointer; transition: transform .16s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0) scale(.99); }
+  .btn-primary { background: var(--jade); color: #fff; box-shadow: 0 9px 22px rgba(15, 111, 107, .22); }
+  .btn-primary:hover { background: var(--jade-deep); }
+  .btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+  .btn-ghost:hover { border-color: var(--jade); color: var(--jade); }
+  .btn-small { min-height: 38px; padding: 0 14px; font-size: 13px; }
+  .btn-block { width: 100%; }
+  .arrow { width: 16px; height: 16px; flex: none; transition: transform .16s ease; }
+  .btn:hover .arrow { transform: translateX(2px); }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; padding: 78px 0 86px; }
+  .hero::before, .hero::after { content: ""; position: absolute; pointer-events: none; border-radius: 50%; filter: blur(2px); z-index: -1; }
+  .hero::before { width: 620px; height: 620px; top: -250px; right: -200px; background: radial-gradient(circle, rgba(15, 111, 107, .16), transparent 68%); }
+  .hero::after { width: 480px; height: 480px; bottom: -260px; left: -220px; background: radial-gradient(circle, rgba(210, 122, 74, .13), transparent 68%); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr); gap: 58px; align-items: center; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; font-size: 12.5px; font-weight: 600; letter-spacing: .1em; color: var(--jade); text-transform: uppercase; }
+  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--clay); box-shadow: 0 0 0 4px color-mix(in srgb, var(--clay) 18%, transparent); }
+  h1 { margin: 0; font-size: clamp(38px, 5.2vw, 64px); line-height: 1.16; letter-spacing: -.035em; font-weight: 800; text-wrap: balance; }
+  h1 .accent { display: block; color: var(--jade); }
+  .hero-lead { margin: 24px 0 28px; max-width: 520px; color: var(--ink-2); font-size: 17px; line-height: 1.85; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .hero-note { margin: 14px 0 0; color: var(--ink-3); font-size: 12.5px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 34px 0 0; padding: 20px 0 0; border-top: 1px solid var(--line); max-width: 530px; }
+  .stats div { min-width: 0; }
+  .stats dt { font-size: 22px; font-weight: 750; letter-spacing: -.02em; line-height: 1.2; color: var(--ink); }
+  .stats dd { margin: 4px 0 0; font-size: 11.5px; color: var(--ink-3); line-height: 1.45; }
+  .hero-visual { position: relative; min-width: 0; }
+  .browser { position: relative; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 22px; padding: 10px; box-shadow: var(--shadow); transform: rotate(.5deg); }
+  .browser-bar { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 7px 8px; }
+  .browser-bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
+  .browser-bar i:first-child { background: var(--clay); }
+  .browser-bar i:nth-child(2) { background: var(--sand); }
+  .browser-bar i:nth-child(3) { background: var(--jade-bright); }
+  .browser-url { margin-left: 8px; flex: 1; max-width: 190px; padding: 3px 10px; border-radius: 99px; background: var(--surface-2); color: var(--ink-3); font-size: 10px; text-align: center; }
+  .browser img { border-radius: 14px; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .floating-card { position: absolute; left: -24px; bottom: -28px; display: flex; align-items: center; gap: 11px; padding: 11px 15px 11px 11px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-soft); }
+  .floating-icon { width: 36px; height: 36px; border-radius: 11px; background: var(--jade-soft); color: var(--jade); display: grid; place-items: center; flex: none; }
+  .floating-card b { display: block; font-size: 12.5px; }
+  .floating-card span { display: block; font-size: 11px; color: var(--ink-3); margin-top: 1px; }
+
+  /* sections */
+  section { scroll-margin-top: 80px; }
+  .section { padding: 82px 0; }
+  .section-tight { padding-top: 24px; }
+  .section-alt { background: var(--paper-deep); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .section-head { max-width: 660px; margin-bottom: 38px; }
+  .section-head.center { margin-left: auto; margin-right: auto; text-align: center; }
+  .kicker { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--jade); }
+  h2 { margin: 0; font-size: clamp(28px, 3.5vw, 42px); line-height: 1.25; letter-spacing: -.025em; font-weight: 760; text-wrap: balance; }
+  .section-head p { margin: 14px 0 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.85; }
+  h3 { margin: 0; font-size: 17px; line-height: 1.35; letter-spacing: -.01em; }
+  .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .feature { padding: 25px 24px 24px; border-radius: 21px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  .feature:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--jade) 40%, var(--line)); box-shadow: var(--shadow-soft); }
+  .feature-icon { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; margin-bottom: 18px; background: var(--jade-soft); color: var(--jade); }
+  .feature:nth-child(3n+2) .feature-icon { background: color-mix(in srgb, var(--clay) 14%, transparent); color: var(--clay); }
+  .feature:nth-child(3n) .feature-icon { background: color-mix(in srgb, var(--sand) 24%, transparent); color: color-mix(in srgb, var(--clay) 70%, var(--ink)); }
+  .feature-icon svg { width: 22px; height: 22px; }
+  .feature p { margin: 9px 0 0; color: var(--ink-2); font-size: 13.8px; line-height: 1.75; }
+  .feature .tagline { display: inline-block; margin-top: 15px; font-size: 11.5px; color: var(--ink-3); letter-spacing: .02em; }
+
+  .gallery { display: grid; grid-template-columns: 1.06fr .94fr; gap: 18px; align-items: stretch; }
+  .shot { margin: 0; padding: 9px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-soft); display: flex; flex-direction: column; }
+  .shot img { border-radius: 15px; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .shot figcaption { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; padding: 14px 9px 6px; }
+  .shot b { font-size: 14px; }
+  .shot span { font-size: 12px; color: var(--ink-3); text-align: right; }
+  .quote { margin-top: 20px; padding: 20px 24px; border-radius: 18px; background: var(--jade-soft); border: 1px solid color-mix(in srgb, var(--jade) 20%, transparent); display: flex; gap: 13px; align-items: flex-start; }
+  .quote svg { width: 19px; height: 19px; color: var(--jade); flex: none; margin-top: 3px; }
+  .quote p { margin: 0; font-size: 14px; line-height: 1.75; color: var(--ink-2); }
+  .quote strong { color: var(--ink); }
+
+  /* download */
+  .release-line { display: flex; justify-content: center; margin-top: 16px; }
+  .release-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); font-size: 12.5px; }
+  .release-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--jade-bright); }
+  .platforms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+  .platform-card { position: relative; padding: 24px; border-radius: 23px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; box-shadow: var(--shadow-soft); overflow: hidden; }
+  .platform-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: transparent; }
+  .platform-card.is-recommended { border-color: color-mix(in srgb, var(--jade) 55%, var(--line)); }
+  .platform-card.is-recommended::before { background: linear-gradient(90deg, var(--jade), var(--jade-bright)); }
+  .rec-badge { display: none; position: absolute; top: 17px; right: 17px; padding: 3px 9px; border-radius: 99px; font-size: 10.5px; font-weight: 700; color: var(--jade); background: var(--jade-soft); letter-spacing: .05em; }
+  .platform-card.is-recommended .rec-badge { display: inline-block; }
+  .platform-top { display: flex; align-items: center; gap: 11px; margin-bottom: 17px; }
+  .platform-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink); flex: none; }
+  .platform-icon svg { width: 21px; height: 21px; }
+  .platform-card h3 { font-size: 18px; }
+  .platform-sub { margin: 2px 0 0; font-size: 12px; color: var(--ink-3); }
+  .platform-desc { margin: 0 0 17px; font-size: 13.5px; line-height: 1.75; color: var(--ink-2); min-height: 48px; }
+  .file-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 9px 11px; border-radius: 11px; background: var(--surface-2); color: var(--ink-3); font-size: 11.5px; }
+  .file-row code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink-2); overflow-wrap: anywhere; }
+  .file-row .size { flex: none; font-variant-numeric: tabular-nums; }
+  .platform-actions { display: grid; gap: 9px; }
+  .text-link { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; color: var(--ink-3); text-decoration: none; padding: 3px 0; }
+  .text-link:hover { color: var(--jade); }
+  .platform-foot { margin: auto 0 0; padding-top: 18px; color: var(--ink-3); font-size: 11.5px; line-height: 1.65; }
+  .platform-foot code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .download-foot { margin-top: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 4px 0; color: var(--ink-3); font-size: 12.5px; }
+  .download-foot a { color: var(--jade); text-decoration: none; font-weight: 600; }
+  .download-foot a:hover { text-decoration: underline; }
+  .noscript { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); color: var(--ink-2); font-size: 12.5px; }
+
+  /* faq */
+  .faq-layout { display: grid; grid-template-columns: .78fr 1.22fr; gap: 56px; align-items: start; }
+  .faq-intro { position: sticky; top: 100px; }
+  .faq-intro p { color: var(--ink-2); font-size: 14.5px; line-height: 1.8; margin: 14px 0 0; }
+  .faq-intro a { color: var(--jade); font-weight: 600; text-decoration: none; }
+  .faq-list { display: grid; gap: 10px; }
+  details { border-radius: 16px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+  details[open] { border-color: color-mix(in srgb, var(--jade) 32%, var(--line)); }
+  summary { list-style: none; cursor: pointer; padding: 17px 20px; font-size: 14px; font-weight: 650; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 18px; font-weight: 400; color: var(--jade); line-height: 1; flex: none; transition: transform .18s ease; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { margin: 0; padding: 0 20px 18px; color: var(--ink-2); font-size: 13.5px; line-height: 1.8; }
+
+  /* footer */
+  .site-footer { border-top: 1px solid var(--line); padding: 36px 0 44px; background: var(--paper-deep); }
+  .footer-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
+  .footer-brand p { margin: 4px 0 0; color: var(--ink-3); font-size: 12px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 12.5px; color: var(--ink-2); }
+  .footer-links a { text-decoration: none; }
+  .footer-links a:hover { color: var(--jade); }
+  .footer-credit { margin: 24px 0 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 12px; }
+  .footer-credit strong { color: var(--ink-2); font-weight: 600; }
+
+  @media (max-width: 940px) {
+    .hero { padding-top: 54px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 44px; }
+    .hero-copy { max-width: 700px; }
+    .hero-lead { max-width: 640px; }
+    .hero-visual { max-width: 760px; margin: 0 auto; width: 100%; }
+    .floating-card { left: 14px; bottom: -24px; }
+    .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .platforms { grid-template-columns: 1fr; max-width: 620px; margin: 0 auto; }
+    .platform-desc { min-height: 0; }
+    .faq-layout { grid-template-columns: 1fr; gap: 26px; }
+    .faq-intro { position: static; }
   }
-  .brand h1 { margin: 0; font-size: 22px; letter-spacing: .02em; }
-  .brand p { margin: 2px 0 0; color: var(--ink-2); font-size: 13px; }
-  .lead { margin: 26px 0 22px; font-size: 15.5px; line-height: 1.85; color: var(--ink-2); }
-  .lead strong { color: var(--ink); }
-  .cards { display: grid; gap: 14px; }
-  .card {
-    display: block; text-decoration: none; color: inherit;
-    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
-    padding: 20px 22px; box-shadow: var(--shadow);
-    transition: transform .16s ease, border-color .16s ease;
+  @media (max-width: 680px) {
+    .wrap { width: min(calc(100% - 32px), var(--max)); }
+    .nav-links { gap: 14px; font-size: 13px; }
+    .nav-links a:not(.nav-cta) { display: none; }
+    .brand-name small { display: none; }
+    .hero { padding: 42px 0 64px; }
+    .hero-lead { font-size: 15.5px; }
+    h1 { font-size: clamp(34px, 10vw, 45px); }
+    .stats { grid-template-columns: repeat(2, 1fr); row-gap: 16px; }
+    .stats dt { font-size: 21px; }
+    .browser { border-radius: 17px; padding: 7px; }
+    .browser img { border-radius: 10px; }
+    .floating-card { transform: scale(.9); transform-origin: left bottom; left: 8px; bottom: -30px; }
+    .section { padding: 58px 0; }
+    .section-tight { padding-top: 12px; }
+    .features { grid-template-columns: 1fr; }
+    .gallery { grid-template-columns: 1fr; }
+    .shot span { display: none; }
+    .quote { padding: 17px 18px; }
+    .download-foot { align-items: flex-start; flex-direction: column; }
   }
-  .card:active { transform: scale(.995); }
-  .card:hover { border-color: var(--jade); }
-  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  .card-head b { font-size: 18px; }
-  .card-head span { font-size: 12.5px; color: var(--ink-2); }
-  .btn {
-    display: inline-block; margin-top: 12px;
-    background: var(--jade); color: #f8f4ea;
-    padding: 11px 20px; border-radius: 999px;
-    font-size: 15px; font-weight: 600; letter-spacing: .02em;
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
   }
-  .card:hover .btn { background: var(--jade-deep); }
-  .hint { margin: 10px 0 0; font-size: 13px; line-height: 1.7; color: var(--ink-2); }
-  .rec { display: none; }
-  .rec-on .rec { display: inline-block; font-size: 11.5px; color: var(--clay); border: 1px solid currentColor; border-radius: 999px; padding: 2px 9px; margin-left: 8px; vertical-align: 2px; }
-  footer { margin-top: 30px; font-size: 12.5px; color: var(--ink-2); line-height: 1.9; }
-  footer a { color: var(--jade); }
-  .tips { margin-top: 18px; border-top: 1px dashed var(--line); padding-top: 16px; font-size: 13px; line-height: 1.9; color: var(--ink-2); }
-  .more { margin: 14px 4px 0; font-size: 13px; line-height: 1.8; color: var(--ink-2); }
-  .more a { color: var(--jade); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="brand">
-    <div class="mark">旅</div>
-    <div>
-      <h1>旅语 Luyu</h1>
-      <p>面向马来西亚文旅从业者的职业中文 · 684 条内容 · 765 条示范音</p>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <div class="wrap nav" aria-label="主导航">
+    <a class="brand" href="#top" aria-label="旅语 Luyu 首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M5 21c4.2-1.1 6.4-4.1 8-8.3 2.4 2.5 4.9 2.6 7.3 1.5 1.8-.8 3.8-.3 5.7 1.9" stroke="#F6EFE3" stroke-width="2.3" stroke-linecap="round"/><circle cx="22" cy="8.5" r="2.8" fill="#E0A458"/></svg>
+      </span>
+      <span class="brand-name"><strong>旅语 Luyu</strong><small>职业中文 · 马来西亚文旅现场</small></span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#features">功能</a>
+      <a href="#experience">界面</a>
+      <a href="#faq">常见问题</a>
+      <a href="https://github.com/Tsi-K/luyu" rel="noopener">GitHub</a>
+      <a class="nav-cta" href="#download">立即下载</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot"></span>面向马来西亚文旅一线从业者</p>
+        <h1>把中文，<span class="accent">用在真实的服务现场。</span></h1>
+        <p class="hero-lead">旅语 Luyu 把「学一句、讲一段、进场景、开口练」串成一条职业口语路线。从导游接机、酒店入住到餐厅点单与免税零售，每一课都对应一线的真实对话。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" id="hero-primary" href="#download">选择你的平台
+            <svg class="arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="https://tsi-k.github.io/luyu/" rel="noopener">在线体验，无需安装</a>
+        </div>
+        <p class="hero-note">无需注册账号 · 学习记录只保存在本机 · 支持 Windows / Android / 网页</p>
+        <dl class="stats" aria-label="内容规模">
+          <div><dt>1068</dt><dd>条课程与练习内容</dd></div>
+          <div><dt>1239</dt><dd>条内置示范音</dd></div>
+          <div><dt>7 类</dt><dd>文旅一线岗位场景</dd></div>
+          <div><dt>3 端</dt><dd>Windows · Android · Web</dd></div>
+        </dl>
+      </div>
+      <div class="hero-visual">
+        <div class="browser">
+          <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span class="browser-url">luyu · 学习首页</span></div>
+          <img src="product-home.png" alt="旅语桌面版首页：左侧导航、今日开口一句、继续学习卡片与三条主线入口" width="1280" height="800">
+        </div>
+        <div class="floating-card" aria-hidden="true">
+          <span class="floating-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M5 10v4M9.5 7.5v9M14.5 5.5v13M19 9v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <span><b>今日开口一句</b><span>请跟我走。 · qǐng gēn wǒ zǒu</span></span>
+        </div>
+      </div>
     </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">为现场而设计</p>
+        <h2>不是背单词，是学会接住每一次对话。</h2>
+        <p>面向导游、酒店、民宿、餐饮与零售等七类一线岗位，把高频表达放进真实工作流程里，学完就能说出来。</p>
+      </div>
+      <div class="features">
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5h16M7 4.5v6M17 4.5v6M5.5 12.5h13v7h-13zM9 16h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>四步学习路线</h3>
+          <p>常用表达、导览讲解、情景对话、口语训练四个板块互相衔接：先学一句，再扩展成一段讲解，放进场景，最后开口练。</p>
+          <span class="tagline">264 句表达 · 48 篇讲解 · 24 个场景 · 126 道口语题</span>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5a7 7 0 0 1 14 0v4a2 2 0 0 1-2 2h-2v-5h4M5 13.5v3a2 2 0 0 0 2 2h2v-5H5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>有声音的课程</h3>
+          <p>逐句示范音、拼音、中文原文与英马对照。支持播放、暂停、跟读录音与回放，在安静的地方也能按自己的节奏练。</p>
+          <span class="tagline">1239 条示范音 · 可暂停继续 · 录音回放</span>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5 14.4 9l5 .8-3.6 3.6.8 5.1-4.6-2.4-4.6 2.4.8-5.1L4.6 9.8l5-.8L12 4.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+          <h3>按你的岗位优先</h3>
+          <p>课程带「通用 / 我的职业 / 其他职业 / 其他」标签。填写自己的岗位后，相关内容排在前面，其他职业作为可选内容保留。</p>
+          <span class="tagline">课程筛选 · 推荐顺序 · 岗位短句</span>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 18V9.5M12 18V6M19 18v-5.5M4 20h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+          <h3>学完就闯关</h3>
+          <p>双线通关图把岗位流程与城市文化串起来，配合角色扮演、文化桥、错题回炉与零基础启蒙营，让练习有目标也有反馈。</p>
+          <span class="tagline">8 个岗位站 · 5 座城市 · 每日任务 · 间隔复习</span>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5c4.4 0 7.5 2.7 7.5 6.4 0 3.7-3.1 6.4-7.5 6.4-1 0-2-.1-2.9-.4L5 19l1.2-3.5C4.8 14.4 4.5 12.7 4.5 11c0-3.7 3.1-6.5 7.5-6.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 10.5h6M9 13h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+          <h3>阿游随行陪练</h3>
+          <p>遇到不会接的话，点开阿游看提示、做互动练习或继续问。可选的本机小模型只作辅助提示，回答都会如实标注来源。</p>
+          <span class="tagline">页面提示 · 考考我 · 情景陪练 · 可选端侧模型</span>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.8 19 6.5v5.4c0 4-2.8 6.9-7 8.3-4.2-1.4-7-4.3-7-8.3V6.5l7-2.7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>本地优先，离线可用</h3>
+          <p>课程、示范音与配图随应用提供；不注册、不上传学习记录。可选的离线识别模型在需要时下载一次，之后断网也能识别与评分。</p>
+          <span class="tagline">无账号 · 本机处理 · 按需下载模型</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="experience">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">看得见的学习体验</p>
+        <h2>每一屏，都为下一次开口做准备。</h2>
+        <p>首页只留今日学习起点与三条主线，课程按岗位与场景组织；情景对话用真实话题照片和手绘角色，把「谁在问、怎么答」放进具体现场。</p>
+      </div>
+      <div class="gallery">
+        <figure class="shot">
+          <img src="product-courses.png" alt="旅语课程页：推荐情景课、岗位标签筛选与全部情景课" loading="lazy" width="1280" height="800">
+          <figcaption><b>课程：按岗位与场景找到今天要练的内容</b><span>支持搜索、主题 / 等级 / 适用标签筛选</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="product-dialogue.png" alt="旅语情景对话页：话题照片头图、角色头像、可替换答句与拼音译文" loading="lazy" width="1280" height="800">
+          <figcaption><b>情景对话：在具体现场里学会回应</b><span>听示范 · 切换答法 · 看拼音与对照译文</span></figcaption>
+        </figure>
+      </div>
+      <div class="quote">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 10.5h5V17H6v-6.5Zm8 0h5V17h-5v-6.5ZM8.5 7.5c0-2 1.2-3.4 3-4M16.5 7.5c0-2 1.2-3.4 3-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <p><strong>先听懂，再模仿，最后自己说。</strong> 示范音可暂停、可继续；录音回放与参考分都在本机完成。评分只作为练习参考，不替代老师或官方考试。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="download">
+    <div class="wrap">
+      <div class="section-head center">
+        <p class="kicker">选择你的设备</p>
+        <h2>一次下载，随时把中文练起来。</h2>
+        <p>Windows 与 Android 可安装使用；也可以直接在浏览器打开，或下载离线 Web 包自行托管。</p>
+        <div class="release-line"><span class="release-chip"><span class="dot"></span><span id="release-version" aria-live="polite">正在获取最新版本…</span></span></div>
+      </div>
+
+      <div class="platforms" id="platforms">
+        <article class="platform-card" data-platform="windows">
+          <span class="rec-badge">推荐下载</span>
+          <div class="platform-top">
+            <span class="platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 5.8 11 4.7v6.8H3.5V5.8Zm8.6-1.3L20.5 3.3v8.2h-8.4V4.5ZM3.5 12.7H11v6.8l-7.5-1.1v-5.7Zm8.6 0h8.4v8.1l-8.4-1.2v-6.9Z"/></svg></span>
+            <div><h3>Windows 10 / 11</h3><p class="platform-sub">64 位桌面版 · 推荐安装版</p></div>
+          </div>
+          <p class="platform-desc">安装到当前用户目录，自动创建开始菜单快捷方式，桌面快捷方式可选。安装后可从应用内检查后续更新。</p>
+          <div class="file-row"><code data-file="windows">luyu-windows-setup</code><span class="size" data-size="windows">—</span></div>
+          <div class="platform-actions">
+            <a class="btn btn-primary btn-block" data-download="windows" href="https://github.com/Tsi-K/luyu/releases/latest" rel="noopener">下载 Windows 安装版</a>
+            <a class="text-link" data-download="windowsZip" href="https://github.com/Tsi-K/luyu/releases/latest" rel="noopener">免安装版（<span data-file="windowsZip">luyu-windows.zip</span>）</a>
+          </div>
+          <p class="platform-foot">若 SmartScreen 提示未知发布者：点「更多信息 → 仍要运行」。请确认文件来自本项目的 GitHub Release。</p>
+        </article>
+
+        <article class="platform-card" data-platform="android">
+          <span class="rec-badge">推荐下载</span>
+          <div class="platform-top">
+            <span class="platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 9.5h10v7.8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9.5Zm-2.7-.8 1.5-2.6M19.7 8.7l-1.5-2.6M9.5 5.7l-1-1.8M14.5 5.7l1-1.8M4.4 11.5v3.8M19.6 11.5v3.8M9.5 11.4v.1M14.5 11.4v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div><h3>Android</h3><p class="platform-sub">arm64 手机与平板 · APK</p></div>
+          </div>
+          <p class="platform-desc">下载 APK 后在手机上打开，按提示允许安装来自未知来源的应用。没有 Android 设备？网页版也能直接开始。</p>
+          <div class="file-row"><code data-file="android">luyu-android</code><span class="size" data-size="android">—</span></div>
+          <div class="platform-actions">
+            <a class="btn btn-primary btn-block" data-download="android" href="https://github.com/Tsi-K/luyu/releases/latest" rel="noopener">下载 Android APK</a>
+            <a class="text-link" href="https://tsi-k.github.io/luyu/" rel="noopener">先在网页版试用 →</a>
+          </div>
+          <p class="platform-foot">部分品牌的系统会要求先允许当前浏览器或文件管理器安装未知应用，返回后再继续安装即可。</p>
+        </article>
+
+        <article class="platform-card" data-platform="web">
+          <span class="rec-badge">推荐下载</span>
+          <div class="platform-top">
+            <span class="platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.3" stroke="currentColor" stroke-width="1.7"/><path d="M4 12h16M12 3.7c2.2 2.3 3.3 5.1 3.3 8.3s-1.1 6-3.3 8.3c-2.2-2.3-3.3-5.1-3.3-8.3s1.1-6 3.3-8.3Z" stroke="currentColor" stroke-width="1.7"/></svg></span>
+            <div><h3>网页版</h3><p class="platform-sub">打开即用 · 无需安装</p></div>
+          </div>
+          <p class="platform-desc">在桌面或手机浏览器直接学习，建议使用较新的 Chrome 或 Edge。也可下载离线包，部署到自己的静态服务器。</p>
+          <div class="file-row"><code data-file="web">luyu-web</code><span class="size" data-size="web">—</span></div>
+          <div class="platform-actions">
+            <a class="btn btn-primary btn-block" href="https://tsi-k.github.io/luyu/" rel="noopener">打开网页版</a>
+            <a class="text-link" data-download="web" href="https://github.com/Tsi-K/luyu/releases/latest" rel="noopener">下载离线 Web 包（<span data-file="web">luyu-web.zip</span>）</a>
+          </div>
+          <p class="platform-foot">iPhone / iPad 请使用网页版。浏览器需要 HTTPS 或 localhost 才能使用麦克风录音。</p>
+        </article>
+      </div>
+
+      <div class="download-foot">
+        <span id="release-meta">版本信息与安装包大小来自 GitHub 最新 Release。</span>
+        <span><a href="https://github.com/Tsi-K/luyu/releases" id="release-link" rel="noopener">查看全部版本与发布说明 →</a></span>
+      </div>
+      <noscript><div class="noscript">当前未启用脚本：按钮会带你前往 GitHub 最新 Release 页面，手动选择对应的安装包即可。</div></noscript>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="faq">
+    <div class="wrap faq-layout">
+      <div class="faq-intro">
+        <p class="kicker">常见问题</p>
+        <h2>下载之前，你可能想知道。</h2>
+        <p>还有没解决的问题？可以到 <a href="https://github.com/Tsi-K/luyu/issues" rel="noopener">GitHub Issues</a> 留言，附上设备、系统版本和遇到的问题。</p>
+      </div>
+      <div class="faq-list">
+        <details open>
+          <summary>旅语适合谁？</summary>
+          <p>面向在马来西亚从事文旅服务的一线人员与准备入行的学习者：导游 / 领队、酒店前台、客房服务、民宿主人、景点讲解、餐饮服务和免税零售。中文从零基础拼音启蒙到 A1–B1 场景任务都有覆盖。</p>
+        </details>
+        <details>
+          <summary>需要注册账号或联网吗？</summary>
+          <p>不需要注册。学习档案、进度和设置只保存在当前设备；课程、示范音与图片随应用提供，安装后可以离线学习。只有下载可选的离线识别模型、阿游端侧模型或检查更新时才需要联网。</p>
+        </details>
+        <details>
+          <summary>为什么有些模型要单独下载？</summary>
+          <p>安装包里没有内置识别或对话模型的权重，只带运行这些模型所需的本地运行时。示范音是预先生成的音频，不需要语音生成模型；口语参考分所需的离线识别模型会在你主动点击下载后保存到本机，下载一次后可离线使用。</p>
+        </details>
+        <details>
+          <summary>Windows 提示「未知发布者」怎么办？</summary>
+          <p>当前安装包尚未购买商业代码签名证书，SmartScreen 可能提示未知发布者。请确认文件来自本项目的 GitHub Release，再选择「更多信息 → 仍要运行」。如果你不希望跳过该提示，可以改用网页版。</p>
+        </details>
+        <details>
+          <summary>网页版和下载版的区别？</summary>
+          <p>学习内容与主要功能一致。桌面与 Android 安装版支持离线内容与后续的应用内检查更新；网页版打开即用，录音与识别在浏览器本机完成，刷新页面后已下载到内存的识别模型需要重新载入。</p>
+        </details>
+        <details>
+          <summary>发音与参考分准确吗？</summary>
+          <p>内置示范音为合成演示音，适合演示与练习；跟读、口语与讲解参考分依据端侧识别文字进行内容与节奏提示，不能替代老师反馈或官方考试，也尚未做大规模真人多口音评测。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-row">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="回到顶部">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 21c4.2-1.1 6.4-4.1 8-8.3 2.4 2.5 4.9 2.6 7.3 1.5 1.8-.8 3.8-.3 5.7 1.9" stroke="#F6EFE3" stroke-width="2.3" stroke-linecap="round"/><circle cx="22" cy="8.5" r="2.8" fill="#E0A458"/></svg></span>
+          <span class="brand-name"><strong>旅语 Luyu</strong><small>职业中文 · 马来西亚文旅现场</small></span>
+        </a>
+        <p>把中文，用在真实的服务现场。</p>
+      </div>
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="#features">功能介绍</a>
+        <a href="#download">下载安装</a>
+        <a href="https://tsi-k.github.io/luyu/" rel="noopener">在线版</a>
+        <a href="https://github.com/Tsi-K/luyu" rel="noopener">开源仓库</a>
+        <a href="https://github.com/Tsi-K/luyu/releases" rel="noopener">全部版本</a>
+        <a href="https://github.com/Tsi-K/luyu/blob/main/LICENSE" rel="noopener">MIT License</a>
+      </nav>
+    </div>
+    <p class="footer-credit"><strong>旅语 Luyu</strong> · 华中科技大学《中文教材与教学资源》课程项目</p>
   </div>
-
-  <p class="lead">选一个平台，<strong>点一下就开始下载</strong>。Windows 版提供安装包（推荐），也有免安装压缩包；网页版连下载都不用。</p>
-
-  <div class="cards" id="cards">
-    <a class="card" id="win" href="https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe">
-      <div class="card-head"><b>Windows 10 / 11<span class="rec">推荐</span></b><span>luyu-windows-setup.exe · 安装版</span></div>
-      <p class="hint">下载后双击安装，按提示点点下一步即可，不需要管理员权限；可顺手创建桌面快捷方式。首次打开若被 SmartScreen 拦，点「更多信息 → 仍要运行」。</p>
-      <span class="btn">下载 Windows 版</span>
-    </a>
-
-    <a class="card" id="android" href="https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk">
-      <div class="card-head"><b>Android<span class="rec">推荐</span></b><span>luyu-android.apk · 约 57 MB</span></div>
-      <p class="hint">手机浏览器点开下载 → 允许「安装未知应用」→ 安装即可。也可以先打开在线版试用。</p>
-      <span class="btn">下载 Android 版</span>
-    </a>
-
-    <a class="card" id="web" href="https://tsi-k.github.io/luyu/">
-      <div class="card-head"><b>网页版<span class="rec">推荐</span></b><span>打开即用 · 无需安装</span></div>
-      <p class="hint">跟读打分、示范音都在浏览器本机跑，录音不上传。适合先试后装。</p>
-      <span class="btn">打开网页版</span>
-    </a>
-  </div>
-
-  <p class="more">不想安装？Windows 也有 <a href="https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip">免安装压缩包 luyu-windows.zip</a>，解压后双击 <code>luyu.exe</code> 即可。</p>
-
-  <div class="tips">
-    <b>下载到的是源码包？</b> Release 页最上面那两个 <code>Source code (zip/tar.gz)</code> 是给开发者看的源码，不要下；认准本页按钮或 <code>luyu-windows-setup.exe</code> / <code>luyu-windows.zip</code> / <code>luyu-android.apk</code> 这些文件。
-  </div>
-
-  <footer>
-    全部版本：<a href="https://github.com/Tsi-K/luyu/releases">GitHub Releases</a> ·
-    <a href="https://github.com/Tsi-K/luyu">开源仓库（MIT）</a><br>
-    旅语 Luyu · 马来亚大学中文系《APP 内容开发》学生作品
-  </footer>
-</div>
+</footer>
 
 <script>
-  (function () {
+(function () {
+  var REPO = 'Tsi-K/luyu';
+  var RELEASES = 'https://github.com/' + REPO + '/releases';
+  var ASSET_PATTERNS = {
+    windows: [/^luyu-windows-setup-\d+(?:\.\d+)+\.exe$/i, /^luyu-windows-setup\.exe$/i],
+    windowsZip: [/^luyu-windows-\d+(?:\.\d+)+\.zip$/i, /^luyu-windows\.zip$/i],
+    android: [/^luyu-android-\d+(?:\.\d+)+\.apk$/i, /^luyu-android\.apk$/i],
+    web: [/^luyu-web-\d+(?:\.\d+)+\.zip$/i, /^luyu-web\.zip$/i]
+  };
+
+  function detectPlatform() {
     var ua = navigator.userAgent || '';
-    var id = /Windows/i.test(ua) ? 'win' : /Android/i.test(ua) ? 'android' : 'web';
-    var el = document.getElementById(id);
-    if (el) { el.classList.add('rec-on'); }
-    // iOS 没有打包，引导去网页版，避免下载到不适用的文件
-    if (/iPhone|iPad|iPod/i.test(ua)) {
-      document.getElementById('web').classList.add('rec-on');
+    if (/Windows/i.test(ua)) return 'windows';
+    if (/Android/i.test(ua)) return 'android';
+    return 'web';
+  }
+
+  function pickAsset(assets, key) {
+    var patterns = ASSET_PATTERNS[key];
+    for (var i = 0; i < patterns.length; i++) {
+      for (var j = 0; j < assets.length; j++) {
+        if (patterns[i].test(assets[j].name || '')) return assets[j];
+      }
     }
-  })();
+    return null;
+  }
+
+  function formatSize(bytes) {
+    if (!bytes || bytes < 0) return '';
+    var mb = bytes / 1000000;
+    return (mb >= 10 ? mb.toFixed(0) : mb.toFixed(1)) + ' MB';
+  }
+
+  function setDownload(key, asset) {
+    if (!asset || !asset.browser_download_url) return;
+    document.querySelectorAll('[data-download="' + key + '"]').forEach(function (el) {
+      el.href = asset.browser_download_url;
+    });
+    document.querySelectorAll('[data-file="' + key + '"]').forEach(function (el) {
+      el.textContent = asset.name;
+    });
+    document.querySelectorAll('[data-size="' + key + '"]').forEach(function (el) {
+      el.textContent = formatSize(asset.size);
+    });
+  }
+
+  var platform = detectPlatform();
+  var recommended = document.querySelector('[data-platform="' + platform + '"]');
+  if (recommended) recommended.classList.add('is-recommended');
+
+  var heroPrimary = document.getElementById('hero-primary');
+  var heroLabels = { windows: '下载 Windows 安装版', android: '下载 Android APK', web: '打开网页版' };
+  if (heroPrimary) {
+    heroPrimary.textContent = heroLabels[platform];
+    if (platform === 'web') {
+      heroPrimary.href = 'https://tsi-k.github.io/luyu/';
+      heroPrimary.rel = 'noopener';
+    } else {
+      heroPrimary.href = '#download';
+    }
+  }
+
+  var releaseVersion = document.getElementById('release-version');
+  var releaseMeta = document.getElementById('release-meta');
+  var releaseLink = document.getElementById('release-link');
+
+  fetch('https://api.github.com/repos/' + REPO + '/releases/latest', {
+    headers: { 'Accept': 'application/vnd.github+json' }
+  }).then(function (response) {
+    if (!response.ok) throw new Error('release lookup failed');
+    return response.json();
+  }).then(function (release) {
+    var assets = Array.isArray(release.assets) ? release.assets : [];
+    var version = release.tag_name || release.name || '最新版本';
+    if (releaseVersion) releaseVersion.textContent = version + ' · 最新正式版';
+    if (releaseLink && release.html_url) releaseLink.href = release.html_url;
+    if (releaseMeta) {
+      var date = release.published_at ? new Date(release.published_at) : null;
+      releaseMeta.textContent = date && !isNaN(date.getTime())
+        ? '版本信息与安装包大小来自 GitHub 最新 Release · 发布于 ' + date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0')
+        : '版本信息与安装包大小来自 GitHub 最新 Release。';
+    }
+    ['windows', 'windowsZip', 'android', 'web'].forEach(function (key) {
+      setDownload(key, pickAsset(assets, key));
+    });
+    if (platform !== 'web' && heroPrimary) {
+      var preferred = pickAsset(assets, platform);
+      if (preferred && preferred.browser_download_url) {
+        heroPrimary.href = preferred.browser_download_url;
+        heroPrimary.rel = 'noopener';
+      }
+    } else if (platform === 'web' && heroPrimary) {
+      heroPrimary.href = 'https://tsi-k.github.io/luyu/';
+      heroPrimary.rel = 'noopener';
+    }
+  }).catch(function () {
+    if (releaseVersion) releaseVersion.textContent = '最新版本请见 GitHub Releases';
+    if (heroPrimary) {
+      heroPrimary.textContent = platform === 'web' ? '在线体验，无需安装' : '前往最新版本下载';
+      heroPrimary.href = platform === 'web' ? 'https://tsi-k.github.io/luyu/' : RELEASES + '/latest';
+      heroPrimary.rel = 'noopener';
+    }
+    document.querySelectorAll('[data-download]').forEach(function (el) {
+      el.href = RELEASES + '/latest';
+    });
+    ['windows', 'windowsZip', 'android', 'web'].forEach(function (key) {
+      document.querySelectorAll('[data-file="' + key + '"]').forEach(function (el) {
+        el.textContent = key === 'windows' ? 'Windows 安装版'
+          : key === 'windowsZip' ? 'Windows 免安装版'
+          : key === 'android' ? 'Android APK' : 'Web 离线包';
+      });
+    });
+  });
+})();
 </script>
 </body>
 </html>

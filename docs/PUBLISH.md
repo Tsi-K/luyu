@@ -14,19 +14,17 @@
 
 手动触发 `workflow_dispatch` 会运行分析、测试与三端构建；在 `main` / `master` 上触发时也会部署在线版，但不创建 Release。仓库的 `paths-ignore` 会跳过只改动 `docs/**` 或 `*.md` 的分支 push，因此仅在主分支改文档不会触发重新部署；需要更新在线版时请确认 `main` 上有代码或资源改动并查看 Actions 结果。
 
-Release 正文取对应版本的 `docs/release-notes-<tag>.md`（例如 tag `v0.6.3` 对应 `docs/release-notes-v0.6.3.md`）；发布前请确认同名文件存在。未匹配到时工作流会回退到现有发布说明中字典序最后一份，不能当作目标版本的发布说明。资产名固定（固定下载链接不随版本变化）：
+Release 正文取对应版本的 `docs/release-notes-<tag>.md`（例如 tag `v0.6.3` 对应 `docs/release-notes-v0.6.3.md`）；发布前请确认同名文件存在。未匹配到时工作流会回退到现有发布说明中字典序最后一份，不能当作目标版本的发布说明。
 
-- `luyu-android.apk` — Android 安装包（首次安装需允许「未知来源」）
-- `luyu-windows-setup.exe` — Windows 安装包（Inno Setup，推荐；安装在当前用户目录，可建开始菜单 / 桌面快捷方式）
-- `luyu-windows.zip` — 解压后双击 `luyu.exe`（需与 `data/`、dll 同目录）
-- `luyu-web.zip` — 解压到任意静态目录，`python -m http.server` 即用
+**附件命名（v0.9.4 起）**：Release 作业从 `pubspec.yaml` 取版本号并校验 `v<version>` 与标签一致；四个主要附件带版本号，Windows 安装器另上传一个兼容别名：
 
-固定下载链接（始终指向最新 Release）：
+- `luyu-android-<version>.apk` — Android 安装包（首次安装需允许「未知来源」）
+- `luyu-windows-setup-<version>.exe` — Windows 安装包（Inno Setup，推荐；安装在当前用户目录，可建开始菜单 / 桌面快捷方式）
+- `luyu-windows-<version>.zip` — 解压后双击 `luyu.exe`（需与 `data/`、dll 同目录）
+- `luyu-web-<version>.zip` — 解压到任意静态目录，`python -m http.server` 即用
+- `luyu-windows-setup.exe` — 与对应版本安装器相同的兼容副本，仅保留给 v0.9.3 及更早的 Windows 应用内更新器（`lib/core/update_checker.dart` 固定匹配该文件名）；以后不要删除，直到旧客户端全部升级。
 
-- Android：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk>
-- Windows（安装版）：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe>
-- Windows：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip>
-- Web：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-web.zip>
+历史上已发布的 Release 附件保持原名不动，避免旧链接失效。下载页 <https://tsi-k.github.io/luyu/download.html> 通过 GitHub API 解析最新 Release 的附件名、版本与大小，并在 Windows 安装器同时存在主附件与别名时优先选带版本号的主附件；API 不可用时回退到最新 Release 页面。Android 旧版更新器按 `.apk` 后缀匹配，可直接读取带版本号文件。
 
 ## 2. 发新版本
 
@@ -86,4 +84,4 @@ pwsh -File tools/verify_windows_bundle.ps1
 | Windows 本地 `flutter build windows` 报 symlink 权限 | 未开开发者模式 | 设置 → 隐私和安全性 → 开发者选项；或直接用 CI 产物 |
 | `Verify Windows bundle` 报缺少 `sherpa-onnx-c-api.dll` / `onnxruntime.dll` | 依赖未拉取、生成插件列表过期，或运行时未随包 | 删除 `build/windows` 后重新 `flutter pub get` + `flutter build windows --release`；确认 `windows/flutter/generated_plugins.cmake` 的 `FLUTTER_FFI_PLUGIN_LIST` 含 `sherpa_onnx_windows` 后重跑校验脚本 |
 | Windows 安装包没有生成 | 本机未安装 Inno Setup 6，或 `ISCC.exe` 不在默认目录 | 安装 Inno Setup 6 后运行 `ISCC.exe /DAppVersion=<版本> windows\installer\luyu_setup.iss`；或直接用 CI 产物 |
-| 下载页仍指向旧版本 | Pages 未重新部署或浏览器缓存 | 等 main 分支 Pages 作业结束后强刷下载页；下载按钮始终指向 `releases/latest` |
+| 下载页仍指向旧版本 | Pages 未重新部署或浏览器缓存 | 等 main 分支 Pages 作业结束后强刷下载页；下载页动态读取最新 Release，页面打开时会显示当前 tag |

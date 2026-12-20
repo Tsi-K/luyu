@@ -270,17 +270,43 @@ jobs:
           name: luyu-android-apk
           path: dist/android
 
-      - name: Package assets
+      # 发布附件统一带版本号（v0.9.4 起）；仅 Windows 安装器额外保留
+      # luyu-windows-setup.exe 兼容别名，供 v0.9.3 及更早应用内更新器读取。
+      # Android 旧更新器按 .apk 后缀匹配，可直接读取带版本号文件。
+      - name: Resolve release asset names
+        id: assets
+        shell: bash
         run: |
-          cd dist/web && zip -qr ../../luyu-web.zip . && cd ../..
-          cd dist/windows && zip -qr ../../luyu-windows.zip . && cd ../..
-          mv dist/android/app-release.apk dist/android/luyu-android.apk
-          unzip -l luyu-windows.zip | grep -q 'sherpa-onnx-c-api.dll'
-          unzip -l luyu-windows.zip | grep -q 'onnxruntime.dll'
-          unzip -l luyu-windows.zip | grep -q 'llama.dll'
-          unzip -l luyu-windows.zip | grep -q 'ggml-base.dll'
-          unzip -l luyu-windows.zip | grep -q 'libomp.dll'
-          ls -lh *.zip dist/android/*.apk dist/windows-installer/*.exe
+          set -euo pipefail
+          VERSION="$(sed -n 's/^version:[[:space:]]*\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' pubspec.yaml | head -1)"
+          test -n "$VERSION"
+          test "${GITHUB_REF_NAME}" = "v${VERSION}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "android=luyu-android-${VERSION}.apk" >> "$GITHUB_OUTPUT"
+          echo "windows_zip=luyu-windows-${VERSION}.zip" >> "$GITHUB_OUTPUT"
+          echo "windows_setup=luyu-windows-setup-${VERSION}.exe" >> "$GITHUB_OUTPUT"
+          echo "web_zip=luyu-web-${VERSION}.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Package assets
+        env:
+          ANDROID_APK: ${{ steps.assets.outputs.android }}
+          WINDOWS_ZIP: ${{ steps.assets.outputs.windows_zip }}
+          WINDOWS_SETUP: ${{ steps.assets.outputs.windows_setup }}
+          WEB_ZIP: ${{ steps.assets.outputs.web_zip }}
+        run: |
+          set -euo pipefail
+          (cd dist/web && zip -qr "../../${WEB_ZIP}" .)
+          (cd dist/windows && zip -qr "../../${WINDOWS_ZIP}" .)
+          cp dist/android/app-release.apk "${ANDROID_APK}"
+          cp dist/windows-installer/luyu-windows-setup.exe "${WINDOWS_SETUP}"
+          # 旧版 Windows 应用内更新器固定查找这个文件名，保留兼容别名。
+          cp "${WINDOWS_SETUP}" luyu-windows-setup.exe
+          unzip -l "${WINDOWS_ZIP}" | grep -q 'sherpa-onnx-c-api.dll'
+          unzip -l "${WINDOWS_ZIP}" | grep -q 'onnxruntime.dll'
+          unzip -l "${WINDOWS_ZIP}" | grep -q 'llama.dll'
+          unzip -l "${WINDOWS_ZIP}" | grep -q 'ggml-base.dll'
+          unzip -l "${WINDOWS_ZIP}" | grep -q 'libomp.dll'
+          ls -lh *.zip *.apk *.exe dist/windows-installer/*.exe
 
       - name: Read release notes
         id: notes
@@ -296,10 +322,11 @@ jobs:
           name: 旅语 Luyu ${{ github.ref_name }}
           body_path: ${{ steps.notes.outputs.file }}
           files: |
-            luyu-web.zip
-            luyu-windows.zip
-            dist/windows-installer/luyu-windows-setup.exe
-            dist/android/luyu-android.apk
+            ${{ steps.assets.outputs.web_zip }}
+            ${{ steps.assets.outputs.windows_zip }}
+            ${{ steps.assets.outputs.windows_setup }}
+            luyu-windows-setup.exe
+            ${{ steps.assets.outputs.android }}
           draft: false
           prerelease: false
 
