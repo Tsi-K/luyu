@@ -6,10 +6,10 @@ import '../../design/tokens.dart';
 
 /// 把发布正文按三语锚点拆成独立段落。
 ///
-/// 生成器 `tools/build_release_notes.py` 输出 English → 简体中文 → Bahasa Melayu
-/// 三段，并以 `<a id="..."></a>` + `## English / ## 简体中文 / ## Bahasa Melayu`
-/// 分隔。识别到这些标题时按当前界面语言只显示对应语言；旧版单语 Release
-/// 或普通短正文没有分段标题时原样作为回退正文。
+/// v0.9.5 曾由临时三语合并脚本输出 English → 简体中文 → Bahasa Melayu
+/// 三段，并以 `<a id="..."></a>` + 三语 `##` 标题分隔；现行口径已回退为
+/// 单语中文发布说明并移除该脚本。这里保留对旧三语正文的兼容解析：识别到
+/// 分段标题时按语言选取，当前单语正文或普通短正文没有分段标题时原样回退。
 Map<AppLanguage, String> releaseNoteSections(String raw) {
   final String notes = raw.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
   final RegExp heading = RegExp(
@@ -42,7 +42,8 @@ Map<AppLanguage, String> releaseNoteSections(String raw) {
   return out;
 }
 
-/// 更新弹窗里的三语发布说明：语言切换、轻量 Markdown 排版与独立滚动。
+/// 更新弹窗里的发布说明：单语轻量 Markdown 排版与独立滚动；遇到旧三语
+/// 正文时提供语言预览切换。新 Release 不再维护英文 / 马来文发布说明。
 class ReleaseNotesView extends StatefulWidget {
   const ReleaseNotesView({
     super.key,

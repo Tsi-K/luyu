@@ -408,5 +408,5 @@ v0.7.0 的旧三轮对话与交班条保留为兼容历史的「交班模式」�
 ## 15. 语音证据口径、更新说明与「我的」个人化（v0.9.6）
 
 - **语音证据统一用原始 PCM**：此前 `SpeechEnergy.logFrames` 对 `current - 0.97 × previous` 的预加重结果取固定 log-RMS 门限，与 ASR「原始峰值 / 平均绝对值」判静音的口径不一致，偏安静或低频的真实讲话可能被识别出文字却在评分侧被误判无声。现在能量帧直接对原始 PCM 加 Hann 窗求 RMS；当有识别文字但能量仍不足时使用 `ScoreStatus.unverifiedSpeech`，原因说明音量过低 / 有效语音太短；`silent` 只用于同时没有可用文字的情况。结果卡不显示伪 0 分，只列事实和重录建议。
-- **更新说明是排版后的三语阅读面板**：`ReleaseNotesView` 按当前界面语言选段，右下角不露原始 Markdown 标记；用原生 `Text` / `RichText` / `Icon` / `InkWell` 呈现标题、列表、粗体、代码与链接；`中文 / EN / BM` 仅切换预览；面板高度为屏高约 40%（180–320px）并内部滚动，外层弹窗保留下载进度与操作按钮。
+- **更新说明是排版后的可滚动阅读面板**：`ReleaseNotesView` 不露原始 Markdown 标记，用原生 `Text` / `RichText` / `Icon` / `InkWell` 呈现标题、列表、粗体、代码与链接；面板高度为屏高约 40%（180–320px）并内部滚动，外层弹窗保留下载进度与操作按钮。2026-12-20 语言口径回退后，Release 说明只维护中文单份（`docs/release-notes-${GITHUB_REF_NAME}.md`），README 与下载页才保留三语；组件对旧三语正文的按段解析与预览标签仅作兼容，不作为新发布说明要求。
 - **「我的」身份与偏好**：身份卡用代码绘制的 8 款 `ProfileAvatar`（Material 图标 + CoverPalette 渐变，无上传）替代单一首字圆；头像、个性签名与每日目标存入 `LocalAccount` 可选字段（旧存档自动回退），首页右上头像复用同一份头像。学习偏好卡把每日目标、拼音、示范音语速与阿游提醒放到前面，全部沿用现有 `SettingsController` / `AyouAssistantController` 持久化状态，不复制第二份；右上角齿轮仍是完整设置入口。首次引导不展示可选个人化字段，保持短表单。

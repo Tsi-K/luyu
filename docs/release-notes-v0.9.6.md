@@ -19,16 +19,16 @@
 - 新增 `ScoreStatus.unverifiedSpeech`：若 ASR 确实识别出了文字，但原始能量仍不足以估计停顿，绝不返回 `silent`。界面说明改为「**已识别到文字，但录音音量过低或有效语音太短，无法可靠分析停顿与语速，因此本次不出分**」，并指引靠近麦克风、用正常音量重录。
 - `silent` 仅保留给「没有可用识别文字且能量也不足」的真实无声场景；两种状态在口语结果卡、跟读结果卡和语音挑战中均有独立的三语文案、录音事实与重录建议，不显示伪 0 分。
 
-## 2. 更新检查：三语发布说明面板
+## 2. 更新检查：Markdown 发布说明面板（现行口径：中文单语）
 
 ### 问题
 
-发布页的 Release 正文是由 `tools/build_release_notes.py` 合并的三语 Markdown，旧弹窗直接把 `info.notes` 当纯文本塞进最多 5 行的 `Text`，所以用户看到 `**Language / 语言 / Bahasa:**`、`[English](#english)`、`<a id="english"></a>`、`#` / `-` 等原始标记，而且长说明被省略号截断、无法下滑。
+v0.9.5 发布页的 Release 正文当时由三语合并脚本输出 Markdown，旧弹窗直接把 `info.notes` 当纯文本塞进最多 5 行的 `Text`，所以用户看到 `**Language / 语言 / Bahasa:**`、`[English](#english)`、`<a id="english"></a>`、`#` / `-` 等原始标记，而且长说明被省略号截断、无法下滑。后来口径已回退：Release 说明只维护中文单份，合并脚本已移除。
 
 ### 新 `ReleaseNotesView`
 
 - **按界面语言取段**：识别 `## English`、`## 简体中文`、`## Bahasa Melayu` 与相邻锚点，只展示当前界面语言对应的正文；旧版单语 Release 或普通短正文没有分段标题时原样回退显示。
-- **三语即时切换**：面板右上提供 `中文 / EN / BM` 标签，只切换发布说明预览语言，不改变应用界面语言或更新状态；初始语言跟随当前界面语言。
+- **三语即时切换（兼容旧正文）**：面板右上在遇到旧三语正文时提供 `中文 / EN / BM` 标签，只切换预览语言，不改变应用界面语言或更新状态；Release 说明现已改回只维护中文单份，常规正文直接按单语显示。
 - **轻量 Markdown 排版**：标题、段落、无序 / 有序列表、粗体、行内代码、代码块、引用、表格行与外部链接均转为原生控件；`<a id>` 锚点与分隔线不显示，`**`、反引号与 `[文字](链接)` 原样标记不再露出。链接可点击并继续走 `openUrl` 外部打开回调。
 - **真正可滚动**：说明放在带 `Scrollbar` 的固定最大高度（屏幕高度约 40%，180–320px）面板内，长说明滑动查看且不截断；Android / Windows 的下载进度、校验、安装与取消流程保持不变。
 - 新增 4 条测试：三语拆分与清理、按界面语言渲染和标签切换、马来文默认与旧单语回退、420×640 窄屏内部滚动且无溢出。
@@ -62,4 +62,4 @@
 - `flutter analyze --no-pub --no-fatal-infos`：No issues found。
 - `flutter test --no-pub`：**558 passed / 1 skipped / 0 failed**（跳过项为需显式开启的在线模型 live 测试）。新增 / 更新：原始 PCM 能量与 `unverifiedSpeech` 评分 / 结果卡测试、更新说明解析 / 排版 / 三语切换 / 内部滚动测试、头像与资料编辑 / 偏好持久化 / 三语标签测试，以及词本入口滚动适配。
 - `flutter build web --release` 成功；Windows / Android 安装包由标签 CI 构建并校验，实际设备手感以真机验收为准。
-- GitHub Release 正文继续由三语片段自动合并；发布工作流上传带版本号附件与 `luyu-windows-setup.exe` 兼容别名。
+- GitHub Release 正文使用中文 `docs/release-notes-${GITHUB_REF_NAME}.md` 单份；发布工作流上传带版本号附件与 `luyu-windows-setup.exe` 兼容别名。README 与下载页继续保留三语。

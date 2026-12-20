@@ -308,13 +308,16 @@ jobs:
           unzip -l "${WINDOWS_ZIP}" | grep -q 'libomp.dll'
           ls -lh *.zip *.apk *.exe dist/windows-installer/*.exe
 
-      - name: Build trilingual release notes
+      - name: Resolve release notes
         id: notes
         shell: bash
         run: |
           set -euo pipefail
-          python tools/build_release_notes.py "${GITHUB_REF_NAME}" --out release-notes-body.md
-          echo "file=release-notes-body.md" >> "$GITHUB_OUTPUT"
+          # 发布说明只维护一份中文；README 与下载页才保留三语。
+          FILE="docs/release-notes-${GITHUB_REF_NAME}.md"
+          test -s "$FILE" || { echo "::error::Missing release notes: $FILE"; exit 1; }
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+          echo "Using single-language release notes: $FILE"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

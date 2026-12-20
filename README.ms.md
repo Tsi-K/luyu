@@ -39,7 +39,7 @@ Dibina dengan Flutter, Luyu berjalan di Windows, Android dan Web. Pelajaran, aud
 
 ### Disesuaikan dengan peranan dan tahap anda
 
-- Panduan kali pertama meminta nama, bandar, peranan dan tahap semasa (CEFR A1 / A2 / B1). Di **Saya**, pelajar juga boleh memilih lapan avatar terbina (dipaparkan di Utama), menambah nota peribadi dan melaraskan sasaran harian, paparan pinyin, kelajuan audio demo serta peringatan Ayou dengan kesan serta-merta. Semakan kemas kini memaparkan nota keluaran dalam bahasa aktif, dengan suis pratonton 中文 / EN / BM dan susun atur Markdown boleh tatal.
+- Panduan kali pertama meminta nama, bandar, peranan dan tahap semasa (CEFR A1 / A2 / B1). Di **Saya**, pelajar juga boleh memilih lapan avatar terbina (dipaparkan di Utama), menambah nota peribadi dan melaraskan sasaran harian, paparan pinyin, kelajuan audio demo serta peringatan Ayou dengan kesan serta-merta. Semakan kemas kini memaparkan nota keluaran satu bahasa projek (Cina) sebagai Markdown boleh tatal; README kekal tiga bahasa, nota keluaran tidak.
 - Halaman Utama menumpukan pada **ayat tutur hari ini**, **teruskan pelajaran terakhir** dan tiga laluan utama: **Kursus / Cabaran / Kemajuan**. Setiap pintu masuk menerangkan fungsinya.
 - Bahagian kursus dan halaman pelajaran menyertakan nota tujuan ringkas supaya pelajar tahu apa yang dilatih dan bila ia digunakan.
 
@@ -144,7 +144,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **558 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian merangkumi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
+Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **556 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian merangkumi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
 
 ## Struktur repositori
 

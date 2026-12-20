@@ -1,12 +1,19 @@
 # 更新日志
 
+## 发布说明语言口径回退（2026-12-20，文档 / 发布流程修订，不改应用版本）
+
+- **结论**：README 与下载页适合保留中 / 英 / 马三语；GitHub Release 说明改回只维护一份中文。删除 v0.9.3–v0.9.6 的 `.en.md` / `.ms.md` 发布说明与 `tools/build_release_notes.py`。
+- **发布流程**：标签作业直接读取 `docs/release-notes-${GITHUB_REF_NAME}.md` 作为 `body_path`，不再合并三语；文件缺失或为空会直接失败，不回退旧版本说明。`docs/PUBLISH.md`、README 三语与架构 / 设计文档同步口径。
+- **线上 Release**：v0.9.3–v0.9.6 Release 正文同步回退为对应中文单语版；应用版本仍为 `0.9.6+42`，已发布附件与标签不动。v0.9.6 更新弹窗的 Markdown 排版、内部滚动与对旧三语正文的兼容解析保留，新正文为单语时不显示语言标签。
+- **测试**：移除 2 条三语发布说明契约，改锁「单语中文 + 工作流直读 + 译文文件 / 合并脚本不存在」；全量 **556 passed / 1 skipped / 0 failed**。
+
 ## v0.9.6 — 语音能量口径修复、三语更新说明与「我的」个人化重设计（2026-12-20）
 
 - **识别到文字却「没有检测到说话声」**：根因是评分侧 `SpeechEnergy.logFrames` 先做 `current - 0.97 × previous` 预加重再取固定 log-RMS 门限（-5.0），大幅压低低频导致偏小/低沉的真实语音通不过；而 ASR 的 `trimSilence` 用原始 PCM 峰值 ≥0.016 且无预加重，所以会出现「已识别出文字」与「几乎无声」并存。现改为对原始 PCM 加 Hann 窗直接算 RMS（与 ASR 同口径），并新增 `ScoreStatus.unverifiedSpeech`：有文字但能量仍不足时只说明音量过低 / 有效语音太短，不再说没有检测到说话声；`silent` 只留给无文字且无声的情况；口语、跟读与语音挑战结果卡及三语文案同步更新。
 - **更新检查三语发布说明**：新增 `ReleaseNotesView`，按当前界面语言从 Release 正文中提取 English / 简体中文 / Bahasa Melayu 段，提供「中文 / EN / BM」预览切换、原生轻量 Markdown 排版（标题、列表、加粗、行内代码、链接等，隐藏 `<a id>` 锚点与原始标记）、可点击外链和独立滚动条。长说明不再截断；旧版单语/普通正文自动回退纯文本展示。Android / Windows 应用内下载安装流程不变。
 - **「我的」个人化**：身份卡支持更换 8 款内置图标头像（`ProfileAvatar`，无图片上传依赖）并同步到首页右上头像；新增个性签名（最多 40 字）、加入天数、每日目标标签与编辑入口。`LocalAccount` 新增可选 `avatarId` / `bio`（旧存档自动补 `compass` / 空串），`AccountSheet` 编辑态加入头像网格、签名与 5–30 分钟每日目标，首启面板保持精简。
 - **学习偏好直达**：「我的」新增学习偏好卡：每日目标（5–45 分钟，`setDailyGoalMinutes`）、拼音显示、示范音语速（0.8 / 0.9 / 1.0×）与阿游主动提醒（复用 `muted` 状态）均即时生效并持久化；页面底部使用 `assistantDockClearance`。
-- **版本 / 验证**：`0.9.6+42` / `AppMeta.version=0.9.6`；`flutter analyze --no-pub --no-fatal-infos` 无问题；全量测试 **558 passed / 1 skipped / 0 failed**；新增 `release_notes_view_test.dart`、`profile_personalization_test.dart` 及评分 / 结果卡回归；新增 [v0.9.6 发布说明](docs/release-notes-v0.9.6.md) 及英 / 马译文。
+- **版本 / 验证**：`0.9.6+42` / `AppMeta.version=0.9.6`；`flutter analyze --no-pub --no-fatal-infos` 无问题；全量测试 **558 passed / 1 skipped / 0 failed**；新增 `release_notes_view_test.dart`、`profile_personalization_test.dart` 及评分 / 结果卡回归；新增 [v0.9.6 发布说明](docs/release-notes-v0.9.6.md)。
 
 ## v0.9.5 — 阿游安静默认与右下停靠、课程四模块统一独立页（2026-12-20）
 
@@ -15,7 +22,7 @@
 - **课程总览回归导航目录**：`CoursesPage` 仅保留学习路线四步与推荐情景课单项直达卡；删除内联搜索/筛选/列表、锚点滚动及旧「全部情景课 / 岗位场景」入口。四步统一 `Routes.openBoard`，都 push 独立模块页并可返回原滚动位置；路线行改为 44px 序号、3px 进度条与统一 chevron/semantics。
 - **特征化独立情景浏览器**：新增 `ScenarioBrowserPage`，与另外三个 `BoardPage` 共用 `CourseModuleHero` / `CourseNextStepCard` / 数据驱动数量（28 组 264 句、48 篇 258 句、24 场景 120 回合、126 题）；筛选面板明确「主题 / 适用人群 / 等级」并新增全部等级、可反选与清空筛选；结果计数为 live region；搜索清除升级为 44px IconButton；情景卡自适应高度并保留主题、等级、已学、适用人群、回合与示范音信息；「全部情景 / 按岗位」共用查询条件与同一详情入口；退出再进重置为默认浏览。
 - **旧情景实现收口**：`BoardPage` 删除旧按等级情景分支，防御性重定向至 `ScenarioBrowserPage`；删除 `scenario_page.dart`；`Routes.openScenarios` 落到同一浏览器的按岗位模式。`AppChoiceChip` 提升至 ≥44px 热区并补 `button + selected + label` 语义。
-- **版本 / 验证**：`0.9.5+41` / `AppMeta.version=0.9.5`；`flutter analyze --no-pub --no-fatal-infos` 无问题；全量测试 **543 passed / 1 skipped / 0 failed**；新增 `ayou_dock_layout_test.dart`、`scenario_browser_test.dart`，重写课程体验测试并更新助手、情景、分级说明与响应式测试；新增 [v0.9.5 发布说明](docs/release-notes-v0.9.5.md) 及英 / 马译文。
+- **版本 / 验证**：`0.9.5+41` / `AppMeta.version=0.9.5`；`flutter analyze --no-pub --no-fatal-infos` 无问题；全量测试 **543 passed / 1 skipped / 0 failed**；新增 `ayou_dock_layout_test.dart`、`scenario_browser_test.dart`，重写课程体验测试并更新助手、情景、分级说明与响应式测试；新增 [v0.9.5 发布说明](docs/release-notes-v0.9.5.md)。
 
 ## v0.9.4 — 更多练法外文适配、卡片悬停裁切、课程职业排序与情景入口合并（2026-12-20）
 
@@ -23,7 +30,7 @@
 - **悬停放大不再切边框**：课程页纵向列表把页边距移入 `ListView` 视口，横向推荐列表保留 `Clip.hardEdge` 并在视口内加 4px 缓冲、高度调至 256px 容纳英马大字标题；岗位分组行不再嵌套被圆角卡片裁切的缩放。新增鼠标悬停几何回归测试验证纵向 / 横向卡片放大后均位于视口内。
 - **课程职业排序**：`contentAudienceRank` 与课程页推荐 / 全部情景列表改为 **通用 → 我的职业 → 其他职业 → 其他**；筛选标签改为「全部内容 / 通用 / 我的职业 / 其他 / 拓展」并同步档案提示。
 - **情景对话入口合并**：移除重复的「全部情景课」标题与独立「岗位场景」入口卡；点击学习路线第三步「情景对话」不再打开另一张同内容板块页，而是滚到本页同一个情景浏览器。浏览器保留搜索 / 主题 / 人群 / 等级筛选，新增「全部情景 / 按岗位」切换，岗位视图与旧岗位页共用 `ScenarioGroupedList`。
-- **版本 / 验证**：`pubspec.yaml` 为 `0.9.4+40`，`AppMeta.version=0.9.4`；`flutter analyze --no-fatal-infos` 无问题；全量测试 **532 passed / 1 skipped / 0 failed**（新增 3 条三语练习 UI 测试 + 3 条课程排序 / 合并 / 悬停裁切测试 + 1 条 v0.9.4 发布说明测试，更新岗位场景测试）；新增 [v0.9.4 发布说明](docs/release-notes-v0.9.4.md) 及英 / 马译文，供 `tools/build_release_notes.py` 合并发布。
+- **版本 / 验证**：`pubspec.yaml` 为 `0.9.4+40`，`AppMeta.version=0.9.4`；`flutter analyze --no-fatal-infos` 无问题；全量测试 **532 passed / 1 skipped / 0 failed**（新增 3 条三语练习 UI 测试 + 3 条课程排序 / 合并 / 悬停裁切测试 + 1 条 v0.9.4 发布说明测试，更新岗位场景测试）；新增 [v0.9.4 发布说明](docs/release-notes-v0.9.4.md)。
 
 ## v0.9.3 — 模型提醒、侧栏过渡、沉浸视觉、内容翻倍与适用标签（2026-12-20）
 

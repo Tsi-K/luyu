@@ -14,11 +14,7 @@
 
 手动触发 `workflow_dispatch` 会运行分析、测试与三端构建；在 `main` / `master` 上触发时也会部署在线版，但不创建 Release。仓库的 `paths-ignore` 会跳过只改动 `docs/**` 或 `*.md` 的分支 push，因此仅在主分支改文档不会触发重新部署；需要更新在线版时请确认 `main` 上有代码或资源改动并查看 Actions 结果。
 
-Release 正文由 `tools/build_release_notes.py` 合并三语发布说明生成：中文 `docs/release-notes-v<version>.md`、英文 `.en.md`、马来文 `.ms.md`。从 v0.9.4 起三份都必须存在（脚本缺失任一译文会令 Release 作业失败，避免只发单语正文）；合并顺序为 English → 简体中文 → Bahasa Melayu，顶部自动生成页内语言跳转链接。发布前可本地检查：
-
-```bash
-python tools/build_release_notes.py v0.9.6 --out build/release-notes-body.md
-```
+Release 正文只维护一份中文：`docs/release-notes-${GITHUB_REF_NAME}.md`（例如标签 `v0.9.6` 对应 `docs/release-notes-v0.9.6.md`）。标签作业直接把它作为 `body_path`，不再合并英 / 马译文；缺少对应文件会立刻失败，不会拿旧版说明顶上。README 与下载页继续提供三语，Release 说明保持单语。
 
 **附件命名（v0.9.4 起）**：Release 作业从 `pubspec.yaml` 取版本号并校验 `v<version>` 与标签一致；四个主要附件带版本号，Windows 安装器另上传一个兼容别名：
 

@@ -20,8 +20,10 @@ void main() {
     expect(workflow, contains(r'${{ steps.assets.outputs.windows_setup }}'));
     expect(workflow, contains(r'${{ steps.assets.outputs.windows_zip }}'));
     expect(workflow, contains(r'${{ steps.assets.outputs.web_zip }}'));
-    expect(workflow, contains('python tools/build_release_notes.py'));
-    expect(workflow, contains(r'${GITHUB_REF_NAME}'));
+    expect(workflow, contains('Resolve release notes'));
+    expect(
+        workflow, contains(r'FILE="docs/release-notes-${GITHUB_REF_NAME}.md"'));
+    expect(workflow, isNot(contains('build_release_notes.py')));
   });
 
   test('下载页使用正确项目来源、产品化内容与动态最新版本解析', () {
@@ -96,70 +98,43 @@ void main() {
         reason: '英文已迁入主 README，避免两份英文正文漂移');
   });
 
-  test('v0.9.3 Release 说明有中英马三份，可合并为三语发布正文', () {
-    for (final String suffix in <String>['', '.en', '.ms']) {
-      final File file = File('docs/release-notes-v0.9.3$suffix.md');
-      expect(file.existsSync(), isTrue, reason: file.path);
-      final String text = file.readAsStringSync();
-      expect(text.startsWith('# '), isTrue, reason: file.path);
-      expect(text.length, greaterThan(3000), reason: file.path);
-    }
-    final String workflow =
-        File('.github/workflows/flutter.yml').readAsStringSync();
-    expect(workflow, contains('Build trilingual release notes'));
-    expect(workflow, contains('--out release-notes-body.md'));
-    expect(File('tools/build_release_notes.py').existsSync(), isTrue);
-    expect(File('web/download.i18n.js').existsSync(), isTrue);
-  });
-
-  test('v0.9.4 Release 说明有中英马三份并包含本版四项更新', () {
-    for (final String suffix in <String>['', '.en', '.ms']) {
-      final File file = File('docs/release-notes-v0.9.4$suffix.md');
-      expect(file.existsSync(), isTrue, reason: file.path);
-      final String text = file.readAsStringSync();
-      expect(text.startsWith('# '), isTrue, reason: file.path);
-      expect(text.length, greaterThan(2000), reason: file.path);
-      expect(text, contains('0.9.4+40'), reason: file.path);
-    }
-    expect(File('docs/release-notes-v0.9.4.md').readAsStringSync(),
-        contains('更多练法'));
-    expect(File('docs/release-notes-v0.9.4.en.md').readAsStringSync(),
-        contains('More ways to practise'));
-    expect(File('docs/release-notes-v0.9.4.ms.md').readAsStringSync(),
-        contains('Lebih banyak cara berlatih'));
-  });
-
-  test('v0.9.5 Release 说明有中英马三份并包含浮窗默认与课程统一页', () {
-    for (final String suffix in <String>['', '.en', '.ms']) {
-      final File file = File('docs/release-notes-v0.9.5$suffix.md');
-      expect(file.existsSync(), isTrue, reason: file.path);
-      final String text = file.readAsStringSync();
-      expect(text.startsWith('# '), isTrue, reason: file.path);
-      expect(text.length, greaterThan(2000), reason: file.path);
-      expect(text, contains('0.9.5+41'), reason: file.path);
-    }
-    expect(File('docs/release-notes-v0.9.5.md').readAsStringSync(),
-        contains('默认停靠右下角'));
-    expect(File('docs/release-notes-v0.9.5.en.md').readAsStringSync(),
-        contains('docked bottom-right'));
-    expect(File('docs/release-notes-v0.9.5.ms.md').readAsStringSync(),
-        contains('berlabuh kanan bawah'));
-  });
-
-  test('v0.9.6 Release 说明有中英马三份并包含语音、更新弹窗与个人化更新', () {
-    for (final String suffix in <String>['', '.en', '.ms']) {
-      final File file = File('docs/release-notes-v0.9.6$suffix.md');
-      expect(file.existsSync(), isTrue, reason: file.path);
-      final String text = file.readAsStringSync();
-      expect(text.startsWith('# '), isTrue, reason: file.path);
-      expect(text.length, greaterThan(2000), reason: file.path);
-      expect(text, contains('0.9.6+42'), reason: file.path);
+  test('发布说明只维护单语中文：v0.9.3 至 v0.9.6 不再保留英 / 马译文', () {
+    for (final String version in <String>['0.9.3', '0.9.4', '0.9.5', '0.9.6']) {
+      final File zh = File('docs/release-notes-v$version.md');
+      expect(zh.existsSync(), isTrue, reason: zh.path);
+      final String text = zh.readAsStringSync();
+      expect(text.startsWith('# '), isTrue, reason: zh.path);
+      expect(text.length, greaterThan(2000), reason: zh.path);
+      for (final String suffix in <String>['.en', '.ms']) {
+        final File translated = File('docs/release-notes-v$version$suffix.md');
+        expect(translated.existsSync(), isFalse,
+            reason: '${translated.path} 应已移除，Release 说明不再维护多语');
+      }
     }
     expect(File('docs/release-notes-v0.9.6.md').readAsStringSync(),
         contains('unverifiedSpeech'));
-    expect(File('docs/release-notes-v0.9.6.en.md').readAsStringSync(),
-        contains('update-notes parsing'));
-    expect(File('docs/release-notes-v0.9.6.ms.md').readAsStringSync(),
-        contains('nota keluaran'));
+  });
+
+  test('发布工作流直接读取单语中文说明；README 与下载页继续保留三语', () {
+    final String workflow =
+        File('.github/workflows/flutter.yml').readAsStringSync();
+    expect(workflow, contains('Resolve release notes'));
+    expect(
+        workflow, contains(r'FILE="docs/release-notes-${GITHUB_REF_NAME}.md"'));
+    expect(workflow, contains(r'test -s "$FILE"'));
+    expect(workflow, contains(r'body_path: ${{ steps.notes.outputs.file }}'));
+    expect(workflow, isNot(contains('Build trilingual release notes')));
+    expect(workflow, isNot(contains('build_release_notes.py')));
+    expect(workflow, isNot(contains('--out release-notes-body.md')));
+    expect(File('tools/build_release_notes.py').existsSync(), isFalse,
+        reason: '三语合并脚本随发布说明口径回退一并移除');
+    expect(File('web/download.i18n.js').existsSync(), isTrue);
+    for (final String readme in <String>[
+      'README.md',
+      'README.zh-CN.md',
+      'README.ms.md',
+    ]) {
+      expect(File(readme).existsSync(), isTrue, reason: readme);
+    }
   });
 }

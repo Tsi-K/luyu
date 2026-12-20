@@ -41,7 +41,7 @@
 - 版本号：`pubspec.yaml` 为 `0.9.4+40`，`AppMeta.version = 0.9.4`，Android `versionCode = 40`。
 - 内容、音频、图片与学习记录 schema 未变；`0.9.3` 的学习记录可直接沿用。
 - 发布工作流从 v0.9.4 起上传带版本号的附件：`luyu-android-0.9.4.apk`、`luyu-web-0.9.4.zip`、`luyu-windows-0.9.4.zip`、`luyu-windows-setup-0.9.4.exe`，并额外保留 `luyu-windows-setup.exe` 供 v0.9.3 及更早的 Windows 应用内更新器读取。
-- GitHub Release 正文继续由 `tools/build_release_notes.py` 合并 English → 简体中文 → Bahasa Melayu 三段，并带顶部语言跳转。
+- GitHub Release 正文使用中文发布说明；README 与下载页保留三语。
 
 ## 6. 验证
 

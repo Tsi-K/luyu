@@ -34,7 +34,7 @@
 ## 4. 兼容性、发布与验证
 
 - 版本：`pubspec.yaml` 为 `0.9.5+41`，`AppMeta.version = 0.9.5`，Android `versionCode = 41`；内容 / 音频 / 图片 / 学习记录 schema 不变，v0.9.4 存档直接沿用。
-- 发布工作流继续上传带版本号附件（`luyu-android-0.9.5.apk`、`luyu-web-0.9.5.zip`、`luyu-windows-0.9.5.zip`、`luyu-windows-setup-0.9.5.exe`）与 `luyu-windows-setup.exe` 兼容别名；Release 正文自动合并 English → 简体中文 → Bahasa Melayu。
+- 发布工作流继续上传带版本号附件（`luyu-android-0.9.5.apk`、`luyu-web-0.9.5.zip`、`luyu-windows-0.9.5.zip`、`luyu-windows-setup-0.9.5.exe`）与 `luyu-windows-setup.exe` 兼容别名；Release 正文使用中文发布说明。
 - `flutter analyze --no-pub --no-fatal-infos`：No issues found。
 - `flutter test --no-pub`：**543 passed / 1 skipped / 0 failed**（跳过项为默认不运行的在线模型 live 测试）。新增浮窗默认外观迁移、右下停靠 / 安全区 / 缩放 / 底栏避让 / 存档半条坐标测试；新增 `scenario_browser_test.dart` 覆盖 24 场景排序、三语搜索、三维筛选、模式切换、空状态清空、详情往返状态与旧入口重定向；更新课程总览 / 四步导航 / 闭环 / 悬停裁切 / 响应式与分级说明测试。
 - `flutter build web --release` 成功；Windows / Android 安装包由标签 CI 构建并校验，实际设备手感以真机验收为准。
