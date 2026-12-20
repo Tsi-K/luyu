@@ -211,6 +211,248 @@ String journeySpeakingTip(
       : 'Pastikan kata kunci jelas dan berhenti sekejap antara frasa.';
 }
 
+// ---------------------------------------------------------------------------
+// 更多练法 / 情景课辅助标签
+//
+// 这里只翻译「界面标签、操作说明与反馈标题」；中文句子、选项和解析仍是
+// 学习者要练的内容，保持中文原文，避免英文界面把学习材料一并替换掉。
+// ---------------------------------------------------------------------------
+
+String _pickLang(AppLanguage language, String zh, String en, String ms) {
+  switch (language) {
+    case AppLanguage.zh:
+      return zh;
+    case AppLanguage.en:
+      return en;
+    case AppLanguage.ms:
+      return ms;
+  }
+}
+
+String reviewCategoryLabel(ReviewCategory category, AppLanguage language) {
+  switch (category) {
+    case ReviewCategory.vocabulary:
+      return _pickLang(language, '词汇', 'Vocabulary', 'Kosa kata');
+    case ReviewCategory.sentence:
+      return _pickLang(language, '句型', 'Sentence patterns', 'Corak ayat');
+    case ReviewCategory.pronunciation:
+      return _pickLang(language, '发音', 'Pronunciation', 'Sebutan');
+    case ReviewCategory.culture:
+      return _pickLang(language, '文化', 'Culture', 'Budaya');
+    case ReviewCategory.emergency:
+      return _pickLang(language, '应急', 'Emergencies', 'Kecemasan');
+  }
+}
+
+String rolePlayDimensionLabel(
+  RolePlayDimension dimension,
+  AppLanguage language,
+) {
+  switch (dimension) {
+    case RolePlayDimension.information:
+      return _pickLang(
+        language,
+        '信息完整',
+        'Complete information',
+        'Maklumat lengkap',
+      );
+    case RolePlayDimension.grammar:
+      return _pickLang(
+        language,
+        '语法用词',
+        'Grammar & wording',
+        'Tatabahasa & pilihan kata',
+      );
+    case RolePlayDimension.politeness:
+      return _pickLang(
+        language,
+        '礼貌得体',
+        'Polite & appropriate',
+        'Sopan & sesuai',
+      );
+    case RolePlayDimension.coherence:
+      return _pickLang(
+        language,
+        '流利连贯',
+        'Fluent & coherent',
+        'Lancar & koheren',
+      );
+    case RolePlayDimension.culture:
+      return _pickLang(
+        language,
+        '跨文化意识',
+        'Cross-cultural awareness',
+        'Kesedaran rentas budaya',
+      );
+  }
+}
+
+const Map<String, (String, String, String)> _rolePlaySceneLabels =
+    <String, (String, String, String)>{
+  '机场接机': ('机场接机', 'Airport pickup', 'Jemputan lapangan terbang'),
+  '酒店入住': ('酒店入住', 'Hotel check-in', 'Daftar masuk hotel'),
+  '餐厅点餐': ('餐厅点餐', 'Restaurant ordering', 'Pesanan restoran'),
+  '景点讲解': ('景点讲解', 'Attraction guiding', 'Pemanduan tarikan'),
+  '购物支付': ('购物支付', 'Shopping & payment', 'Membeli-belah & pembayaran'),
+  '送机交通': (
+    '送机交通',
+    'Airport transfer',
+    'Pemindahan ke lapangan terbang',
+  ),
+};
+
+const Map<String, (String, String, String)> _rolePlayTouristLabels =
+    <String, (String, String, String)>{
+  '老年团': ('老年团', 'Senior group', 'Kumpulan warga emas'),
+  '亲子团': ('亲子团', 'Family group', 'Kumpulan keluarga'),
+  '商务团': ('商务团', 'Business group', 'Kumpulan perniagaan'),
+  '自由行': ('自由行', 'Independent travellers', 'Pelancong bebas'),
+  '摄影团': ('摄影团', 'Photography group', 'Kumpulan fotografi'),
+};
+
+const Map<String, (String, String, String)> _rolePlayIncidentLabels =
+    <String, (String, String, String)>{
+  '行李丢失': ('行李丢失', 'Lost luggage', 'Bagasi hilang'),
+  '支付失败': ('支付失败', 'Payment failed', 'Pembayaran gagal'),
+  '饮食禁忌': ('饮食禁忌', 'Dietary restriction', 'Pantang makan'),
+  '天气变化': ('天气变化', 'Weather change', 'Perubahan cuaca'),
+  '游客迷路': ('游客迷路', 'Lost visitor', 'Pelawat tersesat'),
+  '游客投诉': ('游客投诉', 'Visitor complaint', 'Aduan pelawat'),
+};
+
+const Map<String, (String, String, String)> _rolePlayMissionTitles =
+    <String, (String, String, String)>{
+  'rp.pickup.luggage': ('行李不见了', 'Luggage missing', 'Bagasi hilang'),
+  'rp.checkin.payment': (
+    '老人家的卡刷不了',
+    'The card won’t go through',
+    'Kad tidak dapat diproses',
+  ),
+  'rp.dining.allergy': (
+    '孩子对花生过敏',
+    'Child allergic to peanuts',
+    'Kanak-kanak alah kepada kacang',
+  ),
+  'rp.guide.weather': (
+    '下雨了，照片怎么拍',
+    'Rain at the photo stop',
+    'Hujan di tempat bergambar',
+  ),
+  'rp.shopping.lost': (
+    '老街里走散了',
+    'Lost in the old streets',
+    'Tersesat di jalan lama',
+  ),
+  'rp.transit.complaint': (
+    '送机车迟到了',
+    'Airport transfer is late',
+    'Kenderaan ke lapangan terbang lewat',
+  ),
+};
+
+const Map<String, (String, String, String)> _rolePlayMissionSummaries =
+    <String, (String, String, String)>{
+  'rp.pickup.luggage': (
+    '周总明天要见客户，装着会议资料的行李箱却迟迟没有出来。',
+    'Mr Zhou needs the meeting files in his suitcase for a client meeting tomorrow, but the suitcase still has not arrived.',
+    'Encik Zhou perlu fail mesyuarat dalam beg pakaiannya untuk mesyuarat pelanggan esok, tetapi beg itu masih belum tiba.',
+  ),
+  'rp.checkin.payment': (
+    '李阿姨和家人来槟城旅行，入住时银行卡却怎么也刷不过。',
+    'Auntie Li and her family are visiting Penang, but her bank card will not go through at check-in.',
+    'Mak Cik Li dan keluarganya melawat Pulau Pinang, tetapi kad banknya tidak dapat diproses semasa daftar masuk.',
+  ),
+  'rp.dining.allergy': (
+    '王女士带着六岁的女儿来吃饭，孩子对花生严重过敏。',
+    'Ms Wang is dining with her six-year-old daughter, who is severely allergic to peanuts.',
+    'Puan Wang makan bersama anak perempuannya yang berusia enam tahun dan sangat alah kepada kacang tanah.',
+  ),
+  'rp.guide.weather': (
+    '陈先生一行带着三脚架，刚到观景点就下起大雨。',
+    'Mr Chen’s group brought their tripods, but heavy rain starts as soon as they reach the viewpoint.',
+    'Kumpulan Encik Chen membawa tripod, tetapi hujan lebat mula turun sebaik sahaja mereka tiba di tempat pemandangan.',
+  ),
+  'rp.shopping.lost': (
+    '小林和同伴在乔治市老街走散，手机快没电了，还带着两人的购物小票。',
+    'Xiao Lin and her friend lose each other in George Town’s old streets; her phone is nearly flat and she is carrying both shopping receipts.',
+    'Xiao Lin dan rakannya terpisah di jalan lama George Town; telefonnya hampir kehabisan bateri dan dia membawa resit belian mereka berdua.',
+  ),
+  'rp.transit.complaint': (
+    '张伯伯所在的老年团在酒店门口等了二十分钟，送机车才到，离起飞时间越来越近。',
+    'Uncle Zhang’s senior group has waited 20 minutes outside the hotel for the airport transfer, and departure time is getting closer.',
+    'Kumpulan warga emas Pak Cik Zhang telah menunggu 20 minit di luar hotel untuk pemindahan ke lapangan terbang, dan masa berlepas semakin dekat.',
+  ),
+};
+
+const Map<String, (String, String, String)> _rolePlayGuestNames =
+    <String, (String, String, String)>{
+  'rp.pickup.luggage': ('周总', 'Mr Zhou', 'Encik Zhou'),
+  'rp.checkin.payment': ('李阿姨', 'Auntie Li', 'Mak Cik Li'),
+  'rp.dining.allergy': (
+    '王女士和小雨',
+    'Ms Wang and Xiaoyu',
+    'Puan Wang dan Xiaoyu',
+  ),
+  'rp.guide.weather': ('陈先生', 'Mr Chen', 'Encik Chen'),
+  'rp.shopping.lost': ('小林', 'Xiao Lin', 'Xiao Lin'),
+  'rp.transit.complaint': ('张伯伯', 'Uncle Zhang', 'Pak Cik Zhang'),
+};
+
+String _fromTriple(
+  (String, String, String)? row,
+  AppLanguage language,
+  String fallback,
+) {
+  if (row == null) {
+    return fallback;
+  }
+  return _pickLang(language, row.$1, row.$2, row.$3);
+}
+
+String rolePlaySceneLabel(String scene, AppLanguage language) =>
+    _fromTriple(_rolePlaySceneLabels[scene], language, scene);
+
+String rolePlayTouristTypeLabel(String type, AppLanguage language) =>
+    _fromTriple(_rolePlayTouristLabels[type], language, type);
+
+String rolePlayIncidentLabel(String incident, AppLanguage language) =>
+    _fromTriple(_rolePlayIncidentLabels[incident], language, incident);
+
+String rolePlayMissionTitle(RolePlayMission mission, AppLanguage language) =>
+    _fromTriple(_rolePlayMissionTitles[mission.id], language, mission.title);
+
+String rolePlayMissionSummary(RolePlayMission mission, AppLanguage language) =>
+    _fromTriple(
+      _rolePlayMissionSummaries[mission.id],
+      language,
+      mission.summary,
+    );
+
+String rolePlayGuestName(RolePlayMission mission, AppLanguage language) =>
+    _fromTriple(_rolePlayGuestNames[mission.id], language, mission.guestName);
+
+const Map<String, (String, String, String)> _cultureCategoryLabels =
+    <String, (String, String, String)>{
+  '称呼与礼貌': ('称呼与礼貌', 'Names & courtesy', 'Sapaan & kesopanan'),
+  '游客习惯': ('游客习惯', 'Visitor habits', 'Tabiat pelawat'),
+  '宗教与饮食': ('宗教与饮食', 'Religion & food', 'Agama & makanan'),
+  '本地礼仪': ('本地礼仪', 'Local etiquette', 'Adat tempatan'),
+  '常见误解': ('常见误解', 'Common misunderstandings', 'Salah faham biasa'),
+};
+
+const Map<String, (String, String, String)> _cultureKindLabels =
+    <String, (String, String, String)>{
+  '文化判断': ('文化判断', 'Culture check', 'Semakan budaya'),
+  '情景选择': ('情景选择', 'Scenario choice', 'Pilihan senario'),
+  '错误示范纠偏': ('错误示范纠偏', 'Fix the misstep', 'Betulkan kesilapan'),
+};
+
+String cultureCategoryLabel(String category, AppLanguage language) =>
+    _fromTriple(_cultureCategoryLabels[category], language, category);
+
+String cultureKindLabel(String kind, AppLanguage language) =>
+    _fromTriple(_cultureKindLabels[kind], language, kind);
+
 class _SpeechCopy {
   const _SpeechCopy({
     required this.promptEn,

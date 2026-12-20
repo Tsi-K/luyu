@@ -2011,18 +2011,18 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'taxonomy.otherRole': <String>['其他职业', 'Other role', 'Peranan lain'],
   'taxonomy.other': <String>['其他', 'Other', 'Lain-lain'],
   'taxonomy.filterAll': <String>['全部内容', 'All', 'Semua'],
-  'taxonomy.filterGeneral': <String>['通用优先', 'General', 'Umum'],
+  'taxonomy.filterGeneral': <String>['通用', 'General', 'Umum'],
   'taxonomy.filterMyRole': <String>['我的职业', 'My role', 'Peranan saya'],
   'taxonomy.filterOther': <String>['其他 / 拓展', 'Other', 'Lain-lain'],
   'taxonomy.matchedHint': <String>[
-    '按你的档案岗位优先显示相关职业内容，其他职业与拓展内容排在后面；它们仍是可选内容。',
-    'Content for your profile role comes first; other-role and extension material move later and stay optional.',
-    'Kandungan untuk peranan profil anda diutamakan; peranan lain dan bahan lanjutan kemudian dan kekal pilihan.',
+    '内容按「通用 → 我的职业 → 其他职业 → 其他」排列；其他职业与拓展内容仍可选择。',
+    'Content is ordered General → My role → Other roles → Other; other-role and extension material stay optional.',
+    'Kandungan disusun Umum → Peranan saya → Peranan lain → Lain-lain; peranan lain dan bahan lanjutan kekal pilihan.',
   ],
   'taxonomy.noRoleHint': <String>[
-    '到「我的」补上职业后，这里会优先显示你的岗位内容，并把其他职业弱化到后面。',
-    'Add your role in Me and role-specific material will move to the front while other roles sit later.',
-    'Tambah peranan anda dalam Saya supaya bahan khusus peranan anda diutamakan dan peranan lain kemudian.',
+    '到「我的」补上职业后，内容会按「通用 → 我的职业 → 其他职业」排列，并突出你的岗位内容。',
+    'Add your role in Me and content is ordered General → My role → Other roles, with your role highlighted.',
+    'Tambah peranan anda dalam Saya dan kandungan disusun Umum → Peranan saya → Peranan lain, dengan peranan anda ditonjolkan.',
   ],
 
   // --- 端侧离线语音识别（模型管理 / 加载进度 / 错误提示） ---------------------

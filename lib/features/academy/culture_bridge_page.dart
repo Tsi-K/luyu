@@ -7,6 +7,7 @@ import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_tag.dart';
 import 'academy_controller.dart';
+import 'academy_l10n.dart';
 import 'academy_models.dart';
 import 'academy_review.dart';
 import 'academy_widgets.dart';
@@ -33,9 +34,14 @@ class _CultureBridgePageState extends State<CultureBridgePage> {
             _category == null || item.category == _category)
         .toList(growable: false);
     return AcademyPageScaffold(
-      title: '文化桥',
-      eyebrow: '跨文化沟通 · 先理解，再服务',
-      subtitle: '不是背“禁忌清单”，而是学会先观察、再询问、会解释',
+      title: academyText(context, '文化桥',
+          en: 'Culture bridge', ms: 'Titian budaya'),
+      eyebrow: academyText(context, '跨文化沟通 · 先理解，再服务',
+          en: 'Cross-cultural communication · Understand first, then serve',
+          ms: 'Komunikasi rentas budaya · Fahami dahulu, kemudian layan'),
+      subtitle: academyText(context, '不是背“禁忌清单”，而是学会先观察、再询问、会解释',
+          en: 'Not a list of taboos: learn to observe, ask, then explain',
+          ms: 'Bukan senarai pantang larang: belajar perhati, tanya, kemudian jelaskan'),
       children: <Widget>[
         Container(
           padding: const EdgeInsets.all(AppSpace.xl),
@@ -61,11 +67,22 @@ class _CultureBridgePageState extends State<CultureBridgePage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                        '文化桥 · 已答对 ${c.cultureCorrect}/${kCultureCases.length} 题',
+                        academyText(
+                          context,
+                          '文化桥 · 已答对 ${c.cultureCorrect}/${kCultureCases.length} 题',
+                          en: 'Culture bridge · ${c.cultureCorrect}/${kCultureCases.length} correct',
+                          ms: 'Titian budaya · ${c.cultureCorrect}/${kCultureCases.length} betul',
+                        ),
                         style: context.tt.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700, height: 1.4)),
                     const SizedBox(height: AppSpace.xs),
-                    Text('同一个群体里每个人的习惯都不同。这里的“常见”只是提醒你多问一句，不是给任何人贴标签。',
+                    Text(
+                        academyText(
+                          context,
+                          '同一个群体里每个人的习惯都不同。这里的“常见”只是提醒你多问一句，不是给任何人贴标签。',
+                          en: 'People in the same group differ. “Common” here is only a reminder to ask one more question, never a label for anyone.',
+                          ms: 'Setiap orang dalam kumpulan yang sama berbeza. “Biasa” di sini hanya peringatan untuk bertanya sekali lagi, bukan label untuk sesiapa.',
+                        ),
                         style: context.tt.bodySmall
                             ?.copyWith(color: p.inkSecondary, height: 1.6)),
                   ],
@@ -80,13 +97,14 @@ class _CultureBridgePageState extends State<CultureBridgePage> {
           runSpacing: AppSpace.sm,
           children: <Widget>[
             ChoiceChip(
-              label: const Text('全部主题'),
+              label: Text(academyText(context, '全部主题',
+                  en: 'All topics', ms: 'Semua topik')),
               selected: _category == null,
               onSelected: (_) => setState(() => _category = null),
             ),
             for (final String category in kCultureCategories)
               ChoiceChip(
-                label: Text(category),
+                label: Text(cultureCategoryLabel(category, context.language)),
                 selected: _category == category,
                 onSelected: (_) => setState(
                     () => _category = _category == category ? null : category),
@@ -98,8 +116,13 @@ class _CultureBridgePageState extends State<CultureBridgePage> {
           _CultureCaseCard(
               key: ValueKey<String>('culture.case.${item.id}'), item: item),
         const SizedBox(height: AppSpace.md),
-        const InfoNote(
-          text: '答错的题会自动进入「错题回炉」的文化分类，按 1 天 → 3 天 → 7 天间隔复习。',
+        InfoNote(
+          text: academyText(
+            context,
+            '答错的题会自动进入「错题回炉」的文化分类，按 1 天 → 3 天 → 7 天间隔复习。',
+            en: 'Wrong answers enter the Culture category of your review queue and return after 1 day → 3 days → 7 days.',
+            ms: 'Jawapan salah masuk kategori Budaya dalam senarai ulang kaji dan muncul semula selepas 1 hari → 3 hari → 7 hari.',
+          ),
           icon: Icons.replay_circle_filled_rounded,
         ),
       ],
@@ -188,11 +211,15 @@ class _CultureCaseCardState extends State<_CultureCaseCard> {
             spacing: AppSpace.sm,
             runSpacing: AppSpace.xs,
             children: <Widget>[
-              AcademyTag(item.category, tone: AppTagTone.primary),
-              AcademyTag(item.kind, tone: AppTagTone.sand),
+              AcademyTag(cultureCategoryLabel(item.category, context.language),
+                  tone: AppTagTone.primary),
+              AcademyTag(cultureKindLabel(item.kind, context.language),
+                  tone: AppTagTone.sand),
               if (solved)
-                const AcademyTag('已答对',
-                    tone: AppTagTone.success, icon: Icons.check_circle_rounded),
+                AcademyTag(
+                    academyText(context, '已答对', en: 'Correct', ms: 'Betul'),
+                    tone: AppTagTone.success,
+                    icon: Icons.check_circle_rounded),
             ],
           ),
           const SizedBox(height: AppSpace.md),
@@ -218,24 +245,35 @@ class _CultureCaseCardState extends State<_CultureCaseCard> {
             ),
           if (_wrongPicked.isNotEmpty && !solved) ...<Widget>[
             FeedbackCard(
-                correct: false, title: '再想一想', message: pickedFeedback),
+              correct: false,
+              title: academyText(context, '再想一想',
+                  en: 'Think again', ms: 'Fikir semula'),
+              message: pickedFeedback,
+            ),
             const SizedBox(height: AppSpace.sm),
           ],
           if (solved) ...<Widget>[
             FeedbackCard(
               correct: true,
-              title: '答对了！',
+              title: academyText(context, '答对了！', en: 'Correct!', ms: 'Betul!'),
               message: correctIndex == null
                   ? item.explanation
                   : item.options[correctIndex].feedback,
-              explanation: '${item.explanation}\n\n记住：${item.takeaway}',
+              explanation:
+                  '${item.explanation}\n\n${academyText(context, '记住：', en: 'Remember: ', ms: 'Ingat: ')}${item.takeaway}',
             ),
           ],
           if (!solved &&
               _wrongPicked.isEmpty &&
               item.ttsText != null) ...<Widget>[
             const SizedBox(height: AppSpace.xs),
-            Text('参考说法：${item.ttsText}',
+            Text(
+                academyText(
+                  context,
+                  '参考说法：${item.ttsText}',
+                  en: 'Reference phrase: ${item.ttsText}',
+                  ms: 'Frasa rujukan: ${item.ttsText}',
+                ),
                 style: context.tt.labelSmall
                     ?.copyWith(color: p.inkMuted, height: 1.5)),
           ],

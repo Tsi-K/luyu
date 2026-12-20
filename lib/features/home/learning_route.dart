@@ -14,7 +14,11 @@ import '../../design/widgets/app_hover_scale.dart';
 /// 不是新的内容模块，只负责导航与进度展示；点击每一步仍然进入原来的
 /// [BoardPage]，内容与学习记录保持同一条数据链。
 class LearningRoute extends StatelessWidget {
-  const LearningRoute({super.key});
+  const LearningRoute({super.key, this.onDialogueTap});
+
+  /// 课程页把「情景对话」并入页内同一份情景列表后，第三步改为滚动定位；
+  /// 未传时仍按原来的板块页跳转，保持旧入口兼容。
+  final VoidCallback? onDialogueTap;
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +77,13 @@ class LearningRoute extends StatelessWidget {
                 padding: const EdgeInsets.only(left: 66),
                 child: Container(height: AppStroke.hair, color: p.lineSoft),
               ),
-            _RouteRow(index: i + 1, step: steps[i]),
+            _RouteRow(
+              index: i + 1,
+              step: steps[i],
+              onTap: steps[i].board == BoardId.dialogue && onDialogueTap != null
+                  ? onDialogueTap!
+                  : () => Routes.openBoard(context, steps[i].board),
+            ),
           ],
         ],
       ),
@@ -98,10 +108,15 @@ class _RouteStep {
 }
 
 class _RouteRow extends StatelessWidget {
-  const _RouteRow({required this.index, required this.step});
+  const _RouteRow({
+    required this.index,
+    required this.step,
+    required this.onTap,
+  });
 
   final int index;
   final _RouteStep step;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +129,7 @@ class _RouteRow extends StatelessWidget {
       hoverScale: 1.008,
       pressedScale: 0.994,
       child: InkWell(
-        onTap: () => Routes.openBoard(context, step.board),
+        onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.md),
         focusColor: Colors.transparent,
         hoverColor: fade(p.primary, 0.035),

@@ -61,6 +61,18 @@ class AppTag extends StatelessWidget {
         break;
     }
 
+    final Widget labelText = Text(
+      label,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: dense ? 11 : 12,
+        height: 1.3,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 0.3,
+        color: fg,
+      ),
+    );
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: dense ? AppSpace.sm : AppSpace.md,
@@ -73,24 +85,22 @@ class AppTag extends StatelessWidget {
             ? null
             : Border.all(color: border, width: AppStroke.hair),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          if (icon != null) ...<Widget>[
-            Icon(icon, size: dense ? 11 : 12.5, color: fg),
-            const SizedBox(width: 4),
-          ],
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: dense ? 11 : 12,
-              height: 1.3,
-              fontWeight: FontWeight.w500,
-              letterSpacing: 0.3,
-              color: fg,
-            ),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          // 在 Wrap / 限宽容器里允许长英文、马来文标签折成两行，避免窄屏
+          // 或大字号时把标签文字顶出右边界；在横向不限宽的 Row 里保持单行。
+          final bool bounded = constraints.hasBoundedWidth;
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (icon != null) ...<Widget>[
+                Icon(icon, size: dense ? 11 : 12.5, color: fg),
+                const SizedBox(width: 4),
+              ],
+              if (bounded) Flexible(child: labelText) else labelText,
+            ],
+          );
+        },
       ),
     );
   }

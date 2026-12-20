@@ -54,14 +54,15 @@ void main() {
     expect(downloadJs, contains('luyu-windows-setup-'));
     expect(downloadJs, contains(r'luyu-windows-setup\.exe'));
     expect(downloadJs, contains('luyu-web-'));
-    final String i18n =
-        File('web/download.i18n.js').readAsStringSync();
+    final String i18n = File('web/download.i18n.js').readAsStringSync();
     expect(i18n, contains('strings: {'));
     expect(i18n, contains('ui: {'));
     expect(i18n, contains('Vocational Mandarin Learning'));
     expect(i18n, contains('Pembelajaran Mandarin Vokasional'));
-    expect(i18n, contains('Vocational Mandarin · Malaysia\'s tourism front line'));
-    expect(i18n, contains('Mandarin Vokasional · Barisan hadapan pelancongan Malaysia'));
+    expect(
+        i18n, contains('Vocational Mandarin · Malaysia\'s tourism front line'));
+    expect(i18n,
+        contains('Mandarin Vokasional · Barisan hadapan pelancongan Malaysia'));
   });
 
   test('中英马 README 各有语言切换、项目来源且不再罗列版本更新流水账', () {
@@ -109,5 +110,22 @@ void main() {
     expect(workflow, contains('--out release-notes-body.md'));
     expect(File('tools/build_release_notes.py').existsSync(), isTrue);
     expect(File('web/download.i18n.js').existsSync(), isTrue);
+  });
+
+  test('v0.9.4 Release 说明有中英马三份并包含本版四项更新', () {
+    for (final String suffix in <String>['', '.en', '.ms']) {
+      final File file = File('docs/release-notes-v0.9.4$suffix.md');
+      expect(file.existsSync(), isTrue, reason: file.path);
+      final String text = file.readAsStringSync();
+      expect(text.startsWith('# '), isTrue, reason: file.path);
+      expect(text.length, greaterThan(2000), reason: file.path);
+      expect(text, contains('0.9.4+40'), reason: file.path);
+    }
+    expect(File('docs/release-notes-v0.9.4.md').readAsStringSync(),
+        contains('更多练法'));
+    expect(File('docs/release-notes-v0.9.4.en.md').readAsStringSync(),
+        contains('More ways to practise'));
+    expect(File('docs/release-notes-v0.9.4.ms.md').readAsStringSync(),
+        contains('Lebih banyak cara berlatih'));
   });
 }

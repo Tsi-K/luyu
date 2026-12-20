@@ -24,11 +24,11 @@ Built with Flutter, Luyu runs on Windows, Android and the Web. Lessons, demo aud
 
 ### A complete vocational speaking pathway
 
-- **Everyday expressions**: 264 high-frequency lines, from greetings and service phrases to role-specific expressions. Every group is labelled *General / My role / Other role / Other*, with role-aware sorting and filtering.
+- **Everyday expressions**: 264 high-frequency lines, from greetings and service phrases to role-specific expressions. Every group is labelled *General / My role / Other role / Other*, ordered **General → My role → Other roles → Other**, with role-aware sorting and filtering.
 - **Guided presentations**: 48 scripts with 258 sentences covering attractions, food, crafts and transport services. Each script includes photos, sentence-level pinyin, English and Malay references, demo audio and a presentation practice task.
-- **Scenario dialogues**: 24 real-world settings and 120 exchanges. Many questions offer alternative replies to switch between. Topics include luggage storage, ticketing, itinerary changes, hotel facilities, laundry, maintenance, dish recommendations, allergies, bargaining, refunds, lost property and weather.
+- **Scenario dialogues**: 24 real-world settings and 120 exchanges. Many questions offer alternative replies to switch between. Topics include luggage storage, ticketing, itinerary changes, hotel facilities, laundry, maintenance, dish recommendations, allergies, bargaining, refunds, lost property and weather. Courses exposes one **Situational Dialogues** entry: step 3 scrolls to the filterable scene browser, with **All scenes / By role** views.
 - **Speaking practice**: 126 tasks for quick Q&A, presentation practice and itinerary planning, with recording, playback and an on-device reference score based on key points and rhythm.
-- **Challenges**: a dual-track route map with 8 job stations and 5 city stations. Each stage adds *advanced listening* and *consolidation speaking* practice beyond its core steps. Role-play, Culture Bridge, spaced review and a zero-beginner foundation camp are also included.
+- **Challenges**: a dual-track route map with 8 job stations and 5 city stations. Each stage adds *advanced listening* and *consolidation speaking* practice beyond its core steps. Role-play, Culture Bridge, spaced review and a zero-beginner foundation camp are included; their interfaces under *More ways to practise* are localised in English and Malay while Chinese target material stays Chinese.
 
 ### Listening, recording and speaking
 
@@ -52,7 +52,7 @@ Built with Flutter, Luyu runs on Windows, Android and the Web. Lessons, demo aud
 
 ### Trilingual interface and comfortable reading
 
-- Interface languages: **简体中文 / English / Bahasa Melayu**, with Mandarin learning content, pinyin, and English / Malay reference translations.
+- Interface languages: **简体中文 / English / Bahasa Melayu**, with Mandarin learning content, pinyin, and English / Malay reference translations. Role-play, Culture Bridge, Review queue, Foundations camp and work-scenario labels follow the active interface language.
 - Light, dark and system-following themes, multiple accent palettes, several text sizes and a choice of bundled offline fonts.
 - Switch interface language at any time without restarting the app.
 
@@ -74,7 +74,7 @@ The download page is available in **简体中文 / English / Bahasa Melayu**; us
 | **Android** | Download the APK from the [download page](https://tsi-k.github.io/luyu/download.html) | Allow installation from an unknown source when prompted. |
 | **Web** | Open the [online app](https://tsi-k.github.io/luyu/) or download the offline Web bundle from Releases | Recent Chrome or Edge is recommended. Microphone recording requires HTTPS or localhost. |
 
-- Release assets use versioned names from upcoming releases onward, such as `luyu-android-<version>.apk`, `luyu-windows-setup-<version>.exe`, `luyu-windows-<version>.zip` and `luyu-web-<version>.zip`. The download page and built-in updater resolve them automatically.
+- Release assets use versioned names from v0.9.4 onward, such as `luyu-android-<version>.apk`, `luyu-windows-setup-<version>.exe`, `luyu-windows-<version>.zip` and `luyu-web-<version>.zip`. The download page and built-in updater resolve them automatically.
 - The Windows installer also keeps the compatibility alias `luyu-windows-setup.exe` for older in-app updaters. Existing Android updaters match any `.apk` asset and can read versioned file names directly.
 - Installers are not commercially code-signed yet. If SmartScreen warns on first launch, confirm the file came from this project's GitHub Release before continuing.
 
@@ -144,7 +144,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-Current snapshot: static analysis reports no issues; the full test suite reports **525 passed / 1 skipped / 0 failed** (the skipped test requires an explicit online-model flag); content validation reports 0 errors and 2 legacy currency-wording warnings. Tests cover content and validation, courses and challenges, audio scoring, model states, updates, trilingual UI, responsive layouts and key interactions.
+Current snapshot: static analysis reports no issues; the full test suite reports **532 passed / 1 skipped / 0 failed** (the skipped test requires an explicit online-model flag); content validation reports 0 errors and 2 legacy currency-wording warnings. Tests cover content and validation, courses and challenges, audio scoring, model states, updates, trilingual UI, responsive layouts and key interactions.
 
 ## Repository layout
 

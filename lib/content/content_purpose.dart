@@ -4,6 +4,25 @@ import '../core/app_language.dart';
 import '../core/app_scope.dart';
 import 'content_models.dart';
 
+/// 内容层三语标题：按当前界面语言取用，缺失译文回退到已有译文或中文。
+String localizedContentText(L10n text, AppLanguage language) {
+  switch (language) {
+    case AppLanguage.zh:
+      return text.zh;
+    case AppLanguage.en:
+      return text.en.isNotEmpty
+          ? text.en
+          : (text.ms.isNotEmpty ? text.ms : text.zh);
+    case AppLanguage.ms:
+      return text.ms.isNotEmpty
+          ? text.ms
+          : (text.en.isNotEmpty ? text.en : text.zh);
+  }
+}
+
+String localizedSceneTitle(DialogueScene scene, AppLanguage language) =>
+    localizedContentText(scene.title, language);
+
 /// 每个情景话题的三语名称：列表、标签与用途说明共用，避免多处 switch 漂移。
 String sceneTopicName(String topic, AppLanguage language) {
   final (String zh, String en, String ms) = switch (topic) {

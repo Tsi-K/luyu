@@ -20,6 +20,9 @@ import '../../design/widgets/content_audience_tag.dart';
 import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/section_header.dart';
 import '../home/learning_route.dart';
+import 'scenario_groups.dart';
+
+enum _SceneBrowseMode { list, byRole }
 
 /// 场景课列表：直接读内容包里的情景对话（`dialogue.json`）。
 ///
@@ -37,9 +40,11 @@ class CoursesPage extends StatefulWidget {
 
 class _CoursesPageState extends State<CoursesPage> {
   final TextEditingController _search = TextEditingController();
+  final GlobalKey _sceneExplorerKey = GlobalKey();
   String? _group;
   String? _level;
   String? _audience;
+  _SceneBrowseMode _browseMode = _SceneBrowseMode.list;
 
   @override
   void dispose() {
@@ -59,10 +64,10 @@ class _CoursesPageState extends State<CoursesPage> {
       final bool byQuery = q.isEmpty ||
           s.title.zh.toLowerCase().contains(q) ||
           s.title.en.toLowerCase().contains(q) ||
-          _topicLabel(s.topic).contains(q) ||
-          sceneTopicName(s.topic, AppLanguage.en)
-              .toLowerCase()
-              .contains(q);
+          s.title.ms.toLowerCase().contains(q) ||
+          sceneTopicName(s.topic, AppLanguage.zh).contains(q) ||
+          sceneTopicName(s.topic, AppLanguage.en).toLowerCase().contains(q) ||
+          sceneTopicName(s.topic, AppLanguage.ms).toLowerCase().contains(q);
       final bool byGroup = _group == null || _groupOf(s.topic) == _group;
       final bool byLevel = _level == null || s.level == _level;
       final bool mine = s.audience == ContentAudience.role &&
@@ -76,8 +81,7 @@ class _CoursesPageState extends State<CoursesPage> {
       };
       return byQuery && byGroup && byLevel && byAudience;
     }).toList(growable: false);
-    return matched
-        .toList(growable: false)
+    return matched.toList(growable: false)
       ..sort((DialogueScene a, DialogueScene b) {
         final int ra = contentAudienceRank(a.audience, a.roleId, currentRole);
         final int rb = contentAudienceRank(b.audience, b.roleId, currentRole);
@@ -158,10 +162,8 @@ class _CoursesPageState extends State<CoursesPage> {
     final List<DialogueScene> ordered =
         bundle.dialogue.scenes.toList(growable: false)
           ..sort((DialogueScene a, DialogueScene b) {
-            final int arank =
-                contentAudienceRank(a.audience, a.roleId, roleId);
-            final int brank =
-                contentAudienceRank(b.audience, b.roleId, roleId);
+            final int arank = contentAudienceRank(a.audience, a.roleId, roleId);
+            final int brank = contentAudienceRank(b.audience, b.roleId, roleId);
             if (arank != brank) {
               return arank - brank;
             }
@@ -216,6 +218,19 @@ class _CoursesPageState extends State<CoursesPage> {
     });
   }
 
+  void _jumpToScenes() {
+    final BuildContext? target = _sceneExplorerKey.currentContext;
+    if (target == null) {
+      return;
+    }
+    Scrollable.ensureVisible(
+      target,
+      duration: AppMotion.resolve(context, AppMotion.base),
+      curve: AppMotion.enter,
+      alignment: 0.04,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
@@ -231,6 +246,10 @@ class _CoursesPageState extends State<CoursesPage> {
     final List<DialogueScene> scenes =
         _filter(bundle.dialogue.scenes, currentRole);
     final List<DialogueScene> recommended = _recommended(bundle);
+    final bool byRole = _browseMode == _SceneBrowseMode.byRole;
+    final double textScale = MediaQuery.textScalerOf(context).scale(1);
+    final double recommendHeight =
+        224 + (textScale - 1).clamp(0.0, 1.0) * 128;
 
     return Scaffold(
       backgroundColor: p.canvas,
@@ -246,15 +265,15 @@ class _CoursesPageState extends State<CoursesPage> {
             ),
             Expanded(
               child: ContentFrame(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.page,
-                  AppSpace.xs,
-                  AppSpace.page,
-                  AppSpace.x3l,
-                ),
+                padding: EdgeInsets.zero,
                 child: ListView(
                   key: const ValueKey<String>('courses.scroll'),
-                  padding: EdgeInsets.zero,
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpace.page,
+                    AppSpace.xs,
+                    AppSpace.page,
+                    AppSpace.x3l,
+                  ),
                   physics: const BouncingScrollPhysics(
                     parent: AlwaysScrollableScrollPhysics(),
                   ),
@@ -267,11 +286,11 @@ class _CoursesPageState extends State<CoursesPage> {
                     const SizedBox(height: AppSpace.xs),
                     PurposeNote(_coursesText(
                       context,
-                      '这里是课程的四个板块：先选一类想学的内容，再进入对应板块；不确定选哪一个，可以先看下面的推荐。',
-                      'Courses has four study tracks. Pick what you want to learn first, or start with a recommendation below.',
-                      'Kursus mempunyai empat laluan belajar. Pilih yang ingin anda pelajari dahulu, atau mulakan dengan cadangan di bawah.',
+                      '这里是课程的四个板块。点「情景对话」会直达本页下方同一份情景列表；不确定选哪一个，可以先看推荐。',
+                      'Courses has four study tracks. Tapping “Situational Dialogues” jumps to the single scene list further down this page; or start with a recommendation.',
+                      'Kursus mempunyai empat laluan belajar. Mengetik “Dialog Situasi” akan terus pergi ke satu senarai senario di bawah halaman ini; atau mulakan dengan cadangan.',
                     )),
-                    const LearningRoute(),
+                    LearningRoute(onDialogueTap: _jumpToScenes),
                     const SizedBox(height: AppSpace.x2l),
                     SectionHeader(
                       kicker: context.t('course.recommendKicker'),
@@ -286,12 +305,16 @@ class _CoursesPageState extends State<CoursesPage> {
                     )),
                     const SizedBox(height: AppSpace.sm),
                     SizedBox(
-                      height: 214,
+                      // 基础高度容纳中英文两行标题；字号放大时按比例增高，
+                      // 同时保留上下各 4px 的悬停放大视口缓冲。
+                      height: recommendHeight,
                       child: ListView.separated(
                         key: const ValueKey<String>('courses.recommendList'),
                         scrollDirection: Axis.horizontal,
                         clipBehavior: Clip.hardEdge,
-                        padding: const EdgeInsets.only(right: AppSpace.xs),
+                        // 卡片悬停会放大 1.2%；列表自身仍裁切越界内容，但要
+                        // 在视口内留出这几像素缓冲，边框才不会被滚动视口切掉。
+                        padding: const EdgeInsets.all(AppSpace.xs),
                         itemCount: recommended.length,
                         separatorBuilder: (BuildContext context, int index) =>
                             const SizedBox(width: AppSpace.md),
@@ -299,45 +322,68 @@ class _CoursesPageState extends State<CoursesPage> {
                             _RecommendedSceneCard(scene: recommended[index]),
                       ),
                     ),
-                    const SizedBox(height: AppSpace.x2l),
-                    SectionHeader(
-                      kicker: context.t('course.scenesKicker'),
-                      title: context.t('course.scenesTitle'),
-                      subtitle: context.t('course.scenesSubtitle'),
-                    ),
-                    const SizedBox(height: AppSpace.sm),
-                    AppCard(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpace.lg,
-                        vertical: AppSpace.md,
-                      ),
-                      onTap: () => Routes.openScenarios(context),
-                      child: Row(
+                    const SizedBox(height: AppSpace.xl),
+                    Container(
+                      key: _sceneExplorerKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          SceneThumb(topic: 'directions', size: 42, radius: 10),
-                          const SizedBox(width: AppSpace.md),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  context.t('scenario.title'),
-                                  style: context.tt.bodyMedium
-                                      ?.copyWith(fontWeight: FontWeight.w600),
+                          Row(
+                            children: <Widget>[
+                              Icon(Icons.tune_rounded,
+                                  size: 20, color: p.primary),
+                              const SizedBox(width: AppSpace.sm),
+                              Expanded(
+                                child: Text(
+                                  _coursesText(
+                                    context,
+                                    '按主题、等级或岗位筛选',
+                                    'Filter by topic, level or role',
+                                    'Tapis ikut topik, tahap atau peranan',
+                                  ),
+                                  style: context.tt.titleSmall
+                                      ?.copyWith(fontWeight: FontWeight.w700),
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  context.t('scenario.entry'),
-                                  style: context.tt.labelSmall
-                                      ?.copyWith(color: p.inkMuted),
-                                ),
-                              ],
-                            ),
+                              ),
+                              Text(
+                                '${scenes.length}/${bundle.dialogue.scenes.length}',
+                                style: context.tt.labelSmall
+                                    ?.copyWith(color: p.inkMuted),
+                              ),
+                            ],
                           ),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            color: p.inkMuted,
-                            size: 20,
+                          const SizedBox(height: AppSpace.sm),
+                          Wrap(
+                            spacing: AppSpace.sm,
+                            runSpacing: AppSpace.sm,
+                            children: <Widget>[
+                              AppChoiceChip(
+                                key: const ValueKey<String>(
+                                    'courses.sceneMode.list'),
+                                label: _coursesText(
+                                  context,
+                                  '全部情景',
+                                  'All scenes',
+                                  'Semua senario',
+                                ),
+                                selected: !byRole,
+                                onTap: () => setState(
+                                    () => _browseMode = _SceneBrowseMode.list),
+                              ),
+                              AppChoiceChip(
+                                key: const ValueKey<String>(
+                                    'courses.sceneMode.role'),
+                                label: _coursesText(
+                                  context,
+                                  '按岗位',
+                                  'By role',
+                                  'Ikut peranan',
+                                ),
+                                selected: byRole,
+                                onTap: () => setState(() =>
+                                    _browseMode = _SceneBrowseMode.byRole),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -410,8 +456,7 @@ class _CoursesPageState extends State<CoursesPage> {
                               child: AppChoiceChip(
                                 label: context.t(key),
                                 selected: _audience == value,
-                                onTap: () =>
-                                    setState(() => _audience = value),
+                                onTap: () => setState(() => _audience = value),
                               ),
                             ),
                         ],
@@ -467,6 +512,8 @@ class _CoursesPageState extends State<CoursesPage> {
                           onAction: _hasFilter ? _clear : null,
                         ),
                       )
+                    else if (byRole)
+                      ScenarioGroupedList(scenes: scenes)
                     else
                       for (final DialogueScene scene in scenes)
                         Padding(
@@ -484,8 +531,12 @@ class _CoursesPageState extends State<CoursesPage> {
   }
 }
 
-String _topicLabel(String topic) {
-  return sceneTopicName(topic, AppLanguage.zh);
+String _secondarySceneTitle(DialogueScene scene, AppLanguage language) {
+  if (language == AppLanguage.zh) {
+    return <String>[scene.title.en, scene.title.ms, scene.title.pinyin]
+        .firstWhere((String s) => s.isNotEmpty, orElse: () => '');
+  }
+  return scene.title.zh;
 }
 
 String _coursesText(
@@ -567,6 +618,7 @@ class _RecommendedSceneCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     return SizedBox(
+      key: ValueKey<String>('course.recommend.${scene.id}'),
       width: 224,
       child: AppCard(
         padding: EdgeInsets.zero,
@@ -619,31 +671,33 @@ class _RecommendedSceneCard extends StatelessWidget {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.md,
-                AppSpace.sm + 2,
-                AppSpace.md,
-                AppSpace.md,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    scene.title.zh,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.tt.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.md,
+                  AppSpace.sm + 2,
+                  AppSpace.md,
+                  AppSpace.md,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Text(
+                      localizedSceneTitle(scene, context.language),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.tt.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${scene.exchanges.length} 回合 · ${scene.level}',
-                    style:
-                        context.tt.bodySmall?.copyWith(color: p.inkSecondary),
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    Text(
+                      '${scene.exchanges.length} ${context.t('common.rounds')} · ${scene.level}',
+                      style: context.tt.bodySmall?.copyWith(color: p.inkSecondary),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -664,6 +718,7 @@ class _DialogueRow extends StatelessWidget {
     final bool done = context.learning.isItemDone(scene.id);
 
     return AppCard(
+      key: ValueKey<String>('course.scene.${scene.id}'),
       padding: EdgeInsets.zero,
       clip: true,
       onTap: () => Routes.openDialogue(context, scene),
@@ -688,7 +743,7 @@ class _DialogueRow extends StatelessWidget {
                     right: AppSpace.sm,
                     bottom: AppSpace.sm,
                     child: Text(
-                      sceneTopicLabel(scene.topic),
+                      sceneTopicName(scene.topic, context.language),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context.tt.labelSmall?.copyWith(
@@ -714,7 +769,7 @@ class _DialogueRow extends StatelessWidget {
                     Row(
                       children: <Widget>[
                         AppTag(
-                          label: _topicLabel(scene.topic),
+                          label: sceneTopicName(scene.topic, context.language),
                           dense: true,
                           icon: _topicIconData(scene.topic),
                         ),
@@ -731,7 +786,7 @@ class _DialogueRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      scene.title.zh,
+                      localizedSceneTitle(scene, context.language),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context.tt.titleMedium
@@ -747,10 +802,7 @@ class _DialogueRow extends StatelessWidget {
                         const SizedBox(width: AppSpace.xs),
                         Expanded(
                           child: Text(
-                            [scene.title.en, scene.title.ms]
-                                .firstWhere((String s) => s.isNotEmpty,
-                                    orElse: () => scene.title.pinyin)
-                                .ifEmpty(scene.title.pinyin),
+                            _secondarySceneTitle(scene, context.language),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: context.tt.bodySmall?.copyWith(
@@ -794,10 +846,6 @@ class _DialogueRow extends StatelessWidget {
       ),
     );
   }
-}
-
-extension _EmptyFallback on String {
-  String ifEmpty(String fallback) => isEmpty ? fallback : this;
 }
 
 class _SearchField extends StatelessWidget {

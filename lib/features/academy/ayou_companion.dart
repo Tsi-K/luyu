@@ -1,6 +1,7 @@
 import '../../core/app_language.dart';
 import 'academy_catalog.dart';
 import 'academy_controller.dart';
+import 'academy_l10n.dart';
 import 'academy_models.dart';
 
 /// 阿游的引导动作：桌宠与首页卡片共用。
@@ -160,12 +161,16 @@ AyouAdvice ayouAdvice(AcademyController c) {
     );
   }
   final JourneyNode? node = c.recommendedNode;
-  final String title = node?.title ?? '岗位线';
+  final String titleZh = node?.title ?? '岗位线';
+  final String titleEn =
+      node == null ? 'Job track' : journeyNodeTitle(node, AppLanguage.en);
+  final String titleMs =
+      node == null ? 'Laluan kerja' : journeyNodeTitle(node, AppLanguage.ms);
   final int done = c.dailyDoneCount;
   return AyouAdvice(
-    zh: '今天已完成 $done/3 项打卡。下一站推荐「$title」，我陪你一句一句来。',
-    en: '$done/3 check-ins done today. Next stop: $title. I will go one line at a time with you.',
-    ms: '$done/3 daftar selesai hari ini. Perhentian seterusnya: $title. Saya temani anda ayat demi ayat.',
+    zh: '今天已完成 $done/3 项打卡。下一站推荐「$titleZh」，我陪你一句一句来。',
+    en: '$done/3 check-ins done today. Next stop: $titleEn. I will go one line at a time with you.',
+    ms: '$done/3 daftar selesai hari ini. Perhentian seterusnya: $titleMs. Saya temani anda ayat demi ayat.',
     action: AyouAction.journey,
     actionZh: '继续闯关',
     actionEn: 'Continue',

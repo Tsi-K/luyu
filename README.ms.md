@@ -24,11 +24,11 @@ Dibina dengan Flutter, Luyu berjalan di Windows, Android dan Web. Pelajaran, aud
 
 ### Satu laluan lengkap untuk pertuturan vokasional
 
-- **Ungkapan harian**: 264 ayat kerap guna, daripada sapaan dan frasa perkhidmatan hingga ungkapan khusus peranan. Setiap kumpulan dilabel *Umum / Peranan saya / Peranan lain / Lain-lain*, dengan susunan dan penapisan mengikut peranan.
+- **Ungkapan harian**: 264 ayat kerap guna, daripada sapaan dan frasa perkhidmatan hingga ungkapan khusus peranan. Setiap kumpulan dilabel *Umum / Peranan saya / Peranan lain / Lain-lain* dan disusun **Umum → Peranan saya → Peranan lain → Lain-lain**, dengan penapisan mengikut peranan.
 - **Penerangan berpanduan**: 48 skrip dengan 258 ayat tentang tarikan pelancong, makanan, kraf dan perkhidmatan pengangkutan. Setiap skrip menyertakan gambar, pinyin, rujukan bahasa Inggeris dan Melayu, audio demo serta latihan pembentangan.
-- **Dialog situasi**: 24 situasi dunia sebenar dan 120 pertukaran. Banyak soalan menyediakan beberapa jawapan pilihan yang boleh ditukar. Topik termasuk simpanan bagasi, tiket, perubahan jadual, kemudahan hotel, dobi, penyelenggaraan, cadangan hidangan, alahan, tawar-menawar, bayaran balik, barang hilang dan cuaca.
+- **Dialog situasi**: 24 situasi dunia sebenar dan 120 pertukaran. Banyak soalan menyediakan beberapa jawapan pilihan yang boleh ditukar. Topik termasuk simpanan bagasi, tiket, perubahan jadual, kemudahan hotel, dobi, penyelenggaraan, cadangan hidangan, alahan, tawar-menawar, bayaran balik, barang hilang dan cuaca. Kursus mempunyai satu pintu masuk **Dialog Situasi**: langkah 3 menatal ke pelayar senario boleh ditapis, dengan paparan **Semua senario / Ikut peranan**.
 - **Latihan bertutur**: 126 tugasan untuk soal jawab pantas, latihan pembentangan dan perancangan itinerari, dengan rakaman, main semula dan skor rujukan pada peranti berdasarkan isi utama dan rentak.
-- **Cabaran**: peta dua laluan dengan 8 stesen pekerjaan dan 5 stesen bandar. Setiap peringkat menambah *pendengaran lanjutan* dan *pertuturan pengukuhan* selepas langkah teras. Main peranan, Titian Budaya, ulang kaji berselang dan kem asas untuk pemula turut disertakan.
+- **Cabaran**: peta dua laluan dengan 8 stesen pekerjaan dan 5 stesen bandar. Setiap peringkat menambah *pendengaran lanjutan* dan *pertuturan pengukuhan* selepas langkah teras. Main peranan, Titian Budaya, ulang kaji berselang dan kem asas untuk pemula disertakan; antara muka di bawah *Lebih banyak cara berlatih* diterjemah ke Inggeris dan Melayu, manakala bahan sasaran Cina kekal Cina.
 
 ### Mendengar, merakam dan bertutur
 
@@ -52,7 +52,7 @@ Dibina dengan Flutter, Luyu berjalan di Windows, Android dan Web. Pelajaran, aud
 
 ### Antara muka tiga bahasa dan bacaan selesa
 
-- Bahasa antara muka: **简体中文 / English / Bahasa Melayu**, dengan kandungan pembelajaran Mandarin, pinyin serta rujukan terjemahan bahasa Inggeris dan Melayu.
+- Bahasa antara muka: **简体中文 / English / Bahasa Melayu**, dengan kandungan pembelajaran Mandarin, pinyin serta rujukan terjemahan bahasa Inggeris dan Melayu. Label main peranan, Titian Budaya, Ulang kaji, Kem asas dan senario kerja mengikut bahasa antara muka.
 - Tema cerah, gelap dan mengikut sistem, beberapa palet aksen, pilihan saiz teks dan pilihan fon luar talian terbina.
 - Tukar bahasa antara muka pada bila-bila masa tanpa memulakan semula aplikasi.
 
@@ -74,7 +74,7 @@ Halaman muat turun tersedia dalam **简体中文 / English / Bahasa Melayu**; gu
 | **Android** | Muat turun APK dari [halaman muat turun](https://tsi-k.github.io/luyu/download.html) | Benarkan pemasangan daripada sumber tidak diketahui apabila diminta. |
 | **Web** | Buka [aplikasi dalam talian](https://tsi-k.github.io/luyu/) atau muat turun pek Web luar talian dari Releases | Chrome atau Edge yang terkini disyorkan. Rakaman mikrofon memerlukan HTTPS atau localhost. |
 
-- Aset keluaran menggunakan nama berversi mulai keluaran akan datang, seperti `luyu-android-<versi>.apk`, `luyu-windows-setup-<versi>.exe`, `luyu-windows-<versi>.zip` dan `luyu-web-<versi>.zip`. Halaman muat turun dan pengemas kini terbina akan mencarinya secara automatik.
+- Aset keluaran menggunakan nama berversi mulai v0.9.4, seperti `luyu-android-<versi>.apk`, `luyu-windows-setup-<versi>.exe`, `luyu-windows-<versi>.zip` dan `luyu-web-<versi>.zip`. Halaman muat turun dan pengemas kini terbina akan mencarinya secara automatik.
 - Pemasang Windows juga mengekalkan alias keserasian `luyu-windows-setup.exe` untuk pengemas kini dalam aplikasi versi lama. Pengemas kini Android sedia ada memadankan mana-mana aset `.apk` dan boleh membaca nama fail berversi secara terus.
 - Pemasang belum ditandatangani secara komersial. Jika SmartScreen memberi amaran pada pelancaran pertama, pastikan fail datang daripada GitHub Release projek ini sebelum meneruskan.
 
@@ -144,7 +144,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **525 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian merangkumi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
+Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **532 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian merangkumi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
 
 ## Struktur repositori
 

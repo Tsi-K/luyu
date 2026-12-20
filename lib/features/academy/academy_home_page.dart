@@ -616,7 +616,12 @@ class _MapOverviewCard extends StatelessWidget {
             title: academyText(context, '岗位线 · 八个现场',
                 en: 'Job track · 8 real scenarios',
                 ms: 'Laluan kerja · 8 situasi sebenar'),
-            progress: '$jobCleared/${kJobNodes.length} 站',
+            progress: academyText(
+              context,
+              '$jobCleared/${kJobNodes.length} 站',
+              en: '$jobCleared/${kJobNodes.length} stops',
+              ms: '$jobCleared/${kJobNodes.length} perhentian',
+            ),
             nextLabel: nextJob == null
                 ? academyText(context, '整条岗位线已通关',
                     en: 'All job-track stops cleared',
@@ -635,7 +640,12 @@ class _MapOverviewCard extends StatelessWidget {
             title: academyText(context, '地点线 · 五座目的地',
                 en: 'Places track · 5 destinations',
                 ms: 'Laluan destinasi · 5 destinasi'),
-            progress: '$placeCleared/${kPlaceNodes.length} 站',
+            progress: academyText(
+              context,
+              '$placeCleared/${kPlaceNodes.length} 站',
+              en: '$placeCleared/${kPlaceNodes.length} stops',
+              ms: '$placeCleared/${kPlaceNodes.length} perhentian',
+            ),
             nextLabel: nextPlace == null
                 ? academyText(context, '整条地点线已通关',
                     en: 'All destination stops cleared',

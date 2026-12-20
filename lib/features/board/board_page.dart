@@ -300,10 +300,22 @@ class BoardPage extends StatelessWidget {
         const SizedBox(height: AppSpace.md),
         _NoteCard(
           icon: Icons.swap_horiz_rounded,
-          title: '一问多答',
-          body: '同一个问题常有不同的问法，回答也会随场合变化。'
-              '详情页里左右并列的，就是这几种问法下都能用的答句；'
-              '先把一种说顺，再换着说。',
+          title: switch (context.language) {
+            AppLanguage.zh => '一问多答',
+            AppLanguage.en => 'One question, several replies',
+            AppLanguage.ms => 'Satu soalan, beberapa jawapan',
+          },
+          body: switch (context.language) {
+            AppLanguage.zh => '同一个问题常有不同的问法，回答也会随场合变化。'
+                '详情页里左右并列的，就是这几种问法下都能用的答句；'
+                '先把一种说顺，再换着说。',
+            AppLanguage.en =>
+              'One question can be asked in different ways, and the best reply changes with the situation. '
+                  'The side-by-side replies in the detail page work across these phrasings; get one comfortable first, then vary it.',
+            AppLanguage.ms =>
+              'Satu soalan boleh ditanya dalam pelbagai cara, dan jawapan terbaik berubah mengikut keadaan. '
+                  'Jawapan bersebelahan di halaman butiran sesuai untuk pelbagai cara ini; lancarkan satu dahulu, kemudian tukar.',
+          },
         ),
       ],
     );
@@ -654,7 +666,7 @@ class _ExpressionGroupCard extends StatelessWidget {
               const SizedBox(width: AppSpace.sm),
               Expanded(
                 child: Text(
-                  group.title.zh,
+                  localizedContentText(group.title, context.language),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: context.tt.titleSmall?.copyWith(
@@ -776,7 +788,7 @@ class _GuideRow extends StatelessWidget {
       if (script.level.isNotEmpty) script.level,
     ];
     return AppListTile(
-      title: script.title.zh,
+      title: localizedContentText(script.title, context.language),
       subtitle: parts.join(' · '),
       showDivider: showDivider,
       leading: GuideThumb(id: script.id, size: 48),
@@ -809,7 +821,7 @@ class _DialogueRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppListTile(
-      title: scene.title.zh,
+      title: localizedContentText(scene.title, context.language),
       subtitle: '${_dialogueTopicLabel(context, scene.topic)} · '
           '${scene.exchanges.length} ${context.t('board.unit.exchanges')}',
       showDivider: showDivider,

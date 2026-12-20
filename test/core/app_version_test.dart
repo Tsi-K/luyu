@@ -26,12 +26,12 @@ void main() {
     expect(int.parse(match.group(2)!), greaterThan(0));
   });
 
-  test('0.9.3 模型说明、动画、双倍内容与沉浸视觉的版本为 0.9.3+39', () {
+  test('0.9.4 三语练习、卡片悬停、课程排序与情景合并的版本为 0.9.4+40', () {
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(
-      RegExp(r'^version:\s*0\.9\.3\+39\s*$', multiLine: true).hasMatch(pubspec),
+      RegExp(r'^version:\s*0\.9\.4\+40\s*$', multiLine: true).hasMatch(pubspec),
       isTrue,
     );
-    expect(AppMeta.version, '0.9.3');
+    expect(AppMeta.version, '0.9.4');
   });
 }

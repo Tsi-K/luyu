@@ -13,25 +13,25 @@ String currentContentRole(BuildContext context) {
       : context.settings.onboardingRoleId.trim();
 }
 
-/// 内容排序：我的职业 → 通用 → 其他职业 → 其他。
+/// 内容排序：通用 → 我的职业 → 其他职业 → 其他。
 int contentAudienceRank(
   ContentAudience audience,
   String? roleId,
   String currentRole,
 ) {
   if (audience == ContentAudience.general) {
-    return 1;
+    return 0;
   }
   if (audience == ContentAudience.other) {
     return 3;
   }
-  return currentRole.isNotEmpty && roleId == currentRole ? 0 : 2;
+  return currentRole.isNotEmpty && roleId == currentRole ? 1 : 2;
 }
 
 /// 通用 / 职业 / 其他标签。
 ///
 /// 职业内容若正好对应档案岗位，用主色与「我的职业」强化；其他岗位只做低对比
-/// 的「其他职业」，不抢通用内容的注意力，也不隐藏它们作为选择。
+/// 的「其他职业」，通用内容排在最前，其他职业仍保留为可选内容。
 class ContentAudienceTag extends StatelessWidget {
   const ContentAudienceTag({
     super.key,

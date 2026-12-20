@@ -17,7 +17,7 @@
 Release 正文由 `tools/build_release_notes.py` 合并三语发布说明生成：中文 `docs/release-notes-v<version>.md`、英文 `.en.md`、马来文 `.ms.md`。从 v0.9.4 起三份都必须存在（脚本缺失任一译文会令 Release 作业失败，避免只发单语正文）；合并顺序为 English → 简体中文 → Bahasa Melayu，顶部自动生成页内语言跳转链接。发布前可本地检查：
 
 ```bash
-python tools/build_release_notes.py v0.9.3 --out build/release-notes-body.md
+python tools/build_release_notes.py v0.9.4 --out build/release-notes-body.md
 ```
 
 **附件命名（v0.9.4 起）**：Release 作业从 `pubspec.yaml` 取版本号并校验 `v<version>` 与标签一致；四个主要附件带版本号，Windows 安装器另上传一个兼容别名：

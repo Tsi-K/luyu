@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../audio/audio_scope.dart';
 import '../../core/answer_shuffle.dart';
+import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
 import '../../core/strings.dart';
 import '../../core/router.dart';
@@ -25,9 +26,14 @@ class FoundationPage extends StatelessWidget {
     final AppPalette p = context.palette;
     final AcademyController c = context.academy;
     return AcademyPageScaffold(
-      title: '零基础启蒙营',
-      eyebrow: 'A1 入门 · 开口之前',
-      subtitle: '拼音 → 四声 → 第一批生存词句',
+      title: academyText(context, '零基础启蒙营',
+          en: 'Foundations camp', ms: 'Kem asas'),
+      eyebrow: academyText(context, 'A1 入门 · 开口之前',
+          en: 'A1 starter · Before you speak',
+          ms: 'Permulaan A1 · Sebelum bertutur'),
+      subtitle: academyText(context, '拼音 → 四声 → 第一批生存词句',
+          en: 'Pinyin → four tones → first survival phrases',
+          ms: 'Pinyin → empat nada → frasa asas pertama'),
       children: <Widget>[
         Container(
           padding: const EdgeInsets.all(AppSpace.xl),
@@ -52,7 +58,13 @@ class FoundationPage extends StatelessWidget {
                       icon: Icons.school_rounded, color: p.success, size: 50),
                   const SizedBox(width: AppSpace.md),
                   Expanded(
-                    child: Text('不认识汉字，也可以从今天开始开口',
+                    child: Text(
+                        academyText(
+                          context,
+                          '不认识汉字，也可以从今天开始开口',
+                          en: 'You can start speaking today, even without reading Chinese characters',
+                          ms: 'Anda boleh mula bertutur hari ini walaupun belum mengenal aksara Cina',
+                        ),
                         style: context.tt.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700, height: 1.45)),
                   ),
@@ -60,7 +72,12 @@ class FoundationPage extends StatelessWidget {
               ),
               const SizedBox(height: AppSpace.md),
               Text(
-                '6 节小课，每节约 3–5 分钟：先听发音，再看拼音，跟着读出来。它们属于 A1 的入门准备，不额外设一个等级；学完就能接上岗位线的「机场接机」。已过关 ${c.foundationCleared}/${kFoundationLessons.length} 课。',
+                academyText(
+                  context,
+                  '6 节小课，每节约 3–5 分钟：先听发音，再看拼音，跟着读出来。它们属于 A1 的入门准备，不额外设一个等级；学完就能接上岗位线的「机场接机」。已过关 ${c.foundationCleared}/${kFoundationLessons.length} 课。',
+                  en: 'Six short lessons of about 3–5 minutes each: listen, read the pinyin, then say it aloud. They prepare you for A1 without adding another level; finish them and you are ready for Airport pickup on the job track. Cleared ${c.foundationCleared}/${kFoundationLessons.length} lessons.',
+                  ms: 'Enam pelajaran pendek kira-kira 3–5 minit setiap satu: dengar, baca pinyin, kemudian sebut dengan kuat. Ia menyediakan anda untuk A1 tanpa menambah tahap baharu; setelah selesai, anda bersedia untuk Jemputan lapangan terbang di laluan kerja. Selesai ${c.foundationCleared}/${kFoundationLessons.length} pelajaran.',
+                ),
                 style: context.tt.bodyMedium
                     ?.copyWith(height: 1.7, color: p.inkSecondary),
               ),
@@ -77,8 +94,13 @@ class FoundationPage extends StatelessWidget {
             stars: c.foundationStars(kFoundationLessons[i].id),
           ),
         const SizedBox(height: AppSpace.md),
-        const InfoNote(
-          text: '完成启蒙课会记入「阿游每日任务」的词汇打卡与连续学习；不熟悉时可以反复回来听，不会扣星。',
+        InfoNote(
+          text: academyText(
+            context,
+            '完成启蒙课会记入「阿游每日任务」的词汇打卡与连续学习；不熟悉时可以反复回来听，不会扣星。',
+            en: 'Finishing a foundations lesson counts toward Ayou’s daily vocabulary check-in and your streak. Replay lessons whenever you like; no stars are lost.',
+            ms: 'Menyelesaikan pelajaran asas dikira dalam daftar kosa kata harian Ayou dan rentetan belajar anda. Ulang dengar bila-bila masa; tiada bintang hilang.',
+          ),
           icon: Icons.favorite_outline_rounded,
         ),
       ],
@@ -165,12 +187,25 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
   final List<int> _built = <int>[];
   final Set<int> _used = <int>{};
   List<int> _bankOrder = const <int>[];
-  String _orderMessage = '';
+  String _orderMessageZh = '';
+  String _orderMessageEn = '';
+  String _orderMessageMs = '';
   bool _orderOk = false;
   bool _answersPrepared = false;
 
   FoundationLesson get lesson => widget.lesson;
   FoundationStep get step => lesson.steps[_stepIndex];
+
+  String _orderMessageFor(BuildContext context) {
+    switch (context.language) {
+      case AppLanguage.zh:
+        return _orderMessageZh;
+      case AppLanguage.en:
+        return _orderMessageEn;
+      case AppLanguage.ms:
+        return _orderMessageMs;
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -210,7 +245,9 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
     _hasRecording = false;
     _built.clear();
     _used.clear();
-    _orderMessage = '';
+    _orderMessageZh = '';
+    _orderMessageEn = '';
+    _orderMessageMs = '';
     _orderOk = false;
   }
 
@@ -266,11 +303,15 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
       if (ok) {
         _answered = true;
         _orderOk = true;
-        _orderMessage = '拼对啦！大声读一遍：${step.answer}';
+        _orderMessageZh = '拼对啦！大声读一遍：${step.answer}';
+        _orderMessageEn = 'Correct! Read it aloud once: ${step.answer}';
+        _orderMessageMs = 'Betul! Baca dengan kuat sekali: ${step.answer}';
       } else {
         _wrong += 1;
         _orderOk = false;
-        _orderMessage = '顺序还不对，再试一次。';
+        _orderMessageZh = '顺序还不对，再试一次。';
+        _orderMessageEn = 'Not in the right order yet. Try again.';
+        _orderMessageMs = 'Susunan masih belum betul. Cuba lagi.';
         _built.clear();
         _used.clear();
       }
@@ -287,8 +328,12 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
     final bool done = _finished;
     return AcademyPageScaffold(
       title: lesson.title,
-      eyebrow:
-          '零基础启蒙营 · 第 ${done ? lesson.steps.length : _stepIndex + 1}/${lesson.steps.length} 步',
+      eyebrow: academyText(
+        context,
+        '零基础启蒙营 · 第 ${done ? lesson.steps.length : _stepIndex + 1}/${lesson.steps.length} 步',
+        en: 'Foundations camp · Step ${done ? lesson.steps.length : _stepIndex + 1}/${lesson.steps.length}',
+        ms: 'Kem asas · Langkah ${done ? lesson.steps.length : _stepIndex + 1}/${lesson.steps.length}',
+      ),
       subtitle: lesson.subtitle,
       children: <Widget>[
         if (done)
@@ -299,7 +344,9 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
               children: <Widget>[
                 Icon(Icons.celebration_rounded, size: 42, color: p.success),
                 const SizedBox(height: AppSpace.md),
-                Text('这一课学完啦！',
+                Text(
+                    academyText(context, '这一课学完啦！',
+                        en: 'Lesson complete!', ms: 'Pelajaran selesai!'),
                     style: context.tt.titleLarge
                         ?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: AppSpace.sm),
@@ -313,11 +360,13 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
                   children: <Widget>[
                     AppButton(
                       key: const ValueKey<String>('foundation.back'),
-                      label: '返回启蒙营',
+                      label: academyText(context, '返回启蒙营',
+                          en: 'Back to camp', ms: 'Kembali ke kem'),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                     AppButton(
-                      label: '再学一遍',
+                      label: academyText(context, '再学一遍',
+                          en: 'Learn it again', ms: 'Belajar semula'),
                       variant: AppButtonVariant.outline,
                       onPressed: () => setState(() {
                         _stepIndex = 0;
@@ -401,7 +450,12 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
                     tooltip: speechPlaybackLabel(
                       context,
                       visual,
-                      idleLabel: '听示范',
+                      idleLabel: academyText(
+                        context,
+                        '听示范',
+                        en: 'Hear a model',
+                        ms: 'Dengar contoh',
+                      ),
                     ),
                     onPressed: toggle,
                     icon: SpeechPlaybackStateIcon(
@@ -418,7 +472,8 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
       const SizedBox(height: AppSpace.lg),
       AppButton(
         key: const ValueKey<String>('foundation.next'),
-        label: '听懂了，继续',
+        label: academyText(context, '听懂了，继续',
+            en: 'Got it — continue', ms: 'Faham — teruskan'),
         expand: true,
         icon: Icons.arrow_forward_rounded,
         onPressed: _advance,
@@ -458,7 +513,8 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
                     speechPlaybackLabel(
                       context,
                       visual,
-                      idleLabel: '再听一次',
+                      idleLabel: academyText(context, '再听一次',
+                          en: 'Play again', ms: 'Dengar lagi'),
                     ),
                   ),
                 ),
@@ -483,14 +539,15 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
       if (_wrongIndex != null && !_answered) ...<Widget>[
         FeedbackCard(
             correct: false,
-            title: '再听一听、想一想',
+            title: academyText(context, '再听一听、想一想',
+                en: 'Listen again and think', ms: 'Dengar lagi dan fikirkan'),
             message: step.options[_wrongIndex!].feedback),
         const SizedBox(height: AppSpace.sm),
       ],
       if (_answered) ...<Widget>[
         FeedbackCard(
           correct: true,
-          title: '答对了！',
+          title: academyText(context, '答对了！', en: 'Correct!', ms: 'Betul!'),
           message:
               step.options.firstWhere((StageOption o) => o.correct).feedback,
           explanation: step.explanation,
@@ -498,7 +555,7 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
         const SizedBox(height: AppSpace.lg),
         AppButton(
           key: const ValueKey<String>('foundation.next'),
-          label: '继续',
+          label: academyText(context, '继续', en: 'Continue', ms: 'Teruskan'),
           expand: true,
           icon: Icons.arrow_forward_rounded,
           onPressed: _advance,
@@ -506,7 +563,13 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
       ],
       if (!_answered) ...<Widget>[
         const SizedBox(height: AppSpace.sm),
-        Text('选错也没关系，会告诉你为什么。',
+        Text(
+            academyText(
+              context,
+              '选错也没关系，会告诉你为什么。',
+              en: 'A wrong choice is fine — you’ll see why.',
+              ms: 'Pilihan salah tidak mengapa — anda akan lihat sebabnya.',
+            ),
             style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
       ],
       SizedBox(height: p.isDark ? 12 : 0),
@@ -529,7 +592,13 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
             borderRadius: BorderRadius.circular(AppRadius.md)),
         child: _built.isEmpty
             ? Center(
-                child: Text('点词块，按正确顺序排出来',
+                child: Text(
+                    academyText(
+                      context,
+                      '点词块，按正确顺序排出来',
+                      en: 'Tap the chunks in the correct order',
+                      ms: 'Ketik serpihan mengikut urutan betul',
+                    ),
                     style: context.tt.bodySmall?.copyWith(color: p.inkMuted)))
             : Wrap(
                 spacing: AppSpace.sm,
@@ -563,18 +632,25 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
                   onPressed: () => setState(() {
                     _used.add(idx);
                     _built.add(idx);
-                    _orderMessage = '';
+                    _orderMessageZh = '';
+                    _orderMessageEn = '';
+                    _orderMessageMs = '';
                   }),
                   child: Text(step.chunks[idx]),
                 ),
           ],
         ),
-      if (_orderMessage.isNotEmpty) ...<Widget>[
+      if (_orderMessageZh.isNotEmpty) ...<Widget>[
         const SizedBox(height: AppSpace.md),
         FeedbackCard(
             correct: _orderOk,
-            title: _orderOk ? '拼对啦！' : '顺序还不对',
-            message: _orderMessage,
+            title: _orderOk
+                ? academyText(context, '拼对啦！',
+                    en: 'Built correctly!', ms: 'Susunan betul!')
+                : academyText(context, '顺序还不对',
+                    en: 'Not the right order yet',
+                    ms: 'Susunan masih belum betul'),
+            message: _orderMessageFor(context),
             explanation: _orderOk ? step.explanation : ''),
       ],
       if (!_answered) ...<Widget>[
@@ -586,7 +662,7 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
                   ? null
                   : () => setState(() => _used.remove(_built.removeLast())),
               icon: const Icon(Icons.backspace_outlined, size: 16),
-              label: const Text('撤销'),
+              label: Text(academyText(context, '撤销', en: 'Undo', ms: 'Batal')),
             ),
             TextButton(
               onPressed: _built.isEmpty
@@ -595,12 +671,13 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
                         _built.clear();
                         _used.clear();
                       }),
-              child: const Text('重排'),
+              child: Text(
+                  academyText(context, '重排', en: 'Reset', ms: 'Susun semula')),
             ),
             const Spacer(),
             AppButton(
               key: const ValueKey<String>('foundation.submitOrder'),
-              label: '检查一下',
+              label: academyText(context, '检查一下', en: 'Check it', ms: 'Semak'),
               size: AppButtonSize.sm,
               onPressed: _built.isEmpty ? null : _checkOrder,
             ),
@@ -617,7 +694,7 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
         const SizedBox(height: AppSpace.lg),
         AppButton(
           key: const ValueKey<String>('foundation.next'),
-          label: '继续',
+          label: academyText(context, '继续', en: 'Continue', ms: 'Teruskan'),
           expand: true,
           icon: Icons.arrow_forward_rounded,
           onPressed: _advance,
@@ -670,7 +747,12 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
                       speechPlaybackLabel(
                         context,
                         visual,
-                        idleLabel: '听示范',
+                        idleLabel: academyText(
+                          context,
+                          '听示范',
+                          en: 'Hear a model',
+                          ms: 'Dengar contoh',
+                        ),
                       ),
                     ),
                   ),
@@ -696,20 +778,40 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
         const SizedBox(height: AppSpace.md),
         FeedbackCard(
           correct: true,
-          title: _hasRecording ? '开口就是进步！' : '读完了就继续',
-          message: '可以再点「再录一次」多读几遍，把声音和声调读顺。准备好就进入下一步。',
+          title: _hasRecording
+              ? academyText(context, '开口就是进步！',
+                  en: 'Speaking up is progress!',
+                  ms: 'Mula bertutur ialah kemajuan!')
+              : academyText(context, '读完了就继续',
+                  en: 'Finished reading? Continue',
+                  ms: 'Sudah selesai membaca? Teruskan'),
+          message: academyText(
+            context,
+            '可以再点「再录一次」多读几遍，把声音和声调读顺。准备好就进入下一步。',
+            en: 'Tap “Record again” to repeat it and smooth out the sounds and tones. Move on when you feel ready.',
+            ms: 'Ketik “Rakam semula” untuk mengulang dan melancarkan bunyi serta nada. Teruskan apabila anda sudah bersedia.',
+          ),
         ),
         const SizedBox(height: AppSpace.lg),
         AppButton(
           key: const ValueKey<String>('foundation.next'),
-          label: _stepIndex == lesson.steps.length - 1 ? '完成这一课' : '继续',
+          label: _stepIndex == lesson.steps.length - 1
+              ? academyText(context, '完成这一课',
+                  en: 'Finish this lesson', ms: 'Selesaikan pelajaran ini')
+              : academyText(context, '继续', en: 'Continue', ms: 'Teruskan'),
           expand: true,
           icon: Icons.arrow_forward_rounded,
           onPressed: _advance,
         ),
       ],
       const SizedBox(height: AppSpace.sm),
-      Text('录音只用于本次回放与练习，识别文字仅供参考，不参与评价。',
+      Text(
+          academyText(
+            context,
+            '录音只用于本次回放与练习，识别文字仅供参考，不参与评价。',
+            en: 'The recording is only for this playback and practice; the transcript is for reference only and is not graded.',
+            ms: 'Rakaman hanya untuk main semula dan latihan ini; transkrip hanya untuk rujukan dan tidak digred.',
+          ),
           style:
               context.tt.labelSmall?.copyWith(color: p.inkMuted, height: 1.5)),
     ];

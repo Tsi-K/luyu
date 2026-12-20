@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/answer_shuffle.dart';
+import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
 import '../../core/strings.dart';
 import '../../core/router.dart';
@@ -11,6 +12,7 @@ import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_tag.dart';
 import 'academy_catalog.dart';
 import 'academy_controller.dart';
+import 'academy_l10n.dart';
 import 'academy_models.dart';
 import 'academy_review.dart';
 import 'academy_widgets.dart';
@@ -42,10 +44,15 @@ class _RolePlayPageState extends State<RolePlayPage> {
         .map((RolePlayMission m) => m.incident)
         .toSet()
         .toList();
+    final AppLanguage language = context.language;
     return AcademyPageScaffold(
-      title: '游客来了',
-      eyebrow: '情景角色扮演舱',
-      subtitle: '阿游扮演游客，你来接住现场',
+      title: academyText(context, '游客来了',
+          en: 'Visitors are here', ms: 'Tetamu tiba'),
+      eyebrow: academyText(context, '情景角色扮演舱',
+          en: 'Role-play cabin', ms: 'Kabin main peranan'),
+      subtitle: academyText(context, '阿游扮演游客，你来接住现场',
+          en: 'Ayou plays the visitor; you handle the moment',
+          ms: 'Ayou berperanan sebagai tetamu; anda uruskan situasi'),
       children: <Widget>[
         Container(
           padding: const EdgeInsets.all(AppSpace.xl),
@@ -69,7 +76,13 @@ class _RolePlayPageState extends State<RolePlayPage> {
                       size: 48),
                   const SizedBox(width: AppSpace.md),
                   Expanded(
-                    child: Text('不同的游客，不同的突发，同一套服务底线',
+                    child: Text(
+                        academyText(
+                          context,
+                          '不同的游客，不同的突发，同一套服务底线',
+                          en: 'Different visitors, different surprises, one service standard',
+                          ms: 'Pelawat berbeza, kejutan berbeza, satu piawaian perkhidmatan',
+                        ),
                         style: context.tt.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700, height: 1.45)),
                   ),
@@ -77,13 +90,23 @@ class _RolePlayPageState extends State<RolePlayPage> {
               ),
               const SizedBox(height: AppSpace.md),
               Text(
-                '每张卡三轮对话：阿游会扮演对应类型的游客抛出状况，你从三个回应中选出最合适的一句，立刻看到信息、语法、礼貌、连贯与跨文化五个维度的反馈。通关后生成一张可以直接复制使用的话术卡。',
+                academyText(
+                  context,
+                  '每张卡三轮对话：阿游会扮演对应类型的游客抛出状况，你从三个回应中选出最合适的一句，立刻看到信息、语法、礼貌、连贯与跨文化五个维度的反馈。通关后生成一张可以直接复制使用的话术卡。',
+                  en: 'Each card runs three rounds: Ayou plays that type of visitor and raises a situation. Choose the most fitting reply from three options and get immediate feedback across information, grammar, politeness, coherence and cross-cultural awareness. Clear the card to generate a ready-to-copy phrase card.',
+                  ms: 'Setiap kad mempunyai tiga pusingan: Ayou memainkan jenis pelawat itu dan mengemukakan situasi. Pilih jawapan paling sesuai daripada tiga pilihan dan terus dapatkan maklum balas tentang maklumat, tatabahasa, kesopanan, koheren dan kesedaran rentas budaya. Selesaikan kad untuk menjana kad frasa sedia disalin.',
+                ),
                 style: context.tt.bodyMedium
                     ?.copyWith(height: 1.7, color: p.inkSecondary),
               ),
               const SizedBox(height: AppSpace.md),
               Text(
-                '已通关 ${c.rolePlayClearedCount}/${kRolePlayMissions.length} · 发音与语调请到各关「语音挑战」单独练。',
+                academyText(
+                  context,
+                  '已通关 ${c.rolePlayClearedCount}/${kRolePlayMissions.length} · 发音与语调请到各关「语音挑战」单独练。',
+                  en: 'Cleared ${c.rolePlayClearedCount}/${kRolePlayMissions.length} · For pronunciation and intonation, practise the Voice challenge in each stop.',
+                  ms: 'Selesai ${c.rolePlayClearedCount}/${kRolePlayMissions.length} · Untuk sebutan dan intonasi, berlatih Cabaran bertutur di setiap perhentian.',
+                ),
                 style: context.tt.labelSmall
                     ?.copyWith(color: p.inkMuted, height: 1.5),
               ),
@@ -91,7 +114,9 @@ class _RolePlayPageState extends State<RolePlayPage> {
           ),
         ),
         const SizedBox(height: AppSpace.lg),
-        Text('游客类型',
+        Text(
+            academyText(context, '游客类型',
+                en: 'Visitor type', ms: 'Jenis pelawat'),
             style: context.tt.labelMedium
                 ?.copyWith(fontWeight: FontWeight.w700, color: p.inkSecondary)),
         const SizedBox(height: AppSpace.sm),
@@ -101,7 +126,7 @@ class _RolePlayPageState extends State<RolePlayPage> {
           children: <Widget>[
             for (final String type in kTouristTypes)
               ChoiceChip(
-                label: Text(type),
+                label: Text(rolePlayTouristTypeLabel(type, language)),
                 selected: _type == type,
                 onSelected: (_) =>
                     setState(() => _type = _type == type ? null : type),
@@ -109,7 +134,8 @@ class _RolePlayPageState extends State<RolePlayPage> {
           ],
         ),
         const SizedBox(height: AppSpace.md),
-        Text('突发任务',
+        Text(
+            academyText(context, '突发任务', en: 'Incident', ms: 'Situasi kejutan'),
             style: context.tt.labelMedium
                 ?.copyWith(fontWeight: FontWeight.w700, color: p.inkSecondary)),
         const SizedBox(height: AppSpace.sm),
@@ -119,7 +145,7 @@ class _RolePlayPageState extends State<RolePlayPage> {
           children: <Widget>[
             for (final String inc in incidentsPresent)
               ChoiceChip(
-                label: Text(inc),
+                label: Text(rolePlayIncidentLabel(inc, language)),
                 selected: _incident == inc,
                 onSelected: (_) =>
                     setState(() => _incident = _incident == inc ? null : inc),
@@ -128,7 +154,14 @@ class _RolePlayPageState extends State<RolePlayPage> {
         ),
         const SizedBox(height: AppSpace.lg),
         if (missions.isEmpty)
-          const InfoNote(text: '这个组合暂时没有剧本。换一个游客类型或突发任务试试；每一张卡都写明了它覆盖的类型与状况。')
+          InfoNote(
+            text: academyText(
+              context,
+              '这个组合暂时没有剧本。换一个游客类型或突发任务试试；每一张卡都写明了它覆盖的类型与状况。',
+              en: 'No script matches this combination yet. Try another visitor type or incident; each card lists the type and situation it covers.',
+              ms: 'Tiada skrip sepadan untuk gabungan ini. Cuba jenis pelawat atau situasi lain; setiap kad menyenaraikan jenis dan keadaan yang diliputi.',
+            ),
+          )
         else
           for (final RolePlayMission m in missions)
             _MissionCard(mission: m, best: c.rolePlayBest(m.id)),
@@ -146,6 +179,8 @@ class _MissionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     final bool cleared = best > 0;
+    final AppLanguage language = context.language;
+    final String guest = rolePlayGuestName(mission, language);
     return AcademyPanel(
       keyValue: 'roleplay.mission.${mission.id}',
       margin: const EdgeInsets.only(bottom: AppSpace.md),
@@ -158,24 +193,33 @@ class _MissionCard extends StatelessWidget {
             spacing: AppSpace.sm,
             runSpacing: AppSpace.xs,
             children: <Widget>[
-              AcademyTag(mission.scene, tone: AppTagTone.primary),
-              AcademyTag(mission.touristType, tone: AppTagTone.sand),
-              AcademyTag(mission.incident, tone: AppTagTone.clay),
+              AcademyTag(rolePlaySceneLabel(mission.scene, language),
+                  tone: AppTagTone.primary),
+              AcademyTag(
+                  rolePlayTouristTypeLabel(mission.touristType, language),
+                  tone: AppTagTone.sand),
+              AcademyTag(rolePlayIncidentLabel(mission.incident, language),
+                  tone: AppTagTone.clay),
               if (cleared)
-                const AcademyTag('已通关',
-                    tone: AppTagTone.success, icon: Icons.verified_rounded),
+                AcademyTag(
+                    academyText(context, '已通关', en: 'Cleared', ms: 'Selesai'),
+                    tone: AppTagTone.success,
+                    icon: Icons.verified_rounded),
             ],
           ),
           const SizedBox(height: AppSpace.md),
           Row(
             children: <Widget>[
               Expanded(
-                child: Text(mission.title,
+                child: Text(rolePlayMissionTitle(mission, language),
                     style: context.tt.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w700)),
               ),
               if (cleared)
-                Text('最佳 $best/${mission.maxScore}',
+                Text(
+                    academyText(context, '最佳 $best/${mission.maxScore}',
+                        en: 'Best $best/${mission.maxScore}',
+                        ms: 'Terbaik $best/${mission.maxScore}'),
                     style: context.tt.labelMedium?.copyWith(
                         color: p.primary, fontWeight: FontWeight.w700))
               else
@@ -183,11 +227,17 @@ class _MissionCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpace.xs),
-          Text(mission.summary,
+          Text(rolePlayMissionSummary(mission, language),
               style: context.tt.bodySmall
                   ?.copyWith(color: p.inkSecondary, height: 1.6)),
           const SizedBox(height: AppSpace.sm),
-          Text('${mission.rounds.length} 轮回应 · 游客：${mission.guestName}',
+          Text(
+              academyText(
+                context,
+                '${mission.rounds.length} 轮回应 · 游客：$guest',
+                en: '${mission.rounds.length} reply rounds · Visitor: $guest',
+                ms: '${mission.rounds.length} pusingan jawapan · Tetamu: $guest',
+              ),
               style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
         ],
       ),
@@ -336,10 +386,18 @@ class _RolePlayMissionPageState extends State<RolePlayMissionPage> {
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     final RolePlayRound round = mission.rounds[_round];
+    final AppLanguage language = context.language;
+    final String title = rolePlayMissionTitle(mission, language);
+    final String scene = rolePlaySceneLabel(mission.scene, language);
+    final String touristType =
+        rolePlayTouristTypeLabel(mission.touristType, language);
+    final String incident = rolePlayIncidentLabel(mission.incident, language);
+    final String guest = rolePlayGuestName(mission, language);
     return AcademyPageScaffold(
-      title: mission.title,
-      eyebrow: '游客来了 · ${mission.scene}',
-      subtitle: '${mission.touristType} · ${mission.incident}',
+      title: title,
+      eyebrow: academyText(context, '游客来了 · $scene',
+          en: 'Visitors are here · $scene', ms: 'Tetamu tiba · $scene'),
+      subtitle: '$touristType · $incident',
       children: <Widget>[
         if (!_finished) ...<Widget>[
           AcademyPanel(
@@ -351,32 +409,46 @@ class _RolePlayMissionPageState extends State<RolePlayMissionPage> {
                   spacing: AppSpace.sm,
                   runSpacing: AppSpace.xs,
                   children: <Widget>[
-                    AcademyTag(mission.touristType, tone: AppTagTone.sand),
-                    AcademyTag(mission.incident, tone: AppTagTone.clay),
-                    AcademyTag('第 ${_round + 1}/${mission.rounds.length} 轮',
+                    AcademyTag(touristType, tone: AppTagTone.sand),
+                    AcademyTag(incident, tone: AppTagTone.clay),
+                    AcademyTag(
+                        academyText(
+                          context,
+                          '第 ${_round + 1}/${mission.rounds.length} 轮',
+                          en: 'Round ${_round + 1}/${mission.rounds.length}',
+                          ms: 'Pusingan ${_round + 1}/${mission.rounds.length}',
+                        ),
                         tone: AppTagTone.primary),
                   ],
                 ),
                 const SizedBox(height: AppSpace.sm),
-                Text(mission.summary,
+                Text(rolePlayMissionSummary(mission, language),
                     style: context.tt.bodySmall
                         ?.copyWith(height: 1.65, color: p.inkSecondary)),
               ],
             ),
           ),
           const SizedBox(height: AppSpace.lg),
-          Text('现场回放',
+          Text(
+              academyText(context, '现场回放',
+                  en: 'Scene replay', ms: 'Main semula situasi'),
               style: context.tt.labelMedium
                   ?.copyWith(color: p.inkMuted, fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpace.sm),
           for (final _RpBubble b in _bubbles)
-            _Bubble(bubble: b, guestName: mission.guestName),
+            _Bubble(bubble: b, guestName: guest),
           _Bubble(
               bubble: _RpBubble(text: round.guest, guest: true),
-              guestName: mission.guestName),
+              guestName: guest),
           const SizedBox(height: AppSpace.md),
           if (!_answered) ...<Widget>[
-            Text('你来回应 ${mission.guestName}：',
+            Text(
+                academyText(
+                  context,
+                  '你来回应 $guest：',
+                  en: 'Your reply to $guest:',
+                  ms: 'Jawapan anda kepada $guest:',
+                ),
                 style: context.tt.labelMedium
                     ?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: AppSpace.sm),
@@ -390,15 +462,30 @@ class _RolePlayMissionPageState extends State<RolePlayMissionPage> {
           ] else ...<Widget>[
             FeedbackCard(
               correct: _lastReplyScore >= 8,
-              title: '本轮反馈 · $_lastReplyScore/10',
+              title: academyText(
+                context,
+                '本轮反馈 · $_lastReplyScore/10',
+                en: 'Round feedback · $_lastReplyScore/10',
+                ms: 'Maklum balas pusingan · $_lastReplyScore/10',
+              ),
               message: _lastFeedback,
             ),
             const SizedBox(height: AppSpace.lg),
             AppButton(
               key: const ValueKey<String>('roleplay.next'),
               label: _round >= mission.rounds.length - 1
-                  ? '完成剧本 · 生成话术卡'
-                  : '继续 · 下一轮',
+                  ? academyText(
+                      context,
+                      '完成剧本 · 生成话术卡',
+                      en: 'Finish script · Get phrase card',
+                      ms: 'Tamat skrip · Dapatkan kad frasa',
+                    )
+                  : academyText(
+                      context,
+                      '继续 · 下一轮',
+                      en: 'Continue · Next round',
+                      ms: 'Teruskan · Pusingan seterusnya',
+                    ),
               expand: true,
               icon: Icons.arrow_forward_rounded,
               onPressed: _next,
@@ -449,7 +536,10 @@ class _Bubble extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(guest ? guestName : '我',
+            Text(
+                guest
+                    ? guestName
+                    : academyText(context, '我', en: 'Me', ms: 'Saya'),
                 style: context.tt.labelSmall
                     ?.copyWith(color: p.inkMuted, fontWeight: FontWeight.w600)),
             const SizedBox(height: 3),
@@ -482,12 +572,33 @@ class _RolePlayResult extends StatelessWidget {
   final VoidCallback onRestart;
 
   Future<void> _copyCard(BuildContext context) async {
+    final AppLanguage language = context.language;
+    final String title = rolePlayMissionTitle(mission, language);
+    final String scene = rolePlaySceneLabel(mission.scene, language);
+    final String touristType =
+        rolePlayTouristTypeLabel(mission.touristType, language);
+    final String incident = rolePlayIncidentLabel(mission.incident, language);
+    final String header = academyText(
+      context,
+      '【旅语 · 游客来了话术卡】',
+      en: '[Luyu · Visitors are here phrase card]',
+      ms: '[Luyu · Kad frasa Tetamu tiba]',
+    );
     final String text =
-        '【旅语 · 游客来了话术卡】\n${mission.title}（${mission.scene} · ${mission.touristType} · ${mission.incident}）\n${mission.phraseCard.map((String s) => '· $s').join('\n')}';
+        '$header\n$title ($scene · $touristType · $incident)\n${mission.phraseCard.map((String s) => '· $s').join('\n')}';
     await Clipboard.setData(ClipboardData(text: text));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('话术卡已复制，可以发给同事或存进备忘录。')),
+      SnackBar(
+        content: Text(
+          academyText(
+            context,
+            '话术卡已复制，可以发给同事或存进备忘录。',
+            en: 'Phrase card copied — send it to a colleague or save it in your notes.',
+            ms: 'Kad frasa disalin — hantar kepada rakan sekerja atau simpan dalam nota.',
+          ),
+        ),
+      ),
     );
   }
 
@@ -498,6 +609,9 @@ class _RolePlayResult extends StatelessWidget {
     final JourneyNode? node = mission.recommendedNodeId.isEmpty
         ? null
         : nodeById(mission.recommendedNodeId);
+    final AppLanguage language = context.language;
+    final String title = rolePlayMissionTitle(mission, language);
+    final String scene = rolePlaySceneLabel(mission.scene, language);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -522,7 +636,13 @@ class _RolePlayResult extends StatelessWidget {
                   Icon(Icons.emoji_events_rounded, size: 28, color: p.clay),
                   const SizedBox(width: AppSpace.sm),
                   Expanded(
-                      child: Text('本轮现场处理完成',
+                      child: Text(
+                          academyText(
+                            context,
+                            '本轮现场处理完成',
+                            en: 'Scene handled',
+                            ms: 'Situasi diuruskan',
+                          ),
                           style: context.tt.titleLarge
                               ?.copyWith(fontWeight: FontWeight.w700))),
                 ],
@@ -542,7 +662,13 @@ class _RolePlayResult extends StatelessWidget {
                               fontWeight: FontWeight.w800, color: p.clay)),
                       Padding(
                         padding: const EdgeInsets.only(bottom: 5, left: 4),
-                        child: Text('/ $maxScore 分',
+                        child: Text(
+                            academyText(
+                              context,
+                              '/ $maxScore 分',
+                              en: '/ $maxScore pts',
+                              ms: '/ $maxScore markah',
+                            ),
                             style: context.tt.bodySmall
                                 ?.copyWith(color: p.inkSecondary)),
                       ),
@@ -552,19 +678,31 @@ class _RolePlayResult extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpace.xs),
-              Text('历史最佳 $best 分',
+              Text(
+                  academyText(
+                    context,
+                    '历史最佳 $best 分',
+                    en: 'Personal best: $best',
+                    ms: 'Terbaik peribadi: $best',
+                  ),
                   style: context.tt.labelSmall?.copyWith(color: p.inkMuted)),
               const SizedBox(height: AppSpace.lg),
               for (final RolePlayDimension d
                   in RolePlayDimension.values) ...<Widget>[
                 _DimensionBar(
-                    label: d.label,
+                    label: rolePlayDimensionLabel(d, language),
                     value: totals[d] ?? 0,
                     max: mission.rounds.length * 2),
                 const SizedBox(height: AppSpace.sm),
               ],
               const SizedBox(height: AppSpace.xs),
-              Text('发音与语调：请在「语音挑战」中结合录音回放单独练习。本剧本的得分来自五维现场回应。',
+              Text(
+                  academyText(
+                    context,
+                    '发音与语调：请在「语音挑战」中结合录音回放单独练习。本剧本的得分来自五维现场回应。',
+                    en: 'Pronunciation and intonation: practise separately with playback in Voice challenge. This script’s score comes from the five response dimensions.',
+                    ms: 'Sebutan dan intonasi: berlatih secara berasingan dengan main semula dalam Cabaran bertutur. Skor skrip ini datang daripada lima dimensi jawapan.',
+                  ),
                   style: context.tt.labelSmall
                       ?.copyWith(color: p.inkMuted, height: 1.55)),
             ],
@@ -575,7 +713,9 @@ class _RolePlayResult extends StatelessWidget {
           children: <Widget>[
             Icon(Icons.style_rounded, size: 20, color: p.primary),
             const SizedBox(width: AppSpace.sm),
-            Text('可复制话术卡',
+            Text(
+                academyText(context, '可复制话术卡',
+                    en: 'Copyable phrase card', ms: 'Kad frasa boleh disalin'),
                 style: context.tt.titleMedium
                     ?.copyWith(fontWeight: FontWeight.w700)),
           ],
@@ -586,7 +726,7 @@ class _RolePlayResult extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text('${mission.title} · ${mission.scene}',
+              Text('$title · $scene',
                   style: context.tt.labelMedium?.copyWith(
                       fontWeight: FontWeight.w700, color: p.primary)),
               const SizedBox(height: AppSpace.sm),
@@ -614,13 +754,15 @@ class _RolePlayResult extends StatelessWidget {
                 children: <Widget>[
                   AppButton(
                     key: const ValueKey<String>('roleplay.copy'),
-                    label: '复制话术卡',
+                    label: academyText(context, '复制话术卡',
+                        en: 'Copy phrase card', ms: 'Salin kad frasa'),
                     size: AppButtonSize.sm,
                     icon: Icons.copy_rounded,
                     onPressed: () => _copyCard(context),
                   ),
                   AppButton(
-                    label: '再演一次',
+                    label: academyText(context, '再演一次',
+                        en: 'Play again', ms: 'Main semula'),
                     size: AppButtonSize.sm,
                     variant: AppButtonVariant.outline,
                     icon: Icons.replay_rounded,
@@ -647,11 +789,18 @@ class _RolePlayResult extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text('下一关推荐 · 回到相关关卡',
+                      Text(
+                          academyText(
+                            context,
+                            '下一关推荐 · 回到相关关卡',
+                            en: 'Next stop · Revisit the related challenge',
+                            ms: 'Perhentian seterusnya · Ulang cabaran berkaitan',
+                          ),
                           style: context.tt.labelSmall
                               ?.copyWith(color: p.inkMuted)),
                       const SizedBox(height: 2),
-                      Text('${node.title} · ${node.place}',
+                      Text(
+                          '${journeyNodeTitle(node, language)} · ${node.place}',
                           style: context.tt.titleSmall
                               ?.copyWith(fontWeight: FontWeight.w700)),
                     ],
@@ -675,11 +824,20 @@ class _RolePlayResult extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text('下一关推荐 · 另一个现场',
+                      Text(
+                          academyText(
+                            context,
+                            '下一关推荐 · 另一个现场',
+                            en: 'Next stop · Another scene',
+                            ms: 'Perhentian seterusnya · Situasi lain',
+                          ),
                           style: context.tt.labelSmall
                               ?.copyWith(color: p.inkMuted)),
                       const SizedBox(height: 2),
-                      Text('${next.title} · ${next.scene}（${next.incident}）',
+                      Text(
+                          '${rolePlayMissionTitle(next, language)} · '
+                          '${rolePlaySceneLabel(next.scene, language)} '
+                          '(${rolePlayIncidentLabel(next.incident, language)})',
                           style: context.tt.titleSmall
                               ?.copyWith(fontWeight: FontWeight.w700)),
                     ],
@@ -708,7 +866,7 @@ class _DimensionBar extends StatelessWidget {
     return Row(
       children: <Widget>[
         SizedBox(
-            width: 86,
+            width: 118,
             child: Text(label,
                 style: context.tt.labelSmall
                     ?.copyWith(fontWeight: FontWeight.w600))),
