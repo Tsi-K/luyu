@@ -50,8 +50,7 @@ class FollowScorer {
     }
 
     final String target = targetText.trim();
-    final String usableTranscript =
-        transcript == null ? '' : transcript.trim();
+    final String usableTranscript = transcript == null ? '' : transcript.trim();
     final List<OralToken> hypTokens = usableTranscript.isEmpty
         ? const <OralToken>[]
         : OralText.tokenize(usableTranscript, stripFillers: true);
@@ -62,13 +61,27 @@ class FollowScorer {
     final SpeechTiming timing =
         SpeechTiming.analyze(samples, syllables: hypTokens.length);
 
-    if (!timing.hasSpeech) {
+    if (!timing.hasSpeech && hypTokens.isEmpty) {
       return FollowScore(
         status: ScoreStatus.silent,
         overall: null,
         content: null,
         fluency: null,
         tipKey: 'score.tip.silent',
+        expectedTokens: expectedTokens,
+        totalSeconds: timing.totalSeconds,
+        speakingSeconds: timing.voicedSeconds,
+      );
+    }
+    if (!timing.hasSpeech && hypTokens.isNotEmpty) {
+      // 识别到文字却没有足够能量证据：说明音量 / 有效语音不足，而不是
+      // 否认说话声存在；本次不出分，避免拿零节奏伪造结果。
+      return FollowScore(
+        status: ScoreStatus.unverifiedSpeech,
+        overall: null,
+        content: null,
+        fluency: null,
+        tipKey: 'score.tip.unverifiedSpeech',
         expectedTokens: expectedTokens,
         totalSeconds: timing.totalSeconds,
         speakingSeconds: timing.voicedSeconds,
@@ -121,8 +134,7 @@ class FollowScorer {
 
     // 读音对齐：ASR 终稿与目标句的去声调拼音对齐，F1 为内容分。
     final OralAlignment alignment = OralText.align(target, usableTranscript);
-    final int content =
-        (alignment.f1 * 100).clamp(0.0, 100.0).round();
+    final int content = (alignment.f1 * 100).clamp(0.0, 100.0).round();
     final int? fluency = timing.fluency;
     final int? pauseScore = timing.pauseScore;
     final int? paceScore = timing.paceScore;

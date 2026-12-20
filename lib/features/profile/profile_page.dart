@@ -28,6 +28,9 @@ import '../../design/widgets/font_picker.dart';
 import '../../design/widgets/text_scale_picker.dart';
 import '../../design/widgets/theme_preset_picker.dart';
 import '../../design/widgets/typography_settings_panel.dart';
+import '../assistant/ayou_assistant_scope.dart';
+import '../assistant/ayou_assistant_controller.dart';
+import 'profile_avatar.dart';
 
 /// 我的：身份、学习概览、收藏与入口。
 ///
@@ -56,9 +59,18 @@ class ProfilePage extends StatelessWidget {
         .where((LexiconEntry e) => context.learning.isSaved(e.id))
         .toList(growable: false);
     final AppLanguage language = context.language;
+    final SettingsController settings = context.settings;
+    final String avatarId = account?.avatarId ?? LocalAccount.defaultAvatarId;
+    final int joinedDays = account == null
+        ? 0
+        : (DateTime.now().difference(account.createdAt).inDays + 1)
+            .clamp(1, 99999)
+            .toInt();
+    final AyouAssistantController? ayou = AyouAssistantScope.maybeOf(context);
+    final bool ayouMuted = ayou?.muted ?? false;
     final String typographySummary =
-        '${textScaleLabel(context, context.settings.textScale)} · '
-        '${fontLabel(context, language, context.settings.fontIdFor(language))}';
+        '${textScaleLabel(context, settings.textScale)} · '
+        '${fontLabel(context, language, settings.fontIdFor(language))}';
 
     return Scaffold(
       backgroundColor: p.canvas,
@@ -86,71 +98,140 @@ class ProfilePage extends StatelessWidget {
                   AppSpace.page,
                   AppSpace.xs,
                   AppSpace.page,
-                  AppSpace.x3l + 48,
+                  AppLayout.assistantDockClearance,
                 ),
                 children: <Widget>[
                   // --- 身份卡 -------------------------------------------
                   AppCard(
+                    key: const Key('profile.identityCard'),
                     padding: const EdgeInsets.all(AppSpace.lg),
                     elevated: true,
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        AvatarMark(
-                          initials:
-                              account?.name.characters.take(2).toString() ??
-                                  '旅',
-                          size: 58,
-                          toneIndex: 1,
-                        ),
-                        const SizedBox(width: AppSpace.lg),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(
-                                account?.name ?? context.t('account.none'),
-                                style: context.tt.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                account == null || account.city.isEmpty
-                                    ? context.t('account.missing')
-                                    : '$roleName · ${account.city} · '
-                                        '${levelLabel(context, account.level)}',
-                                style: context.tt.bodySmall?.copyWith(
-                                  color: p.inkSecondary,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpace.sm),
-                              Wrap(
-                                spacing: AppSpace.xs,
-                                runSpacing: AppSpace.xs,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            ProfileAvatar(
+                              key: const Key('profile.avatar'),
+                              presetId: avatarId,
+                              size: 64,
+                              showEditBadge: account != null,
+                              tooltip: context.t('profile.changeAvatar'),
+                              onTap: () => _pickAvatar(context),
+                            ),
+                            const SizedBox(width: AppSpace.lg),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
-                                  AppTag(
-                                    label: roleName,
-                                    tone: AppTagTone.primary,
-                                    dense: true,
+                                  Row(
+                                    children: <Widget>[
+                                      Expanded(
+                                        child: Text(
+                                          account?.name ??
+                                              context.t('account.none'),
+                                          style:
+                                              context.tt.titleMedium?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        key: const Key('profile.editProfile'),
+                                        tooltip: context.t('account.edit'),
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(
+                                          minWidth: 40,
+                                          minHeight: 40,
+                                        ),
+                                        onPressed: () =>
+                                            _openAccountSheet(context),
+                                        icon: Icon(
+                                          Icons.edit_outlined,
+                                          size: 19,
+                                          color: p.inkMuted,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  AppTag(
-                                    label: levelShort(
-                                      context,
-                                      account?.level ??
-                                          context.settings.onboardingLevel,
+                                  Text(
+                                    account == null || account.city.isEmpty
+                                        ? context.t('account.missing')
+                                        : '$roleName · ${account.city} · '
+                                            '${levelLabel(context, account.level)}',
+                                    style: context.tt.bodySmall?.copyWith(
+                                      color: p.inkSecondary,
                                     ),
-                                    dense: true,
                                   ),
-                                  AppTag(
-                                    label:
-                                        '${context.learning.streakDays} ${context.t('home.days')}',
-                                    dense: true,
-                                    tone: AppTagTone.success,
+                                  const SizedBox(height: AppSpace.xs),
+                                  Text(
+                                    account == null
+                                        ? context.t('account.privacy')
+                                        : account.bio.isEmpty
+                                            ? context.t('profile.bioEmpty')
+                                            : account.bio,
+                                    key: const Key('profile.bio'),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: context.tt.bodySmall?.copyWith(
+                                      color:
+                                          account == null || account.bio.isEmpty
+                                              ? p.inkMuted
+                                              : p.inkSecondary,
+                                      height: 1.5,
+                                    ),
                                   ),
                                 ],
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpace.sm),
+                        Wrap(
+                          spacing: AppSpace.xs,
+                          runSpacing: AppSpace.xs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: <Widget>[
+                            AppTag(
+                              label: roleName,
+                              tone: AppTagTone.primary,
+                              dense: true,
+                            ),
+                            AppTag(
+                              label: levelShort(
+                                context,
+                                account?.level ?? settings.onboardingLevel,
+                              ),
+                              dense: true,
+                            ),
+                            AppTag(
+                              label:
+                                  '${context.learning.streakDays} ${context.t('home.days')}',
+                              dense: true,
+                              tone: AppTagTone.success,
+                            ),
+                            AppTag(
+                              label: context.tn(
+                                'profile.goalMinutes',
+                                <String, String>{
+                                  'n': '${settings.dailyGoalMinutes}',
+                                },
+                              ),
+                              dense: true,
+                              tone: AppTagTone.sand,
+                              icon: Icons.flag_outlined,
+                            ),
+                            if (account != null)
+                              Text(
+                                context.tn(
+                                  'profile.joinedDays',
+                                  <String, String>{'n': '$joinedDays'},
+                                ),
+                                style: context.tt.labelSmall
+                                    ?.copyWith(color: p.inkMuted),
+                              ),
+                          ],
                         ),
                       ],
                     ),
@@ -170,7 +251,9 @@ class ProfilePage extends StatelessWidget {
                           ),
                           title: context.t('profile.rolePhrases'),
                           subtitle:
-                              '$roleName · ${context.tn('rolePhrases.count', <String, String>{'n': '$rolePhraseCount'})}',
+                              '$roleName · ${context.tn('rolePhrases.count', <String, String>{
+                                'n': '$rolePhraseCount'
+                              })}',
                           trailing: const Icon(
                             Icons.chevron_right_rounded,
                             size: 20,
@@ -255,12 +338,100 @@ class ProfilePage extends StatelessWidget {
                     ),
                   ),
 
+                  // --- 学习偏好（直接生效，无需进设置页）----------------
+                  const SizedBox(height: AppSpace.xl),
+                  SectionHeader(title: context.t('profile.learningPrefs')),
+                  AppCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.lg,
+                    ),
+                    child: Column(
+                      children: <Widget>[
+                        AppListTile(
+                          key: const Key('profile.dailyGoalTile'),
+                          leading: AppTileGlyph(
+                            icon: Icons.track_changes_rounded,
+                            size: 36,
+                          ),
+                          title: context.t('profile.dailyGoal'),
+                          subtitle: context.tn(
+                            'profile.dailyGoalValue',
+                            <String, String>{
+                              'n': '${settings.dailyGoalMinutes}',
+                            },
+                          ),
+                          trailing: const Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                          ),
+                          showDivider: true,
+                          onTap: () => _pickDailyGoal(context),
+                        ),
+                        AppListTile(
+                          key: const Key('profile.pinyinTile'),
+                          leading: AppTileGlyph(
+                            icon: Icons.translate_rounded,
+                            size: 36,
+                          ),
+                          title: context.t('profile.showPinyin'),
+                          subtitle: context.t('profile.showPinyinHint'),
+                          trailing: Switch(
+                            key: const Key('profile.pinyinSwitch'),
+                            value: settings.showPinyin,
+                            onChanged: settings.setShowPinyin,
+                          ),
+                          showDivider: true,
+                          onTap: () =>
+                              settings.setShowPinyin(!settings.showPinyin),
+                        ),
+                        AppListTile(
+                          key: const Key('profile.speechRateTile'),
+                          leading: AppTileGlyph(
+                            icon: Icons.record_voice_over_outlined,
+                            size: 36,
+                          ),
+                          title: context.t('profile.speechRate'),
+                          subtitle:
+                              _speechRateLabel(context, settings.speechRate),
+                          trailing: const Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                          ),
+                          showDivider: true,
+                          onTap: () => _pickSpeechRate(context),
+                        ),
+                        AppListTile(
+                          key: const Key('profile.ayouReminderTile'),
+                          leading: AppTileGlyph(
+                            icon: Icons.notifications_active_outlined,
+                            size: 36,
+                          ),
+                          title: context.t('profile.ayouReminder'),
+                          subtitle: context.t(
+                            ayouMuted
+                                ? 'profile.ayouReminderOff'
+                                : 'profile.ayouReminderOn',
+                          ),
+                          trailing: Switch(
+                            key: const Key('profile.ayouReminderSwitch'),
+                            value: !ayouMuted,
+                            onChanged: ayou == null
+                                ? null
+                                : (bool on) => ayou.setMuted(!on),
+                          ),
+                          showDivider: false,
+                          onTap: ayou == null ? null : ayou.toggleMuted,
+                        ),
+                      ],
+                    ),
+                  ),
+
                   // --- 收藏的生词 ----------------------------------------
                   PurposeNote(_profileText(
                     context,
-                    '「我的」用来管理你的学习身份与偏好：核对岗位和等级，收藏生词，调整字号、语言、主题，或去右上角齿轮找更新、账号和识别模型。',
-                    'Me is where you manage your learner profile and preferences: check role and level, saved words, text size, language and theme; use the gear for updates, account and speech models.',
-                    'Saya mengurus profil dan pilihan pembelajaran anda: semak peranan dan tahap, perkataan disimpan, saiz teks, bahasa dan tema; guna ikon gear untuk kemas kini, akaun dan model pertuturan.',
+                    '「我的」用来管理你的学习身份与偏好：换头像、写签名、核对岗位和等级，设定每日目标、拼音、示范音语速与阿游提醒，收藏生词，调整字号、语言和主题；更新、账号与识别模型仍可从条目或右上角齿轮进入。',
+                    'Me manages your learner identity and preferences: avatar, personal note, role and level, daily goal, pinyin, demo audio speed and Ayou reminders, saved words, text size, language and theme. Updates, account and speech models remain available from the list or the top-right gear.',
+                    'Saya mengurus identiti dan pilihan pembelajaran anda: avatar, nota peribadi, peranan dan tahap, sasaran harian, pinyin, kelajuan audio demo dan peringatan Ayou, perkataan disimpan, saiz teks, bahasa dan tema. Kemas kini, akaun dan model pertuturan kekal tersedia daripada senarai atau ikon gear di kanan atas.',
                   )),
                   const SizedBox(height: AppSpace.md),
                   SectionHeader(
@@ -418,6 +589,235 @@ class ProfilePage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _pickAvatar(BuildContext context) async {
+    final AppPalette p = context.palette;
+    final LocalAccount? account = context.account.account;
+    if (account == null) {
+      await _openAccountSheet(context);
+      return;
+    }
+    String selected = profileAvatarPresetFor(account.avatarId).id;
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: p.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+      ),
+      builder: (BuildContext ctx) {
+        return StatefulBuilder(
+          builder: (BuildContext ctx, StateSetter setSheetState) {
+            return SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.lg,
+                  AppSpace.lg,
+                  AppSpace.lg,
+                  AppSpace.md,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        ProfileAvatar(
+                          presetId: selected,
+                          size: 52,
+                          selected: true,
+                        ),
+                        const SizedBox(width: AppSpace.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                context.t('profile.changeAvatar'),
+                                style: context.tt.titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.w700),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                context.t('profile.avatarHint'),
+                                style: context.tt.bodySmall?.copyWith(
+                                  color: p.inkSecondary,
+                                  height: 1.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpace.md),
+                    ProfileAvatarPicker(
+                      selectedId: selected,
+                      onSelected: (String id) async {
+                        setSheetState(() => selected = id);
+                        await ctx.account.updatePersonalization(avatarId: id);
+                      },
+                    ),
+                    const SizedBox(height: AppSpace.md),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        key: const Key('profile.avatarDone'),
+                        onPressed: () => Navigator.of(ctx).pop(),
+                        child: Text(context.t('common.done')),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+    if (!context.mounted) {
+      return;
+    }
+    messenger.showSnackBar(
+      SnackBar(content: Text(context.t('profile.avatarSaved'))),
+    );
+  }
+
+  Future<void> _pickDailyGoal(BuildContext context) async {
+    final AppPalette p = context.palette;
+    final SettingsController settings = context.settings;
+    final int current = settings.dailyGoalMinutes;
+    final List<int> options = <int>{
+      5,
+      10,
+      15,
+      20,
+      30,
+      45,
+      current,
+    }.toList()
+      ..sort();
+    final int? picked = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: p.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+      ),
+      builder: (BuildContext ctx) {
+        return SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.lg,
+              AppSpace.lg,
+              AppSpace.lg,
+              AppSpace.md,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  context.t('profile.dailyGoal'),
+                  style: context.tt.titleSmall,
+                ),
+                const SizedBox(height: AppSpace.sm),
+                Wrap(
+                  spacing: AppSpace.sm,
+                  runSpacing: AppSpace.sm,
+                  children: <Widget>[
+                    for (final int minutes in options)
+                      ChoiceChip(
+                        key: ValueKey<String>('profile.goalOption.$minutes'),
+                        label: Text(context.tn(
+                          'profile.goalMinutes',
+                          <String, String>{'n': '$minutes'},
+                        )),
+                        selected: minutes == current,
+                        onSelected: (_) => Navigator.of(ctx).pop(minutes),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (picked == null || !context.mounted) {
+      return;
+    }
+    settings.setDailyGoalMinutes(picked);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(context.tn(
+          'profile.dailyGoalSaved',
+          <String, String>{'n': '$picked'},
+        )),
+      ),
+    );
+  }
+
+  Future<void> _pickSpeechRate(BuildContext context) async {
+    final AppPalette p = context.palette;
+    final SettingsController settings = context.settings;
+    final double current = settings.speechRate;
+    final List<double> options = <double>{0.8, 0.9, 1.0, current}.toList()
+      ..sort();
+    final double? picked = await showModalBottomSheet<double>(
+      context: context,
+      backgroundColor: p.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+      ),
+      builder: (BuildContext ctx) {
+        return SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.lg,
+              AppSpace.lg,
+              AppSpace.lg,
+              AppSpace.md,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  context.t('profile.speechRate'),
+                  style: context.tt.titleSmall,
+                ),
+                const SizedBox(height: AppSpace.sm),
+                for (final double rate in options)
+                  AppListTile(
+                    key: ValueKey<String>(
+                      'profile.speechRateOption.${rate.toStringAsFixed(1)}',
+                    ),
+                    title: _speechRateLabel(context, rate),
+                    trailing: (rate - current).abs() < 0.001
+                        ? Icon(
+                            Icons.check_circle_rounded,
+                            size: 20,
+                            color: p.primary,
+                          )
+                        : null,
+                    showDivider: rate != options.last,
+                    onTap: () => Navigator.of(ctx).pop(rate),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (picked == null || !context.mounted) {
+      return;
+    }
+    settings.setSpeechRate(picked);
   }
 
   Future<void> _pickLanguage(BuildContext context) {
@@ -597,6 +997,19 @@ String _profileText(BuildContext context, String zh, String en, String ms) {
     case AppLanguage.ms:
       return ms;
   }
+}
+
+String _speechRateLabel(BuildContext context, double rate) {
+  if ((rate - 0.8).abs() < 0.01) {
+    return context.t('profile.speechSlow');
+  }
+  if ((rate - 0.9).abs() < 0.01) {
+    return context.t('profile.speechStandard');
+  }
+  if ((rate - 1.0).abs() < 0.01) {
+    return context.t('profile.speechNatural');
+  }
+  return '${rate.toStringAsFixed(1)}×';
 }
 
 String _meaning(LexiconEntry entry, AppLanguage language) {

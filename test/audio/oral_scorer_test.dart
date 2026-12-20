@@ -182,8 +182,7 @@ void main() {
   });
 
   test('要点覆盖单独计分：只覆盖部分关键词时列出缺失要点；无要点不造要点分', () {
-    const String sample =
-        '国油双峰塔是吉隆坡的标志，高度 452 米，是世界最高双塔楼；观景台可以看城市夜景。';
+    const String sample = '国油双峰塔是吉隆坡的标志，高度 452 米，是世界最高双塔楼；观景台可以看城市夜景。';
     final OralTask task = _task(
       type: 'guidePractice',
       sampleAnswer: sample,
@@ -217,7 +216,9 @@ void main() {
     expect(partial.keywordsTotal, 5);
     expect(
       partial.overall,
-      ((45 * partial.content! + 25 * partial.keyPointScore! + 30 * partial.fluency!) /
+      ((45 * partial.content! +
+                  25 * partial.keyPointScore! +
+                  30 * partial.fluency!) /
               100)
           .round(),
     );
@@ -311,13 +312,13 @@ void main() {
     }
   });
 
-  test('全程无声：status=silent，不出分，也不拿 0 分当结果', () {
+  test('有识别文字但录音能量不足：status=unverifiedSpeech，不称没有检测到说话声', () {
     final OralScore score = OralScorer.score(
       wavBytes: _wav(_silence(2.0)),
       task: _task(),
       transcript: _answer,
     )!;
-    expect(score.status, ScoreStatus.silent);
+    expect(score.status, ScoreStatus.unverifiedSpeech);
     expect(score.isScored, isFalse);
     expect(score.overall, isNull);
     expect(score.content, isNull);
@@ -325,8 +326,39 @@ void main() {
     expect(score.fluency, isNull);
     expect(score.speakingSeconds, 0);
     expect(score.totalSeconds, closeTo(2.0, 0.02));
-    expect(score.hintKey, 'oral.auto.hintSilent');
+    expect(score.hintKey, 'oral.auto.hintUnverifiedSpeech');
     expect(() => score.outOf(6), throwsStateError);
+  });
+
+  test('全程无声且没有识别文字：status=silent，不出分也不伪造结果', () {
+    for (final String? transcript in <String?>[null, '', '嗯嗯']) {
+      final OralScore score = OralScorer.score(
+        wavBytes: _wav(_silence(2.0)),
+        task: _task(),
+        transcript: transcript,
+      )!;
+      expect(score.status, ScoreStatus.silent);
+      expect(score.isScored, isFalse);
+      expect(score.overall, isNull);
+      expect(score.speakingSeconds, 0);
+      expect(score.hintKey, 'oral.auto.hintSilent');
+    }
+  });
+
+  test('小声但真实的声音：原始 PCM 能量能识别低音量语音并正常出分', () {
+    // amp=0.02（峰值约 -34 dBFS）：旧预加重 220Hz 后低于 -5 会被误判无声；
+    // 它与 ASR 的原始峰值静音门限（0.016）一致，应能正常分析节奏。
+    final OralScore score = OralScorer.score(
+      wavBytes: _wav(_tone(4.0, 220, amp: 0.02)),
+      task: _task(),
+      transcript: _answer,
+    )!;
+    expect(score.status, ScoreStatus.scored);
+    expect(score.isScored, isTrue);
+    expect(score.content, 100);
+    expect(score.fluency, 100);
+    expect(score.speakingSeconds, greaterThan(3.7));
+    expect(score.overall, 100);
   });
 
   test('录音太短或不是 WAV：返回 null，不形成评分', () {

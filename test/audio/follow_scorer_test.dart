@@ -198,13 +198,13 @@ void main() {
     }
   });
 
-  test('全程无声或有效发声不足：status=silent，不伪造 0 分综合分', () {
+  test('有识别文字但录音能量不足：status=unverifiedSpeech，不称没有检测到说话声', () {
     final FollowScore score = FollowScorer.score(
       wavBytes: _wav(_silence(1.5)),
       targetText: _target,
       transcript: _target,
     );
-    expect(score.status, ScoreStatus.silent);
+    expect(score.status, ScoreStatus.unverifiedSpeech);
     expect(score.isScored, isFalse);
     expect(score.overall, isNull);
     expect(score.content, isNull);
@@ -212,7 +212,34 @@ void main() {
     expect(score.speakingSeconds, 0);
     expect(score.totalSeconds, closeTo(1.5, 0.02));
     expect(score.level, isNull);
-    expect(score.tipKey, 'score.tip.silent');
+    expect(score.tipKey, 'score.tip.unverifiedSpeech');
+  });
+
+  test('全程无声且没有识别文字：status=silent，不伪造 0 分综合分', () {
+    for (final String? transcript in <String?>[null, '', '嗯嗯']) {
+      final FollowScore score = FollowScorer.score(
+        wavBytes: _wav(_silence(1.5)),
+        targetText: _target,
+        transcript: transcript,
+      );
+      expect(score.status, ScoreStatus.silent);
+      expect(score.isScored, isFalse);
+      expect(score.overall, isNull);
+      expect(score.speakingSeconds, 0);
+      expect(score.tipKey, 'score.tip.silent');
+    }
+  });
+
+  test('小声但真实的声音：原始 PCM 能量可识别低音量语音并正常出分', () {
+    final FollowScore score = FollowScorer.score(
+      wavBytes: _wav(_tone(3.0, 220, amp: 0.02)),
+      targetText: _target,
+      transcript: _target,
+    );
+    expect(score.status, ScoreStatus.scored);
+    expect(score.isScored, isTrue);
+    expect(score.content, 100);
+    expect(score.speakingSeconds, greaterThan(2.8));
   });
 
   test('长停顿拉低流利节奏与总分，已对齐的读音内容分不变；正常短停顿不扣分', () {
@@ -288,7 +315,9 @@ void main() {
     expect(withTail.overall, compact.overall);
     expect(withTail.content, compact.content);
     expect(withTail.fluency, compact.fluency);
-    expect(withTail.speakingSeconds, closeTo(compact.speakingSeconds, 0.03));
+    // 25ms 窗在首尾各跨约 2–4 帧边缘；原始 PCM 能量在静音边界会多计这几帧，
+    // 但停顿、语速与总分必须完全一致。
+    expect(withTail.speakingSeconds, closeTo(compact.speakingSeconds, 0.06));
     expect(withTail.totalSeconds, greaterThan(compact.totalSeconds + 1.9));
   });
 

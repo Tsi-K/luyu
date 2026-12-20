@@ -65,6 +65,7 @@ class FollowResultCard extends StatelessWidget {
         ));
         break;
       case ScoreStatus.silent:
+      case ScoreStatus.unverifiedSpeech:
         suggestions.add(ScoreSuggestionView(
           title: context.t('score.unscored.silentTitle'),
           detail: context.t('score.unscored.silentBody'),
@@ -83,6 +84,8 @@ class FollowResultCard extends StatelessWidget {
       ScoreStatus.noTranscript => context.t('score.unscored.followNoTranscript'),
       ScoreStatus.noReference => context.t('score.unscored.noReference'),
       ScoreStatus.silent => context.t('score.unscored.silent'),
+      ScoreStatus.unverifiedSpeech =>
+        context.t('score.unscored.unverifiedSpeech'),
       _ => context.t(score.tipKey),
     };
     return UnscoredResultCard(

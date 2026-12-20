@@ -216,8 +216,7 @@ class OralScorer {
       return null;
     }
 
-    final String refText =
-        (referenceText ?? task?.sampleAnswer ?? '').trim();
+    final String refText = (referenceText ?? task?.sampleAnswer ?? '').trim();
     final List<String> taskKeywords = keywords.isNotEmpty
         ? keywords
         : (task?.mustInclude.isNotEmpty == true
@@ -233,8 +232,7 @@ class OralScorer {
         refText.isEmpty ? 0 : OralText.tokenize(refText).length;
 
     // 识别文字：去空白后为空，或只有语气词，都视作没有可用终稿。
-    final String usableTranscript =
-        transcript == null ? '' : transcript.trim();
+    final String usableTranscript = transcript == null ? '' : transcript.trim();
     final List<OralToken> hypTokens = usableTranscript.isEmpty
         ? const <OralToken>[]
         : OralText.tokenize(usableTranscript, stripFillers: true);
@@ -287,8 +285,17 @@ class OralScorer {
       );
     }
 
-    if (!timing.hasSpeech) {
+    if (!timing.hasSpeech && hypTokens.isEmpty) {
       return unscored(ScoreStatus.silent, 'oral.auto.hintSilent');
+    }
+    if (!timing.hasSpeech && hypTokens.isNotEmpty) {
+      // 有识别文字就不称「没有检测到说话声」：如实说明音量 / 有效语音
+      // 不足以估计停顿，不出分也不伪造节奏分。
+      return unscored(
+        ScoreStatus.unverifiedSpeech,
+        'oral.auto.hintUnverifiedSpeech',
+        hasUsableTranscript: true,
+      );
     }
     if (hypTokens.isEmpty) {
       return unscored(ScoreStatus.noTranscript, 'oral.auto.hintNoAsr');

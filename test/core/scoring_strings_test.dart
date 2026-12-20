@@ -14,6 +14,7 @@ void main() {
     'score.tip.noAsr',
     'score.tip.noReference',
     'score.tip.silent',
+    'score.tip.unverifiedSpeech',
     'score.kind.follow',
     'score.kind.followUnscored',
     'score.follow.content',
@@ -48,6 +49,7 @@ void main() {
     'score.unscored.oralNoTranscript',
     'score.unscored.noReference',
     'score.unscored.silent',
+    'score.unscored.unverifiedSpeech',
     'score.unscored.downloadTitle',
     'score.unscored.downloadBody',
     'score.unscored.silentTitle',
@@ -60,6 +62,7 @@ void main() {
     'oral.auto.hintNoAsr',
     'oral.auto.hintNoReference',
     'oral.auto.hintSilent',
+    'oral.auto.hintUnverifiedSpeech',
     'oral.auto.hintMissing',
     'oral.auto.hintWrong',
     'oral.auto.hintExtra',
@@ -123,13 +126,25 @@ void main() {
         expect(values[i].trim(), isNotEmpty, reason: '$key[$i] is empty');
       }
       expect(
-        RegExp(r'\{[a-zA-Z]+\}').allMatches(values[0]).map((Match m) => m[0]).toSet(),
-        RegExp(r'\{[a-zA-Z]+\}').allMatches(values[1]).map((Match m) => m[0]).toSet(),
+        RegExp(r'\{[a-zA-Z]+\}')
+            .allMatches(values[0])
+            .map((Match m) => m[0])
+            .toSet(),
+        RegExp(r'\{[a-zA-Z]+\}')
+            .allMatches(values[1])
+            .map((Match m) => m[0])
+            .toSet(),
         reason: '$key placeholders zh/en differ',
       );
       expect(
-        RegExp(r'\{[a-zA-Z]+\}').allMatches(values[0]).map((Match m) => m[0]).toSet(),
-        RegExp(r'\{[a-zA-Z]+\}').allMatches(values[2]).map((Match m) => m[0]).toSet(),
+        RegExp(r'\{[a-zA-Z]+\}')
+            .allMatches(values[0])
+            .map((Match m) => m[0])
+            .toSet(),
+        RegExp(r'\{[a-zA-Z]+\}')
+            .allMatches(values[2])
+            .map((Match m) => m[0])
+            .toSet(),
         reason: '$key placeholders zh/ms differ',
       );
     }
@@ -157,7 +172,8 @@ void main() {
       'oral.auto.kindGuideAcousticOnly',
       'oral.auto.steadiness',
     ]) {
-      expect(kStrings.containsKey(removed), isFalse, reason: '$removed should be removed');
+      expect(kStrings.containsKey(removed), isFalse,
+          reason: '$removed should be removed');
     }
   });
 }

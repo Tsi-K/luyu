@@ -6,6 +6,7 @@ import 'package:luyu/app.dart';
 import 'package:luyu/audio/audio_fake.dart';
 import 'package:luyu/content/content_repository.dart';
 import 'package:luyu/features/board/board_page.dart';
+import 'package:luyu/features/profile/profile_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// v0.2.0 新增入口：引导页语言切换、生词收录、详情页英文对照。
@@ -63,6 +64,17 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('我的'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('查看全部'),
+      220,
+      scrollable: find
+          .descendant(
+            of: find.byType(ProfilePage),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('查看全部'));
     await tester.pumpAndSettle();

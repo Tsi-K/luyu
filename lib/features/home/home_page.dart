@@ -12,6 +12,7 @@ import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/placeholders.dart';
 import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/section_header.dart';
+import '../profile/profile_avatar.dart';
 import '../academy/academy_controller.dart';
 import '../shell/app_shell_navigation.dart';
 
@@ -173,13 +174,9 @@ class HomePage extends StatelessWidget {
                 splashColor: fade(p.primary, 0.18),
                 highlightColor: fade(p.primary, 0.10),
                 onTap: () => _openModule(context, 4),
-                child: AvatarMark(
-                  initials: context.account.account?.name.characters
-                          .take(2)
-                          .toString() ??
-                      '旅',
+                child: ProfileAvatar(
+                  presetId: context.account.account?.avatarId,
                   size: 44,
-                  toneIndex: 1,
                 ),
               ),
             ),

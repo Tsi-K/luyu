@@ -19,7 +19,12 @@ class LocalAccount {
     required this.level,
     required this.createdAt,
     this.roleId = '',
+    this.avatarId = defaultAvatarId,
+    this.bio = '',
   });
+
+  /// 内置头像预设 id（展示与校验在 profile_avatar.dart；核心层只存字符串）。
+  static const String defaultAvatarId = 'compass';
 
   final String name;
   final String city;
@@ -29,6 +34,12 @@ class LocalAccount {
 
   /// MockData.roles 中的岗位 id；旧档案没有这一项时为空。
   final String roleId;
+
+  /// 用户挑选的内置头像图标 id；旧档案默认罗盘。
+  final String avatarId;
+
+  /// 个性签名，一句话介绍学习目标或工作场景；可为空。
+  final String bio;
   final DateTime createdAt;
 
   Map<String, Object?> toJson() => <String, Object?>{
@@ -36,6 +47,8 @@ class LocalAccount {
         'city': city,
         'level': level,
         'roleId': roleId,
+        'avatarId': avatarId,
+        'bio': bio,
         'createdAt': createdAt.toIso8601String(),
       };
 
@@ -45,6 +58,10 @@ class LocalAccount {
       city: (json['city'] as String?)?.trim() ?? '',
       level: CefrLevel.migrateStoredCode(json['level'] as String?),
       roleId: (json['roleId'] as String?)?.trim() ?? '',
+      avatarId: (json['avatarId'] as String?)?.trim().isNotEmpty == true
+          ? (json['avatarId'] as String).trim()
+          : defaultAvatarId,
+      bio: (json['bio'] as String?)?.trim() ?? '',
       createdAt: DateTime.tryParse((json['createdAt'] as String?) ?? '') ??
           DateTime.now(),
     );
@@ -55,12 +72,16 @@ class LocalAccount {
     String? city,
     String? level,
     String? roleId,
+    String? avatarId,
+    String? bio,
   }) {
     return LocalAccount(
       name: name ?? this.name,
       city: city ?? this.city,
       level: level ?? this.level,
       roleId: roleId ?? this.roleId,
+      avatarId: avatarId ?? this.avatarId,
+      bio: bio ?? this.bio,
       createdAt: createdAt,
     );
   }
@@ -149,6 +170,8 @@ class AccountController extends ChangeNotifier {
     required String city,
     required String level,
     String? roleId,
+    String? avatarId,
+    String? bio,
   }) async {
     final String trimmed = name.trim();
     if (trimmed.isEmpty) {
@@ -159,10 +182,33 @@ class AccountController extends ChangeNotifier {
       city: city.trim().isEmpty ? '吉隆坡' : city.trim(),
       level: CefrLevel.migrateStoredCode(level),
       roleId: roleId == null ? (_account?.roleId ?? '') : roleId.trim(),
+      avatarId: avatarId == null || avatarId.trim().isEmpty
+          ? (_account?.avatarId ?? LocalAccount.defaultAvatarId)
+          : avatarId.trim(),
+      bio: (bio ?? _account?.bio ?? '').trim(),
       createdAt: _account?.createdAt ?? DateTime.now(),
     );
     _loaded = true;
     await _store.write(_account!);
+    notifyListeners();
+  }
+
+  /// 只更新头像或个性签名，不触碰姓名、岗位与等级。
+  Future<void> updatePersonalization({String? avatarId, String? bio}) async {
+    final LocalAccount? current = _account;
+    if (current == null) {
+      return;
+    }
+    final LocalAccount next = current.copyWith(
+      avatarId: avatarId?.trim().isEmpty == true ? null : avatarId?.trim(),
+      bio: bio?.trim(),
+    );
+    if (next.avatarId == current.avatarId && next.bio == current.bio) {
+      return;
+    }
+    _account = next;
+    _loaded = true;
+    await _store.write(next);
     notifyListeners();
   }
 

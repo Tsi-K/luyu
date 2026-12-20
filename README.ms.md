@@ -33,13 +33,13 @@ Dibina dengan Flutter, Luyu berjalan di Windows, Android dan Web. Pelajaran, aud
 ### Mendengar, merakam dan bertutur
 
 - **1,239 klip audio demo** merangkumi ungkapan, dialog, penerangan, soalan bertutur dan peringkat akademi, dengan fungsi jeda, sambung dan main semula ayat demi ayat.
-- Latihan ikut bacaan, bertutur dan pembentangan menyokong rakaman, main semula dan skor rujukan pada peranti berdasarkan liputan teks yang dikenali serta rentak.
+- Latihan ikut bacaan, bertutur dan pembentangan menyokong rakaman, main semula dan skor rujukan pada peranti berdasarkan liputan teks yang dikenali serta rentak. Aktiviti suara diukur daripada tenaga PCM mentah, jadi pertuturan perlahan tetapi nyata masih dimarkahkan; jika teks dikesan tetapi isyarat terlalu lemah untuk analisis rentak, kad menjelaskan isu kelantangan dan bukan mendakwa tiada suara dikesan.
 - Model pengecaman luar talian pilihan dimuat turun atas permintaan: Paraformer-small yang ringan (kira-kira 82 MB) dan SenseVoice yang lebih tepat (kira-kira 240 MB). Model tidak disertakan dalam pemasang; selepas satu muat turun dan pengesahan checksum, ia berfungsi luar talian. Tanpa model, anda masih boleh mendengar, merakam, main semula dan menilai sendiri.
 - Audio demo ialah fail MP3 yang dijana lebih awal, bukan sintesis pertuturan semasa aplikasi berjalan. TTS sistem hanya digunakan sebagai sandaran jika klip terbina tidak tersedia.
 
 ### Disesuaikan dengan peranan dan tahap anda
 
-- Panduan kali pertama meminta nama, bandar, peranan dan tahap semasa (CEFR A1 / A2 / B1). Semuanya boleh diubah kemudian di **Saya**.
+- Panduan kali pertama meminta nama, bandar, peranan dan tahap semasa (CEFR A1 / A2 / B1). Di **Saya**, pelajar juga boleh memilih lapan avatar terbina (dipaparkan di Utama), menambah nota peribadi dan melaraskan sasaran harian, paparan pinyin, kelajuan audio demo serta peringatan Ayou dengan kesan serta-merta. Semakan kemas kini memaparkan nota keluaran dalam bahasa aktif, dengan suis pratonton 中文 / EN / BM dan susun atur Markdown boleh tatal.
 - Halaman Utama menumpukan pada **ayat tutur hari ini**, **teruskan pelajaran terakhir** dan tiga laluan utama: **Kursus / Cabaran / Kemajuan**. Setiap pintu masuk menerangkan fungsinya.
 - Bahagian kursus dan halaman pelajaran menyertakan nota tujuan ringkas supaya pelajar tahu apa yang dilatih dan bila ia digunakan.
 
@@ -144,7 +144,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **543 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian merangkumi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
+Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **558 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian merangkumi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
 
 ## Struktur repositori
 

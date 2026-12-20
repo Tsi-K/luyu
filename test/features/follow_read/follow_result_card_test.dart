@@ -64,16 +64,21 @@ void main() {
     )));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey<String>('score.resultCard')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('score.unscoredCard')), findsNothing);
+    expect(
+        find.byKey(const ValueKey<String>('score.resultCard')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('score.unscoredCard')), findsNothing);
     expect(find.textContaining('跟读 · 本机参考分'), findsOneWidget);
     expect(find.textContaining('读音对齐'), findsWidgets);
     expect(find.textContaining('流利节奏'), findsWidgets);
     expect(find.text('70%'), findsOneWidget);
     expect(find.text('30%'), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('score.dim.content')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('score.dim.fluency')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('score.dim.acoustic')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('score.dim.content')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.dim.fluency')),
+        findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('score.dim.acoustic')), findsNothing);
     expect(find.text('声学相似'), findsNothing);
     expect(find.text('声学表现'), findsNothing);
     expect(find.textContaining('不比较音色、声调或声学相似度'), findsWidgets);
@@ -87,8 +92,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.textContaining(
-          '有效发声 1.2 秒 · 最长停顿 0.3 秒（偏长 0 次） · 语速约 3.2 音节/秒'),
+      find.textContaining('有效发声 1.2 秒 · 最长停顿 0.3 秒（偏长 0 次） · 语速约 3.2 音节/秒'),
       findsOneWidget,
     );
     expect(find.textContaining('先练这里'), findsOneWidget);
@@ -126,8 +130,10 @@ void main() {
     )));
     await tester.pumpAndSettle();
     // 内容失分 20×70%=14，大于流利失分 30×30%=9，所以标的不是数值更低的流利。
-    final Finder content = find.byKey(const ValueKey<String>('score.dim.content'));
-    final Finder fluency = find.byKey(const ValueKey<String>('score.dim.fluency'));
+    final Finder content =
+        find.byKey(const ValueKey<String>('score.dim.content'));
+    final Finder fluency =
+        find.byKey(const ValueKey<String>('score.dim.fluency'));
     expect(
       find.descendant(of: content, matching: find.text('先练这里')),
       findsOneWidget,
@@ -232,8 +238,10 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey<String>('score.unscoredCard')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('score.resultCard')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('score.unscoredCard')),
+        findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('score.resultCard')), findsNothing);
     expect(find.byKey(const ValueKey<String>('score.mainValue')), findsNothing);
     expect(find.text('/ 100'), findsNothing);
     expect(find.textContaining('跟读 · 本次未出分'), findsOneWidget);
@@ -274,12 +282,38 @@ void main() {
       totalSeconds: 2.4,
     )));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('score.unscoredCard')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.unscoredCard')),
+        findsOneWidget);
     expect(find.byKey(const ValueKey<String>('score.mainValue')), findsNothing);
     expect(find.textContaining('几乎没有检测到说话声'), findsOneWidget);
     expect(find.text('检查麦克风后重新录一遍'), findsOneWidget);
     final Finder fact = find.byKey(const ValueKey<String>('score.facts'));
     expect(tester.widget<Text>(fact).data, '录音 2.4 秒');
+    expect(find.textContaining('检测到发声'), findsNothing);
+  });
+
+  testWidgets('有识别文字但录音音量不足：原因不再称没有检测到说话声，保留重录指引', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(420, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(wrap(const FollowScore(
+      status: ScoreStatus.unverifiedSpeech,
+      overall: null,
+      content: null,
+      fluency: null,
+      tipKey: 'score.tip.unverifiedSpeech',
+      totalSeconds: 2.4,
+    )));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('score.unscoredCard')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.mainValue')), findsNothing);
+    expect(find.textContaining('已识别到文字'), findsWidgets);
+    expect(find.textContaining('录音音量过低或有效语音太短'), findsWidgets);
+    expect(find.textContaining('几乎没有检测到说话声'), findsNothing);
+    expect(find.text('检查麦克风后重新录一遍'), findsOneWidget);
     expect(find.textContaining('检测到发声'), findsNothing);
   });
 
@@ -294,8 +328,10 @@ void main() {
       status: ScoreStatus.tooShort,
     )));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('score.resultCard')), findsNothing);
-    expect(find.byKey(const ValueKey<String>('score.unscoredCard')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('score.resultCard')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('score.unscoredCard')),
+        findsOneWidget);
     expect(find.byKey(const ValueKey<String>('score.mainValue')), findsNothing);
     expect(find.text('太短了，至少读 0.6 秒再试'), findsOneWidget);
     expect(find.text('重新录制'), findsOneWidget);

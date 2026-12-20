@@ -35,9 +35,8 @@ OralScore _score({
   String hintKey = 'oral.auto.hintGood',
 }) {
   final bool scored = status == ScoreStatus.scored;
-  final int? keyPoints = keywordsTotal > 0
-      ? (keywordCoverage * 100).round()
-      : null;
+  final int? keyPoints =
+      keywordsTotal > 0 ? (keywordCoverage * 100).round() : null;
   final int? computedOverall = !scored
       ? null
       : overall ??
@@ -129,16 +128,22 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey<String>('score.resultCard')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('score.unscoredCard')), findsNothing);
+    expect(
+        find.byKey(const ValueKey<String>('score.resultCard')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('score.unscoredCard')), findsNothing);
     expect(find.textContaining('讲解练习 · 本机参考分'), findsOneWidget);
     expect(find.textContaining('内容对齐'), findsWidgets);
     expect(find.textContaining('要点覆盖'), findsWidgets);
     expect(find.textContaining('流利节奏'), findsWidgets);
-    expect(find.byKey(const ValueKey<String>('score.dim.content')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('score.dim.keywords')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('score.dim.fluency')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('score.dim.acoustic')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('score.dim.content')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.dim.keywords')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.dim.fluency')),
+        findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('score.dim.acoustic')), findsNothing);
     expect(find.text('声学表现'), findsNothing);
     expect(find.text('声学相似'), findsNothing);
     expect(find.textContaining('不比较音色、声调或声学相似度'), findsWidgets);
@@ -158,8 +163,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.textContaining(
-          '有效发声 3.2 秒 · 最长停顿 0.2 秒（偏长 0 次） · 语速约 3.0 音节/秒'),
+      find.textContaining('有效发声 3.2 秒 · 最长停顿 0.2 秒（偏长 0 次） · 语速约 3.0 音节/秒'),
       findsOneWidget,
     );
     expect(
@@ -220,7 +224,8 @@ void main() {
     expect(find.text('65%'), findsOneWidget);
     expect(find.text('35%'), findsOneWidget);
     expect(find.text('25%'), findsNothing);
-    expect(find.byKey(const ValueKey<String>('score.dim.keywords')), findsNothing);
+    expect(
+        find.byKey(const ValueKey<String>('score.dim.keywords')), findsNothing);
     expect(find.textContaining('要点覆盖'), findsNothing);
     expect(find.textContaining('说到 0/0 个要点'), findsNothing);
     expect(
@@ -327,8 +332,10 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey<String>('score.unscoredCard')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('score.resultCard')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('score.unscoredCard')),
+        findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('score.resultCard')), findsNothing);
     expect(find.byKey(const ValueKey<String>('score.mainValue')), findsNothing);
     expect(find.text('/ 100'), findsNothing);
     expect(find.textContaining('讲解练习 · 本次未出分'), findsOneWidget);
@@ -337,7 +344,8 @@ void main() {
     expect(find.textContaining('仅声音估算'), findsNothing);
     expect(find.textContaining('可信度'), findsNothing);
     expect(find.textContaining('本次未测'), findsNothing);
-    expect(find.byKey(const ValueKey<String>('score.confidenceLevel')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('score.confidenceLevel')),
+        findsNothing);
     expect(find.textContaining('没有可用的识别文字，无法核对内容与要点'), findsOneWidget);
     expect(find.text('开启识别或下载离线模型后再测'), findsOneWidget);
     expect(find.textContaining('设置 → 语音'), findsOneWidget);
@@ -368,7 +376,8 @@ void main() {
       hintKey: 'oral.auto.hintSilent',
     )));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('score.unscoredCard')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.unscoredCard')),
+        findsOneWidget);
     expect(find.byKey(const ValueKey<String>('score.mainValue')), findsNothing);
     expect(find.textContaining('口语闯关 · 本次未出分'), findsOneWidget);
     expect(find.textContaining('几乎没有检测到说话声'), findsOneWidget);
@@ -380,8 +389,36 @@ void main() {
     expect(facts.data, isNot(contains('检测到发声')));
   });
 
-  testWidgets('三语：英文与马来文的结果卡使用新维度与未出分指引，不残留旧声学文案',
-      (WidgetTester tester) async {
+  testWidgets('有识别文字但录音音量不足：不出分原因说明音量问题，不称没有检测到说话声', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(420, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(wrap(_score(
+      status: ScoreStatus.unverifiedSpeech,
+      speakingSeconds: 0,
+      totalSeconds: 5.0,
+      targetSeconds: 12,
+      keywordsTotal: 1,
+      hintKey: 'oral.auto.hintUnverifiedSpeech',
+    )));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('score.unscoredCard')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.mainValue')), findsNothing);
+    expect(find.textContaining('口语闯关 · 本次未出分'), findsOneWidget);
+    expect(find.textContaining('已识别到文字'), findsWidgets);
+    expect(find.textContaining('录音音量过低或有效语音太短'), findsWidgets);
+    expect(find.textContaining('几乎没有检测到说话声'), findsNothing);
+    expect(find.text('检查麦克风后重新录一遍'), findsOneWidget);
+    final Text facts =
+        tester.widget<Text>(find.byKey(const ValueKey<String>('score.facts')));
+    expect(facts.data, contains('说了 5 秒'));
+    expect(facts.data, isNot(contains('检测到发声')));
+  });
+
+  testWidgets('三语：英文与马来文的结果卡使用新维度与未出分指引，不残留旧声学文案', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(480, 2600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -411,10 +448,13 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('score.unscoredCard')), findsOneWidget);
-    expect(find.textContaining('No usable transcript was recognised'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.unscoredCard')),
+        findsOneWidget);
+    expect(find.textContaining('No usable transcript was recognised'),
+        findsOneWidget);
     expect(
-      find.text('Turn on recognition or download an offline model, then try again'),
+      find.text(
+          'Turn on recognition or download an offline model, then try again'),
       findsOneWidget,
     );
     expect(find.textContaining('Settings → Audio'), findsOneWidget);
@@ -444,10 +484,13 @@ void main() {
       hintKey: 'oral.auto.hintNoAsr',
     )));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('score.unscoredCard')), findsOneWidget);
-    expect(find.textContaining('Tiada transkripsi berguna dikesan'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('score.unscoredCard')),
+        findsOneWidget);
+    expect(find.textContaining('Tiada transkripsi berguna dikesan'),
+        findsOneWidget);
     expect(
-      find.text('Hidupkan pengecaman atau muat turun model luar talian, kemudian cuba lagi'),
+      find.text(
+          'Hidupkan pengecaman atau muat turun model luar talian, kemudian cuba lagi'),
       findsOneWidget,
     );
     expect(find.textContaining('Tetapan → Audio'), findsOneWidget);

@@ -761,6 +761,68 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Buka senarai perkataan'
   ],
   'profile.preferences': <String>['偏好设置', 'Preferences', 'Tetapan pilihan'],
+  'profile.editProfile': <String>['编辑资料', 'Edit profile', 'Sunting profil'],
+  'profile.avatar': <String>['头像', 'Avatar', 'Avatar'],
+  'profile.avatarHint': <String>[
+    '选一个代表你的小图标；会同时显示在首页与「我的」。',
+    'Pick an icon that feels like you. It appears on Home and Me.',
+    'Pilih ikon yang mewakili anda. Ia dipaparkan di Utama dan Saya.',
+  ],
+  'profile.changeAvatar': <String>['更换头像', 'Change avatar', 'Tukar avatar'],
+  'profile.avatarSaved': <String>['头像已更新', 'Avatar updated', 'Avatar dikemas kini'],
+  'profile.bioEmpty': <String>[
+    '写一句个性签名，让学习档案更像你。',
+    'Add a one-line personal note to make this profile yours.',
+    'Tambah nota peribadi satu baris untuk memperibadikan profil anda.',
+  ],
+  'profile.bioSaved': <String>[
+    '个性签名已更新',
+    'Personal note updated',
+    'Nota peribadi dikemas kini',
+  ],
+  'profile.learningPrefs': <String>[
+    '学习偏好',
+    'Learning preferences',
+    'Pilihan pembelajaran',
+  ],
+  'profile.dailyGoal': <String>['每日学习目标', 'Daily study goal', 'Sasaran belajar harian'],
+  'profile.dailyGoalValue': <String>[
+    '每天 {n} 分钟',
+    '{n} minutes a day',
+    '{n} minit sehari',
+  ],
+  'profile.dailyGoalSaved': <String>[
+    '每日目标已设为 {n} 分钟',
+    'Daily goal set to {n} minutes',
+    'Sasaran harian ditetapkan kepada {n} minit',
+  ],
+  'profile.showPinyin': <String>['显示拼音', 'Show pinyin', 'Tunjukkan pinyin'],
+  'profile.showPinyinHint': <String>[
+    '在讲解、对话与表达中显示拼音辅助；关闭后仍可听示范。',
+    'Show pinyin support in scripts, dialogues and expressions. Demo audio still works when off.',
+    'Tunjukkan bantuan pinyin dalam skrip, dialog dan ungkapan. Audio demo masih berfungsi apabila dimatikan.',
+  ],
+  'profile.speechRate': <String>[
+    '示范音语速',
+    'Demo audio speed',
+    'Kelajuan audio demo',
+  ],
+  'profile.speechSlow': <String>['0.8× 慢速跟读', '0.8× slow shadowing', '0.8× ikut sebut perlahan'],
+  'profile.speechStandard': <String>['0.9× 标准语速', '0.9× standard pace', '0.9× rentak standard'],
+  'profile.speechNatural': <String>['1.0× 自然语速', '1.0× natural pace', '1.0× rentak semula jadi'],
+  'profile.ayouReminder': <String>['阿游主动提醒', 'Ayou proactive reminders', 'Peringatan aktif Ayou'],
+  'profile.ayouReminderOn': <String>[
+    '会在首页、答错或进入关卡时主动提示；可随时静音。',
+    'Shows tips on Home, after mistakes or on entering a stage; mute anytime.',
+    'Memaparkan petua di Utama, selepas kesilapan atau semasa memasuki peringkat; senyapkan bila-bila masa.',
+  ],
+  'profile.ayouReminderOff': <String>[
+    '主动提醒已静音；手动点开阿游仍可聊天与互动。',
+    'Proactive reminders are muted; tap Ayou to chat and interact manually.',
+    'Peringatan aktif disenyapkan; ketik Ayou untuk berbual dan berinteraksi secara manual.',
+  ],
+  'profile.joinedDays': <String>['已加入 {n} 天', 'Day {n} with Luyu', 'Hari ke-{n} bersama Luyu'],
+  'profile.goalMinutes': <String>['{n} 分钟/天', '{n} min/day', '{n} min/hari'],
   'profile.about': <String>['关于旅语', 'About Luyu', 'Tentang Luyu'],
   'profile.aboutBody': <String>[
     '旅语是一个职业中文学习工具：内容按岗位与真实服务场景组织，从零基础到独立兜底，陪你一步步开口。',
@@ -780,6 +842,10 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'account.edit': <String>['编辑档案', 'Edit profile', 'Sunting profil'],
   'account.name': <String>['怎么称呼你', 'Your name', 'Nama anda'],
   'account.city': <String>['所在城市', 'City', 'Bandar'],
+  'account.avatar': <String>['选择头像', 'Choose avatar', 'Pilih avatar'],
+  'account.bio': <String>['个性签名（选填）', 'Personal note (optional)', 'Nota peribadi (pilihan)'],
+  'account.goal': <String>['每日学习目标', 'Daily study goal', 'Sasaran belajar harian'],
+  'account.goalMinutes': <String>['{n} 分钟/天', '{n} min/day', '{n} min/hari'],
   'account.level': <String>['当前中文水平', 'Chinese level', 'Tahap Cina'],
   'account.save': <String>['保存', 'Save', 'Simpan'],
   'account.saved': <String>[
@@ -1325,6 +1391,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Not enough speech was detected — check your microphone and record again.',
     'Tidak cukup suara dikesan — semak mikrofon dan rakam semula.',
   ],
+  'score.tip.unverifiedSpeech': <String>[
+    '识别到了文字，但录音音量过低或有效语音太短，无法可靠分析停顿与语速；靠近麦克风、用正常音量重录一遍。',
+    'Text was recognised, but the recording is too quiet or has too little voiced audio to analyse pauses and pace reliably. Move closer to the microphone and record again at a normal volume.',
+    'Teks dikesan, tetapi rakaman terlalu perlahan atau audio bersuara terlalu pendek untuk menganalisis jeda dan rentak dengan yakin. Dekatkan mikrofon dan rakam semula dengan kelantangan biasa.',
+  ],
   'score.kind.follow': <String>['跟读 · 本机参考分', 'Shadowing · On-device reference', 'Ikut sebut · Rujukan peranti'],
   'score.kind.followUnscored': <String>['跟读 · 本次未出分', 'Shadowing · No score this time', 'Ikut sebut · Tiada markah kali ini'],
   'score.follow.content': <String>['读音对齐', 'Word alignment', 'Penjajaran sebutan'],
@@ -1478,6 +1549,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     '这段录音里几乎没有检测到说话声，无法分析内容与节奏，因此本次不出分。',
     'Almost no speech was detected in this recording, so content and pace cannot be analysed and no score is given.',
     'Hampir tiada suara dikesan dalam rakaman ini, jadi kandungan dan rentak tidak dapat dianalisis dan tiada markah diberikan.',
+  ],
+  'score.unscored.unverifiedSpeech': <String>[
+    '已识别到文字，但录音音量过低或有效语音太短，无法可靠分析停顿与语速，因此本次不出分；录音与回放仍然保留。',
+    'Text was recognised, but the recording is too quiet or has too little voiced audio to analyse pauses and pace reliably, so no score is given. Your recording and playback are kept.',
+    'Teks dikesan, tetapi rakaman terlalu perlahan atau audio bersuara terlalu pendek untuk menganalisis jeda dan rentak dengan yakin, jadi tiada markah diberikan. Rakaman dan main semula anda disimpan.',
   ],
   'score.unscored.downloadTitle': <String>[
     '开启识别或下载离线模型后再测',
@@ -1752,6 +1828,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     '没有检测到足够的说话声，检查麦克风后重新说一遍。',
     'Not enough speech was detected — check your microphone and try again.',
     'Tidak cukup suara dikesan — semak mikrofon dan cuba lagi.',
+  ],
+  'oral.auto.hintUnverifiedSpeech': <String>[
+    '识别到了文字，但录音音量过低或有效语音太短，无法可靠分析停顿与语速，本次不出分；靠近麦克风、用正常音量重录一遍。',
+    'Text was recognised, but the recording is too quiet or has too little voiced audio to analyse pauses and pace reliably, so no score is given. Move closer to the microphone and record again at a normal volume.',
+    'Teks dikesan, tetapi rakaman terlalu perlahan atau audio bersuara terlalu pendek untuk menganalisis jeda dan rentak dengan yakin, jadi tiada markah diberikan. Dekatkan mikrofon dan rakam semula dengan kelantangan biasa.',
   ],
   'oral.auto.hintMissing': <String>[
     '有些内容没说到，先对照漏掉的字词补成短句，再连起来说一遍。',

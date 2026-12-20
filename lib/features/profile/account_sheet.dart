@@ -6,6 +6,7 @@ import '../../core/level_guide.dart';
 import '../../core/proficiency.dart';
 import '../../data/mock_data.dart';
 import '../../design/tokens.dart';
+import 'profile_avatar.dart';
 
 /// 学习档案编辑面板；首次启动与「我的 → 学习档案」共用同一份表单。
 Future<void> showAccountSheet(
@@ -44,8 +45,12 @@ class _AccountSheetState extends State<AccountSheet> {
       TextEditingController(text: widget.initial?.name ?? '');
   late final TextEditingController _city =
       TextEditingController(text: widget.initial?.city ?? '吉隆坡');
+  late final TextEditingController _bio =
+      TextEditingController(text: widget.initial?.bio ?? '');
   late String _level;
   late String _roleId;
+  late String _avatarId;
+  int _goalMinutes = 10;
   bool _seeded = false;
   bool _saving = false;
 
@@ -57,6 +62,8 @@ class _AccountSheetState extends State<AccountSheet> {
     }
     _seeded = true;
     _level = widget.initial?.level ?? context.settings.onboardingLevel;
+    _avatarId = widget.initial?.avatarId ?? LocalAccount.defaultAvatarId;
+    _goalMinutes = context.settings.dailyGoalMinutes;
     final String storedRole = widget.initial?.roleId ?? '';
     _roleId = storedRole.trim().isNotEmpty
         ? storedRole
@@ -70,6 +77,7 @@ class _AccountSheetState extends State<AccountSheet> {
   void dispose() {
     _name.dispose();
     _city.dispose();
+    _bio.dispose();
     super.dispose();
   }
 
@@ -85,11 +93,13 @@ class _AccountSheetState extends State<AccountSheet> {
       city: _city.text,
       level: _level,
       roleId: _roleId,
+      avatarId: _avatarId,
+      bio: _bio.text,
     );
     context.settings.saveOnboardingProfile(
       roleId: _roleId,
       level: _level,
-      goalMinutes: context.settings.dailyGoalMinutes,
+      goalMinutes: _goalMinutes,
     );
     if (!mounted) {
       return;
@@ -115,105 +125,158 @@ class _AccountSheetState extends State<AccountSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-          Text(
-            widget.initial == null
-                ? context.t('account.create')
-                : context.t('account.title'),
-            style: context.tt.titleLarge,
-          ),
-          const SizedBox(height: AppSpace.xs),
-          Text(
-            context.t('account.privacy'),
-            style: context.tt.bodySmall?.copyWith(color: p.inkMuted),
-          ),
-          const SizedBox(height: AppSpace.lg),
-          TextField(
-            controller: _name,
-            autofocus: widget.initial == null,
-            style: context.tt.bodyLarge,
-            decoration: InputDecoration(
-              labelText: context.t('account.name'),
-              border: const OutlineInputBorder(),
+            Text(
+              widget.initial == null
+                  ? context.t('account.create')
+                  : context.t('account.title'),
+              style: context.tt.titleLarge,
             ),
-          ),
-          const SizedBox(height: AppSpace.md),
-          TextField(
-            controller: _city,
-            style: context.tt.bodyLarge,
-            decoration: InputDecoration(
-              labelText: context.t('account.city'),
-              border: const OutlineInputBorder(),
+            const SizedBox(height: AppSpace.xs),
+            Text(
+              context.t('account.privacy'),
+              style: context.tt.bodySmall?.copyWith(color: p.inkMuted),
             ),
-          ),
-          const SizedBox(height: AppSpace.lg),
-          Text(
-            context.t('account.role'),
-            style: context.tt.labelMedium?.copyWith(color: p.inkMuted),
-          ),
-          const SizedBox(height: AppSpace.xs),
-          Text(
-            context.t('account.roleHint'),
-            style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-          ),
-          const SizedBox(height: AppSpace.sm),
-          Wrap(
-            spacing: AppSpace.sm,
-            runSpacing: AppSpace.sm,
-            children: <Widget>[
-              for (final role in MockData.roles)
-                ChoiceChip(
-                  label: Text(role.name.of(context.language)),
-                  selected: _roleId == role.id,
-                  onSelected: (_) => setState(() => _roleId = role.id),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpace.lg),
-          Text(
-            context.t('account.level'),
-            style: context.tt.labelMedium?.copyWith(color: p.inkMuted),
-          ),
-          const SizedBox(height: AppSpace.sm),
-          Wrap(
-            spacing: AppSpace.sm,
-            runSpacing: AppSpace.sm,
-            children: <Widget>[
-              for (final String level
-                  in CefrLevel.ordered.map((CefrLevel l) => l.code))
-                ChoiceChip(
-                  label: Text(levelLabel(context, level)),
-                  selected: _level == level,
-                  onSelected: (_) => setState(() => _level = level),
-                ),
-            ],
-          ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: () => showLevelGuideSheet(context),
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(44, 40),
+            const SizedBox(height: AppSpace.lg),
+            // 首次引导只收集开始学习必需的信息；头像、签名与每日目标
+            // 在「我的 → 编辑资料」里随时补充，避免首启面板过长。
+            if (!widget.firstRun) ...<Widget>[
+              Text(
+                context.t('account.avatar'),
+                style: context.tt.labelMedium?.copyWith(color: p.inkMuted),
               ),
-              child: Text(context.t('account.levelGuide')),
+              const SizedBox(height: AppSpace.sm),
+              ProfileAvatarPicker(
+                selectedId: _avatarId,
+                onSelected: (String id) => setState(() => _avatarId = id),
+              ),
+              const SizedBox(height: AppSpace.md),
+            ],
+            TextField(
+              controller: _name,
+              autofocus: widget.initial == null,
+              style: context.tt.bodyLarge,
+              decoration: InputDecoration(
+                labelText: context.t('account.name'),
+                border: const OutlineInputBorder(),
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpace.xl),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: _saving ? null : _save,
-              child: Text(context.t('account.save')),
+            const SizedBox(height: AppSpace.md),
+            TextField(
+              controller: _city,
+              style: context.tt.bodyLarge,
+              decoration: InputDecoration(
+                labelText: context.t('account.city'),
+                border: const OutlineInputBorder(),
+              ),
             ),
-          ),
-          if (widget.firstRun)
+            if (!widget.firstRun) ...<Widget>[
+              const SizedBox(height: AppSpace.md),
+              TextField(
+                key: const Key('account.bioField'),
+                controller: _bio,
+                maxLength: 40,
+                maxLines: 2,
+                minLines: 1,
+                style: context.tt.bodyMedium,
+                decoration: InputDecoration(
+                  labelText: context.t('account.bio'),
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpace.lg),
+            Text(
+              context.t('account.role'),
+              style: context.tt.labelMedium?.copyWith(color: p.inkMuted),
+            ),
+            const SizedBox(height: AppSpace.xs),
+            Text(
+              context.t('account.roleHint'),
+              style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
+            ),
+            const SizedBox(height: AppSpace.sm),
+            Wrap(
+              spacing: AppSpace.sm,
+              runSpacing: AppSpace.sm,
+              children: <Widget>[
+                for (final role in MockData.roles)
+                  ChoiceChip(
+                    label: Text(role.name.of(context.language)),
+                    selected: _roleId == role.id,
+                    onSelected: (_) => setState(() => _roleId = role.id),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpace.lg),
+            Text(
+              context.t('account.level'),
+              style: context.tt.labelMedium?.copyWith(color: p.inkMuted),
+            ),
+            const SizedBox(height: AppSpace.sm),
+            Wrap(
+              spacing: AppSpace.sm,
+              runSpacing: AppSpace.sm,
+              children: <Widget>[
+                for (final String level
+                    in CefrLevel.ordered.map((CefrLevel l) => l.code))
+                  ChoiceChip(
+                    label: Text(levelLabel(context, level)),
+                    selected: _level == level,
+                    onSelected: (_) => setState(() => _level = level),
+                  ),
+              ],
+            ),
             Align(
-              alignment: Alignment.center,
+              alignment: Alignment.centerLeft,
               child: TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(context.t('account.later')),
+                onPressed: () => showLevelGuideSheet(context),
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(44, 40),
+                ),
+                child: Text(context.t('account.levelGuide')),
               ),
             ),
+            if (!widget.firstRun) ...<Widget>[
+              const SizedBox(height: AppSpace.md),
+              Text(
+                context.t('account.goal'),
+                style: context.tt.labelMedium?.copyWith(color: p.inkMuted),
+              ),
+              const SizedBox(height: AppSpace.sm),
+              Wrap(
+                spacing: AppSpace.sm,
+                runSpacing: AppSpace.sm,
+                children: <Widget>[
+                  for (final int minutes in const <int>[5, 10, 15, 20, 30])
+                    ChoiceChip(
+                      key: ValueKey<String>('account.goal.$minutes'),
+                      label: Text(context.tn(
+                        'account.goalMinutes',
+                        <String, String>{'n': '$minutes'},
+                      )),
+                      selected: _goalMinutes == minutes,
+                      onSelected: (_) => setState(() => _goalMinutes = minutes),
+                    ),
+                ],
+              ),
+            ],
+            const SizedBox(height: AppSpace.xl),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: _saving ? null : _save,
+                child: Text(context.t('account.save')),
+              ),
+            ),
+            if (widget.firstRun)
+              Align(
+                alignment: Alignment.center,
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(context.t('account.later')),
+                ),
+              ),
           ],
         ),
       ),

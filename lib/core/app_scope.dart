@@ -254,6 +254,17 @@ class SettingsController extends ChangeNotifier {
     _persist();
   }
 
+  /// 调整每日学习目标（5–120 分钟），与档案引导使用同一持久化字段。
+  void setDailyGoalMinutes(int value) {
+    final int next = value.clamp(5, 120);
+    if (next == _dailyGoalMinutes) {
+      return;
+    }
+    _dailyGoalMinutes = next;
+    notifyListeners();
+    _persist();
+  }
+
   void setTextScale(double value) {
     final double next = AppTextScales.clamp(value);
     if (_textScale == next) {

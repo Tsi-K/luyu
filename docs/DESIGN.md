@@ -402,3 +402,11 @@ v0.7.0 的旧三轮对话与交班条保留为兼容历史的「交班模式」�
 - **不再把实现细节放在学习现场**：首页深色主卡已改由 `context.academy` 驱动，整卡直达 `recommendedNode`，胶囊为「打开通关图 · 八岗五站」与「学习总览与错题本」；地图页删除旧「新练法」大卡、`_DeskNote` 原型说明与「只保存在这台设备里」尾注；任务页删除交班前的本机保存提示。新页面只保留学习向文案「卡住了？点开阿游，随时问一句」和回炉节奏解释。
 - **组件与 token**：仅用现有 `AppCard`、`AppButton`、`AppTag` 及 `AppPalette` / `AppSpace` / `AppRadius` / `AppMotion` / `AppShadow`，无硬编码颜色。站点、岗位片、按钮均 ≥44 高；站点片带 `Semantics(button,selected,label)`；`AnimatedSwitcher`、`AnimatedContainer` 与浮标吸附尊重 `MediaQuery.disableAnimationsOf`。新页面导航/状态三语文案用页面内 `_text` + `L10nText`；节点标题、副标题、钩子、阶段名沿用 academy 的中文学习内容为主语言。阿游用 `ayouText`，不等同于旧 `handoverText` 的中英双语策略。
 - **文件**：本轮交班台改造在 `lib/features/handover/shift_desk_page.dart`、`culture_bridge_catalog.dart`、`ayou_companion.dart`；数据/控制器/页面在 `lib/features/academy/`（由 academy 负责）；测试为 `test/features/handover/desk_journey_map_test.dart` 与兼容更新的 `shift_flow_test.dart`。已删除草稿 `pass_map_models.dart` / `pass_map_catalog.dart`，避免与真实 `kJourneyNodes` 目录形成两个事实来源。
+
+---
+
+## 15. 语音证据口径、更新说明与「我的」个人化（v0.9.6）
+
+- **语音证据统一用原始 PCM**：此前 `SpeechEnergy.logFrames` 对 `current - 0.97 × previous` 的预加重结果取固定 log-RMS 门限，与 ASR「原始峰值 / 平均绝对值」判静音的口径不一致，偏安静或低频的真实讲话可能被识别出文字却在评分侧被误判无声。现在能量帧直接对原始 PCM 加 Hann 窗求 RMS；当有识别文字但能量仍不足时使用 `ScoreStatus.unverifiedSpeech`，原因说明音量过低 / 有效语音太短；`silent` 只用于同时没有可用文字的情况。结果卡不显示伪 0 分，只列事实和重录建议。
+- **更新说明是排版后的三语阅读面板**：`ReleaseNotesView` 按当前界面语言选段，右下角不露原始 Markdown 标记；用原生 `Text` / `RichText` / `Icon` / `InkWell` 呈现标题、列表、粗体、代码与链接；`中文 / EN / BM` 仅切换预览；面板高度为屏高约 40%（180–320px）并内部滚动，外层弹窗保留下载进度与操作按钮。
+- **「我的」身份与偏好**：身份卡用代码绘制的 8 款 `ProfileAvatar`（Material 图标 + CoverPalette 渐变，无上传）替代单一首字圆；头像、个性签名与每日目标存入 `LocalAccount` 可选字段（旧存档自动回退），首页右上头像复用同一份头像。学习偏好卡把每日目标、拼音、示范音语速与阿游提醒放到前面，全部沿用现有 `SettingsController` / `AyouAssistantController` 持久化状态，不复制第二份；右上角齿轮仍是完整设置入口。首次引导不展示可选个人化字段，保持短表单。

@@ -33,13 +33,13 @@ Built with Flutter, Luyu runs on Windows, Android and the Web. Lessons, demo aud
 ### Listening, recording and speaking
 
 - **1,239 bundled demo audio clips** cover expressions, dialogues, presentations, speaking prompts and academy stages, with pause, resume and line-by-line playback.
-- Follow-reading, speaking and presentation practice support recording, playback and an on-device reference score based on recognised text coverage and rhythm.
+- Follow-reading, speaking and presentation practice support recording, playback and an on-device reference score based on recognised text coverage and rhythm. Voice activity is measured from raw PCM energy, so quiet but real speech still scores; if text is recognised but the signal is too weak for reliable rhythm analysis, the card explains the volume issue instead of claiming no speech was detected.
 - Optional offline recognition models download on demand: lightweight Paraformer-small (about 82 MB) and higher-accuracy SenseVoice (about 240 MB). Models are not bundled with the installer; after one download and checksum verification they work offline. Without a model, you can still listen, record, play back and self-rate.
 - Demo audio consists of pre-generated MP3 files rather than runtime speech synthesis. System TTS is only a fallback when a bundled clip is unavailable.
 
 ### Personalised for your role and level
 
-- The first-run guide asks for your name, city, role and current level (CEFR A1 / A2 / B1). All of these can be changed later in **Me**.
+- The first-run guide asks for your name, city, role and current level (CEFR A1 / A2 / B1). In **Me**, learners can also pick from eight built-in avatars (shown on Home too), add a personal note, and tune the daily goal, pinyin display, demo audio speed and Ayou reminders with immediate effect. Update checks render the release notes in the active language, with a 中文 / EN / BM preview switch and scrollable Markdown layout.
 - The Home tab focuses on **today's speaking line**, **continue your last lesson**, and three primary tracks: **Courses / Challenges / Progress**. Each entry explains its purpose.
 - Course sections and lesson pages include short purpose notes so learners know what each part practises and when to use it.
 
@@ -144,7 +144,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-Current snapshot: static analysis reports no issues; the full test suite reports **543 passed / 1 skipped / 0 failed** (the skipped test requires an explicit online-model flag); content validation reports 0 errors and 2 legacy currency-wording warnings. Tests cover content and validation, courses and challenges, audio scoring, model states, updates, trilingual UI, responsive layouts and key interactions.
+Current snapshot: static analysis reports no issues; the full test suite reports **558 passed / 1 skipped / 0 failed** (the skipped test requires an explicit online-model flag); content validation reports 0 errors and 2 legacy currency-wording warnings. Tests cover content and validation, courses and challenges, audio scoring, model states, updates, trilingual UI, responsive layouts and key interactions.
 
 ## Repository layout
 

@@ -8,6 +8,7 @@ import '../../core/app_scope.dart';
 import '../../core/app_update_controller.dart';
 import '../../core/update_checker.dart';
 import '../../design/tokens.dart';
+import 'release_notes_view.dart';
 
 /// 「检查更新」弹窗。
 ///
@@ -314,11 +315,13 @@ class _UpdateDialogState extends State<UpdateDialog>
               ),
               if (info.notes.trim().isNotEmpty) ...<Widget>[
                 const SizedBox(height: AppSpace.sm),
-                Text(
-                  info.notes.trim(),
-                  maxLines: 5,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.tt.bodySmall?.copyWith(color: p.inkSecondary),
+                ReleaseNotesView(
+                  notes: info.notes.trim(),
+                  initialLanguage: context.language,
+                  onOpenUrl: (String url) => unawaited(_open(url)),
+                  maxHeight: (MediaQuery.sizeOf(context).height * 0.4)
+                      .clamp(180.0, 320.0)
+                      .toDouble(),
                 ),
               ],
               if (newer && download == null) ...<Widget>[

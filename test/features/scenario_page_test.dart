@@ -7,6 +7,7 @@ import 'package:luyu/audio/audio_fake.dart';
 import 'package:luyu/content/content_repository.dart';
 import 'package:luyu/features/courses/courses_page.dart';
 import 'package:luyu/features/courses/scenario_browser_page.dart';
+import 'package:luyu/features/profile/profile_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 情景对话独立页：同一个浏览器可按岗位分组，点开就是真实对话。
@@ -97,6 +98,17 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('我的'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('查看全部'),
+      220,
+      scrollable: find
+          .descendant(
+            of: find.byType(ProfilePage),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('查看全部'));
     await tester.pumpAndSettle();

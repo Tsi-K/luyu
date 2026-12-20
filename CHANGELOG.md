@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.9.6 — 语音能量口径修复、三语更新说明与「我的」个人化重设计（2026-12-20）
+
+- **识别到文字却「没有检测到说话声」**：根因是评分侧 `SpeechEnergy.logFrames` 先做 `current - 0.97 × previous` 预加重再取固定 log-RMS 门限（-5.0），大幅压低低频导致偏小/低沉的真实语音通不过；而 ASR 的 `trimSilence` 用原始 PCM 峰值 ≥0.016 且无预加重，所以会出现「已识别出文字」与「几乎无声」并存。现改为对原始 PCM 加 Hann 窗直接算 RMS（与 ASR 同口径），并新增 `ScoreStatus.unverifiedSpeech`：有文字但能量仍不足时只说明音量过低 / 有效语音太短，不再说没有检测到说话声；`silent` 只留给无文字且无声的情况；口语、跟读与语音挑战结果卡及三语文案同步更新。
+- **更新检查三语发布说明**：新增 `ReleaseNotesView`，按当前界面语言从 Release 正文中提取 English / 简体中文 / Bahasa Melayu 段，提供「中文 / EN / BM」预览切换、原生轻量 Markdown 排版（标题、列表、加粗、行内代码、链接等，隐藏 `<a id>` 锚点与原始标记）、可点击外链和独立滚动条。长说明不再截断；旧版单语/普通正文自动回退纯文本展示。Android / Windows 应用内下载安装流程不变。
+- **「我的」个人化**：身份卡支持更换 8 款内置图标头像（`ProfileAvatar`，无图片上传依赖）并同步到首页右上头像；新增个性签名（最多 40 字）、加入天数、每日目标标签与编辑入口。`LocalAccount` 新增可选 `avatarId` / `bio`（旧存档自动补 `compass` / 空串），`AccountSheet` 编辑态加入头像网格、签名与 5–30 分钟每日目标，首启面板保持精简。
+- **学习偏好直达**：「我的」新增学习偏好卡：每日目标（5–45 分钟，`setDailyGoalMinutes`）、拼音显示、示范音语速（0.8 / 0.9 / 1.0×）与阿游主动提醒（复用 `muted` 状态）均即时生效并持久化；页面底部使用 `assistantDockClearance`。
+- **版本 / 验证**：`0.9.6+42` / `AppMeta.version=0.9.6`；`flutter analyze --no-pub --no-fatal-infos` 无问题；全量测试 **558 passed / 1 skipped / 0 failed**；新增 `release_notes_view_test.dart`、`profile_personalization_test.dart` 及评分 / 结果卡回归；新增 [v0.9.6 发布说明](docs/release-notes-v0.9.6.md) 及英 / 马译文。
+
 ## v0.9.5 — 阿游安静默认与右下停靠、课程四模块统一独立页（2026-12-20）
 
 - **阿游默认高亮关闭**：`AyouFloatStyleLimits.defaultHighlight=false`；关闭态保留暖阳金强调色描边、1px 中性外轮廓与不透明名称牌，无光环、无彩色外发光。助手存档升到 v2：旧 v1 中随意外观/聊天自动写入的 `floatHighlight:true` 一次性迁移为关闭；迁移后主动开启写入 v2 并在重启后保留；恢复默认回到关闭。设置页三语说明、预览摘要与开关副文案同步更新。
