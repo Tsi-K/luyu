@@ -307,9 +307,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'course.group.other': <String>['其他场景', 'Other scenes', 'Senario lain'],
   'course.title': <String>['课程', 'Courses', 'Kursus'],
   'course.subtitle': <String>[
-    '先学四大板块，再到情景里练',
-    'Learn the four boards, then practise in scenes',
-    'Pelajari empat bahagian, kemudian berlatih dalam senario'
+    '四条学习路线，按自己的节奏系统学',
+    'Four study tracks, learn at your own pace',
+    'Empat laluan belajar, ikut rentak anda sendiri'
   ],
   'course.recommendKicker': <String>[
     '按你的岗位',
@@ -342,6 +342,34 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     '换一个关键词，或把筛选清空试试。',
     'Try another keyword, or clear the filters.',
     'Cuba kata kunci lain atau kosongkan penapis.',
+  ],
+  // 情景对话浏览器（独立页）
+  'scenario.browser.results': <String>[
+    '找到 {n} 个情景',
+    '{n} scenes found',
+    '{n} senario ditemui',
+  ],
+  'scenario.browser.topic': <String>['主题', 'Topic', 'Topik'],
+  'scenario.browser.audience': <String>['适用人群', 'Audience', 'Khalayak'],
+  'scenario.browser.level': <String>['等级', 'Level', 'Tahap'],
+  'scenario.browser.allLevels': <String>['全部等级', 'All levels', 'Semua tahap'],
+  'scenario.browser.allTopics': <String>['全部主题', 'All topics', 'Semua topik'],
+  'scenario.browser.clearSearch': <String>[
+    '清除搜索',
+    'Clear search',
+    'Kosongkan carian',
+  ],
+  'scenario.browser.modeAll': <String>[
+    '全部情景',
+    'All scenes',
+    'Semua senario',
+  ],
+  'scenario.browser.modeRole': <String>['按岗位', 'By role', 'Ikut peranan'],
+  'scenario.browser.modeLabel': <String>['浏览方式', 'View', 'Paparan'],
+  'scenario.browser.filtersLabel': <String>[
+    '搜索与筛选',
+    'Search and filters',
+    'Carian dan penapis',
   ],
 
   // 情景课
@@ -1008,9 +1036,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Pembuka Bicara'
   ],
   'board.expressions.lead': <String>[
-    '九组高频句，从打招呼到应急',
-    'Nine sets of everyday lines, from greetings to emergencies',
-    'Sembilan set ayat harian, daripada sapaan hingga kecemasan',
+    '高频短句，从打招呼到各岗位现场表达',
+    'High-frequency lines, from greetings to front-line service',
+    'Ayat kerap guna, daripada sapaan hingga perkhidmatan barisan hadapan',
   ],
   'board.guide.title': <String>[
     '导览讲解',
@@ -1019,9 +1047,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
   'board.guide.kicker': <String>['循声入胜', 'Following the Story', 'Mengikut Cerita'],
   'board.guide.lead': <String>[
-    '二十四篇讲解稿，跟读成段',
-    'Twenty-four scripts, read them into paragraphs',
-    'Dua puluh empat skrip, baca hingga berperenggan',
+    '成段讲解稿，从景点看点到美食与手艺',
+    'Spoken presentations, from attraction highlights to food and crafts',
+    'Pembentangan lisan, daripada tarikan hingga makanan dan kraf',
   ],
   'board.dialogue.title': <String>[
     '情景对话',
@@ -1034,9 +1062,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Soal Jawab'
   ],
   'board.dialogue.lead': <String>[
-    '十二个场景，一问多答',
-    'Twelve scenes, many ways to answer',
-    'Dua belas senario, pelbagai jawapan',
+    '真实服务场景，先听懂再选一句自然回应',
+    'Real service settings: understand first, then choose a natural reply',
+    'Situasi perkhidmatan sebenar: fahami dahulu, kemudian pilih jawapan semula jadi',
   ],
   'board.oral.title': <String>['口语训练', 'Speaking Practice', 'Latihan Lisan'],
   'board.oral.kicker': <String>['声入人心', 'Voiced Confidence', 'Keyakinan Suara'],
@@ -1050,6 +1078,26 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'board.unit.exchanges': <String>['回合', 'turns', 'pusingan'],
   'board.unit.tasks': <String>['题', 'tasks', 'tugasan'],
   'board.unit.scenes': <String>['个场景', 'scenes', 'senario'],
+  'board.expressions.count': <String>[
+    '{groups} 组 · {items} 句',
+    '{groups} sets · {items} lines',
+    '{groups} set · {items} baris',
+  ],
+  'board.guide.count': <String>[
+    '{scripts} 篇 · {sentences} 句',
+    '{scripts} scripts · {sentences} lines',
+    '{scripts} skrip · {sentences} baris',
+  ],
+  'board.dialogue.count': <String>[
+    '{scenes} 个场景 · {exchanges} 回合',
+    '{scenes} scenes · {exchanges} turns',
+    '{scenes} senario · {exchanges} pusingan',
+  ],
+  'board.oral.count': <String>[
+    '{tasks} 题 · 3 类练习',
+    '{tasks} tasks · 3 practice types',
+    '{tasks} tugasan · 3 jenis latihan',
+  ],
   'board.next': <String>['接下来', 'Next step', 'Seterusnya'],
   'board.next.cta': <String>[
     '去下一站',

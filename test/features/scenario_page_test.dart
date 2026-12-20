@@ -6,9 +6,10 @@ import 'package:luyu/app.dart';
 import 'package:luyu/audio/audio_fake.dart';
 import 'package:luyu/content/content_repository.dart';
 import 'package:luyu/features/courses/courses_page.dart';
+import 'package:luyu/features/courses/scenario_browser_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// 情景课：课程页同一个浏览器可按岗位分组，点开就是真实对话。
+/// 情景对话独立页：同一个浏览器可按岗位分组，点开就是真实对话。
 const String _testAccountJson = '{"name":"阿明","city":"吉隆坡","level":"A1",'
     '"createdAt":"2026-01-01T00:00:00.000"}';
 
@@ -36,20 +37,15 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
-    // 情景课统一在「课程」页：先看推荐情景，再在同一个浏览器里切到按岗位。
+    // 四步统一 push 独立模块页；第三步进入唯一的情景对话浏览器。
     await tester.tap(find.text('课程'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey<String>('courses.sceneMode.role')),
-      300,
-      scrollable: find
-          .descendant(
-            of: find.byType(CoursesPage),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
+    expect(find.byType(CoursesPage), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('courses.sceneMode.role')),
+        findsNothing);
+    await tester.tap(find.text('第三步 · 进场景'));
     await tester.pumpAndSettle();
+    expect(find.byType(ScenarioBrowserPage), findsOneWidget);
     await tester.tap(
       find.byKey(const ValueKey<String>('courses.sceneMode.role')),
     );
@@ -60,7 +56,7 @@ void main() {
     expect(find.text('导游接机'), findsOneWidget);
     final Finder scenarioScroll = find
         .descendant(
-          of: find.byType(CoursesPage),
+          of: find.byType(ScenarioBrowserPage),
           matching: find.byType(Scrollable),
         )
         .first;

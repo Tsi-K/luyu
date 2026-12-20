@@ -26,7 +26,7 @@ Dibina dengan Flutter, Luyu berjalan di Windows, Android dan Web. Pelajaran, aud
 
 - **Ungkapan harian**: 264 ayat kerap guna, daripada sapaan dan frasa perkhidmatan hingga ungkapan khusus peranan. Setiap kumpulan dilabel *Umum / Peranan saya / Peranan lain / Lain-lain* dan disusun **Umum → Peranan saya → Peranan lain → Lain-lain**, dengan penapisan mengikut peranan.
 - **Penerangan berpanduan**: 48 skrip dengan 258 ayat tentang tarikan pelancong, makanan, kraf dan perkhidmatan pengangkutan. Setiap skrip menyertakan gambar, pinyin, rujukan bahasa Inggeris dan Melayu, audio demo serta latihan pembentangan.
-- **Dialog situasi**: 24 situasi dunia sebenar dan 120 pertukaran. Banyak soalan menyediakan beberapa jawapan pilihan yang boleh ditukar. Topik termasuk simpanan bagasi, tiket, perubahan jadual, kemudahan hotel, dobi, penyelenggaraan, cadangan hidangan, alahan, tawar-menawar, bayaran balik, barang hilang dan cuaca. Kursus mempunyai satu pintu masuk **Dialog Situasi**: langkah 3 menatal ke pelayar senario boleh ditapis, dengan paparan **Semua senario / Ikut peranan**.
+- **Dialog situasi**: 24 situasi dunia sebenar dan 120 pertukaran. Banyak soalan menyediakan beberapa jawapan pilihan yang boleh ditukar. Topik termasuk simpanan bagasi, tiket, perubahan jadual, kemudahan hotel, dobi, penyelenggaraan, cadangan hidangan, alahan, tawar-menawar, bayaran balik, barang hilang dan cuaca. Dalam Kursus, keempat-empat laluan membuka halaman modul sendiri; langkah 3 membuka halaman **Dialog Situasi** khusus dengan carian, penapis topik / khalayak / tahap dan paparan **Semua senario / Ikut peranan**.
 - **Latihan bertutur**: 126 tugasan untuk soal jawab pantas, latihan pembentangan dan perancangan itinerari, dengan rakaman, main semula dan skor rujukan pada peranti berdasarkan isi utama dan rentak.
 - **Cabaran**: peta dua laluan dengan 8 stesen pekerjaan dan 5 stesen bandar. Setiap peringkat menambah *pendengaran lanjutan* dan *pertuturan pengukuhan* selepas langkah teras. Main peranan, Titian Budaya, ulang kaji berselang dan kem asas untuk pemula disertakan; antara muka di bawah *Lebih banyak cara berlatih* diterjemah ke Inggeris dan Melayu, manakala bahan sasaran Cina kekal Cina.
 
@@ -45,7 +45,7 @@ Dibina dengan Flutter, Luyu berjalan di Windows, Android dan Web. Pelajaran, aud
 
 ### Rakan Ayou dan AI pada peranti
 
-- **Ayou** ialah rakan terapung global yang membantu dengan petunjuk halaman, tugas harian, ulang kaji kesilapan dan cabaran peringkat. Gelembung boleh diseret, ditutup atau disenyapkan, dan peringatan aktif boleh dihidupkan semula dalam Tetapan.
+- **Ayou** ialah rakan terapung global yang membantu dengan petunjuk halaman, tugas harian, ulang kaji kesilapan dan cabaran peringkat. Ia berlabuh di kanan bawah secara lalai, jelas daripada teks bawah bar sisi, dan bermula tanpa cahaya; halo sorotan perlu dihidupkan dalam Tetapan. Gelembung boleh diseret, ditutup atau disenyapkan, dan peringatan aktif boleh dihidupkan semula dalam Tetapan.
 - Aktiviti termasuk *Uji saya*, *Latihan situasi*, *Ungkap dengan cara lain* dan *Beri semangat*. Bank soalan terbina dan jawapan peraturan berfungsi tanpa sebarang model.
 - Model bahasa kecil pilihan pada peranti (MNN-Pocket 0.3B, kira-kira 192 MB; Qwen2.5 0.5B, kira-kira 491 MB) menyokong soalan terbuka dan petunjuk pengajaran, dan hanya dimuat turun apabila diminta. Soalan kemajuan tepat menggunakan peraturan deterministik; output model hanyalah bantuan tambahan dan mungkin mengandungi kesilapan.
 - Tiada pemberat model pengecaman atau bahasa disertakan dalam pemasang—hanya runtime asli yang diperlukan untuk menjalankannya.
@@ -144,7 +144,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **532 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian merangkumi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
+Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **543 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian merangkumi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
 
 ## Struktur repositori
 

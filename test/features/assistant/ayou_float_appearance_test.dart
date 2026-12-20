@@ -93,17 +93,17 @@ void main() {
     expect(controller.floatScale, AyouFloatStyleLimits.defaultScale);
     expect(controller.floatOpacity, AyouFloatStyleLimits.defaultOpacity);
     expect(controller.floatPalette.id, defaultAyouFloatPaletteId);
-    expect(controller.floatHighlight, isTrue);
+    expect(controller.floatHighlight, isFalse, reason: 'v0.9.5 起默认保持安静：不画高亮光环');
     expect(controller.floatPalette.color, const Color(0xFFF2B441));
 
     controller.setFloatScale(1.2);
     controller.setFloatOpacity(0.7);
     controller.setFloatPalette('coral');
-    controller.setFloatHighlight(false);
+    controller.setFloatHighlight(true);
     expect(controller.floatScale, 1.2);
     expect(controller.floatOpacity, 0.7);
     expect(controller.floatPalette.id, 'coral');
-    expect(controller.floatHighlight, isFalse);
+    expect(controller.floatHighlight, isTrue);
     await Future<void>.delayed(Duration.zero);
     controller.dispose();
     rule.dispose();
@@ -121,7 +121,7 @@ void main() {
     expect(restored.floatScale, 1.2);
     expect(restored.floatOpacity, 0.7);
     expect(restored.floatPalette.id, 'coral');
-    expect(restored.floatHighlight, isFalse);
+    expect(restored.floatHighlight, isTrue, reason: 'v2 存档中用户显式开启的高亮在重启后保留');
 
     // 超出范围的值钳制到有效区间；未知配色不生效。
     restored.setFloatScale(9);
@@ -139,7 +139,7 @@ void main() {
     expect(restored.floatScale, AyouFloatStyleLimits.defaultScale);
     expect(restored.floatOpacity, AyouFloatStyleLimits.defaultOpacity);
     expect(restored.floatPalette.id, defaultAyouFloatPaletteId);
-    expect(restored.floatHighlight, isTrue);
+    expect(restored.floatHighlight, isFalse);
     restored.dispose();
     rule2.dispose();
     academy2.dispose();
@@ -160,10 +160,50 @@ void main() {
     expect(fallback.floatScale, AyouFloatStyleLimits.defaultScale);
     expect(fallback.floatOpacity, AyouFloatStyleLimits.defaultOpacity);
     expect(fallback.floatPalette.id, defaultAyouFloatPaletteId);
-    expect(fallback.floatHighlight, isTrue);
+    expect(fallback.floatHighlight, isFalse);
     fallback.dispose();
     rule3.dispose();
     academy3.dispose();
+  });
+
+  test('旧 v1 存档一次性迁移为默认关闭，v2 才尊重显式开启', () async {
+    final MemoryJsonStore store = MemoryJsonStore(
+      '{"version":1,"muted":true,"floatHighlight":true,'
+      '"floatScale":1.1,"messages":[{"id":"m1","role":"user","text":"你好"}]}',
+    );
+    final AcademyController academy =
+        AcademyController(store: MemoryJsonStore());
+    final LocalRuleAyouAiService rule = LocalRuleAyouAiService();
+    final AyouAssistantController controller = AyouAssistantController(
+      aiService: rule,
+      academy: academy,
+      store: store,
+    );
+    await controller.load();
+    expect(controller.floatHighlight, isFalse,
+        reason: '旧版本会随意外观/聊天写入默认 true，升级时一次性收敛为关闭');
+    expect(controller.muted, isTrue);
+    expect(controller.floatScale, 1.1);
+    expect(controller.messages, hasLength(1));
+    controller.setFloatHighlight(true);
+    await Future<void>.delayed(Duration.zero);
+    controller.dispose();
+    rule.dispose();
+    academy.dispose();
+
+    final AcademyController academy2 =
+        AcademyController(store: MemoryJsonStore());
+    final LocalRuleAyouAiService rule2 = LocalRuleAyouAiService();
+    final AyouAssistantController reopened = AyouAssistantController(
+      aiService: rule2,
+      academy: academy2,
+      store: store,
+    );
+    await reopened.load();
+    expect(reopened.floatHighlight, isTrue, reason: '迁移后用户主动开启应写入 v2 并跨重启保留');
+    reopened.dispose();
+    rule2.dispose();
+    academy2.dispose();
   });
 
   testWidgets('外观面板：滑块、配色、高亮、预览与恢复默认即时更新', (
@@ -187,6 +227,8 @@ void main() {
       );
     }
     expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(find.textContaining('默认保持清爽'), findsOneWidget);
+    expect(find.textContaining('高亮关'), findsOneWidget);
 
     tester
         .widget<Slider>(
@@ -218,17 +260,19 @@ void main() {
     expect(preview.palette.id, 'coral');
     expect(preview.scale, 1.2);
     expect(preview.opacity, 0.65);
-    expect(preview.highlight, isTrue);
+    expect(preview.highlight, isFalse);
+    expect(find.textContaining('高亮关'), findsOneWidget);
 
     await tester.tap(
       find.byKey(const ValueKey<String>('settings.ayou.highlight')),
     );
     await tester.pumpAndSettle();
-    expect(controller.floatHighlight, isFalse);
+    expect(controller.floatHighlight, isTrue);
     preview = tester.widget<AyouFloatBadge>(
       find.byKey(const ValueKey<String>('settings.ayou.preview')),
     );
-    expect(preview.highlight, isFalse);
+    expect(preview.highlight, isTrue);
+    expect(find.textContaining('高亮开'), findsOneWidget);
 
     final Finder reset = find.byKey(
       const ValueKey<String>('settings.ayou.reset'),
@@ -239,7 +283,7 @@ void main() {
     expect(controller.floatScale, AyouFloatStyleLimits.defaultScale);
     expect(controller.floatOpacity, AyouFloatStyleLimits.defaultOpacity);
     expect(controller.floatPalette.id, defaultAyouFloatPaletteId);
-    expect(controller.floatHighlight, isTrue);
+    expect(controller.floatHighlight, isFalse);
     expect(find.text('100%'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });

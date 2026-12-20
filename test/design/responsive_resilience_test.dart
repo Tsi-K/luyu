@@ -8,6 +8,7 @@ import 'package:luyu/core/app_language.dart';
 import 'package:luyu/core/app_scope.dart';
 import 'package:luyu/design/widgets/app_side_rail.dart';
 import 'package:luyu/features/courses/courses_page.dart';
+import 'package:luyu/features/courses/scenario_browser_page.dart';
 import 'package:luyu/features/profile/profile_page.dart';
 import 'package:luyu/features/settings/settings_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -105,6 +106,52 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(courseTitle, findsOneWidget);
+
+      // 四步一致进独立模块页：第三步在英 / 马 + 特大字号下也能完整浏览。
+      final Finder step3 = find.text(
+        language == AppLanguage.en
+            ? 'Step 3 · Enter a scene'
+            : 'Langkah 3 · Masuk senario',
+      );
+      await tester.scrollUntilVisible(
+        step3,
+        220,
+        scrollable: find
+            .descendant(
+              of: find.byType(CoursesPage),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(step3);
+      await tester.pumpAndSettle();
+      expect(find.byType(ScenarioBrowserPage), findsOneWidget);
+      expect(tester.takeException(), isNull,
+          reason: '$language xlarge 情景对话页不应有溢出');
+      expect(
+        find.text(language == AppLanguage.en
+            ? 'Search and filters'
+            : 'Carian dan penapis'),
+        findsOneWidget,
+      );
+      final Finder firstSceneCard = find.byKey(
+        const ValueKey<String>('scenario.scene.dlg.directions'),
+      );
+      await tester.scrollUntilVisible(
+        firstSceneCard,
+        220,
+        scrollable: find
+            .descendant(
+              of: find.byType(ScenarioBrowserPage),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      Navigator.of(tester.element(find.byType(ScenarioBrowserPage))).pop();
+      await tester.pumpAndSettle();
     }
   });
 

@@ -64,7 +64,7 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
   double _maxTop = _edge;
   double _rangeX = 0;
   double _rangeY = 0;
-  double _currentFx = 0;
+  double _currentFx = 1;
   double _currentFy = 1;
   late final OverlayEntry _overlayEntry;
   bool _entryRebuildScheduled = false;
@@ -119,7 +119,9 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
     if (local != null) {
       return local.clamp(0.0, 1.0).toDouble();
     }
-    return (context.academy.mascotDx ?? 0.0).clamp(0.0, 1.0).toDouble();
+    // 从未拖动：默认停靠右下角（fx=1, fy=1），与左侧栏底部文字和左下
+    // 正文完全分离；只有用户真正拖动/方向键移动后才写入学院存档。
+    return (context.academy.mascotDx ?? 1.0).clamp(0.0, 1.0).toDouble();
   }
 
   double get _fy {
@@ -372,10 +374,15 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
 
         // 安全边界：状态栏/刘海、底部安全区、主框架底部导航与键盘。
         final double topReserve = mq.viewPadding.top + _edge + 4;
-        final double bottomNav = narrowShell ? 62 : 0;
+        // AppBottomNav = 1px 顶边线 + 62px 内容，共 63px。
+        final double bottomNav = narrowShell ? 63 : 0;
+        // 关卡结算页有固定底部操作栏（再练 / 完成）；浮标浮在整棵
+        // Navigator 之上，必须把这一条登记为底部障碍，不能盖住主按钮。
+        final double bottomAction =
+            c.topPageName?.startsWith('/academy/stage/') == true ? 76 : 0;
         final double bottomReserve = math.max(
               mq.viewInsets.bottom,
-              mq.viewPadding.bottom + bottomNav,
+              mq.viewPadding.bottom + bottomNav + bottomAction,
             ) +
             _edge +
             4;

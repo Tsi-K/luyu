@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_scope.dart';
-import '../../core/app_language.dart';
 import '../../core/level_guide.dart';
 
 import '../../content/content_models.dart';
 import '../../content/content_purpose.dart';
 import '../../content/guide_photo.dart';
-import '../../content/scene_photo.dart';
 import '../../content/content_schema.dart';
 import '../../content/content_scope.dart';
 import '../../audio/scoring/oral_scorer.dart';
@@ -21,6 +19,8 @@ import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/content_audience_tag.dart';
 import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/app_hover_scale.dart';
+import '../courses/scenario_browser_page.dart';
+import 'course_module_chrome.dart';
 
 /// 板块页：一个板块 = 一组同类练习。
 ///
@@ -34,9 +34,14 @@ class BoardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 情景对话有唯一的独立浏览器页；即使旧代码直接构造 BoardPage(dialogue)，
+    // 也落到同一个页面，绝不重新渲染旧的按等级列表。
+    if (board == BoardId.dialogue) {
+      return const ScenarioBrowserPage();
+    }
     final ContentBundle bundle = ContentScope.of(context).bundle;
     final LearningController learning = context.learning;
-    final _Progress progress = _progressOf(learning, bundle);
+    final CourseModuleProgress progress = courseModuleProgress(context, board);
     return Scaffold(
       backgroundColor: context.palette.canvas,
       body: SafeArea(
@@ -48,18 +53,18 @@ class BoardPage extends StatelessWidget {
             Expanded(
               child: AppScrollView(
                 children: <Widget>[
-                  _BoardHero(
+                  CourseModuleHero(
                     board: board,
-                    countLine: _countLine(context, bundle),
+                    countLine: courseModuleCountLine(context, bundle, board),
                     done: progress.done,
                     total: progress.total,
                   ),
                   const SizedBox(height: AppSpace.md),
-                  PurposeNote(_boardPurpose(context, board)),
+                  PurposeNote(courseModulePurpose(context, board)),
                   const SizedBox(height: AppSpace.xl),
                   ..._sections(context, bundle, learning),
                   const SizedBox(height: AppSpace.xl),
-                  _NextStepCard(board: board),
+                  CourseNextStepCard(board: board),
                 ],
               ),
             ),
@@ -67,85 +72,6 @@ class BoardPage extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _countLine(BuildContext context, ContentBundle bundle) {
-    switch (board) {
-      case BoardId.expressions:
-        return '${bundle.expressions.itemCount} ${context.t('board.unit.items')}';
-      case BoardId.guide:
-        return '${bundle.guide.scripts.length} ${context.t('board.unit.scripts')}';
-      case BoardId.dialogue:
-        return '${bundle.dialogue.scenes.length} ${context.t('board.unit.scenes')}';
-      case BoardId.oral:
-        return '${bundle.oral.tasks.length} ${context.t('board.unit.tasks')}';
-    }
-  }
-
-  String _boardPurpose(BuildContext context, BoardId board) {
-    final String zh;
-    final String en;
-    final String ms;
-    switch (board) {
-      case BoardId.expressions:
-        zh = '这一板块集中练能直接说出口的短句：逐句听、跟读，再按场景和岗位找到最贴近现场的一组。';
-        en = 'Ready-to-use sentences for the front line: listen, shadow, then find the set closest to your role and setting.';
-        ms = 'Ayat sedia guna untuk barisan hadapan: dengar, ikut sebut, kemudian cari set yang paling rapat dengan peranan dan situasi anda.';
-        break;
-      case BoardId.guide:
-        zh = '这一板块练成段讲解：用中文把景点、美食与手艺的看点和来历讲清楚，适合带团与景点讲解。';
-        en = 'Full spoken presentations: explain the highlight, story and practical details of places, food and crafts in Chinese.';
-        ms = 'Pembentangan lisan penuh: terangkan tarikan, kisah dan maklumat praktikal tempat, makanan dan kraftangan dalam bahasa Cina.';
-        break;
-      case BoardId.dialogue:
-        zh = '这一板块练一问一答：先听懂客人问什么，再比较不同答法，点气泡就能听示范。';
-        en = 'Question-and-answer practice: understand the guest first, compare replies, then tap a bubble to hear the model.';
-        ms = 'Latihan soal jawab: fahami tetamu dahulu, bandingkan jawapan, kemudian ketik gelembung untuk mendengar contoh.';
-        break;
-      case BoardId.oral:
-        zh = '这一板块练独立开口：给自己录音并听回放，系统按要点覆盖和识别文字给出参考，不代替老师评分。';
-        en = 'Independent speaking: record, play back and get a reference score from key points and an on-device transcript — not a teacher’s grade.';
-        ms = 'Pertuturan bebas: rakam, main semula dan dapatkan skor rujukan daripada isi utama serta transkripsi pada peranti — bukan gred guru.';
-        break;
-    }
-    switch (context.language) {
-      case AppLanguage.zh:
-        return zh;
-      case AppLanguage.en:
-        return en;
-      case AppLanguage.ms:
-        return ms;
-    }
-  }
-
-  /// 已看过 / 总数：与进度页使用同一套 doneItems 前缀。
-  _Progress _progressOf(LearningController learning, ContentBundle bundle) {
-    switch (board) {
-      case BoardId.expressions:
-        final int total = bundle.expressions.itemCount;
-        final int done = bundle.expressions.groups
-            .expand((ExpressionGroup g) => g.items)
-            .where((ContentItem i) => learning.isItemDone(i.id))
-            .length;
-        return _Progress(done.clamp(0, total), total);
-      case BoardId.guide:
-        final int total = bundle.guide.scripts.length;
-        return _Progress(
-          learning.doneItemsUnder('gd.').clamp(0, total),
-          total,
-        );
-      case BoardId.dialogue:
-        final int total = bundle.dialogue.scenes.length;
-        return _Progress(
-          learning.doneItemsUnder('dlg.').clamp(0, total),
-          total,
-        );
-      case BoardId.oral:
-        final Set<String> ids =
-            bundle.oral.tasks.map((OralTask t) => t.id).toSet();
-        final int done = ids.where(learning.isItemDone).length;
-        return _Progress(done, ids.length);
-    }
   }
 
   List<Widget> _sections(
@@ -159,7 +85,7 @@ class BoardPage extends StatelessWidget {
       case BoardId.guide:
         return <Widget>[_guide(context, bundle.guide)];
       case BoardId.dialogue:
-        return <Widget>[_dialogue(context, bundle.dialogue)];
+        return const <Widget>[];
       case BoardId.oral:
         return _oral(context, bundle.oral);
     }
@@ -178,10 +104,8 @@ class BoardPage extends StatelessWidget {
             : context.settings.onboardingRoleId;
     final List<ExpressionGroup> ordered = module.groups.toList(growable: false)
       ..sort((ExpressionGroup a, ExpressionGroup b) {
-        final int ra =
-            contentAudienceRank(a.audience, a.roleId, currentRole);
-        final int rb =
-            contentAudienceRank(b.audience, b.roleId, currentRole);
+        final int ra = contentAudienceRank(a.audience, a.roleId, currentRole);
+        final int rb = contentAudienceRank(b.audience, b.roleId, currentRole);
         return ra != rb ? ra - rb : a.order - b.order;
       });
     final List<ExpressionGroup> groups = ordered;
@@ -258,69 +182,6 @@ class BoardPage extends StatelessWidget {
     );
   }
 
-  // --- 对答如流 -------------------------------------------------------------
-
-  Widget _dialogue(BuildContext context, DialogueModule module) {
-    final List<DialogueScene> scenes = module.scenes.toList(growable: false)
-      ..sort((DialogueScene a, DialogueScene b) => a.order - b.order);
-    final List<String> levels =
-        scenes.map((DialogueScene s) => s.level).toSet().toList()..sort();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        for (int l = 0; l < levels.length; l++) ...<Widget>[
-          if (l > 0) const SizedBox(height: AppSpace.lg),
-          _GroupHeader(
-            title: _dialogueLevelLabel(context, levels[l]),
-            trailing:
-                '${scenes.where((DialogueScene s) => s.level == levels[l]).length} '
-                '${context.t('board.unit.scenes')}',
-          ),
-          const SizedBox(height: AppSpace.sm),
-          AppCard(
-            padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
-            child: Column(
-              children: <Widget>[
-                for (final (int i, DialogueScene scene) in scenes
-                    .where((DialogueScene s) => s.level == levels[l])
-                    .indexed)
-                  _DialogueRow(
-                    scene: scene,
-                    showDivider: i <
-                        scenes
-                                .where(
-                                    (DialogueScene s) => s.level == levels[l])
-                                .length -
-                            1,
-                  ),
-              ],
-            ),
-          ),
-        ],
-        const SizedBox(height: AppSpace.md),
-        _NoteCard(
-          icon: Icons.swap_horiz_rounded,
-          title: switch (context.language) {
-            AppLanguage.zh => '一问多答',
-            AppLanguage.en => 'One question, several replies',
-            AppLanguage.ms => 'Satu soalan, beberapa jawapan',
-          },
-          body: switch (context.language) {
-            AppLanguage.zh => '同一个问题常有不同的问法，回答也会随场合变化。'
-                '详情页里左右并列的，就是这几种问法下都能用的答句；'
-                '先把一种说顺，再换着说。',
-            AppLanguage.en =>
-              'One question can be asked in different ways, and the best reply changes with the situation. '
-                  'The side-by-side replies in the detail page work across these phrasings; get one comfortable first, then vary it.',
-            AppLanguage.ms =>
-              'Satu soalan boleh ditanya dalam pelbagai cara, dan jawapan terbaik berubah mengikut keadaan. '
-                  'Jawapan bersebelahan di halaman butiran sesuai untuk pelbagai cara ini; lancarkan satu dahulu, kemudian tukar.',
-          },
-        ),
-      ],
-    );
-  }
-
   // --- 声入人心 -------------------------------------------------------------
 
   List<Widget> _oral(BuildContext context, OralModule module) {
@@ -350,240 +211,6 @@ class BoardPage extends StatelessWidget {
       const SizedBox(height: AppSpace.sm),
       _OralCard(tasks: itinerary),
     ];
-  }
-}
-
-class _Progress {
-  const _Progress(this.done, this.total);
-
-  final int done;
-  final int total;
-}
-
-// ---------------------------------------------------------------------------
-// 页首封面与站点衔接
-// ---------------------------------------------------------------------------
-
-class _BoardHero extends StatelessWidget {
-  const _BoardHero({
-    required this.board,
-    required this.countLine,
-    required this.done,
-    required this.total,
-  });
-
-  final BoardId board;
-  final String countLine;
-  final int done;
-  final int total;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    final double ratio = total == 0 ? 0 : (done / total).clamp(0.0, 1.0);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      child: Container(
-        decoration: BoxDecoration(color: p.primary),
-        child: Stack(
-          children: <Widget>[
-            Positioned(
-              right: -10,
-              top: -28,
-              child: ExcludeSemantics(
-                child: Text(
-                  '${board.index + 1}'.padLeft(2, '0'),
-                  style: const TextStyle(
-                    fontSize: 118,
-                    height: 1,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -4,
-                    color: Color(0x1AFFFFFF),
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpace.xl),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: p.onPrimary.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Icon(
-                          _boardIcon(board),
-                          size: 18,
-                          color: p.onPrimary,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpace.sm),
-                      Expanded(
-                        child: Text(
-                          context.t('${board.l10nKey}.kicker'),
-                          style: context.tt.labelSmall?.copyWith(
-                            color: p.onPrimary.withValues(alpha: 0.9),
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.9,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpace.lg),
-                  Text(
-                    context.t('${board.l10nKey}.title'),
-                    style: context.tt.headlineLarge?.copyWith(
-                      color: p.onPrimary,
-                      fontWeight: FontWeight.w700,
-                      height: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpace.sm),
-                  Text(
-                    context.t('${board.l10nKey}.lead'),
-                    style: context.tt.bodyMedium?.copyWith(
-                      color: p.onPrimary.withValues(alpha: 0.86),
-                      height: 1.65,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpace.lg),
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          countLine,
-                          style: context.tt.labelSmall?.copyWith(
-                            color: p.onPrimary.withValues(alpha: 0.9),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        context
-                            .t('home.route.done')
-                            .replaceAll('{done}', '$done')
-                            .replaceAll('{total}', '$total'),
-                        style: context.tt.labelSmall?.copyWith(
-                          color: p.onPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpace.sm),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                    child: SizedBox(
-                      height: 5,
-                      child: Stack(
-                        children: <Widget>[
-                          Container(
-                            color: p.onPrimary.withValues(alpha: 0.22),
-                          ),
-                          FractionallySizedBox(
-                            widthFactor: ratio,
-                            child: Container(color: p.onPrimary),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _NextStepCard extends StatelessWidget {
-  const _NextStepCard({required this.board});
-
-  final BoardId board;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    final BoardId next =
-        BoardId.values[(board.index + 1) % BoardId.values.length];
-    return AppHoverScale(
-      hoverScale: 1.012,
-      pressedScale: 0.994,
-      child: Material(
-        color: p.primarySoft,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => Routes.openBoard(context, next),
-          focusColor: Colors.transparent,
-          hoverColor: fade(p.primary, 0.04),
-          splashColor: fade(p.primary, 0.08),
-          highlightColor: fade(p.primary, 0.05),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpace.lg),
-            child: Row(
-              children: <Widget>[
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: p.surface,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Icon(_boardIcon(next), size: 19, color: p.primary),
-                ),
-                const SizedBox(width: AppSpace.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        context.t('board.next'),
-                        style: context.tt.labelSmall?.copyWith(
-                          color: p.inkSecondary,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        context.t('${next.l10nKey}.title'),
-                        style: context.tt.titleMedium?.copyWith(
-                          color: p.ink,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(Icons.arrow_forward_rounded, size: 20, color: p.primary),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-IconData _boardIcon(BoardId board) {
-  switch (board) {
-    case BoardId.expressions:
-      return Icons.chat_bubble_outline_rounded;
-    case BoardId.guide:
-      return Icons.headphones_rounded;
-    case BoardId.dialogue:
-      return Icons.forum_outlined;
-    case BoardId.oral:
-      return Icons.mic_none_rounded;
   }
 }
 
@@ -812,40 +439,6 @@ class _GuideRow extends StatelessWidget {
   }
 }
 
-class _DialogueRow extends StatelessWidget {
-  const _DialogueRow({required this.scene, required this.showDivider});
-
-  final DialogueScene scene;
-  final bool showDivider;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppListTile(
-      title: localizedContentText(scene.title, context.language),
-      subtitle: '${_dialogueTopicLabel(context, scene.topic)} · '
-          '${scene.exchanges.length} ${context.t('board.unit.exchanges')}',
-      showDivider: showDivider,
-      leading: SceneThumb(topic: scene.topic, size: 48),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          ContentAudienceTag(
-            audience: scene.audience,
-            roleId: scene.roleId,
-          ),
-          const SizedBox(width: AppSpace.xs),
-          Icon(
-            Icons.chevron_right_rounded,
-            size: 18,
-            color: context.palette.inkMuted,
-          ),
-        ],
-      ),
-      onTap: () => Routes.openDialogue(context, scene),
-    );
-  }
-}
-
 String _placeLabel(String city) {
   switch (city.toLowerCase()) {
     case 'kualalumpur':
@@ -881,46 +474,6 @@ String _guideKindLabel(BuildContext context, String kind) {
   }
 }
 
-String _dialogueLevelLabel(BuildContext context, String level) {
-  return levelLabel(context, level);
-}
-
-String _dialogueTopicLabel(BuildContext context, String topic) {
-  return sceneTopicName(topic, context.language);
-}
-
-/// 对话主题的中文标签。主题是内容契约里的固定枚举，所以写在 UI 侧即可。
-String dialogueTopicLabel(String topic) {
-  switch (topic) {
-    case 'directions':
-      return '问路';
-    case 'payment':
-      return '付款';
-    case 'time':
-      return '时间';
-    case 'food':
-      return '点菜';
-    case 'checkin':
-      return '入住';
-    case 'room':
-      return '客房';
-    case 'dining':
-      return '用餐';
-    case 'shopping':
-      return '购物';
-    case 'pickup':
-      return '接送';
-    case 'taxi':
-      return '打车';
-    case 'clinic':
-      return '看诊';
-    case 'bank':
-      return '银行';
-    default:
-      return topic;
-  }
-}
-
 // ---------------------------------------------------------------------------
 // 口语任务
 // ---------------------------------------------------------------------------
@@ -935,10 +488,8 @@ class _OralCard extends StatelessWidget {
     final String currentRole = currentContentRole(context);
     final List<OralTask> sorted = tasks.toList(growable: false)
       ..sort((OralTask a, OralTask b) {
-        final int ra =
-            contentAudienceRank(a.audience, a.roleId, currentRole);
-        final int rb =
-            contentAudienceRank(b.audience, b.roleId, currentRole);
+        final int ra = contentAudienceRank(a.audience, a.roleId, currentRole);
+        final int rb = contentAudienceRank(b.audience, b.roleId, currentRole);
         return ra != rb ? ra - rb : a.order - b.order;
       });
     if (sorted.isEmpty) {
@@ -999,54 +550,3 @@ class _OralCard extends StatelessWidget {
 }
 
 /// 板块底部的说明卡：图标 + 标题 + 一段话，用来交代这一块怎么用。
-class _NoteCard extends StatelessWidget {
-  const _NoteCard(
-      {required this.icon, required this.title, required this.body});
-
-  final IconData icon;
-  final String title;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpace.lg),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: context.palette.accentSoft,
-              borderRadius: AppRadius.rSm,
-            ),
-            child: Icon(icon, size: 20, color: context.palette.accent),
-          ),
-          const SizedBox(width: AppSpace.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  title,
-                  style: context.tt.titleSmall?.copyWith(
-                    color: context.palette.ink,
-                  ),
-                ),
-                const SizedBox(height: AppSpace.xs),
-                Text(
-                  body,
-                  style: context.tt.bodySmall?.copyWith(
-                    color: context.palette.inkMuted,
-                    height: 1.7,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

@@ -128,4 +128,21 @@ void main() {
     expect(File('docs/release-notes-v0.9.4.ms.md').readAsStringSync(),
         contains('Lebih banyak cara berlatih'));
   });
+
+  test('v0.9.5 Release 说明有中英马三份并包含浮窗默认与课程统一页', () {
+    for (final String suffix in <String>['', '.en', '.ms']) {
+      final File file = File('docs/release-notes-v0.9.5$suffix.md');
+      expect(file.existsSync(), isTrue, reason: file.path);
+      final String text = file.readAsStringSync();
+      expect(text.startsWith('# '), isTrue, reason: file.path);
+      expect(text.length, greaterThan(2000), reason: file.path);
+      expect(text, contains('0.9.5+41'), reason: file.path);
+    }
+    expect(File('docs/release-notes-v0.9.5.md').readAsStringSync(),
+        contains('默认停靠右下角'));
+    expect(File('docs/release-notes-v0.9.5.en.md').readAsStringSync(),
+        contains('docked bottom-right'));
+    expect(File('docs/release-notes-v0.9.5.ms.md').readAsStringSync(),
+        contains('berlabuh kanan bawah'));
+  });
 }

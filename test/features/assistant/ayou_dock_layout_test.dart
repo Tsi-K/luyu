@@ -1,0 +1,160 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:luyu/app.dart';
+import 'package:luyu/content/content_repository.dart';
+import 'package:luyu/core/app_scope.dart';
+import 'package:luyu/core/json_store.dart';
+import 'package:luyu/design/widgets/app_side_rail.dart';
+import 'package:luyu/design/widgets/app_chrome.dart';
+import 'package:luyu/features/academy/academy_controller.dart';
+import 'package:luyu/features/assistant/ayou_assistant_controller.dart';
+import 'package:luyu/features/assistant/ayou_assistant_scope.dart';
+import 'package:luyu/features/assistant/ayou_float_badge.dart';
+import 'package:luyu/features/home/home_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const String _account =
+    '{"name":"阿明","city":"吉隆坡","level":"A1","roleId":"guide",'
+    '"createdAt":"2026-01-01T00:00:00.000"}';
+
+Future<BuildContext> _pump(
+  WidgetTester tester, {
+  required Size size,
+  FakeViewPadding padding = FakeViewPadding.zero,
+}) async {
+  SharedPreferences.setMockInitialValues(<String, Object>{
+    'luyu.account.v1': _account,
+    'luyu.onboarded.v1': true,
+  });
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  tester.view.padding = padding;
+  tester.view.viewPadding = padding;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    LuyuApp(
+      askProfile: false,
+      repository: ContentRepository(
+        loader: (String path) async => File(path).readAsStringSync(),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return tester.element(find.byType(HomePage, skipOffstage: false));
+}
+
+const ValueKey<String> _dockKey = ValueKey<String>('ayou.dock');
+
+void main() {
+  testWidgets('桌面默认：浮标停右下角、不压左侧栏底部文字，高亮默认关闭', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester, size: const Size(1280, 800));
+    final Finder dock = find.byKey(_dockKey);
+    expect(dock, findsOneWidget);
+    final Rect dockRect = tester.getRect(dock);
+    expect(dockRect.left, moreOrLessEquals(1208, epsilon: 0.6));
+    expect(dockRect.top, moreOrLessEquals(714, epsilon: 0.6));
+    expect(dockRect.size, const Size(64, 74));
+
+    final Rect railRect = tester.getRect(find.byType(AppSideRail));
+    expect(dockRect.left, greaterThan(railRect.right + 400),
+        reason: '右下默认浮标与 232px 侧栏及其底部提示/标语完全分离');
+    expect(dockRect.bottom, moreOrLessEquals(788, epsilon: 0.6));
+
+    final AyouAssistantController controller =
+        AyouAssistantScope.read(tester.element(dock))!;
+    expect(controller.floatHighlight, isFalse);
+    final AyouFloatBadge badge = tester.widget<AyouFloatBadge>(
+      find.byKey(const ValueKey<String>('ayou.floatBadge')),
+    );
+    expect(badge.highlight, isFalse);
+    expect(badge.scale, 1.0);
+    expect(badge.opacity, 1.0);
+
+    // 默认位置不写回学院存档：仍是“从未定位”的空值，后续默认可继续演进。
+    final BuildContext home = tester.element(find.byType(HomePage));
+    expect(home.academy.mascotDx, isNull);
+    expect(home.academy.mascotDy, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('手机默认：浮标在底栏上方 12px；安全区、字号缩放后仍靠右贴边且不越界', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester, size: const Size(414, 896));
+    final Finder dock = find.byKey(_dockKey);
+    final Finder nav = find.byType(AppBottomNav);
+    expect(find.byType(AppBottomNav), findsOneWidget);
+    Rect dockRect = tester.getRect(dock);
+    final Rect navRect = tester.getRect(nav);
+    expect(dockRect.right, moreOrLessEquals(406, epsilon: 0.6));
+    expect(dockRect.bottom, lessThanOrEqualTo(navRect.top - 11.5),
+        reason: '手机默认浮标应位于底栏上方并留 12px 间距');
+
+    final AyouAssistantController controller =
+        AyouAssistantScope.read(tester.element(dock))!;
+    controller.setFloatScale(1.25);
+    await tester.pumpAndSettle();
+    dockRect = tester.getRect(dock);
+    expect(dockRect.width, moreOrLessEquals(80, epsilon: 0.6));
+    expect(dockRect.height, moreOrLessEquals(92.5, epsilon: 0.6));
+    expect(dockRect.right, moreOrLessEquals(406, epsilon: 0.6));
+    expect(dockRect.bottom, lessThanOrEqualTo(navRect.top - 11.5),
+        reason: '放大到 125% 后仍保持底栏上方 12px');
+
+    // 再模拟底部手势安全区：浮标底边仍高于底栏顶 12px。
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await _pump(
+      tester,
+      size: const Size(390, 844),
+      padding: const FakeViewPadding(bottom: 34),
+    );
+    final Rect safeDock = tester.getRect(find.byKey(_dockKey));
+    final Rect safeNav = tester.getRect(find.byType(AppBottomNav));
+    expect(safeDock.right, moreOrLessEquals(382, epsilon: 0.6));
+    expect(safeDock.bottom, lessThanOrEqualTo(safeNav.top - 11.5));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('宽屏最窄 900×700 与收起侧栏时，默认浮标仍在右侧安全区', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester, size: const Size(900, 700));
+    final Rect rail = tester.getRect(find.byType(AppSideRail));
+    final Rect dock = tester.getRect(find.byKey(_dockKey));
+    expect(dock.left, greaterThan(rail.right + 500));
+    expect(dock.right, moreOrLessEquals(892, epsilon: 0.6));
+    expect(dock.bottom, moreOrLessEquals(688, epsilon: 0.6));
+    expect(tester.takeException(), isNull);
+  });
+
+  test('学院存档只接受成对有效坐标，缺失/损坏一边回退默认', () async {
+    final AcademyController partial = AcademyController(
+      store: MemoryJsonStore('{"mascotDx":0.25}'),
+    );
+    await partial.load();
+    expect(partial.mascotDx, isNull);
+    expect(partial.mascotDy, isNull);
+    partial.dispose();
+
+    final AcademyController broken = AcademyController(
+      store: MemoryJsonStore('{"mascotDx":"left","mascotDy":0.4}'),
+    );
+    await broken.load();
+    expect(broken.mascotDx, isNull);
+    expect(broken.mascotDy, isNull);
+    broken.dispose();
+
+    final AcademyController valid = AcademyController(
+      store: MemoryJsonStore('{"mascotDx":0.3,"mascotDy":0.6}'),
+    );
+    await valid.load();
+    expect(valid.mascotDx, 0.3);
+    expect(valid.mascotDy, 0.6);
+    valid.dispose();
+  });
+}

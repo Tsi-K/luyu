@@ -156,10 +156,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(_bubbleKey), findsOneWidget);
     final Offset beforeKey = tester.getCenter(dock);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pumpAndSettle();
     final Offset afterKey = tester.getCenter(dock);
-    expect(afterKey.dx, greaterThan(beforeKey.dx + 10));
+    expect(afterKey.dx, lessThan(beforeKey.dx - 10));
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(find.byKey(_bubbleKey), findsNothing);
@@ -169,12 +169,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('ayou.bubble.close')));
     await tester.pumpAndSettle();
 
-    // 鼠标拖到右上方：位置落在安全边界内并写入学院存档。
+    // 默认停靠右下；鼠标拖到左上方：位置落在安全边界内并写入学院存档。
     final Offset beforeDrag = tester.getCenter(dock);
-    await tester.drag(dock, const Offset(160, -140));
+    await tester.drag(dock, const Offset(-160, -140));
     await tester.pumpAndSettle();
     final Offset afterDrag = tester.getCenter(dock);
-    expect(afterDrag.dx, greaterThan(beforeDrag.dx + 80));
+    expect(afterDrag.dx, lessThan(beforeDrag.dx - 80));
     expect(afterDrag.dy, lessThan(beforeDrag.dy - 60));
     expect(afterDrag.dx, lessThanOrEqualTo(414 - 8));
     expect(afterDrag.dy, greaterThanOrEqualTo(8));
@@ -548,27 +548,27 @@ void main() {
     expect(badge().palette.id, 'sun');
     expect(badge().scale, 1.0);
     expect(badge().opacity, 1.0);
-    expect(badge().highlight, isTrue);
+    expect(badge().highlight, isFalse);
     expect(tester.getSize(dockFinder), const Size(64, 74));
     AyouBubbleView bubble =
         tester.widget<AyouBubbleView>(find.byType(AyouBubbleView));
     expect(bubble.accentColor, controller.floatPalette.color);
-    expect(bubble.highlight, isTrue);
+    expect(bubble.highlight, isFalse);
 
     controller.setFloatScale(1.2);
     controller.setFloatOpacity(0.7);
     controller.setFloatPalette('teal');
-    controller.setFloatHighlight(false);
+    controller.setFloatHighlight(true);
     await tester.pump();
     await tester.pump();
     expect(badge().scale, 1.2);
     expect(badge().opacity, 0.7);
     expect(badge().palette.id, 'teal');
-    expect(badge().highlight, isFalse);
+    expect(badge().highlight, isTrue);
     expect(tester.getSize(dockFinder), const Size(64 * 1.2, 74 * 1.2));
     bubble = tester.widget<AyouBubbleView>(find.byType(AyouBubbleView));
     expect(bubble.accentColor, controller.floatPalette.color);
-    expect(bubble.highlight, isFalse);
+    expect(bubble.highlight, isTrue);
     expect(
       find.ancestor(
         of: find.byKey(_bubbleKey),
@@ -586,7 +586,7 @@ void main() {
     expect(badge().palette.id, 'sun');
     expect(badge().scale, 1.0);
     expect(badge().opacity, 1.0);
-    expect(badge().highlight, isTrue);
+    expect(badge().highlight, isFalse);
     await _disposeApp(tester);
   });
 

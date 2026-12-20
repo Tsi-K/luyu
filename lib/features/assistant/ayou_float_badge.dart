@@ -7,8 +7,9 @@ import 'ayou_assistant_models.dart';
 
 /// 阿游悬浮头像（含高亮光环、配色与名称徽标）。
 ///
-/// 全局浮层和设置页预览共用同一个组件：默认以大号对比色圆环 + 暖色光晕
-/// 和实色名称徽标把阿游从深浅背景中托出来；关闭高亮后仍保留强调色描边。
+/// 全局浮层和设置页预览共用同一个组件：默认保持安静清晰，不画外交互
+/// 光环/彩色光晕，只保留强调色描边、中性外轮廓与不透明名称牌；用户主动
+/// 开启高亮后才使用强调色光环和实色名称徽标。
 class AyouFloatBadge extends StatelessWidget {
   const AyouFloatBadge({
     super.key,
@@ -36,6 +37,13 @@ class AyouFloatBadge extends StatelessWidget {
     );
     final double circle = 58 * s;
     final Color accent = palette.color;
+    final List<BoxShadow> quietOutline = <BoxShadow>[
+      BoxShadow(
+        color: fade(p.inkSecondary, p.isDark ? 0.86 : 0.72),
+        spreadRadius: 1,
+        blurRadius: 0,
+      ),
+    ];
     final Widget badge = SizedBox(
       width: 64 * s,
       height: 74 * s,
@@ -68,7 +76,9 @@ class AyouFloatBadge extends StatelessWidget {
               ),
             ),
           Positioned(
-            top: 0,
+            // 关闭高亮时 1px 中性外轮廓向外扩散，顶部下移 1px 让绘制包络
+            // 仍完全落在 64×74（缩放后 64s×74s）的命中盒内。
+            top: highlight ? 0 : 1,
             child: Container(
               width: circle,
               height: circle,
@@ -88,7 +98,10 @@ class AyouFloatBadge extends StatelessWidget {
                           spreadRadius: 0.5 * s,
                         ),
                       ]
-                    : AppShadow.of(context, level: 2),
+                    : <BoxShadow>[
+                        ...AppShadow.of(context, level: 2),
+                        ...quietOutline,
+                      ],
               ),
               child: AyouMascot(size: 52 * s),
             ),
@@ -105,7 +118,12 @@ class AyouFloatBadge extends StatelessWidget {
                   color: highlight ? accent : p.surfaceRaised,
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                   border: Border.all(
-                    color: highlight ? fade(palette.onColor, 0.22) : accent,
+                    color: highlight
+                        ? fade(palette.onColor, 0.22)
+                        : fade(
+                            p.inkSecondary,
+                            p.isDark ? 0.72 : 0.55,
+                          ),
                     width: AppStroke.hair,
                   ),
                   boxShadow: highlight

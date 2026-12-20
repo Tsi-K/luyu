@@ -61,8 +61,8 @@ class AcademyController extends ChangeNotifier {
 
   bool isStageCleared(String stageId) => starsFor(stageId) > 0;
 
-  int starsInNode(JourneyNode node) =>
-      node.stages.fold<int>(0, (int sum, JourneyStage s) => sum + starsFor(s.id));
+  int starsInNode(JourneyNode node) => node.stages
+      .fold<int>(0, (int sum, JourneyStage s) => sum + starsFor(s.id));
 
   int maxStarsInNode(JourneyNode node) => node.stages.length * 3;
 
@@ -282,7 +282,8 @@ class AcademyController extends ChangeNotifier {
   }
 
   /// 回炉一题。答对：1 天→3 天→7 天→掌握；答错：回到 1 天后。
-  ReviewOutcome? finishReview(String id, {required bool correct, DateTime? at}) {
+  ReviewOutcome? finishReview(String id,
+      {required bool correct, DateTime? at}) {
     final ReviewItem? item = _reviews[id];
     if (item == null || item.mastered) {
       return null;
@@ -319,7 +320,8 @@ class AcademyController extends ChangeNotifier {
   ReviewCategory? get weakestCategory {
     final Map<ReviewCategory, int> weight = <ReviewCategory, int>{};
     for (final ReviewItem item in allReviewItems) {
-      weight.update(item.category, (int v) => v + item.lapses, ifAbsent: () => item.lapses);
+      weight.update(item.category, (int v) => v + item.lapses,
+          ifAbsent: () => item.lapses);
     }
     ReviewCategory? best;
     int max = 0;
@@ -363,7 +365,8 @@ class AcademyController extends ChangeNotifier {
   // --- 游客来了 · 情景角色扮演 ----------------------------------------------
   int rolePlayBest(String missionId) => _rolePlayBest[missionId] ?? 0;
 
-  int get rolePlayClearedCount => _rolePlayBest.values.where((int s) => s > 0).length;
+  int get rolePlayClearedCount =>
+      _rolePlayBest.values.where((int s) => s > 0).length;
 
   int recordRolePlay(String missionId, int score, {DateTime? at}) {
     final DateTime moment = at ?? _clock();
@@ -381,11 +384,11 @@ class AcademyController extends ChangeNotifier {
   }
 
   // --- 文化桥 ---------------------------------------------------------------
-  int get cultureAttempted =>
-      _cultureOutcomes.entries.where((MapEntry<String, bool> e) => e.value).length;
+  int get cultureAttempted => _cultureOutcomes.entries
+      .where((MapEntry<String, bool> e) => e.value)
+      .length;
 
-  int get cultureCorrect =>
-      _cultureOutcomes.values.where((bool v) => v).length;
+  int get cultureCorrect => _cultureOutcomes.values.where((bool v) => v).length;
 
   bool cultureSolved(String id) => _cultureOutcomes[id] == true;
 
@@ -553,11 +556,16 @@ class AcademyController extends ChangeNotifier {
       _intMap(decoded['foundationStars']).forEach((String k, int v) {
         _foundationStars[k] = v;
       });
-      if (decoded['mascotDx'] is num) {
-        _mascotDx = (decoded['mascotDx'] as num).toDouble();
-      }
-      if (decoded['mascotDy'] is num) {
-        _mascotDy = (decoded['mascotDy'] as num).toDouble();
+      // 坐标必须成对有效：缺一边或任一边损坏时回到默认右下角，避免浮标
+      // 被半条记录带到不可预期的边缘；显式成对保存的位置继续保留。
+      final Object? mascotDx = decoded['mascotDx'];
+      final Object? mascotDy = decoded['mascotDy'];
+      if (mascotDx is num && mascotDy is num) {
+        _mascotDx = mascotDx.toDouble().clamp(0.0, 1.0).toDouble();
+        _mascotDy = mascotDy.toDouble().clamp(0.0, 1.0).toDouble();
+      } else {
+        _mascotDx = null;
+        _mascotDy = null;
       }
       _ayouOpenHintSeen = decoded['ayouOpenHintSeen'] == true;
       _notifySafe();
@@ -596,8 +604,9 @@ class AcademyController extends ChangeNotifier {
 
   void _persist() {
     final String encoded = jsonEncode(toJson());
-    _writeChain =
-        _writeChain.then((_) => _store.write(encoded)).catchError((Object _) {});
+    _writeChain = _writeChain
+        .then((_) => _store.write(encoded))
+        .catchError((Object _) {});
   }
 
   Future<void> clearAll() async {

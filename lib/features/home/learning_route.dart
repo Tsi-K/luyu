@@ -14,11 +14,7 @@ import '../../design/widgets/app_hover_scale.dart';
 /// 不是新的内容模块，只负责导航与进度展示；点击每一步仍然进入原来的
 /// [BoardPage]，内容与学习记录保持同一条数据链。
 class LearningRoute extends StatelessWidget {
-  const LearningRoute({super.key, this.onDialogueTap});
-
-  /// 课程页把「情景对话」并入页内同一份情景列表后，第三步改为滚动定位；
-  /// 未传时仍按原来的板块页跳转，保持旧入口兼容。
-  final VoidCallback? onDialogueTap;
+  const LearningRoute({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -78,11 +74,11 @@ class LearningRoute extends StatelessWidget {
                 child: Container(height: AppStroke.hair, color: p.lineSoft),
               ),
             _RouteRow(
+              key: ValueKey<String>(
+                'home.route.${steps[i].board.wireName}',
+              ),
               index: i + 1,
               step: steps[i],
-              onTap: steps[i].board == BoardId.dialogue && onDialogueTap != null
-                  ? onDialogueTap!
-                  : () => Routes.openBoard(context, steps[i].board),
             ),
           ],
         ],
@@ -109,14 +105,13 @@ class _RouteStep {
 
 class _RouteRow extends StatelessWidget {
   const _RouteRow({
+    super.key,
     required this.index,
     required this.step,
-    required this.onTap,
   });
 
   final int index;
   final _RouteStep step;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -125,91 +120,116 @@ class _RouteRow extends StatelessWidget {
         .t('home.route.done')
         .replaceAll('{done}', '${step.done}')
         .replaceAll('{total}', '${step.total}');
-    return AppHoverScale(
-      hoverScale: 1.008,
-      pressedScale: 0.994,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        focusColor: Colors.transparent,
-        hoverColor: fade(p.primary, 0.035),
-        splashColor: fade(p.primary, 0.08),
-        highlightColor: fade(p.primary, 0.05),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpace.md,
-            vertical: AppSpace.md + 2,
-          ),
-          child: Row(
-            children: <Widget>[
-              Container(
-                width: 42,
-                height: 42,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: p.primarySoft,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: Text(
-                  '$index'.padLeft(2, '0'),
-                  style: context.tt.titleSmall?.copyWith(
-                    color: p.primary,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.6,
+    final double ratio =
+        step.total == 0 ? 0 : (step.done / step.total).clamp(0.0, 1.0);
+    final String label = '${context.t(step.stepKey)}，'
+        '${context.t('${step.board.l10nKey}.title')}，$doneText';
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: AppHoverScale(
+        hoverScale: 1.008,
+        pressedScale: 0.994,
+        child: InkWell(
+          onTap: () => Routes.openBoard(context, step.board),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          focusColor: Colors.transparent,
+          hoverColor: fade(p.primary, 0.035),
+          splashColor: fade(p.primary, 0.08),
+          highlightColor: fade(p.primary, 0.05),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.md,
+              vertical: AppSpace.md + 2,
+            ),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: p.primarySoft,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                  child: Text(
+                    '$index'.padLeft(2, '0'),
+                    style: context.tt.titleSmall?.copyWith(
+                      color: p.primary,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.6,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: AppSpace.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      context.t(step.stepKey),
-                      style: context.tt.labelSmall?.copyWith(
-                        color: p.inkMuted,
-                        letterSpacing: 0.6,
+                const SizedBox(width: AppSpace.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        context.t(step.stepKey),
+                        style: context.tt.labelSmall?.copyWith(
+                          color: p.inkMuted,
+                          letterSpacing: 0.6,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      context.t('${step.board.l10nKey}.title'),
-                      style: context.tt.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                      const SizedBox(height: 2),
+                      Text(
+                        context.t('${step.board.l10nKey}.title'),
+                        style: context.tt.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: AppSpace.sm,
-                      runSpacing: 2,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: <Widget>[
-                        Text(
-                          '${context.t('${step.board.l10nKey}.kicker')} · '
-                          '${step.total} ${context.t(step.unitKey)}',
-                          style: context.tt.bodySmall?.copyWith(
-                            color: p.inkSecondary,
+                      const SizedBox(height: 4),
+                      Wrap(
+                        spacing: AppSpace.sm,
+                        runSpacing: 2,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: <Widget>[
+                          Text(
+                            '${context.t('${step.board.l10nKey}.kicker')} · '
+                            '${step.total} ${context.t(step.unitKey)}',
+                            style: context.tt.bodySmall?.copyWith(
+                              color: p.inkSecondary,
+                            ),
+                          ),
+                          Text(
+                            doneText,
+                            style: context.tt.labelSmall?.copyWith(
+                              color: p.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpace.sm),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        child: SizedBox(
+                          height: 3,
+                          child: Stack(
+                            children: <Widget>[
+                              Container(color: p.lineSoft),
+                              FractionallySizedBox(
+                                widthFactor: ratio,
+                                child: Container(color: p.primary),
+                              ),
+                            ],
                           ),
                         ),
-                        Text(
-                          doneText,
-                          style: context.tt.labelSmall?.copyWith(
-                            color: p.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpace.sm),
-              Icon(
-                Icons.arrow_forward_rounded,
-                size: 18,
-                color: p.inkMuted,
-              ),
-            ],
+                const SizedBox(width: AppSpace.sm),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: p.inkMuted,
+                ),
+              ],
+            ),
           ),
         ),
       ),

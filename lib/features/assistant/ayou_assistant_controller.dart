@@ -256,6 +256,9 @@ class AyouAssistantController extends ChangeNotifier {
         if (raw != null && raw.isNotEmpty) {
           final Object? decoded = jsonDecode(raw);
           if (decoded is Map<String, dynamic>) {
+            final int storeVersion = decoded['version'] is num
+                ? (decoded['version'] as num).toInt()
+                : 1;
             _muted = decoded['muted'] == true;
             _floatScale = _normalizeFloatValue(
               decoded['floatScale'],
@@ -275,9 +278,14 @@ class AyouAssistantController extends ChangeNotifier {
                         .any((AyouFloatPalette p) => p.id == palette)
                 ? palette
                 : defaultAyouFloatPaletteId;
-            _floatHighlight = decoded['floatHighlight'] is bool
-                ? decoded['floatHighlight'] as bool
-                : AyouFloatStyleLimits.defaultHighlight;
+            // v1 没有独立的“是否改过高亮”标记：旧版本只要写过外观/聊天
+            // 就会把当时默认的 true 一并落盘，无法区分默认与主动开启。
+            // 升级到 v2 时统一收敛为新的默认关闭；v2 之后尊重用户显式选择。
+            _floatHighlight =
+                storeVersion >= AyouFloatStyleLimits.currentStoreVersion &&
+                        decoded['floatHighlight'] is bool
+                    ? decoded['floatHighlight'] as bool
+                    : AyouFloatStyleLimits.defaultHighlight;
             final Object? list = decoded['messages'];
             if (list is List) {
               _messages.clear();
@@ -325,7 +333,7 @@ class AyouAssistantController extends ChangeNotifier {
       return;
     }
     final String encoded = jsonEncode(<String, Object?>{
-      'version': 1,
+      'version': AyouFloatStyleLimits.currentStoreVersion,
       'muted': _muted,
       'floatScale': _floatScale,
       'floatOpacity': _floatOpacity,
@@ -1066,7 +1074,8 @@ class AyouAssistantController extends ChangeNotifier {
     _notifyNow();
   }
 
-  /// 是否显示强调色光环与高亮徽标。关闭后仍保留强调色描边以便辨认。
+  /// 是否显示强调色光环与高亮徽标。默认关闭，关闭后仍保留强调色描边、
+  /// 中性外轮廓与名称牌；用户可随时主动开启。
   void setFloatHighlight(bool value) {
     if (_floatHighlight == value) {
       return;

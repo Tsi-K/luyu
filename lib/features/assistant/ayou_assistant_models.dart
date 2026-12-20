@@ -274,5 +274,12 @@ class AyouFloatStyleLimits {
   static const double maxOpacity = 1.0;
   static const double defaultScale = 1.0;
   static const double defaultOpacity = 1.0;
-  static const bool defaultHighlight = true;
+
+  /// 默认保持安静清晰：保留强调色描边、中性外轮廓与名称牌，不画光环/光晕；
+  /// 想要更醒目时由用户在设置里主动开启。
+  static const bool defaultHighlight = false;
+
+  /// 助手存档当前版本：v2 起默认高亮关闭；旧版自动写入的 true 在升级时
+  /// 一次性迁移为 false，此后用户的显式开启仍会保存为 true。
+  static const int currentStoreVersion = 2;
 }

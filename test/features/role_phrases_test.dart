@@ -6,6 +6,7 @@ import 'package:luyu/app.dart';
 import 'package:luyu/audio/audio_fake.dart';
 import 'package:luyu/content/content_repository.dart';
 import 'package:luyu/features/courses/courses_page.dart';
+import 'package:luyu/features/courses/scenario_browser_page.dart';
 import 'package:luyu/features/role_phrases/role_phrases_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -37,16 +38,19 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('场景课分级筛选旁能打开分级标准和三档说明', (WidgetTester tester) async {
+  testWidgets('情景对话页分级筛选旁能打开分级标准和三档说明', (WidgetTester tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('课程'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('第三步 · 进场景'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ScenarioBrowserPage), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('等级说明'),
+      find.byKey(const ValueKey<String>('scenario.levelGuide')),
       300,
       scrollable: find
           .descendant(
-            of: find.byType(CoursesPage),
+            of: find.byType(ScenarioBrowserPage),
             matching: find.byType(Scrollable),
           )
           .first,

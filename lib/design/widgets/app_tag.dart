@@ -122,35 +122,43 @@ class AppChoiceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    return AnimatedContainer(
-      duration: AppMotion.fast,
-      curve: AppMotion.enter,
-      decoration: BoxDecoration(
-        color: selected ? p.ink : p.surface,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(
-          color: selected ? p.ink : p.line,
-          width: AppStroke.hair,
-        ),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: AnimatedContainer(
+        duration: AppMotion.fast,
+        curve: AppMotion.enter,
+        constraints: const BoxConstraints(minHeight: 44),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? p.ink : p.surface,
           borderRadius: BorderRadius.circular(AppRadius.pill),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpace.lg,
-              vertical: 9,
-            ),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 13.5,
-                height: 1.2,
-                letterSpacing: 0.3,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: selected ? p.inkInverse : p.inkSecondary,
+          border: Border.all(
+            color: selected ? p.ink : p.line,
+            width: AppStroke.hair,
+          ),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.lg,
+                vertical: 9,
+              ),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  height: 1.2,
+                  letterSpacing: 0.3,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  color: selected ? p.inkInverse : p.inkSecondary,
+                ),
               ),
             ),
           ),

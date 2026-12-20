@@ -428,7 +428,7 @@ class AcademyPageScaffold extends StatelessWidget {
                       AppSpace.page,
                       AppSpace.md,
                       AppSpace.page,
-                      AppSpace.x5l,
+                      AppLayout.assistantDockClearance,
                     ),
                     physics: const BouncingScrollPhysics(
                       parent: AlwaysScrollableScrollPhysics(),

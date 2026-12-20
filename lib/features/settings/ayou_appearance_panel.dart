@@ -61,14 +61,9 @@ class AyouAppearanceSettingsPanel extends StatelessWidget {
         Text(
           _appearanceText(
             context,
-            '给阿游加一圈高亮光环、对比色描边和醒目的名称徽标，深色或浅色背景下都更容易找到。'
-                '外观只影响悬浮头像与提示气泡，设置保存在本机并立即生效。',
-            'A glowing halo, contrasting outline and solid name badge help Ayou stand out on '
-                'both dark and light backgrounds. These settings affect the floating avatar '
-                'and tip bubble only, are saved locally and apply immediately.',
-            'Halo bercahaya, garis luar berbeza warna dan lencana nama membantu Ayou menonjol '
-                'pada latar gelap atau cerah. Tetapan ini hanya menjejaskan avatar terapung '
-                'dan gelembung petua, disimpan secara setempat dan terpakai serta-merta.',
+            '外观只影响悬浮头像和提示气泡，设置保存在本机并立即生效。默认保持清爽：保留强调色描边、清晰外轮廓与名称徽标，不发光；打开高亮光环后，头像和气泡才会增加光环与柔光。',
+            'These settings affect the floating avatar and tip bubble only, are saved locally and apply immediately. The default is quiet: an accent outline, clear neutral contour and name badge, with no glow. Turn on Highlight halo to add a halo and soft glow to the avatar and bubble.',
+            'Tetapan ini hanya menjejaskan avatar terapung dan gelembung petua, disimpan secara setempat dan terpakai serta-merta. Lalai kekal tenang: garis luar aksen, kontur neutral yang jelas dan lencana nama, tanpa cahaya. Hidupkan Halo sorotan untuk menambah halo dan cahaya lembut pada avatar serta gelembung.',
           ),
           style: context.tt.bodySmall?.copyWith(
             color: p.inkSecondary,
@@ -176,7 +171,16 @@ class AyouAppearanceSettingsPanel extends StatelessWidget {
                     const SizedBox(height: AppSpace.xs),
                     Text(
                       '${controller.floatPalette.label(language)} · $scalePercent% · '
-                      '$opacityPercent%',
+                      '$opacityPercent% · ${_appearanceText(
+                        context,
+                        controller.floatHighlight ? '高亮开' : '高亮关',
+                        controller.floatHighlight
+                            ? 'Highlight on'
+                            : 'Highlight off',
+                        controller.floatHighlight
+                            ? 'Sorotan buka'
+                            : 'Sorotan tutup',
+                      )}',
                       style: context.tt.labelSmall?.copyWith(
                         color: p.inkSecondary,
                         height: 1.5,
@@ -292,9 +296,9 @@ class AyouAppearanceSettingsPanel extends StatelessWidget {
                     Text(
                       _appearanceText(
                         context,
-                        '关闭后仍保留强调色描边和实色名称徽标。',
-                        'When off, the accent outline and solid name badge remain.',
-                        'Apabila dimatikan, garis luar aksen dan lencana nama kekal.',
+                        '默认关闭。关闭时保留强调色描边、清晰外轮廓和不透明名称徽标；开启后头像与气泡增加光环与柔光。',
+                        'Off by default. When off, the accent outline, clear neutral contour and opaque name badge remain; turning it on adds a halo and soft glow to the avatar and bubble.',
+                        'Dimatikan secara lalai. Apabila dimatikan, garis luar aksen, kontur neutral yang jelas dan lencana nama legap kekal; menghidupkannya menambah halo dan cahaya lembut pada avatar serta gelembung.',
                       ),
                       style: context.tt.labelSmall?.copyWith(
                         color: p.inkSecondary,
@@ -319,9 +323,9 @@ class AyouAppearanceSettingsPanel extends StatelessWidget {
               child: Text(
                 _appearanceText(
                   context,
-                  '深色 / 浅色主题共用所选强调色；高亮关闭时仍可用描边辨认阿游。',
-                  'The accent works in dark and light themes; the outline keeps Ayou easy to spot when the halo is off.',
-                  'Aksen berfungsi dalam tema gelap dan cerah; garis luar kekal membezakan Ayou apabila halo dimatikan.',
+                  '深色 / 浅色主题共用所选强调色；默认以描边与中性外轮廓辨认阿游。恢复默认不会移动浮标位置。',
+                  'The accent works in dark and light themes; by default the outline and neutral contour keep Ayou recognisable. Resetting appearance never moves the dock.',
+                  'Aksen berfungsi dalam tema gelap dan cerah; secara lalai garis luar dan kontur neutral membezakan Ayou. Menetapkan semula rupa tidak menggerakkan dok.',
                 ),
                 style: context.tt.labelSmall?.copyWith(
                   color: p.inkMuted,

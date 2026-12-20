@@ -15,7 +15,7 @@ import '../features/academy/review_page.dart';
 import '../features/academy/roleplay_pages.dart';
 import '../features/academy/stage_player_page.dart';
 import '../features/courses/courses_page.dart';
-import '../features/courses/scenario_page.dart';
+import '../features/courses/scenario_browser_page.dart';
 import '../features/detail/content_detail_page.dart';
 import '../features/handover/shift_desk_page.dart';
 import '../features/handover/shift_models.dart';
@@ -112,11 +112,10 @@ class Routes {
     );
   }
 
-  /// 岗位场景：导游、酒店、餐饮、应急四个岗位入口。
+  /// 旧深链兼容：岗位分组已并入唯一情景对话浏览器，直接以按岗位视图打开。
   static Future<void> openScenarios(BuildContext context) {
-    return Navigator.of(context).push<void>(
-      _material<void>(const ScenarioPage(), 'scenarios'),
-    );
+    return openBoard(context, BoardId.dialogue,
+        initialBrowseMode: ScenarioBrowseMode.byRole);
   }
 
   static Future<void> openProfile(BuildContext context) {
@@ -259,10 +258,20 @@ class Routes {
     );
   }
 
-  /// 四板块：首页入口与板块页。
-  static Future<void> openBoard(BuildContext context, BoardId boardId) {
+  /// 四板块统一入口：第 1/2/4 步进入各自 BoardPage，第 3 步情景对话进入
+  /// 唯一独立的 ScenarioBrowserPage；旧参数仍保留简化调用。
+  static Future<void> openBoard(
+    BuildContext context,
+    BoardId boardId, {
+    ScenarioBrowseMode? initialBrowseMode,
+  }) {
+    final Widget page = boardId == BoardId.dialogue
+        ? ScenarioBrowserPage(
+            initialMode: initialBrowseMode ?? ScenarioBrowseMode.list,
+          )
+        : BoardPage(board: boardId);
     return Navigator.of(context).push<void>(
-      _material<void>(BoardPage(board: boardId), board),
+      _material<void>(page, board),
     );
   }
 

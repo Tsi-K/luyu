@@ -38,7 +38,7 @@ class AppScrollView extends StatelessWidget {
       left: AppSpace.page,
       right: AppSpace.page,
       top: AppSpace.sm,
-      bottom: AppSpace.x5l,
+      bottom: AppLayout.assistantDockClearance,
     ),
     this.maxWidth = AppLayout.contentMaxWidth,
     this.onRefresh,
