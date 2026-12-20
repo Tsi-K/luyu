@@ -1,140 +1,142 @@
-# 旅语 Luyu
+# Luyu (旅语)
 
-**简体中文** | [English](README.en.md) | [Bahasa Melayu](README.ms.md)
+[简体中文](README.zh-CN.md) | **English** | [Bahasa Melayu](README.ms.md)
 
-> 面向马来西亚文旅一线从业者的职业中文学习应用。
+> A vocational Mandarin learning app for Malaysia's tourism and hospitality front line.
 
 [![Flutter CI](https://github.com/Tsi-K/luyu/actions/workflows/flutter.yml/badge.svg)](https://github.com/Tsi-K/luyu/actions/workflows/flutter.yml)
 [![GitHub Release](https://img.shields.io/github/v/release/Tsi-K/luyu?label=release)](https://github.com/Tsi-K/luyu/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2F6F66)](LICENSE)
 
-[在线体验](https://tsi-k.github.io/luyu/) · [产品下载页](https://tsi-k.github.io/luyu/download.html) · [全部版本](https://github.com/Tsi-K/luyu/releases) · [版本历史](CHANGELOG.md)
+[Try online](https://tsi-k.github.io/luyu/) · [Download page](https://tsi-k.github.io/luyu/download.html) · [All releases](https://github.com/Tsi-K/luyu/releases) · [Version history](CHANGELOG.md)
 
-![旅语桌面版首页：左侧导航、今日开口一句与三条主线入口](web/product-home.png)
+![Luyu desktop home: sidebar navigation, today's speaking line and three learning tracks](web/product-home.png)
 
-## 项目简介
+## Overview
 
-旅语帮助在马来西亚从事文旅服务的一线人员练习工作场景里的普通话。课程把「学一句 → 讲一段 → 进场景 → 开口练」串成一条职业口语路线，覆盖导游 / 领队、酒店前台、客房服务、民宿主人、景点讲解、餐饮服务和免税零售七类岗位。
+Luyu helps people working in Malaysia's tourism and hospitality services practise the Mandarin they need on the job. The curriculum links **learn a line → explain a topic → enter a scenario → speak in a challenge** into one vocational speaking pathway. It covers seven front-line roles: guide / tour leader, hotel reception, housekeeping, homestay host, site interpreter, food & beverage service, and duty-free retail.
 
-应用使用 Flutter 构建，支持 Windows、Android 与 Web。课程、示范音和配图随应用提供；不需要注册账号，学习记录与设置保存在本机。
+Built with Flutter, Luyu runs on Windows, Android and the Web. Lessons, demo audio and images are bundled with the app. No account is required, and learning records and settings stay on the local device.
 
-> 项目来源：**华中科技大学《中文教材与教学资源》课程项目**。
+> **Project origin:** Course project for *Chinese Teaching Materials and Learning Resources* at **Huazhong University of Science and Technology**.
 
-## 核心功能
+## Core features
 
-### 一条完整的职业口语学习路线
+### A complete vocational speaking pathway
 
-- **常用表达**：264 句高频短句，从问候、服务用语到各岗位现场表达。每组都标注「通用 / 我的职业 / 其他职业 / 其他」，可按岗位筛选与优先推荐。
-- **导览讲解**：48 篇、258 句讲解稿，涵盖景点、美食、手工艺与交通服务；每篇有配图、逐句拼音、英文与马来文对照、示范音和讲解练习。
-- **情景对话**：24 个真实场景、120 个回合，原有一问多答可切换不同答法；新增话题涵盖行李寄存、票务、行程调整、设施介绍、洗衣、维修、菜品推荐、过敏忌口、议价、退款、失物招领与天气出行。
-- **口语训练**：126 道题，包括随机问答、讲解练习与行程规划；可录音回放，并按要点与节奏获得本机参考分。
-- **闯关练习**：双线通关图包含 8 个岗位站与 5 座城市站；每关在核心步骤之外提供「进阶听辨 + 巩固开口」加练。还有角色扮演、文化桥、错题回炉与零基础启蒙营。
+- **Everyday expressions**: 264 high-frequency lines, from greetings and service phrases to role-specific expressions. Every group is labelled *General / My role / Other role / Other*, with role-aware sorting and filtering.
+- **Guided presentations**: 48 scripts with 258 sentences covering attractions, food, crafts and transport services. Each script includes photos, sentence-level pinyin, English and Malay references, demo audio and a presentation practice task.
+- **Scenario dialogues**: 24 real-world settings and 120 exchanges. Many questions offer alternative replies to switch between. Topics include luggage storage, ticketing, itinerary changes, hotel facilities, laundry, maintenance, dish recommendations, allergies, bargaining, refunds, lost property and weather.
+- **Speaking practice**: 126 tasks for quick Q&A, presentation practice and itinerary planning, with recording, playback and an on-device reference score based on key points and rhythm.
+- **Challenges**: a dual-track route map with 8 job stations and 5 city stations. Each stage adds *advanced listening* and *consolidation speaking* practice beyond its core steps. Role-play, Culture Bridge, spaced review and a zero-beginner foundation camp are also included.
 
-### 有声音、能开口的练习
+### Listening, recording and speaking
 
-- 内置 **1239 条示范音**，覆盖表达、对话、讲解、口语题与学院关卡，支持暂停、继续与逐句回放。
-- 跟读、口语与讲解练习可以录音、回放，并根据端侧识别文字给出内容覆盖与流利节奏参考。
-- 可选离线识别模型按需下载：轻量 Paraformer-small 约 82 MB，高精度 SenseVoice 约 240 MB。模型不随安装包内置，下载并校验一次后可离线使用；没有模型时仍可听示范、录音、回放与自评。
-- 示范音是预生成的 MP3，不是运行时语音合成；系统 TTS 只在缺少随包音频时作为兜底。
+- **1,239 bundled demo audio clips** cover expressions, dialogues, presentations, speaking prompts and academy stages, with pause, resume and line-by-line playback.
+- Follow-reading, speaking and presentation practice support recording, playback and an on-device reference score based on recognised text coverage and rhythm.
+- Optional offline recognition models download on demand: lightweight Paraformer-small (about 82 MB) and higher-accuracy SenseVoice (about 240 MB). Models are not bundled with the installer; after one download and checksum verification they work offline. Without a model, you can still listen, record, play back and self-rate.
+- Demo audio consists of pre-generated MP3 files rather than runtime speech synthesis. System TTS is only a fallback when a bundled clip is unavailable.
 
-### 按你的岗位和水平学习
+### Personalised for your role and level
 
-- 首次引导可选择称呼、城市、岗位与当前水平（A1 入门 / A2 基础 / B1 进阶），之后可随时在「我的」修改。
-- 首页只保留「今日开口一句」「继续上次的课」与「课程 / 闯关 / 进度」三条主线入口，每张卡都附用途说明。
-- 课程、板块与详情页附有简短的用途小字，说明这一部分练什么、什么时候用得上。
+- The first-run guide asks for your name, city, role and current level (CEFR A1 / A2 / B1). All of these can be changed later in **Me**.
+- The Home tab focuses on **today's speaking line**, **continue your last lesson**, and three primary tracks: **Courses / Challenges / Progress**. Each entry explains its purpose.
+- Course sections and lesson pages include short purpose notes so learners know what each part practises and when to use it.
 
-### 阿游伴学与本地 AI
+### Ayou companion and on-device AI
 
-- **阿游**是全局悬浮助手，可在页面提示、今日任务、错题回顾与关卡中提供帮助；气泡可拖动、关闭、静音，并可在设置中重新开启主动提醒。
-- 互动玩法包括「考考我」「情景陪练」「换个说法」「给我打气」；本地题库与规则兜底无需模型也能使用。
-- 可选端侧小模型（MNN-Pocket 0.3B 约 192 MB / Qwen2.5 0.5B 约 491 MB）用于开放问答与教学提示，不随包内置，按需下载。精确进度问题走规则回答；模型输出仅作辅助，可能出错。
-- 识别模型与对话模型权重都不随安装包分发，只带运行所需的原生运行时。
+- **Ayou** is a global floating companion that helps with page hints, daily tasks, mistake reviews and stage challenges. The bubble can be dragged, dismissed or muted, and proactive reminders can be re-enabled in Settings.
+- Activities include *Quiz me*, *Scenario practice*, *Say it another way* and *Cheer me on*. Built-in question banks and rule-based fallbacks work without any model.
+- Optional on-device small language models (MNN-Pocket 0.3B, about 192 MB; Qwen2.5 0.5B, about 491 MB) support open-ended questions and teaching hints and download only when requested. Exact progress questions use deterministic rules; model output is supplementary and may contain mistakes.
+- Neither recognition nor language-model weights are bundled with the installer—only the native runtimes needed to execute them.
 
-### 三语界面与舒适阅读
+### Trilingual interface and comfortable reading
 
-- 界面支持中文、English、Bahasa Melayu，课程内容提供拼音及英文 / 马来文辅助对照。
-- 支持浅色、深色与跟随系统主题，以及多套主题配色、字号档位和离线字体选择。
-- 简体中文、英文与马来文界面之间可即时切换。
+- Interface languages: **简体中文 / English / Bahasa Melayu**, with Mandarin learning content, pinyin, and English / Malay reference translations.
+- Light, dark and system-following themes, multiple accent palettes, several text sizes and a choice of bundled offline fonts.
+- Switch interface language at any time without restarting the app.
 
-### 本地优先与隐私
+### Local-first and private
 
-- 没有登录、账号系统、广告、埋点或云同步；学习档案、进度、生词与设置保存在当前设备。
-- 录音与识别在本机处理，不上传；端侧模型下载只访问公开模型源。
-- 可选模型首次使用时会联网下载并做 SHA-256 校验。完整说明见 [安装包构成与语音模型](docs/PACKAGE_AND_VOICE.md)。
+- No login, user accounts, ads, analytics or cloud sync. Learning profiles, progress, vocabulary and settings stay on the current device.
+- Recordings and recognition run locally and are never uploaded. Model downloads access public model hosts only.
+- Optional models are fetched and verified with SHA-256 when first used. See [Package composition and speech models](docs/PACKAGE_AND_VOICE.md) for details.
 
-## 下载与安装
+## Download and install
 
-直接打开 **[产品下载页](https://tsi-k.github.io/luyu/download.html)**，页面会识别当前设备并展示最新版本、文件名和安装包大小。也可以访问 [GitHub Releases](https://github.com/Tsi-K/luyu/releases) 手动选择。
+Open the **[product download page](https://tsi-k.github.io/luyu/download.html)**. It detects your current device and shows the latest version, file names and package sizes. You can also choose files directly from [GitHub Releases](https://github.com/Tsi-K/luyu/releases).
 
-| 平台 | 获取方式 | 说明 |
+The download page is available in **简体中文 / English / Bahasa Melayu**; use the language switch in the header or append `?lang=zh`, `?lang=en` or `?lang=ms`.
+
+| Platform | How to get it | Notes |
 | --- | --- | --- |
-| **Windows 10 / 11（64 位）** | [下载页](https://tsi-k.github.io/luyu/download.html) 选择安装版或免安装包 | 安装版默认安装到当前用户目录，创建开始菜单快捷方式，桌面快捷方式可选；免安装包需完整解压后运行 `luyu.exe`，并保留同目录的 `data/` 与 DLL。 |
-| **Android** | [下载页](https://tsi-k.github.io/luyu/download.html) 下载 APK | 首次安装需允许安装来自未知来源的应用。 |
-| **Web** | 直接打开[在线版](https://tsi-k.github.io/luyu/)，或从 Releases 下载离线 Web 包 | 建议使用较新的 Chrome 或 Edge；录音需要 HTTPS 或 localhost。 |
+| **Windows 10 / 11 (64-bit)** | Choose the installer or portable ZIP on the [download page](https://tsi-k.github.io/luyu/download.html) | The installer installs under the current user and creates a Start menu entry; a desktop shortcut is optional. For the portable ZIP, extract everything and run `luyu.exe` with `data/` and the DLLs alongside it. |
+| **Android** | Download the APK from the [download page](https://tsi-k.github.io/luyu/download.html) | Allow installation from an unknown source when prompted. |
+| **Web** | Open the [online app](https://tsi-k.github.io/luyu/) or download the offline Web bundle from Releases | Recent Chrome or Edge is recommended. Microphone recording requires HTTPS or localhost. |
 
-- 后续版本的 Release 附件使用带版本号的文件名，例如 `luyu-android-<版本>.apk`、`luyu-windows-setup-<版本>.exe`、`luyu-windows-<版本>.zip`、`luyu-web-<版本>.zip`。下载页与更新器会自动匹配，不需要手动修改链接。
-- Windows 安装器额外保留兼容别名 `luyu-windows-setup.exe`，供旧版应用内更新器读取；Android 旧版更新器按 `.apk` 后缀匹配，可兼容带版本号的文件名。
-- 当前安装包未做商业代码签名；首次运行若遇到 SmartScreen 提示，请先确认文件来自本项目的 GitHub Release，再按系统提示决定是否继续。
+- Release assets use versioned names from upcoming releases onward, such as `luyu-android-<version>.apk`, `luyu-windows-setup-<version>.exe`, `luyu-windows-<version>.zip` and `luyu-web-<version>.zip`. The download page and built-in updater resolve them automatically.
+- The Windows installer also keeps the compatibility alias `luyu-windows-setup.exe` for older in-app updaters. Existing Android updaters match any `.apk` asset and can read versioned file names directly.
+- Installers are not commercially code-signed yet. If SmartScreen warns on first launch, confirm the file came from this project's GitHub Release before continuing.
 
-自托管 Web 版时，将离线 Web 包解压到静态目录并通过 HTTP 提供服务，例如：
+To self-host the Web build, extract the offline Web archive into a static directory and serve it over HTTP:
 
 ```bash
 python -m http.server 8080
 ```
 
-然后访问 `http://localhost:8080`。不要直接双击 `index.html`，浏览器会限制 `file://` 下的资源与录音能力。
+Then open `http://localhost:8080`. Do not open `index.html` via `file://`: browsers restrict assets and microphone access there.
 
-## 内容规模
+## Content at a glance
 
-| 模块 | 当前规模 | 说明 |
+| Module | Size | Details |
 | --- | --- | --- |
-| 常用表达 | 264 句 | 19 个通用组、7 个岗位组（每组 12 句）与 2 个「其他」组 |
-| 导览讲解 | 48 篇 / 258 句 | 全部配专属图片，逐句提供拼音、对照与示范音 |
-| 情景对话 | 24 个场景 / 120 回合 | 配备话题照片头图、手绘角色头像与可替换答句 |
-| 口语训练 | 126 题 | 随机问答 80、讲解练习 40、行程规划 6 |
-| 词表 | 300 词 | 生词本与间隔复习 |
+| Everyday expressions | 264 lines | 19 general groups, 7 role groups (12 lines each) and 2 "Other" groups |
+| Guided presentations | 48 scripts / 258 sentences | Every script has a photo, pinyin, translations and demo audio |
+| Scenario dialogues | 24 scenarios / 120 exchanges | Topic photos, hand-drawn character avatars and alternative replies |
+| Speaking practice | 126 tasks | 80 quick Q&A, 40 presentation tasks, 6 itinerary tasks |
+| Vocabulary | 300 words | Vocabulary notebook and spaced review |
 
-四个学习板块共 768 条，加上词表共 1068 条；另配 1239 条示范音、72 张授权照片与 13 个闯关节点（含加练共 99 个练习步骤）。课程内容可通过 `content/source/luyu_content.xlsx` 与 `content/source/v093_*.json` 维护，由 `tools/content_build.py` 生成 `assets/content/*.json`；字段与校验规则见 [内容包说明](docs/CONTENT.md)。
+The four learning modules contain 768 items, or 1,068 including the vocabulary list. The app also bundles 1,239 demo audio clips, 72 licensed photos and 13 challenge nodes (99 practice steps including boosters). Content can be maintained through `content/source/luyu_content.xlsx` and `content/source/v093_*.json`, then generated into `assets/content/*.json` with `tools/content_build.py`. See [Content guide](docs/CONTENT.md) for fields and validation rules.
 
-## 本地开发
+## Local development
 
-需要 Flutter，建议使用与 CI 一致的 **Flutter 3.50.1 / Dart 3.14.0**。
+Flutter is required. The validated toolchain is **Flutter 3.50.1 / Dart 3.14.0**.
 
 ```bash
 git clone https://github.com/Tsi-K/luyu.git
 cd luyu
 flutter pub get
 
-# 可选：拉取端侧推理运行时，供 Windows / Android 原生构建
+# Optional: fetch on-device inference runtimes for native builds
 python tools/fetch_ai_runtime.py
 python tools/fetch_ai_android_runtime.py
 
 flutter run -d chrome     # Web
-flutter run -d windows    # Windows 桌面
-flutter run -d android    # Android 真机或模拟器
+flutter run -d windows    # Windows desktop
+flutter run -d android    # Android device or emulator
 ```
 
-- Windows 桌面构建需要 Visual Studio 2022 和「使用 C++ 的桌面开发」工作负载。
-- Android 构建需要 Android SDK；CI 使用 Java 17。
-- 内容修改后执行 `python tools/content_build.py` 重建 JSON；`--check` 只校验。需要 Python 3、`openpyxl` 与 `pypinyin`。
-- 发布流程见 [发布说明](docs/PUBLISH.md)。
+- Windows desktop builds require Visual Studio 2022 with the **Desktop development with C++** workload.
+- Android builds require the Android SDK; CI uses Java 17.
+- After editing content, run `python tools/content_build.py` to rebuild JSON, or `--check` to validate only. Python 3 with `openpyxl` and `pypinyin` is required.
+- See the [publishing guide](docs/PUBLISH.md) for the release process.
 
-## 技术架构
+## Architecture
 
-| 层次 | 选型与说明 |
+| Layer | Choice |
 | --- | --- |
-| 应用框架 | Flutter / Dart，一套代码构建 Windows、Android 与 Web |
-| 状态与界面 | Flutter 内置 `InheritedNotifier`、`ChangeNotifier` 与 Material 组件，不引入第三方状态管理或 UI 框架 |
-| 内容管线 | Python 读取内容源生成 JSON；Dart 侧在 `lib/content/` 中解析、校验并推导跨板块关系 |
-| 音频与评分 | 原生端使用 `audioplayers` 与 `record`；Web 通过 `web/luyu_audio.js` 调用浏览器能力；评分按端侧识别文字做拼音对齐、要点覆盖与停顿 / 语速参考 |
-| 端侧语音识别 | `sherpa_onnx` 在设备本地运行 Paraformer / SenseVoice 离线模型；模型按需下载与校验 |
-| 端侧对话模型 | 自研薄 FFI 绑定 `llama.cpp`（MIT），Windows x64 与 Android arm64-v8a CPU 运行时随包，模型权重按需下载 |
-| 持久化 | `shared_preferences`：原生端存本机偏好，Web 存浏览器本地存储 |
-| 更新 | Dart 调用 GitHub Releases API 与安全下载逻辑；Android 通过系统安装器更新，Windows 通过 Inno Setup 与 `WinVerifyTrust` 更新 |
+| App framework | Flutter / Dart, one codebase for Windows, Android and Web |
+| State and UI | Built-in `InheritedNotifier`, `ChangeNotifier` and Material widgets; no third-party state-management or UI framework |
+| Content pipeline | Python generates JSON from curated sources; Dart parses, validates and derives cross-module relations in `lib/content/` |
+| Audio and scoring | Native playback and recording via `audioplayers` and `record`; Web uses `web/luyu_audio.js`; scores use pinyin alignment, key-point coverage and pause/speed signals from on-device transcripts |
+| On-device speech recognition | `sherpa_onnx` runs Paraformer / SenseVoice offline models locally; models download and verify on demand |
+| On-device language model | Thin in-house FFI binding to `llama.cpp` (MIT); CPU runtimes ship with Windows x64 and Android arm64-v8a builds, weights download on demand |
+| Persistence | `shared_preferences`: native local preferences, browser local storage on the Web |
+| Updates | GitHub Releases API and safe download logic in Dart; Android uses the system installer, Windows uses Inno Setup with `WinVerifyTrust` |
 
-更多说明见 [设计规范](docs/DESIGN.md)、[素材规范](docs/ASSETS.md)、[评分说明](docs/scoring.md)、[端侧 AI](docs/AI.md)、[ASR](docs/ASR.md) 与 [信息架构](docs/INFORMATION_ARCHITECTURE.md)。
+Further reading: [Design](docs/DESIGN.md), [Assets](docs/ASSETS.md), [Scoring](docs/scoring.md), [On-device AI](docs/AI.md), [ASR](docs/ASR.md), and [Information architecture](docs/INFORMATION_ARCHITECTURE.md).
 
-## 测试
+## Testing
 
 ```bash
 flutter analyze --no-fatal-infos
@@ -142,36 +144,36 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-当前快照：静态分析无问题；全量测试 **524 passed / 1 skipped / 0 failed**（跳过项为需显式开启的在线模型测试）；内容校验 0 错误、2 条沿用基础包的货币口径提醒。测试覆盖内容与校验、课程与闯关、音频评分、模型状态、更新流程、三语界面、响应式布局及关键交互。
+Current snapshot: static analysis reports no issues; the full test suite reports **525 passed / 1 skipped / 0 failed** (the skipped test requires an explicit online-model flag); content validation reports 0 errors and 2 legacy currency-wording warnings. Tests cover content and validation, courses and challenges, audio scoring, model states, updates, trilingual UI, responsive layouts and key interactions.
 
-## 目录结构
+## Repository layout
 
 ```text
 .
-├── lib/                    # Flutter 应用源码（audio / content / core / design / features）
-├── assets/                 # 课程 JSON、示范音、图片与离线字体
-├── content/                # 内容源、增补内容与校验报告
-├── tools/                  # 内容、音频、图片与运行时的构建 / 校验脚本
-├── test/                   # 单元、组件、布局与内容测试
-├── web/                    # Web 入口、下载页、音频桥与产品截图
-├── android/ · windows/     # 平台工程与打包配置
-├── docs/                   # 设计、内容、素材、发布等说明与发布说明
-├── .github/workflows/      # CI、GitHub Pages 与 Release 发布流水线
-├── CHANGELOG.md            # 版本历史
+├── lib/                    # Flutter source (audio / content / core / design / features)
+├── assets/                 # Course JSON, demo audio, images and offline fonts
+├── content/                # Content sources, add-ons and validation reports
+├── tools/                  # Content, audio, image and runtime build/check scripts
+├── test/                   # Unit, widget, layout and content tests
+├── web/                    # Web entry, download page, audio bridge and product screenshots
+├── android/ · windows/     # Platform projects and packaging configuration
+├── docs/                   # Design, content, asset and publishing docs, release notes
+├── .github/workflows/      # CI, GitHub Pages and Release pipeline
+├── CHANGELOG.md            # Version history
 └── LICENSE
 ```
 
-## 贡献与反馈
+## Contributing and feedback
 
-- **内容问题**：请附内容 ID（如 `gd.klcc`、`dlg.room`）与建议修改。
-- **界面、录音或评分问题**：请注明平台、版本、设备或浏览器、复现步骤、期望结果与实际结果。
-- **代码或文档贡献**：Fork 后从主分支开发，提交前运行分析、测试与内容校验。
+- **Content issues**: include content IDs such as `gd.klcc` or `dlg.room` and your suggested correction.
+- **UI, recording or scoring issues**: include platform, version, device or browser, reproduction steps, expected result and actual result.
+- **Code and documentation**: fork from `main`, and run analysis, tests and content validation before submitting.
 
-欢迎通过 [GitHub Issues](https://github.com/Tsi-K/luyu/issues) 反馈。版本历史与各版本说明见 [CHANGELOG](CHANGELOG.md) 与 [docs/](docs/)；发布流程见 [发布说明](docs/PUBLISH.md)。
+Feedback is welcome via [GitHub Issues](https://github.com/Tsi-K/luyu/issues). For version history, see [CHANGELOG](CHANGELOG.md) and the release notes under [docs/](docs/). The release process is described in the [publishing guide](docs/PUBLISH.md).
 
-## 许可与致谢
+## License and credits
 
-- 项目代码以 [MIT License](LICENSE) 开源。
-- 72 张课程配图来自 Wikimedia Commons（CC0 / CC BY / CC BY-SA），出处与许可见 [图片许可](docs/IMAGE_CREDITS.md) 与 [v0.9.3 新增图片](docs/IMAGE_CREDITS_V093.md)。
-- 示范音为合成演示内容；第三方素材与运行时归各自权利人所有。
-- **项目来源：华中科技大学《中文教材与教学资源》课程项目。**
+- Source code is released under the [MIT License](LICENSE).
+- 72 course photos come from Wikimedia Commons (CC0 / CC BY / CC BY-SA). See [Image credits](docs/IMAGE_CREDITS.md) and [v0.9.3 image credits](docs/IMAGE_CREDITS_V093.md).
+- Demo audio is synthetic material for demonstration; third-party assets and runtimes remain under their respective licenses.
+- **Project origin:** Course project for *Chinese Teaching Materials and Learning Resources* at **Huazhong University of Science and Technology**.

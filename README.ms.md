@@ -1,6 +1,6 @@
 # Luyu (旅语)
 
-[简体中文](README.md) | [English](README.en.md) | **Bahasa Melayu**
+[简体中文](README.zh-CN.md) | [English](README.md) | **Bahasa Melayu**
 
 > Aplikasi pembelajaran Mandarin vokasional untuk barisan hadapan pelancongan dan hospitaliti Malaysia.
 
@@ -65,6 +65,8 @@ Dibina dengan Flutter, Luyu berjalan di Windows, Android dan Web. Pelajaran, aud
 ## Muat turun dan pemasangan
 
 Buka **[halaman muat turun produk](https://tsi-k.github.io/luyu/download.html)**. Halaman ini mengesan peranti semasa dan memaparkan versi terkini, nama fail serta saiz pakej. Anda juga boleh memilih fail terus daripada [GitHub Releases](https://github.com/Tsi-K/luyu/releases).
+
+Halaman muat turun tersedia dalam **简体中文 / English / Bahasa Melayu**; gunakan suis bahasa di bahagian atas atau tambah `?lang=zh`, `?lang=en` atau `?lang=ms` pada URL.
 
 | Platform | Cara mendapatkan | Catatan |
 | --- | --- | --- |
@@ -142,7 +144,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **524 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian merangkumi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
+Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **525 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian merangkumi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
 
 ## Struktur repositori
 

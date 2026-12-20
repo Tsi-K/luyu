@@ -308,13 +308,13 @@ jobs:
           unzip -l "${WINDOWS_ZIP}" | grep -q 'libomp.dll'
           ls -lh *.zip *.apk *.exe dist/windows-installer/*.exe
 
-      - name: Read release notes
+      - name: Build trilingual release notes
         id: notes
+        shell: bash
         run: |
-          FILE=$(ls docs/release-notes-*"${GITHUB_REF_NAME#v}"*.md 2>/dev/null | head -1)
-          if [ -z "$FILE" ]; then FILE=$(ls docs/release-notes-*.md | tail -1); fi
-          echo "file=$FILE" >> "$GITHUB_OUTPUT"
-          cat "$FILE" | head -80
+          set -euo pipefail
+          python tools/build_release_notes.py "${GITHUB_REF_NAME}" --out release-notes-body.md
+          echo "file=release-notes-body.md" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

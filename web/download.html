@@ -83,6 +83,10 @@
   .nav-links a:hover { color: var(--ink); }
   .nav-links .nav-cta { color: var(--paper); background: var(--jade); padding: 8px 16px; border-radius: 999px; font-weight: 600; }
   .nav-links .nav-cta:hover { background: var(--jade-deep); color: #fff; }
+  .lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+  .lang-switch button { appearance: none; border: 0; background: transparent; color: var(--ink-3); font: inherit; font-size: 11px; font-weight: 700; line-height: 1.35; padding: 3px 8px; border-radius: 999px; cursor: pointer; transition: color .16s ease, background .16s ease; }
+  .lang-switch button:hover { color: var(--ink); }
+  .lang-switch button[aria-pressed="true"] { background: var(--jade-soft); color: var(--jade); }
 
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 1px solid transparent; border-radius: 999px; text-decoration: none; font-size: 14.5px; font-weight: 600; letter-spacing: .01em; cursor: pointer; transition: transform .16s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease; }
   .btn:hover { transform: translateY(-1px); }
@@ -180,7 +184,7 @@
   .file-row code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink-2); overflow-wrap: anywhere; }
   .file-row .size { flex: none; font-variant-numeric: tabular-nums; }
   .platform-actions { display: grid; gap: 9px; }
-  .text-link { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; color: var(--ink-3); text-decoration: none; padding: 3px 0; }
+  .text-link { display: inline-flex; align-items: center; justify-content: center; gap: 0; font-size: 12px; color: var(--ink-3); text-decoration: none; padding: 3px 0; }
   .text-link:hover { color: var(--jade); }
   .platform-foot { margin: auto 0 0; padding-top: 18px; color: var(--ink-3); font-size: 11.5px; line-height: 1.65; }
   .platform-foot code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
@@ -247,6 +251,16 @@
     .quote { padding: 17px 18px; }
     .download-foot { align-items: flex-start; flex-direction: column; }
   }
+  @media (max-width: 400px) {
+    .nav { gap: 6px; }
+    .nav-links { gap: 6px; }
+    .brand { gap: 7px; }
+    .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+    .brand-name strong { font-size: 13.5px; letter-spacing: .02em; }
+    .lang-switch { padding: 2px; gap: 0; }
+    .lang-switch button { padding: 3px 5px; font-size: 10px; }
+    .nav-links .nav-cta { padding: 6px 10px; min-height: 34px; font-size: 12px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
@@ -269,6 +283,11 @@
       <a href="#experience">界面</a>
       <a href="#faq">常见问题</a>
       <a href="https://github.com/Tsi-K/luyu" rel="noopener">GitHub</a>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-set-lang="zh" aria-pressed="true" title="简体中文">中文</button>
+        <button type="button" data-set-lang="en" aria-pressed="false" title="English">EN</button>
+        <button type="button" data-set-lang="ms" aria-pressed="false" title="Bahasa Melayu">BM</button>
+      </div>
       <a class="nav-cta" href="#download">立即下载</a>
     </nav>
   </div>
@@ -282,7 +301,7 @@
         <h1>把中文，<span class="accent">用在真实的服务现场。</span></h1>
         <p class="hero-lead">旅语 Luyu 把「学一句、讲一段、进场景、开口练」串成一条职业口语路线。从导游接机、酒店入住到餐厅点单与免税零售，每一课都对应一线的真实对话。</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" id="hero-primary" href="#download">选择你的平台
+          <a class="btn btn-primary" id="hero-primary" href="#download"><span id="hero-primary-label">选择你的平台</span>
             <svg class="arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
           <a class="btn btn-ghost" href="https://tsi-k.github.io/luyu/" rel="noopener">在线体验，无需安装</a>
@@ -506,121 +525,7 @@
   </div>
 </footer>
 
-<script>
-(function () {
-  var REPO = 'Tsi-K/luyu';
-  var RELEASES = 'https://github.com/' + REPO + '/releases';
-  var ASSET_PATTERNS = {
-    windows: [/^luyu-windows-setup-\d+(?:\.\d+)+\.exe$/i, /^luyu-windows-setup\.exe$/i],
-    windowsZip: [/^luyu-windows-\d+(?:\.\d+)+\.zip$/i, /^luyu-windows\.zip$/i],
-    android: [/^luyu-android-\d+(?:\.\d+)+\.apk$/i, /^luyu-android\.apk$/i],
-    web: [/^luyu-web-\d+(?:\.\d+)+\.zip$/i, /^luyu-web\.zip$/i]
-  };
-
-  function detectPlatform() {
-    var ua = navigator.userAgent || '';
-    if (/Windows/i.test(ua)) return 'windows';
-    if (/Android/i.test(ua)) return 'android';
-    return 'web';
-  }
-
-  function pickAsset(assets, key) {
-    var patterns = ASSET_PATTERNS[key];
-    for (var i = 0; i < patterns.length; i++) {
-      for (var j = 0; j < assets.length; j++) {
-        if (patterns[i].test(assets[j].name || '')) return assets[j];
-      }
-    }
-    return null;
-  }
-
-  function formatSize(bytes) {
-    if (!bytes || bytes < 0) return '';
-    var mb = bytes / 1000000;
-    return (mb >= 10 ? mb.toFixed(0) : mb.toFixed(1)) + ' MB';
-  }
-
-  function setDownload(key, asset) {
-    if (!asset || !asset.browser_download_url) return;
-    document.querySelectorAll('[data-download="' + key + '"]').forEach(function (el) {
-      el.href = asset.browser_download_url;
-    });
-    document.querySelectorAll('[data-file="' + key + '"]').forEach(function (el) {
-      el.textContent = asset.name;
-    });
-    document.querySelectorAll('[data-size="' + key + '"]').forEach(function (el) {
-      el.textContent = formatSize(asset.size);
-    });
-  }
-
-  var platform = detectPlatform();
-  var recommended = document.querySelector('[data-platform="' + platform + '"]');
-  if (recommended) recommended.classList.add('is-recommended');
-
-  var heroPrimary = document.getElementById('hero-primary');
-  var heroLabels = { windows: '下载 Windows 安装版', android: '下载 Android APK', web: '打开网页版' };
-  if (heroPrimary) {
-    heroPrimary.textContent = heroLabels[platform];
-    if (platform === 'web') {
-      heroPrimary.href = 'https://tsi-k.github.io/luyu/';
-      heroPrimary.rel = 'noopener';
-    } else {
-      heroPrimary.href = '#download';
-    }
-  }
-
-  var releaseVersion = document.getElementById('release-version');
-  var releaseMeta = document.getElementById('release-meta');
-  var releaseLink = document.getElementById('release-link');
-
-  fetch('https://api.github.com/repos/' + REPO + '/releases/latest', {
-    headers: { 'Accept': 'application/vnd.github+json' }
-  }).then(function (response) {
-    if (!response.ok) throw new Error('release lookup failed');
-    return response.json();
-  }).then(function (release) {
-    var assets = Array.isArray(release.assets) ? release.assets : [];
-    var version = release.tag_name || release.name || '最新版本';
-    if (releaseVersion) releaseVersion.textContent = version + ' · 最新正式版';
-    if (releaseLink && release.html_url) releaseLink.href = release.html_url;
-    if (releaseMeta) {
-      var date = release.published_at ? new Date(release.published_at) : null;
-      releaseMeta.textContent = date && !isNaN(date.getTime())
-        ? '版本信息与安装包大小来自 GitHub 最新 Release · 发布于 ' + date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0')
-        : '版本信息与安装包大小来自 GitHub 最新 Release。';
-    }
-    ['windows', 'windowsZip', 'android', 'web'].forEach(function (key) {
-      setDownload(key, pickAsset(assets, key));
-    });
-    if (platform !== 'web' && heroPrimary) {
-      var preferred = pickAsset(assets, platform);
-      if (preferred && preferred.browser_download_url) {
-        heroPrimary.href = preferred.browser_download_url;
-        heroPrimary.rel = 'noopener';
-      }
-    } else if (platform === 'web' && heroPrimary) {
-      heroPrimary.href = 'https://tsi-k.github.io/luyu/';
-      heroPrimary.rel = 'noopener';
-    }
-  }).catch(function () {
-    if (releaseVersion) releaseVersion.textContent = '最新版本请见 GitHub Releases';
-    if (heroPrimary) {
-      heroPrimary.textContent = platform === 'web' ? '在线体验，无需安装' : '前往最新版本下载';
-      heroPrimary.href = platform === 'web' ? 'https://tsi-k.github.io/luyu/' : RELEASES + '/latest';
-      heroPrimary.rel = 'noopener';
-    }
-    document.querySelectorAll('[data-download]').forEach(function (el) {
-      el.href = RELEASES + '/latest';
-    });
-    ['windows', 'windowsZip', 'android', 'web'].forEach(function (key) {
-      document.querySelectorAll('[data-file="' + key + '"]').forEach(function (el) {
-        el.textContent = key === 'windows' ? 'Windows 安装版'
-          : key === 'windowsZip' ? 'Windows 免安装版'
-          : key === 'android' ? 'Android APK' : 'Web 离线包';
-      });
-    });
-  });
-})();
-</script>
+<script src="download.i18n.js"></script>
+<script src="download.js"></script>
 </body>
 </html>

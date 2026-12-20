@@ -14,7 +14,11 @@
 
 手动触发 `workflow_dispatch` 会运行分析、测试与三端构建；在 `main` / `master` 上触发时也会部署在线版，但不创建 Release。仓库的 `paths-ignore` 会跳过只改动 `docs/**` 或 `*.md` 的分支 push，因此仅在主分支改文档不会触发重新部署；需要更新在线版时请确认 `main` 上有代码或资源改动并查看 Actions 结果。
 
-Release 正文取对应版本的 `docs/release-notes-<tag>.md`（例如 tag `v0.6.3` 对应 `docs/release-notes-v0.6.3.md`）；发布前请确认同名文件存在。未匹配到时工作流会回退到现有发布说明中字典序最后一份，不能当作目标版本的发布说明。
+Release 正文由 `tools/build_release_notes.py` 合并三语发布说明生成：中文 `docs/release-notes-v<version>.md`、英文 `.en.md`、马来文 `.ms.md`。从 v0.9.4 起三份都必须存在（脚本缺失任一译文会令 Release 作业失败，避免只发单语正文）；合并顺序为 English → 简体中文 → Bahasa Melayu，顶部自动生成页内语言跳转链接。发布前可本地检查：
+
+```bash
+python tools/build_release_notes.py v0.9.3 --out build/release-notes-body.md
+```
 
 **附件命名（v0.9.4 起）**：Release 作业从 `pubspec.yaml` 取版本号并校验 `v<version>` 与标签一致；四个主要附件带版本号，Windows 安装器另上传一个兼容别名：
 
@@ -25,6 +29,8 @@ Release 正文取对应版本的 `docs/release-notes-<tag>.md`（例如 tag `v0.
 - `luyu-windows-setup.exe` — 与对应版本安装器相同的兼容副本，仅保留给 v0.9.3 及更早的 Windows 应用内更新器（`lib/core/update_checker.dart` 固定匹配该文件名）；以后不要删除，直到旧客户端全部升级。
 
 历史上已发布的 Release 附件保持原名不动，避免旧链接失效。下载页 <https://tsi-k.github.io/luyu/download.html> 通过 GitHub API 解析最新 Release 的附件名、版本与大小，并在 Windows 安装器同时存在主附件与别名时优先选带版本号的主附件；API 不可用时回退到最新 Release 页面。Android 旧版更新器按 `.apk` 后缀匹配，可直接读取带版本号文件。
+
+下载页支持简体中文、English、Bahasa Melayu：右上角切换，`?lang=zh|en|ms` 可直达并写入 `localStorage`；正文在 `web/download.html`，文案词典在 `web/download.i18n.js`，版本解析与交互在 `web/download.js`。README 以英文 `README.md` 为主入口，中文与马来文分别为 `README.zh-CN.md`、`README.ms.md`。
 
 ## 2. 发新版本
 
