@@ -1,0 +1,12 @@
+Nanyang Fizz · final AppPalette colours · WCAG 2.1
+  telang light  38 pairs  min  4.65:1 (success/surfaceMuted)  primary/onPrimary  8.00:1  primary/canvas  6.70:1
+  telang dark   38 pairs  min  4.59:1 (inkMuted/accentSoft)  primary/onPrimary 12.76:1  primary/canvas 13.82:1
+  mango  light  38 pairs  min  5.30:1 (warning/surfaceMuted)  primary/onPrimary  8.98:1  primary/canvas  7.92:1
+  mango  dark   38 pairs  min  6.32:1 (danger/surfaceMuted)  primary/onPrimary 11.94:1  primary/canvas 11.92:1
+  pandan light  38 pairs  min  4.99:1 (primary/primarySoft)  primary/onPrimary  6.37:1  primary/canvas  5.71:1
+  pandan dark   38 pairs  min  5.60:1 (inkMuted/surfaceRaised)  primary/onPrimary 10.93:1  primary/canvas 10.96:1
+  naga   light  38 pairs  min  4.53:1 (primary/primarySoft)  primary/onPrimary  6.78:1  primary/canvas  5.69:1
+  naga   dark   38 pairs  min  4.91:1 (primary/primarySoft)  primary/onPrimary  7.55:1  primary/canvas  7.55:1
+
+All 304 checks passed across 8 palettes.
+Not a substitute for the Flutter suite; the UI designer's code and tests remain authoritative.

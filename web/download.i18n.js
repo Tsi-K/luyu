@@ -32,7 +32,9 @@ window.LVYU_DOWNLOAD_I18N = {
       "旅语新手导览：金色圆角高亮圈出今日一句，箭头连接到右侧金色标题的说明卡": "Lvyu new-user tour: a gold rounded highlight around Today’s line, with an arrow to the gold-titled guide card on the right",
       "旅语我的页面更换头像面板：选中的本机照片、八个内置预设、换一张照片与移除自定义头像": "Pemilih avatar halaman Saya Lvyu: foto tempatan terpilih, lapan pratetap terbina, pilih foto baharu dan buang avatar tersuai",
       "旅语课程页：四条学习路线、推荐情景课与真实场景配图": "Lvyu Courses page: four learning tracks, recommended scenarios and real scene photos",
-      "旅语情景对话页：实景照片头图、角色头像、可替换答句与拼音译文": "Lvyu scenario dialogue page: real photo hero, character avatars, alternative replies, pinyin and translations"
+      "旅语情景对话页：实景照片头图、角色头像、可替换答句与拼音译文": "Lvyu scenario dialogue page: real photo hero, character avatars, alternative replies, pinyin and translations",
+      "旅语设置页：八套配色按手帖经典与南洋汽水两组排列，芒果汽水浅色被选中": "Lvyu Settings: eight palettes in Journal classics and Nanyang Fizz groups, with Mango fizz light selected",
+      "旅语「我的 → 关于 → 初用指引」第四步：新的阿游草帽对话气泡插画": "Lvyu’s Me → About → Illustrated guide, Stop 4: the new Ayou straw-hat speech-bubble illustration"
     },
     strings: {
       "跳到主要内容": "Skip to main content",
@@ -83,7 +85,13 @@ window.LVYU_DOWNLOAD_I18N = {
       "无账号 · 本机处理 · 按需下载模型": "No account · on-device processing · downloadable models",
       "看得见的学习体验": "See the learning experience",
       "每一屏，都为下一次开口做准备。": "Every screen prepares you for the next time you speak.",
-      "新版用高亮、箭头与卡片带你走完 11 站新手导览；头像可从本机选照片。首页只留今日学习起点与三条主线，课程按岗位与场景组织，情景对话把「谁在问、怎么答」放进具体现场。": "A new 11-stop tour with highlights, arrows and a guide card shows you around; avatars can now use a photo from your device. Home keeps just today's starting point and three tracks, Courses are organised by role and scenario, and Situational Dialogues put “who is asking and how to reply” in a real setting.",
+      "v0.9.10 新增「南洋汽水」四款主题：芒果汽水、蝶豆紫蓝、斑兰薄荷、火龙粉紫，亮暗各一套，与手帖经典共 8 套。首页只留今日学习起点与三条主线，课程按岗位与场景组织，情景对话把「谁在问、怎么答」放进具体现场；第四站阿游也换成会回话的草帽气泡。": "v0.9.10 adds four Nanyang Fizz themes — Mango fizz, Blue pea violet, Pandan mint and Dragonfruit punch — each with light and dark palettes alongside four Journal classics. Home keeps just today's starting point and three tracks, Courses are organised by role and scenario, and Situational Dialogues put “who is asking and how to reply” in a real setting. Ayou at Stop 4 is now a talking straw-hat bubble.",
+      "旅语设置页：八套配色按手帖经典与南洋汽水两组排列，芒果汽水浅色被选中": "Lvyu Settings: eight palettes in Journal classics and Nanyang Fizz groups, with Mango fizz light selected",
+      "南洋汽水：四款新主题，亮暗各一套": "Nanyang Fizz: four new themes, each with light and dark",
+      "芒果、蝶豆、斑兰、火龙 · 与手帖经典共 8 套 · 即切即存": "Mango, blue pea, pandan, dragonfruit · eight themes with Journal classics · switch and save instantly",
+      "旅语「我的 → 关于 → 初用指引」第四步：新的阿游草帽对话气泡插画": "Lvyu’s Me → About → Illustrated guide, Stop 4: the new Ayou straw-hat speech-bubble illustration",
+      "第四站阿游：会回话的草帽气泡": "Stop 4 Ayou: a talking straw-hat bubble",
+      "与前三站同一套暖砂、深玉、姜黄与珊瑚色 · 58×46 仍清楚": "Same warm sand, jade, turmeric and coral as the first three stops · still clear at 58×46",
       "新手导览：高亮、箭头和卡片，带你走完 11 站": "New-user tour: highlights, arrows and cards across 11 stops",
       "从今日一句到阿游，自动切换首页、课程、闯关、进度、我的、设置与关于": "Dari Ayat hari ini hingga Ayou, ia bertukar melalui Utama, Kursus, Cabaran, Kemajuan, Saya, Tetapan dan Tentang",
       "我的头像：八个预设，或你自己的照片": "Avatar anda: lapan pratetap, atau foto anda sendiri",
@@ -167,7 +175,9 @@ window.LVYU_DOWNLOAD_I18N = {
       "旅语新手导览：金色圆角高亮圈出今日一句，箭头连接到右侧金色标题的说明卡": "Lvyu new-user tour: a gold rounded highlight around Today’s line, with an arrow to the gold-titled guide card on the right",
       "旅语我的页面更换头像面板：选中的本机照片、八个内置预设、换一张照片与移除自定义头像": "Pemilih avatar halaman Saya Lvyu: foto tempatan terpilih, lapan pratetap terbina, pilih foto baharu dan buang avatar tersuai",
       "旅语课程页：四条学习路线、推荐情景课与真实场景配图": "Halaman Kursus Lvyu: empat laluan pembelajaran, senario cadangan dan foto situasi sebenar",
-      "旅语情景对话页：实景照片头图、角色头像、可替换答句与拼音译文": "Halaman dialog situasi Lvyu: foto sebenar, avatar watak, jawapan alternatif, pinyin dan terjemahan"
+      "旅语情景对话页：实景照片头图、角色头像、可替换答句与拼音译文": "Halaman dialog situasi Lvyu: foto sebenar, avatar watak, jawapan alternatif, pinyin dan terjemahan",
+      "旅语设置页：八套配色按手帖经典与南洋汽水两组排列，芒果汽水浅色被选中": "Halaman Tetapan Lvyu: lapan palet dalam kumpulan Klasik jurnal dan Soda Nanyang, dengan Soda mangga cerah dipilih",
+      "旅语「我的 → 关于 → 初用指引」第四步：新的阿游草帽对话气泡插画": "Lvyu Saya → Tentang → Panduan bergambar, langkah 4: ilustrasi gelembung topi jerami Ayou yang baharu"
     },
     strings: {
       "跳到主要内容": "Langkau ke kandungan utama",
@@ -218,7 +228,13 @@ window.LVYU_DOWNLOAD_I18N = {
       "无账号 · 本机处理 · 按需下载模型": "Tiada akaun · pemprosesan pada peranti · model boleh dimuat turun",
       "看得见的学习体验": "Lihat pengalaman pembelajaran",
       "每一屏，都为下一次开口做准备。": "Setiap skrin menyediakan anda untuk percakapan seterusnya.",
-      "新版用高亮、箭头与卡片带你走完 11 站新手导览；头像可从本机选照片。首页只留今日学习起点与三条主线，课程按岗位与场景组织，情景对话把「谁在问、怎么答」放进具体现场。": "Lawatan baharu 11 perhentian dengan sorotan, anak panah dan kad panduan membimbing anda; avatar kini boleh menggunakan foto daripada peranti anda. Utama hanya mengekalkan titik mula hari ini dan tiga laluan, Kursus disusun mengikut peranan dan situasi, dan Dialog Situasi meletakkan “siapa bertanya dan cara menjawab” dalam konteks sebenar.",
+      "v0.9.10 新增「南洋汽水」四款主题：芒果汽水、蝶豆紫蓝、斑兰薄荷、火龙粉紫，亮暗各一套，与手帖经典共 8 套。首页只留今日学习起点与三条主线，课程按岗位与场景组织，情景对话把「谁在问、怎么答」放进具体现场；第四站阿游也换成会回话的草帽气泡。": "v0.9.10 menambah empat tema Soda Nanyang — Soda mangga, Ungu bunga telang, Pudina pandan dan Soda buah naga — masing-masing dengan palet cerah dan gelap bersama empat Klasik jurnal. Utama hanya mengekalkan titik mula hari ini dan tiga laluan, Kursus disusun mengikut peranan dan situasi, dan Dialog Situasi meletakkan “siapa bertanya dan cara menjawab” dalam konteks sebenar. Ayou di Perhentian 4 kini gelembung topi jerami yang bersuara.",
+      "旅语设置页：八套配色按手帖经典与南洋汽水两组排列，芒果汽水浅色被选中": "Tetapan Lvyu: lapan palet dalam kumpulan Klasik jurnal dan Soda Nanyang, dengan Soda mangga cerah dipilih",
+      "南洋汽水：四款新主题，亮暗各一套": "Soda Nanyang: empat tema baharu, masing-masing cerah dan gelap",
+      "芒果、蝶豆、斑兰、火龙 · 与手帖经典共 8 套 · 即切即存": "Mangga, bunga telang, pandan, buah naga · lapan tema dengan Klasik jurnal · tukar dan simpan serta-merta",
+      "旅语「我的 → 关于 → 初用指引」第四步：新的阿游草帽对话气泡插画": "Lvyu Saya → Tentang → Panduan bergambar, langkah 4: ilustrasi gelembung topi jerami Ayou yang baharu",
+      "第四站阿游：会回话的草帽气泡": "Ayou Perhentian 4: gelembung topi jerami yang bersuara",
+      "与前三站同一套暖砂、深玉、姜黄与珊瑚色 · 58×46 仍清楚": "Palet pasir hangat, jed, kunyit dan koral yang sama dengan tiga perhentian pertama · masih jelas pada 58×46",
       "新手导览：高亮、箭头和卡片，带你走完 11 站": "New-user tour: highlights, arrows and cards across 11 stops",
       "从今日一句到阿游，自动切换首页、课程、闯关、进度、我的、设置与关于": "Dari Ayat hari ini hingga Ayou, ia bertukar melalui Utama, Kursus, Cabaran, Kemajuan, Saya, Tetapan dan Tentang",
       "我的头像：八个预设，或你自己的照片": "Avatar anda: lapan pratetap, atau foto anda sendiri",

@@ -1117,13 +1117,16 @@ class ProfilePage extends StatelessWidget {
     ];
     return showModalBottomSheet<void>(
       context: context,
+      // 主题选择从四张卡增加到两组八张，矮屏 / 大字号时允许面板长高并滚动，
+      // 不把「南洋汽水」一组挤出屏幕外。
+      isScrollControlled: true,
       backgroundColor: p.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
       ),
       builder: (BuildContext ctx) {
         return SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
               AppSpace.lg,
               AppSpace.lg,

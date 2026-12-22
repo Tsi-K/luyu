@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅语 Lvyu · v0.9.10 · 第四站「叫阿游」插画重设计</title>
+<style>
+  @font-face{font-family:"LvyuSerif";src:url("../../../assets/fonts/NotoSerifSC-SemiBold.ttf") format("truetype");font-weight:600;font-style:normal;}
+  @font-face{font-family:"LvyuSans";src:url("../../../assets/fonts/NotoSansSC-Regular.ttf") format("truetype");font-weight:400;font-style:normal;}
+  @font-face{font-family:"LvyuSans";src:url("../../../assets/fonts/NotoSansSC-SemiBold.ttf") format("truetype");font-weight:600;font-style:normal;}
+  @font-face{font-family:"LvyuInter";src:url("../../../assets/fonts/Inter-SemiBold.ttf") format("truetype");font-weight:600;font-style:normal;}
+  :root{
+    --paper:#F7F1E6; --surface:#FFFCF6; --sand:#F1E3C9; --ink:#1B2422; --ink2:#455350; --muted:#5E6D69;
+    --jade:#0C6B64; --jade-deep:#084E49; --jade-dark:#0C1514; --gold:#D99A2B; --sun:#F4C766; --cream:#FFF7E8;
+    --gold-light:#F6D58C; --rose:#C1494B; --clay:#B8553A; --line:#DFD2BE;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:"LvyuSans","Microsoft YaHei",sans-serif;}
+  body{width:1440px;min-height:100%;}
+  .sheet{position:relative;width:1440px;padding:0 72px 48px;overflow:hidden;background:
+    radial-gradient(900px 420px at 100% 0%,rgba(244,199,102,.22),transparent 68%),
+    radial-gradient(700px 460px at 0% 36%,rgba(12,107,100,.07),transparent 70%),
+    var(--paper);}
+  .masthead{display:flex;align-items:center;gap:16px;height:104px;border-bottom:1px solid var(--line);}
+  .masthead img{width:42px;height:42px;border-radius:12px;display:block;}
+  .wordmark{display:flex;flex-direction:column;line-height:1.2;}
+  .wordmark b{font-family:"LvyuSerif";font-size:23px;font-weight:600;letter-spacing:1px;}
+  .wordmark span{font-size:12px;color:var(--muted);letter-spacing:2px;margin-top:4px;}
+  .masthead .rule{width:1px;height:32px;background:var(--line);margin:0 8px;}
+  .masthead .series{font-size:14px;color:var(--ink2);letter-spacing:1px;font-weight:600;}
+  .masthead .spacer{flex:1;}
+  .ver{font-family:"LvyuInter",sans-serif;font-size:13px;letter-spacing:1.4px;color:var(--jade);background:#E1F0E8;border:1px solid #BEDDD0;border-radius:999px;padding:8px 16px;}
+  .hero{position:relative;margin-top:34px;height:436px;border-radius:32px;overflow:hidden;display:grid;grid-template-columns:1.08fr .92fr;color:var(--cream);
+    background:linear-gradient(128deg,#063F3B 0%,#084E49 44%,#0B665F 100%);box-shadow:0 24px 48px -26px rgba(8,78,73,.65);}
+  .hero::before{content:"";position:absolute;inset:0;opacity:.22;background-image:
+    linear-gradient(45deg,transparent 46%,rgba(246,213,140,.38) 47% 53%,transparent 54%),
+    linear-gradient(-45deg,transparent 46%,rgba(246,213,140,.22) 47% 53%,transparent 54%);
+    background-size:34px 34px;mask-image:linear-gradient(100deg,transparent 8%,#000 62%,#000 100%);}
+  .hero::after{content:"";position:absolute;right:-94px;top:-116px;width:470px;height:470px;border-radius:50%;border:52px solid rgba(246,213,140,.10);}
+  .hero-copy{position:relative;z-index:2;padding:60px 10px 48px 62px;}
+  .eyebrow{display:flex;align-items:center;gap:12px;font-family:"LvyuInter",sans-serif;font-size:12.5px;letter-spacing:2.6px;color:var(--gold-light);font-weight:600;}
+  .eyebrow i{display:inline-block;width:26px;height:1px;background:var(--gold-light);opacity:.75;}
+  h1{font-family:"LvyuSerif",serif;font-weight:600;font-size:58px;line-height:1.32;letter-spacing:1px;margin:22px 0 16px;color:#FFF9EE;max-width:640px;}
+  .lead{font-size:18px;line-height:1.9;color:rgba(255,247,232,.86);max-width:590px;margin:0;letter-spacing:.3px;}
+  .chips{display:flex;gap:10px;margin-top:28px;}
+  .chip{font-size:13px;letter-spacing:.5px;padding:8px 15px;border-radius:999px;border:1px solid rgba(246,213,140,.36);background:rgba(0,0,0,.13);color:var(--gold-light);}
+  .hero-art{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;padding-right:40px;}
+  .art-halo{position:absolute;width:370px;height:370px;border-radius:50%;border:1px dashed rgba(246,213,140,.36);}
+  .art-halo::before{content:"";position:absolute;width:422px;height:422px;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(246,213,140,.14);}
+  .hero-art img{position:relative;width:392px;height:294px;border-radius:46px;display:block;box-shadow:0 26px 38px -18px rgba(0,0,0,.45);}
+  .stop-tag{position:absolute;left:8px;bottom:14px;z-index:3;background:var(--gold-light);color:#2A1B08;font-family:"LvyuInter",sans-serif;font-size:12px;letter-spacing:1.5px;padding:8px 13px;border-radius:10px;transform:rotate(-5deg);box-shadow:0 8px 16px rgba(0,0,0,.22);}
+  .section{margin-top:56px;}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px;}
+  .sec-title{display:flex;align-items:baseline;gap:18px;}
+  .sec-no{font-family:"LvyuInter",sans-serif;color:var(--jade);font-size:14px;letter-spacing:2px;font-weight:600;}
+  h2{font-family:"LvyuSerif",serif;font-size:34px;line-height:1.25;font-weight:600;margin:0;letter-spacing:.4px;color:#142924;}
+  .sec-kicker{font-size:14px;color:var(--muted);letter-spacing:.7px;}
+  .compare-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:stretch;}
+  .beforeafter{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .face{position:relative;border-radius:24px;overflow:hidden;min-height:338px;padding:24px;display:flex;flex-direction:column;}
+  .face.old{background:#E9E2D4;border:1px solid #D9CDB8;}
+  .face.new{background:linear-gradient(145deg,#0D5B54,#094640);border:1px solid #1E7169;color:var(--cream);}
+  .face .tag{align-self:flex-start;font-family:"LvyuInter",sans-serif;font-size:11px;letter-spacing:1.6px;padding:6px 10px;border-radius:999px;}
+  .face.old .tag{background:#F7F1E6;color:#5B5348;border:1px solid #D9CDB8;}
+  .face.new .tag{background:rgba(246,213,140,.16);color:var(--gold-light);border:1px solid rgba(246,213,140,.32);}
+  .face .shot{flex:1;display:flex;align-items:center;justify-content:center;padding:18px 0 8px;}
+  .face.old img{width:236px;height:177px;border-radius:28px;display:block;filter:saturate(.86);box-shadow:0 12px 26px -16px rgba(42,27,15,.35);}
+  .face.new img{width:262px;height:196px;border-radius:33px;display:block;box-shadow:0 20px 30px -14px rgba(0,0,0,.5);}
+  .face p{margin:0;font-size:15px;line-height:1.75;}
+  .face.old p{color:#4A4B45;}
+  .face.new p{color:rgba(255,247,232,.87);}
+  .face p b{font-weight:600;}
+  .face.old h3{margin:0 0 8px;font-family:"LvyuSerif";font-size:21px;color:#2C2E2A;font-weight:600;}
+  .face.new h3{margin:0 0 8px;font-family:"LvyuSerif";font-size:21px;color:#FFF9EE;font-weight:600;}
+  .notes{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:10px 28px;display:flex;flex-direction:column;justify-content:center;}
+  .note{display:grid;grid-template-columns:42px 1fr;gap:14px;padding:17px 0;border-bottom:1px dashed #E6D9C4;}
+  .note:last-child{border-bottom:0;}
+  .note .n{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-family:"LvyuInter";font-size:12px;font-weight:600;color:var(--jade-deep);background:#D9EBE3;margin-top:1px;}
+  .note:nth-child(2) .n{background:#F6E5C6;color:#714813;}
+  .note:nth-child(3) .n{background:#F8DCD4;color:#8C3727;}
+  .note:nth-child(4) .n{background:#F3DCE0;color:#81303D;}
+  .note h4{margin:0 0 4px;font-size:16px;font-weight:600;color:#1B312B;letter-spacing:.2px;}
+  .note p{margin:0;font-size:13.5px;line-height:1.72;color:var(--ink2);}
+  .note code{font-family:"LvyuInter",monospace;font-size:12.5px;color:var(--jade-deep);background:#EAF2ED;border-radius:5px;padding:1px 5px;}
+  .family{position:relative;border-radius:30px;padding:36px 36px 32px;overflow:hidden;color:var(--cream);background:linear-gradient(120deg,#0A4944 0%,#0B5A54 48%,#0D665E 100%);}
+  .family::before{content:"";position:absolute;inset:0;opacity:.5;background-image:
+    linear-gradient(45deg,transparent 45%,rgba(246,213,140,.11) 46% 54%,transparent 55%),
+    linear-gradient(-45deg,transparent 45%,rgba(246,213,140,.08) 46% 54%,transparent 55%);background-size:30px 30px;}
+  .family>*{position:relative;}
+  .fam-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:28px;}
+  .fam-head h2{color:#FFF9EE;}
+  .fam-head p{margin:0 0 3px;color:rgba(255,247,232,.72);font-size:14px;letter-spacing:.4px;}
+  .fam-head .sec-no{color:var(--gold-light);}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;}
+  .step{position:relative;border-radius:22px;padding:14px 14px 17px;background:rgba(0,0,0,.14);border:1px solid rgba(246,213,140,.17);}
+  .step.is-new{background:rgba(255,247,232,.09);border:1px solid rgba(246,213,140,.54);box-shadow:0 0 0 3px rgba(246,213,140,.08);}
+  .step img{width:100%;height:auto;aspect-ratio:4/3;display:block;border-radius:16px;}
+  .step .meta{display:flex;align-items:center;gap:10px;margin-top:15px;}
+  .step .idx{font-family:"LvyuInter";font-size:11px;letter-spacing:1px;color:#0A4A44;background:var(--gold-light);border-radius:7px;padding:4px 6px;font-weight:600;}
+  .step:not(.is-new) .idx{color:var(--gold-light);background:rgba(246,213,140,.14);border:1px solid rgba(246,213,140,.25);}
+  .step h3{margin:0;font-family:"LvyuSerif";font-size:19px;font-weight:600;color:#FFF9EE;letter-spacing:.5px;}
+  .step p{margin:7px 0 0;font-size:13px;line-height:1.7;color:rgba(255,247,232,.68);}
+  .family-foot{display:flex;gap:28px;align-items:center;margin-top:26px;padding-top:21px;border-top:1px solid rgba(246,213,140,.18);font-size:13px;color:rgba(255,247,232,.72);}
+  .family-foot .dot{display:inline-flex;align-items:center;gap:8px;margin-right:4px;}
+  .family-foot b{color:#FFF9EE;font-weight:600;}
+  .sw{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:5px;}
+  .size-grid{display:grid;grid-template-columns:1.13fr .87fr;gap:28px;align-items:stretch;}
+  .mock-panel{border-radius:26px;padding:30px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;}
+  .mock-caption{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+  .mock-caption span:first-child{font-size:13px;color:var(--ink2);letter-spacing:.4px;font-weight:600;}
+  .mock-caption code{font-family:"LvyuInter";font-size:12px;color:var(--muted);}
+  .guide-card{width:100%;max-width:670px;border-radius:24px;position:relative;overflow:hidden;padding:27px 24px 24px 30px;color:#FFF8EC;border:1px solid rgba(246,213,140,.4);
+    background:linear-gradient(135deg,#084E49 0%,#0A5955 52%,#0B665F 100%);box-shadow:0 18px 34px -18px rgba(8,78,73,.6);}
+  .guide-card::before{content:"";position:absolute;inset:0;opacity:.7;background-image:
+    linear-gradient(45deg,transparent 44%,rgba(246,213,140,.14) 45% 55%,transparent 56%),
+    linear-gradient(-45deg,transparent 44%,rgba(246,213,140,.11) 45% 55%,transparent 56%);background-size:30px 30px;}
+  .guide-card::after{content:"";position:absolute;right:-38px;top:-38px;width:126px;height:126px;border-radius:50%;border:18px solid rgba(246,213,140,.14);}
+  .g-inner{position:relative;z-index:1;}
+  .g-top{display:flex;align-items:center;gap:12px;}
+  .g-top img{width:58px;height:46px;border-radius:10px;display:block;background:#0B615B;object-fit:cover;flex:none;}
+  .g-top .g-eyebrow{font-size:11.5px;color:var(--gold-light);font-weight:600;letter-spacing:1.2px;line-height:1.45;}
+  .g-top .g-kicker{font-size:16px;font-weight:600;color:#FFF8EC;margin-top:1px;line-height:1.45;}
+  .g-title{font-family:"LvyuSerif";font-size:23px;font-weight:600;line-height:1.45;margin:18px 0 8px;color:#FFF8EC;letter-spacing:.2px;}
+  .g-body{font-size:14.5px;line-height:1.82;color:rgba(255,248,236,.9);margin:0;max-width:575px;}
+  .g-tip{display:inline-flex;align-items:center;gap:7px;margin-top:15px;padding:6px 13px;border-radius:999px;background:rgba(0,0,0,.16);border:1px solid rgba(246,213,140,.28);font-size:11.5px;font-weight:600;color:#FFF8EC;letter-spacing:.2px;}
+  .g-tip .star{color:var(--gold-light);font-size:13px;line-height:1;}
+  .scale-panel{border-radius:26px;padding:28px 28px 24px;background:linear-gradient(145deg,#0E2421,#102B27);border:1px solid #234B43;color:var(--cream);display:flex;flex-direction:column;}
+  .scale-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .scale-head span:first-child{font-size:13px;font-weight:600;letter-spacing:.4px;color:var(--gold-light);}
+  .scale-head span:last-child{font-family:"LvyuInter";font-size:11px;letter-spacing:1px;color:rgba(255,247,232,.5);}
+  .sizes{display:flex;align-items:flex-end;gap:26px;padding:22px 4px 16px;}
+  .size-item{display:flex;flex-direction:column;gap:10px;}
+  .size-item .frame{display:inline-flex;padding:8px;border-radius:14px;border:1px dashed rgba(246,213,140,.32);background:rgba(255,247,232,.04);align-self:flex-start;}
+  .size-item img{display:block;border-radius:8px;}
+  .size-item .lbl{font-family:"LvyuInter";font-size:11px;letter-spacing:.4px;color:rgba(255,247,232,.72);}
+  .size-item .lbl b{color:#FFF9EE;font-weight:600;}
+  .size-note{font-size:12.5px;line-height:1.75;color:rgba(255,247,232,.64);margin:4px 0 0;}
+  .zoom-box{margin-top:16px;border-top:1px solid rgba(246,213,140,.16);padding-top:14px;display:flex;align-items:center;gap:16px;}
+  .zoom-box .label{font-size:12px;color:rgba(255,247,232,.68);line-height:1.65;}
+  .zoom-box .label b{display:block;font-family:"LvyuInter";font-size:10.5px;letter-spacing:1.2px;color:var(--gold-light);margin-bottom:2px;}
+  .zoom{width:232px;height:184px;border-radius:12px;display:block;flex:none;box-shadow:0 0 0 1px rgba(246,213,140,.28);background:#0B5F58;}
+  .foot{margin-top:48px;padding-top:22px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12.5px;letter-spacing:.3px;}
+  .foot b{font-family:"LvyuSerif";color:var(--jade-deep);font-size:15px;letter-spacing:.6px;font-weight:600;}
+  .foot code{font-family:"LvyuInter";font-size:11.5px;color:var(--ink2);}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="masthead">
+    <img src="../../assets/logo/png/lvyu-mark-64.png" alt="旅语方印">
+    <div class="wordmark"><b>旅语 Lvyu</b><span>马来西亚文旅中文</span></div>
+    <div class="rule"></div>
+    <div class="series">v0.9.10 设计手记 · 引导插画焕新</div>
+    <div class="spacer"></div>
+    <div class="ver">DESIGN NOTE 01 / ICON</div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><i></i>STOP 04 · 叫阿游</div>
+      <h1>叫阿游，<br>不用一张写实的脸。</h1>
+      <p class="lead">把阿游的金色草帽，戴在一枚深玉色的对话气泡上。它用三个奶白圆点回话，还把你今天第一句里的大红花，悄悄别进了帽带。</p>
+      <div class="chips"><span class="chip">会回话的草帽气泡</span><span class="chip">同底 · 同色 · 同笔触</span><span class="chip">58 × 46 px 实测</span></div>
+    </div>
+    <div class="hero-art">
+      <div class="art-halo"></div>
+      <img src="../assets/guide-04-ayou/guide-04-ayou-960.png" alt="新版第四站插画：戴着草帽的深玉色对话气泡">
+      <div class="stop-tag">NEW · 04</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head">
+      <div class="sec-title"><span class="sec-no">01 / WHY</span><h2>从一张头像，变成一枚会说话的印记</h2></div>
+      <span class="sec-kicker">问题不在分辨率，在造型与家族感</span>
+    </div>
+    <div class="compare-grid">
+      <div class="beforeafter">
+        <div class="face old">
+          <span class="tag">BEFORE · v0.9.9</span>
+          <div class="shot"><img src="../archive/guide-04-ayou-v099.png" alt="旧版草帽阿游人像"></div>
+          <h3>五官扛不住 58px</h3>
+          <p>眼睛、腮红、发丝、衣领都在抢细节；浅绿底 <b>#DCE9DF</b> 又和前三张暖砂底不同。</p>
+        </div>
+        <div class="face new">
+          <span class="tag">AFTER · v0.9.10</span>
+          <div class="shot"><img src="../assets/guide-04-ayou/guide-04-ayou-960.png" alt="新版草帽气泡"></div>
+          <h3>两个大轮廓先被看见</h3>
+          <p>草帽与对话气泡合成一个剪影；缩小后仍是<b>金色帽檐 + 深玉气泡 + 三点回应</b>。</p>
+        </div>
+      </div>
+      <div class="notes">
+        <div class="note"><div class="n">01</div><div><h4>先统一底色，像同一本手帖里撕下的四页</h4><p>回到前三张的暖砂 <code>#F1E3C9</code>、玉色 <code>#0C6B64</code> 家族、姜黄太阳和赤陶波浪；不再单独用冷调薄荷底。</p></div></div>
+        <div class="note"><div class="n">02</div><div><h4>不再画“人”，而是画阿游的符号</h4><p>前三站是大红花气泡、地图、通关小票，都是<b>静物 + 大色块</b>。第四站让气泡戴上阿游的标志性草帽——帽子即角色，气泡即对话。</p></div></div>
+        <div class="note"><div class="n">03</div><div><h4>把精致感藏进近看才发现的工艺</h4><p>帽带做了两道宋吉金滚边和三枚织纹小菱格，别着一朵呼应第一站的五瓣大红花；远看仍是干净的三个主色块。</p></div></div>
+        <div class="note"><div class="n">04</div><div><h4>小尺寸优先：该粗的粗，该少的少</h4><p>三个回话圆点在 240 基准画布上半径 <code>5.3</code>，帽带、尾角与波浪都用粗形；去掉碎金点与多余高光，只保留左上一颗四角星。</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section family">
+    <div class="fam-head">
+      <div class="sec-title"><span class="sec-no">02 / FAMILY</span><h2>四步，终于说同一种话</h2></div>
+      <p>暖砂底 × 深玉主形 × 姜黄暖阳 × 珊瑚/玫红点题</p>
+    </div>
+    <div class="steps">
+      <div class="step"><img src="../../../assets/images/travel/guide-01-speak.png" alt="先开口"><div class="meta"><span class="idx">01</span><h3>先开口</h3></div><p>大红花在玉色气泡里盛开。花＝开口的勇气。</p></div>
+      <div class="step"><img src="../../../assets/images/travel/guide-02-route.png" alt="走路线"><div class="meta"><span class="idx">02</span><h3>走路线</h3></div><p>三折地图上一枚枚朱红脚印，终点是一颗星。</p></div>
+      <div class="step"><img src="../../../assets/images/travel/guide-03-stamps.png" alt="去闯关"><div class="meta"><span class="idx">03</span><h3>去闯关</h3></div><p>一册小票盖下对勾，虚线与金孔记录每次成长。</p></div>
+      <div class="step is-new"><img src="../../../assets/images/travel/guide-04-ayou.png" alt="叫阿游"><div class="meta"><span class="idx">04</span><h3>叫阿游</h3></div><p>草帽气泡冒个泡：第一站的同款红花在这里重逢。</p></div>
+    </div>
+    <div class="family-foot">
+      <span class="dot"><i class="sw" style="background:#F1E3C9"></i><b>暖砂</b> #F1E3C9 · 四张同底</span>
+      <span class="dot"><i class="sw" style="background:#0C6B64"></i><b>深玉</b> #0C6B64</span>
+      <span class="dot"><i class="sw" style="background:#F4C766"></i><b>暖阳</b> #F4C766</span>
+      <span class="dot"><i class="sw" style="background:#C1494B"></i><b>娘惹玫红</b> #C1494B</span>
+      <span class="dot"><i class="sw" style="background:#B8553A"></i><b>赤陶</b> #B8553A</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head">
+      <div class="sec-title"><span class="sec-no">03 / AT RUNTIME</span><h2>把图标放回它真正的位置</h2></div>
+      <span class="sec-kicker">首页「初到旅语 · 四步会客」第 4 步 · 深玉引导卡仍是原布局</span>
+    </div>
+    <div class="size-grid">
+      <div class="mock-panel">
+        <div class="mock-caption"><span>运行时 1:1 模拟 · 58 × 46 px 圆角裁切</span><code>_stepArt[3] · BoxFit.cover</code></div>
+        <div class="guide-card">
+          <div class="g-inner">
+            <div class="g-top">
+              <img src="../../../assets/images/travel/guide-04-ayou.png" width="58" height="46" alt="运行时大小的新第四站图标">
+              <div><div class="g-eyebrow">初到旅语 · 四步会客</div><div class="g-kicker">叫阿游</div></div>
+            </div>
+            <div class="g-title">需要时，阿游就在左下角小字上方。</div>
+            <p class="g-body">点阿游问用法、要提示，也可以按住拖到别处；右上头像进入「我的」，可改岗位、头像与每日目标，也能检查更新。</p>
+            <div class="g-tip"><span class="star">✦</span>阿游助手 · 我的与更新</div>
+          </div>
+        </div>
+        <div class="mock-caption" style="margin:24px 0 14px;"><span>缩小后的阅读顺序</span><code>先轮廓 → 再表情 → 后工艺</code></div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <span style="font-size:13px;color:var(--ink2);background:#E6F2EB;border:1px solid #CBE4D7;border-radius:999px;padding:7px 13px;">① 金色草帽</span>
+          <span style="color:#A9B8A9;font-size:12px;">→</span>
+          <span style="font-size:13px;color:var(--ink2);background:#E6F2EB;border:1px solid #CBE4D7;border-radius:999px;padding:7px 13px;">② 深玉气泡</span>
+          <span style="color:#A9B8A9;font-size:12px;">→</span>
+          <span style="font-size:13px;color:var(--ink2);background:#E6F2EB;border:1px solid #CBE4D7;border-radius:999px;padding:7px 13px;">③ 三点回话</span>
+          <span style="color:#A9B8A9;font-size:12px;">→</span>
+          <span style="font-size:13px;color:var(--ink2);background:#F6E5C6;border:1px solid #EBD29B;border-radius:999px;padding:7px 13px;">④ 帽带红花</span>
+        </div>
+      </div>
+      <div class="scale-panel">
+        <div class="scale-head"><span>同一张 480 × 360 源图，三种显示尺寸</span><span>SIZE PROOF</span></div>
+        <div class="sizes">
+          <div class="size-item"><div class="frame"><img src="../archive/guide-04-ayou-v099.png" width="58" height="46" alt="旧图 58×46"></div><div class="lbl">旧 <b>58×46</b></div></div>
+          <div class="size-item"><div class="frame" style="border-color:rgba(246,213,140,.6);"><img src="../../../assets/images/travel/guide-04-ayou.png" width="58" height="46" alt="新图 58×46"></div><div class="lbl">新 <b>58×46</b></div></div>
+          <div class="size-item"><div class="frame"><img src="../../../assets/images/travel/guide-04-ayou.png" width="77" height="59" style="border-radius:11px;" alt="新图 77×59"></div><div class="lbl">新 <b>77×59</b> · 附件参考尺寸</div></div>
+        </div>
+        <p class="size-note">实际 PNG 为 480×360 RGBA，是 58×46 逻辑尺寸的 8 倍以上；也足够覆盖 77×59 的截图尺度。圆角外透明，卡片内由 Flutter 以同半径裁剪，无需改路径或新增依赖。</p>
+        <div class="zoom-box">
+          <img class="zoom" src="guide-04-ayou-58px-proof.png" alt="新图标在 58×46 实际大小下按最近邻放大 4 倍的像素检查">
+          <div class="label"><b>SMALL-SIZE PROOF</b>上：四张同屏 58×46 实际像素。<br>下：新图在深玉底上的像素放大检查。<br>细节会变少，但主体不会糊成一团。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <b>旅语 Lvyu · 开口，就是风景。</b>
+    <span>设计源 <code>design/assets/illustrations/guide-04-ayou.svg</code> · 运行时 <code>assets/images/travel/guide-04-ayou.png</code> · 完整说明见 <code>design/v0910/guide-04-ayou-redesign.md</code></span>
+  </footer>
+</main>
+</body>
+</html>

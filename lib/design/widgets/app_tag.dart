@@ -45,17 +45,19 @@ class AppTag extends StatelessWidget {
         border = null;
         break;
       case AppTagTone.clay:
-        bg = fade(p.clay, 0.12);
+        // 彩色薄底先与 p.surface 混成不透明色，再交给容器绘制：无论标签落在
+        // 画布、浮层还是 surfaceMuted 面板上，前景对比度都不随父底色波动。
+        bg = Color.alphaBlend(fade(p.clay, 0.12), p.surface);
         fg = p.clay;
         border = null;
         break;
       case AppTagTone.success:
-        bg = fade(p.success, 0.12);
+        bg = Color.alphaBlend(fade(p.success, 0.12), p.surface);
         fg = p.success;
         border = null;
         break;
       case AppTagTone.danger:
-        bg = fade(p.danger, 0.10);
+        bg = Color.alphaBlend(fade(p.danger, 0.10), p.surface);
         fg = p.danger;
         border = null;
         break;

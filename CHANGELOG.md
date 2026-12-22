@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.9.10 — 南洋汽水主题与阿游新图标（2026-12-23）
+
+- **第四站插画焕新**：`assets/images/travel/guide-04-ayou.png` 由低细节写实人像改为「会回话的草帽气泡」——阿游的金色草帽戴在深玉色对话气泡上，三个奶白回话点，帽带添娘惹玫红与第一站的大红花；底色回到前三站共用的暖砂 `#F1E3C9`，与深玉、姜黄、珊瑚、玫红同属一套手帖家族色。480×360 RGBA，透明圆角，首页／「我的 → 关于 → 初用指引」仍按 58×46 圆角显示；矢量源 `design/assets/illustrations/guide-04-ayou.svg` 与设计副本同步，旧版归档于 `design/v0910/archive/`。
+- **新增「南洋汽水 / Nanyang fizz / Soda Nanyang」四款主题**：`mango` 芒果汽水、`telang` 蝶豆紫蓝、`pandan` 斑兰薄荷、`naga` 火龙粉紫；每款都提供完整亮／暗 `AppPalette` 与 `ColorScheme`：亮色为高饱和彩色纸面配深饱和主行动，暗色为深彩色表面配霓虹主色。原有 4 套经典主题的 id 与色值保持不变，`santai` 仍为默认；主题与 `lvyu.settings.v1.themePreset` 原字段持久化，无需迁移，未知 id 回退 `santai`。
+- **8 套主题分组选择**：`AppThemeCollection.heritage/fizz`、`AppThemePresets.inCollection/byId`、`theme.group.*` 与 `theme.preset.{mango,telang,pandan,naga}` 三语名称；`ThemePresetPicker` 按「手帖经典」「南洋汽水」分组，宽屏四列、窄屏两列，每卡 ≥44 触控区、键盘可聚焦、选中语义完整。设置页和「我的 → 外观」共用；矮屏面板改为 `isScrollControlled` + `SingleChildScrollView`，保证第二组八卡可滚动不被挤出屏幕。
+- **对比度修复与证据**：`AppTag` 的 clay/success/danger 薄底改为与 `p.surface` 混合的不透明色，暗色背景不漂移；交接台文化桥徽标与任务页 icon 由 `onAccent` 改 `ink`，修正暗色下强调字太糊。新增完整设计包 `design/v0910/`（设计板、58px 证据、NANYANG_FIZZ 规范、176 个最终 tokens、对比报告与校验脚本）；四款新主题亮暗共 304 项对比检查全部通过，最低 4.53:1。
+- **版本与文案**：`0.9.10+46` / `AppMeta.version=0.9.10`；关于摘要、升级公告标题/导语/四张亮点卡（新图标、四款主题、亮暗色板、小字可读性）、内置 `assets/release_notes/notes.md` 全部更新并同步 `docs/release-notes-v0.9.10.md`。新增 `fizz_theme_test.dart`、`theme_preset_settings_entry_test.dart` 并扩展 `theme_presets_test.dart`、`theme_preset_picker_test.dart`、版本/发布说明/公告测试。`flutter analyze --no-pub --no-fatal-infos` 无问题；`flutter test --no-pub` **622 passed / 1 skipped / 0 failed**；`flutter build web --release --no-pub`、主题 token 校验、304 项对比度检查与真实 Web 界面验收通过。完整说明见 [v0.9.10 发布说明](docs/release-notes-v0.9.10.md)。
+
 ## v0.9.9 — 高亮带路、自定义头像、身份对齐与旧数据迁移（2026-12-22）
 
 - **11 站「高亮 + 箭头 + 说明卡」新手导览**：移除首页首次自动展开的内联四步卡，改为最外层全屏 Overlay：even-odd 磨砂遮罩圈出真实控件矩形、金色高亮边和曲线箭头，说明卡自动避开目标与屏幕边界。自动切换首页、课程、闯关、进度、我的、设置、关于，并处理滚动定位（课程推荐卡整卡入画、懒加载关于区迭代滚到底）。覆盖今日一句、三条主线、四条课程路线、岗位推荐情景课、闯关主卡、双线通关图、进度指标、身份头像、设置齿轮、更新说明与阿游；导览时暂时隐藏阿游、最后揭晓，结束恢复。新增 `GuidedTourStore`（`lvyu.guide.coachmark.v1.seen`，与旧 `lvyu.guide.home.v1.seen` 分开）、自动首开调度（等档案面板/升级公告关闭后）、关于新增「界面导览」重开，并保留原四步图文回顾。三语文案、进度条、上一步/下一步/跳过/关闭、键盘焦点和语义标签；`TourTargets` 锚点仅在真实嵌入页挂载，避免 push 页重复 GlobalKey。

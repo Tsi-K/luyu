@@ -441,3 +441,13 @@ v0.7.0 的旧三轮对话与交班条保留为兼容历史的「交班模式」�
 - **更新说明与公告**：v0.9.9 公告四张要点卡更新为身份对齐、聚光灯导览、自定义头像、阿游位置；内置中文正文见 `assets/release_notes/notes.md`，与 `docs/release-notes-v0.9.9.md` 字节同步。关于保留四步图文回顾并新增聚光灯重开。
 - **身份与迁移边界**：Windows 仅版本化安装器，Android `applicationId=my.lvyu.lvyu`，旧 Android 沙箱无法自动迁入；Windows 首次启动自动迁移旧 `%APPDATA%\Luyu\Luyu` 数据到 `%APPDATA%\Lvyu\Lvyu`，细节见 v0.9.9 发布说明。
 - **视觉证据**：`docs/screenshots/` 与 `design/preview/shots/` 仅保留 24 张 v0.9.9 最终 Web 构建实拍；离线画廊 `design/preview/v099.html`。`design/preview/index.html` 是 v0.9.8 历史蓝图，顶部已明确标注。
+
+---
+
+## 19. v0.9.10：南洋汽水四款主题与第四站「会回话的草帽气泡」
+
+- **第四站图标**：原 `guide-04-ayou.png` 是带完整五官/腮红/发丝的小人像，在 58×46 下细节发糊且冷浅绿底与前三张暖砂静物不一致。新图案用一个金色草帽 + 深玉对话气泡 + 三个奶白回话点构成两个大轮廓，帽带加入玫红与第一站大红花彩蛋，底色回到 `#F1E3C9` 暖砂；去掉写实脸部与碎点，让 58×46 仍清楚。运行时仍是 480×360 RGBA 原路径资源，SVG 源与设计副本同步；设计证据在 `design/v0910/`。
+- **主题体系分为两组**：`AppThemeCollection.heritage`（`santai` 南洋手帖、`terracotta` 暖砂陶土、`indigo` 槟城靛蓝、`rose` 扶桑玫红，id/色值/派生规则不变）与 `fizz`（`mango` 芒果汽水、`telang` 蝶豆紫蓝、`pandan` 斑兰薄荷、`naga` 火龙粉紫）。`AppThemePreset` 增加 `collection`；`AppThemePresets.all` 保持经典在前、汽水在后，`inCollection` 供分组展示，`byId` 校验并回退默认。
+- **汽水色板规则**：亮色为高饱和浅彩纸面 + 深饱和主色按钮/文字 + 少量撞色点睛；暗色为深彩色表面 + 霓虹主色 + 奶白正文。`primary` 同时承担实心按钮底色与文字/图标色，所以每一套的 `onPrimary` 均按 `primary` 对比度选定；正文、次级、弱文字、主色、按压态、强调标签、薄底标签等 38 组亮暗组合全部实测 ≥4.5:1，最低 4.53:1。tokens 与报告在 `design/v0910/themes/`。
+- **选择与持久化**：主题 id 仍存 `lvyu.settings.v1.themePreset`，不新增键；设置页和「我的 → 外观」都使用分组 `ThemePresetPicker`（左列经典/汽水，四列宽屏、两列窄屏、三语名称、≥44 触控区与语义选中）。「我的」主题面板改可滚动，矮屏大字号不会截掉第二组；切换即时生效，8 套全部可持久化往返。
+- **通用可读性修复**：`AppTag` 的 clay/success/danger 薄底先与 `p.surface` 做 `Color.alphaBlend`，避免半透明叠色随父表面变化；handover 的 accentSoft 徽标/图标由 `onAccent` 改 `ink`，亮暗两套都清楚。v0.9.10 不改变默认主题，也不强制已有用户换肤。

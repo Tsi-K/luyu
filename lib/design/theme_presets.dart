@@ -2,11 +2,25 @@ import 'package:flutter/material.dart';
 
 import 'tokens.dart';
 
+/// 配色所属的系列，用于设置页分组展示与设计系统归档。
+///
+/// - [heritage]「手帖经典」：既有的四套大地 / 旅行纸感配色，色值保持不变。
+/// - [fizz]「南洋汽水」：v0.9.10 新增的四套年轻高饱和配色，从南洋街头
+///   汽水与水果取意，用彩色纸底与霓虹暗夜营造明快气氛，不复制任何外部角色。
+enum AppThemeCollection { heritage, fizz }
+
 /// 应用内置的配色预设：每套同时提供亮色与暗景色板。
 ///
-/// 设计原则：明暗的纸面 / 墨色骨架保持不变，只替换「品牌主色 + 暖砂辅助 +
-/// 赤陶强调」三颗色，再按同一套推导规则生成浅底、按压态与描边，
-/// 保证任何一套预设的可读性与对比度都和默认绿松石一致。
+/// 设计原则（[AppThemeCollection.heritage]）：明暗的纸面 / 墨色骨架保持不变，
+/// 只替换「品牌主色 + 暖砂辅助 + 赤陶强调」三颗色，再按同一套推导规则生成
+/// 浅底、按压态与描边，保证任何一套预设的可读性与对比度都和默认绿松石一致。
+///
+/// 设计原则（[AppThemeCollection.fizz]）：直接给出经过实测的整套语义色板。
+/// 高饱和只放在大面积底色、表面与点睛色上；所有预设都遵守同一条可读性契约：
+/// [AppPalette.primary] 既能做实心按钮底色（配 [AppPalette.onPrimary]），
+/// 也能直接做文字 / 图标色（对标 [AppPalette.canvas]、[AppPalette.surface]
+/// 与 [AppPalette.primarySoft]）。因此汽水系列的亮色模式用深而饱和的主色，
+/// 暗色模式用深饱和的彩色底 + 霓虹亮主色，避免亮黄、亮绿小字发虚。
 @immutable
 class AppThemePreset {
   const AppThemePreset({
@@ -14,14 +28,19 @@ class AppThemePreset {
     required this.light,
     required this.dark,
     required this.swatches,
+    this.collection = AppThemeCollection.heritage,
   });
 
   final String id;
   final AppPalette light;
   final AppPalette dark;
 
-  /// 选择器里的三颗预览色：主色 / 辅助色 / 强调色（亮色版）。
+  /// 选择器里的三颗预览色，按「主氛围 / 对比 / 点睛」排列（取自亮色氛围）。
+  /// 只用于预览色点，不参与任何界面着色；实际取色一律走 [light] / [dark]。
   final List<Color> swatches;
+
+  /// 所属系列，决定在选择器里的分组；缺省为经典「手帖」系列。
+  final AppThemeCollection collection;
 
   AppPalette palette(Brightness brightness) =>
       brightness == Brightness.dark ? dark : light;
@@ -33,6 +52,7 @@ class AppThemePresets {
   static const String defaultId = 'santai';
 
   static final List<AppThemePreset> all = <AppThemePreset>[
+    // ---- 手帖经典 · Journal classics（既有四套，色值与推导规则保持不变）----
     const AppThemePreset(
       id: defaultId,
       light: AppPalette.light,
@@ -70,7 +90,58 @@ class AppThemePresets {
       lightClay: const Color(0xFF6E4A78),
       darkClay: const Color(0xFFC7A3D1),
     ),
+
+    // ---- 南洋汽水 · Nanyang Fizz（v0.9.10 新增：明黄 / 紫蓝 / 薄荷 / 粉紫）----
+    const AppThemePreset(
+      id: 'mango',
+      collection: AppThemeCollection.fizz,
+      light: _mangoLight,
+      dark: _mangoDark,
+      swatches: <Color>[
+        Color(0xFFFFC83D),
+        Color(0xFF5B21B6),
+        Color(0xFFF2644A),
+      ],
+    ),
+    const AppThemePreset(
+      id: 'telang',
+      collection: AppThemeCollection.fizz,
+      light: _telangLight,
+      dark: _telangDark,
+      swatches: <Color>[
+        Color(0xFF4C2BD6),
+        Color(0xFFFFC83D),
+        Color(0xFFE23D9A),
+      ],
+    ),
+    const AppThemePreset(
+      id: 'pandan',
+      collection: AppThemeCollection.fizz,
+      light: _pandanLight,
+      dark: _pandanDark,
+      swatches: <Color>[
+        Color(0xFF2ED6A1),
+        Color(0xFFFFD43B),
+        Color(0xFFD63384),
+      ],
+    ),
+    const AppThemePreset(
+      id: 'naga',
+      collection: AppThemeCollection.fizz,
+      light: _nagaLight,
+      dark: _nagaDark,
+      swatches: <Color>[
+        Color(0xFFFF78C8),
+        Color(0xFFFFD447),
+        Color(0xFF5B2ED6),
+      ],
+    ),
   ];
+
+  /// 按系列取预设（经典四套在前，汽水四套在后）。
+  static List<AppThemePreset> inCollection(AppThemeCollection collection) => all
+      .where((AppThemePreset preset) => preset.collection == collection)
+      .toList(growable: false);
 
   /// 按 id 取预设；不认识或为空时回退到默认绿松石。
   static AppThemePreset byId(String? id) {
@@ -162,4 +233,236 @@ class AppThemePresets {
       shadow: base.shadow,
     );
   }
+
+  // -------------------------------------------------------------------------
+  // 南洋汽水 · Nanyang Fizz 色板（显式语义色，不套用 _derive）。
+  //
+  // 命名沿用 [AppPalette] 的字段；亮 / 暗两套互相独立。调色时请同步更新
+  // test/design/fizz_theme_test.dart 的对比度断言，确保每套主题的正文、
+  // 次级 / 弱文本、主色按钮、强调色标签在亮暗两种模式下都达到 WCAG AA。
+  // -------------------------------------------------------------------------
+
+  /// 芒果汽水 · 亮：明黄纸底 + 皇家紫主行动 + 珊瑚汽水橙。
+  static const AppPalette _mangoLight = AppPalette(
+    name: 'mango-fizz-light',
+    brightness: Brightness.light,
+    canvas: Color(0xFFFFF1B8),
+    surface: Color(0xFFFFFCF0),
+    surfaceMuted: Color(0xFFFFE99B),
+    surfaceRaised: Color(0xFFFFFFFA),
+    line: Color(0xFFEBCB6D),
+    lineSoft: Color(0xFFF7E0A0),
+    ink: Color(0xFF2B1B57),
+    inkSecondary: Color(0xFF573C82),
+    inkMuted: Color(0xFF6B4C8F),
+    inkInverse: Color(0xFFFFF9E6),
+    primary: Color(0xFF5B21B6),
+    primaryPressed: Color(0xFF44178F),
+    primarySoft: Color(0xFFFFE79B),
+    onPrimary: Color(0xFFFFFFFF),
+    accent: Color(0xFFF2644A),
+    accentSoft: Color(0xFFFFE6DB),
+    onAccent: Color(0xFF3A110A),
+    clay: Color(0xFF066A60),
+    success: Color(0xFF0A6A4E),
+    warning: Color(0xFF865400),
+    danger: Color(0xFFB12838),
+    shadow: Color(0xFF3B1E7A),
+  );
+
+  /// 芒果汽水 · 暗：茄紫夜色 + 霓虹芒果黄 + 蜜桃珊瑚。
+  static const AppPalette _mangoDark = AppPalette(
+    name: 'mango-fizz-dark',
+    brightness: Brightness.dark,
+    canvas: Color(0xFF26123D),
+    surface: Color(0xFF351B52),
+    surfaceMuted: Color(0xFF422263),
+    surfaceRaised: Color(0xFF48276C),
+    line: Color(0xFF704B99),
+    lineSoft: Color(0xFF57367A),
+    ink: Color(0xFFFFF8E7),
+    inkSecondary: Color(0xFFF0DDFB),
+    inkMuted: Color(0xFFD2B9E6),
+    inkInverse: Color(0xFF2B1245),
+    primary: Color(0xFFFFD43B),
+    primaryPressed: Color(0xFFFFE578),
+    primarySoft: Color(0xFF4E2B70),
+    onPrimary: Color(0xFF2B1800),
+    accent: Color(0xFFFF9678),
+    accentSoft: Color(0xFF5C2B3A),
+    onAccent: Color(0xFF3B0D05),
+    clay: Color(0xFF5CE6C2),
+    success: Color(0xFF7DEBAB),
+    warning: Color(0xFFFFD166),
+    danger: Color(0xFFFF99A7),
+    shadow: Color(0xFF080217),
+  );
+
+  /// 蝶豆紫蓝 · 亮：蝶豆花淡紫色底 + 电光靛紫 + 柠檬黄。
+  static const AppPalette _telangLight = AppPalette(
+    name: 'telang-fizz-light',
+    brightness: Brightness.light,
+    canvas: Color(0xFFEDE8FF),
+    surface: Color(0xFFFCFBFF),
+    surfaceMuted: Color(0xFFDED5FF),
+    surfaceRaised: Color(0xFFFFFFFF),
+    line: Color(0xFFC1B3FA),
+    lineSoft: Color(0xFFD8CEFF),
+    ink: Color(0xFF1B124D),
+    inkSecondary: Color(0xFF443780),
+    inkMuted: Color(0xFF574A95),
+    inkInverse: Color(0xFFF8F5FF),
+    primary: Color(0xFF4C2BD6),
+    primaryPressed: Color(0xFF3A1EB0),
+    primarySoft: Color(0xFFDED4FF),
+    onPrimary: Color(0xFFFFFFFF),
+    accent: Color(0xFFFFC83D),
+    accentSoft: Color(0xFFFFF0BF),
+    onAccent: Color(0xFF2A1B00),
+    clay: Color(0xFFAB1474),
+    success: Color(0xFF076B54),
+    warning: Color(0xFF7A4F00),
+    danger: Color(0xFFAA2144),
+    shadow: Color(0xFF25135F),
+  );
+
+  /// 蝶豆紫蓝 · 暗：午夜靛蓝底 + 柠檬黄霓虹 + 薄荷青。
+  static const AppPalette _telangDark = AppPalette(
+    name: 'telang-fizz-dark',
+    brightness: Brightness.dark,
+    canvas: Color(0xFF130D40),
+    surface: Color(0xFF1D1560),
+    surfaceMuted: Color(0xFF281E78),
+    surfaceRaised: Color(0xFF2D2285),
+    line: Color(0xFF493CB0),
+    lineSoft: Color(0xFF342886),
+    ink: Color(0xFFF8F4FF),
+    inkSecondary: Color(0xFFD9D0FF),
+    inkMuted: Color(0xFFB1A6F2),
+    inkInverse: Color(0xFF1B124D),
+    primary: Color(0xFFFFE04D),
+    primaryPressed: Color(0xFFFFF08A),
+    primarySoft: Color(0xFF3A2A96),
+    onPrimary: Color(0xFF1E134D),
+    accent: Color(0xFF66F2D2),
+    accentSoft: Color(0xFF124A46),
+    onAccent: Color(0xFF05332D),
+    clay: Color(0xFFFF86D0),
+    success: Color(0xFF7BF0B0),
+    warning: Color(0xFFFFD166),
+    danger: Color(0xFFFF92A8),
+    shadow: Color(0xFF06021C),
+  );
+
+  /// 斑兰薄荷 · 亮：薄荷奶绿色底 + 深松绿 + 柠檬黄与莓粉。
+  static const AppPalette _pandanLight = AppPalette(
+    name: 'pandan-fizz-light',
+    brightness: Brightness.light,
+    canvas: Color(0xFFDAFAEA),
+    surface: Color(0xFFF7FFFB),
+    surfaceMuted: Color(0xFFC2F3DD),
+    surfaceRaised: Color(0xFFFDFFFE),
+    line: Color(0xFF91DDBF),
+    lineSoft: Color(0xFFB5ECCF),
+    ink: Color(0xFF072E28),
+    inkSecondary: Color(0xFF1F5249),
+    inkMuted: Color(0xFF2F6C5D),
+    inkInverse: Color(0xFFF0FFF8),
+    primary: Color(0xFF056C5A),
+    primaryPressed: Color(0xFF045244),
+    primarySoft: Color(0xFFB4F1D2),
+    onPrimary: Color(0xFFFFFFFF),
+    accent: Color(0xFFFFD43B),
+    accentSoft: Color(0xFFFFF2BD),
+    onAccent: Color(0xFF332200),
+    clay: Color(0xFFB31960),
+    success: Color(0xFF086E50),
+    warning: Color(0xFF855600),
+    danger: Color(0xFFAE2537),
+    shadow: Color(0xFF063B32),
+  );
+
+  /// 斑兰薄荷 · 暗：深林翡翠底 + 霓虹薄荷 + 柠檬黄与西瓜粉。
+  static const AppPalette _pandanDark = AppPalette(
+    name: 'pandan-fizz-dark',
+    brightness: Brightness.dark,
+    canvas: Color(0xFF062A25),
+    surface: Color(0xFF0D3A32),
+    surfaceMuted: Color(0xFF124A3F),
+    surfaceRaised: Color(0xFF175448),
+    line: Color(0xFF2A7263),
+    lineSoft: Color(0xFF1C564B),
+    ink: Color(0xFFF2FFF9),
+    inkSecondary: Color(0xFFC4F1DF),
+    inkMuted: Color(0xFF9ADCC6),
+    inkInverse: Color(0xFF052A23),
+    primary: Color(0xFF5CF2C6),
+    primaryPressed: Color(0xFF86FFD9),
+    primarySoft: Color(0xFF145245),
+    onPrimary: Color(0xFF032B20),
+    accent: Color(0xFFFFE066),
+    accentSoft: Color(0xFF3D4A22),
+    onAccent: Color(0xFF332400),
+    clay: Color(0xFFFFC2DA),
+    success: Color(0xFF86F0A8),
+    warning: Color(0xFFFFD166),
+    danger: Color(0xFFFFC4CC),
+    shadow: Color(0xFF021713),
+  );
+
+  /// 火龙粉紫 · 亮：火龙果粉底 + 玫紫主行动 + 明黄与电光紫。
+  static const AppPalette _nagaLight = AppPalette(
+    name: 'naga-fizz-light',
+    brightness: Brightness.light,
+    canvas: Color(0xFFFFE4F1),
+    surface: Color(0xFFFFF9FC),
+    surfaceMuted: Color(0xFFFFD0E8),
+    surfaceRaised: Color(0xFFFFFCFE),
+    line: Color(0xFFF2A0CC),
+    lineSoft: Color(0xFFFBC4DE),
+    ink: Color(0xFF34113D),
+    inkSecondary: Color(0xFF65305F),
+    inkMuted: Color(0xFF7C3F73),
+    inkInverse: Color(0xFFFFF5FB),
+    primary: Color(0xFFA81B79),
+    primaryPressed: Color(0xFF871060),
+    primarySoft: Color(0xFFFFC2E0),
+    onPrimary: Color(0xFFFFFFFF),
+    accent: Color(0xFFFFD447),
+    accentSoft: Color(0xFFFFF2BE),
+    onAccent: Color(0xFF3A2400),
+    clay: Color(0xFF5B2ED6),
+    success: Color(0xFF076B52),
+    warning: Color(0xFF804F00),
+    danger: Color(0xFFB0223A),
+    shadow: Color(0xFF4A103A),
+  );
+
+  /// 火龙粉紫 · 暗：茄紫酒夜色底 + 霓虹玫粉 + 明黄与长春花紫。
+  static const AppPalette _nagaDark = AppPalette(
+    name: 'naga-fizz-dark',
+    brightness: Brightness.dark,
+    canvas: Color(0xFF241033),
+    surface: Color(0xFF341848),
+    surfaceMuted: Color(0xFF421F5E),
+    surfaceRaised: Color(0xFF49246A),
+    line: Color(0xFF6E3C95),
+    lineSoft: Color(0xFF563178),
+    ink: Color(0xFFFFF2FC),
+    inkSecondary: Color(0xFFF1CDEA),
+    inkMuted: Color(0xFFD4A9D5),
+    inkInverse: Color(0xFF2D0D3C),
+    primary: Color(0xFFFF7AD9),
+    primaryPressed: Color(0xFFFFA0E3),
+    primarySoft: Color(0xFF5A2068),
+    onPrimary: Color(0xFF380027),
+    accent: Color(0xFFFFE066),
+    accentSoft: Color(0xFF4D2B3A),
+    onAccent: Color(0xFF332400),
+    clay: Color(0xFFBDA8FF),
+    success: Color(0xFF7BF0B0),
+    warning: Color(0xFFFFD166),
+    danger: Color(0xFFFF92A8),
+    shadow: Color(0xFF080214),
+  );
 }

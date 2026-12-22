@@ -1,4 +1,4 @@
-# 旅语 Lvyu · 设计资料：v0.9.8 「南洋手帖」蓝图与 v0.9.9 当前界面截图
+# 旅语 Lvyu · 设计资料：v0.9.8「南洋手帖」蓝图、v0.9.9 历史截图与 v0.9.10 南洋汽水 / 新图标
 
 > **主题**：马来西亚文旅中文学习 —— 一眼认出，愿意靠近。
 > **方向**：*南洋手帖 · Jalan-Jalan Lvyu*。把 v0.9.7 已有的纸感编辑风格，推进为可触摸的马来西亚日常：暖砂纸、海峡玉、姜黄与娘惹玫红；五脚基骑楼、百叶窗、Kisi 花砖、大红花、咖啡店圆桌与邮戳明信片。
@@ -6,19 +6,27 @@
 >
 > **最终状态（2026-12-22 发布前复核）**：新明暗 AppPalette、默认 swatches、TravelPalette、四张会客插画、1440 版关于封面、1120 版升级公告头图、Windows / Web / Android 品牌图标、应用内新方印 BrandMark、后台更新胶囊避让与断点续传文案均已接入。发布前审核将升级公告改为本版 v0.9.8 四项真实更新（更名、首用指引、南洋手帖、后台下载），完整说明入口移到「我的 → 关于」，并为后台任务补上旧版清理与 Windows 恢复校验。**设计稿是概念蓝图，最终上线形态和差异见 [`FINAL_DESIGN_NOTES_V098.md`](FINAL_DESIGN_NOTES_V098.md)**；关于以「我的」内关于卡呈现，不是独立长页。以源码与 [v0.9.8 发布说明](../docs/release-notes-v0.9.8.md) 为准。
 >
-> **v0.9.9 当前状态（2026-12-22）**：界面已升级为 11 站「高亮 + 箭头 + 说明卡」聚光灯导览，首页旧内联四步卡不再自动展开；「我的 → 关于」仍保留四步图文回顾并可重开新导览。头像支持 8 个预设与本机照片（256px JPEG、只存本机），阿游默认在左下角小字上方；Windows 旧数据自动迁入 Lvyu，Android `applicationId` 对齐为 `my.lvyu.lvyu`。**本文与 `preview/index.html` 是 v0.9.8 设计蓝图的历史记录；当前实际界面、行为与迁移边界以 [v0.9.9 发布说明](../docs/release-notes-v0.9.9.md) 和 [v0.9.9 真实截图](preview/v099.html) 为准。**
+> **v0.9.9 历史状态（2026-12-22）**：界面已升级为 11 站「高亮 + 箭头 + 说明卡」聚光灯导览，首页旧内联四步卡不再自动展开；「我的 → 关于」仍保留四步图文回顾并可重开新导览。头像支持 8 个预设与本机照片（256px JPEG、只存本机），阿游默认在左下角小字上方；Windows 旧数据自动迁入 Lvyu，Android `applicationId` 对齐为 `my.lvyu.lvyu`。**本文与 `preview/index.html` 是 v0.9.8 设计蓝图的历史记录；当前实际界面、行为与迁移边界以 [v0.9.9 发布说明](../docs/release-notes-v0.9.9.md) 和 [v0.9.9 真实截图](preview/v099.html) 为准。**
 
-![旅语 Lvyu v0.9.9 当前界面：11 站聚光灯导览以金色圆角高亮今日一句，并以箭头连接说明卡](preview/shots/v099-tour-home.png)
+> **v0.9.10 当前状态（2026-12-23）**：新增「南洋汽水」四款主题 `mango` 芒果汽水、`telang` 蝶豆紫蓝、`pandan` 斑兰薄荷、`naga` 火龙粉紫（各含亮 / 暗完整色板，与 4 套「手帖经典」共 8 套，设置页与「我的」分组切换，304 项对比检查全部通过，最低 4.53:1）；首页 / 关于共用的第四站插画换为「会回话的草帽气泡」——金色草帽戴在深玉对话气泡上，暖砂底与前三站同族，58×46 仍清楚；同时修正暗色薄底标签与交接台强调字对比度。新图标与南洋汽水概念板、最终 tokens、设计说明全部集中在 [`design/v0910/`](v0910/README.md)；上线实际截图见 `docs/screenshots/v0910-*.png` 与 `preview/shots/v0910-*.png`（v099-* 保留为 v0.9.9 历史界面）。
+
+![旅语 Lvyu v0.9.10 当前界面：芒果汽水浅色主题的首页，彩色纸面配皇家紫今日开口一句](preview/shots/v0910-home-fizz-mango.png)
+
+![旅语 Lvyu v0.9.10 设置页：八套主题按手帖经典与南洋汽水分组，全部可切换](preview/shots/v0910-settings-themes.png)
+
+![旅语 Lvyu v0.9.10 第四站实际运行界面：新的草帽对话气泡插画在 58×46 清晰显示](preview/shots/v0910-guide-04-runtime.png)
 
 ## 30 秒看懂
 
 | 用户问题 | 设计回答 | 在哪里看 |
 | --- | --- | --- |
+| **v0.9.10 新主题有哪些？** | **当前**：四款南洋汽水——芒果汽水（明黄纸面 + 皇家紫）、蝶豆紫蓝（薰衣草纸 + 电光紫）、斑兰薄荷（薄荷冰沙 + 深松绿）、火龙粉紫（奶昔粉 + 深玫紫）；亮暗各一套，全部可读可切换 | `preview/shots/v0910-settings-themes.png`、`v0910-settings-mango.png`、`v0910-home-fizz-{mango,telang,pandan,naga}.png`、`v0910-home-fizz-telang-dark.png`、[`v0910/themes/NANYANG_FIZZ.md`](v0910/themes/NANYANG_FIZZ.md) |
+| **第四站图标改成了什么？** | **当前**：金色草帽 × 深玉对话气泡 × 三个奶白回话点，帽带藏娘惹玫红与第一站大红花；暖砂底与前三站同族，去掉写实五官，58×46 只读两个大轮廓 | `preview/shots/v0910-guide-04-runtime.png`、`v0910-about.png`、[`v0910/preview/guide-04-ayou-board.png`](v0910/preview/guide-04-ayou-board.png)、[设计说明](v0910/guide-04-ayou-redesign.md) |
 | 一眼认出这是马来西亚的吗？ | 新方印 + 「马来西亚文旅中文」+ 暖砂/娘惹南洋色板 + 原创骑楼街景封面；不是只有双子塔或热带叶子 | `preview/shots/v099-home.png`、`assets/illustrations/about-cover.svg` |
-| 第一次打开，我该从哪里开始？ | **v0.9.9 当前**：11 站高亮 + 箭头 + 说明卡导览，自动切到首页、课程、闯关、进度、我的、设置、关于与阿游；可跳过重看。v0.9.8 首页内联四步卡是历史方案 | `preview/shots/v099-tour-home.png`、`v099-tour-courses.png`、`v099-tour-ayou.png` |
-| 它和专业学习有什么关系？ | 关于页写成一本手册的「版权页」：使命、三件坚持、动态内容数字、版本入口；语气尊重成年从业者 | `preview/shots/v099-about.png`、`v099-tour-about.png` |
-| 头像可以换成自己的吗？阿游在哪里？ | **v0.9.9 当前**：8 个预设 + 本机照片（居中裁成 256px 圆形 JPEG，不上传）；修复编辑徽标被圆裁成半圆。阿游默认在左侧栏小字上方，手机在底栏上方左侧，不遮挡标语与提示；仍可拖动 | `preview/shots/v099-avatar-picker.png`、`v099-profile-custom-avatar.png`、`v099-home.png` |
-| 老用户升级后怎么知道变了什么？ | **v0.9.9 当前**：首次打开公告四项更新（身份对齐、聚光灯导览、自定义头像、阿游位置），完整中文说明在「我的 → 关于」；历史设计为明信片式公告 | `preview/shots/v099-whats-new.png`、`v099-about.png` |
+| 第一次打开，我该从哪里开始？ | **v0.9.9 起，v0.9.10 延续**：11 站高亮 + 箭头 + 说明卡导览，自动切到首页、课程、闯关、进度、我的、设置、关于与阿游；可跳过重看。v0.9.8 首页内联四步卡是历史方案 | `preview/shots/v099-tour-home.png`、`v099-tour-courses.png`、`v099-tour-ayou.png` |
+| 它和专业学习有什么关系？ | 关于页写成一本手册的「版权页」：使命、三件坚持、动态内容数字、版本入口；语气尊重成年从业者 | `preview/shots/v0910-about.png`、`v099-tour-about.png`（v0.9.9 历史） |
+| 头像可以换成自己的吗？阿游在哪里？ | **v0.9.9 起，v0.9.10 延续**：8 个预设 + 本机照片（居中裁成 256px 圆形 JPEG，不上传）；修复编辑徽标被圆裁成半圆。阿游默认在左侧栏小字上方，手机在底栏上方左侧，不遮挡标语与提示；仍可拖动 | `preview/shots/v099-avatar-picker.png`、`v099-profile-custom-avatar.png`、`v099-home.png` |
+| 老用户升级后怎么知道变了什么？ | **v0.9.10 当前**：旧版用户首开公告四项更新（第四站新图标、四款南洋汽水主题、亮暗色板、小字与标签可读性），「关于 → 更新说明」内置 v0.9.10 中文全文；v0.9.9 的公告为历史 | [`v0910-upgrade-dialog.png`](preview/shots/v0910-upgrade-dialog.png)、[`v0910-upgrade-dialog-bottom.png`](preview/shots/v0910-upgrade-dialog-bottom.png)、[`v0910-whats-new.png`](preview/shots/v0910-whats-new.png)、[`v0910-about.png`](preview/shots/v0910-about.png) |
 | 下载更新时我不敢离开页面怎么办？ | 后台下载、可暂停/继续、启动恢复；全局胶囊 8 个状态 + 检查更新面板；先安抚、再定位、给下一步 | `integration/UPDATE_UI_SPEC_V098.md`、[v0.9.9 发布说明](../docs/release-notes-v0.9.9.md) |
 | 设计能直接落地吗？ | 121 个三语字符串键（zh/en/ms）、亮暗 token 实测对比、SVG + PNG 多尺寸、接入清单与测试建议 | 下方索引 |
 
@@ -45,7 +53,7 @@ design/
 │  └─ illustrations/                 guide-01…04 四张小插画、about-cover、whats-new-hero 的 SVG + PNG
 ├─ preview/
 │  ├─ index.html                     可离线打开的 v0.9.8 完整设计蓝图（历史，不是当前录屏）
-│  ├─ v099.html                       v0.9.9 当前真实界面截图索引（浏览器可离线查看）
+│  ├─ v099.html                       v0.9.9 历史真实界面截图索引（浏览器可离线查看）
 │  └─ shots/                          v0.9.9 真实 Web 构建截图 24 张（1280×800）：新手导览 11 站、首页/课程/闯关/进度/我的/设置/关于、头像选择器与发布说明
 ├─ integration/
 │  ├─ INTEGRATION_CHECKLIST_V098.md  按优先级的接入步骤、素材落位、状态/测试建议、最小路径
@@ -88,7 +96,7 @@ python design/tools/validate_design.py
 - `strings_v098.kStrings.json` 每键恰好三语非空、占位符三语一致、关键 key 齐全；
 - 必要 SVG/PNG 资产存在。
 
-本包交付前已运行，见最终报告。PNG 导出由 SVG 光栅化得到（RGBA）；设计稿 HTML 曾在 Chromium 中验证首用卡交互。`preview/shots/` 中旧的 v0.9.8 设计稿和集成截图已全部替换为 v0.9.9 当前真实 Web 构建截图。
+本包交付前已运行，见最终报告。PNG 导出由 SVG 光栅化得到（RGBA）；设计稿 HTML 曾在 Chromium 中验证首用卡交互。`preview/shots/` 中 v099-* 为 v0.9.9 历史真实 Web 构建截图，v0910-* 为 v0.9.10 当前真实 Web 构建截图（见 `docs/screenshots/README.md`）。
 
 ## 接入后的真实状态与边界
 

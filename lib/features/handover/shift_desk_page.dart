@@ -377,13 +377,14 @@ class _DeskHeading extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Icon(Icons.handshake_outlined,
-                          size: 17, color: p.onAccent),
+                      // accentSoft 是浅底语义：前景走 ink，暗色主题下
+                      // onAccent（深色字）会与深色 accentSoft 糊在一起。
+                      Icon(Icons.handshake_outlined, size: 17, color: p.ink),
                       const SizedBox(width: 6),
                       Text(
                         _text(context, '文化桥', 'Culture', 'Budaya'),
                         style: context.tt.labelLarge?.copyWith(
-                          color: p.onAccent,
+                          color: p.ink,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

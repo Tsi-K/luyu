@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-labelledby="title desc">
+  <title id="title">叫阿游：会回话的草帽气泡</title>
+  <desc id="desc">暖砂色圆角小画里，一枚深玉色的对话气泡戴着阿游的金色草帽，帽带是娘惹玫红，别着一朵从第一步飞来的大红花；气泡里三个奶白小点是阿游正在回话。</desc>
+  <defs>
+    <clipPath id="tileClip"><rect width="240" height="180" rx="28"/></clipPath>
+    <clipPath id="crownClip"><path d="M82 69 C82 38 99 25 120 25 C141 25 158 38 158 69 Z"/></clipPath>
+    <linearGradient id="straw" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F3C35A"/>
+      <stop offset="1" stop-color="#DCA137"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#118077"/>
+      <stop offset="1" stop-color="#0A615B"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#tileClip)">
+    <!-- same warm sand tile as stops 01–03 -->
+    <rect width="240" height="180" fill="#F1E3C9"/>
+
+    <!-- morning sun tucked behind the brim, same sun as the other three -->
+    <circle cx="203" cy="39" r="22" fill="#F4C766"/>
+
+    <!-- decorative rhythm: little voice pips on the left, warm wave below right -->
+    <g fill="#0C6B64">
+      <circle cx="25" cy="111" r="4.2"/><circle cx="19" cy="127" r="2.8" opacity="0.72"/><circle cx="25" cy="141" r="2.1" opacity="0.5"/>
+    </g>
+    <path d="M155 163 C163 154 171 154 179 163 C187 172 195 172 203 163 C208 157 214 156 220 160" fill="none" stroke="#B8553A" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- the speech bubble becomes Ayou: a friendly, rounded jade head -->
+    <path d="M78 136 C75 149 68 159 56 168 C75 167 94 158 108 143 Z" fill="#0B6962"/>
+    <rect x="40" y="57" width="162" height="93" rx="38" fill="url(#jade)"/>
+    <rect x="47" y="64" width="148" height="79" rx="31" fill="none" stroke="#FFF7E8" stroke-width="1.8" opacity="0.17"/>
+
+    <!-- three cream "typing" dots: Ayou is always ready to reply -->
+    <g fill="#FFF7E8">
+      <circle cx="93" cy="110" r="5.3"/><circle cx="122" cy="110" r="5.3"/><circle cx="151" cy="110" r="5.3"/>
+    </g>
+
+    <!-- Ayou's straw hat, tilted just enough to feel like a friendly nod -->
+    <g transform="rotate(-4 122 66)">
+      <!-- brim thickness + sunlit top -->
+      <ellipse cx="120" cy="72.5" rx="83" ry="20.5" fill="#AF7524"/>
+      <ellipse cx="120" cy="68.5" rx="83" ry="20.5" fill="#D99A2B"/>
+      <!-- woven brim accents, deliberately coarse enough to survive 58px -->
+      <g fill="none" stroke="#F4C766" stroke-width="2.3" stroke-linecap="round" opacity="0.86">
+        <path d="M48 66 C54 56 77 50 110 49"/>
+        <path d="M65 64 C71 59 77 56 84 55"/>
+        <path d="M171 57 C181 59 189 62 194 67"/>
+      </g>
+      <g fill="none" stroke="#8A5A22" stroke-width="1.8" stroke-linecap="round" opacity="0.5">
+        <path d="M54 76 C60 79 66 80 74 81"/><path d="M183 75 C188 74 192 72 196 69"/>
+      </g>
+      <!-- crown -->
+      <path d="M82 69 C82 38 99 25 120 25 C141 25 158 38 158 69 Z" fill="url(#straw)"/>
+      <!-- soft sunlit facet on the left of the crown -->
+      <path d="M89 64 C89 43 101 31 117 28 C106 36 101 49 100 64 Z" fill="#FBE09A" opacity="0.6"/>
+      <!-- woven crown seam -->
+      <path d="M139 30 C148 38 151 51 151 61" fill="none" stroke="#C4862A" stroke-width="1.7" stroke-linecap="round" opacity="0.58"/>
+      <!-- rose-coral hat band with thin songket-gold piping -->
+      <g clip-path="url(#crownClip)">
+        <path d="M78 51 C96 55 144 55 162 51 L162 69 C144 73 96 73 78 69 Z" fill="#C1494B"/>
+        <path d="M79 54.5 C99 58.5 141 58.5 161 54.5" fill="none" stroke="#F6D58C" stroke-width="1.7" opacity="0.92"/>
+        <path d="M79 65.5 C99 69.3 141 69.3 161 65.5" fill="none" stroke="#F6D58C" stroke-width="1.3" opacity="0.62"/>
+        <!-- tiny woven diamonds on the ribbon -->
+        <g fill="#F6D58C" opacity="0.88">
+          <path d="M98 58 l3 2.6 -3 2.6 -3 -2.6 Z"/><path d="M119 59 l3 2.6 -3 2.6 -3 -2.6 Z"/><path d="M140 58 l3 2.6 -3 2.6 -3 -2.6 Z"/>
+        </g>
+      </g>
+      <!-- fine crown-to-brim groove for depth -->
+      <path d="M80 69 C100 73 140 73 160 69" fill="none" stroke="#9A6320" stroke-width="1.8" opacity="0.62" stroke-linecap="round"/>
+      <!-- a small Bunga Raya, the flower from stop 01, now tucked in Ayou's band -->
+      <g transform="translate(151 60) rotate(12)">
+        <g fill="#E8755B" stroke="#A53A35" stroke-width="0.9" stroke-linejoin="round">
+          <ellipse rx="4.7" ry="6.3" cy="-5.2"/>
+          <ellipse rx="4.7" ry="6.3" cy="-5.2" transform="rotate(72)"/>
+          <ellipse rx="4.7" ry="6.3" cy="-5.2" transform="rotate(144)"/>
+          <ellipse rx="4.7" ry="6.3" cy="-5.2" transform="rotate(216)"/>
+          <ellipse rx="4.7" ry="6.3" cy="-5.2" transform="rotate(288)"/>
+        </g>
+        <circle r="3.5" fill="#F8CE6B"/>
+        <circle cx="-0.9" cy="-0.9" r="1.1" fill="#FFF7E8" opacity="0.82"/>
+      </g>
+    </g>
+
+    <!-- one quiet golden twinkle above the brim: the little lift you feel when someone answers -->
+    <path d="M33 30 C34.8 37.2 37.8 40.2 45 42 C37.8 43.8 34.8 46.8 33 54 C31.2 46.8 28.2 43.8 21 42 C28.2 40.2 31.2 37.2 33 30 Z" fill="#D99A2B"/>
+  </g>
+</svg>

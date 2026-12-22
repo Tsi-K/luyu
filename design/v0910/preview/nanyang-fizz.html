@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅语 Lvyu · v0.9.10 · 南洋汽水 Nanyang Fizz 主题概念</title>
+<style>
+  @font-face{font-family:"LvyuSerif";src:url("../../../assets/fonts/NotoSerifSC-SemiBold.ttf") format("truetype");font-weight:600;}
+  @font-face{font-family:"LvyuSans";src:url("../../../assets/fonts/NotoSansSC-Regular.ttf") format("truetype");font-weight:400;}
+  @font-face{font-family:"LvyuSans";src:url("../../../assets/fonts/NotoSansSC-SemiBold.ttf") format("truetype");font-weight:600;}
+  @font-face{font-family:"LvyuInter";src:url("../../../assets/fonts/Inter-SemiBold.ttf") format("truetype");font-weight:600;}
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:#F7F1E6;color:#1B2422;font-family:"LvyuSans","Microsoft YaHei",sans-serif;}
+  body{width:1440px;}
+  .sheet{width:1440px;padding:0 72px 44px;overflow:hidden;background:
+    radial-gradient(760px 380px at 100% 0%,rgba(255,213,118,.26),transparent 70%),
+    radial-gradient(680px 420px at 0% 22%,rgba(12,107,100,.08),transparent 70%),
+    #F7F1E6;}
+  .masthead{display:flex;align-items:center;gap:16px;height:98px;border-bottom:1px solid #DFD2BE;}
+  .masthead img{width:42px;height:42px;border-radius:12px;display:block;}
+  .wordmark{display:flex;flex-direction:column;line-height:1.2;}
+  .wordmark b{font-family:"LvyuSerif";font-size:23px;font-weight:600;letter-spacing:1px;}
+  .wordmark span{font-size:12px;color:#5E6D69;letter-spacing:2px;margin-top:4px;}
+  .masthead .rule{width:1px;height:32px;background:#DFD2BE;margin:0 8px;}
+  .masthead .series{font-size:14px;color:#455350;letter-spacing:1px;font-weight:600;}
+  .masthead .spacer{flex:1;}
+  .ver{font-family:"LvyuInter",sans-serif;font-size:12.5px;letter-spacing:1.4px;color:#0C6B64;background:#E1F0E8;border:1px solid #BEDDD0;border-radius:999px;padding:8px 16px;}
+  /* ---------- hero ---------- */
+  .series-hero{position:relative;margin-top:30px;height:356px;border-radius:34px;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:0 64px;color:#FFF7EC;
+    background:radial-gradient(560px 300px at 88% 18%,rgba(255,122,217,.18),transparent 68%),radial-gradient(400px 240px at 72% 100%,rgba(92,242,198,.15),transparent 70%),linear-gradient(124deg,#10231F 0%,#14362F 52%,#102F31 100%);
+    box-shadow:0 24px 48px -28px rgba(9,38,33,.68);}
+  .series-hero::before{content:"";position:absolute;inset:0;opacity:.45;background-image:radial-gradient(rgba(255,247,236,.25) 1.1px,transparent 1.4px);background-size:26px 26px;mask-image:linear-gradient(100deg,transparent 12%,#000 72%);}
+  .hero-copy{position:relative;z-index:2;max-width:760px;}
+  .hero-eyebrow{font-family:"LvyuInter",sans-serif;font-size:12px;letter-spacing:2.6px;font-weight:600;color:#F6D58C;display:flex;align-items:center;gap:12px;}
+  .hero-eyebrow i{display:inline-block;width:28px;height:1px;background:#F6D58C;opacity:.75;}
+  .series-hero h1{font-family:"LvyuSerif";font-weight:600;font-size:76px;line-height:1.16;letter-spacing:3px;margin:11px 0 3px;color:#FFF9EE;}
+  .hero-latin{font-family:"LvyuInter",sans-serif;font-size:12px;letter-spacing:4px;color:#FFE08A;margin:0;font-weight:600;}
+  .hero-lead{font-size:16.5px;line-height:1.85;color:rgba(255,247,232,.82);margin:13px 0 0;max-width:710px;letter-spacing:.2px;}
+  .hero-tags{display:flex;gap:9px;margin-top:17px;}
+  .hero-tags span{font-size:12px;letter-spacing:.4px;padding:6px 12px;border-radius:999px;border:1px solid rgba(246,213,140,.30);background:rgba(0,0,0,.14);color:#F6D58C;}
+  .hero-art{position:relative;width:396px;height:290px;flex:none;z-index:2;}
+  .fizz{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:50%;font-family:"LvyuSerif";font-weight:600;letter-spacing:1.5px;box-shadow:inset -12px -16px 24px rgba(0,0,0,.12),0 18px 30px -14px rgba(0,0,0,.35);}
+  .fizz::before{content:"";position:absolute;left:17%;top:13%;width:22%;height:13%;border-radius:50%;background:rgba(255,255,255,.38);transform:rotate(-28deg);filter:blur(.3px);}
+  .fizz.mango-c{width:152px;height:152px;left:0;top:22px;background:radial-gradient(circle at 30% 24%,#FFE578,#FFD23F 56%,#FFB01F);color:#3B2000;transform:rotate(-8deg);font-size:24px;}
+  .fizz.telang-c{width:132px;height:132px;left:204px;top:2px;background:radial-gradient(circle at 28% 22%,#7D66FF,#4C2BD6 56%,#3A1EB0);color:#FFF9EE;transform:rotate(7deg);font-size:22px;}
+  .fizz.pandan-c{width:142px;height:142px;left:110px;top:130px;background:radial-gradient(circle at 28% 22%,#9BFFE0,#5CF2C6 55%,#1DCBA3);color:#032B22;transform:rotate(4deg);font-size:23px;}
+  .fizz.naga-c{width:156px;height:156px;left:250px;top:124px;background:radial-gradient(circle at 28% 22%,#FFA7E6,#FF7AD9 55%,#E954B7);color:#380027;transform:rotate(-7deg);font-size:25px;}
+  .hero-art .spark{position:absolute;color:#FFF7EC;font-family:"LvyuInter";font-weight:600;opacity:.8;}
+  .hero-art .s1{left:162px;top:48px;font-size:18px;color:#FFE066;transform:rotate(12deg);}
+  .hero-art .s2{left:366px;top:96px;font-size:13px;color:#FFE066;}
+  .hero-art .s3{left:62px;top:194px;font-size:15px;color:#FFD43B;}
+  .hero-art .s4{left:334px;top:84px;width:8px;height:8px;border-radius:50%;background:#5CF2C6;opacity:1;}
+  .hero-art .s5{left:330px;top:22px;width:14px;height:14px;border-radius:50%;border:2px solid #FF9678;opacity:.85;}
+  .hero-art .s6{left:26px;top:94px;width:11px;height:11px;border-radius:50%;background:#FFD43B;opacity:.9;}
+  /* ---------- lineup heading ---------- */
+  .lineup{display:flex;align-items:flex-end;justify-content:space-between;margin:38px 2px 20px;}
+  .lineup h2{font-family:"LvyuSerif";font-size:32px;font-weight:600;letter-spacing:.5px;line-height:1.3;margin:0;color:#142924;}
+  .lineup h2 small{font-family:"LvyuInter";font-size:12px;letter-spacing:2px;color:#0C6B64;margin-right:14px;vertical-align:3px;font-weight:600;}
+  .lineup p{margin:0 0 4px;font-size:13px;color:#5E6D69;letter-spacing:.4px;}
+  /* ---------- final implemented palettes: light on .flavor, dark inside .mini.dark ---------- */
+  .t-telang{--canvas:#EDE8FF;--surface:#FCFBFF;--surfaceMuted:#DED5FF;--surfaceRaised:#FFFFFF;--line:#C1B3FA;--lineSoft:#D8CEFF;--ink:#1B124D;--inkSecondary:#443780;--inkMuted:#574A95;--primary:#4C2BD6;--primaryPressed:#3A1EB0;--primarySoft:#DED4FF;--onPrimary:#FFFFFF;--accent:#FFC83D;--accentSoft:#FFF0BF;--onAccent:#2A1B00;--clay:#AB1474;}
+  .t-telang .dark{--canvas:#130D40;--surface:#1D1560;--surfaceMuted:#281E78;--surfaceRaised:#2D2285;--line:#493CB0;--lineSoft:#342886;--ink:#F8F4FF;--inkSecondary:#D9D0FF;--inkMuted:#B1A6F2;--primary:#FFE04D;--primaryPressed:#FFF08A;--primarySoft:#3A2A96;--onPrimary:#1E134D;--accent:#66F2D2;--accentSoft:#124A46;--onAccent:#05332D;--clay:#FF86D0;}
+  .t-mango{--canvas:#FFF1B8;--surface:#FFFCF0;--surfaceMuted:#FFE99B;--surfaceRaised:#FFFFFA;--line:#EBCB6D;--lineSoft:#F7E0A0;--ink:#2B1B57;--inkSecondary:#573C82;--inkMuted:#6B4C8F;--primary:#5B21B6;--primaryPressed:#44178F;--primarySoft:#FFE79B;--onPrimary:#FFFFFF;--accent:#F2644A;--accentSoft:#FFE6DB;--onAccent:#3A110A;--clay:#066A60;}
+  .t-mango .dark{--canvas:#26123D;--surface:#351B52;--surfaceMuted:#422263;--surfaceRaised:#48276C;--line:#704B99;--lineSoft:#57367A;--ink:#FFF8E7;--inkSecondary:#F0DDFB;--inkMuted:#D2B9E6;--primary:#FFD43B;--primaryPressed:#FFE578;--primarySoft:#4E2B70;--onPrimary:#2B1800;--accent:#FF9678;--accentSoft:#5C2B3A;--onAccent:#3B0D05;--clay:#5CE6C2;}
+  .t-pandan{--canvas:#DAFAEA;--surface:#F7FFFB;--surfaceMuted:#C2F3DD;--surfaceRaised:#FDFFFE;--line:#91DDBF;--lineSoft:#B5ECCF;--ink:#072E28;--inkSecondary:#1F5249;--inkMuted:#2F6C5D;--primary:#056C5A;--primaryPressed:#045244;--primarySoft:#B4F1D2;--onPrimary:#FFFFFF;--accent:#FFD43B;--accentSoft:#FFF2BD;--onAccent:#332200;--clay:#B31960;}
+  .t-pandan .dark{--canvas:#062A25;--surface:#0D3A32;--surfaceMuted:#124A3F;--surfaceRaised:#175448;--line:#2A7263;--lineSoft:#1C564B;--ink:#F2FFF9;--inkSecondary:#C4F1DF;--inkMuted:#9ADCC6;--primary:#5CF2C6;--primaryPressed:#86FFD9;--primarySoft:#145245;--onPrimary:#032B20;--accent:#FFE066;--accentSoft:#3D4A22;--onAccent:#332400;--clay:#FFC2DA;}
+  .t-naga{--canvas:#FFE4F1;--surface:#FFF9FC;--surfaceMuted:#FFD0E8;--surfaceRaised:#FFFCFE;--line:#F2A0CC;--lineSoft:#FBC4DE;--ink:#34113D;--inkSecondary:#65305F;--inkMuted:#7C3F73;--primary:#A81B79;--primaryPressed:#871060;--primarySoft:#FFC2E0;--onPrimary:#FFFFFF;--accent:#FFD447;--accentSoft:#FFF2BE;--onAccent:#3A2400;--clay:#5B2ED6;}
+  .t-naga .dark{--canvas:#241033;--surface:#341848;--surfaceMuted:#421F5E;--surfaceRaised:#49246A;--line:#6E3C95;--lineSoft:#563178;--ink:#FFF2FC;--inkSecondary:#F1CDEA;--inkMuted:#D4A9D5;--primary:#FF7AD9;--primaryPressed:#FFA0E3;--primarySoft:#5A2068;--onPrimary:#380027;--accent:#FFE066;--accentSoft:#4D2B3A;--onAccent:#332400;--clay:#BDA8FF;}
+  /* ---------- flavor panel ---------- */
+  .flavor{position:relative;display:flex;align-items:center;justify-content:space-between;gap:32px;min-height:496px;padding:32px 40px 32px 48px;margin-bottom:24px;border-radius:36px;overflow:hidden;color:var(--ink);background:linear-gradient(124deg,var(--canvas) 0%,var(--surfaceMuted) 100%);border:1px solid var(--line);box-shadow:0 24px 34px -30px rgba(18,39,33,.48);}
+  .flavor::before{content:"";position:absolute;width:390px;height:390px;right:-122px;top:-176px;border-radius:50%;background:var(--accent);opacity:.2;}
+  .flavor::after{content:"";position:absolute;width:260px;height:260px;left:40%;bottom:-168px;border-radius:50%;background:var(--clay);opacity:.09;}
+  .flavor-copy{position:relative;z-index:1;flex:1;min-width:0;max-width:666px;}
+  .flavor-no{display:flex;align-items:center;gap:11px;font-family:"LvyuInter",sans-serif;font-size:12px;letter-spacing:2.1px;font-weight:600;color:var(--primary);}
+  .flavor-no .no{display:inline-flex;align-items:center;justify-content:center;width:31px;height:23px;border-radius:8px;background:var(--primary);color:var(--onPrimary);letter-spacing:.6px;font-size:11px;}
+  .f-title{margin:12px 0 0;display:flex;align-items:baseline;gap:17px;}
+  .f-title h2{font-family:"LvyuSerif";font-size:59px;line-height:1.18;letter-spacing:2px;font-weight:600;margin:0;color:var(--ink);}
+  .f-title .alias{font-size:12.5px;letter-spacing:1px;font-weight:600;color:var(--inkMuted);}
+  .tagline{font-family:"LvyuSerif";font-size:24px;line-height:1.64;letter-spacing:.6px;font-weight:600;color:var(--ink);margin:11px 0 0;max-width:610px;}
+  .moods{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px;}
+  .moods span{font-size:12.5px;letter-spacing:.3px;font-weight:600;color:var(--primary);background:var(--primarySoft);border-radius:999px;padding:6px 12px;}
+  .vibe{margin:15px 0 0;font-size:13.5px;line-height:1.78;color:var(--inkSecondary);max-width:620px;letter-spacing:.15px;}
+  .vibe b{font-weight:600;color:var(--ink);}
+  .palette{display:flex;gap:9px;margin-top:17px;flex-wrap:wrap;}
+  .swatch{display:flex;align-items:center;gap:9px;padding:7px 12px 7px 8px;background:var(--surface);border:1px solid var(--lineSoft);border-radius:13px;min-width:152px;}
+  .swatch i{display:block;width:31px;height:31px;border-radius:10px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07);}
+  .swatch div{display:flex;flex-direction:column;line-height:1.25;}
+  .swatch small{font-size:11px;color:var(--inkSecondary);letter-spacing:.2px;font-weight:400;}
+  .swatch b{font-family:"LvyuInter",sans-serif;font-size:11.3px;letter-spacing:.35px;font-weight:600;color:var(--ink);margin-top:2px;}
+  /* ---------- mini app previews ---------- */
+  .pair{position:relative;z-index:1;display:flex;gap:19px;flex:none;}
+  .mini-col{display:flex;flex-direction:column;align-items:center;gap:9px;}
+  .mini-label{font-family:"LvyuInter",sans-serif;font-size:10.5px;font-weight:600;letter-spacing:1.5px;color:var(--inkSecondary);display:flex;align-items:center;gap:6px;align-self:flex-start;margin-left:5px;}
+  .mini-label i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--primary);}
+  .mini{position:relative;width:237px;border-radius:28px;background:var(--canvas);color:var(--ink);padding:17px 16px 14px;border:1.5px solid var(--line);overflow:hidden;box-shadow:0 24px 34px -20px rgba(28,25,42,.36);}
+  .mini.dark{box-shadow:0 26px 36px -18px rgba(8,5,25,.56);}
+  .mini::before{content:"";position:absolute;width:154px;height:154px;right:-76px;top:-82px;border-radius:50%;background:var(--accent);opacity:.18;}
+  .mini>*{position:relative;z-index:1;}
+  .m-top{display:flex;align-items:center;justify-content:space-between;height:31px;}
+  .m-brand{display:flex;align-items:center;gap:8px;}
+  .m-mark{display:flex;align-items:center;justify-content:center;width:29px;height:29px;border-radius:10px;background:var(--primary);color:var(--onPrimary);font-family:"LvyuSerif";font-size:15px;font-weight:600;}
+  .m-brand b{display:block;font-family:"LvyuSerif";font-size:16px;line-height:1.12;font-weight:600;color:var(--ink);letter-spacing:.5px;}
+  .m-brand small{display:block;font-family:"LvyuInter",sans-serif;font-size:8.5px;letter-spacing:.6px;color:var(--inkMuted);margin-top:2px;}
+  .m-avatar{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--primarySoft);color:var(--primary);font-family:"LvyuSerif";font-size:12px;font-weight:600;}
+  .m-hello{font-family:"LvyuSerif";font-size:19px;line-height:1.45;letter-spacing:.2px;font-weight:600;color:var(--ink);margin-top:14px;}
+  .m-sub{font-size:10.2px;line-height:1.5;letter-spacing:.35px;color:var(--inkMuted);margin-top:2px;}
+  .m-hero{position:relative;overflow:hidden;margin-top:12px;border-radius:20px;padding:13px 14px 12px;background:var(--primary);color:var(--onPrimary);}
+  .m-sun{position:absolute;right:-14px;top:-18px;width:70px;height:70px;border-radius:50%;background:var(--accent);opacity:.95;}
+  .m-ring{position:absolute;right:20px;top:50px;width:22px;height:22px;border-radius:50%;border:2px solid var(--onPrimary);opacity:.24;}
+  .m-hero small{display:block;font-size:9.8px;line-height:1.5;letter-spacing:1px;font-weight:600;color:var(--onPrimary);position:relative;}
+  .m-hero strong{display:block;position:relative;font-family:"LvyuSerif";font-size:26px;line-height:1.36;letter-spacing:.7px;font-weight:600;color:var(--onPrimary);margin-top:3px;}
+  .m-pinyin{display:block;position:relative;font-family:"LvyuInter",sans-serif;font-size:9.8px;letter-spacing:.15px;font-weight:600;color:var(--onPrimary);margin-top:2px;}
+  .m-chip{display:inline-flex;align-items:center;gap:4px;position:relative;margin-top:8px;padding:4px 9px;border-radius:999px;background:var(--accent);color:var(--onAccent);font-size:9.8px;font-weight:600;letter-spacing:.25px;}
+  .m-cta{display:flex;align-items:center;justify-content:space-between;margin-top:10px;height:36px;padding:0 13px 0 14px;border-radius:13px;background:var(--accent);color:var(--onAccent);font-size:12px;font-weight:600;letter-spacing:.25px;}
+  .m-cta span{font-family:"LvyuInter",sans-serif;font-size:13px;}
+  .m-row{display:flex;gap:8px;margin-top:9px;}
+  .m-tile{flex:1.15;display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:13px;background:var(--surface);border:1px solid var(--lineSoft);}
+  .m-tile b{display:block;font-family:"LvyuInter",sans-serif;font-size:17px;line-height:1.1;font-weight:600;color:var(--clay);}
+  .m-tile span{display:block;font-size:9.7px;line-height:1.35;color:var(--inkSecondary);letter-spacing:.1px;}
+  .m-tile span i{font-style:normal;color:var(--inkMuted);}
+  .m-tile.two b{font-size:15px;letter-spacing:-.2px;}
+  .m-side{flex:1;display:flex;align-items:center;padding:8px 10px;border-radius:13px;background:var(--accentSoft);color:var(--ink);font-size:9.8px;font-weight:600;line-height:1.45;letter-spacing:.15px;}
+  .m-nav{display:flex;align-items:center;justify-content:space-between;height:34px;margin-top:10px;padding:4px 6px;border-radius:15px;background:var(--surface);border:1px solid var(--lineSoft);}
+  .m-nav span{font-size:9.7px;line-height:1;font-weight:600;color:var(--inkMuted);padding:6px 7px;border-radius:9px;white-space:nowrap;}
+  .m-nav span.on{background:var(--primarySoft);color:var(--primary);}
+  .foot{margin-top:30px;padding-top:20px;border-top:1px solid #DFD2BE;display:flex;align-items:flex-start;justify-content:space-between;gap:24px;color:#5E6D69;font-size:12.5px;line-height:1.65;letter-spacing:.25px;}
+  .foot b{font-family:"LvyuSerif";font-size:15px;font-weight:600;letter-spacing:.5px;color:#084E49;}
+  .foot code{font-family:"LvyuInter",sans-serif;font-size:11.2px;color:#455350;}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="masthead">
+    <img src="../../assets/logo/png/lvyu-mark-64.png" alt="旅语方印">
+    <div class="wordmark"><b>旅语 Lvyu</b><span>马来西亚文旅中文</span></div>
+    <div class="rule"></div>
+    <div class="series">v0.9.10 设计手记 · 主题概念</div>
+    <div class="spacer"></div>
+    <div class="ver">DESIGN NOTE 02 / COLOR</div>
+  </header>
+
+  <section class="series-hero">
+    <div class="hero-copy">
+      <div class="hero-eyebrow"><i></i>NANYANG FIZZ · 南洋汽水系列</div>
+      <h1>南洋汽水</h1>
+      <p class="hero-latin">FOUR FIZZY COLORS FOR EVERYDAY PRACTICE</p>
+      <p class="hero-lead">四杯来自南洋冰室的颜色，四种打开旅语的心情。给每天认真开口的你，一点下班后的甜、凉，和冒泡的劲儿。</p>
+      <div class="hero-tags"><span>高饱和 · 年轻活泼</span><span>亮 / 暗成对设计</span><span>彩色纸面 + 深色可读骨架</span></div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="fizz mango-c">芒果</div>
+      <div class="fizz telang-c">蝶豆</div>
+      <div class="fizz pandan-c">斑兰</div>
+      <div class="fizz naga-c">火龙</div>
+      <span class="spark s1">✦</span><span class="spark s2">✦</span><span class="spark s3">✦</span><i class="spark s4"></i><i class="spark s5"></i><i class="spark s6"></i>
+    </div>
+  </section>
+
+  <div class="lineup">
+    <h2><small>THE LINEUP / 四款风味</small>同一套南洋日常，四种冒泡的方式</h2>
+    <p>色值已与 UI 设计师最终实现色同步 · 下列界面为概念预览，不是上线截图</p>
+  </div>
+
+  <!-- 01 TELANG -->
+  <section class="flavor t-telang">
+    <div class="flavor-copy">
+      <div class="flavor-no"><span class="no">01</span>BLUE PEA · 蝶豆花黄昏</div>
+      <div class="f-title"><h2>蝶豆紫蓝</h2><span class="alias">Blue pea violet · Ungu bunga telang</span></div>
+      <p class="tagline">挤一滴青柠，黄昏就从蓝变成了紫。</p>
+      <div class="moods"><span>微醺的暮色</span><span>好奇心</span><span>聪明的俏皮</span><span>夜学的专注</span></div>
+      <p class="vibe"><b>亮色</b>是薰衣草牛奶纸面衬深蝶豆紫蓝；<b>暗色</b>一键切进午夜靛紫，让霓虹柠檬黄接管主按钮，薄荷青与亮粉像杯里升起的小圆泡。</p>
+      <div class="palette">
+        <div class="swatch"><i style="background:var(--primary)"></i><div><small>主色 · 蝶豆紫蓝</small><b>#4C2BD6</b></div></div>
+        <div class="swatch"><i style="background:var(--accent)"></i><div><small>辅色 · 柠檬黄</small><b>#FFC83D</b></div></div>
+        <div class="swatch"><i style="background:var(--clay)"></i><div><small>强调 · 莓紫</small><b>#AB1474</b></div></div>
+        <div class="swatch"><i style="background:var(--canvas)"></i><div><small>纸面 · 薰衣草牛奶</small><b>#EDE8FF</b></div></div>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="mini-col">
+        <div class="mini-label"><i></i>LIGHT · 亮色</div>
+        <div class="mini">
+          <div class="m-top"><div class="m-brand"><span class="m-mark">旅</span><div><b>旅语</b><small>LVYU</small></div></div><span class="m-avatar">明</span></div>
+          <div class="m-hello">Jom，今天也开口。</div><div class="m-sub">马来西亚文旅中文 · 每天一句</div>
+          <div class="m-hero"><i class="m-sun"></i><i class="m-ring"></i><small>今日开口一句 · 迎客</small><strong>请跟我走。</strong><span class="m-pinyin">Qǐng gēn wǒ zǒu.</span><span class="m-chip">● 听示范 · 跟读</span></div>
+          <div class="m-cta">开始今天的练习 <span>→</span></div>
+          <div class="m-row"><div class="m-tile"><b>3</b><span>连续开口<br><i>比昨天多一句</i></span></div><div class="m-side">可口小胜利<br>+1 朵小红花</div></div>
+          <div class="m-nav"><span class="on">首页</span><span>课程</span><span>闯关</span><span>进度</span></div>
+        </div>
+      </div>
+      <div class="mini-col">
+        <div class="mini-label"><i></i>DARK · 暗色</div>
+        <div class="mini dark">
+          <div class="m-top"><div class="m-brand"><span class="m-mark">旅</span><div><b>旅语</b><small>LVYU</small></div></div><span class="m-avatar">明</span></div>
+          <div class="m-hello">Jom，今天也开口。</div><div class="m-sub">马来西亚文旅中文 · 每天一句</div>
+          <div class="m-hero"><i class="m-sun"></i><i class="m-ring"></i><small>今日开口一句 · 迎客</small><strong>请跟我走。</strong><span class="m-pinyin">Qǐng gēn wǒ zǒu.</span><span class="m-chip">● 听示范 · 跟读</span></div>
+          <div class="m-cta">开始今天的练习 <span>→</span></div>
+          <div class="m-row"><div class="m-tile"><b>3</b><span>连续开口<br><i>比昨天多一句</i></span></div><div class="m-side">可口小胜利<br>+1 朵小红花</div></div>
+          <div class="m-nav"><span class="on">首页</span><span>课程</span><span>闯关</span><span>进度</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 MANGO -->
+  <section class="flavor t-mango">
+    <div class="flavor-copy">
+      <div class="flavor-no"><span class="no">02</span>MANGO FIZZ · 晴天芒果冰</div>
+      <div class="f-title"><h2>芒果汽水</h2><span class="alias">Mango fizz · Soda mangga</span></div>
+      <p class="tagline">把今天的好天气，开瓶装进杯子。</p>
+      <div class="moods"><span>晴朗</span><span>元气</span><span>直球式开心</span><span>第一节课的轻盈</span></div>
+      <p class="vibe"><b>亮色</b>用整页熟芒果黄纸面拥抱皇家紫按钮，珊瑚与深松青是意想不到的撞色；<b>暗色</b>是紫茄夜色里跳出的霓虹芒果、蜜桃与汽水青。</p>
+      <div class="palette">
+        <div class="swatch"><i style="background:var(--primary)"></i><div><small>主色 · 皇家紫</small><b>#5B21B6</b></div></div>
+        <div class="swatch"><i style="background:var(--accent)"></i><div><small>辅色 · 珊瑚</small><b>#F2644A</b></div></div>
+        <div class="swatch"><i style="background:var(--clay)"></i><div><small>强调 · 深松青</small><b>#066A60</b></div></div>
+        <div class="swatch"><i style="background:var(--canvas)"></i><div><small>纸面 · 芒果黄</small><b>#FFF1B8</b></div></div>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="mini-col">
+        <div class="mini-label"><i></i>LIGHT · 亮色</div>
+        <div class="mini">
+          <div class="m-top"><div class="m-brand"><span class="m-mark">旅</span><div><b>旅语</b><small>LVYU</small></div></div><span class="m-avatar">明</span></div>
+          <div class="m-hello">Jom，今天也开口。</div><div class="m-sub">马来西亚文旅中文 · 每天一句</div>
+          <div class="m-hero"><i class="m-sun"></i><i class="m-ring"></i><small>今日开口一句 · 迎客</small><strong>请跟我走。</strong><span class="m-pinyin">Qǐng gēn wǒ zǒu.</span><span class="m-chip">● 听示范 · 跟读</span></div>
+          <div class="m-cta">开始今天的练习 <span>→</span></div>
+          <div class="m-row"><div class="m-tile"><b>3</b><span>连续开口<br><i>比昨天多一句</i></span></div><div class="m-side">可口小胜利<br>+1 朵小红花</div></div>
+          <div class="m-nav"><span class="on">首页</span><span>课程</span><span>闯关</span><span>进度</span></div>
+        </div>
+      </div>
+      <div class="mini-col">
+        <div class="mini-label"><i></i>DARK · 暗色</div>
+        <div class="mini dark">
+          <div class="m-top"><div class="m-brand"><span class="m-mark">旅</span><div><b>旅语</b><small>LVYU</small></div></div><span class="m-avatar">明</span></div>
+          <div class="m-hello">Jom，今天也开口。</div><div class="m-sub">马来西亚文旅中文 · 每天一句</div>
+          <div class="m-hero"><i class="m-sun"></i><i class="m-ring"></i><small>今日开口一句 · 迎客</small><strong>请跟我走。</strong><span class="m-pinyin">Qǐng gēn wǒ zǒu.</span><span class="m-chip">● 听示范 · 跟读</span></div>
+          <div class="m-cta">开始今天的练习 <span>→</span></div>
+          <div class="m-row"><div class="m-tile"><b>3</b><span>连续开口<br><i>比昨天多一句</i></span></div><div class="m-side">可口小胜利<br>+1 朵小红花</div></div>
+          <div class="m-nav"><span class="on">首页</span><span>课程</span><span>闯关</span><span>进度</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 PANDAN -->
+  <section class="flavor t-pandan">
+    <div class="flavor-copy">
+      <div class="flavor-no"><span class="no">03</span>PANDAN MINT · 雨后斑兰叶</div>
+      <div class="f-title"><h2>斑兰薄荷</h2><span class="alias">Pandan mint · Pudina pandan</span></div>
+      <p class="tagline">一口凉风，把紧绷的句子慢慢念顺。</p>
+      <div class="moods"><span>清爽</span><span>松弛</span><span>刚洗完脸的清醒</span><span>温柔但不软塌</span></div>
+      <p class="vibe"><b>亮色</b>把薄荷冰沙铺成三层纸面，深松绿稳住操作，柠檬黄与莓粉是杯沿的糖粒；<b>暗色</b>是雨后松林里的荧光薄荷，凉而不冷。</p>
+      <div class="palette">
+        <div class="swatch"><i style="background:var(--primary)"></i><div><small>主色 · 深松绿</small><b>#056C5A</b></div></div>
+        <div class="swatch"><i style="background:var(--accent)"></i><div><small>辅色 · 柠檬黄</small><b>#FFD43B</b></div></div>
+        <div class="swatch"><i style="background:var(--clay)"></i><div><small>强调 · 莓粉</small><b>#B31960</b></div></div>
+        <div class="swatch"><i style="background:var(--canvas)"></i><div><small>纸面 · 薄荷冰沙</small><b>#DAFAEA</b></div></div>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="mini-col">
+        <div class="mini-label"><i></i>LIGHT · 亮色</div>
+        <div class="mini">
+          <div class="m-top"><div class="m-brand"><span class="m-mark">旅</span><div><b>旅语</b><small>LVYU</small></div></div><span class="m-avatar">明</span></div>
+          <div class="m-hello">Jom，今天也开口。</div><div class="m-sub">马来西亚文旅中文 · 每天一句</div>
+          <div class="m-hero"><i class="m-sun"></i><i class="m-ring"></i><small>今日开口一句 · 迎客</small><strong>请跟我走。</strong><span class="m-pinyin">Qǐng gēn wǒ zǒu.</span><span class="m-chip">● 听示范 · 跟读</span></div>
+          <div class="m-cta">开始今天的练习 <span>→</span></div>
+          <div class="m-row"><div class="m-tile"><b>3</b><span>连续开口<br><i>比昨天多一句</i></span></div><div class="m-side">可口小胜利<br>+1 朵小红花</div></div>
+          <div class="m-nav"><span class="on">首页</span><span>课程</span><span>闯关</span><span>进度</span></div>
+        </div>
+      </div>
+      <div class="mini-col">
+        <div class="mini-label"><i></i>DARK · 暗色</div>
+        <div class="mini dark">
+          <div class="m-top"><div class="m-brand"><span class="m-mark">旅</span><div><b>旅语</b><small>LVYU</small></div></div><span class="m-avatar">明</span></div>
+          <div class="m-hello">Jom，今天也开口。</div><div class="m-sub">马来西亚文旅中文 · 每天一句</div>
+          <div class="m-hero"><i class="m-sun"></i><i class="m-ring"></i><small>今日开口一句 · 迎客</small><strong>请跟我走。</strong><span class="m-pinyin">Qǐng gēn wǒ zǒu.</span><span class="m-chip">● 听示范 · 跟读</span></div>
+          <div class="m-cta">开始今天的练习 <span>→</span></div>
+          <div class="m-row"><div class="m-tile"><b>3</b><span>连续开口<br><i>比昨天多一句</i></span></div><div class="m-side">可口小胜利<br>+1 朵小红花</div></div>
+          <div class="m-nav"><span class="on">首页</span><span>课程</span><span>闯关</span><span>进度</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 NAGA -->
+  <section class="flavor t-naga">
+    <div class="flavor-copy">
+      <div class="flavor-no"><span class="no">04</span>DRAGONFRUIT PUNCH · 晚霞火龙果</div>
+      <div class="f-title"><h2>火龙粉紫</h2><span class="alias">Dragonfruit punch · Soda buah naga</span></div>
+      <p class="tagline">晚霞也要冒个泡，今天的小进步值得被看见。</p>
+      <div class="moods"><span>外放</span><span>浪漫</span><span>敢于开口</span><span>庆祝每个小胜利</span></div>
+      <p class="vibe"><b>亮色</b>是火龙果奶昔粉铺开，深玫紫稳住主按钮，明黄与靛紫像果汁里的果籽星光；<b>暗色</b>把霓虹玫粉点亮在茄紫夜幕，配薰衣草紫上桌。</p>
+      <div class="palette">
+        <div class="swatch"><i style="background:var(--primary)"></i><div><small>主色 · 深玫紫</small><b>#A81B79</b></div></div>
+        <div class="swatch"><i style="background:var(--accent)"></i><div><small>辅色 · 明黄</small><b>#FFD447</b></div></div>
+        <div class="swatch"><i style="background:var(--clay)"></i><div><small>强调 · 靛紫</small><b>#5B2ED6</b></div></div>
+        <div class="swatch"><i style="background:var(--canvas)"></i><div><small>纸面 · 奶昔粉</small><b>#FFE4F1</b></div></div>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="mini-col">
+        <div class="mini-label"><i></i>LIGHT · 亮色</div>
+        <div class="mini">
+          <div class="m-top"><div class="m-brand"><span class="m-mark">旅</span><div><b>旅语</b><small>LVYU</small></div></div><span class="m-avatar">明</span></div>
+          <div class="m-hello">Jom，今天也开口。</div><div class="m-sub">马来西亚文旅中文 · 每天一句</div>
+          <div class="m-hero"><i class="m-sun"></i><i class="m-ring"></i><small>今日开口一句 · 迎客</small><strong>请跟我走。</strong><span class="m-pinyin">Qǐng gēn wǒ zǒu.</span><span class="m-chip">● 听示范 · 跟读</span></div>
+          <div class="m-cta">开始今天的练习 <span>→</span></div>
+          <div class="m-row"><div class="m-tile"><b>3</b><span>连续开口<br><i>比昨天多一句</i></span></div><div class="m-side">可口小胜利<br>+1 朵小红花</div></div>
+          <div class="m-nav"><span class="on">首页</span><span>课程</span><span>闯关</span><span>进度</span></div>
+        </div>
+      </div>
+      <div class="mini-col">
+        <div class="mini-label"><i></i>DARK · 暗色</div>
+        <div class="mini dark">
+          <div class="m-top"><div class="m-brand"><span class="m-mark">旅</span><div><b>旅语</b><small>LVYU</small></div></div><span class="m-avatar">明</span></div>
+          <div class="m-hello">Jom，今天也开口。</div><div class="m-sub">马来西亚文旅中文 · 每天一句</div>
+          <div class="m-hero"><i class="m-sun"></i><i class="m-ring"></i><small>今日开口一句 · 迎客</small><strong>请跟我走。</strong><span class="m-pinyin">Qǐng gēn wǒ zǒu.</span><span class="m-chip">● 听示范 · 跟读</span></div>
+          <div class="m-cta">开始今天的练习 <span>→</span></div>
+          <div class="m-row"><div class="m-tile"><b>3</b><span>连续开口<br><i>比昨天多一句</i></span></div><div class="m-side">可口小胜利<br>+1 朵小红花</div></div>
+          <div class="m-nav"><span class="on">首页</span><span>课程</span><span>闯关</span><span>进度</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div><b>旅语 Lvyu · 开口，就是风景。</b><br>喝一口颜色，然后大胆开口。</div>
+    <div style="text-align:right;">色值与角色：<code>design/v0910/themes/nanyang-fizz.tokens.json</code> · 对比校验 <code>CONTRAST_REPORT.txt</code><br>最终运行时色值以 <code>lib/design/theme_presets.dart</code> 与 Flutter 测试为准 · 概念正文见 <code>design/v0910/themes/NANYANG_FIZZ.md</code></div>
+  </footer>
+</main>
+</body>
+</html>

@@ -473,8 +473,9 @@ class _ShiftTaskPageState extends State<ShiftTaskPage> {
                   color: p.accentSoft,
                   shape: BoxShape.circle,
                 ),
+                // accentSoft 是浅底语义：图标与正文一样走 ink，保证暗色主题可读。
                 child: Icon(Icons.forward_to_inbox_rounded,
-                    size: 21, color: p.onAccent),
+                    size: 21, color: p.ink),
               ),
               const SizedBox(width: AppSpace.md),
               Expanded(

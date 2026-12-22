@@ -717,6 +717,16 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Colour palette',
     'Palet warna',
   ],
+  'theme.group.heritage': <String>[
+    '手帖经典',
+    'Journal classics',
+    'Klasik jurnal',
+  ],
+  'theme.group.fizz': <String>[
+    '南洋汽水',
+    'Nanyang fizz',
+    'Soda Nanyang',
+  ],
   'theme.preset.santai': <String>[
     '南洋手帖',
     'Jalan-Jalan',
@@ -736,6 +746,26 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     '扶桑玫红',
     'Hibiscus rose',
     'Mawar sepat',
+  ],
+  'theme.preset.mango': <String>[
+    '芒果汽水',
+    'Mango fizz',
+    'Soda mangga',
+  ],
+  'theme.preset.telang': <String>[
+    '蝶豆紫蓝',
+    'Blue pea violet',
+    'Ungu bunga telang',
+  ],
+  'theme.preset.pandan': <String>[
+    '斑兰薄荷',
+    'Pandan mint',
+    'Pudina pandan',
+  ],
+  'theme.preset.naga': <String>[
+    '火龙粉紫',
+    'Dragonfruit punch',
+    'Soda buah naga',
   ],
   'profile.textSize': <String>['正文字号', 'Text size', 'Saiz teks'],
   'profile.typography': <String>[
@@ -2748,9 +2778,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Apa yang baharu',
   ],
   'about.whatsNew.subtitle': <String>[
-    'v0.9.9 · 高亮新手指引、自定义头像、身份对齐与旧数据迁移',
-    'v0.9.9 · Highlighted tour, custom avatar, aligned identity and data migration',
-    'v0.9.9 · Panduan bersorot, avatar tersuai, identiti sejajar dan migrasi data',
+    'v0.9.10 · 南洋汽水四款新主题、阿游新图标与可读性修复',
+    'v0.9.10 · Four Nanyang Fizz themes, a new Ayou icon and readability fixes',
+    'v0.9.10 · Empat tema Nanyang Fizz, ikon Ayou baharu dan pembaikan kebolehbacaan',
   ],
   'about.whatsNew.open': <String>[
     '查看本版完整更新说明',
@@ -2768,60 +2798,60 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Dari menara kembar Kuala Lumpur ke kuih Nyonya Pulau Pinang, dari bangunan merah Melaka ke Gunung Kinabalu — Lvyu menjadikan jalan, makanan dan layanan Malaysia sebagai ayat Cina yang berani anda ucapkan setiap hari.',
   ],
   'upgrade.title': <String>[
-    '欢迎升级到旅语 Lvyu v0.9.9',
-    'Welcome to Lvyu v0.9.9',
-    'Selamat datang ke Lvyu v0.9.9',
+    '欢迎升级到旅语 Lvyu v0.9.10',
+    'Welcome to Lvyu v0.9.10',
+    'Selamat datang ke Lvyu v0.9.10',
   ],
   'upgrade.lead': <String>[
-    '这一版把带路变成看得见的高亮与箭头，也让头像和身份更像你。花半分钟看看四处变化；Windows 旧版学习记录会一并带回。',
-    'This release turns the first-step guide into visible highlights and arrows, and makes your avatar and identity truly yours. Take a moment for four changes; your old Windows learning records come along.',
-    'Keluaran ini menjadikan panduan langkah pertama sebagai sorotan dan anak panah yang kelihatan, serta menjadikan avatar dan identiti anda benar-benar milik anda. Luangkan seketika untuk empat perubahan; rekod pembelajaran Windows lama turut dibawa.',
+    '这一版给日常练习换上四杯南洋汽水般的颜色，也把第四站图标重新画成会回话的草帽气泡。花半分钟看看四处变化。',
+    'This release pours four Nanyang-soda colours into your daily practice and redraws the fourth guide icon as a talking straw-hat bubble. Take a moment for four changes.',
+    'Keluaran ini membawa empat warna soda Nanyang ke latihan harian anda dan melukis semula ikon panduan keempat sebagai gelembung topi jerami yang bersuara. Luangkan seketika untuk empat perubahan.',
   ],
   'upgrade.cta': <String>['开始体验', 'Start exploring', 'Mula terokai'],
   'upgrade.viewNotes': <String>[
-    '查看 v0.9.9 完整更新说明',
-    'Read the full v0.9.9 release notes',
-    'Baca nota penuh v0.9.9',
+    '查看 v0.9.10 完整更新说明',
+    'Read the full v0.9.10 release notes',
+    'Baca nota penuh v0.9.10',
   ],
-  'upgrade.card.identity.title': <String>[
-    '更干净的 Lvyu 身份',
-    'A cleaner Lvyu identity',
-    'Identiti Lvyu yang lebih bersih',
+  'upgrade.card.icon.title': <String>[
+    '第四站，换成一枚会说话的草帽气泡',
+    'Stop 4 is now a talking straw-hat bubble',
+    'Perhentian keempat kini gelembung topi jerami yang bersuara',
   ],
-  'upgrade.card.identity.body': <String>[
-    'Windows 只发布带版本号的安装包，不再保留无版本别名；Android 安装包名也对齐为 my.lvyu.lvyu。',
-    'Windows now publishes only versioned installers with no unversioned aliases; Android’s package id is aligned to my.lvyu.lvyu too.',
-    'Windows kini menerbitkan pemasang berversi sahaja tanpa alias tanpa versi; id pakej Android juga diselaraskan kepada my.lvyu.lvyu.',
+  'upgrade.card.icon.body': <String>[
+    '阿游的金色草帽戴上深玉对话气泡，三个奶白圆点正在回话；它与前三站共用暖砂、深玉、姜黄与珊瑚色，不再把写实五官挤进 58px。',
+    'Ayou’s golden straw hat now rides a deep-jade speech bubble with three cream reply dots. It shares the warm sand, jade, turmeric and coral palette of the first three stops instead of squeezing a detailed face into 58px.',
+    'Topi jerami emas Ayou kini memakai gelembung dialog hijau jed dengan tiga titik balas berwarna krim. Ia berkongsi palet pasir hangat, jed, kunyit dan koral dengan tiga perhentian pertama, bukan wajah terperinci yang dipaksa ke dalam 58px.',
   ],
-  'upgrade.card.tour.title': <String>[
-    '高亮、带箭头的新手导览',
-    'Highlights, arrows and a guide card',
-    'Sorotan, anak panah dan kad panduan',
+  'upgrade.card.fizz.title': <String>[
+    '四杯南洋汽水，四种练习心情',
+    'Four Nanyang fizz colours for practice',
+    'Empat soda Nanyang untuk empat suasana latihan',
   ],
-  'upgrade.card.tour.body': <String>[
-    '聚光灯圈出当前要用的区域，箭头连着说明卡；从首页一路看过课程、闯关、进度、我的、设置与阿游。',
-    'A spotlight marks the area to use and an arrow links it to a guide card — from Home through Courses, Challenges, Progress, Me, Settings and Ayou.',
-    'Sorotan menandakan kawasan yang perlu digunakan dan anak panah menghubungkannya dengan kad panduan — dari Utama melalui Kursus, Cabaran, Kemajuan, Saya, Tetapan dan Ayou.',
+  'upgrade.card.fizz.body': <String>[
+    '芒果汽水、蝶豆紫蓝、斑兰薄荷、火龙粉紫：亮色像彩色汽水纸，暗色像霓虹夜摊。设置页和「我的」都能切换，8 套主题按「手帖经典 / 南洋汽水」分组。',
+    'Mango fizz, Blue pea violet, Pandan mint and Dragonfruit punch: bright soda-paper by day, neon night stalls after dark. Switch in Settings or Me, with eight themes grouped as Journal classics and Nanyang Fizz.',
+    'Soda mangga, Ungu bunga telang, Pudina pandan dan Soda buah naga: kertas soda warna-warni pada siang, gerai malam neon pada gelap. Tukar di Tetapan atau Saya, dengan lapan tema dikumpulkan sebagai Klasik jurnal dan Soda Nanyang.',
   ],
-  'upgrade.card.avatar.title': <String>[
-    '头像，换成你自己的照片',
-    'Make the avatar your own photo',
-    'Jadikan avatar foto anda sendiri',
+  'upgrade.card.daynight.title': <String>[
+    '亮色是彩纸，暗色是夜汽水',
+    'Bright by day, neon by night',
+    'Cerah pada siang, neon pada malam',
   ],
-  'upgrade.card.avatar.body': <String>[
-    '除了八个内置头像，现在可以从手机或电脑选一张照片；自动居中裁成圆形，只保存在本机，不会上传。',
-    'Alongside eight built-in icons, you can now pick a photo from your phone or computer. It is cropped to a circle and stays on this device — never uploaded.',
-    'Selain lapan ikon terbina, anda kini boleh memilih foto daripada telefon atau komputer. Ia dipangkas bulat dan kekal pada peranti ini — tidak dimuat naik.',
+  'upgrade.card.daynight.body': <String>[
+    '四款新主题都各有一亮一暗两套色板：白天明快，夜里换成深彩底与霓虹主色；正文、按钮、小字和标签都按对比度重新校准。',
+    'Each new theme ships light and dark palettes: vivid paper by day, deep coloured surfaces with neon primaries at night. Body text, buttons, captions and tags are recalibrated for contrast.',
+    'Setiap tema baharu ada palet cerah dan gelap: kertas terang pada siang, permukaan berwarna dalam dengan warna utama neon pada malam. Teks badan, butang, kapsyen dan tag dikalibrasi semula untuk kontras.',
   ],
-  'upgrade.card.ayou.title': <String>[
-    '阿游挪到了左下角',
-    'Ayou now rests at the lower left',
-    'Ayou kini berada di kiri bawah',
+  'upgrade.card.contrast.title': <String>[
+    '小字和标签更清楚',
+    'Clearer captions and tags',
+    'Kapsyen dan tag lebih jelas',
   ],
-  'upgrade.card.ayou.body': <String>[
-    '阿游默认停在左下角小字上方，不遮挡标语和正文；仍然可以随手拖动，也可以点它提问。',
-    'Ayou now sits above the small sidebar note at the lower left, clear of the tagline and content. Drag it anywhere or tap it to ask for help.',
-    'Ayou kini berada di atas nota kecil sisi di kiri bawah, tanpa menghalang tagline dan kandungan. Seret ke mana-mana atau ketik untuk bertanya.',
+  'upgrade.card.contrast.body': <String>[
+    '暗色主题下部分标签改为稳定不透明薄底，交接台页面的强调文字也修正了对比度；设置页和「我的」的 8 套主题分组选择支持窄屏滚动，亮暗两套都保持可读。',
+    'Some dark-theme tags now use stable opaque tints, and accent text on the handover pages has been corrected. The grouped eight-theme picker scrolls safely on narrow screens and stays readable in both appearances.',
+    'Sesetengah tag tema gelap kini menggunakan warna asas legap yang stabil, dan teks aksen halaman penyerahan telah dibetulkan. Pemilih lapan tema berkumpulan menatal dengan selamat pada skrin sempit dan kekal boleh dibaca dalam kedua-dua penampilan.',
   ],
   'update.bg.title': <String>[
     '更新下载',
