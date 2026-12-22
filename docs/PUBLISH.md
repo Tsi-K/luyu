@@ -33,6 +33,8 @@ v0.9.8 起 GitHub 仓库更名为 `Tsi-K/lvyu`。v0.9.9 的内置更新器只请
 
 ## 2. 发新版本
 
+> 本地工程目录已从 `app-dev` 改名为 `lvyu-dev`。在 `lvyu-dev/` 根目录可运行 `python scripts/package_project.py` 生成干净源码包，构建 Web 后运行 `python scripts/package_project.py --web` 还会生成离线 Web 包与 SHA-256 校验文件；目录结构、包含的本地运行时与排除项见 [项目结构与打包说明](PROJECT_STRUCTURE.md)。
+
 ```bash
 # 在仓库根目录执行；下列 vX.Y.Z 需替换为实际版本号
 # 1) 如需更新内容：编辑 content/source/lvyu_content.xlsx，再运行 python tools/content_build.py

@@ -5,7 +5,7 @@
 /// llama.cpp b13465 runtime DLLs, so it proves the ABI, model file, chat
 /// template, sampling and real generated text without needing a Flutter host.
 ///
-/// Usage (from app-dev, after placing b13465 DLLs next to the compiled exe):
+/// Usage (from lvyu-dev, after placing b13465 DLLs next to the compiled exe):
 ///   dart compile exe tools/ai_probe/ai_probe.dart -o build/ai-probe/llama-win/ai_probe.exe
 ///   cd build/ai-probe/llama-win
 ///   ./ai_probe.exe <model.gguf> "<prompt>" [maxTokens] [threads] [contextSize]

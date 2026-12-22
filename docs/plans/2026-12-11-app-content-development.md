@@ -12,7 +12,7 @@
 
 ## 0. 阅读约定与基线
 
-**路径约定**：本文所有路径相对仓库根 `中文教材与教学资源/`；所有命令默认在 `app-dev/` 下执行。
+**路径约定**：本文所有路径相对仓库根 `中文教材与教学资源/`；所有命令默认在 `lvyu-dev/` 下执行。
 
 **环境准备**（Git Bash；`cmd`/PowerShell 用 `flutter.bat`）：
 
@@ -32,15 +32,15 @@ flutter --version    # Flutter 3.50.1 • Dart 3.14.0
 **已实测的基线**（2026-12-11）：
 
 ```bash
-cd app-dev && flutter test
+cd lvyu-dev && flutter test
 # 00:02 +11: All tests passed!
 flutter devices
 # Windows (desktop) / Chrome (web) / Edge (web) —— 没有 Android 设备、没有 iOS
 ```
 
-`app-dev/` 现状：`lib/` 33 个 Dart 文件、`test/` 2 个测试文件（11 个用例）、`docs/ASSETS.md` 已有素材命名规范、`MATERIALS.md` 已有采购清单、`pubspec.yaml` 零运行时依赖且 `assets:` 段仍为注释。`flutter analyze` 未见报错。
+`lvyu-dev/` 现状：`lib/` 33 个 Dart 文件、`test/` 2 个测试文件（11 个用例）、`docs/ASSETS.md` 已有素材命名规范、`MATERIALS.md` 已有采购清单、`pubspec.yaml` 零运行时依赖且 `assets:` 段仍为注释。`flutter analyze` 未见报错。
 
-**测试脚手架约定**：从 Task 2 起会反复用到三个包装器，统一放在 `app-dev/test/support/harness.dart`，不要每个测试各写一份：
+**测试脚手架约定**：从 Task 2 起会反复用到三个包装器，统一放在 `lvyu-dev/test/support/harness.dart`，不要每个测试各写一份：
 
 | 助手 | 作用 |
 | --- | --- |
@@ -180,29 +180,29 @@ flutter devices
 
 | 现有文件 | 处置 | 具体改动 |
 | --- | --- | --- |
-| `app-dev/lib/features/onboarding/onboarding_page.dart` | **保留，小改** | 岗位从 7 类收敛到资料覆盖的 4 类（导游/讲解员、餐饮服务、酒店前台、零售）；等级 A0/A1/A2 不动 |
-| `app-dev/lib/features/shell/app_shell.dart` | **保留** | 4 个 tab 不变：首页 / 学习 / 进度 / 我的 |
-| `app-dev/lib/features/home/home_page.dart` | **改造** | 问候与今日任务保留；「场景推荐」整段换成**四板块入口网格**（4 张卡，带条目数与完成度）；续学卡改为指向最近学过的内容条目 |
-| `app-dev/lib/features/courses/courses_page.dart` | **改造 → 学习总览** | 双维筛选从「主题 × 等级」改为「板块 × 难度」；搜索保留；列表项从 `Scene` 改为 `ContentItem`；路由 `/courses` 不变（避免深链失效） |
-| `app-dev/lib/features/lesson/lesson_page.dart` | **改造 → 通用内容详情页** | 一个页面渲染三种形态：`phraseGroup`（常用表达）、`guideScript`（讲解，段落+关键词+图槽）、`dialogueScene`（一问多答）；保留「目标/表达/生词/小测」骨架，新增**跟读条** |
-| `app-dev/lib/features/vocab/vocab_page.dart` | **保留** | 数据源从 `MockData.vocab` 切到 `lexicon.json`；翻牌/收藏/复习队列逻辑不动 |
-| `app-dev/lib/features/quiz/quiz_page.dart` | **保留 + 扩展** | 选择题逻辑不动；新增 `openAnswer` 题型（参考答案 + 三维自评），供随机问答复用 |
-| `app-dev/lib/features/progress/progress_page.dart` | **改造** | 四项能力条改为四板块完成度；新增跟读次数、录音时长、连续天数 |
-| `app-dev/lib/features/profile/profile_page.dart` | **保留** | 只改文案与统计口径 |
-| `app-dev/lib/features/settings/settings_page.dart` | **改造** | 新增：拼音显示开关、示范音语速、录音权限说明与「清除我的录音」、内容版本号 |
-| `app-dev/lib/data/mock_data.dart` | **废弃（运行时不加载）** | 11 场景 / 33 词 / 20 题搬进 `app-dev/test/fixtures/legacy_content.json` 当回归样例；`MockData` 只留 `roles` 与学习者元信息 |
-| `app-dev/lib/data/models.dart` | **拆分** | 旧 `Scene/Vocab/QuizQuestion` 迁到 `lib/content/content_models.dart` 的新模型；`Role` 留下 |
+| `lvyu-dev/lib/features/onboarding/onboarding_page.dart` | **保留，小改** | 岗位从 7 类收敛到资料覆盖的 4 类（导游/讲解员、餐饮服务、酒店前台、零售）；等级 A0/A1/A2 不动 |
+| `lvyu-dev/lib/features/shell/app_shell.dart` | **保留** | 4 个 tab 不变：首页 / 学习 / 进度 / 我的 |
+| `lvyu-dev/lib/features/home/home_page.dart` | **改造** | 问候与今日任务保留；「场景推荐」整段换成**四板块入口网格**（4 张卡，带条目数与完成度）；续学卡改为指向最近学过的内容条目 |
+| `lvyu-dev/lib/features/courses/courses_page.dart` | **改造 → 学习总览** | 双维筛选从「主题 × 等级」改为「板块 × 难度」；搜索保留；列表项从 `Scene` 改为 `ContentItem`；路由 `/courses` 不变（避免深链失效） |
+| `lvyu-dev/lib/features/lesson/lesson_page.dart` | **改造 → 通用内容详情页** | 一个页面渲染三种形态：`phraseGroup`（常用表达）、`guideScript`（讲解，段落+关键词+图槽）、`dialogueScene`（一问多答）；保留「目标/表达/生词/小测」骨架，新增**跟读条** |
+| `lvyu-dev/lib/features/vocab/vocab_page.dart` | **保留** | 数据源从 `MockData.vocab` 切到 `lexicon.json`；翻牌/收藏/复习队列逻辑不动 |
+| `lvyu-dev/lib/features/quiz/quiz_page.dart` | **保留 + 扩展** | 选择题逻辑不动；新增 `openAnswer` 题型（参考答案 + 三维自评），供随机问答复用 |
+| `lvyu-dev/lib/features/progress/progress_page.dart` | **改造** | 四项能力条改为四板块完成度；新增跟读次数、录音时长、连续天数 |
+| `lvyu-dev/lib/features/profile/profile_page.dart` | **保留** | 只改文案与统计口径 |
+| `lvyu-dev/lib/features/settings/settings_page.dart` | **改造** | 新增：拼音显示开关、示范音语速、录音权限说明与「清除我的录音」、内容版本号 |
+| `lvyu-dev/lib/data/mock_data.dart` | **废弃（运行时不加载）** | 11 场景 / 33 词 / 20 题搬进 `lvyu-dev/test/fixtures/legacy_content.json` 当回归样例；`MockData` 只留 `roles` 与学习者元信息 |
+| `lvyu-dev/lib/data/models.dart` | **拆分** | 旧 `Scene/Vocab/QuizQuestion` 迁到 `lib/content/content_models.dart` 的新模型；`Role` 留下 |
 
 **新增 6 个页面/组件：**
 
 | 文件 | 作用 |
 | --- | --- |
-| `app-dev/lib/features/boards/board_page.dart` | 板块页：一个板块下的子板块列表（如「情景对话」→ 问路/支付/时间/饮食） |
-| `app-dev/lib/features/practice/oral_practice_page.dart` | 口语练习入口：三个 tab（随机问答 / 讲解练习 / 行程推荐） |
-| `app-dev/lib/features/practice/random_qa_page.dart` | 随机抽题 → 计时作答 → 参考答案 → 自评 |
-| `app-dev/lib/features/practice/guide_practice_page.dart` | 关键词提示 → 计时讲解 → 范例稿 → 自评 |
-| `app-dev/lib/features/practice/itinerary_page.dart` | 游客画像卡 → 规划 → 参考路线 → 评分要点 |
-| `app-dev/lib/features/follow_read/follow_read_bar.dart` | 跟读条：示范音 / 录音 / 回放 / 自评，可嵌在详情页任意段落 |
+| `lvyu-dev/lib/features/boards/board_page.dart` | 板块页：一个板块下的子板块列表（如「情景对话」→ 问路/支付/时间/饮食） |
+| `lvyu-dev/lib/features/practice/oral_practice_page.dart` | 口语练习入口：三个 tab（随机问答 / 讲解练习 / 行程推荐） |
+| `lvyu-dev/lib/features/practice/random_qa_page.dart` | 随机抽题 → 计时作答 → 参考答案 → 自评 |
+| `lvyu-dev/lib/features/practice/guide_practice_page.dart` | 关键词提示 → 计时讲解 → 范例稿 → 自评 |
+| `lvyu-dev/lib/features/practice/itinerary_page.dart` | 游客画像卡 → 规划 → 参考路线 → 评分要点 |
+| `lvyu-dev/lib/features/follow_read/follow_read_bar.dart` | 跟读条：示范音 / 录音 / 回放 / 自评，可嵌在详情页任意段落 |
 
 ### 2.2 跟读录音与回放：四个方案，以及为什么选「端口 + 零依赖 Web」
 
@@ -216,8 +216,8 @@ flutter devices
 **决策：走 B，但先把 A 的接口留出来。**
 
 - 定义三个端口：`SpeechPlayer`（示范音）、`RecorderPort`（录音/回放）、`PermissionGate`。业务代码只依赖端口，`flutter test` 注入 `FakeAudioPort`，测试确定性 100%。
-- Web 实现放 `app-dev/lib/audio/platform/audio_web.dart`，通过条件导入 `if (dart.library.js_interop)` 切换；VM 上自动落到 `audio_stub.dart`，所以 `flutter test` 不会因为 `dart:js_interop` 编译失败。
-- 真正碰浏览器的只有 `app-dev/web/lvyu_audio.js`（MediaRecorder + `URL.createObjectURL` + `speechSynthesis`），Dart 侧只做一层薄封装。
+- Web 实现放 `lvyu-dev/lib/audio/platform/audio_web.dart`，通过条件导入 `if (dart.library.js_interop)` 切换；VM 上自动落到 `audio_stub.dart`，所以 `flutter test` 不会因为 `dart:js_interop` 编译失败。
+- 真正碰浏览器的只有 `lvyu-dev/web/lvyu_audio.js`（MediaRecorder + `URL.createObjectURL` + `speechSynthesis`），Dart 侧只做一层薄封装。
 - **迁移触发条件**（写进 README，免得以后忘）：① 拿到 Android SDK 或 Mac + Xcode；② 需要把录音存到本地文件（Web 只能存 IndexedDB/内存）；③ 需要离线 TTS。满足任一条，就把 `audio_web.dart` 换成 `record`/`just_audio` 适配器 —— 页面代码零改动。
 - 示范音的诚实说明：`speechSynthesis` 的 `zh-CN` 音色在 Windows Chrome 上可用，但**达不到对外汉语教学的播音级要求**，只能当「素材到位前的占位」。UI 上要标注「示范音（临时）」，避免被当成成品验收。
 
@@ -234,10 +234,10 @@ flutter devices
 04_作业文档/APP内容开发.docx        ← 只读语料，不参与构建
         │  tools/migrate_docx.py（一次性，我已跑）
         ▼
-app-dev/content/source/lvyu_content.xlsx   ← 唯一编辑入口（Excel/WPS 离线可改）
+lvyu-dev/content/source/lvyu_content.xlsx   ← 唯一编辑入口（Excel/WPS 离线可改）
         │  tools/content_build.py（校验 + 生成）
         ▼
-app-dev/assets/content/*.json + app-dev/content/report/content_report.md
+lvyu-dev/assets/content/*.json + lvyu-dev/content/report/content_report.md
         │  flutter test（Dart 校验器二次把关）
         ▼
         运行时 ContentRepository
@@ -245,7 +245,7 @@ app-dev/assets/content/*.json + app-dev/content/report/content_report.md
 
 **为什么是 Excel 而不是 CSV 或 Markdown：** 长段讲解里有逗号、引号、换行，CSV 一编辑就串列；Markdown 对非技术编辑者不友好且难做下拉约束。Excel 能冻结表头、做数据验证下拉、按列上色，用户双击就能改，还能「另存为 CSV」进 git。
 
-**工作簿结构**（`app-dev/content/source/lvyu_content.xlsx`，7 个工作表）：
+**工作簿结构**（`lvyu-dev/content/source/lvyu_content.xlsx`，7 个工作表）：
 
 | 工作表 | 粒度 | 关键列 |
 | --- | --- | --- |
@@ -275,7 +275,7 @@ app-dev/assets/content/*.json + app-dev/content/report/content_report.md
 | 马来语母语者 | **只填 `ms` 列**（我给一张只含待译行的子表，避免误改结构） | Excel | 同上 |
 | 英语润色 | **只填 `en` 列** | Excel | 同上 |
 
-**JSON 产物**（`app-dev/assets/content/`）：`manifest.json`（版本 + 模块清单）+ `expressions.json` + `guide.json` + `dialogue.json` + `oral.json` + `lexicon.json` + `media.json`。素材路径单独放 `media.json`（`{"audio": {"<itemId>": "assets/audio/..."}, "images": {...}}`），这样**录音棚交一批音频，只改一个文件就能点亮**，不用碰内容 JSON。
+**JSON 产物**（`lvyu-dev/assets/content/`）：`manifest.json`（版本 + 模块清单）+ `expressions.json` + `guide.json` + `dialogue.json` + `oral.json` + `lexicon.json` + `media.json`。素材路径单独放 `media.json`（`{"audio": {"<itemId>": "assets/audio/..."}, "images": {...}}`），这样**录音棚交一批音频，只改一个文件就能点亮**，不用碰内容 JSON。
 
 单条数据长这样（`expressions.json` 片段）：
 
@@ -335,20 +335,20 @@ app-dev/assets/content/*.json + app-dev/content/report/content_report.md
 
 ## 3. 任务分解
 
-> 每个 Task 的 Step 都是 2–5 分钟能做完的一个动作。命令在 `app-dev/` 下执行，输出为实测或按当前代码可推得的形态。
+> 每个 Task 的 Step 都是 2–5 分钟能做完的一个动作。命令在 `lvyu-dev/` 下执行，输出为实测或按当前代码可推得的形态。
 
 ### Task 1：内容契约（schema 常量与 ID 规则） 🟢
 
 **为什么**：先把「合法的内容长什么样」写成代码，后面所有模型、校验、构建脚本都引用它，避免三处各写一份规则。
 
 **Files:**
-- Create: `app-dev/lib/content/content_schema.dart`
-- Test: `app-dev/test/content/schema_test.dart`
+- Create: `lvyu-dev/lib/content/content_schema.dart`
+- Test: `lvyu-dev/test/content/schema_test.dart`
 
 **Step 1：写失败的测试（3 min）**
 
 ```dart
-// app-dev/test/content/schema_test.dart
+// lvyu-dev/test/content/schema_test.dart
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lvyu/content/content_schema.dart';
 
@@ -376,7 +376,7 @@ Expected: 编译失败 `Error: Couldn't resolve the package 'lvyu' ... content_s
 **Step 3：写最小实现（4 min）**
 
 ```dart
-// app-dev/lib/content/content_schema.dart
+// lvyu-dev/lib/content/content_schema.dart
 /// 内容契约：所有内容层代码只认这里的常量。
 class ContentSchema {
   ContentSchema._();
@@ -441,14 +441,14 @@ git commit -m "feat(content): 内容契约与 ID/难度枚举，作为模型与�
 **为什么**：页面要的是强类型对象；解析失败要能指出「哪个文件、哪个字段」，而不是一句 `type 'Null' is not a subtype`。
 
 **Files:**
-- Create: `app-dev/lib/content/content_models.dart`
-- Create: `app-dev/test/fixtures/content/minimal_bundle.json`
-- Create: `app-dev/test/support/harness.dart`（`item()` / `groupWith()` / `buildBundle()` / `guideTask()` 四个构造助手，后面每个测试都用）
-- Test: `app-dev/test/content/models_test.dart`
+- Create: `lvyu-dev/lib/content/content_models.dart`
+- Create: `lvyu-dev/test/fixtures/content/minimal_bundle.json`
+- Create: `lvyu-dev/test/support/harness.dart`（`item()` / `groupWith()` / `buildBundle()` / `guideTask()` 四个构造助手，后面每个测试都用）
+- Test: `lvyu-dev/test/content/models_test.dart`
 
 **Step 1：写 fixture（4 min）**
 
-`app-dev/test/fixtures/content/minimal_bundle.json` 只需覆盖每种形态一条，字段与 2.3 节一致（`manifest` 不必放进来，这里直接测单模块）：
+`lvyu-dev/test/fixtures/content/minimal_bundle.json` 只需覆盖每种形态一条，字段与 2.3 节一致（`manifest` 不必放进来，这里直接测单模块）：
 
 ```json
 {
@@ -472,7 +472,7 @@ git commit -m "feat(content): 内容契约与 ID/难度枚举，作为模型与�
 **Step 2：写失败的测试（5 min）**
 
 ```dart
-// app-dev/test/content/models_test.dart
+// lvyu-dev/test/content/models_test.dart
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
@@ -510,7 +510,7 @@ Expected: 编译失败（`content_models.dart` 不存在）
 
 **Step 4：写模型（10 min）**
 
-`app-dev/lib/content/content_models.dart` 的骨架（字段与 JSON 一一对应，全部 `final`，构造函数 `const` 以便测试与缓存）：
+`lvyu-dev/lib/content/content_models.dart` 的骨架（字段与 JSON 一一对应，全部 `final`，构造函数 `const` 以便测试与缓存）：
 
 ```dart
 import 'content_schema.dart';
@@ -597,13 +597,13 @@ git commit -m "feat(content): 内容模型与 JSON 解析，字段缺失可定�
 **为什么**：内容错一次，学生就看到一次错。把「重复 ID、空原文、悬空引用、答案越界」变成测试红灯，比人工肉眼靠谱。
 
 **Files:**
-- Create: `app-dev/lib/content/content_validator.dart`
-- Test: `app-dev/test/content/validator_errors_test.dart`
+- Create: `lvyu-dev/lib/content/content_validator.dart`
+- Test: `lvyu-dev/test/content/validator_errors_test.dart`
 
 **Step 1：先定 issue 结构（2 min）**
 
 ```dart
-// app-dev/lib/content/content_validator.dart（片段）
+// lvyu-dev/lib/content/content_validator.dart（片段）
 enum IssueSeverity { error, warning }
 
 class ContentIssue {
@@ -623,7 +623,7 @@ class ContentIssue {
 **Step 2：写失败的测试（6 min）**
 
 ```dart
-// app-dev/test/content/validator_errors_test.dart
+// lvyu-dev/test/content/validator_errors_test.dart
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lvyu/content/content_models.dart';
 import 'package:lvyu/content/content_validator.dart';
@@ -723,10 +723,10 @@ git commit -m "feat(content): 校验器错误级规则（重复ID/空原文/悬�
 **为什么**：缺翻译、缺拼音、缺音频不该让构建崩，但必须让人看见「还差多少」。这份报告就是 M5 的验收单。
 
 **Files:**
-- Create: `app-dev/lib/content/pinyin_check.dart`
-- Create: `app-dev/lib/content/content_report.dart`
-- Modify: `app-dev/lib/content/content_validator.dart`
-- Test: `app-dev/test/content/completeness_test.dart`
+- Create: `lvyu-dev/lib/content/pinyin_check.dart`
+- Create: `lvyu-dev/lib/content/content_report.dart`
+- Modify: `lvyu-dev/lib/content/content_validator.dart`
+- Test: `lvyu-dev/test/content/completeness_test.dart`
 
 **Step 1：写失败的测试（5 min）**
 
@@ -757,7 +757,7 @@ Expected: 编译失败（`PinyinCheck` 未定义）
 **Step 3：实现拼音检查（6 min）**
 
 ```dart
-// app-dev/lib/content/pinyin_check.dart
+// lvyu-dev/lib/content/pinyin_check.dart
 class PinyinCheck {
   static final RegExp _hanzi = RegExp(r'[\u4e00-\u9fff]');
   /// 带调符号的元音 + 普通拼音字母，都是合法字符
@@ -803,17 +803,17 @@ git commit -m "feat(content): 警告级校验、拼音检查与内容完整性�
 > 🟡 说明：结构、脚本、JSON 骨架今天就能完成；`en`/`ms`/拼音/答案会以「空值 + draft」落地，等素材与审校才算完成。
 
 **Files:**
-- Create: `app-dev/tools/migrate_docx.py`（一次性）
-- Create: `app-dev/tools/content_build.py`
-- Create: `app-dev/content/source/lvyu_content.xlsx`（脚本产物，入库）
-- Create: `app-dev/content/source/README.md`
-- Create: `app-dev/content/report/content_report.md`（脚本产物，入库）
-- Create: `app-dev/assets/content/manifest.json` 等 7 个 JSON（脚本产物，入库）
-- Modify: `app-dev/pubspec.yaml`（声明 `assets/content/`，见 Task 6）
+- Create: `lvyu-dev/tools/migrate_docx.py`（一次性）
+- Create: `lvyu-dev/tools/content_build.py`
+- Create: `lvyu-dev/content/source/lvyu_content.xlsx`（脚本产物，入库）
+- Create: `lvyu-dev/content/source/README.md`
+- Create: `lvyu-dev/content/report/content_report.md`（脚本产物，入库）
+- Create: `lvyu-dev/assets/content/manifest.json` 等 7 个 JSON（脚本产物，入库）
+- Modify: `lvyu-dev/pubspec.yaml`（声明 `assets/content/`，见 Task 6）
 
 **Step 1：写迁移脚本的骨架（8 min）**
 
-`app-dev/tools/migrate_docx.py` 只做三件事：用 `python-docx` 读 3 张表与 142 个段落 → 按「板块/子板块/条目」切分 → 写入 7 个工作表的行。关键点：
+`lvyu-dev/tools/migrate_docx.py` 只做三件事：用 `python-docx` 读 3 张表与 142 个段落 → 按「板块/子板块/条目」切分 → 写入 7 个工作表的行。关键点：
 
 - 段落切分靠状态机：遇到 `（1）礼貌用语`、`（2）自我介绍`、`支付`、`（3）时间` 这类标题行就切组；标题识别用「短行 + 命中已知子板块名」，不靠编号（原文编号是坏的）。
 - 每条带 `source_ref`：写 `docx:L53` 这种行号，评审能回去对照。
@@ -841,7 +841,7 @@ Expected:
 
 **Step 4：写构建脚本（12 min）**
 
-`app-dev/tools/content_build.py`：读 xlsx → 生成 id（不读 id 列）→ 组装 7 个 JSON → 跑 12 条结构校验（空值、重复、引用、路径、枚举、货币词扫描）→ 写 `content/report/content_report.md` → 任一错误 `sys.exit(1)`。
+`lvyu-dev/tools/content_build.py`：读 xlsx → 生成 id（不读 id 列）→ 组装 7 个 JSON → 跑 12 条结构校验（空值、重复、引用、路径、枚举、货币词扫描）→ 写 `content/report/content_report.md` → 任一错误 `sys.exit(1)`。
 
 **Step 5：先让它失败一次，确认报错可读（3 min）**
 
@@ -881,12 +881,12 @@ git commit -m "feat(content): docx 迁移为可离线编辑的 Excel，并构建
 **为什么**：JSON 在 `assets/` 里，不声明就不会被打包；加载失败要有可读的界面，不能白屏。
 
 **Files:**
-- Modify: `app-dev/pubspec.yaml`
-- Create: `app-dev/lib/content/content_repository.dart`
-- Create: `app-dev/lib/content/content_scope.dart`
-- Modify: `app-dev/lib/app.dart`
-- Create: `app-dev/lib/features/content_error/content_error_page.dart`
-- Test: `app-dev/test/content/repository_asset_test.dart`
+- Modify: `lvyu-dev/pubspec.yaml`
+- Create: `lvyu-dev/lib/content/content_repository.dart`
+- Create: `lvyu-dev/lib/content/content_scope.dart`
+- Modify: `lvyu-dev/lib/app.dart`
+- Create: `lvyu-dev/lib/features/content_error/content_error_page.dart`
+- Test: `lvyu-dev/test/content/repository_asset_test.dart`
 
 **Step 1：声明资源（2 min）**
 
@@ -902,7 +902,7 @@ git commit -m "feat(content): docx 迁移为可离线编辑的 Excel，并构建
 **Step 2：写失败的测试（4 min）**
 
 ```dart
-// app-dev/test/content/repository_asset_test.dart
+// lvyu-dev/test/content/repository_asset_test.dart
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -948,7 +948,7 @@ class ContentRepository {
 
 **Step 5：接进 app 启动（6 min）**
 
-`app-dev/lib/app.dart` 用 `FutureBuilder<ContentBundle>` 包住 `MaterialApp`，三态：加载中（现有 `AppLoading`）、失败（`ContentErrorPage`：说明 + 重试 + 「查看内容检查方法」）、成功（注入 `ContentScope` 后进 shell）。`ContentScope` 仿现有 `AppScope` 的 `InheritedWidget` 写法。
+`lvyu-dev/lib/app.dart` 用 `FutureBuilder<ContentBundle>` 包住 `MaterialApp`，三态：加载中（现有 `AppLoading`）、失败（`ContentErrorPage`：说明 + 重试 + 「查看内容检查方法」）、成功（注入 `ContentScope` 后进 shell）。`ContentScope` 仿现有 `AppScope` 的 `InheritedWidget` 写法。
 
 **Step 6：跑绿（3 min）**
 
@@ -969,9 +969,9 @@ git commit -m "feat(content): 资源声明、启动预加载与加载失败降�
 **为什么**：主页是四大板块的入口。现在首页只有「场景推荐」，跟新资料对不上。
 
 **Files:**
-- Create: `app-dev/lib/features/home/widgets/board_grid.dart`
-- Modify: `app-dev/lib/features/home/home_page.dart:153-172`（原「场景推荐」段）
-- Test: `app-dev/test/features/home_boards_test.dart`
+- Create: `lvyu-dev/lib/features/home/widgets/board_grid.dart`
+- Modify: `lvyu-dev/lib/features/home/home_page.dart:153-172`（原「场景推荐」段）
+- Test: `lvyu-dev/test/features/home_boards_test.dart`
 
 **Step 1：写失败的测试（4 min）**
 
@@ -1031,10 +1031,10 @@ git commit -m "feat(home): 首页改为四大板块入口，移除旧场景推�
 **为什么**：四板块 → 十二子板块 → 条目，这一层现在不存在；没有它，首页的卡点进去是空的。
 
 **Files:**
-- Create: `app-dev/lib/features/boards/board_page.dart`
-- Create: `app-dev/lib/features/boards/board_sections.dart`（四个板块的配置表：图标、色阶、子板块顺序）
-- Modify: `app-dev/lib/core/router.dart`（加 `openBoard`）
-- Test: `app-dev/test/features/board_page_test.dart`
+- Create: `lvyu-dev/lib/features/boards/board_page.dart`
+- Create: `lvyu-dev/lib/features/boards/board_sections.dart`（四个板块的配置表：图标、色阶、子板块顺序）
+- Modify: `lvyu-dev/lib/core/router.dart`（加 `openBoard`）
+- Test: `lvyu-dev/test/features/board_page_test.dart`
 
 **Step 1：写失败的测试（4 min）**
 
@@ -1108,12 +1108,12 @@ git commit -m "feat(board): 四板块页、子板块配置表与路由"
 **为什么**：现有 `LessonPage` 只认 `Scene`。新内容有三种形态：句子组、长段讲解、一问多答对话。一个页面三种骨架，比三个页面少一半维护量。
 
 **Files:**
-- Modify: `app-dev/lib/features/lesson/lesson_page.dart`
-- Create: `app-dev/lib/features/lesson/widgets/phrase_group_body.dart`
-- Create: `app-dev/lib/features/lesson/widgets/guide_script_body.dart`
-- Create: `app-dev/lib/features/lesson/widgets/dialogue_body.dart`
-- Modify: `app-dev/lib/core/router.dart`（`openLesson` 参数从 `sceneId` 改为 `itemId`）
-- Test: `app-dev/test/features/lesson_kinds_test.dart`
+- Modify: `lvyu-dev/lib/features/lesson/lesson_page.dart`
+- Create: `lvyu-dev/lib/features/lesson/widgets/phrase_group_body.dart`
+- Create: `lvyu-dev/lib/features/lesson/widgets/guide_script_body.dart`
+- Create: `lvyu-dev/lib/features/lesson/widgets/dialogue_body.dart`
+- Modify: `lvyu-dev/lib/core/router.dart`（`openLesson` 参数从 `sceneId` 改为 `itemId`）
+- Test: `lvyu-dev/test/features/lesson_kinds_test.dart`
 
 **Step 1：写失败的测试（5 min）**
 
@@ -1173,15 +1173,15 @@ git commit -m "feat(lesson): 详情页支持句子组/讲解/对话三种形态"
 **为什么**：录音这东西一旦直接写进 Widget，就没法测、也没法换实现。先把接口和状态机钉死。
 
 **Files:**
-- Create: `app-dev/lib/audio/audio_port.dart`
-- Create: `app-dev/lib/audio/audio_fake.dart`
-- Create: `app-dev/lib/audio/audio_scope.dart`
-- Test: `app-dev/test/audio/recorder_state_test.dart`
+- Create: `lvyu-dev/lib/audio/audio_port.dart`
+- Create: `lvyu-dev/lib/audio/audio_fake.dart`
+- Create: `lvyu-dev/lib/audio/audio_scope.dart`
+- Test: `lvyu-dev/test/audio/recorder_state_test.dart`
 
 **Step 1：定义端口（6 min）**
 
 ```dart
-// app-dev/lib/audio/audio_port.dart
+// lvyu-dev/lib/audio/audio_port.dart
 enum RecorderState { idle, requestingPermission, denied, recording, recorded, playing, error }
 
 class RecordingClip {
@@ -1270,9 +1270,9 @@ git commit -m "feat(audio): 录音/示范音端口、Fake 实现与状态机测�
 **为什么**：这是整个产品的核心交互。先在没有麦克风的情况下把交互跑顺，接真麦克风时只换端口。
 
 **Files:**
-- Create: `app-dev/lib/features/follow_read/follow_read_bar.dart`
-- Create: `app-dev/lib/features/follow_read/follow_read_controller.dart`
-- Test: `app-dev/test/features/follow_read_test.dart`
+- Create: `lvyu-dev/lib/features/follow_read/follow_read_bar.dart`
+- Create: `lvyu-dev/lib/features/follow_read/follow_read_controller.dart`
+- Test: `lvyu-dev/test/features/follow_read_test.dart`
 
 **Step 1：写失败的测试（6 min）**
 
@@ -1342,17 +1342,17 @@ git commit -m "feat(follow-read): 跟读条交互与自评，暂用 Fake 录音�
 > 🟡 说明：能录能放能听 TTS 即达标；「示范音音质」要等真正录音（M5）。
 
 **Files:**
-- Create: `app-dev/web/lvyu_audio.js`
-- Create: `app-dev/lib/audio/platform/audio_web.dart`
-- Create: `app-dev/lib/audio/platform/audio_stub.dart`
-- Create: `app-dev/lib/audio/audio_factory.dart`（条件导入）
-- Modify: `app-dev/lib/main.dart`
-- Modify: `app-dev/web/index.html`（引入 `<script src="lvyu_audio.js" defer></script>`）
-- Test: `app-dev/test/audio/factory_test.dart`（VM 上必须拿到 stub）
+- Create: `lvyu-dev/web/lvyu_audio.js`
+- Create: `lvyu-dev/lib/audio/platform/audio_web.dart`
+- Create: `lvyu-dev/lib/audio/platform/audio_stub.dart`
+- Create: `lvyu-dev/lib/audio/audio_factory.dart`（条件导入）
+- Modify: `lvyu-dev/lib/main.dart`
+- Modify: `lvyu-dev/web/index.html`（引入 `<script src="lvyu_audio.js" defer></script>`）
+- Test: `lvyu-dev/test/audio/factory_test.dart`（VM 上必须拿到 stub）
 
 **Step 1：写 JS 桥（12 min）**
 
-`app-dev/web/lvyu_audio.js`（约 120 行，纯浏览器 API）：
+`lvyu-dev/web/lvyu_audio.js`（约 120 行，纯浏览器 API）：
 
 ```js
 window.lvyuAudio = (() => {
@@ -1400,7 +1400,7 @@ window.lvyuAudio = (() => {
 **Step 2：写 Dart 侧（10 min）**
 
 ```dart
-// app-dev/lib/audio/platform/audio_web.dart
+// lvyu-dev/lib/audio/platform/audio_web.dart
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 import 'dart:typed_data';
@@ -1458,11 +1458,11 @@ git commit -m "feat(audio): Web 端 MediaRecorder 录音与 speechSynthesis 示�
 **为什么**：18 道题现在只是文本。要变成「抽题 → 准备 10 秒 → 作答 60 秒 → 看参考答案 → 自评」。
 
 **Files:**
-- Create: `app-dev/lib/features/practice/random_qa_page.dart`
-- Create: `app-dev/lib/features/practice/widgets/timer_ring.dart`
-- Create: `app-dev/lib/features/practice/widgets/answer_reveal.dart`
-- Modify: `app-dev/lib/core/router.dart`
-- Test: `app-dev/test/features/random_qa_test.dart`
+- Create: `lvyu-dev/lib/features/practice/random_qa_page.dart`
+- Create: `lvyu-dev/lib/features/practice/widgets/timer_ring.dart`
+- Create: `lvyu-dev/lib/features/practice/widgets/answer_reveal.dart`
+- Modify: `lvyu-dev/lib/core/router.dart`
+- Test: `lvyu-dev/test/features/random_qa_test.dart`
 
 **Step 1：写失败的测试（5 min）**
 
@@ -1522,9 +1522,9 @@ git commit -m "feat(practice): 随机问答（抽题/计时/参考答案/自评�
 **为什么**：10 组关键词是资料里最扎实的部分，但「看图讲解」没有图。用关键词卡 + 可选图槽，今天就能上线。
 
 **Files:**
-- Create: `app-dev/lib/features/practice/guide_practice_page.dart`
-- Create: `app-dev/lib/design/widgets/media_slot.dart`（Task 16 也会用，先建）
-- Test: `app-dev/test/features/guide_practice_test.dart`
+- Create: `lvyu-dev/lib/features/practice/guide_practice_page.dart`
+- Create: `lvyu-dev/lib/design/widgets/media_slot.dart`（Task 16 也会用，先建）
+- Test: `lvyu-dev/test/features/guide_practice_test.dart`
 
 **Step 1：写失败的测试（5 min）**
 
@@ -1587,10 +1587,10 @@ git commit -m "feat(practice): 讲解练习（关键词脚手架 + 图槽降级 
 **为什么**：3 个画像要变成「看得清约束、交得出方案、评得了分」的任务，而不是一段散文。
 
 **Files:**
-- Create: `app-dev/lib/features/practice/itinerary_page.dart`
-- Create: `app-dev/lib/features/practice/widgets/profile_card.dart`
-- Create: `app-dev/lib/features/practice/widgets/rubric_panel.dart`
-- Test: `app-dev/test/features/itinerary_test.dart`
+- Create: `lvyu-dev/lib/features/practice/itinerary_page.dart`
+- Create: `lvyu-dev/lib/features/practice/widgets/profile_card.dart`
+- Create: `lvyu-dev/lib/features/practice/widgets/rubric_panel.dart`
+- Test: `lvyu-dev/test/features/itinerary_test.dart`
 
 **Step 1：写失败的测试（5 min）**
 
@@ -1637,11 +1637,11 @@ git commit -m "feat(practice): 行程推荐（结构化画像 + 分段作答 + �
 **为什么**：新内容有了四个板块和录音，进度页还在按旧的四项能力统计，会永远显示 0。
 
 **Files:**
-- Modify: `app-dev/lib/features/progress/progress_page.dart:104-146`（四项能力段）
-- Modify: `app-dev/lib/features/settings/settings_page.dart`
-- Modify: `app-dev/lib/core/app_scope.dart`（`LearningController` 加 `followReadCount`、`recordedSeconds`、`selfGrades`）
-- Modify: `app-dev/lib/core/strings.dart`
-- Test: `app-dev/test/features/progress_test.dart`
+- Modify: `lvyu-dev/lib/features/progress/progress_page.dart:104-146`（四项能力段）
+- Modify: `lvyu-dev/lib/features/settings/settings_page.dart`
+- Modify: `lvyu-dev/lib/core/app_scope.dart`（`LearningController` 加 `followReadCount`、`recordedSeconds`、`selfGrades`）
+- Modify: `lvyu-dev/lib/core/strings.dart`
+- Test: `lvyu-dev/test/features/progress_test.dart`
 
 **Step 1：写失败的测试（5 min）**
 
@@ -1693,11 +1693,11 @@ git commit -m "feat(progress): 四板块进度与跟读统计；设置页加拼�
 **为什么**：下一个人（或三个月后的你）需要知道内容从哪来、录音为什么是 Web 实现、素材到了怎么点亮。
 
 **Files:**
-- Modify: `app-dev/README.md`（能力表加「四大板块」「跟读录音」，路线图更新）
-- Modify: `app-dev/MATERIALS.md`（补 116 条音频、10 张图的具体清单与命名）
-- Modify: `app-dev/docs/ASSETS.md`（补 `assets/content/` 与 `media.json` 的说明）
-- Create: `app-dev/docs/CONTENT.md`（内容管线、Excel 编辑规则、构建命令、校验规则）
-- Create: `app-dev/CHANGELOG.md`
+- Modify: `lvyu-dev/README.md`（能力表加「四大板块」「跟读录音」，路线图更新）
+- Modify: `lvyu-dev/MATERIALS.md`（补 116 条音频、10 张图的具体清单与命名）
+- Modify: `lvyu-dev/docs/ASSETS.md`（补 `assets/content/` 与 `media.json` 的说明）
+- Create: `lvyu-dev/docs/CONTENT.md`（内容管线、Excel 编辑规则、构建命令、校验规则）
+- Create: `lvyu-dev/CHANGELOG.md`
 
 **Step 1：写 CONTENT.md（10 min）**
 

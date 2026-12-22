@@ -5,7 +5,7 @@
 /// `LlamaCppIsolateBackend` code the Flutter app uses, with a tiny file store
 /// that reuses an already-downloaded GGUF (the probe never downloads models).
 ///
-/// Build/run from app-dev (after `python tools/fetch_ai_runtime.py`):
+/// Build/run from lvyu-dev (after `python tools/fetch_ai_runtime.py`):
 ///   dart compile exe tools/ai_probe/engine_probe.dart -o build/ai-probe/engine_probe.exe
 ///   ./build/ai-probe/engine_probe.exe <model.gguf> <llama.dll> <prompt> \
 ///       [maxTokens=80] [mode=normal|timeout|cancel] [timeoutMs=12000]

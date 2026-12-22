@@ -123,6 +123,7 @@ flutter run -d android    # Android 真机或模拟器
 - Android 构建需要 Android SDK；CI 使用 Java 17。
 - 内容修改后执行 `python tools/content_build.py` 重建 JSON；`--check` 只校验。需要 Python 3、`openpyxl` 与 `pypinyin`。
 - 发布流程见 [发布说明](docs/PUBLISH.md)。
+- 工程根目录为 `lvyu-dev/`，是一套可整体拷贝的 Flutter 工程；目录分工、保留的本地运行依赖与一键源码包 / Web 包生成方式见 [项目结构与打包说明](docs/PROJECT_STRUCTURE.md)。
 
 ## 技术架构
 

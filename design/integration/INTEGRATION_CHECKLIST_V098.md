@@ -1,6 +1,6 @@
 # 旅语 Lvyu v0.9.8 · 创意/视觉整合清单（给实现 agent）
 
-> **边界**：本包只新增 `app-dev/design/**`；没有改 `lib/`、`test/`、`pubspec.yaml`、平台文件或 `assets/`。实现 agent 按自己的分支与命名迁移节奏选用即可。  
+> **边界**：本包只新增 `lvyu-dev/design/**`；没有改 `lib/`、`test/`、`pubspec.yaml`、平台文件或 `assets/`。实现 agent 按自己的分支与命名迁移节奏选用即可。  
 > **推荐阅读顺序**：本清单 → `brand/BRAND_GUIDELINES_V098.md` → `copy/COPY_DECK_V098.md` → `integration/UPDATE_UI_SPEC_V098.md`；视觉对照直接开 `preview/index.html`。
 
 > **发布前修订（优先）**：最终已接入 `home.guide.*`、`about.whatsNew.*`、`update.bg.*`；升级公告为 v0.9.8 本版四项，完整说明入口在关于，Android 启动器图标已更新。下文出现的 `about.whatsNew096.*`、v0.9.6 公告与「旧占位图标」是设计阶段记录，已由最终实现替代。

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the Lvyu v0.9.8 design tokens and tri-lingual copy deck.
 
-Usage (from app-dev):  python design/tools/validate_design.py
+Usage (from lvyu-dev):  python design/tools/validate_design.py
 Only uses the Python standard library. Does not modify any files.
 """
 from __future__ import annotations

@@ -2,7 +2,7 @@
 
 > **主题**：马来西亚文旅中文学习 —— 一眼认出，愿意靠近。
 > **方向**：*南洋手帖 · Jalan-Jalan Lvyu*。把 v0.9.7 已有的纸感编辑风格，推进为可触摸的马来西亚日常：暖砂纸、海峡玉、姜黄与娘惹玫红；五脚基骑楼、百叶窗、Kisi 花砖、大红花、咖啡店圆桌与邮戳明信片。
-> **范围**：设计阶段只新增 `app-dev/design/**`，未修改 `lib/`、`test/`、`pubspec.yaml`、平台文件或 `assets/`；实际接入由实现 agent（agent-2）完成（见下方接入状态）。设计与文案均已做成可直接采用的形式。
+> **范围**：设计阶段只新增 `lvyu-dev/design/**`，未修改 `lib/`、`test/`、`pubspec.yaml`、平台文件或 `assets/`；实际接入由实现 agent（agent-2）完成（见下方接入状态）。设计与文案均已做成可直接采用的形式。
 >
 > **最终状态（2026-12-22 发布前复核）**：新明暗 AppPalette、默认 swatches、TravelPalette、四张会客插画、1440 版关于封面、1120 版升级公告头图、Windows / Web / Android 品牌图标、应用内新方印 BrandMark、后台更新胶囊避让与断点续传文案均已接入。发布前审核将升级公告改为本版 v0.9.8 四项真实更新（更名、首用指引、南洋手帖、后台下载），完整说明入口移到「我的 → 关于」，并为后台任务补上旧版清理与 Windows 恢复校验。**设计稿是概念蓝图，最终上线形态和差异见 [`FINAL_DESIGN_NOTES_V098.md`](FINAL_DESIGN_NOTES_V098.md)**；关于以「我的」内关于卡呈现，不是独立长页。以源码与 [v0.9.8 发布说明](../docs/release-notes-v0.9.8.md) 为准。
 >
@@ -78,7 +78,7 @@ design/
 ## 质量校验
 
 ```powershell
-# 在 app-dev 目录下：
+# 在 lvyu-dev 目录下：
 python design/tools/validate_design.py
 ```
 

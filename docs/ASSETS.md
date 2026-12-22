@@ -218,7 +218,7 @@ class AppType {
 
 ```bash
 export PATH="/c/Users/Admin/.flutter-sdk/flutter/bin:$PATH"
-cd app-dev
+cd lvyu-dev
 
 flutter pub get
 flutter analyze                 # 必须 0 issue
