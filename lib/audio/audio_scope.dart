@@ -31,7 +31,7 @@ class AudioScope extends InheritedWidget {
     if (scope != null) {
       return scope;
     }
-    assert(false, 'AudioScope 未找到：请确认 LuyuApp 包住了页面树。');
+    assert(false, 'AudioScope 未找到：请确认 LvyuApp 包住了页面树。');
     return _fallback;
   }
 

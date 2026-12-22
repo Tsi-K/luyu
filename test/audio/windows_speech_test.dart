@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/audio/windows_speech.dart';
+import 'package:lvyu/audio/windows_speech.dart';
 
 class _FakeHandle implements SpeechProcessHandle {
   final Completer<int> _exit = Completer<int>();
@@ -47,7 +47,7 @@ class _FakeHandle implements SpeechProcessHandle {
 void main() {
   group('Windows PowerShell 命令编码', () {
     test('脚本以 UTF-16LE Base64 传给 -EncodedCommand', () {
-      const String script = "Write-Output '你好 Luyu'";
+      const String script = "Write-Output '你好 Lvyu'";
       final List<int> bytes = base64.decode(encodePowerShellCommand(script));
       final String decoded = String.fromCharCodes(<int>[
         for (int i = 0; i + 1 < bytes.length; i += 2)
@@ -58,8 +58,8 @@ void main() {
     });
 
     test('固定脚本只从环境变量取朗读文本，不含任何插值入口', () {
-      expect(windowsSpeechScript, contains(r'$env:LUYU_TTS_TEXT'));
-      expect(windowsSpeechScript, contains(r'$env:LUYU_TTS_RATE'));
+      expect(windowsSpeechScript, contains(r'$env:LVYU_TTS_TEXT'));
+      expect(windowsSpeechScript, contains(r'$env:LVYU_TTS_RATE'));
       expect(windowsSpeechScript, contains('System.Speech'));
       expect(windowsSpeechScript, contains(r'zh-CN'));
       expect(windowsSpeechScript, contains(r'$synth.SpeakAsync($text)'));

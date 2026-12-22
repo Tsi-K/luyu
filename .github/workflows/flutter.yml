@@ -64,7 +64,7 @@ jobs:
       - name: Upload web artifact
         uses: actions/upload-artifact@v4
         with:
-          name: luyu-web
+          name: lvyu-web
           path: build/web
           retention-days: 7
 
@@ -143,13 +143,13 @@ jobs:
           $version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9]+\.[0-9]+\.[0-9]+)' | Select-Object -First 1).Matches[0].Groups[1].Value
           $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
           if (-not (Test-Path $iscc)) { $iscc = 'C:\Program Files\Inno Setup 6\ISCC.exe' }
-          & $iscc "/DAppVersion=$version" 'windows\installer\luyu_setup.iss'
+          & $iscc "/DAppVersion=$version" 'windows\installer\lvyu_setup.iss'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
-          name: luyu-windows-x64
+          name: lvyu-windows-x64
           # 整个目录一起上传：exe 依赖同目录的 data/ 与 dll，单独一个 exe 跑不起来
           path: build/windows/x64/runner/Release/
           retention-days: 7
@@ -157,8 +157,8 @@ jobs:
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
-          name: luyu-windows-installer
-          path: dist/luyu-windows-setup.exe
+          name: lvyu-windows-installer
+          path: dist/lvyu-windows-setup.exe
           retention-days: 7
 
 
@@ -223,7 +223,7 @@ jobs:
       - name: Verify APK contains on-device AI runtime
         run: python tools/verify_android_ai_runtime.py --apk build/app/outputs/flutter-apk/app-release.apk
 
-      # 防回归：发布 APK 必须由仓库里那把 Luyu App 证书签名（v0.1.3+ 才能覆盖升级）。
+      # 防回归：发布 APK 必须由仓库里那把 Lvyu App 证书签名（v0.1.3+ 才能覆盖升级）。
       # 只检查签名指纹，不打印任何 keystore 口令；用 apksigner 因为 APK 只有 v2 签名。
       - name: Verify APK signing certificate
         run: bash tools/verify_android_signing.sh build/app/outputs/flutter-apk/app-release.apk
@@ -231,7 +231,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: luyu-android-apk
+          name: lvyu-android-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 7
 
@@ -249,29 +249,29 @@ jobs:
       - name: Download web build
         uses: actions/download-artifact@v4
         with:
-          name: luyu-web
+          name: lvyu-web
           path: dist/web
 
       - name: Download windows build
         uses: actions/download-artifact@v4
         with:
-          name: luyu-windows-x64
+          name: lvyu-windows-x64
           path: dist/windows
 
       - name: Download Windows installer
         uses: actions/download-artifact@v4
         with:
-          name: luyu-windows-installer
+          name: lvyu-windows-installer
           path: dist/windows-installer
 
       - name: Download APK
         uses: actions/download-artifact@v4
         with:
-          name: luyu-android-apk
+          name: lvyu-android-apk
           path: dist/android
 
       # 发布附件统一带版本号（v0.9.4 起）；仅 Windows 安装器额外保留
-      # luyu-windows-setup.exe 兼容别名，供 v0.9.3 及更早应用内更新器读取。
+      # lvyu-windows-setup.exe 兼容别名，供 v0.9.3 及更早应用内更新器读取。
       # Android 旧更新器按 .apk 后缀匹配，可直接读取带版本号文件。
       - name: Resolve release asset names
         id: assets
@@ -282,10 +282,10 @@ jobs:
           test -n "$VERSION"
           test "${GITHUB_REF_NAME}" = "v${VERSION}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "android=luyu-android-${VERSION}.apk" >> "$GITHUB_OUTPUT"
-          echo "windows_zip=luyu-windows-${VERSION}.zip" >> "$GITHUB_OUTPUT"
-          echo "windows_setup=luyu-windows-setup-${VERSION}.exe" >> "$GITHUB_OUTPUT"
-          echo "web_zip=luyu-web-${VERSION}.zip" >> "$GITHUB_OUTPUT"
+          echo "android=lvyu-android-${VERSION}.apk" >> "$GITHUB_OUTPUT"
+          echo "windows_zip=lvyu-windows-${VERSION}.zip" >> "$GITHUB_OUTPUT"
+          echo "windows_setup=lvyu-windows-setup-${VERSION}.exe" >> "$GITHUB_OUTPUT"
+          echo "web_zip=lvyu-web-${VERSION}.zip" >> "$GITHUB_OUTPUT"
 
       - name: Package assets
         env:
@@ -298,8 +298,10 @@ jobs:
           (cd dist/web && zip -qr "../../${WEB_ZIP}" .)
           (cd dist/windows && zip -qr "../../${WINDOWS_ZIP}" .)
           cp dist/android/app-release.apk "${ANDROID_APK}"
-          cp dist/windows-installer/luyu-windows-setup.exe "${WINDOWS_SETUP}"
-          # 旧版 Windows 应用内更新器固定查找这个文件名，保留兼容别名。
+          cp dist/windows-installer/lvyu-windows-setup.exe "${WINDOWS_SETUP}"
+          # v0.9.8+ 客户端优先查找的新品牌固定别名。
+          cp "${WINDOWS_SETUP}" lvyu-windows-setup.exe
+          # 兼容例外：v0.9.7 及更早 Windows 客户端只查找旧拼写固定别名，必须同时上传。
           cp "${WINDOWS_SETUP}" luyu-windows-setup.exe
           unzip -l "${WINDOWS_ZIP}" | grep -q 'sherpa-onnx-c-api.dll'
           unzip -l "${WINDOWS_ZIP}" | grep -q 'onnxruntime.dll'
@@ -322,12 +324,13 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: 旅语 Luyu ${{ github.ref_name }}
+          name: 旅语 Lvyu ${{ github.ref_name }}
           body_path: ${{ steps.notes.outputs.file }}
           files: |
             ${{ steps.assets.outputs.web_zip }}
             ${{ steps.assets.outputs.windows_zip }}
             ${{ steps.assets.outputs.windows_setup }}
+            lvyu-windows-setup.exe
             luyu-windows-setup.exe
             ${{ steps.assets.outputs.android }}
           draft: false

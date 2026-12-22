@@ -2,19 +2,19 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/app.dart';
-import 'package:luyu/audio/audio_fake.dart';
-import 'package:luyu/design/widgets/playing_bars.dart';
-import 'package:luyu/design/widgets/app_chrome.dart';
-import 'package:luyu/design/widgets/app_side_rail.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/features/courses/courses_page.dart';
+import 'package:lvyu/app.dart';
+import 'package:lvyu/audio/audio_fake.dart';
+import 'package:lvyu/design/widgets/playing_bars.dart';
+import 'package:lvyu/design/widgets/app_chrome.dart';
+import 'package:lvyu/design/widgets/app_side_rail.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/features/courses/courses_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 详情页「听一遍」链路：点击句子 → 取 media.json 登记的 mp3 → 交给播放器。
 ///
 /// 这里用 FakeSpeechPlayer 顶替浏览器音频，断言的是「页面确实调用了播放器、
-/// 且拿到的是正确资源路径」。真实出声由 WebSpeechPlayer + luyu_audio.js 负责，
+/// 且拿到的是正确资源路径」。真实出声由 WebSpeechPlayer + lvyu_audio.js 负责，
 /// 属于浏览器手工验收（见 README 的验收清单）。
 
 const String _testAccountJson = '{"name":"阿明","city":"吉隆坡","level":"A1",'
@@ -23,14 +23,14 @@ const String _testAccountJson = '{"name":"阿明","city":"吉隆坡","level":"A1
 /// 测试里预置一份学习档案，避免首启弹窗挡住底部导航。
 void seedTestAccount() {
   SharedPreferences.setMockInitialValues(<String, Object>{
-    'luyu.account.v1': _testAccountJson,
+    'lvyu.account.v1': _testAccountJson,
   });
 }
 
 void main() {
   Widget appUnderTest(FakeSpeechPlayer player) {
     seedTestAccount();
-    return LuyuApp(
+    return LvyuApp(
       askProfile: false,
       repository: ContentRepository(
         loader: (String path) async => File(path).readAsStringSync(),

@@ -45,10 +45,14 @@ class ReleaseInfo {
   final Map<String, String> digests;
 
   /// Windows 应用内更新唯一接受的 Inno Setup 安装器资产名。
-  static const String windowsInstallerAssetName = 'luyu-windows-setup.exe';
+  static const String windowsInstallerAssetName = 'lvyu-windows-setup.exe';
 
   /// `v0.1.2` → `0.1.2`，方便直接显示与比较。
   String get version => tag.startsWith('v') ? tag.substring(1) : tag;
+
+  /// 历史版本仍使用旧品牌前缀发布安装包；读元数据时兼容两者，新版本优先。
+  static const String legacyWindowsInstallerAssetName =
+      'lu' 'yu-windows-setup.exe';
 
   static ReleaseInfo fromGitHubJson(Map<String, Object?> json) {
     final Object? rawAssets = json['assets'];
@@ -98,6 +102,12 @@ class ReleaseInfo {
   String? get windowsInstallerUrl {
     for (final MapEntry<String, String> entry in assets.entries) {
       if (entry.key == windowsInstallerAssetName) {
+        return entry.value;
+      }
+    }
+    // 兼容尚未改名的历史 Release（仅接受固定的兼容别名，不接受任意 exe）。
+    for (final MapEntry<String, String> entry in assets.entries) {
+      if (entry.key == legacyWindowsInstallerAssetName) {
         return entry.value;
       }
     }
@@ -175,32 +185,36 @@ class UpdateChecker {
   static const String _apiBase = 'https://api.github.com/repos';
 
   Future<ReleaseInfo?> latest() async {
-    try {
-      final Uri uri = Uri.parse(
-          '$_apiBase/${AppMeta.owner}/${AppMeta.repo}/releases/latest');
-      final http.Response response = await _client.get(uri,
-          headers: <String, String>{
-            'Accept': 'application/vnd.github+json'
-          }).timeout(const Duration(seconds: 15));
-      if (response.statusCode != 200) {
-        return null;
+    // 优先新仓库名；若远端仍沿用旧名（404/网络异常），自动回退到旧仓库。
+    for (final String repo in <String>[AppMeta.repo, AppMeta.legacyRepo]) {
+      try {
+        final Uri uri =
+            Uri.parse('$_apiBase/${AppMeta.owner}/$repo/releases/latest');
+        final http.Response response = await _client.get(uri,
+            headers: <String, String>{
+              'Accept': 'application/vnd.github+json'
+            }).timeout(const Duration(seconds: 15));
+        if (response.statusCode != 200) {
+          continue;
+        }
+        final String? contentType = response.headers['content-type'];
+        final RegExpMatch? charsetMatch = contentType == null
+            ? null
+            : RegExp(r'charset=([\w-]+)').firstMatch(contentType);
+        final String body = decodeReleaseBody(
+          response.bodyBytes,
+          contentCharset: charsetMatch?.group(1),
+        );
+        final Object? decoded = jsonDecode(body);
+        if (decoded is! Map<String, Object?>) {
+          continue;
+        }
+        return ReleaseInfo.fromGitHubJson(decoded);
+      } catch (_) {
+        // 尝试下一个仓库；全部失败时返回 null（界面提示暂时查不到）。
       }
-      final String? contentType = response.headers['content-type'];
-      final RegExpMatch? charsetMatch = contentType == null
-          ? null
-          : RegExp(r'charset=([\w-]+)').firstMatch(contentType);
-      final String body = decodeReleaseBody(
-        response.bodyBytes,
-        contentCharset: charsetMatch?.group(1),
-      );
-      final Object? decoded = jsonDecode(body);
-      if (decoded is! Map<String, Object?>) {
-        return null;
-      }
-      return ReleaseInfo.fromGitHubJson(decoded);
-    } catch (_) {
-      return null;
     }
+    return null;
   }
 
   /// 是否有更新。拿不到发布信息时返回 null。

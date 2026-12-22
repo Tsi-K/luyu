@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/content/content_schema.dart';
+import 'package:lvyu/content/content_schema.dart';
 
 void main() {
   test('id 规则接受四类合法 id，拒绝中文与大写', () {

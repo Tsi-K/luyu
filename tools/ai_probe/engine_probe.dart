@@ -16,12 +16,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:luyu/ai/ayou_chat_models.dart';
-import 'package:luyu/ai/ayou_local_ai_engine.dart';
-import 'package:luyu/ai/ayou_model_store.dart';
-import 'package:luyu/ai/ayou_prompt.dart';
-import 'package:luyu/ai/ayou_cancel_token.dart';
-import 'package:luyu/ai/llama_cpp_backend.dart';
+import 'package:lvyu/ai/ayou_chat_models.dart';
+import 'package:lvyu/ai/ayou_local_ai_engine.dart';
+import 'package:lvyu/ai/ayou_model_store.dart';
+import 'package:lvyu/ai/ayou_prompt.dart';
+import 'package:lvyu/ai/ayou_cancel_token.dart';
+import 'package:lvyu/ai/llama_cpp_backend.dart';
 
 Future<void> main(List<String> args) async {
   if (args.length < 3) {

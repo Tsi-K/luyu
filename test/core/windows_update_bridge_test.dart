@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/windows_authenticode.dart';
-import 'package:luyu/core/windows_update_bridge.dart';
+import 'package:lvyu/core/windows_authenticode.dart';
+import 'package:lvyu/core/windows_update_bridge.dart';
 
 /// Windows 安装桥：iss 策略契约、安装器启动前的二次校验，以及真实 Win32
 /// WinVerifyTrust 集成（仅 Windows 主机执行，CI 的 Ubuntu 作业自动跳过）。
@@ -12,7 +12,7 @@ import 'package:luyu/core/windows_update_bridge.dart';
 int _hr(int unsigned32) => unsigned32.toSigned(32);
 
 const String _trustedUrl =
-    'https://github.com/Tsi-K/luyu/releases/download/v0.8.3/luyu-windows-setup.exe';
+    'https://github.com/Tsi-K/lvyu/releases/download/v0.8.3/lvyu-windows-setup.exe';
 
 class _Launch {
   _Launch(this.executable, this.arguments);
@@ -71,7 +71,7 @@ void main() {
     late String iss;
 
     setUpAll(() {
-      iss = File('windows/installer/luyu_setup.iss').readAsStringSync();
+      iss = File('windows/installer/lvyu_setup.iss').readAsStringSync();
     });
 
     test('当前 iss 为当前用户安装，显式启用 Restart Manager 关闭并重启应用', () {
@@ -87,7 +87,7 @@ void main() {
       expect(policy.privilegesOverrides, contains('dialog'));
       expect(policy.closeApplications, 'yes');
       expect(policy.restartApplications, 'yes');
-      expect(policy.outputBaseFilename, 'luyu-windows-setup');
+      expect(policy.outputBaseFilename, 'lvyu-windows-setup');
       expect(
         policy.launchArguments,
         <String>[
@@ -189,13 +189,13 @@ void main() {
     late String digest;
 
     setUp(() async {
-      temp = await Directory.systemTemp.createTemp('luyu_win_bridge_');
+      temp = await Directory.systemTemp.createTemp('lvyu_win_bridge_');
       harness = _Harness();
       bytes = utf8.encode('verified-windows-installer-bytes-' * 32);
       digest = sha256.convert(bytes).toString();
       final File installer = File(
         '${temp.path}${Platform.pathSeparator}updates'
-        '${Platform.pathSeparator}luyu-windows-setup.exe',
+        '${Platform.pathSeparator}lvyu-windows-setup.exe',
       );
       installer.parent.createSync(recursive: true);
       installer.writeAsBytesSync(bytes);
@@ -208,7 +208,7 @@ void main() {
     });
 
     String installerPath() => '${temp.path}${Platform.pathSeparator}updates'
-        '${Platform.pathSeparator}luyu-windows-setup.exe';
+        '${Platform.pathSeparator}lvyu-windows-setup.exe';
 
     WindowsInstallerRequest request({
       String? path,
@@ -338,7 +338,7 @@ void main() {
           Directory('${temp.path}${Platform.pathSeparator}outside')
             ..createSync();
       final File outsideFile = File(
-        '${outside.path}${Platform.pathSeparator}luyu-windows-setup.exe',
+        '${outside.path}${Platform.pathSeparator}lvyu-windows-setup.exe',
       )..writeAsBytesSync(bytes);
       final WindowsInstallResult traversal = await h1
           .bridge(() async => temp)
@@ -372,7 +372,7 @@ void main() {
       final _Harness h = _Harness()
         ..signature = WindowsSignatureResult.fromHresult(0)
         ..launchError = const ProcessException(
-            'luyu-windows-setup.exe', <String>[], 'denied');
+            'lvyu-windows-setup.exe', <String>[], 'denied');
       final WindowsInstallResult launchFailed =
           await h.bridge(() async => temp).verifyAndLaunch(request());
       expect(launchFailed.ok, isFalse);
@@ -386,7 +386,7 @@ void main() {
         privilegesOverrides: <String>{},
         closeApplications: 'yes',
         restartApplications: 'yes',
-        outputBaseFilename: 'luyu-windows-setup',
+        outputBaseFilename: 'lvyu-windows-setup',
       );
       harness.signature = WindowsSignatureResult.fromHresult(0);
       final WindowsInstallResult result = await harness
@@ -404,7 +404,7 @@ void main() {
         return;
       }
       final Directory scratch =
-          await Directory.systemTemp.createTemp('luyu_av_real_');
+          await Directory.systemTemp.createTemp('lvyu_av_real_');
       try {
         final File systemDll = File(r'C:\Windows\System32\kernel32.dll');
         expect(await systemDll.exists(), isTrue,

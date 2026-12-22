@@ -351,7 +351,7 @@
     });
   }
 
-  window.luyuAudio = {
+  window.lvyuAudio = {
     ensurePermission: ensurePermission,
     start: start,
     stop: stop,

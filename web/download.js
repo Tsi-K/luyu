@@ -1,15 +1,15 @@
 (function () {
   'use strict';
 
-  var REPO = 'Tsi-K/luyu';
+  var REPO = 'Tsi-K/lvyu';
   var RELEASES = 'https://github.com/' + REPO + '/releases';
-  var WEB_APP = 'https://tsi-k.github.io/luyu/';
-  var I18N = window.LUYU_DOWNLOAD_I18N || {};
+  var WEB_APP = 'https://tsi-k.github.io/lvyu/';
+  var I18N = window.LVYU_DOWNLOAD_I18N || {};
   var ASSET_PATTERNS = {
-    windows: [/^luyu-windows-setup-\d+(?:\.\d+)+\.exe$/i, /^luyu-windows-setup\.exe$/i],
-    windowsZip: [/^luyu-windows-\d+(?:\.\d+)+\.zip$/i, /^luyu-windows\.zip$/i],
-    android: [/^luyu-android-\d+(?:\.\d+)+\.apk$/i, /^luyu-android\.apk$/i],
-    web: [/^luyu-web-\d+(?:\.\d+)+\.zip$/i, /^luyu-web\.zip$/i]
+    windows: [/^lvyu-windows-setup-\d+(?:\.\d+)+\.exe$/i, /^lvyu-windows-setup\.exe$/i],
+    windowsZip: [/^lvyu-windows-\d+(?:\.\d+)+\.zip$/i, /^lvyu-windows\.zip$/i],
+    android: [/^lvyu-android-\d+(?:\.\d+)+\.apk$/i, /^lvyu-android\.apk$/i],
+    web: [/^lvyu-web-\d+(?:\.\d+)+\.zip$/i, /^lvyu-web\.zip$/i]
   };
   var DYNAMIC_IDS = {
     'hero-primary-label': true,
@@ -43,7 +43,7 @@
     var fromQuery = normalizeLanguage(query);
     if (fromQuery) return fromQuery;
     var saved = '';
-    try { saved = localStorage.getItem('luyu.download.lang') || ''; } catch (e) {}
+    try { saved = localStorage.getItem('lvyu.download.lang') || ''; } catch (e) {}
     var fromSaved = normalizeLanguage(saved);
     if (fromSaved) return fromSaved;
     var nav = normalizeLanguage(navigator.language || 'en');
@@ -249,7 +249,7 @@
     else renderPending();
 
     if (persist) {
-      try { localStorage.setItem('luyu.download.lang', next); } catch (e) {}
+      try { localStorage.setItem('lvyu.download.lang', next); } catch (e) {}
       try {
         var url = new URL(window.location.href);
         if (next === 'zh') url.searchParams.delete('lang');

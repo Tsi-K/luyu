@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/app_meta.dart';
+import 'package:lvyu/core/app_meta.dart';
 
 /// 发版回归：安装包版本（pubspec.yaml → Windows 资源 / Inno Setup）与
 /// 检查更新用的版本（[AppMeta.version]）必须同源，避免出现「更新提示永远
@@ -26,12 +26,14 @@ void main() {
     expect(int.parse(match.group(2)!), greaterThan(0));
   });
 
-  test('0.9.7 全面三语提示适配与内置更新内容弹窗的版本为 0.9.7+43', () {
+  test('v0.9.8 品牌改名、首用指引与后台更新版本的版本号为 0.9.8+44', () {
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(
-      RegExp(r'^version:\s*0\.9\.7\+43\s*$', multiLine: true).hasMatch(pubspec),
+      RegExp(r'^version:\s*0\.9\.8\+44\s*$', multiLine: true).hasMatch(pubspec),
       isTrue,
     );
-    expect(AppMeta.version, '0.9.7');
+    expect(AppMeta.version, '0.9.8');
+    expect(pubspec, contains('name: lvyu'));
+    expect(pubspec, isNot(contains('name: luyu')));
   });
 }

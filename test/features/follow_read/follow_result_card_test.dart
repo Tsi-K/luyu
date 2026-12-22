@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/audio/scoring/follow_score.dart';
-import 'package:luyu/audio/scoring/score_status.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/features/follow_read/follow_read_bar.dart';
+import 'package:lvyu/audio/scoring/follow_score.dart';
+import 'package:lvyu/audio/scoring/score_status.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/features/follow_read/follow_read_bar.dart';
 
 void main() {
   late SettingsController settings;

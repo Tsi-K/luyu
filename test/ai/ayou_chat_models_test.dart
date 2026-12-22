@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/ai/ayou_chat_models.dart';
-import 'package:luyu/ai/llama_cpp_ffi.dart';
+import 'package:lvyu/ai/ayou_chat_models.dart';
+import 'package:lvyu/ai/llama_cpp_ffi.dart';
 
 void main() {
   group('端侧聊天模型清单', () {

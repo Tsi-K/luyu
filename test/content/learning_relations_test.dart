@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/content/content_models.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/content/learning_relations.dart';
+import 'package:lvyu/content/content_models.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/content/learning_relations.dart';
 
 /// 四板块之间的「下一步」必须能对上真实内容包的 id。
 ///

@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.6.4
+# 旅语 Lvyu v0.6.4
 
 这一版把设置入口收得更干净，把 README 从「版本流水账」重写成一份完整的项目文档，也顺手治好了桌面端在长译文和大字号下的两处布局溢出。
 
@@ -30,9 +30,9 @@
 - 本版本未改动课程内容与示范音：384 条板块内容 + 300 词词表、765 条示范音。
 
 ## 下载
-- Windows 安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe>
-- Windows 免安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip>
-- Android 安装包：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk>
-- 网页版：<https://tsi-k.github.io/luyu/>
+- Windows 安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows-setup.exe>
+- Windows 免安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows.zip>
+- Android 安装包：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-android.apk>
+- 网页版：<https://tsi-k.github.io/lvyu/>
 
 如果网页版仍显示旧界面，请强刷一次（Ctrl+F5 / Cmd+Shift+R）或清除浏览器缓存。发现问题欢迎在 GitHub Issues 反馈（请注明系统版本、设备或浏览器、复现步骤）。

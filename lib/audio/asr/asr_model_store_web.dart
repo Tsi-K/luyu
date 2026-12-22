@@ -69,7 +69,7 @@ class WebAsrModelStore implements AsrModelStore {
           onProgress: onProgress,
           isCancelled: isCancelled,
         );
-        final String virtualPath = '/luyu_asr/${spec.id}/${file.name}';
+        final String virtualPath = '/lvyu_asr/${spec.id}/${file.name}';
         paths[file.name] = virtualPath;
         bytes[file.name] = data;
         base += file.bytes;

@@ -1,4 +1,4 @@
-## 旅语 Luyu v0.5.3 — 修复录音后麦克风常驻
+## 旅语 Lvyu v0.5.3 — 修复录音后麦克风常驻
 
 ### 本次修复
 - **问题**：在手机上开启跟读测试录音后，麦克风会一直处于调用状态，系统也长时间显示通话状态。
@@ -6,6 +6,6 @@
 - **修复**：关闭蓝牙 SCO 与音频焦点申请、显式使用麦克风音源；录音启动/停止加操作令牌，取消时立即回滚；跟读条、练习录音条、口语练习面板退出时兜底停录音与识别；路由切换与 App 进入后台时统一停止播放 / 录音 / 识别；语音识别加取消令牌，未启动完即点「说完了」会自动取消。
 
 ### 下载
-- Android APK / Web 离线包 / Windows 启动包见本次 Release 附件（`luyu-android.apk`、`luyu-web.zip`、`luyu-windows.zip`）。
-- 浏览器试用：https://tsi-k.github.io/luyu/
+- Android APK / Web 离线包 / Windows 启动包见本次 Release 附件（`lvyu-android.apk`、`lvyu-web.zip`、`lvyu-windows.zip`）。
+- 浏览器试用：https://tsi-k.github.io/lvyu/
 - 完整变更见 `CHANGELOG.md`。

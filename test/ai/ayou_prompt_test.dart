@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/ai/ayou_generation.dart';
-import 'package:luyu/ai/ayou_prompt.dart';
+import 'package:lvyu/ai/ayou_generation.dart';
+import 'package:lvyu/ai/ayou_prompt.dart';
 
 void main() {
   group('AyouPromptBuilder', () {

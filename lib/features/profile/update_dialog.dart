@@ -6,9 +6,12 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/app_meta.dart';
 import '../../core/app_scope.dart';
 import '../../core/app_update_controller.dart';
+import '../../core/background_update_manager.dart';
 import '../../core/update_checker.dart';
+import '../../core/update_scope.dart';
 import '../../design/tokens.dart';
 import 'release_notes_view.dart';
+import 'update_status_pill.dart';
 import 'whats_new_dialog.dart';
 
 /// 「检查更新」弹窗。
@@ -16,7 +19,7 @@ import 'whats_new_dialog.dart';
 /// - Android：检测到新版本后在应用内下载 APK，展示进度与校验状态；下载完成后
 ///   由原生桥验证签名/包名/版本并调起系统安装。没有「安装未知应用」权限时
 ///   先引导到系统授权页，回到应用后自动继续。
-/// - Windows：同一套进度/取消/校验/失败界面，下载官方 `luyu-windows-setup.exe`，
+/// - Windows：同一套进度/取消/校验/失败界面，下载官方 `lvyu-windows-setup.exe`，
 ///   由 [WindowsInstallerBridge] 复核摘要与 Authenticode/可信来源后启动 Inno Setup
 ///   安装器；只有发布没有固定命名的安装器时才回退到浏览器下载。
 /// - 其它平台：保留原有行为（打开 Releases 或下载页）。
@@ -47,6 +50,8 @@ class _UpdateDialogState extends State<UpdateDialog>
   late final Future<ReleaseInfo?> _future = _checker.latest();
   AppUpdateController? _controller;
   bool _ownsController = false;
+  BackgroundUpdateManager? _manager;
+  bool _resolvedController = false;
   late final Future<bool> Function(Uri) _openUrl =
       widget.openUrl ?? _launchExternally;
 
@@ -60,8 +65,22 @@ class _UpdateDialogState extends State<UpdateDialog>
     WidgetsBinding.instance.addObserver(this);
     if (widget.controller != null) {
       _controller = widget.controller;
-    } else if (detectUpdatePlatform() == UpdatePlatform.android ||
-        detectUpdatePlatform() == UpdatePlatform.windows) {
+      _resolvedController = true;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_resolvedController) {
+      return;
+    }
+    _resolvedController = true;
+    // 生产环境优先使用应用根持有的后台更新单例；关闭弹窗后任务继续运行。
+    _manager = UpdateScope.maybeOf(context);
+    if (_manager == null &&
+        (detectUpdatePlatform() == UpdatePlatform.android ||
+            detectUpdatePlatform() == UpdatePlatform.windows)) {
       _controller = AppUpdateController();
       _ownsController = true;
     }
@@ -79,6 +98,11 @@ class _UpdateDialogState extends State<UpdateDialog>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      final BackgroundUpdateManager? manager = _manager;
+      if (manager != null) {
+        unawaited(manager.onAppResumed());
+        return;
+      }
       final AppUpdateController? controller = _controller;
       if (controller != null) {
         unawaited(controller.onAppResumed());
@@ -270,6 +294,177 @@ class _UpdateDialogState extends State<UpdateDialog>
     }
   }
 
+  String _managerPrimaryLabel(
+      BuildContext context, BackgroundUpdateState state, ReleaseInfo info) {
+    // 任务属于另一个版本时，不能把它的「立即安装」当作当前版本的按钮；
+    // 非忙碌状态的主操作是开始下载眼前这个版本。
+    if (state.version.isNotEmpty &&
+        state.version != info.version &&
+        !state.isBusy) {
+      return context.t('update.downloadInstall');
+    }
+    switch (state.phase) {
+      case BackgroundUpdatePhase.idle:
+        return context.t('update.downloadInstall');
+      case BackgroundUpdatePhase.downloading:
+        return context.tn('update.button.downloading', <String, String>{
+          'pct': '${state.percent}',
+        });
+      case BackgroundUpdatePhase.paused:
+        return context.t('update.bg.resume');
+      case BackgroundUpdatePhase.verifying:
+      case BackgroundUpdatePhase.installing:
+        return context.t('update.button.verifying');
+      case BackgroundUpdatePhase.ready:
+        return context.t('update.bg.install');
+      case BackgroundUpdatePhase.waitingForPermission:
+        return context.t('update.bg.authorize');
+      case BackgroundUpdatePhase.installPrompted:
+        return context.t('update.installAgain');
+      case BackgroundUpdatePhase.failed:
+      case BackgroundUpdatePhase.cancelled:
+        return context.t('update.bg.retry');
+    }
+  }
+
+  void _onManagerAction(
+    BackgroundUpdateManager manager,
+    BackgroundUpdateState state,
+    ReleaseInfo info,
+  ) {
+    if (state.version.isNotEmpty &&
+        state.version != info.version &&
+        !state.isBusy) {
+      unawaited(manager.start(info));
+      return;
+    }
+    switch (state.phase) {
+      case BackgroundUpdatePhase.idle:
+      case BackgroundUpdatePhase.cancelled:
+        unawaited(manager.start(info));
+      case BackgroundUpdatePhase.paused:
+        unawaited(manager.resume());
+      case BackgroundUpdatePhase.ready:
+      case BackgroundUpdatePhase.waitingForPermission:
+      case BackgroundUpdatePhase.installPrompted:
+        unawaited(manager.install());
+      case BackgroundUpdatePhase.failed:
+        if (state.assetUrl.isEmpty) {
+          unawaited(manager.start(info));
+        } else {
+          unawaited(manager.retry());
+        }
+      case BackgroundUpdatePhase.downloading:
+      case BackgroundUpdatePhase.verifying:
+      case BackgroundUpdatePhase.installing:
+        break;
+    }
+  }
+
+  Widget _managerStatus(
+    BuildContext context,
+    BackgroundUpdateManager manager,
+    AppPalette p,
+  ) {
+    final BackgroundUpdateState state = manager.state;
+    if (state.phase == BackgroundUpdatePhase.idle) {
+      return const SizedBox.shrink();
+    }
+    final double? progress =
+        state.phase == BackgroundUpdatePhase.verifying ? null : state.progress;
+    final bool showBar = state.phase == BackgroundUpdatePhase.downloading ||
+        state.phase == BackgroundUpdatePhase.paused ||
+        state.phase == BackgroundUpdatePhase.verifying ||
+        state.phase == BackgroundUpdatePhase.installing;
+    final Color statusColor = state.phase == BackgroundUpdatePhase.failed
+        ? p.danger
+        : state.phase == BackgroundUpdatePhase.ready ||
+                state.phase == BackgroundUpdatePhase.installPrompted
+            ? p.success
+            : p.primary;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        if (showBar) ...<Widget>[
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              key: const ValueKey<String>('update.bgDialog.progress'),
+              value: progress,
+              minHeight: 7,
+              backgroundColor: p.surfaceMuted,
+              valueColor: AlwaysStoppedAnimation<Color>(p.primary),
+            ),
+          ),
+          const SizedBox(height: AppSpace.sm),
+        ] else ...<Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Icon(
+                state.phase == BackgroundUpdatePhase.failed
+                    ? Icons.error_outline_rounded
+                    : state.phase == BackgroundUpdatePhase.cancelled
+                        ? Icons.cancel_outlined
+                        : Icons.check_circle_rounded,
+                size: 18,
+                color: statusColor,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  backgroundUpdateSummary(context, state),
+                  key: const ValueKey<String>('update.bgDialog.note'),
+                  style: context.tt.bodySmall?.copyWith(
+                    color: state.phase == BackgroundUpdatePhase.failed
+                        ? p.danger
+                        : p.inkSecondary,
+                    height: 1.55,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.sm),
+        ],
+        if (showBar)
+          Text(
+            backgroundUpdateSummary(context, state),
+            key: const ValueKey<String>('update.bgDialog.status'),
+            style: context.tt.bodySmall?.copyWith(
+              color: p.inkSecondary,
+              height: 1.5,
+            ),
+          ),
+        if (state.phase == BackgroundUpdatePhase.downloading ||
+            state.phase == BackgroundUpdatePhase.paused)
+          Align(
+            alignment: Alignment.centerRight,
+            child: Wrap(
+              spacing: 4,
+              children: <Widget>[
+                TextButton(
+                  key: const ValueKey<String>('update.bgDialog.cancel'),
+                  onPressed: () => unawaited(manager.cancel()),
+                  child: Text(context.t('update.bg.cancel')),
+                ),
+                TextButton(
+                  key: const ValueKey<String>('update.bgDialog.pauseResume'),
+                  onPressed: state.phase == BackgroundUpdatePhase.downloading
+                      ? () => unawaited(manager.pause())
+                      : () => unawaited(manager.resume()),
+                  child: Text(context.t(
+                      state.phase == BackgroundUpdatePhase.downloading
+                          ? 'update.bg.pause'
+                          : 'update.bg.resume')),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
@@ -285,7 +480,13 @@ class _UpdateDialogState extends State<UpdateDialog>
             ? download != null
             : platform == UpdatePlatform.windows &&
                 info?.windowsInstallerUrl != null;
-        final bool canInApp = _controller != null && newer && hasInAppAsset;
+        final BackgroundUpdateManager? manager = _manager;
+        final bool canInApp =
+            (manager != null || _controller != null) && newer && hasInAppAsset;
+        final bool downloadingInBackground = canInApp &&
+            manager != null &&
+            manager.state.phase == BackgroundUpdatePhase.downloading &&
+            manager.state.version == info.version;
 
         Widget content;
         if (snap.connectionState == ConnectionState.waiting) {
@@ -354,8 +555,37 @@ class _UpdateDialogState extends State<UpdateDialog>
               ],
               if (canInApp)
                 AnimatedBuilder(
-                  animation: _controller!,
+                  animation: manager ?? _controller!,
                   builder: (BuildContext context, Widget? _) {
+                    if (manager != null) {
+                      final Widget status = _managerStatus(context, manager, p);
+                      if (manager.state.phase == BackgroundUpdatePhase.idle) {
+                        return const SizedBox.shrink();
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(top: AppSpace.md),
+                            child: status,
+                          ),
+                          if (manager.state.phase ==
+                                  BackgroundUpdatePhase.downloading ||
+                              manager.state.phase ==
+                                  BackgroundUpdatePhase.paused)
+                            Padding(
+                              padding: const EdgeInsets.only(top: AppSpace.xs),
+                              child: Text(
+                                context.t('update.bg.backgroundHint'),
+                                style: context.tt.labelSmall?.copyWith(
+                                  color: p.inkMuted,
+                                  height: 1.5,
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    }
                     final Widget status = _updateStatus(
                       context,
                       _controller!.state,
@@ -378,8 +608,18 @@ class _UpdateDialogState extends State<UpdateDialog>
         final Widget primaryAction;
         if (canInApp) {
           primaryAction = AnimatedBuilder(
-            animation: _controller!,
+            animation: manager ?? _controller!,
             builder: (BuildContext context, Widget? _) {
+              if (manager != null) {
+                final BackgroundUpdateState state = manager.state;
+                return FilledButton(
+                  key: const Key('update.primaryAction'),
+                  onPressed: state.isBusy
+                      ? null
+                      : () => _onManagerAction(manager, state, info),
+                  child: Text(_managerPrimaryLabel(context, state, info)),
+                );
+              }
               final AppUpdateState state = _controller!.state;
               final VoidCallback? onPressed = state.isBusy
                   ? null
@@ -416,6 +656,12 @@ class _UpdateDialogState extends State<UpdateDialog>
               onPressed: () => _open(AppMeta.releasesUrl),
               child: Text(context.t('update.openReleases')),
             ),
+            if (downloadingInBackground)
+              TextButton(
+                key: const Key('update.backgroundClose'),
+                onPressed: () => Navigator.of(context).maybePop(),
+                child: Text(context.t('update.bg.continueInBackground')),
+              ),
             primaryAction,
           ],
         );

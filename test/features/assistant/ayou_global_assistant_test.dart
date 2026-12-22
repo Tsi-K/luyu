@@ -5,20 +5,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/app.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/core/router.dart';
-import 'package:luyu/features/academy/stage_player_page.dart';
-import 'package:luyu/features/assistant/ayou_ai_service.dart';
-import 'package:luyu/features/assistant/ayou_assistant_controller.dart';
-import 'package:luyu/features/assistant/ayou_assistant_scope.dart';
-import 'package:luyu/features/assistant/ayou_bubble_view.dart';
-import 'package:luyu/features/assistant/ayou_float_badge.dart';
-import 'package:luyu/features/home/home_page.dart';
-import 'package:luyu/features/onboarding/onboarding_page.dart';
-import 'package:luyu/features/settings/settings_page.dart';
+import 'package:lvyu/app.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/core/router.dart';
+import 'package:lvyu/features/academy/stage_player_page.dart';
+import 'package:lvyu/features/assistant/ayou_ai_service.dart';
+import 'package:lvyu/features/assistant/ayou_assistant_controller.dart';
+import 'package:lvyu/features/assistant/ayou_assistant_scope.dart';
+import 'package:lvyu/features/assistant/ayou_bubble_view.dart';
+import 'package:lvyu/features/assistant/ayou_float_badge.dart';
+import 'package:lvyu/features/home/home_page.dart';
+import 'package:lvyu/features/onboarding/onboarding_page.dart';
+import 'package:lvyu/features/settings/settings_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _account =
@@ -69,7 +69,7 @@ class _FakeAiService extends AyouAiService {
   }
 }
 
-Widget _app({required AyouAiService ai}) => LuyuApp(
+Widget _app({required AyouAiService ai}) => LvyuApp(
       askProfile: false,
       aiService: ai,
       repository: ContentRepository(
@@ -84,8 +84,9 @@ Future<void> _pumpApp(
   Map<String, Object> extra = const <String, Object>{},
 }) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
-    'luyu.account.v1': _account,
-    'luyu.onboarded.v1': true,
+    'lvyu.account.v1': _account,
+    'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
     ...extra,
   });
   tester.view.devicePixelRatio = 1;
@@ -429,7 +430,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('model:你好'), findsOneWidget);
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('luyu.assistant.v1'), contains('model:你好'));
+    expect(prefs.getString('lvyu.assistant.v1'), contains('model:你好'));
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -448,14 +449,15 @@ void main() {
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
-      'luyu.account.v1': _account,
-      'luyu.onboarded.v1': true,
+      'lvyu.account.v1': _account,
+      'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
     });
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(414, 896);
     addTearDown(tester.view.reset);
-    // 不注入 aiService：LuyuApp 使用默认的端侧 AI 适配器（测试环境没有模型文件）。
-    await tester.pumpWidget(LuyuApp(
+    // 不注入 aiService：LvyuApp 使用默认的端侧 AI 适配器（测试环境没有模型文件）。
+    await tester.pumpWidget(LvyuApp(
       askProfile: false,
       repository: ContentRepository(
         loader: (String path) async => File(path).readAsStringSync(),

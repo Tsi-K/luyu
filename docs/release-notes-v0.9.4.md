@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.9.4
+# 旅语 Lvyu v0.9.4
 
 发布日：2026-12-20 · 版本 `0.9.4+40`（Android versionCode 40）· 数据/内容 schema 仍为 1
 
@@ -40,7 +40,7 @@
 
 - 版本号：`pubspec.yaml` 为 `0.9.4+40`，`AppMeta.version = 0.9.4`，Android `versionCode = 40`。
 - 内容、音频、图片与学习记录 schema 未变；`0.9.3` 的学习记录可直接沿用。
-- 发布工作流从 v0.9.4 起上传带版本号的附件：`luyu-android-0.9.4.apk`、`luyu-web-0.9.4.zip`、`luyu-windows-0.9.4.zip`、`luyu-windows-setup-0.9.4.exe`，并额外保留 `luyu-windows-setup.exe` 供 v0.9.3 及更早的 Windows 应用内更新器读取。
+- 发布工作流从 v0.9.4 起上传带版本号的附件：`lvyu-android-0.9.4.apk`、`lvyu-web-0.9.4.zip`、`lvyu-windows-0.9.4.zip`、`lvyu-windows-setup-0.9.4.exe`，并额外保留 `lvyu-windows-setup.exe` 供 v0.9.3 及更早的 Windows 应用内更新器读取。
 - GitHub Release 正文使用中文发布说明；README 与下载页保留三语。
 
 ## 6. 验证

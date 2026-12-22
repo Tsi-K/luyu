@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.7.0
+# 旅语 Lvyu v0.7.0
 
 这一版加入新的学习模块「交班台（Handover Desk）」：不录音、不打分，换成一个更接近真实值班的选择——你怎么回应，客人就怎么接；你选过的话，最后会写进交班条。
 
@@ -26,7 +26,7 @@
 ### 入口与记录
 - 首页新增墨色「交班台」卡：进入当前岗位推荐的值班卡，或点「值班台 · 3 张值班卡」查看全部。
 - 值班台展示 3 张值班卡、已交出去的交班条数量和每张卡的完成状态；最近一张交班条的四栏内容也会显示。
-- 完成的记录保存在本机 `luyu.shifts.v1`（Windows / Android 为本机存储，Web 为浏览器 localStorage），无需账号、不会上传。
+- 完成的记录保存在本机 `lvyu.shifts.v1`（Windows / Android 为本机存储，Web 为浏览器 localStorage），无需账号、不会上传。
 
 ## 变更与兼容
 - 版本号更新为 `0.7.0+23`。
@@ -42,9 +42,9 @@
 - 详细方案与后续想法见 `docs/plans/2026-12-17-v0.7.0-handover-desk.md`。
 
 ## 下载
-- Windows 安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe>
-- Windows 免安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip>
-- Android 安装包：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk>
-- 网页版：<https://tsi-k.github.io/luyu/>
+- Windows 安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows-setup.exe>
+- Windows 免安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows.zip>
+- Android 安装包：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-android.apk>
+- 网页版：<https://tsi-k.github.io/lvyu/>
 
 如果网页版仍显示旧界面，请强刷一次（Ctrl+F5 / Cmd+Shift+R）或清除浏览器缓存。发现问题欢迎在 GitHub Issues 反馈（请注明系统版本、设备或浏览器、复现步骤）。

@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.8.4
+# 旅语 Lvyu v0.8.4
 
 这一版把常用的小字号、两种端侧阿游模型的选择入口，以及让阿游真正能陪你多练几轮的互动玩法补齐。
 
@@ -13,7 +13,7 @@
 - 新增「设置 → 阿游的 AI 模型」区域，可选择 **MNN-Pocket 0.3B · Q4_1**（约 191.9 MB，默认、轻量）或 **Qwen2.5 0.5B Instruct · Q4_K_M**（约 491 MB，回答更完整、占用内存更高）。
 - 两种模型是应用内置的模型目录，**权重本身仍不随安装包分发**。首次使用某个模型时才会从原来的模型源联网下载，核对长度与 SHA-256 后只在本机加载；未下载的模型不会被偷偷下载。
 - 面板会显示「当前使用 / 已下载 / 未下载 / 当前选择 · 加载失败 / 下载中进度」等真实状态，并提供「下载并使用」「切换使用」「正在使用」「重试加载」。模型正在下载、加载或回答时按钮会禁用并给出提示，操作失败会说明原因。
-- **切换已下载的模型不会重复下载**；你的模型选择会保存在 `luyu.ai_model.v1`，重启应用后恢复（若该模型文件已不在，则显示未下载，等你确认后再下）。
+- **切换已下载的模型不会重复下载**；你的模型选择会保存在 `lvyu.ai_model.v1`，重启应用后恢复（若该模型文件已不在，则显示未下载，等你确认后再下）。
 - 不支持的平台或 Android ABI（例如 Web、非 arm64-v8a）会明确说明暂未接入端侧模型，并继续使用规则提示。Windows x64 与 Android arm64-v8a 的运行时仍沿用 0.8.3 的随包方案；本版没有改模型权重、推理运行时或下载源。
 
 ## 阿游的四种互动玩法
@@ -31,14 +31,14 @@
 
 ## 验证与升级
 
-- `flutter analyze --no-fatal-infos` 无问题；`flutter test --no-pub` 全量 **458 passed / 1 skipped / 0 failed**。跳过的是需 `LUYU_AI_LIVE=1` 的真实模型 live 用例。
+- `flutter analyze --no-fatal-infos` 无问题；`flutter test --no-pub` 全量 **458 passed / 1 skipped / 0 failed**。跳过的是需 `LVYU_AI_LIVE=1` 的真实模型 live 用例。
 - 新增回归覆盖：小号与四档三语、设置页 / 我的页同步；模型目录与切换、选择持久化 / 重启恢复、已下载模型不重复下载；设置模型面板的状态、进度、禁用与失败提示；四种互动玩法在三语下的标签 / 展开指令 / 历史保留 / 规则兜底，以及展开指令不会被确定性快照规则误拦截。
 - 本地完成 `flutter build web --release`。Windows 安装版 / 免安装版与 Android APK 由发布 CI 构建并校验；本机没有 Android SDK 与 Visual Studio C++ 工具链，真机安装、Android 模型推理与 Windows 安装版内聊天的最终冒烟仍以实际 CI 产物和设备验收为准。
 - **升级方式**：Windows 0.8.3 及更新版本、Android 0.8.1 及更新版本可在「我的 → 检查更新」应用内升级；更早的 Windows 版本仍需手动安装一次新版。
 
 ## 下载
 
-- Windows 安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe>
-- Windows 免安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip>
-- Android 安装包：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk>
-- 网页版：<https://tsi-k.github.io/luyu/>
+- Windows 安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows-setup.exe>
+- Windows 免安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows.zip>
+- Android 安装包：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-android.apk>
+- 网页版：<https://tsi-k.github.io/lvyu/>

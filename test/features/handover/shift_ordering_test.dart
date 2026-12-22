@@ -2,16 +2,16 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/app.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/core/answer_shuffle.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/core/shift_controller.dart';
-import 'package:luyu/features/handover/shift_catalog.dart';
-import 'package:luyu/features/handover/shift_engine.dart';
-import 'package:luyu/features/handover/shift_models.dart';
-import 'package:luyu/features/handover/shift_task_page.dart';
-import 'package:luyu/features/home/home_page.dart';
+import 'package:lvyu/app.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/core/answer_shuffle.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/core/shift_controller.dart';
+import 'package:lvyu/features/handover/shift_catalog.dart';
+import 'package:lvyu/features/handover/shift_engine.dart';
+import 'package:lvyu/features/handover/shift_models.dart';
+import 'package:lvyu/features/handover/shift_task_page.dart';
+import 'package:lvyu/features/home/home_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _account =
@@ -111,13 +111,14 @@ void main() {
     }
 
     SharedPreferences.setMockInitialValues(<String, Object>{
-      'luyu.account.v1': _account,
-      'luyu.onboarded.v1': true,
+      'lvyu.account.v1': _account,
+      'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
     });
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(430, 1600);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(LuyuApp(
+    await tester.pumpWidget(LvyuApp(
       askProfile: false,
       answerShuffler: AnswerShuffler.sequence(<List<int>>[
         ...entryOrders,

@@ -1,7 +1,7 @@
-name: luyu
+name: lvyu
 description: "旅语 Lǚyǔ — 面向马来西亚文旅从业者的职业中文学习 App（离线优先，含学习路线、内容练习与发布流水线）。"
 publish_to: "none"
-version: 0.9.7+43
+version: 0.9.8+44
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -45,6 +45,7 @@ flutter:
     - assets/content/
     - assets/images/guide/
     - assets/images/scene/
+    - assets/images/travel/
     - assets/audio/
     - assets/release_notes/
     - assets/fonts/licenses/
@@ -98,10 +99,10 @@ flutter:
   #   - assets/images/illustrations/
   #
   # fonts:
-  #   - family: LuyuSans
+  #   - family: LvyuSans
   #     fonts:
-  #       - asset: assets/fonts/LuyuSans-Regular.ttf
-  #       - asset: assets/fonts/LuyuSans-Medium.ttf
+  #       - asset: assets/fonts/LvyuSans-Regular.ttf
+  #       - asset: assets/fonts/LvyuSans-Medium.ttf
   #         weight: 500
-  #       - asset: assets/fonts/LuyuSans-SemiBold.ttf
+  #       - asset: assets/fonts/LvyuSans-SemiBold.ttf
   #         weight: 600

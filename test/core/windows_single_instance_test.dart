@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('Windows runner 使用当前会话命名互斥量并唤回已有窗口', () {
     final String source = File('windows/runner/main.cpp').readAsStringSync();
-    expect(source, contains('Luyu.Desktop.SingleInstance'));
+    expect(source, contains('Lvyu.Desktop.SingleInstance'));
     expect(source, contains('CreateMutexW'));
     expect(source, contains('ERROR_ALREADY_EXISTS'));
     expect(source, contains('FindWindowW(kWindowClassName, kWindowTitle)'));

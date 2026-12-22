@@ -268,7 +268,7 @@ class IoAyouModelStore implements AyouModelStore {
       });
 
       request = await client.getUrl(uri).timeout(headerTimeout);
-      request.headers.set(HttpHeaders.userAgentHeader, 'luyu-ai-model/1.0');
+      request.headers.set(HttpHeaders.userAgentHeader, 'lvyu-ai-model/1.0');
       request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
       response = await request.close().timeout(headerTimeout);
       if (response.statusCode != HttpStatus.ok) {

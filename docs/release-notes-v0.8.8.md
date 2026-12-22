@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.8.8
+# 旅语 Lvyu v0.8.8
 
 > 后续修复：v0.8.9 进一步修复 Windows 上阿游浮标在 Ctrl / Alt 修饰键后出现白环的问题，并为首页今日卡、通关卡与两个胶囊补齐即时按压 / 悬停 / 涟漪反馈。
 
@@ -50,13 +50,13 @@
 ## 验证与升级
 
 - `flutter analyze --no-fatal-infos` 无问题；全量 `flutter test --no-pub` **480 passed / 1 skipped / 0 failed**；`flutter build web --release` 成功。
-- 新增 / 更新测试：侧栏下划线与焦点色、首页头像切标签（宽屏 / 手机）、语音挑战与听辨门播放神经语音、全部 26 条学院音频登记、英文 / 马来文语音挑战文案、马来文长度边界、可替换答句切换与播放、英文 / 暗色布局。默认跳过的 1 条是需 `LUYU_AI_LIVE=1` 的 live 模型用例。
+- 新增 / 更新测试：侧栏下划线与焦点色、首页头像切标签（宽屏 / 手机）、语音挑战与听辨门播放神经语音、全部 26 条学院音频登记、英文 / 马来文语音挑战文案、马来文长度边界、可替换答句切换与播放、英文 / 暗色布局。默认跳过的 1 条是需 `LVYU_AI_LIVE=1` 的 live 模型用例。
 - 版本为 `0.8.8+34` / `AppMeta.version=0.8.8`，继续三段版本号；Windows / Android / Web 产物由发布 CI 构建并校验签名；真实桌面按键、真机音频听感与安装仍以设备验收为准。
 - Windows 0.8.3 及更新版本、Android 0.8.1 及更新版本可在「我的 → 检查更新」应用内升级。
 
 ## 下载
 
-- Windows 安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe>
-- Windows 免安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip>
-- Android 安装包：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk>
-- 网页版：<https://tsi-k.github.io/luyu/>
+- Windows 安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows-setup.exe>
+- Windows 免安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows.zip>
+- Android 安装包：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-android.apk>
+- 网页版：<https://tsi-k.github.io/lvyu/>

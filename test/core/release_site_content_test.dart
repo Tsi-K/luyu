@@ -6,16 +6,32 @@ void main() {
   test('发布流水线生成带版本号的主附件，并为旧 Windows 更新器保留兼容别名', () {
     final String workflow =
         File('.github/workflows/flutter.yml').readAsStringSync();
-    expect(workflow, contains('luyu-android-\${VERSION}.apk'));
-    expect(workflow, contains('luyu-windows-\${VERSION}.zip'));
-    expect(workflow, contains('luyu-windows-setup-\${VERSION}.exe'));
-    expect(workflow, contains('luyu-web-\${VERSION}.zip'));
+    expect(workflow, contains('lvyu-android-\${VERSION}.apk'));
+    expect(workflow, contains('lvyu-windows-\${VERSION}.zip'));
+    expect(workflow, contains('lvyu-windows-setup-\${VERSION}.exe'));
+    expect(workflow, contains('lvyu-web-\${VERSION}.zip'));
     expect(workflow, contains(r'test "${GITHUB_REF_NAME}" = "v${VERSION}"'));
     expect(
       workflow,
-      contains(r'cp "${WINDOWS_SETUP}" luyu-windows-setup.exe'),
-      reason: '旧版 Windows 应用内更新固定查找 luyu-windows-setup.exe',
+      contains(r'cp "${WINDOWS_SETUP}" lvyu-windows-setup.exe'),
+      reason: 'v0.9.8+ 客户端优先读取新品牌固定别名 lvyu-windows-setup.exe',
     );
+    expect(
+      workflow,
+      contains(r'cp "${WINDOWS_SETUP}" luyu-windows-setup.exe'),
+      reason: 'v0.9.7 及更早 Windows 客户端只查找旧拼写固定别名 luyu-windows-setup.exe',
+    );
+    final RegExpMatch? releaseFiles = RegExp(
+      r'files: \|\s*\n([\s\S]*?)\n\s*draft:',
+    ).firstMatch(workflow);
+    expect(releaseFiles, isNotNull, reason: 'Release 步骤应有明确的 files 上传清单');
+    final String uploaded = releaseFiles!.group(1)!;
+    expect(uploaded, contains(r'${{ steps.assets.outputs.windows_setup }}'),
+        reason: '带版本号的新主文件名');
+    expect(uploaded, contains('lvyu-windows-setup.exe'),
+        reason: 'v0.9.8+ 无版本主别名');
+    expect(uploaded, contains('luyu-windows-setup.exe'),
+        reason: '历史兼容别名，供 v0.9.7 及更早客户端后台更新');
     expect(workflow, contains(r'${{ steps.assets.outputs.android }}'));
     expect(workflow, contains(r'${{ steps.assets.outputs.windows_setup }}'));
     expect(workflow, contains(r'${{ steps.assets.outputs.windows_zip }}'));
@@ -50,12 +66,12 @@ void main() {
     final String downloadJs = File('web/download.js').readAsStringSync();
     expect(downloadJs, contains('initialLanguage'));
     expect(downloadJs, contains('applyLanguage'));
-    expect(downloadJs, contains("localStorage.setItem('luyu.download.lang'"));
+    expect(downloadJs, contains("localStorage.setItem('lvyu.download.lang'"));
     expect(downloadJs, contains('api.github.com/repos/'));
-    expect(downloadJs, contains('luyu-android-'));
-    expect(downloadJs, contains('luyu-windows-setup-'));
-    expect(downloadJs, contains(r'luyu-windows-setup\.exe'));
-    expect(downloadJs, contains('luyu-web-'));
+    expect(downloadJs, contains('lvyu-android-'));
+    expect(downloadJs, contains('lvyu-windows-setup-'));
+    expect(downloadJs, contains(r'lvyu-windows-setup\.exe'));
+    expect(downloadJs, contains('lvyu-web-'));
     final String i18n = File('web/download.i18n.js').readAsStringSync();
     expect(i18n, contains('strings: {'));
     expect(i18n, contains('ui: {'));
@@ -91,15 +107,21 @@ void main() {
     }
     expect(
       File('README.md').readAsStringSync(),
-      startsWith('# Luyu (旅语)\n\n[简体中文](README.zh-CN.md) | **English**'),
+      startsWith('# Lvyu (旅语)\n\n[简体中文](README.zh-CN.md) | **English**'),
       reason: '主 README 默认应为英文',
     );
     expect(File('README.en.md').existsSync(), isFalse,
         reason: '英文已迁入主 README，避免两份英文正文漂移');
   });
 
-  test('发布说明只维护单语中文：v0.9.3 至 v0.9.6 不再保留英 / 马译文', () {
-    for (final String version in <String>['0.9.3', '0.9.4', '0.9.5', '0.9.6']) {
+  test('发布说明只维护单语中文：v0.9.3 至 v0.9.7 不再保留英 / 马译文', () {
+    for (final String version in <String>[
+      '0.9.3',
+      '0.9.4',
+      '0.9.5',
+      '0.9.6',
+      '0.9.7',
+    ]) {
       final File zh = File('docs/release-notes-v$version.md');
       expect(zh.existsSync(), isTrue, reason: zh.path);
       final String text = zh.readAsStringSync();
@@ -115,20 +137,25 @@ void main() {
         contains('unverifiedSpeech'));
   });
 
-  test('v0.9.7 发布说明只维护中文单语，并同步到安装包内置更新内容', () {
-    final File zh = File('docs/release-notes-v0.9.7.md');
+  test('v0.9.8 的「关于 / 升级公告」内置本版中文单语说明，原字节同步无乱码', () {
+    final File zh = File('docs/release-notes-v0.9.8.md');
     final File bundled = File('assets/release_notes/notes.md');
     expect(zh.existsSync(), isTrue, reason: zh.path);
     expect(bundled.existsSync(), isTrue, reason: bundled.path);
     final List<int> source = zh.readAsBytesSync();
     expect(bundled.readAsBytesSync(), source, reason: '内置说明应按原字节同步，不经过有损转码');
     final String text = zh.readAsStringSync();
-    expect(text.length, greaterThan(2500), reason: 'v0.9.7 发布说明应覆盖完整版本更新');
-    expect(text, contains('0.9.7+43'));
-    expect(text, contains('更新内容'));
+    expect(text.length, greaterThan(3500),
+        reason: 'v0.9.8 发布说明应完整覆盖改名、指引、视觉与后台更新');
+    expect(text.startsWith('# 旅语 Lvyu v0.9.8'), isTrue);
+    expect(text, contains('0.9.8+44'));
+    expect(text, contains('applicationId'));
+    expect(text, contains('四步会客'));
+    expect(text, contains('升级后首开弹窗'));
+    expect(text, contains('后台下载'));
     expect(text.contains('\uFFFD'), isFalse, reason: '发布说明不能含替换字符造成的乱码');
-    expect(File('docs/release-notes-v0.9.7.en.md').existsSync(), isFalse);
-    expect(File('docs/release-notes-v0.9.7.ms.md').existsSync(), isFalse);
+    expect(File('docs/release-notes-v0.9.8.en.md').existsSync(), isFalse);
+    expect(File('docs/release-notes-v0.9.8.ms.md').existsSync(), isFalse);
   });
 
   test('发布工作流直接读取单语中文说明；README 与下载页继续保留三语', () {

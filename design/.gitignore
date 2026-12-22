@@ -1,0 +1,4 @@
+# Local rasterizer/cache tooling used while authoring; never part of the deliverable.
+.tools/
+preview/.chrome-profile/
+preview/.edge-profile/

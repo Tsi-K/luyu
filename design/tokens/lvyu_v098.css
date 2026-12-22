@@ -1,0 +1,82 @@
+/* 旅语 Lvyu v0.9.8 · 南洋手帖 design tokens (for HTML previews, release site & prototypes).
+   Flutter source of truth remains lib/design/tokens.dart after integration. */
+:root,
+[data-theme="light"] {
+  --lv-canvas: #F7F1E6;
+  --lv-surface: #FFFCF6;
+  --lv-surface-muted: #EFE6D6;
+  --lv-surface-raised: #FFFDF8;
+  --lv-line: #DFD2BE;
+  --lv-line-soft: #ECE2D1;
+  --lv-ink: #1B2422;
+  --lv-ink-secondary: #455350;
+  --lv-ink-muted: #5E6D69;
+  --lv-ink-inverse: #F7F2E7;
+  --lv-primary: #0C6B64;
+  --lv-primary-pressed: #084E49;
+  --lv-primary-soft: #D9EBE3;
+  --lv-on-primary: #FFFFFF;
+  --lv-accent: #C08A3E;
+  --lv-accent-soft: #F6E5C6;
+  --lv-on-accent: #2A1B08;
+  --lv-clay: #B8553A;
+  --lv-success: #2C7858;
+  --lv-warning: #8E5F14;
+  --lv-danger: #B23F2C;
+  --lv-shadow: 20 42 38;
+  --lv-rose: #C1494B;
+  --lv-turmeric: #D99A2B;
+  --lv-jade: #0E7C72;
+  --lv-jade-deep: #084E49;
+  --lv-kopi: #6F4A32;
+  --lv-cream: #FFF7E8;
+  --lv-tile-sand: #F1E3C9;
+  --lv-radius-xs: 6px;
+  --lv-radius-sm: 10px;
+  --lv-radius-md: 14px;
+  --lv-radius-lg: 20px;
+  --lv-radius-xl: 28px;
+  --lv-font-display: "LvyuSerif", "NotoSerifSC", "Songti SC", serif;
+  --lv-font-body: "LvyuSans", "NotoSansSC", "Inter", "NotoSans", "PingFang SC", sans-serif;
+}
+
+[data-theme="dark"] {
+  --lv-canvas: #0C1514;
+  --lv-surface: #14201E;
+  --lv-surface-muted: #1B2A27;
+  --lv-surface-raised: #1F2E2B;
+  --lv-line: #2F433E;
+  --lv-line-soft: #223531;
+  --lv-ink: #F4EFE4;
+  --lv-ink-secondary: #BECBC5;
+  --lv-ink-muted: #92A39D;
+  --lv-ink-inverse: #0E2421;
+  --lv-primary: #5AC9B9;
+  --lv-primary-pressed: #7BDCCB;
+  --lv-primary-soft: #163632;
+  --lv-on-primary: #04231F;
+  --lv-accent: #E6B86D;
+  --lv-accent-soft: #2E2518;
+  --lv-on-accent: #231607;
+  --lv-clay: #F0906D;
+  --lv-success: #6ECF9E;
+  --lv-warning: #E5B55B;
+  --lv-danger: #EE937B;
+  --lv-shadow: 0 0 0;
+  --lv-rose: #F08A8C;
+  --lv-turmeric: #EFC76B;
+  --lv-jade: #62D4C5;
+  --lv-jade-deep: #163632;
+  --lv-kopi: #C99B78;
+  --lv-cream: #FFF1D9;
+  --lv-tile-sand: #2E2518;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

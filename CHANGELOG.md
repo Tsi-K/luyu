@@ -1,5 +1,14 @@
 # 更新日志
 
+## v0.9.8 — 南洋手帖品牌改名、四步会客与后台更新（2026-12-22）
+
+- **全局改名 Lvyu**：Dart 包名、类名、资源名、Web 音频桥、Android 编译期 namespace/Kotlin 包目录与全限定 Activity 名、Windows exe/安装器/版本资源、iOS 显示名、Web manifest、下载页、CI 产物与现行存储键统一由旧拼写改为 Lvyu / lvyu；release keystore 同步改名/别名/口令并保留同一证书指纹。**兼容性必要例外**：Android `applicationId` 是不可变安装身份，保留 `my.luyu.luyu`，让 v0.9.7 及更早用户能直接覆盖升级并沿用本机数据/迁移/升级公告；Windows Release 同时上传带版本号新文件、新别名 `lvyu-windows-setup.exe` 与历史兼容别名 `luyu-windows-setup.exe`（v0.9.7 及更早客户端只认旧拼写固定名）。`PrefsJsonStore`、账号档案与引导状态透明迁移旧键；外部 GitHub 仓库由 `UpdateChecker` 做新旧仓库回退（远端改名会让旧 Windows 客户端因可信路径限制回退浏览器，详见 Windows 更新文档）。
+- **南洋手帖视觉**：默认 `santai` 配色的显示名改为「南洋手帖 / Jalan-Jalan」，色板更新为暖砂纸面 + 深玉 + 宋吉金，新增娘惹玫红/姜黄/咖啡棕装饰色、宋吉菱纹与娘惹花砖色带；宽屏首页今日一句卡右侧以明信片相框嵌入双子塔实拍，窄屏保留「吉隆坡 · 双子塔」地点行，副标题明确「马来西亚文旅中文」；Windows `.ico`、Web favicon、Android 五档密度启动图标、关于页娘惹街屋封面与升级公告明信片头图同步更新。
+- **首页四步会客**：首次进入首页显示可关闭的「初到旅语 · 四步会客」整宽指引卡，四张原创插画与三语文案说明今日一句、四条课程线、闯关与进度、阿游和「我的」；支持步骤点、上一步/下一步/跳过，关闭写入 `lvyu.guide.home.v1.seen`；「我的 → 关于 → 初用指引」可重新打开导览弹层。
+- **本版更新说明进「关于」并在升级后首开公告**：内置 `assets/release_notes/notes.md` 与 `docs/release-notes-v0.9.8.md` 按原字节同步（`sync_release_notes.py` 默认读取 pubspec 当前版本）；「我的 → 关于」新增文旅封面、品牌主张、本版更新说明入口与重开指引，原「账号与更新」中的永久更新内容条目已移除。已有旧版存档或记录的版本号较旧时首帧后弹 `UpgradeAnnouncementDialog`，展示本版四项重点并可打开完整说明；弹窗结束后才写 `lvyu.upgrade.lastAnnouncedVersion.v1`，同版不重复；全新安装静默记录当前版本，不弹公告但下次升级仍可提醒。
+- **应用级后台更新**：新增 `BackgroundUpdateManager` / `UpdateScope` / `UpdateStatusOverlay` / `BackgroundUpdateDialog`。全局胶囊位于 `MaterialApp.builder`（Navigator 之外），点击时经应用根 `navigatorKey` 的 Overlay 上下文打开明细弹窗；进度与任务元数据持久化到 `lvyu.update.task.v1`，关闭弹窗继续下载；暂停/网络失败/重启后 `.part` + HTTP Range 断点续传，服务器忽略 Range 自动从头，摘要校验通过进入待安装并由用户手动安装。重启时若目标版本已完成升级则清掉旧任务与缓存；Windows 持久化任务在恢复/续传/重试前重新检查官方来源与摘要，缺摘要无法绕过。更新弹窗接入 manager，旧 `AppUpdateController` 保留兼容。
+- **测试与验证**：新增 `rename_migration_test.dart`、`background_update_manager_test.dart`、`v098_home_and_upgrade_test.dart`、`travel_theme_test.dart` 并更新版本/发布说明/既有测试预置；`android_update_config_test.dart` 锁定稳定 `applicationId=my.luyu.luyu` + 新 `namespace=my.lvyu.lvyu` + 全限定 Activity 与品牌启动图标，`release_site_content_test.dart` 锁定 Windows 三份安装器资产/双别名及内置本版说明字节一致。集成环境实跑 `flutter test --no-pub`：**596 passed / 1 skipped / 0 failed**；`flutter analyze --no-pub --no-fatal-infos`：**No issues found**；`flutter build web --release --no-pub` 成功；`python design/tools/validate_design.py` 与证书指纹核对通过。Windows / Android 原生包构建、真机覆盖安装与安装桥冒烟仍需 CI/真机完成。详见 [v0.9.8 发布说明](docs/release-notes-v0.9.8.md)。
+
 ## v0.9.7 — 全界面三语提示适配与「更新内容」内置完整弹窗（2026-12-22）
 
 - **界面提示与中文学习内容分层**：新增 `context.localized(zh, en, ms)` 与 `content/place_names.dart`；仅翻译页面标题 / 操作 / 状态 / 反馈 / 建议 / 空状态与读屏说明，中文目标句、拼音、音节、选项、对话与讲解正文始终保留中文。口语任务页与自评面板中的日期 / 人数等短单位跟随语言。
@@ -107,17 +116,17 @@
 
 ## v0.8.6 — 三段版本号、桌面侧栏折叠与阿游浮窗外观（2026-12-19）
 
-- **版本号统一为三段，移除四段热修覆盖**：`pubspec.yaml` 升至 `0.8.6+32`，`AppMeta.version=0.8.6`，标签 `v0.8.6`，Android APK 由 Flutter 从 pubspec 生成 `versionCode=32`、`versionName=0.8.6`，三者与 Release 标签完全同源。移除 `android/gradle.properties` 的 `luyu.versionName` 属性与 `android/app/build.gradle.kts` 的完整版本覆盖（恢复 `versionName = flutter.versionName`）；0.8.4 / 0.8.5.1 / 0.8.5.2 存量用户均可直接覆盖升级到 v0.8.6（同签名、code 32 更大、版本名一致），不卸载。`app_version_test.dart` 与 `android_update_config_test.dart` 改为锁定三段版本来源并禁止再次配置四段覆盖；PUBLISH / ANDROID_UPDATE 文档同步。
+- **版本号统一为三段，移除四段热修覆盖**：`pubspec.yaml` 升至 `0.8.6+32`，`AppMeta.version=0.8.6`，标签 `v0.8.6`，Android APK 由 Flutter 从 pubspec 生成 `versionCode=32`、`versionName=0.8.6`，三者与 Release 标签完全同源。移除 `android/gradle.properties` 的 `lvyu.versionName` 属性与 `android/app/build.gradle.kts` 的完整版本覆盖（恢复 `versionName = flutter.versionName`）；0.8.4 / 0.8.5.1 / 0.8.5.2 存量用户均可直接覆盖升级到 v0.8.6（同签名、code 32 更大、版本名一致），不卸载。`app_version_test.dart` 与 `android_update_config_test.dart` 改为锁定三段版本来源并禁止再次配置四段覆盖；PUBLISH / ANDROID_UPDATE 文档同步。
 - **桌面侧栏去长滚动条并加展开/收起**：根因是原 `SingleChildScrollView` 最小内容高度少扣了 4px 上下内边距（实际 44px 只扣 40px），叠加桌面自动滚动条后出现贯穿整栏的长滑条。现按实际内边距精确计算最小高度，并用 `ScrollConfiguration(scrollbars:false, overscroll:false)` 去掉侧栏自动滚动条（仅极矮窗口可滚动且无滑条）。`AppSideRail` 增加 `collapsed` / `onToggle` 与 `sideRail.toggle` 按钮（三语 `nav.railCollapse/nav.railExpand` Tooltip），`AppLayout.sideRailCollapsedWidth=76`；展开 232px 显示品牌、标签、提示卡与标语，收起后仅保留品牌、44px 提示入口、带 Tooltip/语义的 48px 导航图标及当前项高亮；`AppShell` 保存当前会话的折叠状态，正文宽度随动，折叠/展开不改变已选页面。
-- **阿游浮窗高亮与可调外观**：新增 `AyouFloatBadge`（浮层与设置预览共用）：默认暖阳金高亮光环 + 对比色圆环 + 双层光晕 + 实色名称徽标；`AyouBubbleView` 接受 `accentColor` / `highlight`，气泡标题图标、描边和光晕同步强调色，关闭高亮仍有强调色描边。新增 `AyouFloatPalette` 5 套配色（暖阳金 / 松石绿 / 珊瑚橙 / 紫藤 / 天空蓝）、`AyouFloatStyleLimits`（大小 0.85–1.25、透明度 0.55–1.0）与 `lib/features/settings/ayou_appearance_panel.dart`，在设置页「阿游的浮窗外观」提供实时预览、大小/透明度滑块、色块、高亮开关与恢复默认；`AyouAssistantController` 新增 `floatScale/floatOpacity/floatPalette/floatHighlight` 及 setter/reset，持久化到 `luyu.assistant.v1`，加载时校验/夹取，损坏或旧存档回退默认。浮层定位按缩放后的浮标尺寸重新夹取；透明度只作用于浮标与气泡，对话面板保持不透明。三语文案与窄屏换行完整。
+- **阿游浮窗高亮与可调外观**：新增 `AyouFloatBadge`（浮层与设置预览共用）：默认暖阳金高亮光环 + 对比色圆环 + 双层光晕 + 实色名称徽标；`AyouBubbleView` 接受 `accentColor` / `highlight`，气泡标题图标、描边和光晕同步强调色，关闭高亮仍有强调色描边。新增 `AyouFloatPalette` 5 套配色（暖阳金 / 松石绿 / 珊瑚橙 / 紫藤 / 天空蓝）、`AyouFloatStyleLimits`（大小 0.85–1.25、透明度 0.55–1.0）与 `lib/features/settings/ayou_appearance_panel.dart`，在设置页「阿游的浮窗外观」提供实时预览、大小/透明度滑块、色块、高亮开关与恢复默认；`AyouAssistantController` 新增 `floatScale/floatOpacity/floatPalette/floatHighlight` 及 setter/reset，持久化到 `lvyu.assistant.v1`，加载时校验/夹取，损坏或旧存档回退默认。浮层定位按缩放后的浮标尺寸重新夹取；透明度只作用于浮标与气泡，对话面板保持不透明。三语文案与窄屏换行完整。
 - **测试与验证**：`test/features/side_rail_collapse_test.dart`（无 Scrollbar、收起宽度/正文变宽/展开恢复）；`test/features/assistant/ayou_float_appearance_test.dart`（控制器默认/校验/持久化/损坏回退、面板交互/预览/三语窄屏、恢复默认）；`ayou_global_assistant_test.dart` 新增外观设置即时作用于浮标与气泡、缩放后尺寸和透明度验证。`flutter analyze --no-fatal-infos` 无问题；全量 `flutter test --no-pub` **472 passed / 1 skipped / 0 failed**；`flutter build web --release` 成功。Windows / Android / Web 发布产物由标签 CI 构建并校验，真实桌面视觉与 Android 真机升级以实际设备验收为准。
 - **文档**：更新 README、[PUBLISH](docs/PUBLISH.md)、[ANDROID_UPDATE](docs/ANDROID_UPDATE.md)，新增 [v0.8.6 发布说明](docs/release-notes-v0.8.6.md)。
 
 ## v0.8.5.2 — 修复 Android 热修版本名与安装包不匹配（2026-12-19）
 
 - **问题**：0.8.4 / 0.8.5.1 在 Android 上检查更新到 v0.8.5.1 时，下载完成后提示“安装包与当前应用不匹配，已停止安装”。根因是 v0.8.5.1 的 `AppMeta.version` / Release 标签为四段 `0.8.5.1`，但 APK 的 `versionName` 仍由 pubspec `0.8.5+30` 生成，为 `0.8.5`；原生安装器严格比较二者不相等，返回 `version_name_mismatch`，Dart 映射为 `packageMismatch`。签名、包名、摘要与权限均无问题。
-- **修复**：`android/gradle.properties` 增加 `luyu.versionName=0.8.5.2`；`android/app/build.gradle.kts` 的 `defaultConfig` 优先使用该完整版本作为 `versionName`，未配置时才回退 `flutter.versionName`。`pubspec` 升至 `0.8.5+31`（versionCode 31），`AppMeta.version` 升至 `0.8.5.2`，标签 `v0.8.5.2`；新 APK 的 `versionName` 与 Release 版本一致。旧版 0.8.4（code 28）与 0.8.5.1（code 30）都会通过“版本名一致 + versionCode 严格增大 + 同一签名证书”的校验，不需要卸载或更换证书。
-- **测试与文档**：`test/core/android_update_config_test.dart` 新增断言：Gradle 读取 `luyu.versionName`、`gradle.properties` 的完整版本必须等于 `AppMeta.version`，且按旧版安装器的比较口径与 Release 标签版本逐字一致。更新 README、`docs/PUBLISH.md`、`docs/ANDROID_UPDATE.md` 与 [v0.8.5.2 发布说明](docs/release-notes-v0.8.5.2.md)，并在 [v0.8.5.1 发布说明](docs/release-notes-v0.8.5.1.md) 标注该版 Android APK 的版本名问题已被 0.8.5.2 取代。未改模型、互动按钮、提示逻辑、签名或其它平台更新实现。
+- **修复**：`android/gradle.properties` 增加 `lvyu.versionName=0.8.5.2`；`android/app/build.gradle.kts` 的 `defaultConfig` 优先使用该完整版本作为 `versionName`，未配置时才回退 `flutter.versionName`。`pubspec` 升至 `0.8.5+31`（versionCode 31），`AppMeta.version` 升至 `0.8.5.2`，标签 `v0.8.5.2`；新 APK 的 `versionName` 与 Release 版本一致。旧版 0.8.4（code 28）与 0.8.5.1（code 30）都会通过“版本名一致 + versionCode 严格增大 + 同一签名证书”的校验，不需要卸载或更换证书。
+- **测试与文档**：`test/core/android_update_config_test.dart` 新增断言：Gradle 读取 `lvyu.versionName`、`gradle.properties` 的完整版本必须等于 `AppMeta.version`，且按旧版安装器的比较口径与 Release 标签版本逐字一致。更新 README、`docs/PUBLISH.md`、`docs/ANDROID_UPDATE.md` 与 [v0.8.5.2 发布说明](docs/release-notes-v0.8.5.2.md)，并在 [v0.8.5.1 发布说明](docs/release-notes-v0.8.5.1.md) 标注该版 Android APK 的版本名问题已被 0.8.5.2 取代。未改模型、互动按钮、提示逻辑、签名或其它平台更新实现。
 - **验证**：`flutter analyze --no-fatal-infos` 无问题；全量测试 **467 passed / 1 skipped / 0 failed**；`flutter build web --release` 成功；标签 CI 构建 Windows / Android 产物并校验签名。发布后下载实际 APK 核对 `versionName=0.8.5.2` / `versionCode=31`、附件摘要和下载链接；真机安装器最终确认以设备验收为准。
 
 ## v0.8.5.1 — 内置互动按钮可用化、桌面单实例与按题提示（2026-12-19）
@@ -127,12 +136,12 @@
   - **情景陪练**：改走本地角色脚本（酒店入住、餐厅推荐与结账两个场景 × 3 回合），阿游扮演中国游客，按关键词组判断学员回应，给出鼓励或参考说法，再带出下一句；完成 3 回合给总结。全程离线可用，不再出现“小模型回复不够合格 / 规则模式只能先开个头”。
   - **换个说法 / 给我打气**：保留模型优先；只有模型就绪时才请求，输出校验更严格（换说法必须真的含礼貌表达，打气必须对学员说话且不能冒充学员“谢谢你的鼓励”等）。模型未就绪、输出不合格或调用失败时，直接静默使用内置范例 / 基于真实进度的鼓励，标记「互动练习」，不再显示“模型不合格”的说明，也不调用旧规则前缀。模型生成的合格回复仍标「本机模型」。控制器在单轮按钮后不保留旧活动。
   - 四个按钮不再把 0.3B 的失败草稿呈现给学员；0.8.5 的 `quickPlayId`、system 活动指令与输出质量校验仍保留给服务层与测试。`AyouChatMessage` 新增持久化字段 `isPractice`，气泡来源徽标支持「互动练习 / Practice activity / Latihan interaktif」。
-- **桌面端只允许一个程序实例**：Windows runner 在创建窗口前用 `CreateMutexW("Local\\Luyu.Desktop.SingleInstance")` 限制当前登录会话内只有一个实例；重复启动时关闭本进程并 `FindWindowW` 查找已有 `旅语 Luyu` 窗口（首个实例正在启动时最多等 5 秒），`ShowWindow` / `BringWindowToTop` / `SetForegroundWindow` 唤回前台后退出，不再出现多个独立程序窗口；正常退出时释放互斥量；不同用户 / 远程桌面会话仍各自独立。`main.cpp` 统一窗口标题常量并新增静态契约测试，由发布 CI 的 Windows 构建验证。
+- **桌面端只允许一个程序实例**：Windows runner 在创建窗口前用 `CreateMutexW("Local\\Lvyu.Desktop.SingleInstance")` 限制当前登录会话内只有一个实例；重复启动时关闭本进程并 `FindWindowW` 查找已有 `旅语 Lvyu` 窗口（首个实例正在启动时最多等 5 秒），`ShowWindow` / `BringWindowToTop` / `SetForegroundWindow` 唤回前台后退出，不再出现多个独立程序窗口；正常退出时释放互斥量；不同用户 / 远程桌面会话仍各自独立。`main.cpp` 统一窗口标题常量并新增静态契约测试，由发布 CI 的 Windows 构建验证。
 - **阿游提示改为跟随当前作答的题目 / 回合**：
   - 根因是文化桥一页多张题卡在各自初始化时全部上报，最后一张覆盖了当前题；关卡对话 / Boss 一个小关含多回合却只在页面进入时上报；回炉卡片沿用同一个 `review:session` id；角色扮演首轮用整场摘要当提示；手动气泡还优先页面提示而非题目提示。
   - 文化桥改为用户真正作答某张卡时才上报该卡；对话 / Boss 用 `stage:${stage.id}:beatN`、当前游客句子与当前正确回应的反馈，并在进入下一回合时刷新；回炉 id 包含题 id 与复习轮次；角色扮演每轮用该轮最佳回应的反馈并在重练时回到第 1 轮；启蒙营沿用每步 id。
   - 控制器现在把“换到新题”视为题目上下文变更：重置该题的主动提示去重标记但保留跨题连续答错计数，让“连续错 2 次”仍能成立且弹的是刚答错这道题的反馈；答错时当前提示立即更新为该题反馈；手动点开阿游优先当前题提示，其次才是页面提示；`currentQuestion` / `pageHint` 快照对应最后作答的题。
-- **版本与验证**：`pubspec` 为 `0.8.5+30`，对外与更新检查版本 `AppMeta.version=0.8.5.1`（四段热修版本，tag `v0.8.5.1`；`compareVersions` 按其第四段正确比较）。`flutter analyze --no-fatal-infos` 无问题；全量 `flutter test --no-pub` **467 passed / 1 skipped / 0 failed**；本地 `flutter build web --release` 成功；真实缓存 MNN 0.3B 的 `LUYU_AI_LIVE=1` live 用例通过。新增测试覆盖四按钮本地/模型路径、三语互动引擎计分与完成、模型失败静默内置兜底、文化桥同页换题后的当前题提示、单实例静态契约与版本同源；Windows 可执行编译与真机单开行为由 CI 构建 / 实际运行验收。
+- **版本与验证**：`pubspec` 为 `0.8.5+30`，对外与更新检查版本 `AppMeta.version=0.8.5.1`（四段热修版本，tag `v0.8.5.1`；`compareVersions` 按其第四段正确比较）。`flutter analyze --no-fatal-infos` 无问题；全量 `flutter test --no-pub` **467 passed / 1 skipped / 0 failed**；本地 `flutter build web --release` 成功；真实缓存 MNN 0.3B 的 `LVYU_AI_LIVE=1` live 用例通过。新增测试覆盖四按钮本地/模型路径、三语互动引擎计分与完成、模型失败静默内置兜底、文化桥同页换题后的当前题提示、单实例静态契约与版本同源；Windows 可执行编译与真机单开行为由 CI 构建 / 实际运行验收。
 - **文档**：更新 README、[端侧 AI 说明](docs/AI.md)，新增 [v0.8.5.1 发布说明](docs/release-notes-v0.8.5.1.md)。未改模型权重、下载源或推理运行时。
 
 ## v0.8.5 — 阿游互动质量兜底、同类表达不叠页、滚动不中断录音（2026-12-19）
@@ -140,26 +149,26 @@
 - **阿游互动回答修复（根因 + 兜底）**：0.8.4 把「考考我 / 情景陪练」展开后的长指令直接当作学员的用户消息，并在历史里再次展开；0.3B / 0.5B 小模型把它当成待复述的文本，于是出现复述要求、先写“我理解您的需求 / 我无法提供”元说明、角色说反（阿游去演酒店前台而不是中国游客）或输出在 96 token 处截断。0.8.5 改为：用户消息与历史始终只保留短标签，控制器用独立的 `quickPlayId` 保存当前活动；`AyouPromptBuilder` 把活动指令放进 system 块（明确“直接进入任务、不要复述或引用”，学员转向别的问题就先正常回答），并将系统提示词上限从 1400 调到 1800 runes。新增 `ayouQuickPlayReplyUsable` 校验互动草稿：拒绝要求复述、元说明 / 拒绝套话、Markdown 草稿、过长开场、没有问句的所谓“题目”以及把角色说反的输出；不合格时回退到干净规则开头，`fromModel=false`、`lastFallbackReason='quick_play_output_rejected'`，并明确说明“小模型这次的互动回复不够合格”，不谎称模型未下载。规则开头不再写“下载本机模型后才能练”（模型已就绪但不合格时会造成误导）。规则回答后释放活动状态，普通追问不会被强行留在旧活动里；开放问答不受互动质量校验影响。**本地真实缓存的 MNN-Pocket 0.3B live 验证**：修复前 `考考我` 输出元说明并以 `**如何向客人推荐附近的餐厅？**` 开头、`情景陪练` 输出“我扮演酒店前台实习生…”；修复后两段草稿均被拒绝（`quick_play_output_rejected`）并返回干净规则开头，原有开放问答仍 `fromModel=true`。Qwen 0.5B 仅通过单元 / Fake 路径校验，未做本轮 live 复测。**
 - **常用表达「同类表达」不再嵌套页面**：`Routes.openExpression` 新增 `replace` 参数，表达详情中的同类表达点击改用 `pushReplacement` 替换当前详情页；其他从首页 / 板块 / 岗位短句进入的入口仍正常 `push`。连续点同类表达只保留一层详情，返回一次直接回到进入详情前的页面；详情切换仍会记录已学内容并刷新当前表达。新增 `detail_related_navigation_test.dart` 连续点三句后验证一次返回即回入口页。
 - **滚动不再中断录音**：根因是表达详情与口语练习页都使用 `AppScrollView` 的 `ListView`，录音条滚出缓存区后会被销毁，`dispose()` 按“离开页面”的兜底逻辑停掉录音 / 取消识别，识别文字与结果也随之丢失。`FollowReadBar` 与 `PracticeRecorder` 现混入 `AutomaticKeepAliveClientMixin`，在启动录音、录音中、识别中、评分中或已产生录音 / 识别 / 结果时 `wantKeepAlive=true`，并在 `build` 调用 `super.build(context)`；滚到长列表底部不再停麦，滚回后仍可停止并看到结果。真正离开页面时继续由 `dispose()` 安全收麦。新增两条长列表滚动回归测试（跟读 + 口语练习）。
-- **版本与验证**：版本升至 `0.8.5+29`（`AppMeta.version = 0.8.5`）；`flutter analyze --no-fatal-infos` 无问题；`flutter test --no-pub` **463 passed / 1 skipped / 0 failed**；已完成 `flutter build web --release`；`LUYU_AI_LIVE=1 flutter test --no-pub test/ai/ayou_live_native_test.dart` 在真实缓存 MNN-Pocket 0.3B 上通过并输出上述拒绝 / 回退证据。跳过的是默认不运行的 live 用例。Windows 与 Android 产物由发布 CI 构建；本机没有 Android SDK / Visual Studio C++ 工具链，真机与安装版内聊天的最终冒烟仍以 CI 产物和实际设备为准。
+- **版本与验证**：版本升至 `0.8.5+29`（`AppMeta.version = 0.8.5`）；`flutter analyze --no-fatal-infos` 无问题；`flutter test --no-pub` **463 passed / 1 skipped / 0 failed**；已完成 `flutter build web --release`；`LVYU_AI_LIVE=1 flutter test --no-pub test/ai/ayou_live_native_test.dart` 在真实缓存 MNN-Pocket 0.3B 上通过并输出上述拒绝 / 回退证据。跳过的是默认不运行的 live 用例。Windows 与 Android 产物由发布 CI 构建；本机没有 Android SDK / Visual Studio C++ 工具链，真机与安装版内聊天的最终冒烟仍以 CI 产物和实际设备为准。
 - **文档**：更新 [端侧 AI 说明](docs/AI.md)（0.8.5 修正与 live 证据）、README，新增 [v0.8.5 发布说明](docs/release-notes-v0.8.5.md)。未改模型权重、模型目录、下载源或 llama.cpp 推理运行时；未实现 0.8.4 答复中讨论的语音替换方案。
 
 ## v0.8.4 — 字号小号、双模型切换与阿游互动玩法（2026-12-19）
 
 - **正文字号新增「小号」**：`AppTextScales` 增加 `small = 0.9`，四档改为小号 / 标准 / 大 / 特大（0.9 / 1.0 / 1.12 / 1.25），默认仍为标准；设置页与「我的 → 字号与字体」共用同一个选择器，三语标签为「小号 / Small / Kecil」，点选即时作用于全应用并持久化。既有用户已存的字号值原样保留。
-- **设置页可切换两种端侧模型**：新增「设置 → 阿游的 AI 模型」面板与 `AyouModelSettingsPanel`，列出 MNN-Pocket 0.3B（约 191.9 MB）与 Qwen2.5 0.5B（约 491 MB）的名称、说明、大小 / 量化 / 推荐 / 已下载 / 当前使用状态；支持下载并使用、切换已下载模型、切换时按需下载、加载与下载进度、失败原因、重试加载与暂忙提示。模型权重仍不随包分发，首次使用某个模型时才联网下载；切换只改变当前选择，不会在后台偷偷下载。选择写入本机 `luyu.ai_model.v1`，重启后恢复，切换已下载模型不会重复下载；不支持的平台 / ABI 会明确提示并继续使用规则提示。为支持该面板，`AyouAiService` 端口新增 `modelChoices`、`selectedModelChoice`、`isModelInstalled()`、`switchModel()`，规则 / Fake 默认不可切换。
+- **设置页可切换两种端侧模型**：新增「设置 → 阿游的 AI 模型」面板与 `AyouModelSettingsPanel`，列出 MNN-Pocket 0.3B（约 191.9 MB）与 Qwen2.5 0.5B（约 491 MB）的名称、说明、大小 / 量化 / 推荐 / 已下载 / 当前使用状态；支持下载并使用、切换已下载模型、切换时按需下载、加载与下载进度、失败原因、重试加载与暂忙提示。模型权重仍不随包分发，首次使用某个模型时才联网下载；切换只改变当前选择，不会在后台偷偷下载。选择写入本机 `lvyu.ai_model.v1`，重启后恢复，切换已下载模型不会重复下载；不支持的平台 / ABI 会明确提示并继续使用规则提示。为支持该面板，`AyouAiService` 端口新增 `modelChoices`、`selectedModelChoice`、`isModelInstalled()`、`switchModel()`，规则 / Fake 默认不可切换。
 - **阿游新增四种互动玩法**：聊天面板在建议问题上方新增固定一行入口「考考我 / 情景陪练 / 换个说法 / 给我打气」，英文与马来语也有对应标签。「考考我」先出一道适合当前页面或推荐关卡的简短文旅中文题，答后点评再出下一题；「情景陪练」由阿游扮演中国游客、一次一轮对话；「换个说法」给出更礼貌自然的岗位中文并说明使用时机；「给我打气」结合学习进度、连续天数与已完成打卡给鼓励和一小步建议。界面只显示短标签，发送与历史中携带展开后的行为指令，后续追问时小模型仍能看到「一次一问 / 不要替我回答」等要求。规则模式为每种玩法提供可马上使用的开头，并如实说明暂不能逐轮点评或连续扮演；`fromModel` 仍如实区分规则与模型输出。
 - **文档与说明**：更新 README、[端侧 AI 说明](docs/AI.md)，新增 [v0.8.4 发布说明](docs/release-notes-v0.8.4.md)；并在回复中单独给出面向用户的 AI 功能说明与免费、更自然语音方案比较（仅调研，不改现有 TTS / 录音播放实现）。
-- **验证**：版本升至 `0.8.4+28`（`AppMeta.version = 0.8.4`）；`flutter analyze --no-fatal-infos` 无问题，`flutter test --no-pub` **458 passed / 1 skipped / 0 failed**（跳过的是需 `LUYU_AI_LIVE=1` 的真实模型 live 用例），并完成 `flutter build web --release`。新增 / 更新测试覆盖小号档位与四档三语显示、模型目录与切换、选择持久化与重启恢复、已下载模型切换不重复下载、设置面板进度 / 禁用 / 失败提示、四种互动玩法在三语下的标签 / 展开指令 / 历史保留 / 规则兜底 / 不被快照规则误拦截；Windows 与 Android 安装包由发布 CI 构建并校验。
+- **验证**：版本升至 `0.8.4+28`（`AppMeta.version = 0.8.4`）；`flutter analyze --no-fatal-infos` 无问题，`flutter test --no-pub` **458 passed / 1 skipped / 0 failed**（跳过的是需 `LVYU_AI_LIVE=1` 的真实模型 live 用例），并完成 `flutter build web --release`。新增 / 更新测试覆盖小号档位与四档三语显示、模型目录与切换、选择持久化与重启恢复、已下载模型切换不重复下载、设置面板进度 / 禁用 / 失败提示、四种互动玩法在三语下的标签 / 展开指令 / 历史保留 / 规则兜底 / 不被快照规则误拦截；Windows 与 Android 安装包由发布 CI 构建并校验。
 
 ## v0.8.3 — Windows 应用内更新、全局阿游助手与端侧 AI 对话（2026-12-19）
 
-- **阿游升级为全局浮层**：挂在 `MaterialApp.builder` 的 Overlay 层，主框架与所有 push 路由之上常驻；支持触屏 / 鼠标 / 触控板拖动，位置归一化存入 `luyu.academy.v1` 的 `mascotDx/mascotDy`，窗口变化、键盘弹出时按状态栏、底部导航与安全区重新夹取。轻点 / 回车 / 空格展开收起，方向键微调，`C` 打开对话，带焦点环与读屏标签（按钮角色、状态、操作提示）。引导页、登录资料底部面板、弹窗与确认框打开时整层避让；交班台不再叠加第二个页面内桌宠，现场提示交由全局阿游展示。
-- **主动气泡**：主页延迟提醒今日三项打卡进度与下一步推荐关卡，状态未变不重复骚扰；关卡、错题回炉、角色扮演、文化桥、启蒙营、口语练习等题目页停留过久或连续答错（默认 2 次）时给上下文提示。同一触发在本次页面访问内只出现一次，关闭或静默后不再主动弹出；静默开关与聊天历史一起持久化在 `luyu.assistant.v1`，手动点开仍可看现场提示或对话。
+- **阿游升级为全局浮层**：挂在 `MaterialApp.builder` 的 Overlay 层，主框架与所有 push 路由之上常驻；支持触屏 / 鼠标 / 触控板拖动，位置归一化存入 `lvyu.academy.v1` 的 `mascotDx/mascotDy`，窗口变化、键盘弹出时按状态栏、底部导航与安全区重新夹取。轻点 / 回车 / 空格展开收起，方向键微调，`C` 打开对话，带焦点环与读屏标签（按钮角色、状态、操作提示）。引导页、登录资料底部面板、弹窗与确认框打开时整层避让；交班台不再叠加第二个页面内桌宠，现场提示交由全局阿游展示。
+- **主动气泡**：主页延迟提醒今日三项打卡进度与下一步推荐关卡，状态未变不重复骚扰；关卡、错题回炉、角色扮演、文化桥、启蒙营、口语练习等题目页停留过久或连续答错（默认 2 次）时给上下文提示。同一触发在本次页面访问内只出现一次，关闭或静默后不再主动弹出；静默开关与聊天历史一起持久化在 `lvyu.assistant.v1`，手动点开仍可看现场提示或对话。
 - **对话面板**：支持聊天历史、建议问题、发送 / 加载态 / 错误重试 / 清空、模型状态区与关闭；打开时有可点击关闭的遮罩并随键盘上移，不遮挡输入。遵循 `AyouAiService` 端口并默认接入端侧 AI 适配器 `AyouOnDeviceAiService`（`lib/ai` 的 llama.cpp 引擎与模型下载）：未下载 / 加载中 / 失败 / 超时 / 语言不支持时诚实说明并只显示规则提示（`fromModel=false`，消息标注「规则提示」），「去下载模型」调用真实模型下载并展示进度 / 错误（服务未接手时回退打开设置页）；模型回复与状态变化由服务驱动。未改 Windows updater 与模型推理核心。
-- **Windows 应用内更新**：安装版在「我的 → 检查更新」发现新版后，在应用内流式下载官方 `luyu-windows-setup.exe`（进度 / MB、取消、超时、Content-Length 与 GitHub Release SHA-256），再复核磁盘摘要与官方来源并调用 `WinVerifyTrust` 验签，通过 `RegisterApplicationRestart` 登记后直接启动 Inno Setup（`/SILENT /CURRENTUSER /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS /NORESTART`），由 Restart Manager 关闭旧进程、覆盖安装并自动重启，不跳浏览器。当前未商业签名安装包仅在「官方 GitHub Release + 摘要匹配」时按可信来源放行；签名无效、不受信任或验签不可用一律拒绝并清理。0.8.2 及更早 Windows 用户需手动安装一次 0.8.3；之后可由应用内更新。与 Android 共用下载状态机，取消后立即重试不破坏新任务。
+- **Windows 应用内更新**：安装版在「我的 → 检查更新」发现新版后，在应用内流式下载官方 `lvyu-windows-setup.exe`（进度 / MB、取消、超时、Content-Length 与 GitHub Release SHA-256），再复核磁盘摘要与官方来源并调用 `WinVerifyTrust` 验签，通过 `RegisterApplicationRestart` 登记后直接启动 Inno Setup（`/SILENT /CURRENTUSER /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS /NORESTART`），由 Restart Manager 关闭旧进程、覆盖安装并自动重启，不跳浏览器。当前未商业签名安装包仅在「官方 GitHub Release + 摘要匹配」时按可信来源放行；签名无效、不受信任或验签不可用一律拒绝并清理。0.8.2 及更早 Windows 用户需手动安装一次 0.8.3；之后可由应用内更新。与 Android 共用下载状态机，取消后立即重试不破坏新任务。
 - **真实端侧 AI 对话引擎**：`lib/ai/` 新增自写 llama.cpp `b13465` CPU 运行时 FFI + 独立 worker isolate：默认 **MNN-Pocket-0.3B-Instruct Q4_1**（约 192 MB，Apache-2.0，中英），可选 Qwen2.5-0.5B-Instruct Q4_K_M（约 491 MB，Apache-2.0）；模型首次点下载才联网，经 hf-mirror → Hugging Face 回退、流式写盘、长度与 SHA-256 校验后离线加载。带当前页面 / 题目 / 到期错题 / 今日任务 / 角色等学习快照与历史上下文；单次输出、上下文、历史与超时/取消/单飞/参数钳制均有限制。仅模型真实生成非空文本时 `fromModel=true`；未下载、加载/生成失败、超时、取消、空输出、马来语未评测、精确任务/错题/下一步问句（为避免小模型错报，确定性走规则）均返回规则提示并如实标注 `fromModel=false`。
 - **Windows / Android 模型运行时随包**：Windows 打包 `llama.cpp b13465` 的 18 个 CPU DLL + 2 份许可证（`tools/fetch_ai_runtime.py` 拉取校验，CMake 强制检查，CI `Verify Windows bundle` 与 zip 断言）；Android arm64-v8a 打包 `libllama.so`、`libggml.so`、`libggml-base.so` 与 7 个 `ggml-cpu-android_*.so`（约 104.6 MB 未压缩，经官方归档 SHA-256 与逐库校验、16KB PT_LOAD 对齐检查，`tools/fetch_ai_android_runtime.py` + APK 校验），通过 `/proc/self/maps` 定位 native lib 目录显式加载最佳 CPU 后端。Android 其它 ABI 在下载前拒绝模型并直接规则回退，不浪费 192 MB 下载。模型文件不随包分发；Web 当前只使用规则提示。
-- **版本与测试**：版本升至 `0.8.3+27`（`AppMeta.version = 0.8.3`）；`flutter analyze --no-fatal-infos` 无问题，`flutter test --no-pub` **448 passed / 1 skipped / 0 failed**（跳过为需 `LUYU_AI_LIVE=1` 的真实模型 live 用例；该 live 用例已在 Windows 真实下载缓存、worker 推理与适配器链路上跑通，返回 `fromModel=true`）。新增回归覆盖主页提醒、题目停留 / 连续答错去重、关闭静默、拖动位置持久化、引导 / 弹窗 / 登录面板避让、键盘与读屏、聊天历史、模型错误重试与规则降级，以及模型清单 / 下载校验 / 提示词预算 / FFI ABI / 状态机 / 取消超时 / Android ABI 门控、Windows 更新下载 / 验签 / iss 策略 / 真实 WinVerifyTrust 与 RegisterApplicationRestart 等。
+- **版本与测试**：版本升至 `0.8.3+27`（`AppMeta.version = 0.8.3`）；`flutter analyze --no-fatal-infos` 无问题，`flutter test --no-pub` **448 passed / 1 skipped / 0 failed**（跳过为需 `LVYU_AI_LIVE=1` 的真实模型 live 用例；该 live 用例已在 Windows 真实下载缓存、worker 推理与适配器链路上跑通，返回 `fromModel=true`）。新增回归覆盖主页提醒、题目停留 / 连续答错去重、关闭静默、拖动位置持久化、引导 / 弹窗 / 登录面板避让、键盘与读屏、聊天历史、模型错误重试与规则降级，以及模型清单 / 下载校验 / 提示词预算 / FFI ABI / 状态机 / 取消超时 / Android ABI 门控、Windows 更新下载 / 验签 / iss 策略 / 真实 WinVerifyTrust 与 RegisterApplicationRestart 等。
 - **文档**：新增 [端侧 AI 说明](docs/AI.md)、[Windows 应用内更新](docs/WINDOWS_UPDATE.md) 与 v0.8.3 发布说明；更新 README、Android 更新说明与资源清单。真实模型质量与平台验收边界见 AI 文档（小模型可能出错；Windows App 内与 Android 真机的最终冒烟仍需 CI 产物 / 真机确认）。
 
 ## v0.8.2 — 字号与字体合并、任务状态修正、选项随机化、移除声学相似评分（2026-12-18）
@@ -177,7 +186,7 @@
 
 ## v0.8.1 — 稳定性修复、Android 应用内更新、三语字体与评分重建（2026-12-18）
 
-- **Android 应用内更新**：新增 `AppUpdateController` 与新版更新弹窗：流式下载 Release APK、实时进度 / MB、取消、Content-Length 与 GitHub 资产 SHA-256 校验；原生 `my.luyu/updater` 校验缓存路径、包名、更高 `versionCode`、`versionName` 与签名证书后经 FileProvider 调起系统安装器。没有「安装未知应用」权限时引导授权并在回前台后继续。0.8.1 沿用与 v0.1.3–v0.8.0 相同的 `Luyu App` 签名证书，可覆盖升级；v0.1.0–v0.1.2 的旧 debug 签名不兼容，需卸载重装。CI 新增 `tools/verify_android_signing.sh` 锁定签名指纹。
+- **Android 应用内更新**：新增 `AppUpdateController` 与新版更新弹窗：流式下载 Release APK、实时进度 / MB、取消、Content-Length 与 GitHub 资产 SHA-256 校验；原生 `my.lvyu/updater` 校验缓存路径、包名、更高 `versionCode`、`versionName` 与签名证书后经 FileProvider 调起系统安装器。没有「安装未知应用」权限时引导授权并在回前台后继续。0.8.1 沿用与 v0.1.3–v0.8.0 相同的 `Lvyu App` 签名证书，可覆盖升级；v0.1.0–v0.1.2 的旧 debug 签名不兼容，需卸载重装。CI 新增 `tools/verify_android_signing.sh` 锁定签名指纹。
 - **Android 语音模型下载**：release 主清单补上 `INTERNET` 权限（此前仅 debug/profile 有，正式包无法联网下载模型）；下载层增加响应头 / 流超时换源、307 重定向、HTTPS 约束、存储错误分类、可及时取消与并发/取消状态机修复。
 - **Windows 播示范音闪退**：根因是 `flutter_tts 4.2.5` Windows 接口在从未 `speak` 时调用 `stop()` 会空指针解引用（0xC0000005）；Windows 改用独立 PowerShell / `System.Speech` 子进程朗读，`stop()` 终止子进程，原生异常不再拖垮主程序。Android / iOS 仍使用 `flutter_tts`。
 - **场景课气泡**：修正 `_ExchangeList` 与 `_Bubble` 的锚定，问句真正靠左、答句靠右，气泡正文统一左对齐与 640px 最大宽度；修复备选答句标签重复，并增加行内播放态提示。
@@ -191,7 +200,7 @@
 
 - **端侧离线语音识别**：识别器从 `speech_to_text` 换成 `sherpa-onnx` 2.0.4 + Paraformer-small（约 82 MB，默认）/ SenseVoice（约 240 MB）离线模型；跟读、口语练习与录音条在录音结束后把 16 kHz 单声道 WAV 交给本机模型分窗转写，文字仅作参考、不参与评分、不上传。设置 → 语音新增模型管理（下载进度、取消、切换、重新下载、删除、失败回滚），模型流式写入用户数据目录并逐一校验字节数与 SHA-256，下载一次后可断网识别。Windows 运行时 `sherpa-onnx-c-api.dll` + `onnxruntime.dll`（1.28.2）随包并显式预加载；真实 Web 构建在 Chrome 中跑通全链路，Windows 原生 DLL 已通过 FFI 探针验证。
 - **CEFR 三级标尺**：课程、岗位短句、口语任务、分级说明与学习档案由 Pre-A1 / A1 / A2 改为 A1 入门 / A2 基础 / B1 进阶；旧档案 A0 并入 A1，A1 / A2 保持，未知值安全回退。A1 内新增不计正式等级的零基础启蒙营六课。
-- **南洋通关 · 阿游伴学**：首页票根卡直达推荐关卡，另有通关图（岗位线 8 关 × 听 / 词 / 句 / 对话 / 语音 / Boss 六步；地点线吉隆坡、槟城、马六甲、沙巴、砂拉越 5 站）与学习总览；新增阿游三语现场提示桌宠、6 个剧本的「游客来了」角色扮演、15 道题的文化桥、1 / 3 / 7 天错题回炉与薄弱场景推荐；星级、徽章、连续学习、每日任务与错题存于本机 `luyu.academy.v1`。经典交班台 3 张值班卡保留为综合实战回访。
+- **南洋通关 · 阿游伴学**：首页票根卡直达推荐关卡，另有通关图（岗位线 8 关 × 听 / 词 / 句 / 对话 / 语音 / Boss 六步；地点线吉隆坡、槟城、马六甲、沙巴、砂拉越 5 站）与学习总览；新增阿游三语现场提示桌宠、6 个剧本的「游客来了」角色扮演、15 道题的文化桥、1 / 3 / 7 天错题回炉与薄弱场景推荐；星级、徽章、连续学习、每日任务与错题存于本机 `lvyu.academy.v1`。经典交班台 3 张值班卡保留为综合实战回访。
 - **更克制的提示**：收敛各页面反复出现的「数据只保存在本机」「无需账号」等开发口径提示，仅保留必要说明。
 - **桌面端与发布**：修复原生 `_NativeSpeech` 播完后播放态不复位；CI 新增 `tools/verify_windows_bundle.ps1` 强校验 Windows 产物的运行时 DLL、示范音与配图，Release 打包 zip 后再次确认识别运行时在内；`docs/PUBLISH.md` 补充桌面校验与模型离线说明，README 同步依赖、隐私与测试；版本 0.8.0+24，新增 `docs/ASR.md`、`docs/LEVEL_FRAMEWORK.md`、`docs/release-notes-v0.8.0.md`。
 - **测试**：`flutter analyze --no-fatal-infos` 无问题，全量 221 个测试通过（新增 ASR 音频 / 模型存储 / 状态机 / 页面接线、CEFR 迁移、版本一致性、academy 控制器与走查、各题型「再练」重置、桌面宽屏布局等）。
@@ -201,7 +210,7 @@
 - **新模块「交班台」原型**：不依赖录音，以岗位值班卡代替跟读任务；每张值班卡 3 轮回话，学习者从可用话块里选句回应。当前 3 张：前台陈姐的入住沟通、餐饮花生过敏客人、导览下雨天户外行程。
 - **回应有后果**：引擎检查必需信息与避免信息，未覆盖或踩雷会得到客人的具体反应和提示；通过后，客人的下一句由学习者选中的表达标签决定，并把要记住的信息写入便笺，供后续回合和交接单使用。
 - **档位改变可用话块**：A0 只给起步整句，A1 给起步与承接句，A2 给承接与周全句（不显示语气/功能标签）；同一张值班卡换档后需要不同的回应组合。
-- **四栏交接单与本地留痕**：三轮回话后填写「今天为什么改路线 / 接下来要对接谁 / 已确认的安排 / 还可能要处理什么」，全部正确才算完成；记录写入本机 `luyu.shifts.v1`，完成页展示最近交班条，首页与值班台显示已完成档位和交班条数量。
+- **四栏交接单与本地留痕**：三轮回话后填写「今天为什么改路线 / 接下来要对接谁 / 已确认的安排 / 还可能要处理什么」，全部正确才算完成；记录写入本机 `lvyu.shifts.v1`，完成页展示最近交班条，首页与值班台显示已完成档位和交班条数量。
 - **入口**：首页墨色「交班台」卡（含「值班台 · 3 张值班卡」按钮）、值班台 `ShiftDeskPage`、值班卡 `ShiftTaskPage`；路由新增 `/shift-desk` 与 `/shift-task`。其它页面与底部导航不变。
 - **方案调整**：最初设想的「今日值班」录音自评方案不实施，原因与替代方向见新版 [交班台方案](docs/plans/2026-12-17-v0.7.0-handover-desk.md)；旧计划文档已移除。
 - **测试与文档**：新增交班台引擎、持久化与 3 个端到端走查测试；`flutter analyze` 无问题、全量 152 个测试通过；README / DESIGN / CONTENT / CHANGELOG / `docs/release-notes-v0.7.0.md` 同步；版本 0.7.0+23。
@@ -226,7 +235,7 @@
 - **跟读也显示系统识别文字**：跟读录音结束后，若设备提供系统语音识别且已开启识别设置，会在跟读条下显示识别到的文字并标注「文字由系统语音服务识别，仅供参考」；未开启、设备不支持、无结果或识别出错都会给出明确说明，不影响录音回放与自评。识别结果仅作参考，不参与评分、不写入学习记录。
 - **桌面端真正使用宽屏**：移除了 420 宽手机外框；视口 ≥900 时使用左侧导航栏（品牌、四个入口、本机学习说明），内容居中且正文最大 1000 宽，首页改为左侧问候 / 今日一句 / 继续学习 / 学习路线、右侧岗位卡 / 今日数据 / 口语训练台 / 场景推荐两栏；视口 <900 保持底部导航与单栏。引导页内容收敛到 760 宽并居中。
 - **视觉层级升级**：首页新增深色渐变「今日开口一句」主卡、品牌页脚与更紧凑的问候区；内容详情 Hero 改为品牌渐变卡片、更大标题和明确的「听一遍」；课程页筛选区、标题与列表对齐到同一内容宽度；删除多套布局假设，减少手机框时代的留白浪费。
-- **Windows 安装包**：新增 Inno Setup 安装包 `luyu-windows-setup.exe`（安装版，可创建开始菜单与可选桌面快捷方式，支持无管理员权限安装在当前用户目录），Windows 下载图标与下载页默认指向安装版，保留免安装 `luyu-windows.zip`；Windows 桌面窗口改为按工作区计算（最大 1280×820）并居中启动，标题修正为「旅语 Luyu」。
+- **Windows 安装包**：新增 Inno Setup 安装包 `lvyu-windows-setup.exe`（安装版，可创建开始菜单与可选桌面快捷方式，支持无管理员权限安装在当前用户目录），Windows 下载图标与下载页默认指向安装版，保留免安装 `lvyu-windows.zip`；Windows 桌面窗口改为按工作区计算（最大 1280×820）并居中启动，标题修正为「旅语 Lvyu」。
 - **检查更新**：Windows 同时存在安装包与压缩包时，优先跳转安装包。
 - **测试与文档**：新增详情页单一播放入口、跟读识别文字 / 关闭识别回退、Windows 安装包优先等测试；`flutter analyze` 无问题、133 个测试通过；README / DESIGN / PUBLISH / 截图与下载页同步，版本 0.6.2+20。
 
@@ -329,7 +338,7 @@
   `LearningController.saveVocab` 幂等并持久化。
 - **三端同步**：Web / Android / Windows 共用同一套改动；版本号 `0.2.0+10`；
   `flutter analyze` 无问题，`flutter test` 84 个通过；发版由 GitHub Actions 产出
-  三个安装包（`luyu-android.apk` / `luyu-web.zip` / `luyu-windows.zip`）。
+  三个安装包（`lvyu-android.apk` / `lvyu-web.zip` / `lvyu-windows.zip`）。
 
 ### v0.1.4 – v0.1.8 摘要（2026-12-14）
 
@@ -337,7 +346,7 @@
 - v0.1.5：学习档案弹窗文案与首页问候去示例化；独立下载页。
 - v0.1.6：首页改用真实内容，旧占位课程页不再出现在入口。
 - v0.1.7：移除旧占位课程页与测验页。
-- v0.1.8：Android 安装包改名为 `luyu-android.apk`。
+- v0.1.8：Android 安装包改名为 `lvyu-android.apk`。
 
 ## v0.1.3 — 本机跟读打分、逐句讲解练习与真实配图（2026-12-14）
 
@@ -366,7 +375,7 @@
   （Web 用 localStorage，原生用 shared_preferences），不上传、不需要手机号邮箱。
 - **检查更新**：我的 → 检查更新，读取 GitHub Releases 最新版本并与当前构建比较；
   Android / Windows 给出对应安装包直链，网页版提示刷新页面。
-- **引导页只出现一次**：完成后写入 `luyu.onboarded.v1`，之后启动直接进主框架。
+- **引导页只出现一次**：完成后写入 `lvyu.onboarded.v1`，之后启动直接进主框架。
 - 新增依赖 `http`、`shared_preferences`、`url_launcher`。
 - 新增 `docs/plans/v0.2.0-follow-scoring.md`：跟读打分的实现方案（本地练习分优先，云端可选）。
 - 放开 `AppMeta.version` 单一维护点；`flutter test` 72 个通过。
@@ -391,7 +400,7 @@
 
 ### 内容
 
-- 课本内容入库：`04_作业文档/APP内容开发.docx` → `content/source/luyu_content.xlsx`
+- 课本内容入库：`04_作业文档/APP内容开发.docx` → `content/source/lvyu_content.xlsx`
   → `assets/content/*.json`，共 **175 条**：常用表达 30、导览讲解 10 篇 54 句、
   情景对话 4 场景 20 回合（6 组一问多答）、口语任务 31（随机问答 18 / 讲解练习 10 / 行程规划 3）、
   词表 40、游客画像 3。
@@ -415,7 +424,7 @@
 
 - Flutter 3.50 / Dart 3.10，零第三方运行时依赖；`flutter analyze` 无问题，61 条测试全绿。
 - 设计系统：tokens + 15 个基础组件，明暗双主题，桌面端 420 宽手机框（视口 ≥600 时启用）。
-- Web 音频桥：`web/luyu_audio.js`（getUserMedia + MediaRecorder + speechSynthesis），
+- Web 音频桥：`web/lvyu_audio.js`（getUserMedia + MediaRecorder + speechSynthesis），
   通过 `lib/audio/audio_platform_web.dart` 调用；其它端走 `Fake` 实现，接口一致。
 - 内容校验：`ContentValidator` 19 类检查 + `ContentReport` 生成完整性报告，CI 跑 `--check`。
 - 文档：`docs/DESIGN.md`（设计决策）、`docs/CONTENT.md`（内容契约）、`docs/ASSETS.md`（素材清单）、

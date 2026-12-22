@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-labelledby="t d">
+  <title id="t">先开口：一朵大红花在对话气泡里</title>
+  <desc id="d">暖砂底上，一只玉色对话气泡里开着一朵原创五瓣大红花，代表先说一句。</desc>
+  <rect width="240" height="180" rx="28" fill="#F1E3C9"/>
+  <g fill="none" stroke="#0C6B64" stroke-width="2.4" opacity="0.14">
+    <circle cx="0" cy="180" r="38"/><circle cx="240" cy="0" r="34"/>
+    <path d="M0 180 L-38 142 M0 180 L38 142 M240 0 L202 -38 M240 0 L278 -38"/>
+  </g>
+  <circle cx="190" cy="42" r="25" fill="#D99A2B"/>
+  <circle cx="190" cy="42" r="15" fill="none" stroke="#F1E3C9" stroke-width="3" opacity="0.65"/>
+  <path d="M72 121 L62 159 Q62 164 69 161 L108 129 Z" fill="#0C6B64"/>
+  <rect x="36" y="26" width="158" height="110" rx="32" fill="#0C6B64"/>
+  <rect x="46" y="36" width="138" height="90" rx="24" fill="none" stroke="#FFF7E8" stroke-width="1.8" opacity="0.24"/>
+  <g transform="translate(115 80)">
+    <g fill="#E27A61">
+      <ellipse rx="19" ry="30" cy="-24"/>
+      <ellipse rx="19" ry="30" cy="-24" transform="rotate(72)"/>
+      <ellipse rx="19" ry="30" cy="-24" transform="rotate(144)"/>
+      <ellipse rx="19" ry="30" cy="-24" transform="rotate(216)"/>
+      <ellipse rx="19" ry="30" cy="-24" transform="rotate(288)"/>
+    </g>
+    <circle r="12" fill="#F4C766"/>
+    <circle cx="-3" cy="-3" r="3.5" fill="#FFF7E8" opacity="0.8"/>
+  </g>
+  <g fill="#0C6B64">
+    <circle cx="26" cy="66" r="4.5"/><circle cx="17" cy="84" r="3"/><circle cx="28" cy="100" r="2.4" opacity="0.65"/>
+  </g>
+  <path d="M168 152 C176 144 184 144 192 152 C200 160 208 160 216 152" fill="none" stroke="#B8553A" stroke-width="4" stroke-linecap="round"/>
+</svg>

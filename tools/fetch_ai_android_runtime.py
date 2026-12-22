@@ -68,7 +68,7 @@ def download_archive() -> Path:
         part.unlink()
     print(f"[ai-android] downloading {ARCHIVE_URL}")
     request = urllib.request.Request(
-        ARCHIVE_URL, headers={"User-Agent": "luyu-ai-android-runtime-fetch/1.0"}
+        ARCHIVE_URL, headers={"User-Agent": "lvyu-ai-android-runtime-fetch/1.0"}
     )
     with urllib.request.urlopen(request, timeout=180) as response, part.open("wb") as sink:
         shutil.copyfileobj(response, sink, length=1024 * 1024)

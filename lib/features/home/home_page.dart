@@ -13,9 +13,11 @@ import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/placeholders.dart';
 import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/section_header.dart';
+import '../../design/travel_motifs.dart';
 import '../profile/profile_avatar.dart';
 import '../academy/academy_controller.dart';
 import '../shell/app_shell_navigation.dart';
+import 'home_guide_card.dart';
 
 /// 首页 = 每日起点：只保留「今天说一句」「继续上次」和三条学习主线的入口，
 /// 不再把课程目录、口语训练、推荐列表、统计和岗位短句重复堆在一页里。
@@ -278,6 +280,13 @@ class HomePage extends StatelessWidget {
           children: <Widget>[
             header,
             const SizedBox(height: AppSpace.xl),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 780),
+                child: const HomeGuideCard(),
+              ),
+            ),
             LayoutBuilder(
               builder: (BuildContext context, BoxConstraints constraints) {
                 if (constraints.maxWidth < 900) {
@@ -536,6 +545,10 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
     final Color fg = p.isDark ? p.ink : p.onPrimary;
     final Color top = p.isDark ? p.primarySoft : p.primary;
     final Color bottom = p.isDark ? p.surfaceMuted : p.primaryPressed;
+    // 宽屏时把授权实拍裁成一张双子塔小照片，放到今日一句卡右上角：
+    // 复制大楼与连接桥在这个竖裁里都完整可见，用户一眼就能认出马来西亚地标。
+    // 窄屏/大字号下不占用正文宽度，只保留暗纹与地点行。
+    final bool showPostcard = MediaQuery.sizeOf(context).width >= 700;
     final String aux = switch (context.language) {
       AppLanguage.zh => item.text.en.isNotEmpty ? item.text.en : item.text.ms,
       AppLanguage.en => item.text.en.isNotEmpty ? item.text.en : item.text.ms,
@@ -592,6 +605,45 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
                 highlightColor: fade(fg, 0.10),
                 child: Stack(
                   children: <Widget>[
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: Opacity(
+                          // 让右侧双子塔实拍更清楚；左侧仍由深玉渐层压住以保证正文对比度。
+                          opacity: p.isDark ? 0.34 : 0.42,
+                          child: Image.asset(
+                            'assets/images/guide/petronas.jpg',
+                            fit: BoxFit.cover,
+                            alignment: Alignment.centerRight,
+                            excludeFromSemantics: true,
+                            errorBuilder: (_, __, ___) =>
+                                const SizedBox.shrink(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            stops: const <double>[0, 0.52, 1],
+                            colors: <Color>[
+                              top,
+                              fade(top, 0.88),
+                              fade(bottom, 0.48),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Positioned.fill(
+                      child: SongketMotif(
+                        color: Color(0xFFF6D58C),
+                        opacity: 0.16,
+                        cell: 30,
+                      ),
+                    ),
                     Positioned(
                       right: -54,
                       top: -70,
@@ -636,11 +688,57 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
                         ),
                       ),
                     ),
+                    if (showPostcard)
+                      Positioned(
+                        right: 20,
+                        top: 56,
+                        child: IgnorePointer(
+                          child: Transform.rotate(
+                            angle: 0.028,
+                            child: Container(
+                              width: 104,
+                              height: 132,
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFF8EC),
+                                borderRadius: BorderRadius.circular(11),
+                                border: Border.all(
+                                  color: fade(
+                                    const Color(0xFFF6D58C),
+                                    p.isDark ? 0.72 : 0.90,
+                                  ),
+                                ),
+                                boxShadow: <BoxShadow>[
+                                  BoxShadow(
+                                    color: fade(
+                                      const Color(0xFF000000),
+                                      p.isDark ? 0.34 : 0.20,
+                                    ),
+                                    blurRadius: 16,
+                                    offset: const Offset(0, 7),
+                                  ),
+                                ],
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(7),
+                                child: Image.asset(
+                                  'assets/images/guide/petronas.jpg',
+                                  fit: BoxFit.cover,
+                                  alignment: Alignment.center,
+                                  excludeFromSemantics: true,
+                                  errorBuilder: (_, __, ___) =>
+                                      const SizedBox.shrink(),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(
+                      padding: EdgeInsets.fromLTRB(
                         AppSpace.xl,
                         AppSpace.xl,
-                        AppSpace.xl,
+                        showPostcard ? 138 : AppSpace.xl,
                         AppSpace.lg,
                       ),
                       child: Column(
@@ -662,9 +760,9 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: <Widget>[
                                     Icon(
-                                      Icons.wb_sunny_outlined,
+                                      Icons.place_rounded,
                                       size: 14,
-                                      color: p.accent,
+                                      color: Color(0xFFF6D58C),
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
@@ -702,6 +800,7 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
                               fontWeight: FontWeight.w600,
                               height: 1.4,
                               letterSpacing: 0.4,
+                              fontFamily: 'NotoSerifSC',
                             ),
                           ),
                           if (item.text.pinyin.isNotEmpty) ...<Widget>[
@@ -726,6 +825,29 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
                               ),
                             ),
                           ],
+                          const SizedBox(height: AppSpace.sm),
+                          Row(
+                            children: <Widget>[
+                              const Icon(
+                                Icons.travel_explore_rounded,
+                                size: 14,
+                                color: Color(0xFFF6D58C),
+                              ),
+                              const SizedBox(width: 5),
+                              Flexible(
+                                child: Text(
+                                  context.t('home.hero.place'),
+                                  key:
+                                      const ValueKey<String>('home.hero.place'),
+                                  style: context.tt.labelSmall?.copyWith(
+                                    color: const Color(0xFFF6D58C),
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                           const SizedBox(height: AppSpace.xl),
                           Row(
                             children: <Widget>[

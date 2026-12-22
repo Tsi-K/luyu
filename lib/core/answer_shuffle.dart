@@ -7,7 +7,7 @@ import 'dart:math';
 /// 和错题种子的索引都不需要改写。一个实例被整个页面树共享，因此默认情况下
 /// 每次调用都会消费随机源的下一次洗牌结果。
 ///
-/// 测试可在 `LuyuApp(answerShuffler: ...)` 注入：
+/// 测试可在 `LvyuApp(answerShuffler: ...)` 注入：
 /// - [AnswerShuffler.seeded]：固定随机种子，重复运行同一套操作；
 /// - [AnswerShuffler.fixed]：每个题面都返回指定的固定排列；
 /// - [AnswerShuffler.sequence]：按调用顺序返回不同排列，便于断言重试后换位。

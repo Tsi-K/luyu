@@ -352,7 +352,7 @@ class _IntroHero extends StatelessWidget {
               left: AppSpace.xl,
               bottom: AppSpace.lg,
               child: Text(
-                'LUYU · 旅语',
+                'LVYU · 旅语',
                 style: context.tt.labelSmall?.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.w600,

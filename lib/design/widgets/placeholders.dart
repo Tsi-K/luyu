@@ -11,8 +11,8 @@ import '../tokens.dart';
 /// 调用方无需改动。替换位置见 docs/ASSETS.md。
 /// ============================================================================
 
-/// 品牌标记：海面（波浪）+ 落日（砂金圆点）+ 绿松石底。
-/// 这是一个「临时标志」，正式 logo 交付后替换本 widget 即可。
+/// 品牌标记：v0.9.8 起使用随包的「南洋手帖」方印 PNG（深玉 + 暖金 + 浪纹）；
+/// 资源不可用时回退到代码绘制的同构图，页面布局尺寸保持不变。
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 44, this.tone});
 
@@ -21,6 +21,20 @@ class BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size * 0.27),
+      child: Image.asset(
+        'assets/images/travel/brand-mark.png',
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        excludeFromSemantics: true,
+        errorBuilder: (_, __, ___) => _paintedMark(),
+      ),
+    );
+  }
+
+  Widget _paintedMark() {
     final CoverTone t = tone ?? CoverPalette.teal;
     return Container(
       width: size,

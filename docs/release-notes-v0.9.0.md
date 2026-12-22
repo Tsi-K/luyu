@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.9.0
+# 旅语 Lvyu v0.9.0
 
 这一版把桌面窗口、卡片裁切和纯键盘无障碍模式做成完整体验，并统一了卡片、头像与焦点的视觉交互语言。
 
@@ -41,7 +41,7 @@
 
 ## 下载
 
-- Windows 安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe>
-- Windows 免安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip>
-- Android 安装包：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk>
-- 网页版：<https://tsi-k.github.io/luyu/>
+- Windows 安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows-setup.exe>
+- Windows 免安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows.zip>
+- Android 安装包：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-android.apk>
+- 网页版：<https://tsi-k.github.io/lvyu/>

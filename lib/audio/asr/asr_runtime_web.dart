@@ -82,8 +82,8 @@ Future<void> stageAsrModelFiles(AsrInstalledModel model) async {
   if (bytesByPath == null) {
     return;
   }
-  _ensureDirectory('/luyu_asr');
-  _ensureDirectory('/luyu_asr/${model.spec.id}');
+  _ensureDirectory('/lvyu_asr');
+  _ensureDirectory('/lvyu_asr/${model.spec.id}');
   final JSObject fs = _fs();
   for (final MapEntry<String, Uint8List> entry in bytesByPath.entries) {
     final String path = model.paths[entry.key]!;

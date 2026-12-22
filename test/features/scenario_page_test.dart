@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/app.dart';
-import 'package:luyu/audio/audio_fake.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/features/courses/courses_page.dart';
-import 'package:luyu/features/courses/scenario_browser_page.dart';
-import 'package:luyu/features/profile/profile_page.dart';
+import 'package:lvyu/app.dart';
+import 'package:lvyu/audio/audio_fake.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/features/courses/courses_page.dart';
+import 'package:lvyu/features/courses/scenario_browser_page.dart';
+import 'package:lvyu/features/profile/profile_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 情景对话独立页：同一个浏览器可按岗位分组，点开就是真实对话。
@@ -16,10 +16,11 @@ const String _testAccountJson = '{"name":"阿明","city":"吉隆坡","level":"A1
 
 Widget _app() {
   SharedPreferences.setMockInitialValues(<String, Object>{
-    'luyu.account.v1': _testAccountJson,
-    'luyu.onboarded.v1': true,
+    'lvyu.account.v1': _testAccountJson,
+    'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
   });
-  return LuyuApp(
+  return LvyuApp(
     askProfile: false,
     repository: ContentRepository(
       loader: (String path) async => File(path).readAsStringSync(),

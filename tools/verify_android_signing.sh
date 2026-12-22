@@ -18,7 +18,7 @@ fail() {
 }
 
 APK="${1:?usage: verify_android_signing.sh <apk>}"
-# Luyu App 签名证书（android/app/luyu-release.p12，别名 luyu）的 SHA-256 指纹。
+# Lvyu App 签名证书（android/app/lvyu-release.p12，别名 lvyu）的 SHA-256 指纹。
 # 这个值是发布契约：只有明确做签名轮换（v3 lineage + 迁移方案）时才能改。
 EXPECTED_SHA256="8be4ff52e377a5c65c490b729b0e87648b3d9b284706c03d3400b9cc96b1ba7f"
 
@@ -60,6 +60,6 @@ SIGNER_COUNT="$(printf '%s\n' "$SIGNER_LINES" | grep -c '[0-9a-fA-F]\{64\}' || t
 ACTUAL="$(printf '%s\n' "$SIGNER_LINES" | grep -oE '[0-9a-fA-F]{64}' | tr 'A-F' 'a-f' | sort -u | tr '\n' ';' || true)"
 ACTUAL="${ACTUAL%;}"
 if [ "$SIGNER_COUNT" -ne 1 ] || [ "$ACTUAL" != "$EXPECTED_SHA256" ]; then
-  fail "APK signer does not match pinned Luyu certificate. Expected=${EXPECTED_SHA256}; signers=${SIGNER_COUNT}; actual=${ACTUAL:-none}; apksigner=${APKSIGNER}; output=$(printf '%s' "$OUTPUT" | head -c 1600)"
+  fail "APK signer does not match pinned Lvyu certificate. Expected=${EXPECTED_SHA256}; signers=${SIGNER_COUNT}; actual=${ACTUAL:-none}; apksigner=${APKSIGNER}; output=$(printf '%s' "$OUTPUT" | head -c 1600)"
 fi
-echo "OK: APK signer matches pinned Luyu release certificate (SHA-256 ${EXPECTED_SHA256})."
+echo "OK: APK signer matches pinned Lvyu release certificate (SHA-256 ${EXPECTED_SHA256})."

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+  <title id="title">旅语 Lvyu 单色标记</title>
+  <!-- currentColor lets Flutter/Web renderers tint the mark for print, stamp and disabled states. -->
+  <rect x="76" y="76" width="872" height="872" rx="232" fill="none" stroke="currentColor" stroke-width="34"/>
+  <circle cx="690" cy="308" r="76" fill="currentColor"/>
+  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="68">
+    <path d="M188 566 C264 452 346 452 422 566 C498 680 580 680 656 566 C732 452 814 452 878 546"/>
+    <path d="M224 720 C292 624 364 624 432 720 C504 816 576 816 644 720 C708 624 780 624 844 700" opacity="0.78"/>
+  </g>
+</svg>

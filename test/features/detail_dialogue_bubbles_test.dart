@@ -3,19 +3,19 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/audio/audio_fake.dart';
-import 'package:luyu/audio/audio_scope.dart';
-import 'package:luyu/content/content_models.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/content/content_scope.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/design/app_theme.dart';
-import 'package:luyu/design/tokens.dart';
-import 'package:luyu/design/widgets/playing_bars.dart';
-import 'package:luyu/content/scene_photo.dart';
-import 'package:luyu/design/widgets/character_avatar.dart';
-import 'package:luyu/features/detail/content_detail_page.dart';
+import 'package:lvyu/audio/audio_fake.dart';
+import 'package:lvyu/audio/audio_scope.dart';
+import 'package:lvyu/content/content_models.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/content/content_scope.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/design/app_theme.dart';
+import 'package:lvyu/design/tokens.dart';
+import 'package:lvyu/design/widgets/playing_bars.dart';
+import 'package:lvyu/content/scene_photo.dart';
+import 'package:lvyu/design/widgets/character_avatar.dart';
+import 'package:lvyu/features/detail/content_detail_page.dart';
 
 /// 场景课对话气泡的布局回归（0.8.1）：
 ///

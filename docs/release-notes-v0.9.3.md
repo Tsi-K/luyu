@@ -1,20 +1,20 @@
-# 旅语 Luyu v0.9.3
+# 旅语 Lvyu v0.9.3
 
 发布日：2026-12-20 · 版本 `0.9.3+39`（Android versionCode 39）· 数据/内容 schema 仍为 1
 
-这一版处理模型状态与提醒、阿游气泡开关、侧栏过渡、沉浸视觉、内容量翻倍、适用标签和用途小字，并补齐所有讲解与情景配图。安装包组成与语音模型的完整说明单独写在 [安装包构成与语音模型](https://github.com/Tsi-K/luyu/blob/main/docs/PACKAGE_AND_VOICE.md)。
+这一版处理模型状态与提醒、阿游气泡开关、侧栏过渡、沉浸视觉、内容量翻倍、适用标签和用途小字，并补齐所有讲解与情景配图。安装包组成与语音模型的完整说明单独写在 [安装包构成与语音模型](https://github.com/Tsi-K/lvyu/blob/main/docs/PACKAGE_AND_VOICE.md)。
 
 ## 1. 模型状态与下载提醒
 
 - **「未下载但是使用中」是标签错误**：`OnDeviceAsrModelPanel` 此前只判断 `selectedModelId == spec.id` 就画「当前使用」。现在只有 **已安装且选中** 才显示「当前使用」；未安装的选中项显示 **「已选 · 待下载」**。模型从未随包内置。
-- 模型面板增加常驻说明：权重不随安装包附带，选择只保存偏好，下载并校验后才参与识别；下载源为 `hf-mirror.com` → `huggingface.co`（可编译期指定 `LUYU_ASR_MIRROR`）。
+- 模型面板增加常驻说明：权重不随安装包附带，选择只保存偏好，下载并校验后才参与识别；下载源为 `hf-mirror.com` → `huggingface.co`（可编译期指定 `LVYU_ASR_MIRROR`）。
 - 新增 `AsrModelReminder`：未下载所选模型且识别开启时，在跟读、口语题、讲解练习、学院语音挑战旁显示 **「离线识别模型还没有下载」** 小提示，说明仍可听示范 / 录音回放 / 自评但不出参考分，并提供 **「去下载识别模型」** 按钮。
 - 新增「语音模型」专页（`Routes.openAsrModels`），从提示一步直达下载、切换、删除模型，不用在设置长页里翻找。
 
 ## 2. 阿游气泡「先不提醒」可关闭也可恢复
 
 - 气泡数据新增 `muted`。点击「先不提醒」静音后，再手动点开阿游气泡，铃铛图标会变成「恢复气泡提醒」，点击即恢复或再次切换；不再只有开启没有关闭。
-- 设置 → 「阿游的浮窗外观」新增 **「主动气泡提醒」** 开关，可随时开 / 关，文字会清楚说明关闭只静音主动气泡，不影响手动对话。状态继续持久化在 `luyu.assistant.v1`。
+- 设置 → 「阿游的浮窗外观」新增 **「主动气泡提醒」** 开关，可随时开 / 关，文字会清楚说明关闭只静音主动气泡，不影响手动对话。状态继续持久化在 `lvyu.assistant.v1`。
 
 ## 3. 侧栏收起 / 展开过渡
 
@@ -26,7 +26,7 @@
 - 情景对话详情页新增 `DialogueHero`：以话题照片（`ScenePhoto`）铺底、渐变压暗，叠加话题、CEFR 等级、适用标签与标题。
 - 新增 Canvas 手绘感 `CharacterAvatar`：草帽讲解方（阿游）与遮阳帽游客两种形象，用在对话头图与每个气泡的「问 / 答」标题；人物不依赖网络图片。
 - 每句对话气泡保留原来的左右锚点、可替换答句切换与播放逻辑；头像在气泡标题内，不改变气泡矩形布局。
-- 图片从 22 张扩到 **72 张**：为原来缺少专题图的 14 篇讲解、全部 24 篇新增讲解和 12 个新增情景话题补齐授权照片。v0.9.3 的 50 张新图全部来自 Wikimedia Commons，逐张记录作者、许可、原图页、尺寸与处理，见 [IMAGE_CREDITS_V093.md](https://github.com/Tsi-K/luyu/blob/main/docs/IMAGE_CREDITS_V093.md)。
+- 图片从 22 张扩到 **72 张**：为原来缺少专题图的 14 篇讲解、全部 24 篇新增讲解和 12 个新增情景话题补齐授权照片。v0.9.3 的 50 张新图全部来自 Wikimedia Commons，逐张记录作者、许可、原图页、尺寸与处理，见 [IMAGE_CREDITS_V093.md](https://github.com/Tsi-K/lvyu/blob/main/docs/IMAGE_CREDITS_V093.md)。
 - `GuidePhoto` / `ScenePhoto` 映射覆盖 48 篇讲解与 24 个情景话题；`images` 清单仍由代码映射，测试逐条检查文件存在且非空。
 
 ## 5. 课程与闯关内容翻倍
@@ -67,7 +67,7 @@
 
 ## 7. 包体与语音模型问答
 
-详见 [安装包构成与语音模型](https://github.com/Tsi-K/luyu/blob/main/docs/PACKAGE_AND_VOICE.md)，摘要：
+详见 [安装包构成与语音模型](https://github.com/Tsi-K/lvyu/blob/main/docs/PACKAGE_AND_VOICE.md)，摘要：
 
 - Android 与 Windows **都没有内置模型权重**；APK 更大是因为带 3 套 ABI 的 Flutter 引擎 / Dart / sherpa-onnx 运行时，以及 arm64 的 llama.cpp 运行时；Windows 只有 x64 一套。
 - v0.9.2 实测 APK 54.4% 来自 3 个 `libflutter.so`（压缩后 127.8 MB），14.5% 来自 3 ABI 的 sherpa/onnxruntime，11.5% 来自 arm64 llama/ggml；Windows ZIP 中对应分别为 8.9 / 8.8 / 10.7 MB。`keepDebugSymbols += "**/*.so"` 的过宽通配符很可能是 Flutter 引擎异常巨大的主因，后续应只对 AI 运行时保留不 strip。

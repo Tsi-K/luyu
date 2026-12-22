@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/ai/ayou_cancel_token.dart';
-import 'package:luyu/ai/ayou_chat_models.dart';
-import 'package:luyu/ai/ayou_generation.dart';
-import 'package:luyu/ai/ayou_local_ai_engine.dart';
-import 'package:luyu/ai/ayou_model_store.dart';
-import 'package:luyu/ai/ayou_prompt.dart';
+import 'package:lvyu/ai/ayou_cancel_token.dart';
+import 'package:lvyu/ai/ayou_chat_models.dart';
+import 'package:lvyu/ai/ayou_generation.dart';
+import 'package:lvyu/ai/ayou_local_ai_engine.dart';
+import 'package:lvyu/ai/ayou_model_store.dart';
+import 'package:lvyu/ai/ayou_prompt.dart';
 
 class _FakeStore implements AyouModelStore {
   String? installedPath;

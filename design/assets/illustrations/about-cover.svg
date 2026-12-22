@@ -1,0 +1,324 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 840" role="img" aria-labelledby="title desc">
+  <title id="title">旅语五脚基：一条会说话的街</title>
+  <desc id="desc">原创扁平插画：暖阳下的五间南洋骑楼街屋，百叶窗、花砖山花、咖啡店圆桌、拉茶与一盆大红花。用于关于页封面，不含任何官方标志或地标复制。</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0D6A61"/>
+      <stop offset="1" stop-color="#074842"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#F4C766" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#F4C766" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="warmGlass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE4A6"/>
+      <stop offset="1" stop-color="#EAB45A"/>
+    </linearGradient>
+    <pattern id="kisi" width="120" height="120" patternUnits="userSpaceOnUse" patternTransform="scale(1.65)">
+      <g fill="none" stroke="#FFF7E8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="0" cy="0" r="28"/><circle cx="120" cy="0" r="28"/>
+        <circle cx="0" cy="120" r="28"/><circle cx="120" cy="120" r="28"/>
+        <path d="M60 17 L103 60 L60 103 L17 60 Z"/><path d="M60 33 L87 60 L60 87 L33 60 Z"/>
+        <path d="M60 60 C47 46 47 34 60 28 C73 34 73 46 60 60 Z"/>
+        <path d="M60 60 C74 47 86 47 92 60 C86 73 74 73 60 60 Z"/>
+        <path d="M60 60 C73 74 73 86 60 92 C47 86 47 74 60 60 Z"/>
+        <path d="M60 60 C46 73 34 73 28 60 C34 47 46 47 60 60 Z"/>
+      </g>
+    </pattern>
+    <symbol id="louver" viewBox="0 0 64 144">
+      <rect x="1.5" y="1.5" width="61" height="141" rx="7" fill="#F8E9CD" stroke="#94623B" stroke-width="3"/>
+      <rect x="9" y="9" width="46" height="126" rx="2" fill="#0E746B"/>
+      <g stroke="#67BEB0" stroke-width="2.6" stroke-linecap="round" opacity="0.82">
+        <path d="M12 20 H52"/><path d="M12 30 H52"/><path d="M12 40 H52"/><path d="M12 50 H52"/>
+        <path d="M12 60 H52"/><path d="M12 70 H52"/><path d="M12 80 H52"/><path d="M12 90 H52"/>
+        <path d="M12 100 H52"/><path d="M12 110 H52"/><path d="M12 120 H52"/><path d="M12 130 H52"/>
+      </g>
+      <path d="M32 10 V135" stroke="#074F4A" stroke-width="3"/>
+      <path d="M8 8 H56" stroke="#FFF7E8" stroke-width="2" opacity="0.28"/>
+    </symbol>
+    <symbol id="archDark" viewBox="0 0 100 130">
+      <path d="M4 130 V58 Q4 8 50 8 Q96 8 96 58 V130 Z" fill="#093F3A"/>
+      <path d="M11 128 V59 Q11 17 50 17 Q89 17 89 59 V128" fill="none" stroke="#3B9B8D" stroke-width="2.4" opacity="0.45"/>
+      <ellipse cx="50" cy="27" rx="18" ry="10" fill="#F4C766" opacity="0.28"/>
+      <path d="M4 90 H96" stroke="#0E554D" stroke-width="2" opacity="0.6"/>
+      <path d="M50 94 V130" stroke="#072F2C" stroke-width="3" opacity="0.75"/>
+    </symbol>
+    <symbol id="diamondTile" viewBox="0 0 64 64">
+      <rect x="12" y="12" width="40" height="40" rx="3" transform="rotate(45 32 32)" fill="#B8553A"/>
+      <rect x="18" y="18" width="28" height="28" rx="2" transform="rotate(45 32 32)" fill="none" stroke="#FFF1D5" stroke-width="2.2"/>
+      <circle cx="32" cy="32" r="6" fill="#F4C766"/>
+      <g fill="#FFF1D5"><circle cx="32" cy="17" r="2"/><circle cx="47" cy="32" r="2"/><circle cx="32" cy="47" r="2"/><circle cx="17" cy="32" r="2"/></g>
+    </symbol>
+  </defs>
+
+  <!-- evening jade sky -->
+  <rect width="1440" height="840" fill="url(#sky)"/>
+  <rect width="1440" height="520" fill="url(#kisi)" opacity="0.075"/>
+  <circle cx="1124" cy="205" r="235" fill="url(#sunGlow)"/>
+  <circle cx="1124" cy="205" r="140" fill="#F4C766"/>
+  <circle cx="1124" cy="205" r="178" fill="none" stroke="#F4C766" stroke-width="6" opacity="0.32"/>
+  <g fill="none" stroke="#FFF7E8" stroke-width="4" stroke-linecap="round" opacity="0.55">
+    <path d="M388 162 Q404 148 420 162 Q436 148 452 162"/>
+    <path d="M468 206 Q480 196 492 206 Q504 196 516 206"/>
+    <path d="M1270 300 Q1282 290 1294 300 Q1306 290 1318 300"/>
+  </g>
+  <g fill="none" stroke="#F4C766" stroke-width="4" stroke-linecap="round" opacity="0.65">
+    <path d="M1006 106 V126 M996 116 H1016"/>
+    <path d="M1300 132 V144 M1294 138 H1306"/>
+  </g>
+
+  <!-- building shells -->
+  <g>
+    <rect x="54" y="440" width="272" height="322" fill="#F3E1C2"/>
+    <rect x="54" y="440" width="272" height="12" fill="#D8BD92" opacity="0.75"/>
+    <rect x="326" y="410" width="278" height="352" fill="#1B786E"/>
+    <rect x="326" y="410" width="278" height="12" fill="#0B5A53" opacity="0.8"/>
+    <rect x="604" y="376" width="296" height="386" fill="#F2D8AC"/>
+    <rect x="604" y="376" width="296" height="12" fill="#D8B783" opacity="0.8"/>
+    <rect x="900" y="404" width="276" height="358" fill="#E8BC83"/>
+    <rect x="900" y="404" width="276" height="12" fill="#C99B5D" opacity="0.8"/>
+    <rect x="1176" y="436" width="212" height="326" fill="#F0DDC0"/>
+    <rect x="1176" y="436" width="212" height="12" fill="#D6B88B" opacity="0.75"/>
+  </g>
+
+  <!-- terracotta tile roofs -->
+  <g>
+    <path d="M82 374 H304 L342 442 H38 Z" fill="#B8573F"/>
+    <g stroke="#8E3F2D" stroke-width="4" opacity="0.6">
+      <path d="M96 376 L66 440"/><path d="M134 376 L116 440"/><path d="M172 376 L166 440"/>
+      <path d="M214 376 L218 440"/><path d="M254 376 L268 440"/><path d="M288 376 L312 440"/>
+    </g>
+    <rect x="82" y="371" width="222" height="9" rx="4.5" fill="#E0896C"/>
+    <path d="M38 442 H342" stroke="#7B3330" stroke-width="8" opacity="0.55"/>
+
+    <path d="M354 346 H580 L618 410 H316 Z" fill="#A64E38"/>
+    <g stroke="#7E3528" stroke-width="4" opacity="0.55">
+      <path d="M374 348 L338 408"/><path d="M416 348 L394 408"/><path d="M462 348 L452 408"/>
+      <path d="M508 348 L512 408"/><path d="M552 348 L572 408"/>
+    </g>
+    <rect x="354" y="343" width="226" height="9" rx="4.5" fill="#DA8064"/>
+    <path d="M316 410 H618" stroke="#6F2D24" stroke-width="8" opacity="0.55"/>
+
+    <path d="M634 308 H874 L916 376 H592 Z" fill="#B8573F"/>
+    <g stroke="#8E3F2D" stroke-width="4" opacity="0.6">
+      <path d="M656 310 L622 374"/><path d="M700 310 L684 374"/><path d="M752 310 L752 374"/>
+      <path d="M804 310 L820 374"/><path d="M850 310 L884 374"/>
+    </g>
+    <rect x="634" y="305" width="240" height="10" rx="5" fill="#E0896C"/>
+    <path d="M592 376 H916" stroke="#7B3330" stroke-width="8" opacity="0.55"/>
+    <!-- Peranakan gable crest, original pomegranate-like plaster ornament -->
+    <g transform="translate(754 306)">
+      <path d="M-74 0 Q-74 -52 0 -76 Q74 -52 74 0 Z" fill="#F2D8AC"/>
+      <path d="M-60 -2 Q-58 -40 0 -61 Q58 -40 60 -2 Z" fill="none" stroke="#B8553A" stroke-width="4"/>
+      <circle cx="0" cy="-30" r="15" fill="#0C6B64"/>
+      <circle cx="0" cy="-30" r="7" fill="#F4C766"/>
+      <g fill="#B8553A"><circle cx="-32" cy="-22" r="6"/><circle cx="32" cy="-22" r="6"/><circle cx="-16" cy="-46" r="5"/><circle cx="16" cy="-46" r="5"/></g>
+    </g>
+
+    <path d="M928 346 H1154 L1190 404 H890 Z" fill="#A64E38"/>
+    <g stroke="#7E3528" stroke-width="4" opacity="0.55">
+      <path d="M948 348 L914 402"/><path d="M990 348 L970 402"/><path d="M1036 348 L1030 402"/>
+      <path d="M1082 348 L1092 402"/><path d="M1126 348 L1148 402"/>
+    </g>
+    <rect x="928" y="343" width="226" height="9" rx="4.5" fill="#DA8064"/>
+    <path d="M890 404 H1190" stroke="#6F2D24" stroke-width="8" opacity="0.55"/>
+
+    <path d="M1200 380 H1368 L1402 436 H1162 Z" fill="#B8573F"/>
+    <g stroke="#8E3F2D" stroke-width="4" opacity="0.6">
+      <path d="M1218 382 L1188 434"/><path d="M1254 382 L1236 434"/><path d="M1292 382 L1288 434"/>
+      <path d="M1330 382 L1340 434"/><path d="M1358 382 L1376 434"/>
+    </g>
+    <rect x="1200" y="377" width="168" height="9" rx="4.5" fill="#E0896C"/>
+    <path d="M1162 436 H1402" stroke="#7B3330" stroke-width="8" opacity="0.55"/>
+  </g>
+
+  <!-- B1: kopitiam -->
+  <g>
+    <rect x="76" y="462" width="228" height="180" rx="6" fill="none" stroke="#D1A970" stroke-width="3" opacity="0.55"/>
+    <use href="#louver" x="104" y="484" width="58" height="132"/>
+    <use href="#louver" x="222" y="484" width="58" height="132"/>
+    <rect x="98" y="615" width="70" height="6" rx="3" fill="#B8553A"/>
+    <rect x="216" y="615" width="70" height="6" rx="3" fill="#B8553A"/>
+    <use href="#diamondTile" x="160" y="484" width="64" height="64"/>
+    <!-- sign fascia -->
+    <rect x="82" y="626" width="216" height="24" rx="6" fill="#0C6B64"/>
+    <g fill="none" stroke="#FFF7E8" stroke-width="3.5" stroke-linecap="round">
+      <path d="M138 640 C145 634 152 634 159 640 S173 646 180 640 S194 634 201 640"/>
+    </g>
+    <use href="#archDark" x="84" y="652" width="106" height="110"/>
+    <use href="#archDark" x="196" y="652" width="104" height="110"/>
+    <!-- little hanging kopi lamp -->
+    <path d="M137 652 V670" stroke="#F4C766" stroke-width="3"/><circle cx="137" cy="674" r="9" fill="#F4C766"/>
+    <path d="M248 652 V672" stroke="#F4C766" stroke-width="3"/><circle cx="248" cy="677" r="9" fill="#F4C766"/>
+  </g>
+
+  <!-- B2: jade corner shop -->
+  <g>
+    <path d="M340 440 V760 M590 440 V760" stroke="#64B6A8" stroke-width="2.5" opacity="0.38"/>
+    <g fill="none" stroke="#F2D8AC" stroke-width="3" opacity="0.55">
+      <path d="M350 438 H582"/><path d="M356 454 H364 V550 H356 Z"/><path d="M568 454 H576 V550 H568 Z"/>
+    </g>
+    <use href="#louver" x="354" y="462" width="52" height="128"/>
+    <use href="#louver" x="440" y="462" width="52" height="128"/>
+    <use href="#louver" x="526" y="462" width="52" height="128"/>
+    <rect x="349" y="588" width="62" height="6" rx="3" fill="#F2D8AC"/>
+    <rect x="435" y="588" width="62" height="6" rx="3" fill="#F2D8AC"/>
+    <rect x="521" y="588" width="62" height="6" rx="3" fill="#F2D8AC"/>
+    <!-- warm shop window -->
+    <rect x="352" y="634" width="116" height="96" rx="9" fill="#F4C766" stroke="#F8E9CD" stroke-width="5"/>
+    <rect x="358" y="640" width="104" height="84" rx="5" fill="url(#warmGlass)"/>
+    <path d="M410 640 V724 M358 686 H462" stroke="#0C6B64" stroke-width="4"/>
+    <rect x="368" y="706" width="30" height="12" rx="4" fill="#B8553A" opacity="0.75"/>
+    <rect x="418" y="708" width="34" height="10" rx="4" fill="#B8553A" opacity="0.6"/>
+    <circle cx="384" cy="702" r="9" fill="#FFF7E8"/><circle cx="384" cy="699" r="6" fill="#6F4A32"/>
+    <circle cx="438" cy="702" r="8" fill="#FFF7E8"/><circle cx="438" cy="699" r="5" fill="#6F4A32"/>
+    <!-- arched door -->
+    <path d="M500 744 V676 Q500 638 540 638 Q580 638 580 676 V744 Z" fill="#0A433E" stroke="#F2D8AC" stroke-width="5"/>
+    <path d="M528 744 V674 Q528 656 540 650 Q552 656 552 674 V744 Z" fill="#F4C766" opacity="0.86"/>
+    <circle cx="540" cy="703" r="4" fill="#7B4A23"/>
+    <rect x="480" y="744" width="126" height="8" rx="4" fill="#0A544D"/>
+  </g>
+
+  <!-- B3: cream Peranakan centrepiece -->
+  <g>
+    <path d="M618 422 V760 M886 422 V760" stroke="#C99A5D" stroke-width="3" opacity="0.55"/>
+    <use href="#louver" x="634" y="438" width="58" height="130"/>
+    <rect x="628" y="564" width="70" height="6" rx="3" fill="#B8553A"/>
+    <!-- centre window lit from inside -->
+    <rect x="710" y="438" width="64" height="134" rx="7" fill="#B8553A"/>
+    <rect x="717" y="446" width="50" height="118" rx="3" fill="#0A433E"/>
+    <rect x="721" y="450" width="42" height="110" fill="url(#warmGlass)"/>
+    <path d="M742 450 V560 M721 504 H763" stroke="#0B5D56" stroke-width="3.5"/>
+    <path d="M721 452 Q728 485 721 514 M763 452 Q756 485 763 514" fill="none" stroke="#C1494B" stroke-width="4" opacity="0.72"/>
+    <circle cx="742" cy="490" r="11" fill="#FFF7E8" opacity="0.8"/><path d="M734 490 H750" stroke="#C08A3E" stroke-width="2.5"/>
+    <rect x="704" y="564" width="76" height="6" rx="3" fill="#B8553A"/>
+    <use href="#louver" x="792" y="438" width="58" height="130"/>
+    <rect x="786" y="564" width="70" height="6" rx="3" fill="#B8553A"/>
+    <!-- sign board with wave -->
+    <rect x="708" y="580" width="88" height="32" rx="16" fill="#0C6B64"/>
+    <rect x="712" y="584" width="80" height="24" rx="12" fill="none" stroke="#F4C766" stroke-width="1.6" opacity="0.7"/>
+    <path d="M723 597 C729 591 735 591 741 597 S753 603 759 597 S771 591 779 596" fill="none" stroke="#FFF7E8" stroke-width="3.6" stroke-linecap="round"/>
+    <!-- three arcade openings -->
+    <use href="#archDark" x="616" y="634" width="82" height="124"/>
+    <use href="#archDark" x="712" y="634" width="84" height="124"/>
+    <use href="#archDark" x="810" y="634" width="82" height="124"/>
+    <circle cx="657" cy="662" r="7" fill="#F4C766" opacity="0.75"/>
+    <circle cx="754" cy="662" r="7" fill="#F4C766" opacity="0.75"/>
+    <circle cx="851" cy="662" r="7" fill="#F4C766" opacity="0.75"/>
+    <!-- low tile dado inside arcade -->
+    <rect x="616" y="742" width="82" height="12" fill="#0F665D" opacity="0.65"/>
+    <rect x="712" y="742" width="84" height="12" fill="#0F665D" opacity="0.65"/>
+    <rect x="810" y="742" width="82" height="12" fill="#0F665D" opacity="0.65"/>
+  </g>
+
+  <!-- B4: golden shophouse with tall teal door -->
+  <g>
+    <path d="M918 432 V760 M1160 432 V760" stroke="#C69357" stroke-width="2.5" opacity="0.6"/>
+    <use href="#louver" x="946" y="466" width="58" height="138"/>
+    <rect x="938" y="604" width="74" height="6" rx="3" fill="#0C6B64"/>
+    <use href="#louver" x="1072" y="466" width="58" height="138"/>
+    <rect x="1064" y="604" width="74" height="6" rx="3" fill="#0C6B64"/>
+    <use href="#diamondTile" x="1014" y="474" width="52" height="52"/>
+    <!-- transom panel -->
+    <rect x="936" y="622" width="204" height="18" rx="6" fill="#0C6B64" opacity="0.92"/>
+    <g fill="none" stroke="#FFF7E8" stroke-width="2.2" opacity="0.8">
+      <path d="M958 631 C965 625 972 625 979 631 S993 637 1000 631"/><path d="M1074 631 C1081 625 1088 625 1095 631 S1109 637 1116 631"/>
+    </g>
+    <!-- big door -->
+    <path d="M1000 760 V674 Q1000 638 1038 638 Q1076 638 1076 674 V760 Z" fill="#103E3A" stroke="#B8553A" stroke-width="6"/>
+    <path d="M1014 760 V678 Q1014 654 1038 648 Q1062 654 1062 678 V760 Z" fill="#11685F"/>
+    <path d="M1038 650 V760 M1038 700 H1014 M1038 700 H1062" stroke="#0A4F49" stroke-width="4"/>
+    <circle cx="1027" cy="716" r="4.5" fill="#F4C766"/><circle cx="1049" cy="716" r="4.5" fill="#F4C766"/>
+    <rect x="978" y="744" width="120" height="10" rx="5" fill="#F0DDC0"/>
+    <!-- side lanterns -->
+    <path d="M954 660 V698" stroke="#7B4A23" stroke-width="2.5"/><circle cx="954" cy="706" r="12" fill="#F4C766"/><path d="M954 694 V718 M942 706 H966" stroke="#7B4A23" stroke-width="2" opacity="0.72"/>
+    <path d="M1122 660 V698" stroke="#7B4A23" stroke-width="2.5"/><circle cx="1122" cy="706" r="12" fill="#F4C766"/><path d="M1122 694 V718 M1110 706 H1134" stroke="#7B4A23" stroke-width="2" opacity="0.72"/>
+  </g>
+
+  <!-- B5: right end shophouse -->
+  <g>
+    <rect x="1192" y="462" width="180" height="166" rx="6" fill="none" stroke="#C99A5D" stroke-width="3" opacity="0.55"/>
+    <use href="#louver" x="1208" y="490" width="48" height="120"/>
+    <use href="#louver" x="1308" y="490" width="48" height="120"/>
+    <rect x="1202" y="612" width="60" height="6" rx="3" fill="#B8553A"/>
+    <rect x="1302" y="612" width="60" height="6" rx="3" fill="#B8553A"/>
+    <rect x="1264" y="500" width="36" height="36" rx="6" transform="rotate(45 1282 518)" fill="#0C6B64"/>
+    <circle cx="1282" cy="518" r="6" fill="#F4C766"/>
+    <rect x="1200" y="626" width="164" height="20" rx="6" fill="#0C6B64"/>
+    <path d="M1222 636 H1262 M1304 636 H1344" stroke="#F4C766" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+    <use href="#archDark" x="1218" y="648" width="128" height="112"/>
+    <path d="M1260 648 V672" stroke="#F4C766" stroke-width="3"/><circle cx="1260" cy="676" r="9" fill="#F4C766"/>
+    <path d="M1306 648 V672" stroke="#F4C766" stroke-width="3"/><circle cx="1306" cy="676" r="9" fill="#F4C766"/>
+  </g>
+
+  <!-- street and sidewalk -->
+  <rect x="0" y="758" width="1440" height="82" fill="#063D38"/>
+  <rect x="0" y="758" width="1440" height="5" fill="#F4C766" opacity="0.36"/>
+  <g fill="none" stroke="#FFF7E8" stroke-width="4" stroke-linecap="round" opacity="0.16">
+    <path d="M28 804 C80 780 132 780 184 804 S288 828 340 804 S444 780 496 804 S600 828 652 804 S756 780 808 804 S912 828 964 804 S1068 780 1120 804 S1224 828 1276 804 S1380 780 1432 804"/>
+    <path d="M-12 824 C40 800 92 800 144 824 S248 848 300 824 S404 800 456 824 S560 848 612 824 S716 800 768 824 S872 848 924 824 S1028 800 1080 824 S1184 848 1236 824 S1340 800 1392 824 S1496 848 1548 824" opacity="0.55"/>
+  </g>
+  <g fill="#FFF7E8" opacity="0.14">
+    <circle cx="740" cy="798" r="5"/><circle cx="1190" cy="816" r="4"/><circle cx="62" cy="784" r="4"/>
+  </g>
+
+  <!-- kopitiam table & two cups (foreground) -->
+  <g>
+    <ellipse cx="174" cy="774" rx="76" ry="10" fill="#032925" opacity="0.45"/>
+    <path d="M162 716 L146 778 H198 L182 716 Z" fill="#6F4A32"/>
+    <path d="M168 722 L161 764 H178 L176 722 Z" fill="#9A6A48" opacity="0.65"/>
+    <ellipse cx="172" cy="714" rx="82" ry="18" fill="#FFF7E8" stroke="#C7A26A" stroke-width="3.5"/>
+    <path d="M103 713 Q172 739 241 713" fill="none" stroke="#D9BE96" stroke-width="2.5" opacity="0.85"/>
+    <!-- cup 1: kopi in ceramic cup -->
+    <ellipse cx="144" cy="704" rx="28" ry="7" fill="#E8D6B6"/>
+    <path d="M122 681 Q122 702 144 702 Q166 702 166 681 Z" fill="#FFF7E8" stroke="#0C6B64" stroke-width="2.5"/>
+    <path d="M165 684 Q178 683 177 693 Q176 699 164 696" fill="none" stroke="#0C6B64" stroke-width="3.2"/>
+    <ellipse cx="144" cy="681" rx="22" ry="5.5" fill="#6F4A32"/>
+    <g fill="none" stroke="#FFF7E8" stroke-width="2.6" stroke-linecap="round" opacity="0.75">
+      <path d="M137 672 C130 663 143 657 137 648"/><path d="M149 672 C142 663 155 657 149 648"/>
+    </g>
+    <!-- cup 2: tall kopi tarik glass -->
+    <path d="M194 666 L201 700 Q203 705 210 705 Q217 705 219 700 L226 666 Z" fill="#FFF7E8" opacity="0.93"/>
+    <path d="M196 674 L202 696 Q204 701 210 701 Q216 701 218 696 L224 674 Z" fill="#B87D52" opacity="0.9"/>
+    <path d="M197 684 H223" stroke="#FFF7E8" stroke-width="2" opacity="0.65"/>
+    <ellipse cx="210" cy="666" rx="16" ry="4.5" fill="#F8E9CD"/>
+    <path d="M204 658 C197 650 210 646 204 636" fill="none" stroke="#FFF7E8" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>
+  </g>
+
+  <!-- potted hibiscus in front of the centre shophouse -->
+  <g transform="translate(579 672)">
+    <ellipse cx="10" cy="100" rx="48" ry="8" fill="#032925" opacity="0.4"/>
+    <g fill="#3D8A75">
+      <ellipse cx="-20" cy="38" rx="11" ry="26" transform="rotate(-40 -20 38)"/>
+      <ellipse cx="34" cy="42" rx="11" ry="26" transform="rotate(42 34 42)"/>
+      <ellipse cx="4" cy="26" rx="11" ry="30"/>
+      <ellipse cx="-30" cy="64" rx="9" ry="21" transform="rotate(-62 -30 64)"/>
+      <ellipse cx="45" cy="66" rx="9" ry="21" transform="rotate(60 45 66)"/>
+    </g>
+    <g fill="#62A58F">
+      <ellipse cx="-4" cy="44" rx="6" ry="18" transform="rotate(-18 -4 44)"/>
+      <ellipse cx="20" cy="50" rx="6" ry="17" transform="rotate(24 20 50)"/>
+    </g>
+    <g transform="translate(8 2)">
+      <g fill="#C1494B">
+        <ellipse rx="13" ry="21" cy="-17"/>
+        <ellipse rx="13" ry="21" cy="-17" transform="rotate(72)"/>
+        <ellipse rx="13" ry="21" cy="-17" transform="rotate(144)"/>
+        <ellipse rx="13" ry="21" cy="-17" transform="rotate(216)"/>
+        <ellipse rx="13" ry="21" cy="-17" transform="rotate(288)"/>
+      </g>
+      <circle r="8" fill="#F4C766"/><circle cx="-2" cy="-2" r="2.4" fill="#FFF7E8" opacity="0.8"/>
+      <path d="M0 0 L9 -27" stroke="#7E2E30" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+    </g>
+    <path d="M-32 70 H54 L43 104 H-21 Z" fill="#B8553A"/>
+    <rect x="-37" y="65" width="96" height="12" rx="6" fill="#D47052"/>
+    <path d="M-22 84 H44" stroke="#8E3F2D" stroke-width="3" opacity="0.55"/>
+  </g>
+
+  <!-- little foreground leaf accents at far right -->
+  <g fill="#0C6B64" opacity="0.92">
+    <ellipse cx="1415" cy="726" rx="14" ry="46" transform="rotate(-28 1415 726)"/>
+    <ellipse cx="1392" cy="748" rx="12" ry="37" transform="rotate(-62 1392 748)"/>
+    <ellipse cx="1432" cy="708" rx="12" ry="38" transform="rotate(8 1432 708)"/>
+  </g>
+</svg>

@@ -1,4 +1,4 @@
-"""把 v0.3 新增语料（content/source/v03_*.json）合并进 luyu_content.xlsx。
+"""把 v0.3 新增语料（content/source/v03_*.json）合并进 lvyu_content.xlsx。
 
 幂等：按 id 判重，已存在的行不重复写入，可以反复运行。
 用法：PYTHONIOENCODING=utf-8 python tools/import_v03.py
@@ -219,7 +219,7 @@ def import_vocab(wb) -> int:
 
 
 def main() -> None:
-    wb = load_workbook(SRC / "luyu_content.xlsx")
+    wb = load_workbook(SRC / "lvyu_content.xlsx")
     stats = {
         "01 常用表达": import_expressions(wb),
         "02 导览讲解": import_guides(wb),
@@ -227,7 +227,7 @@ def main() -> None:
         "04 口语练习": import_oral(wb),
         "06 词表": import_vocab(wb),
     }
-    wb.save(SRC / "luyu_content.xlsx")
+    wb.save(SRC / "lvyu_content.xlsx")
     for name, n in stats.items():
         print(f"{name}: 新增 {n} 行")
 

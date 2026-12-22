@@ -14,9 +14,11 @@ import 'content/content_scope.dart';
 import 'core/account.dart';
 import 'core/answer_shuffle.dart';
 import 'core/app_scope.dart';
+import 'core/background_update_manager.dart';
 import 'core/json_store.dart';
 import 'core/onboarding_store.dart';
 import 'core/shift_controller.dart';
+import 'core/update_scope.dart';
 import 'design/app_theme.dart';
 import 'design/tokens.dart';
 import 'design/widgets/keyboard_focus_region.dart';
@@ -28,6 +30,8 @@ import 'features/assistant/ayou_assistant_scope.dart';
 import 'features/assistant/ayou_global_assistant.dart';
 import 'features/assistant/ayou_on_device_ai_service.dart';
 import 'features/onboarding/onboarding_page.dart';
+import 'features/profile/update_status_pill.dart';
+import 'features/profile/upgrade_announcement.dart';
 import 'features/shell/app_shell.dart';
 import 'features/shell/app_desktop_frame.dart';
 
@@ -38,8 +42,8 @@ import 'features/shell/app_desktop_frame.dart';
 ///   2. 用 [AppScope] 与 [ContentScope] 把它们注入到整棵树；
 ///   3. 把主题与主题模式接到 MaterialApp 上；
 ///   4. 内容加载失败时停在错误页，而不是让页面拿到 null 崩溃。
-class LuyuApp extends StatefulWidget {
-  const LuyuApp({
+class LvyuApp extends StatefulWidget {
+  const LvyuApp({
     super.key,
     this.repository,
     this.recorder,
@@ -50,6 +54,7 @@ class LuyuApp extends StatefulWidget {
     this.askProfile = true,
     this.aiService,
     this.assistantStore,
+    this.updateManager,
   });
 
   /// 测试可注入一个读文件的仓库，避免依赖资源包。
@@ -75,23 +80,26 @@ class LuyuApp extends StatefulWidget {
   /// 测试可注入阿游助手存档（静默开关与聊天历史）；默认写本机偏好。
   final JsonStore? assistantStore;
 
+  /// 测试可注入应用级后台更新管理器；默认使用真实更新端点与平台桥。
+  final BackgroundUpdateManager? updateManager;
+
   @override
-  State<LuyuApp> createState() => _LuyuAppState();
+  State<LvyuApp> createState() => _LvyuAppState();
 }
 
-class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
+class _LvyuAppState extends State<LvyuApp> with WidgetsBindingObserver {
   final SettingsController _settings = SettingsController(
-    store: const PrefsJsonStore('luyu.settings.v1'),
+    store: const PrefsJsonStore('lvyu.settings.v1'),
   );
   final LearningController _learning = LearningController(
-    store: const PrefsJsonStore('luyu.learning.v1'),
+    store: const PrefsJsonStore('lvyu.learning.v1'),
   );
   final AccountController _account = AccountController();
   final ShiftController _shifts = ShiftController(
-    store: const PrefsJsonStore('luyu.shifts.v1'),
+    store: const PrefsJsonStore('lvyu.shifts.v1'),
   );
   final AcademyController _academy = AcademyController(
-    store: const PrefsJsonStore('luyu.academy.v1'),
+    store: const PrefsJsonStore('lvyu.academy.v1'),
   );
   late final ContentRepository _content =
       widget.repository ?? ContentRepository.bundle();
@@ -113,17 +121,19 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
   final GlobalKey _desktopFrameKey = GlobalKey();
   late final AyouAiService? _ownedAiService = widget.aiService == null
       ? AyouOnDeviceAiService(
-          selectionStore: const PrefsJsonStore('luyu.ai_model.v1'),
+          selectionStore: const PrefsJsonStore('lvyu.ai_model.v1'),
         )
       : null;
   late final AyouAiService _aiService = widget.aiService ?? _ownedAiService!;
   late final AyouAssistantController _assistant = AyouAssistantController(
     aiService: _aiService,
     academy: _academy,
-    store: widget.assistantStore ?? const PrefsJsonStore('luyu.assistant.v1'),
+    store: widget.assistantStore ?? const PrefsJsonStore('lvyu.assistant.v1'),
   );
   late final AyouNavigatorObserver _assistantObserver =
       AyouNavigatorObserver(_assistant);
+  late final BackgroundUpdateManager _updateManager =
+      widget.updateManager ?? BackgroundUpdateManager();
 
   @override
   void initState() {
@@ -137,6 +147,8 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
     _shifts.load();
     _academy.load();
     _assistant.load();
+    // 恢复上次未完成的更新任务：仍在「下载中」的任务转为已暂停，等待用户继续。
+    unawaited(_updateManager.restore());
   }
 
   @override
@@ -149,6 +161,7 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
     _shifts.dispose();
     _academy.dispose();
     _assistant.dispose();
+    _updateManager.dispose();
     _ownedAiService?.dispose();
     _recorder.dispose();
     unawaited(_recognizer.dispose());
@@ -158,6 +171,7 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      unawaited(_updateManager.onAppResumed());
       return;
     }
     // 切到后台、锁屏、来电或任意失焦时立刻收声并停录音/识别，
@@ -185,72 +199,79 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return AyouAssistantScope(
-      controller: _assistant,
-      child: AppScope(
-        settings: _settings,
-        learning: _learning,
-        account: _account,
-        shifts: _shifts,
-        academy: _academy,
-        answerShuffler: _answerShuffler,
-        child: AudioScope(
-          recorder: _recorder,
-          player: _player,
-          recognizer: _recognizer,
-          child: AnimatedBuilder(
-            animation: _settings,
-            builder: (BuildContext context, Widget? child) {
-              // 内容作用域必须包在 MaterialApp 外面：MaterialApp 内部的 Navigator
-              // 会给每条路由建一棵兄弟子树，作用域若在 home 里，push 出去的页面
-              // 就继承不到它（首页读不到内容包会直接断言失败）。
-              return FutureBuilder<ContentLoadResult>(
-                future: _load,
-                builder: (
-                  BuildContext context,
-                  AsyncSnapshot<ContentLoadResult> snapshot,
-                ) {
-                  if (snapshot.hasError) {
-                    return _materialApp(
-                      ContentErrorPage(
-                        message: '${snapshot.error}',
-                        onRetry: _retry,
+    return UpdateScope(
+      manager: _updateManager,
+      child: AyouAssistantScope(
+        controller: _assistant,
+        child: AppScope(
+          settings: _settings,
+          learning: _learning,
+          account: _account,
+          shifts: _shifts,
+          academy: _academy,
+          answerShuffler: _answerShuffler,
+          child: AudioScope(
+            recorder: _recorder,
+            player: _player,
+            recognizer: _recognizer,
+            child: AnimatedBuilder(
+              animation: _settings,
+              builder: (BuildContext context, Widget? child) {
+                // 内容作用域必须包在 MaterialApp 外面：MaterialApp 内部的 Navigator
+                // 会给每条路由建一棵兄弟子树，作用域若在 home 里，push 出去的页面
+                // 就继承不到它（首页读不到内容包会直接断言失败）。
+                return FutureBuilder<ContentLoadResult>(
+                  future: _load,
+                  builder: (
+                    BuildContext context,
+                    AsyncSnapshot<ContentLoadResult> snapshot,
+                  ) {
+                    if (snapshot.hasError) {
+                      return _materialApp(
+                        ContentErrorPage(
+                          message: '${snapshot.error}',
+                          onRetry: _retry,
+                        ),
+                        assistant: false,
+                      );
+                    }
+                    final ContentLoadResult? result = snapshot.data;
+                    if (result == null) {
+                      return _materialApp(
+                        const _ContentLoadingPage(),
+                        assistant: false,
+                      );
+                    }
+                    if (result.hasErrors) {
+                      return _materialApp(
+                        ContentErrorPage(
+                            issues: result.issues, onRetry: _retry),
+                        assistant: false,
+                      );
+                    }
+                    return ContentScope(
+                      result: result,
+                      child: _materialApp(
+                        FutureBuilder<bool>(
+                          future: _onboarded,
+                          builder: (
+                            BuildContext context,
+                            AsyncSnapshot<bool> snapshot,
+                          ) {
+                            return snapshot.data == true
+                                ? UpgradeAnnouncementGate(
+                                    child:
+                                        AppShell(askProfile: widget.askProfile),
+                                  )
+                                : const OnboardingPage();
+                          },
+                        ),
                       ),
-                      assistant: false,
                     );
-                  }
-                  final ContentLoadResult? result = snapshot.data;
-                  if (result == null) {
-                    return _materialApp(
-                      const _ContentLoadingPage(),
-                      assistant: false,
-                    );
-                  }
-                  if (result.hasErrors) {
-                    return _materialApp(
-                      ContentErrorPage(issues: result.issues, onRetry: _retry),
-                      assistant: false,
-                    );
-                  }
-                  return ContentScope(
-                    result: result,
-                    child: _materialApp(
-                      FutureBuilder<bool>(
-                        future: _onboarded,
-                        builder: (
-                          BuildContext context,
-                          AsyncSnapshot<bool> snapshot,
-                        ) {
-                          return snapshot.data == true
-                              ? AppShell(askProfile: widget.askProfile)
-                              : const OnboardingPage();
-                        },
-                      ),
-                    ),
-                  );
-                },
-              );
-            },
+                  },
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -259,7 +280,7 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
 
   Widget _materialApp(Widget home, {bool assistant = true}) {
     return MaterialApp(
-      title: '旅语 Luyu',
+      title: '旅语 Lvyu',
       // 只有带全局阿游的 MaterialApp 才挂固定 navigatorKey：
       // 加载/错误页切到主框架时若复用同一个 Navigator，旧路由（加载页）
       // 会被 GlobalKey 带着走，导致主框架一直停在加载态。
@@ -303,10 +324,14 @@ class _LuyuAppState extends State<LuyuApp> with WidgetsBindingObserver {
             controller: _assistant,
             navigatorKey: _navigatorKey,
             onboardingHome: home is OnboardingPage,
-            child: AppDesktopFrame(
-              key: _desktopFrameKey,
+            child: UpdateStatusOverlay(
+              manager: _updateManager,
               navigatorKey: _navigatorKey,
-              child: app,
+              child: AppDesktopFrame(
+                key: _desktopFrameKey,
+                navigatorKey: _navigatorKey,
+                child: app,
+              ),
             ),
           ),
         );

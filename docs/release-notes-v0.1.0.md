@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.1.0
+# 旅语 Lvyu v0.1.0
 
 面向马来西亚文旅一线从业者（导游 / 酒店前台 / 民宿 / 景点讲解 / 餐饮）的职业中文学习 App，
 第一个可运行、可继续补内容的框架版。
@@ -17,8 +17,8 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| `luyu-web-v0.1.0.zip` | 解压后任意静态服务器打开（`python -m http.server`），浏览器直接体验；Web 端示范音与录音可用 |
-| `luyu-windows-v0.1.0.zip` | Windows 免安装版，解压运行 `luyu.exe` |
+| `lvyu-web-v0.1.0.zip` | 解压后任意静态服务器打开（`python -m http.server`），浏览器直接体验；Web 端示范音与录音可用 |
+| `lvyu-windows-v0.1.0.zip` | Windows 免安装版，解压运行 `lvyu.exe` |
 | `app-release.apk` | Android 6.0+ 安装包（debug 签名，测试用） |
 | `Source code (zip)` | 源码；按 README「运行与构建」执行 `flutter pub get && flutter run` |
 
@@ -37,4 +37,4 @@
 - `flutter test`：61 条通过（内容契约 / 校验器 / 页面 / 布局三视口）
 - 内容包：`python tools/content_build.py --check` → 175 条、0 错误
 
-MIT © 2026 Luyu Project Contributors
+MIT © 2026 Lvyu Project Contributors

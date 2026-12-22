@@ -7,19 +7,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/core/app_update_controller.dart';
-import 'package:luyu/core/update_checker.dart';
-import 'package:luyu/core/windows_update_bridge.dart';
-import 'package:luyu/design/app_theme.dart';
-import 'package:luyu/features/profile/update_dialog.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/core/app_update_controller.dart';
+import 'package:lvyu/core/update_checker.dart';
+import 'package:lvyu/core/windows_update_bridge.dart';
+import 'package:lvyu/design/app_theme.dart';
+import 'package:lvyu/features/profile/update_dialog.dart';
 
 /// Windows 更新弹窗：与 Android 同一套进度/取消/失败提示，不打开浏览器。
 
 const String _setupUrl =
-    'https://github.com/Tsi-K/luyu/releases/download/v9.9.9/luyu-windows-setup.exe';
+    'https://github.com/Tsi-K/lvyu/releases/download/v9.9.9/lvyu-windows-setup.exe';
 const String _zipUrl =
-    'https://github.com/Tsi-K/luyu/releases/download/v9.9.9/luyu-windows.zip';
+    'https://github.com/Tsi-K/lvyu/releases/download/v9.9.9/lvyu-windows.zip';
 
 class _FakeClient extends http.BaseClient {
   _FakeClient(this.onSend);
@@ -59,17 +59,17 @@ UpdateChecker _checker(String? digest, {bool includeSetup = true}) {
       return http.Response(
         jsonEncode(<String, Object?>{
           'tag_name': 'v9.9.9',
-          'html_url': 'https://github.com/Tsi-K/luyu/releases/tag/v9.9.9',
+          'html_url': 'https://github.com/Tsi-K/lvyu/releases/tag/v9.9.9',
           'body': '应用内更新、语音与字体修复',
           'assets': <Object?>[
             if (includeSetup)
               <String, Object?>{
-                'name': 'luyu-windows-setup.exe',
+                'name': 'lvyu-windows-setup.exe',
                 'browser_download_url': _setupUrl,
                 'digest': 'sha256:$digest',
               },
             <String, Object?>{
-              'name': 'luyu-windows.zip',
+              'name': 'lvyu-windows.zip',
               'browser_download_url': _zipUrl,
             },
           ],
@@ -148,7 +148,7 @@ void main() {
       );
     });
     final _FakeWindowsBridge bridge = _FakeWindowsBridge();
-    final Directory temp = Directory.systemTemp.createTempSync('luyu_win_dlg_');
+    final Directory temp = Directory.systemTemp.createTempSync('lvyu_win_dlg_');
     final AppUpdateController controller = AppUpdateController(
       client: client,
       windowsBridge: bridge,
@@ -228,7 +228,7 @@ void main() {
     expect(find.byKey(const Key('update.progress')), findsNothing);
     expect(
       File('${temp.path}${Platform.pathSeparator}updates'
-              '${Platform.pathSeparator}luyu-windows-setup.exe')
+              '${Platform.pathSeparator}lvyu-windows-setup.exe')
           .readAsBytesSync(),
       bytes,
     );
@@ -255,7 +255,7 @@ void main() {
       ),
     );
     final Directory temp =
-        Directory.systemTemp.createTempSync('luyu_win_fail_');
+        Directory.systemTemp.createTempSync('lvyu_win_fail_');
     final AppUpdateController controller = AppUpdateController(
       client: client,
       windowsBridge: bridge,
@@ -311,7 +311,7 @@ void main() {
       fail('zip-only release must not enter in-app installer download');
     });
     final _FakeWindowsBridge bridge = _FakeWindowsBridge();
-    final Directory temp = Directory.systemTemp.createTempSync('luyu_win_zip_');
+    final Directory temp = Directory.systemTemp.createTempSync('lvyu_win_zip_');
     final AppUpdateController controller = AppUpdateController(
       client: client,
       windowsBridge: bridge,

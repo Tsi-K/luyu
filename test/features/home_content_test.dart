@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/audio/audio_fake.dart';
-import 'package:luyu/app.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/content/guide_photo.dart';
-import 'package:luyu/features/courses/courses_page.dart';
-import 'package:luyu/features/detail/content_detail_page.dart';
+import 'package:lvyu/audio/audio_fake.dart';
+import 'package:lvyu/app.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/content/guide_photo.dart';
+import 'package:lvyu/features/courses/courses_page.dart';
+import 'package:lvyu/features/detail/content_detail_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 首页聚焦今日一句与学习主线；课程目录、推荐与情景课归到「课程」。
@@ -17,10 +17,11 @@ const String _testAccountJson = '{"name":"阿明","city":"吉隆坡","level":"A1
 void main() {
   Widget appUnderTest() {
     SharedPreferences.setMockInitialValues(<String, Object>{
-      'luyu.account.v1': _testAccountJson,
-      'luyu.onboarded.v1': true,
+      'lvyu.account.v1': _testAccountJson,
+      'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
     });
-    return LuyuApp(
+    return LvyuApp(
       askProfile: false,
       repository: ContentRepository(
         loader: (String path) async => File(path).readAsStringSync(),

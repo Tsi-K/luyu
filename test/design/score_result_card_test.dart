@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/design/app_theme.dart';
-import 'package:luyu/design/widgets/score_result_card.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/design/app_theme.dart';
+import 'package:lvyu/design/widgets/score_result_card.dart';
 
 ScoreResultCard _report({
   AppLanguage language = AppLanguage.zh,

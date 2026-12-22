@@ -57,9 +57,9 @@ assets/
 │       ├── sfx_wrong.mp3
 │       └── sfx_complete.mp3
 └── fonts/
-    ├── LuyuSans-Regular.ttf
-    ├── LuyuSans-Medium.ttf
-    └── LuyuSans-SemiBold.ttf
+    ├── LvyuSans-Regular.ttf
+    ├── LvyuSans-Medium.ttf
+    └── LvyuSans-SemiBold.ttf
 ```
 
 > `MATERIALS.md` 里的 `assets/illustrations/...` 是简写，实际落位统一为
@@ -144,12 +144,12 @@ flutter:
     - assets/images/brand/
 
   fonts:
-    - family: LuyuSans
+    - family: LvyuSans
       fonts:
-        - asset: assets/fonts/LuyuSans-Regular.ttf
-        - asset: assets/fonts/LuyuSans-Medium.ttf
+        - asset: assets/fonts/LvyuSans-Regular.ttf
+        - asset: assets/fonts/LvyuSans-Medium.ttf
           weight: 500
-        - asset: assets/fonts/LuyuSans-SemiBold.ttf
+        - asset: assets/fonts/LvyuSans-SemiBold.ttf
           weight: 600
 ```
 
@@ -205,8 +205,8 @@ Widget build(BuildContext context) {
 
 ```dart
 class AppType {
-  static const String? family = 'LuyuSans';        // 原来是 null
-  static const String? displayFamily = 'LuyuSans'; // 想用衬线标题就换成 'Noto Serif SC'
+  static const String? family = 'LvyuSans';        // 原来是 null
+  static const String? displayFamily = 'LvyuSans'; // 想用衬线标题就换成 'Noto Serif SC'
 }
 ```
 

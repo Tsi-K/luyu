@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/content/pinyin_check.dart';
+import 'package:lvyu/content/pinyin_check.dart';
 
 void main() {
   test('规范拼音通过', () {

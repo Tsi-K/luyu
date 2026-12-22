@@ -2,15 +2,15 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/app.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/design/app_fonts.dart';
-import 'package:luyu/design/app_theme.dart';
-import 'package:luyu/design/widgets/app_chrome.dart';
-import 'package:luyu/design/widgets/font_picker.dart';
-import 'package:luyu/features/settings/settings_page.dart';
+import 'package:lvyu/app.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/design/app_fonts.dart';
+import 'package:lvyu/design/app_theme.dart';
+import 'package:lvyu/design/widgets/app_chrome.dart';
+import 'package:lvyu/design/widgets/font_picker.dart';
+import 'package:lvyu/features/settings/settings_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 0.8.1 三语离线字体：每种语言 3 个选项（系统默认 + 2 款 OFL 字体），
@@ -20,14 +20,15 @@ const String _accountJson = '{"name":"阿明","city":"吉隆坡","level":"A1",'
 
 Future<void> _pumpAtSettings(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
-    'luyu.account.v1': _accountJson,
-    'luyu.onboarded.v1': true,
+    'lvyu.account.v1': _accountJson,
+    'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
   });
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(414, 896);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    LuyuApp(
+    LvyuApp(
       askProfile: false,
       repository: ContentRepository(
         loader: (String path) async => File(path).readAsStringSync(),

@@ -2,18 +2,18 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/app.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/design/tokens.dart';
-import 'package:luyu/design/widgets/app_card.dart';
-import 'package:luyu/design/widgets/app_chrome.dart';
-import 'package:luyu/design/widgets/app_frame.dart';
-import 'package:luyu/design/widgets/app_side_rail.dart';
-import 'package:luyu/features/academy/academy_home_page.dart';
-import 'package:luyu/features/academy/academy_widgets.dart';
-import 'package:luyu/features/courses/courses_page.dart';
-import 'package:luyu/features/handover/ayou_companion.dart';
-import 'package:luyu/features/handover/shift_desk_page.dart';
+import 'package:lvyu/app.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/design/tokens.dart';
+import 'package:lvyu/design/widgets/app_card.dart';
+import 'package:lvyu/design/widgets/app_chrome.dart';
+import 'package:lvyu/design/widgets/app_frame.dart';
+import 'package:lvyu/design/widgets/app_side_rail.dart';
+import 'package:lvyu/features/academy/academy_home_page.dart';
+import 'package:lvyu/features/academy/academy_widgets.dart';
+import 'package:lvyu/features/courses/courses_page.dart';
+import 'package:lvyu/features/handover/ayou_companion.dart';
+import 'package:lvyu/features/handover/shift_desk_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 响应式冒烟 + 对齐测试。
@@ -24,7 +24,7 @@ const String _testAccountJson = '{"name":"阿明","city":"吉隆坡","level":"A1
 /// 测试里预置一份学习档案，避免首启弹窗挡住导航。
 void seedTestAccount() {
   SharedPreferences.setMockInitialValues(<String, Object>{
-    'luyu.account.v1': _testAccountJson,
+    'lvyu.account.v1': _testAccountJson,
   });
 }
 
@@ -41,7 +41,7 @@ void main() {
   /// 内容从磁盘读，避免依赖资源包与真实异步加载。
   Widget appUnderTest() {
     seedTestAccount();
-    return LuyuApp(
+    return LvyuApp(
       askProfile: false,
       repository: ContentRepository(
         loader: (String path) async => File(path).readAsStringSync(),

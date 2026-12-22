@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/json_store.dart';
-import 'package:luyu/core/proficiency.dart';
-import 'package:luyu/features/academy/academy_catalog.dart';
-import 'package:luyu/features/academy/academy_controller.dart';
-import 'package:luyu/features/academy/academy_models.dart';
-import 'package:luyu/features/academy/academy_review.dart';
-import 'package:luyu/features/academy/culture_catalog.dart';
-import 'package:luyu/features/academy/foundation_catalog.dart';
-import 'package:luyu/features/academy/roleplay_catalog.dart';
+import 'package:lvyu/core/json_store.dart';
+import 'package:lvyu/core/proficiency.dart';
+import 'package:lvyu/features/academy/academy_catalog.dart';
+import 'package:lvyu/features/academy/academy_controller.dart';
+import 'package:lvyu/features/academy/academy_models.dart';
+import 'package:lvyu/features/academy/academy_review.dart';
+import 'package:lvyu/features/academy/culture_catalog.dart';
+import 'package:lvyu/features/academy/foundation_catalog.dart';
+import 'package:lvyu/features/academy/roleplay_catalog.dart';
 
 void main() {
   group('内容目录完整性', () {

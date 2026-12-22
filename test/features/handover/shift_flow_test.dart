@@ -3,21 +3,21 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/app.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/design/widgets/app_chrome.dart';
-import 'package:luyu/design/widgets/app_side_rail.dart';
-import 'package:luyu/features/academy/academy_catalog.dart';
-import 'package:luyu/features/academy/academy_home_page.dart';
-import 'package:luyu/features/academy/academy_models.dart';
-import 'package:luyu/features/handover/shift_catalog.dart';
-import 'package:luyu/features/handover/shift_desk_page.dart';
-import 'package:luyu/features/handover/shift_engine.dart';
-import 'package:luyu/features/handover/shift_models.dart';
-import 'package:luyu/features/handover/shift_task_page.dart';
-import 'package:luyu/features/academy/stage_player_page.dart';
-import 'package:luyu/features/home/home_page.dart';
+import 'package:lvyu/app.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/design/widgets/app_chrome.dart';
+import 'package:lvyu/design/widgets/app_side_rail.dart';
+import 'package:lvyu/features/academy/academy_catalog.dart';
+import 'package:lvyu/features/academy/academy_home_page.dart';
+import 'package:lvyu/features/academy/academy_models.dart';
+import 'package:lvyu/features/handover/shift_catalog.dart';
+import 'package:lvyu/features/handover/shift_desk_page.dart';
+import 'package:lvyu/features/handover/shift_engine.dart';
+import 'package:lvyu/features/handover/shift_models.dart';
+import 'package:lvyu/features/handover/shift_task_page.dart';
+import 'package:lvyu/features/academy/stage_player_page.dart';
+import 'package:lvyu/features/home/home_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _accountA1 =
@@ -31,7 +31,7 @@ ShiftTask _guideTask() =>
     kShiftTasks.firstWhere((ShiftTask task) => task.id == 'guide-rain');
 
 Widget _app() {
-  return LuyuApp(
+  return LvyuApp(
     askProfile: false,
     repository: ContentRepository(
       loader: (String path) async => File(path).readAsStringSync(),
@@ -46,8 +46,9 @@ Future<void> _pumpApp(
   Map<String, Object> more = const <String, Object>{},
 }) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
-    'luyu.account.v1': account,
-    'luyu.onboarded.v1': true,
+    'lvyu.account.v1': account,
+    'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
     ...more,
   });
   tester.view.devicePixelRatio = 1;
@@ -223,7 +224,7 @@ void main() {
       isTrue,
     );
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final String? stored = prefs.getString('luyu.shifts.v1');
+    final String? stored = prefs.getString('lvyu.shifts.v1');
     expect(stored, isNotNull);
     final List<dynamic> decoded = jsonDecode(stored!) as List<dynamic>;
     expect(decoded, hasLength(1));
@@ -337,7 +338,7 @@ void main() {
     await _pumpApp(
       tester,
       const Size(414, 896),
-      more: <String, Object>{'luyu.shifts.v1': seeded},
+      more: <String, Object>{'lvyu.shifts.v1': seeded},
     );
 
     // 旧版交班档案仍由 ShiftController 读回，供经典值班卡与旧记录回看；

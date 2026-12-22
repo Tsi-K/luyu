@@ -147,7 +147,7 @@ class _NativeRecorder implements RecorderPort {
       }
       final Directory dir = await getTemporaryDirectory();
       final String path =
-          '${dir.path}/luyu_${DateTime.now().millisecondsSinceEpoch}.wav';
+          '${dir.path}/lvyu_${DateTime.now().millisecondsSinceEpoch}.wav';
       if (op != _op) {
         return;
       }

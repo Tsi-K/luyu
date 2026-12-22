@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/content/content_models.dart';
-import 'package:luyu/content/content_schema.dart';
-import 'package:luyu/content/content_validator.dart';
+import 'package:lvyu/content/content_models.dart';
+import 'package:lvyu/content/content_schema.dart';
+import 'package:lvyu/content/content_validator.dart';
 
 /// 端到端回归：Python 侧产出的 JSON 必须能被 Dart 侧解析、并通过同一套校验。
 ///

@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/content/content_models.dart';
-import 'package:luyu/content/content_taxonomy.dart';
-import 'package:luyu/content/guide_photo.dart';
-import 'package:luyu/content/scene_photo.dart';
+import 'package:lvyu/content/content_models.dart';
+import 'package:lvyu/content/content_taxonomy.dart';
+import 'package:lvyu/content/guide_photo.dart';
+import 'package:lvyu/content/scene_photo.dart';
 
 Map<String, Object?> _read(String name) =>
     jsonDecode(File('assets/content/$name.json').readAsStringSync())

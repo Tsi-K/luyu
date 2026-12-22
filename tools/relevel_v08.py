@@ -18,7 +18,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "content" / "source" / "luyu_content.xlsx"
+SOURCE = ROOT / "content" / "source" / "lvyu_content.xlsx"
 
 A1, A2, B1 = "A1", "A2", "B1"
 

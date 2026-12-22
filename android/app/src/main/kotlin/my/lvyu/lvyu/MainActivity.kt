@@ -1,4 +1,4 @@
-package my.luyu.luyu
+package my.lvyu.lvyu
 
 import android.content.Intent
 import android.content.pm.PackageInfo
@@ -16,7 +16,7 @@ import java.security.MessageDigest
 
 /**
  * 应用内更新（Android）：
- *  - Dart 侧把 Release 的 APK 流式下载到 cacheDir/updates/luyu-<version>.apk；
+ *  - Dart 侧把 Release 的 APK 流式下载到 cacheDir/updates/lvyu-<version>.apk；
  *  - 这里在调起系统安装器之前再次校验包名、版本号、版本名与签名证书；
  *  - 签名必须与当前安装的 App 完全一致，避免跨签名安装失败或装到别的应用；
  *  - 通过 FileProvider（authority=${applicationId}.fileprovider）授予临时读权限。
@@ -239,7 +239,7 @@ class MainActivity : FlutterActivity() {
     }
 
     companion object {
-        private const val CHANNEL = "my.luyu/updater"
+        private const val CHANNEL = "my.lvyu/updater"
         private const val APK_MIME = "application/vnd.android.package-archive"
     }
 }

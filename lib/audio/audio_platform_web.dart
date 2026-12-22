@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'audio_port.dart';
 
 /// ============================================================================
-/// Web 实现：调用 web/luyu_audio.js 暴露的 window.luyuAudio
+/// Web 实现：调用 web/lvyu_audio.js 暴露的 window.lvyuAudio
 /// ============================================================================
 /// 只在 Web 编译时被选中（见 audio_factory.dart 的条件导出）。
 /// 页面侧完全不知道这里存在，仍只看到 RecorderPort / SpeechPlayer。
@@ -16,7 +16,7 @@ import 'audio_port.dart';
 
 JSObject? _apiObject() {
   try {
-    final JSAny? raw = globalContext.getProperty('luyuAudio'.toJS);
+    final JSAny? raw = globalContext.getProperty('lvyuAudio'.toJS);
     if (raw is JSObject) {
       return raw;
     }

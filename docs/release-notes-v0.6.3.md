@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.6.3
+# 旅语 Lvyu v0.6.3
 
 这一版修的是「设置」太难找、进去后不明显怎么回来：入口从一条红色的“重置学习记录 →”里移出来，设置页本身也有了清楚的名字和返回按钮。
 
@@ -14,10 +14,10 @@
 - 页面底部新增「返回“我的”」按钮，滚到最下面也能一键回到进入前的位置；顶栏返回、这个按钮和系统返回键效果一致。
 
 ## 下载
-- Windows 安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe>
-- Windows 免安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip>
-- Android 安装包：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk>
-- 网页版：<https://tsi-k.github.io/luyu/>
+- Windows 安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows-setup.exe>
+- Windows 免安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows.zip>
+- Android 安装包：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-android.apk>
+- 网页版：<https://tsi-k.github.io/lvyu/>
 
 ## 小提醒
 - 本版本未改动课程内容与示范音：384 条板块内容 + 300 词词表、765 条示范音。

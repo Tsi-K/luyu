@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/core/json_store.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/core/json_store.dart';
 
 /// 生词间隔重复：新词当天到期，记住了拉长间隔，没记住打回 0 级。
 void main() {

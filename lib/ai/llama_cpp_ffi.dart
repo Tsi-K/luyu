@@ -921,7 +921,7 @@ void _ensureNativeCpuBackends(String libraryPath) {
 
 /// On Windows, when the runtime was injected from another directory
 /// (tests/probes), ask ggml to scan that directory explicitly before the
-/// first model load. The shipped app keeps the DLLs next to luyu.exe.
+/// first model load. The shipped app keeps the DLLs next to lvyu.exe.
 void _ensureWindowsCpuBackends(String libraryPath) {
   if (!Platform.isWindows) {
     return;

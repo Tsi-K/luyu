@@ -1,22 +1,22 @@
-# Luyu (旅语)
+# Lvyu (旅语)
 
 [简体中文](README.zh-CN.md) | **English** | [Bahasa Melayu](README.ms.md)
 
 > A vocational Mandarin learning app for Malaysia's tourism and hospitality front line.
 
-[![Flutter CI](https://github.com/Tsi-K/luyu/actions/workflows/flutter.yml/badge.svg)](https://github.com/Tsi-K/luyu/actions/workflows/flutter.yml)
-[![GitHub Release](https://img.shields.io/github/v/release/Tsi-K/luyu?label=release)](https://github.com/Tsi-K/luyu/releases)
+[![Flutter CI](https://github.com/Tsi-K/lvyu/actions/workflows/flutter.yml/badge.svg)](https://github.com/Tsi-K/lvyu/actions/workflows/flutter.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/Tsi-K/lvyu?label=release)](https://github.com/Tsi-K/lvyu/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2F6F66)](LICENSE)
 
-[Try online](https://tsi-k.github.io/luyu/) · [Download page](https://tsi-k.github.io/luyu/download.html) · [All releases](https://github.com/Tsi-K/luyu/releases) · [Version history](CHANGELOG.md)
+[Try online](https://tsi-k.github.io/lvyu/) · [Download page](https://tsi-k.github.io/lvyu/download.html) · [All releases](https://github.com/Tsi-K/lvyu/releases) · [Version history](CHANGELOG.md)
 
-![Luyu desktop home: sidebar navigation, today's speaking line and three learning tracks](web/product-home.png)
+![Lvyu desktop home: sidebar navigation, today's speaking line and three learning tracks](web/product-home.png)
 
 ## Overview
 
-Luyu helps people working in Malaysia's tourism and hospitality services practise the Mandarin they need on the job. The curriculum links **learn a line → explain a topic → enter a scenario → speak in a challenge** into one vocational speaking pathway. It covers seven front-line roles: guide / tour leader, hotel reception, housekeeping, homestay host, site interpreter, food & beverage service, and duty-free retail.
+Lvyu helps people working in Malaysia's tourism and hospitality services practise the Mandarin they need on the job. The curriculum links **learn a line → explain a topic → enter a scenario → speak in a challenge** into one vocational speaking pathway. It covers seven front-line roles: guide / tour leader, hotel reception, housekeeping, homestay host, site interpreter, food & beverage service, and duty-free retail.
 
-Built with Flutter, Luyu runs on Windows, Android and the Web. Lessons, demo audio and images are bundled with the app. No account is required, and learning records and settings stay on the local device.
+Built with Flutter, Lvyu runs on Windows, Android and the Web. Lessons, demo audio and images are bundled with the app. No account is required, and learning records and settings stay on the local device.
 
 > **Project origin:** Course project for *Chinese Teaching Materials and Learning Resources* at **Huazhong University of Science and Technology**.
 
@@ -39,8 +39,8 @@ Built with Flutter, Luyu runs on Windows, Android and the Web. Lessons, demo aud
 
 ### Personalised for your role and level
 
-- The first-run guide asks for your name, city, role and current level (CEFR A1 / A2 / B1). In **Me**, learners can also pick from eight built-in avatars (shown on Home too), add a personal note, and tune the daily goal, pinyin display, demo audio speed and Ayou reminders with immediate effect. Update checks and **Me → What’s new** render the bundled Chinese release notes as scrollable Markdown. README stays trilingual; release notes do not.
-- The Home tab focuses on **today's speaking line**, **continue your last lesson**, and three primary tracks: **Courses / Challenges / Progress**. Each entry explains its purpose.
+- On first run, choose your name, city, role and level (CEFR A1–B1); edit them in **Me**, alongside eight built-in avatars, a personal note, daily goal, pinyin display, demo speed and Ayou reminders. **Home** adds a four-step welcome guide explaining every area; after an update, a one-time what’s-new dialog appears, while **Me → About** keeps the full Chinese notes (bundled, strict UTF-8, scrollable, offline).
+- The Home tab focuses on **today's speaking line**, **continue your last lesson**, and the **Courses / Challenges / Progress** tracks.
 - Course sections and lesson pages include short purpose notes so learners know what each part practises and when to use it.
 
 ### Ayou companion and on-device AI
@@ -52,7 +52,8 @@ Built with Flutter, Luyu runs on Windows, Android and the Web. Lessons, demo aud
 
 ### Trilingual interface and comfortable reading
 
-- Interface languages: **简体中文 / English / Bahasa Melayu**, with Mandarin learning content, pinyin, and English / Malay reference translations. Navigation, buttons, tips, feedback and accessibility labels follow the active interface language; Chinese examples, target sentences, pinyin, chunks and scripts stay in Chinese for practice. That includes Foundations camp, role-play, Culture Bridge, Review queue, the extra listening/speaking steps and settings. Open **Me → What’s new** for the full bundled release notes (strict UTF-8, scrollable, no network needed).
+- Interface languages: **简体中文 / English / Bahasa Melayu**, with Mandarin learning content, pinyin, and English / Malay reference translations. Navigation, buttons, tips, feedback and accessibility labels follow the active interface language; Chinese examples, target sentences, pinyin, chunks and scripts stay in Chinese for practice. This covers Foundations camp, role-play, Culture Bridge, Review queue, booster steps and settings; release notes remain single-language Chinese.
+- The default **Jalan-Jalan** theme evokes Malaysia's travel trade: warm paper, jade and Songket motifs, original shophouse art and a licensed Petronas Towers postcard on Home.
 - Light, dark and system-following themes, multiple accent palettes, several text sizes and a choice of bundled offline fonts.
 - Switch interface language at any time without restarting the app.
 
@@ -64,18 +65,19 @@ Built with Flutter, Luyu runs on Windows, Android and the Web. Lessons, demo aud
 
 ## Download and install
 
-Open the **[product download page](https://tsi-k.github.io/luyu/download.html)**. It detects your current device and shows the latest version, file names and package sizes. You can also choose files directly from [GitHub Releases](https://github.com/Tsi-K/luyu/releases).
+Open the **[product download page](https://tsi-k.github.io/lvyu/download.html)**. It detects your current device and shows the latest version, file names and package sizes. You can also choose files directly from [GitHub Releases](https://github.com/Tsi-K/lvyu/releases).
 
 The download page is available in **简体中文 / English / Bahasa Melayu**; use the language switch in the header or append `?lang=zh`, `?lang=en` or `?lang=ms`.
 
 | Platform | How to get it | Notes |
 | --- | --- | --- |
-| **Windows 10 / 11 (64-bit)** | Choose the installer or portable ZIP on the [download page](https://tsi-k.github.io/luyu/download.html) | The installer installs under the current user and creates a Start menu entry; a desktop shortcut is optional. For the portable ZIP, extract everything and run `luyu.exe` with `data/` and the DLLs alongside it. |
-| **Android** | Download the APK from the [download page](https://tsi-k.github.io/luyu/download.html) | Allow installation from an unknown source when prompted. |
-| **Web** | Open the [online app](https://tsi-k.github.io/luyu/) or download the offline Web bundle from Releases | Recent Chrome or Edge is recommended. Microphone recording requires HTTPS or localhost. |
+| **Windows 10 / 11 (64-bit)** | Choose the installer or portable ZIP on the [download page](https://tsi-k.github.io/lvyu/download.html) | The installer installs under the current user and creates a Start menu entry; a desktop shortcut is optional. For the portable ZIP, extract everything and run `lvyu.exe` with `data/` and the DLLs alongside it. |
+| **Android** | Download the APK from the [download page](https://tsi-k.github.io/lvyu/download.html) | Allow installation from an unknown source when prompted. |
+| **Web** | Open the [online app](https://tsi-k.github.io/lvyu/) or download the offline Web bundle from Releases | Recent Chrome or Edge is recommended. Microphone recording requires HTTPS or localhost. |
 
-- Release assets use versioned names from v0.9.4 onward, such as `luyu-android-<version>.apk`, `luyu-windows-setup-<version>.exe`, `luyu-windows-<version>.zip` and `luyu-web-<version>.zip`. The download page and built-in updater resolve them automatically.
-- The Windows installer also keeps the compatibility alias `luyu-windows-setup.exe` for older in-app updaters. Existing Android updaters match any `.apk` asset and can read versioned file names directly.
+- Release assets use versioned names from v0.9.4 onward, such as `lvyu-android-<version>.apk`, `lvyu-windows-setup-<version>.exe`, `lvyu-windows-<version>.zip` and `lvyu-web-<version>.zip`. The download page and built-in updater resolve them automatically.
+- Windows releases upload the versioned installer, the new alias `lvyu-windows-setup.exe`, and the historical compatibility alias `luyu-windows-setup.exe` read by v0.9.7 and earlier in-app updaters. Existing Android updaters match any `.apk` asset and can read versioned file names directly.
+- **Android upgrades:** the visible brand and source namespace are now Lvyu, while `applicationId` stays `my.luyu.luyu` as the immutable installation identity so v0.9.7 and earlier installs can upgrade in place and keep local learning data.
 - Installers are not commercially code-signed yet. If SmartScreen warns on first launch, confirm the file came from this project's GitHub Release before continuing.
 
 To self-host the Web build, extract the offline Web archive into a static directory and serve it over HTTP:
@@ -96,15 +98,15 @@ Then open `http://localhost:8080`. Do not open `index.html` via `file://`: brows
 | Speaking practice | 126 tasks | 80 quick Q&A, 40 presentation tasks, 6 itinerary tasks |
 | Vocabulary | 300 words | Vocabulary notebook and spaced review |
 
-The four learning modules contain 768 items, or 1,068 including the vocabulary list. The app also bundles 1,239 demo audio clips, 72 licensed photos and 13 challenge nodes (99 practice steps including boosters). Content can be maintained through `content/source/luyu_content.xlsx` and `content/source/v093_*.json`, then generated into `assets/content/*.json` with `tools/content_build.py`. See [Content guide](docs/CONTENT.md) for fields and validation rules.
+The four learning modules contain 768 items, or 1,068 including the vocabulary list. The app also bundles 1,239 demo audio clips, 72 licensed photos and 13 challenge nodes (99 practice steps including boosters). Content can be maintained through `content/source/lvyu_content.xlsx` and `content/source/v093_*.json`, then generated into `assets/content/*.json` with `tools/content_build.py`. See [Content guide](docs/CONTENT.md) for fields and validation rules.
 
 ## Local development
 
 Flutter is required. The validated toolchain is **Flutter 3.50.1 / Dart 3.14.0**.
 
 ```bash
-git clone https://github.com/Tsi-K/luyu.git
-cd luyu
+git clone https://github.com/Tsi-K/lvyu.git
+cd lvyu
 flutter pub get
 
 # Optional: fetch on-device inference runtimes for native builds
@@ -128,11 +130,11 @@ flutter run -d android    # Android device or emulator
 | App framework | Flutter / Dart, one codebase for Windows, Android and Web |
 | State and UI | Built-in `InheritedNotifier`, `ChangeNotifier` and Material widgets; no third-party state-management or UI framework |
 | Content pipeline | Python generates JSON from curated sources; Dart parses, validates and derives cross-module relations in `lib/content/` |
-| Audio and scoring | Native playback and recording via `audioplayers` and `record`; Web uses `web/luyu_audio.js`; scores use pinyin alignment, key-point coverage and pause/speed signals from on-device transcripts |
+| Audio and scoring | Native playback and recording via `audioplayers` and `record`; Web uses `web/lvyu_audio.js`; scores use pinyin alignment, key-point coverage and pause/speed signals from on-device transcripts |
 | On-device speech recognition | `sherpa_onnx` runs Paraformer / SenseVoice offline models locally; models download and verify on demand |
 | On-device language model | Thin in-house FFI binding to `llama.cpp` (MIT); CPU runtimes ship with Windows x64 and Android arm64-v8a builds, weights download on demand |
 | Persistence | `shared_preferences`: native local preferences, browser local storage on the Web |
-| Updates | GitHub Releases API and safe download logic in Dart; Android uses the system installer, Windows uses Inno Setup with `WinVerifyTrust` |
+| Updates | GitHub Releases API; in-app downloads continue inside the running app after the dialog closes, with pause/resume, restart recovery and verified install hand-off |
 
 Further reading: [Design](docs/DESIGN.md), [Assets](docs/ASSETS.md), [Scoring](docs/scoring.md), [On-device AI](docs/AI.md), [ASR](docs/ASR.md), and [Information architecture](docs/INFORMATION_ARCHITECTURE.md).
 
@@ -144,7 +146,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-Current snapshot: static analysis reports no issues; the full test suite reports **571 passed / 1 skipped / 0 failed** (the skipped test requires an explicit online-model flag); content validation reports 0 errors and 2 legacy currency-wording warnings. Tests cover content and validation, courses and challenges, audio scoring, model states, updates, trilingual UI, responsive layouts and key interactions.
+Current snapshot: static analysis reports no issues; the full test suite reports **596 passed / 1 skipped / 0 failed** (the skipped test requires an explicit online-model flag); content validation reports 0 errors and 2 legacy currency-wording warnings. Tests cover content and validation, courses and challenges, audio scoring, model states, updates, trilingual UI, responsive layouts and key interactions.
 
 ## Repository layout
 
@@ -169,7 +171,7 @@ Current snapshot: static analysis reports no issues; the full test suite reports
 - **UI, recording or scoring issues**: include platform, version, device or browser, reproduction steps, expected result and actual result.
 - **Code and documentation**: fork from `main`, and run analysis, tests and content validation before submitting.
 
-Feedback is welcome via [GitHub Issues](https://github.com/Tsi-K/luyu/issues). For version history, see [CHANGELOG](CHANGELOG.md) and the release notes under [docs/](docs/). The release process is described in the [publishing guide](docs/PUBLISH.md).
+Feedback is welcome via [GitHub Issues](https://github.com/Tsi-K/lvyu/issues). For version history, see [CHANGELOG](CHANGELOG.md) and the release notes under [docs/](docs/). The release process is described in the [publishing guide](docs/PUBLISH.md).
 
 ## License and credits
 

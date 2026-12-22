@@ -6,7 +6,7 @@
 
 - **设置模型选择器**：`AyouModelSettingsPanel` 已接入「设置 → 阿游的 AI 模型」，列出目录中的 MNN-Pocket 0.3B（191.9 MB，默认、推荐）与 Qwen2.5 0.5B（约 491 MB）。面板通过 `AyouAiService` 的 `modelChoices`、`selectedModelChoice`、`isModelInstalled(modelId)`、`switchModel(modelId)` 与既有 `downloadModel()` 工作；规则 / 测试 Fake 默认不提供可选模型。
 - **按需下载与切换**：首次使用某个模型才联网下载；切换到一个已安装模型由引擎直接加载，未安装则先切换选择、再由用户触发的下载流程获取，不会后台偷下。面板展示已下载 / 当前选择 / 当前使用 / 加载失败、进度、禁用态与失败提示；不支持的平台 / ABI 继续诚实回退规则。
-- **选择持久化**：正式应用以 `PrefsJsonStore('luyu.ai_model.v1')` 保存 `{version:1, modelId}`；`AyouOnDeviceAiService.initialize()` 会先恢复上次选择再检查 / 加载模型，`switchModel()` 成功后写入。选择损坏、未知或读取失败时回退默认 MNN，不影响启动；不会因为恢复了选择就自动下载。该事项未改变模型权重、哈希、下载源或 llama.cpp 运行时。
+- **选择持久化**：正式应用以 `PrefsJsonStore('lvyu.ai_model.v1')` 保存 `{version:1, modelId}`；`AyouOnDeviceAiService.initialize()` 会先恢复上次选择再检查 / 加载模型，`switchModel()` 成功后写入。选择损坏、未知或读取失败时回退默认 MNN，不影响启动；不会因为恢复了选择就自动下载。该事项未改变模型权重、哈希、下载源或 llama.cpp 运行时。
 - **四种互动玩法**：聊天面板新增「考考我 / 情景陪练 / 换个说法 / 给我打气」三语入口（`ayouQuickPlays`）。界面展示短标签，控制器把 `AyouQuickPlay.prompt` 展开指令作为 `AyouAiRequest.message` 发给模型，并在后续历史的用户消息里同样展开，避免 0.3B / 0.5B 忘记「一次一问 / 不要替我回答」。规则模式对应提供可立即使用的开头，并明确说明不能逐轮点评或连续扮演；`fromModel` 与模型 / 规则标签仍按真实来源显示。**（0.8.5 已修正：实测这种展开方式会让小模型复述长指令；现在用户消息 / 历史只保留短标签，活动指令放 system。）**
 - **验证边界**：0.8.4 新增的是目录选择、下载 / 切换状态、偏好恢复和互动提示词，并未重新训练模型或新增第三个权重。小模型的多轮点评、角色持续性与改写质量只做了提示词 / 路由 / Fake 模型测试，未做系统人工评分；无模型时规则模式不提供连续评分。两种模型实际生成质量与本机验收边界仍以 §8、§9 及 README 为准，Android 真机 / Windows 安装版产物由发布 CI 构建并需实际设备冒烟。
 
@@ -15,7 +15,7 @@
 - **现象与根因**：0.8.4 的「考考我」在默认 MNN-Pocket 0.3B 上出现复述要求（“请和我玩‘考考我’：结合我当前页面或推荐关卡……”）、自称“我猜你想要什么？”、出与页面无关的小猫题，或先输出“我理解您的需求 / 根据当前信息，我无法提供……”再自问自答；「情景陪练」还会把角色说反（“我扮演酒店前台实习生，想和你聊点日常”）。根因有两层：① 0.8.4 把整段活动指令当成了学员的 `user` 消息，并在历史里再次展开，小模型最直接的行为就是续写 / 复述这段长文本；② 0.3B / 0.5B 的指令跟随、角色保持与元认知能力本来就弱，单靠提示词不能保证稳定的出题 / 陪练质量，且 96 token 输出上限会把较长的元说明截断。
 - **提示词结构修正**：`AyouAiRequest` 新增可选 `quickPlayId`；`AyouAssistantController` 用 `_activeQuickPlayId` 记住当前活动，用户消息、聊天历史和最终展示始终是“考考我 / 情景陪练”这类短标签（以及学员后续回答）。`AyouOnDeviceAiService` 通过 `ayouQuickPlayById` 取本地化指令，经 `AyouPromptRequest.activityInstruction` 交给 `AyouPromptBuilder`；构建器在 `system` 消息中追加 `_activityBlock`（要求直接进入任务、**不要复述或引用**、学员转向别的问题就先正常回答），不再把长指令写成 user 消息。仅为容纳该 system 块与快照，`maxPromptSystemRunes` 从 1400 调到 1800。
 - **互动输出质量兜底**：新增 `ayouQuickPlayReplyUsable`（仅用于互动玩法，不影响开放问答）。它拒绝含“请和我玩 / 当前互动任务 / 我无法提供 / 根据当前信息 / Active practice task”等要求或元说明的文本、含 `**` 或代码块的草稿、过长开场、没有问号或超过两个问号的所谓题目，以及“我扮演 / 我是一名 / I am playing…”等把角色说反的陪练回复。未通过时 `AyouOnDeviceAiService` 不展示模型草稿，而是返回 `fromModel=false`、`lastFallbackReason='quick_play_output_rejected'` 的规则回复，并在前面明确说明“本机小模型这次的互动回复不够合格，先用规则提示给出干净的开头”；规则开头不再写“下载本机模型后才能练”，避免模型已就绪却误导。控制器收到规则回复或错误时释放活动状态，下一次普通提问不会被旧活动挟持。
-- **真实 MNN-Pocket 0.3B 验收**：本机使用既有缓存（`build/ai-probe/live_app_store`、真实 worker isolate 与官方 `llama.dll`）运行 `LUYU_AI_LIVE=1 flutter test --no-pub test/ai/ayou_live_native_test.dart`。修复前现场输出：“我理解您的需求，但需要说明：根据当前信息，我无法提供符合要求的中文题目的完整内容…”（题目以 `**…**` 结尾）与“我扮演酒店前台实习生，想和你聊点日常…”；加入结构与校验后的最近一次运行为：`考考我` 与 `情景陪练` 均 `fromModel=false, reason=quick_play_output_rejected`，返回干净规则开头（“考考你：怎样向客人推荐附近的餐厅？ / 好，我来当游客。假设你正在「餐厅预订」值班……”），同次 live 的普通开放问答仍 `fromModel=true`；整体 1 个 live 用例通过（8 s）。**Qwen2.5 0.5B 本轮未重新下载 / live 复测**，其模型切换与合格输出路径由单元 / Fake 后端测试覆盖。
+- **真实 MNN-Pocket 0.3B 验收**：本机使用既有缓存（`build/ai-probe/live_app_store`、真实 worker isolate 与官方 `llama.dll`）运行 `LVYU_AI_LIVE=1 flutter test --no-pub test/ai/ayou_live_native_test.dart`。修复前现场输出：“我理解您的需求，但需要说明：根据当前信息，我无法提供符合要求的中文题目的完整内容…”（题目以 `**…**` 结尾）与“我扮演酒店前台实习生，想和你聊点日常…”；加入结构与校验后的最近一次运行为：`考考我` 与 `情景陪练` 均 `fromModel=false, reason=quick_play_output_rejected`，返回干净规则开头（“考考你：怎样向客人推荐附近的餐厅？ / 好，我来当游客。假设你正在「餐厅预订」值班……”），同次 live 的普通开放问答仍 `fromModel=true`；整体 1 个 live 用例通过（8 s）。**Qwen2.5 0.5B 本轮未重新下载 / live 复测**，其模型切换与合格输出路径由单元 / Fake 后端测试覆盖。
 - **影响与剩余限制**：没有改模型权重、模型目录、下载源、量化、上下文窗口或 llama.cpp 运行时；0.8.5 主要把“看起来像模型回答但其实是复述 / 元说明 / 角色错位”的草稿拦住并诚实地回退。默认 0.3B 与可选 0.5B 仍只是轻量辅助模型，普通开放问答也会不够精准、语言混用或忘记前文；若后续要稳定的多轮角色扮演、自然点评或高质量讲解，建议评估更大参数模型 / 云端服务或按活动使用人工编写的脚本与题库，并对目标语言做盲测，不能只靠继续加提示词。此次 `flutter analyze --no-fatal-infos` 无问题，全量 `flutter test --no-pub` **463 passed / 1 skipped / 0 failed**，并完成 `flutter build web --release`；真机与安装版的最终冒烟仍以 CI 产物和设备验收为准。
 
 ## 0.2 0.8.5.1 互动按钮重做（2026-12-19）
@@ -96,7 +96,7 @@ AyouOnDeviceAiService（lib/features/assistant/ayou_on_device_ai_service.dart）
 AyouAiReply(text, fromModel, suggestions) → 既有 UI 如实显示“规则提示/本机模型”
 
 IoAyouModelStore（下载）：
-  hf-mirror.com → huggingface.co（可用 LUYU_AI_MIRROR 置顶自建镜像）
+  hf-mirror.com → huggingface.co（可用 LVYU_AI_MIRROR 置顶自建镜像）
   → <app support>/ai_models/<modelId>/<file>.part（流式写盘 + 边写边算 SHA-256）
   → 长度与 SHA-256 都匹配 → 原子重命名 → ai-model-manifest.json → 引擎加载
 ```
@@ -125,8 +125,8 @@ IoAyouModelStore（下载）：
 ## 5. 下载、校验与本地存储
 
 - 首次使用：服务构造后只做 `initialize()`（检查本地是否已有完整模型）；**不自动联网、不自动下载**。`downloadModel()` 才启动真实下载；原生适配器立即返回 `true` 并在后台继续，进度/错误经 `status` 通知 UI。
-- 下载顺序：`--dart-define=LUYU_AI_MIRROR`（若配置）→ `https://hf-mirror.com` → `https://huggingface.co`。本机网络环境只有 hf-mirror 可用，官方源作为正常回退保留。非回环地址的明文 HTTP 被拒绝；本机回环 HTTP 仅用于测试。
-- 文件布局：`<getApplicationSupportDirectory()>/ai_models/<modelId>/<fileName>` 与 `ai-model-manifest.json`（Windows 通常为 `%APPDATA%\Luyu\Luyu\ai_models\...`，由 `path_provider` 决定；Android 为应用私有支持目录）。
+- 下载顺序：`--dart-define=LVYU_AI_MIRROR`（若配置）→ `https://hf-mirror.com` → `https://huggingface.co`。本机网络环境只有 hf-mirror 可用，官方源作为正常回退保留。非回环地址的明文 HTTP 被拒绝；本机回环 HTTP 仅用于测试。
+- 文件布局：`<getApplicationSupportDirectory()>/ai_models/<modelId>/<fileName>` 与 `ai-model-manifest.json`（Windows 通常为 `%APPDATA%\Lvyu\Lvyu\ai_models\...`，由 `path_provider` 决定；Android 为应用私有支持目录）。
 - 下载中写入唯一命名的 `.part`，限制最大字节数，边写边计算 SHA-256；中途取消/超时/损坏都会清理 `.part`，不写最终文件和清单。无断点续传（取消后重下），但完整且哈希正确的文件即使缺清单也会被校验后复用。
 - 双层完整性：`isInstalled` 快速核对清单 + 长度；`resolve`（每次启动/加载前）重新计算整文件 SHA-256，不匹配即作废清单并返回 null，需重新下载。`_downloadFromUrl` 还拒绝 `Content-Length` 与预期不一致的源，并在所有源失败时保留最后一个错误类别（例如 `integrity`）。
 - 清单只记录模型 ID、文件、字节数、SHA-256、仓库/revision、许可名称；不保存用户问题、生成内容或学习记录。
@@ -197,7 +197,7 @@ IoAyouModelStore（下载）：
 |---|---|---|
 | FFI ABI + 官方 DLL + 两个真实 GGUF | `ai_probe.exe <model.gguf> "<prompt>" 96 6 2048`（可执行文件位于含官方 DLL 的目录） | ✅ 两者加载、生成、停止/限长正常，中文输出可读 |
 | worker isolate + 引擎状态机 + 完整上下文 | `engine_probe.exe <model.gguf> <windows/ai_runtime/win-x64/llama.dll> "<prompt>" 96 normal 12000` | ✅ MNN/Qwen 均 `ok:true`、`stateAfter:ready`、输出非空 |
-| 真实下载（App 的 `IoAyouModelStore`）→校验→加载→适配器 | `LUYU_AI_LIVE=1 flutter test test/ai/ayou_live_native_test.dart` | ✅ 14 s 通过（首次含下载 192 MB）；`fromModel:true`，回复见下 |
+| 真实下载（App 的 `IoAyouModelStore`）→校验→加载→适配器 | `LVYU_AI_LIVE=1 flutter test test/ai/ayou_live_native_test.dart` | ✅ 14 s 通过（首次含下载 192 MB）；`fromModel:true`，回复见下 |
 | 真实取消（完整上下文，30 ms 后 `cancelGeneration`） | `engine_probe.exe ... 160 cancel 12000` | ✅ `errorCode:cancelled`、`stateAfter:ready`、`ok:false`，1.67 s 内收敛；无半截回答被采纳 |
 | 真实极短超时（60 ms，长 prefill 中，后端未在 900 ms 宽限内收敛） | `engine_probe.exe ... 160 timeout 60` | ✅ `errorCode:timeout`、`stateAfter:error`、`ok:false`（1.38 s）；后端被安全卸载，适配器会回退规则；不是假的模型回答 |
 | 超时且后端响应取消 | `test/ai/ayou_local_ai_engine_test.dart` fake 后端 | ✅ 返回 `timeout`，状态回到 `ready`，下一次请求正常；若后端无视取消则卸载并 `error` |
@@ -206,7 +206,7 @@ IoAyouModelStore（下载）：
 | Android APK 内校验 | `python tools/verify_android_ai_runtime.py --apk ...` | ⏳ 已在 CI `build-android` 接线；本机无 Android SDK、未构建 APK，未看到 Actions 结果。脚本同时校验许可证 assets 与其它 ABI 不含 AI 库 |
 | 完整测试套件（agent-12 集成后、Android 增补前） | `flutter analyze --no-pub` / `flutter test --no-pub` | agent-12 报告：analyze 0 issues；**443 passed / 1 skipped / 0 failed**（当时 `test/ai` 为 51 passed + 1 live skipped） |
 
-Android 增补后本任务独立复跑：全仓 `flutter analyze --no-pub` → `No issues found`；`flutter test --no-pub test/ai test/features/assistant` → **88 passed / 1 skipped / 0 failed**（其中 `test/ai` 56 个默认用例 + live 1 个默认跳过；assistant 32 个全通过，包含“默认接入 AyouOnDeviceAiService：没有本机模型时诚实回退规则提示并保留下载入口”）。开启 `LUYU_AI_LIVE=1` 后 live 用例仍通过（首次完整下载约 14 s；再次运行校验并复用缓存约 4 s）。
+Android 增补后本任务独立复跑：全仓 `flutter analyze --no-pub` → `No issues found`；`flutter test --no-pub test/ai test/features/assistant` → **88 passed / 1 skipped / 0 failed**（其中 `test/ai` 56 个默认用例 + live 1 个默认跳过；assistant 32 个全通过，包含“默认接入 AyouOnDeviceAiService：没有本机模型时诚实回退规则提示并保留下载入口”）。开启 `LVYU_AI_LIVE=1` 后 live 用例仍通过（首次完整下载约 14 s；再次运行校验并复用缓存约 4 s）。
 
 Live 测试真实回复（MNN-Pocket Q4_1，带当前题干/错题/任务/角色上下文）：
 
@@ -270,12 +270,12 @@ Qwen2.5 0.5B Q4_K_M，引擎+上下文，同一问题：
 
 ## 9. 平台边界与未验证项（必须如实对外说明）
 
-1. **Flutter Windows App 内未实测**：本机没有 Visual Studio C++ 工具链，未执行 `flutter build windows --release`；Desktop 工程师确认未做真实 App 内冒烟，也未看到 CI Actions 结果。实际验证到的是：官方 DLL + 自研 FFI/worker isolate + 生产 store/engine/adapter 代码在独立测试/探针进程中真实运行。Windows 原生打包已由 agent-15 实现为：`tools/fetch_ai_runtime.py` 拉取 18 DLL + 2 LICENSE 到 `windows/ai_runtime/win-x64/`；`windows/CMakeLists.txt` configure 校验并在 build/install 复制到 `luyu.exe` 同目录；许可证装到 `Release/data/licenses/ai/`；Inno Setup `[Files]` 递归打包整个 Release；CI build-windows 在构建前运行 fetch，verify 脚本断言核心 DLL 与 CPU 后端，release zip 追加断言 `llama.dll`/`ggml-base.dll`/`libomp.dll`。这些规则只经过脚本级/合成 Release 校验，真实构建产物仍待 CI `Verify Windows bundle` 与真机冒烟。
+1. **Flutter Windows App 内未实测**：本机没有 Visual Studio C++ 工具链，未执行 `flutter build windows --release`；Desktop 工程师确认未做真实 App 内冒烟，也未看到 CI Actions 结果。实际验证到的是：官方 DLL + 自研 FFI/worker isolate + 生产 store/engine/adapter 代码在独立测试/探针进程中真实运行。Windows 原生打包已由 agent-15 实现为：`tools/fetch_ai_runtime.py` 拉取 18 DLL + 2 LICENSE 到 `windows/ai_runtime/win-x64/`；`windows/CMakeLists.txt` configure 校验并在 build/install 复制到 `lvyu.exe` 同目录；许可证装到 `Release/data/licenses/ai/`；Inno Setup `[Files]` 递归打包整个 Release；CI build-windows 在构建前运行 fetch，verify 脚本断言核心 DLL 与 CPU 后端，release zip 追加断言 `llama.dll`/`ggml-base.dll`/`libomp.dll`。这些规则只经过脚本级/合成 Release 校验，真实构建产物仍待 CI `Verify Windows bundle` 与真机冒烟。
 2. **Android arm64-v8a：运行时已集成、静态/脚本验证完成，但未真机实测、未在本机构建真实 APK**：`tools/fetch_ai_android_runtime.py` 拉取校验 10 个 `.so` 至 `android/app/src/main/jniLibs/arm64-v8a/`（只改这个 ABI），本机 `verify_android_ai_runtime.py` 已确认全部 ELF64 AArch64、16KB `PT_LOAD` 对齐、依赖仅系统库/同目录库；Android 代码从 `/proc/self/maps` 定位 `nativeLibraryDir` 后显式 `ggml_backend_load_all_from_path`，`android/app/build.gradle.kts` 设置 `packaging.jniLibs.useLegacyPackaging = true` 保证 CPU 后端在目录中；CI `build-android` 在构建前 fetch/verify、构建后验证 APK 内 10 库与许可证 assets（未压缩条目还验证 16KB ZIP 对齐）。本机仍**没有** Android SDK/NDK/真机，未构建 APK、未运行加载/生成，也未测 Android 内存/线程/延迟/APK 体积增长（10 库未压缩约 104.6 MB，APK 会明显增大）；CI 构建与 APK 校验结果以 Actions 为准。若真机或 CI APK 校验失败，会按错误回退规则，不会伪造模型。其它 Android ABI（armeabi-v7a/x86/x86_64）在工厂层 `Abi.current()!=Abi.androidArm64` 时直接标 `unsupported_platform`，不检查/下载/加载模型，适配器 `downloadModel()` 返回 `false` 并走规则；Windows 非 x64 同理。Linux/macOS/iOS 仍未打包/未验证。
 3. **Web 未接模型**：`ayou_local_ai_factory_stub.dart` 明确不可用并回退规则；未添加 `llamadart:web_setup` 的 WebGPU 资源，未做浏览器实测。生态候选见 §2。
 4. **GPU/加速未启用**：仅 `n_gpu_layers=0` CPU 路径；未验证 Vulkan/CUDA/OpenCL/NPU。Windows CPU 运行库只含 `ggml-cpu-*.dll` 与 `libomp.dll`。
 5. **其它桌面平台**：代码有 Linux/macOS 库路径分支，但无对应官方运行时下载/打包/测试；macOS 的 llama.cpp 还涉及伴生包/框架，不应视为已支持。iOS 同 Android 仅设计路径，未验证。
-6. **模型下载网络**：本机可访问 `hf-mirror.com` 与 GitHub（下载运行时 zip/源码所需 TLS 需 `curl --ssl-no-revoke` 是环境证书吊销检查问题；Dart `HttpClient` 真实下载在 live 测试中成功）。官方 `huggingface.co` 本机无法直连；若用户网络两个主机都不可达，应显示下载失败并继续规则提示，可配 `LUYU_AI_MIRROR`。未实现断点续传、后台下载服务、Wi‑Fi-only 策略或下载队列持久化。
+6. **模型下载网络**：本机可访问 `hf-mirror.com` 与 GitHub（下载运行时 zip/源码所需 TLS 需 `curl --ssl-no-revoke` 是环境证书吊销检查问题；Dart `HttpClient` 真实下载在 live 测试中成功）。官方 `huggingface.co` 本机无法直连；若用户网络两个主机都不可达，应显示下载失败并继续规则提示，可配 `LVYU_AI_MIRROR`。未实现断点续传、后台下载服务、Wi‑Fi-only 策略或下载队列持久化。
 7. **模型能力与内容安全**：MNN/Qwen 是小模型，存在事实错误、语言混用、指令跟随不稳（§8.4）；没有通用输出审核/敏感词过滤；“提示词注入”只做到去除聊天模板控制标记、把快照标为资料并限制长度，不能保证小模型不被用户文本带偏。不要让其处理医疗、法律、财务等高风险建议；当前定位限于中文学习话术/教学提示。马来语模型生成默认关闭；英文界面下模型质量未做系统评测。
 8. **UI 边界**：0.8.4 已把模型选择器接入「设置 → 阿游的 AI 模型」（选择、按需下载 / 进度、切换、重试与持久化），并在聊天面板加入四种互动玩法；此前 0.8.3 任务未改 UI 的说明仅作历史背景。`cancelDownload()`、`cancelGeneration()`、`retryLoad()`、`selectModel(spec)`、`lastFallbackReason` 等适配器能力保留；模型生成内容可能出错，互动点评不能作为评分依据，模型聊天气泡旁的更显眼免责声明与取消按钮仍属于后续 UX 可继续加强的范围。
 9. **流式输出**：当前 worker 只返回完整一段，无逐 token UI 流；`cancel` 期间不会显示半截文本。首 token 在完整上下文下约 1.2–2.0 s，用户会先看到既有“发送中”状态。
@@ -296,7 +296,7 @@ python tools/verify_android_ai_runtime.py --apk build/app/outputs/flutter-apk/ap
 flutter test test/ai
 
 # 4) 真实下载+推理 live 测试（首次约 192 MB；结果缓存在 build/ai-probe/live_app_store，已 ignore）
-$env:LUYU_AI_LIVE = "1"
+$env:LVYU_AI_LIVE = "1"
 flutter test test/ai/ayou_live_native_test.dart --reporter expanded
 
 # 5) 独立 FFI / 引擎探针（需自行把模型放到任意本地路径并校验 SHA-256）

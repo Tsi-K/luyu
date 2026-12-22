@@ -115,10 +115,10 @@ abstract interface class ApkInstallBridge {
   });
 }
 
-/// 生产实现：与 [MainActivity] 中的 `my.luyu/updater` MethodChannel 通信。
+/// 生产实现：与 [MainActivity] 中的 `my.lvyu/updater` MethodChannel 通信。
 class MethodChannelApkInstallBridge implements ApkInstallBridge {
   const MethodChannelApkInstallBridge({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel('my.luyu/updater');
+      : _channel = channel ?? const MethodChannel('my.lvyu/updater');
 
   final MethodChannel _channel;
 
@@ -207,7 +207,7 @@ class _DigestSink implements Sink<Digest> {
 /// 再交给对应平台的安装桥。
 ///
 /// - Android：下载 APK，由 [ApkInstallBridge] 校验签名/包名并调起系统安装器。
-/// - Windows：下载官方 `luyu-windows-setup.exe`，由 [WindowsInstallerBridge]
+/// - Windows：下载官方 `lvyu-windows-setup.exe`，由 [WindowsInstallerBridge]
 ///   校验摘要与 Authenticode/可信来源后启动 Inno Setup 安装器。
 /// - 其它平台 [supportsInAppInstall] 为 false，更新弹窗仍走浏览器下载。
 class AppUpdateController extends ChangeNotifier {
@@ -363,7 +363,7 @@ class AppUpdateController extends ChangeNotifier {
             '${ReleaseInfo.windowsInstallerAssetName}',
           )
         : File(
-            '${updatesDir.path}${Platform.pathSeparator}luyu-$safeVersion.apk',
+            '${updatesDir.path}${Platform.pathSeparator}lvyu-$safeVersion.apk',
           );
     // 每次尝试独立的临时文件名：旧任务取消后的迟到清理只会删除自己的 .part，
     // 不会误删/写乱立刻重试的新任务正在写入的文件（同一版本重试也互不干扰）。

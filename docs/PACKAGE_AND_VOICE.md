@@ -2,7 +2,7 @@
 
 这份说明回答两个产品问题：为什么 Android 安装包比 Windows 大很多，以及 App 里的「模型」和「示范音」到底是什么关系。
 
-> 数据口径：包体明细来自对 **v0.9.2 已发布官方附件** 的逐 ZIP 条目统计（`luyu-android.apk` 235,076,615 字节；`luyu-windows.zip` 60,144,520 字节；`luyu-windows-setup.exe` 43,861,385 字节）。v0.9.3 增加了课程、配图和配音，附件会相应增长；声明的模型策略与运行时结构没有改变。
+> 数据口径：包体明细来自对 **v0.9.2 已发布官方附件** 的逐 ZIP 条目统计（`lvyu-android.apk` 235,076,615 字节；`lvyu-windows.zip` 60,144,520 字节；`lvyu-windows-setup.exe` 43,861,385 字节）。v0.9.3 增加了课程、配图和配音，附件会相应增长；声明的模型策略与运行时结构没有改变。
 
 ## 1. 先给结论
 
@@ -64,7 +64,7 @@ packaging {
 | 其它 data / 插件 DLL / 课程 / exe | 1.15 MB | 2.6 MB | 1.9% | `icudtl.dat`、许可证、录音/播放等插件 |
 | **合计** | **59.94 MB** | — | **100%** | ZIP 元数据后文件为 60.14 MB |
 
-`luyu-windows-setup.exe` 是 Inno Setup 的 LZMA 再压缩单文件安装器（43.86 MB），所以安装器比免安装 ZIP 更小是正常现象，并不代表缺少内容。
+`lvyu-windows-setup.exe` 是 Inno Setup 的 LZMA 再压缩单文件安装器（43.86 MB），所以安装器比免安装 ZIP 更小是正常现象，并不代表缺少内容。
 
 ## 4. 语音、识别模型、对话模型分别是什么
 
@@ -72,7 +72,7 @@ packaging {
 | --- | --- | --- | --- |
 | 示范音 / 配音 MP3 | **播放**中文示范（讲解、对话、听辨、跟读） | 是 | v0.9.2：791 条、14.87 MB；v0.9.3：1239 条、26.8 MB；构建时由 Edge/Azure TTS 生成，不是运行时生成 |
 | 系统 TTS（`flutter_tts`） | 没有随包 MP3 时的朗读兜底（例如新输入句子、个别无录音内容） | 否，使用操作系统语音 | Windows 中文语音取决于系统是否安装；Android 取决于系统引擎；质量与音色不可控 |
-| ASR 识别模型（Paraformer-small / SenseVoice） | **听用户**：录音结束后把 WAV 转成文字，用于回显与评分参考 | 否，按需下载 | 约 82 MB / 240 MB；下载源 `hf-mirror.com` → `huggingface.co`，支持 `LUYU_ASR_MIRROR` 自建镜像 |
+| ASR 识别模型（Paraformer-small / SenseVoice） | **听用户**：录音结束后把 WAV 转成文字，用于回显与评分参考 | 否，按需下载 | 约 82 MB / 240 MB；下载源 `hf-mirror.com` → `huggingface.co`，支持 `LVYU_ASR_MIRROR` 自建镜像 |
 | 阿游 LLM 权重（MNN-Pocket 0.3B / Qwen2.5 0.5B） | 文本对话、改写与提示；精确进度问题仍走规则 | 否，按需下载 | 约 192 MB / 491 MB；规则兜底无需模型也可用 |
 | 原生推理运行时 | CPU 上运行上述模型 | 是（`.so` / `.dll`） | 就是第 2、3 节里的 llama / ggml / onnxruntime / sherpa；不是模型权重 |
 
@@ -88,9 +88,9 @@ packaging {
 
 ### 4.2 模型下载源与网络
 
-- ASR 模型下载源固定为 `hf-mirror.com` 优先、`huggingface.co` 兜底，并支持编译期 `LUYU_ASR_MIRROR`；它不是「所有网络环境都保证可下载」，公司网络/地区限制下可能失败，失败时 App 会明确提示、保留录音回放与自评，不给假分。
-- 阿游 LLM 同样走 `hf-mirror.com` → `huggingface.co`（可配 `LUYU_AI_MIRROR`）。两者都没有在安装包内预置权重，也没有在首次启动时偷偷下载。
-- 模型在 `%APPDATA%\Luyu\Luyu\asr_models\<模型id>`（Windows）或应用私有目录（Android）中，与安装目录分离；覆盖升级不丢，卸载是否保留由系统决定。
+- ASR 模型下载源固定为 `hf-mirror.com` 优先、`huggingface.co` 兜底，并支持编译期 `LVYU_ASR_MIRROR`；它不是「所有网络环境都保证可下载」，公司网络/地区限制下可能失败，失败时 App 会明确提示、保留录音回放与自评，不给假分。
+- 阿游 LLM 同样走 `hf-mirror.com` → `huggingface.co`（可配 `LVYU_AI_MIRROR`）。两者都没有在安装包内预置权重，也没有在首次启动时偷偷下载。
+- 模型在 `%APPDATA%\Lvyu\Lvyu\asr_models\<模型id>`（Windows）或应用私有目录（Android）中，与安装目录分离；覆盖升级不丢，卸载是否保留由系统决定。
 
 ## 5. v0.9.3 对包体的实际影响
 

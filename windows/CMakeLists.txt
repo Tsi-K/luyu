@@ -1,10 +1,10 @@
 # Project-level configuration.
 cmake_minimum_required(VERSION 3.14)
-project(luyu LANGUAGES CXX)
+project(lvyu LANGUAGES CXX)
 
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
-set(BINARY_NAME "luyu")
+set(BINARY_NAME "lvyu")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.
@@ -89,52 +89,52 @@ endif()
 
 # === Bundled on-device AI runtime (llama.cpp b13465, CPU) ===
 # 与 sherpa-onnx 的 onnxruntime.dll 分开：这里只随包分发 llama.cpp 的 CPU 运行时，
-# 全部放在 luyu.exe 同目录，由 lib/ai 通过 Dart FFI 按 <exeDir>/llama.dll 打开。
+# 全部放在 lvyu.exe 同目录，由 lib/ai 通过 Dart FFI 按 <exeDir>/llama.dll 打开。
 # 二进制不直接入库：开发/CI 先运行 `python tools/fetch_ai_runtime.py`
 # 校验并解压到 windows/ai_runtime/win-x64/（只取核心 DLL 与许可证）。
-set(LUYO_AI_RUNTIME_DIR "${CMAKE_CURRENT_SOURCE_DIR}/ai_runtime/win-x64")
-set(LUYO_AI_REQUIRED_DLLS
+set(LVYU_AI_RUNTIME_DIR "${CMAKE_CURRENT_SOURCE_DIR}/ai_runtime/win-x64")
+set(LVYU_AI_REQUIRED_DLLS
   "llama.dll"
   "ggml.dll"
   "ggml-base.dll"
   "libomp.dll"
 )
-set(LUYO_AI_RUNTIME_DLLS "")
-foreach(LUYO_AI_REQUIRED IN LISTS LUYO_AI_REQUIRED_DLLS)
-  set(LUYO_AI_DLL_PATH "${LUYO_AI_RUNTIME_DIR}/${LUYO_AI_REQUIRED}")
-  if(NOT EXISTS "${LUYO_AI_DLL_PATH}")
+set(LVYU_AI_RUNTIME_DLLS "")
+foreach(LVYU_AI_REQUIRED IN LISTS LVYU_AI_REQUIRED_DLLS)
+  set(LVYU_AI_DLL_PATH "${LVYU_AI_RUNTIME_DIR}/${LVYU_AI_REQUIRED}")
+  if(NOT EXISTS "${LVYU_AI_DLL_PATH}")
     message(FATAL_ERROR
-      "Missing Windows on-device AI runtime: ${LUYO_AI_DLL_PATH}. "
+      "Missing Windows on-device AI runtime: ${LVYU_AI_DLL_PATH}. "
       "Run `python tools/fetch_ai_runtime.py` from the repository root, then rebuild.")
   endif()
-  list(APPEND LUYO_AI_RUNTIME_DLLS "${LUYO_AI_DLL_PATH}")
+  list(APPEND LVYU_AI_RUNTIME_DLLS "${LVYU_AI_DLL_PATH}")
 endforeach()
 # CPU backend 按 CPU 指令集分发的多个 ggml-cpu-*.dll 变体；至少需要一个。
-file(GLOB LUYO_AI_CPU_BACKENDS CONFIGURE_DEPENDS
-  "${LUYO_AI_RUNTIME_DIR}/ggml-cpu-*.dll")
-if(NOT LUYO_AI_CPU_BACKENDS)
+file(GLOB LVYU_AI_CPU_BACKENDS CONFIGURE_DEPENDS
+  "${LVYU_AI_RUNTIME_DIR}/ggml-cpu-*.dll")
+if(NOT LVYU_AI_CPU_BACKENDS)
   message(FATAL_ERROR
-    "No ggml-cpu-*.dll in ${LUYO_AI_RUNTIME_DIR}. "
+    "No ggml-cpu-*.dll in ${LVYU_AI_RUNTIME_DIR}. "
     "Run `python tools/fetch_ai_runtime.py` from the repository root, then rebuild.")
 endif()
-list(APPEND LUYO_AI_RUNTIME_DLLS ${LUYO_AI_CPU_BACKENDS})
+list(APPEND LVYU_AI_RUNTIME_DLLS ${LVYU_AI_CPU_BACKENDS})
 
 # `flutter build windows` 的 install 步骤（默认构建的一部分）把 DLL 放进
-# ${INSTALL_BUNDLE_LIB_DIR}（即 luyu.exe 所在的 Release 目录），Inno [Files] 与免安装 zip
+# ${INSTALL_BUNDLE_LIB_DIR}（即 lvyu.exe 所在的 Release 目录），Inno [Files] 与免安装 zip
 # 都能拿到。不能在顶层 CMakeLists 给子目录 runner 创建的 target 再加 POST_BUILD
 # （CMake 要求 target 与本命令同目录），因此这里只用 install(FILES ...)。
-foreach(LUYO_AI_DLL IN LISTS LUYO_AI_RUNTIME_DLLS)
-  install(FILES "${LUYO_AI_DLL}"
+foreach(LVYU_AI_DLL IN LISTS LVYU_AI_RUNTIME_DLLS)
+  install(FILES "${LVYU_AI_DLL}"
     DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
     COMPONENT Runtime)
 endforeach()
 
 # 第三方许可证随包分发（MIT / LLVM OpenMP exception）；脚本解出的许可证原件放这里。
-file(GLOB LUYO_AI_RUNTIME_LICENSES CONFIGURE_DEPENDS
-  "${LUYO_AI_RUNTIME_DIR}/LICENSE*"
-  "${LUYO_AI_RUNTIME_DIR}/license*")
-if(LUYO_AI_RUNTIME_LICENSES)
-  install(FILES ${LUYO_AI_RUNTIME_LICENSES}
+file(GLOB LVYU_AI_RUNTIME_LICENSES CONFIGURE_DEPENDS
+  "${LVYU_AI_RUNTIME_DIR}/LICENSE*"
+  "${LVYU_AI_RUNTIME_DIR}/license*")
+if(LVYU_AI_RUNTIME_LICENSES)
+  install(FILES ${LVYU_AI_RUNTIME_LICENSES}
     DESTINATION "${INSTALL_BUNDLE_DATA_DIR}/licenses/ai"
     COMPONENT Runtime)
 endif()

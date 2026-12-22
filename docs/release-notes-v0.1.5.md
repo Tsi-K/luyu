@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.1.5
+# 旅语 Lvyu v0.1.5
 
 ## 修复
 
@@ -7,13 +7,13 @@
 
 ## 新增
 
-- 一页式下载入口：<https://tsi-k.github.io/luyu/download.html>，按设备高亮推荐平台。
+- 一页式下载入口：<https://tsi-k.github.io/lvyu/download.html>，按设备高亮推荐平台。
 
 ## 安装
 
 | 平台 | 文件 | 步骤 |
 | --- | --- | --- |
-| Windows 10/11 | `luyu-windows.zip` | 解压 → 双击 `luyu.exe`；SmartScreen 拦了选「更多信息 → 仍要运行」 |
+| Windows 10/11 | `lvyu-windows.zip` | 解压 → 双击 `lvyu.exe`；SmartScreen 拦了选「更多信息 → 仍要运行」 |
 | Android | `app-release.apk` | 允许「安装未知应用」→ 安装 |
 | 网页 | 在线版 | 打开即用；iPhone 可「添加到主屏幕」当 App 用 |
 

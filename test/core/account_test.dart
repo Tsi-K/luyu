@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/account.dart';
+import 'package:lvyu/core/account.dart';
 
 class _MemoryStore implements AccountStore {
   LocalAccount? saved;

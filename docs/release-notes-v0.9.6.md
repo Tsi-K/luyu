@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.9.6
+# 旅语 Lvyu v0.9.6
 
 发布日：2026-12-20 · 版本 `0.9.6+42`（Android versionCode 42）· 数据/内容 schema 仍为 1
 
@@ -62,4 +62,4 @@ v0.9.5 发布页的 Release 正文当时由三语合并脚本输出 Markdown，�
 - `flutter analyze --no-pub --no-fatal-infos`：No issues found。
 - `flutter test --no-pub`：**558 passed / 1 skipped / 0 failed**（跳过项为需显式开启的在线模型 live 测试）。新增 / 更新：原始 PCM 能量与 `unverifiedSpeech` 评分 / 结果卡测试、更新说明解析 / 排版 / 三语切换 / 内部滚动测试、头像与资料编辑 / 偏好持久化 / 三语标签测试，以及词本入口滚动适配。
 - `flutter build web --release` 成功；Windows / Android 安装包由标签 CI 构建并校验，实际设备手感以真机验收为准。
-- GitHub Release 正文使用中文 `docs/release-notes-${GITHUB_REF_NAME}.md` 单份；发布工作流上传带版本号附件与 `luyu-windows-setup.exe` 兼容别名。README 与下载页继续保留三语。
+- GitHub Release 正文使用中文 `docs/release-notes-${GITHUB_REF_NAME}.md` 单份；发布工作流上传带版本号附件与 `lvyu-windows-setup.exe` 兼容别名。README 与下载页继续保留三语。

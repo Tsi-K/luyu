@@ -89,7 +89,7 @@ class ShiftRecord {
 /// 交班档案：本机保存，不上传云端。
 class ShiftController extends ChangeNotifier {
   ShiftController({JsonStore? store})
-      : _store = store ?? const PrefsJsonStore('luyu.shifts.v1');
+      : _store = store ?? const PrefsJsonStore('lvyu.shifts.v1');
 
   final JsonStore _store;
   final List<ShiftRecord> _records = <ShiftRecord>[];

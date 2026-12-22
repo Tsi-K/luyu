@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/audio/audio_fake.dart';
-import 'package:luyu/audio/audio_scope.dart';
-import 'package:luyu/content/content_models.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/content/content_scope.dart';
-import 'package:luyu/content/content_validator.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/core/router.dart';
-import 'package:luyu/features/detail/content_detail_page.dart';
+import 'package:lvyu/audio/audio_fake.dart';
+import 'package:lvyu/audio/audio_scope.dart';
+import 'package:lvyu/content/content_models.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/content/content_scope.dart';
+import 'package:lvyu/content/content_validator.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/core/router.dart';
+import 'package:lvyu/features/detail/content_detail_page.dart';
 
 import '../support/harness.dart';
 

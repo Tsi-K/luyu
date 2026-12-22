@@ -38,9 +38,9 @@ class AppThemePresets {
       light: AppPalette.light,
       dark: AppPalette.dark,
       swatches: <Color>[
-        Color(0xFF0E6B66),
-        Color(0xFFC39A5F),
-        Color(0xFFB4593C),
+        Color(0xFF0C6B64),
+        Color(0xFFC08A3E),
+        Color(0xFFB8553A),
       ],
     ),
     _preset(

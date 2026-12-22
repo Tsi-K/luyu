@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Excel -> JSON 构建脚本。
 
-流水线：content/source/luyu_content.xlsx（人工编辑）→ assets/content/*.json（运行时）
+流水线：content/source/lvyu_content.xlsx（人工编辑）→ assets/content/*.json（运行时）
         → content/report/content_report.md（给教研看）
 
 三条硬规则：
@@ -33,7 +33,7 @@ except ModuleNotFoundError:  # pragma: no cover - 依赖缺失时给出可执行
     raise SystemExit(1)
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "content" / "source" / "luyu_content.xlsx"
+SOURCE = ROOT / "content" / "source" / "lvyu_content.xlsx"
 TRANSLATIONS = ROOT / "content" / "source" / "translations_en.json"
 TRANSLATIONS_MS = ROOT / "content" / "source" / "translations_ms.json"
 OUT_DIR = ROOT / "assets" / "content"

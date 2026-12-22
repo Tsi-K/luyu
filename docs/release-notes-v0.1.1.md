@@ -1,4 +1,4 @@
-## 旅语 Luyu v0.1.1 — 手机端可以开口了
+## 旅语 Lvyu v0.1.1 — 手机端可以开口了
 
 这一版把示范音与跟读从「Web 能用」推进到「三端能用」：
 
@@ -12,8 +12,8 @@
 ### 下载
 
 - `app-release.apk` — Android 手机安装即用（首次录音会申请麦克风权限）
-- `luyu-web-v0.1.1.zip` — 解压到任意静态目录，`python -m http.server` 打开
-- `luyu-windows-v0.1.1.zip` — Windows 桌面版，双击 `luyu.exe`（窗口与手机同宽）
+- `lvyu-web-v0.1.1.zip` — 解压到任意静态目录，`python -m http.server` 打开
+- `lvyu-windows-v0.1.1.zip` — Windows 桌面版，双击 `lvyu.exe`（窗口与手机同宽）
 
 ### 已知限制
 

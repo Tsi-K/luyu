@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/audio/scoring/oral_scorer.dart';
-import 'package:luyu/content/scene_photo.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/core/json_store.dart';
+import 'package:lvyu/audio/scoring/oral_scorer.dart';
+import 'package:lvyu/content/scene_photo.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/core/json_store.dart';
 
 import '../support/harness.dart';
 

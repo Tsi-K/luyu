@@ -29,8 +29,10 @@ import '../../design/widgets/font_picker.dart';
 import '../../design/widgets/text_scale_picker.dart';
 import '../../design/widgets/theme_preset_picker.dart';
 import '../../design/widgets/typography_settings_panel.dart';
+import '../../design/travel_motifs.dart';
 import '../assistant/ayou_assistant_scope.dart';
 import '../assistant/ayou_assistant_controller.dart';
+import '../home/home_guide_card.dart';
 import 'profile_avatar.dart';
 
 /// 我的：身份、学习概览、收藏与入口。
@@ -294,23 +296,7 @@ class ProfilePage extends StatelessWidget {
                             Icons.chevron_right_rounded,
                             size: 20,
                           ),
-                          showDivider: true,
                           onTap: () => _openUpdateDialog(context),
-                        ),
-                        AppListTile(
-                          key: const Key('profile.whatsNewTile'),
-                          leading: AppTileGlyph(
-                            icon: Icons.auto_stories_outlined,
-                            size: 36,
-                          ),
-                          title: context.t('update.whatsNew'),
-                          subtitle:
-                              'v${AppMeta.version} · ${context.t('update.whatsNewBuiltInShort')}',
-                          trailing: const Icon(
-                            Icons.chevron_right_rounded,
-                            size: 20,
-                          ),
-                          onTap: () => _openWhatsNewDialog(context),
                         ),
                       ],
                     ),
@@ -557,6 +543,22 @@ class ProfilePage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
+                        const NyonyaTileBand(height: 6),
+                        const SizedBox(height: AppSpace.lg),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          child: AspectRatio(
+                            aspectRatio: 720 / 420,
+                            child: Image.asset(
+                              'assets/images/travel/about-cover.png',
+                              fit: BoxFit.cover,
+                              excludeFromSemantics: true,
+                              errorBuilder: (_, __, ___) =>
+                                  const SizedBox.shrink(),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpace.lg),
                         Row(
                           children: <Widget>[
                             const BrandMark(size: 40),
@@ -572,9 +574,12 @@ class ProfilePage extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    context.t('app.tagline'),
+                                    context.t('about.slogan'),
                                     style: context.tt.labelSmall?.copyWith(
-                                      color: p.inkMuted,
+                                      color: p.clay,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 0.3,
+                                      fontFamily: 'NotoSerifSC',
                                     ),
                                   ),
                                 ],
@@ -590,11 +595,104 @@ class ProfilePage extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpace.md),
                         Text(
+                          context.t('about.origin'),
+                          key: const Key('profile.aboutOrigin'),
+                          style: context.tt.bodyMedium?.copyWith(
+                            color: p.ink,
+                            height: 1.75,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpace.sm),
+                        Text(
                           context.t('profile.aboutBody'),
                           style: context.tt.bodySmall?.copyWith(
                             color: p.inkSecondary,
-                            height: 1.75,
+                            height: 1.7,
                           ),
+                        ),
+                        const SizedBox(height: AppSpace.lg),
+                        Container(
+                          key: const Key('profile.about.whatsNew'),
+                          decoration: BoxDecoration(
+                            color: p.accentSoft,
+                            borderRadius: BorderRadius.circular(AppRadius.md),
+                            border: Border.all(
+                              color: fade(p.accent, 0.36),
+                            ),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: () => _openWhatsNewDialog(context),
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppSpace.md),
+                              child: Row(
+                                children: <Widget>[
+                                  Container(
+                                    width: 38,
+                                    height: 38,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: fade(p.clay, 0.14),
+                                      borderRadius:
+                                          BorderRadius.circular(AppRadius.sm),
+                                    ),
+                                    child: Icon(
+                                      Icons.newspaper_rounded,
+                                      size: 20,
+                                      color: p.clay,
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppSpace.md),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        Text(
+                                          context.t('about.whatsNew.title'),
+                                          style:
+                                              context.tt.titleSmall?.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          context.t('about.whatsNew.subtitle'),
+                                          style: context.tt.bodySmall?.copyWith(
+                                            color: p.inkSecondary,
+                                            height: 1.45,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppSpace.sm),
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: 22,
+                                    color: p.primary,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpace.md),
+                        const Divider(height: 1),
+                        const SizedBox(height: AppSpace.xs),
+                        AppListTile(
+                          key: const Key('profile.about.reopenGuide'),
+                          leading: AppTileGlyph(
+                            icon: Icons.explore_outlined,
+                            size: 36,
+                          ),
+                          title: context.t('home.guide.reopen'),
+                          subtitle: context.t('home.guide.reopenHint'),
+                          trailing: const Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                          ),
+                          onTap: () => showHomeGuideTour(context),
                         ),
                       ],
                     ),
@@ -993,10 +1091,13 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Future<void> _openWhatsNewDialog(BuildContext context) {
+  Future<void> _openWhatsNewDialog(
+    BuildContext context, {
+    String version = AppMeta.version,
+  }) {
     return showDialog<void>(
       context: context,
-      builder: (BuildContext ctx) => const WhatsNewDialog(),
+      builder: (BuildContext ctx) => WhatsNewDialog(displayVersion: version),
     );
   }
 }

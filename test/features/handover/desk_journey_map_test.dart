@@ -3,26 +3,26 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/app.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/design/widgets/app_chrome.dart';
-import 'package:luyu/design/widgets/app_side_rail.dart';
-import 'package:luyu/features/academy/academy_catalog.dart';
-import 'package:luyu/features/academy/academy_home_page.dart';
-import 'package:luyu/features/academy/academy_models.dart';
-import 'package:luyu/features/academy/culture_bridge_page.dart';
-import 'package:luyu/features/academy/journey_node_page.dart';
-import 'package:luyu/features/academy/review_page.dart';
-import 'package:luyu/features/handover/culture_bridge_catalog.dart';
-import 'package:luyu/features/handover/ayou_companion.dart';
-import 'package:luyu/features/handover/shift_desk_page.dart';
+import 'package:lvyu/app.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/design/widgets/app_chrome.dart';
+import 'package:lvyu/design/widgets/app_side_rail.dart';
+import 'package:lvyu/features/academy/academy_catalog.dart';
+import 'package:lvyu/features/academy/academy_home_page.dart';
+import 'package:lvyu/features/academy/academy_models.dart';
+import 'package:lvyu/features/academy/culture_bridge_page.dart';
+import 'package:lvyu/features/academy/journey_node_page.dart';
+import 'package:lvyu/features/academy/review_page.dart';
+import 'package:lvyu/features/handover/culture_bridge_catalog.dart';
+import 'package:lvyu/features/handover/ayou_companion.dart';
+import 'package:lvyu/features/handover/shift_desk_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _guideAccount =
     '{"name":"阿明","city":"槟城","level":"A1","roleId":"guide",'
     '"createdAt":"2026-01-01T00:00:00.000"}';
 
-Widget _app() => LuyuApp(
+Widget _app() => LvyuApp(
       askProfile: false,
       repository: ContentRepository(
         loader: (String path) async => File(path).readAsStringSync(),
@@ -35,8 +35,9 @@ Future<void> _openDesk(
   Map<String, Object> more = const <String, Object>{},
 }) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
-    'luyu.account.v1': _guideAccount,
-    'luyu.onboarded.v1': true,
+    'lvyu.account.v1': _guideAccount,
+    'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
     ...more,
   });
   tester.view.devicePixelRatio = 1;
@@ -241,7 +242,7 @@ void main() {
     });
     await _openDesk(
       tester,
-      more: <String, Object>{'luyu.academy.v1': academy},
+      more: <String, Object>{'lvyu.academy.v1': academy},
     );
 
     // 上一关通关后推荐下一站「酒店入住」，默认卡随之更新。

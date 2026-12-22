@@ -1,14 +1,14 @@
-# 旅语 Luyu
+# 旅语 Lvyu
 
 [简体中文](README.zh-CN.md) | [English](README.md) | [Bahasa Melayu](README.ms.md)
 
 > 面向马来西亚文旅一线从业者的职业中文学习应用。
 
-[![Flutter CI](https://github.com/Tsi-K/luyu/actions/workflows/flutter.yml/badge.svg)](https://github.com/Tsi-K/luyu/actions/workflows/flutter.yml)
-[![GitHub Release](https://img.shields.io/github/v/release/Tsi-K/luyu?label=release)](https://github.com/Tsi-K/luyu/releases)
+[![Flutter CI](https://github.com/Tsi-K/lvyu/actions/workflows/flutter.yml/badge.svg)](https://github.com/Tsi-K/lvyu/actions/workflows/flutter.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/Tsi-K/lvyu?label=release)](https://github.com/Tsi-K/lvyu/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2F6F66)](LICENSE)
 
-[在线体验](https://tsi-k.github.io/luyu/) · [产品下载页](https://tsi-k.github.io/luyu/download.html) · [全部版本](https://github.com/Tsi-K/luyu/releases) · [版本历史](CHANGELOG.md)
+[在线体验](https://tsi-k.github.io/lvyu/) · [产品下载页](https://tsi-k.github.io/lvyu/download.html) · [全部版本](https://github.com/Tsi-K/lvyu/releases) · [版本历史](CHANGELOG.md)
 
 ![旅语桌面版首页：左侧导航、今日开口一句与三条主线入口](web/product-home.png)
 
@@ -39,8 +39,8 @@
 
 ### 按你的岗位和水平学习
 
-- 首次引导可选择称呼、城市、岗位与当前水平（A1 入门 / A2 基础 / B1 进阶），之后可随时在「我的」修改；还可选择 8 款内置头像（同步到首页）、填写个性签名，并即时调整每日目标、拼音显示、示范音语速与阿游主动提醒。检查更新会把项目的中文单语发布说明排版成可滚动的 Markdown；README 保留三语，发布说明只维护中文。
-- 首页只保留「今日开口一句」「继续上次的课」与「课程 / 闯关 / 进度」三条主线入口，每张卡都附用途说明。
+- 首次引导可选择称呼、城市、岗位与当前水平，可在**我的**修改头像、签名、每日目标、拼音、示范音语速与阿游提醒。首页新增「初到旅语 · 四步会客」首次指引；升级后首次打开弹出本版更新亮点，完整中文说明常驻**我的 → 关于**（内置、严格 UTF-8、可滚动、离线可读）。
+- 首页只保留「今日开口一句」「继续上次的课」与「课程 / 闯关 / 进度」三条主线入口。
 - 课程、板块与详情页附有简短的用途小字，说明这一部分练什么、什么时候用得上。
 
 ### 阿游伴学与本地 AI
@@ -52,8 +52,8 @@
 
 ### 三语界面与舒适阅读
 
-- 界面支持中文、English、Bahasa Melayu，课程内容提供拼音及英文 / 马来文辅助对照。导航、按钮、提示、反馈与无障碍标签跟随界面语言；中文例句、目标句、拼音、词块与讲解正文保留中文，专门用来练汉语。范围包括零基础启蒙营、角色扮演、文化桥、错题回炉、进阶听辨 / 巩固开口与设置页。打开「我的 → 更新内容」可离线阅读内置完整发布说明（严格 UTF-8、可滚动）。
-- 支持浅色、深色与跟随系统主题，以及多套主题配色、字号档位和离线字体选择。
+- 界面支持中文、English、Bahasa Melayu，课程内容提供拼音及英文 / 马来文辅助对照。导航、按钮、提示、反馈与无障碍标签跟随界面语言；中文例句、目标句、拼音、词块与讲解正文保留中文，专门用来练汉语。范围包括零基础启蒙营、角色扮演、文化桥、错题回炉、进阶听辨 / 巩固开口与设置页；发布说明仍只维护中文单语。
+- 默认「南洋手帖 / Jalan-Jalan」主题用暖砂纸、深玉、娘惹花砖与宋吉纹样，配原创骑楼插画、首页吉隆坡双子塔明信片与全平台新图标；支持明暗主题、配色、字号与离线字体。
 - 简体中文、英文与马来文界面之间可即时切换。
 
 ### 本地优先与隐私
@@ -64,18 +64,19 @@
 
 ## 下载与安装
 
-直接打开 **[产品下载页](https://tsi-k.github.io/luyu/download.html)**，页面会识别当前设备并展示最新版本、文件名和安装包大小。也可以访问 [GitHub Releases](https://github.com/Tsi-K/luyu/releases) 手动选择。
+直接打开 **[产品下载页](https://tsi-k.github.io/lvyu/download.html)**，页面会识别当前设备并展示最新版本、文件名和安装包大小。也可以访问 [GitHub Releases](https://github.com/Tsi-K/lvyu/releases) 手动选择。
 
 下载页支持 **简体中文 / English / Bahasa Melayu** 三语切换：使用右上角语言按钮，或在地址后添加 `?lang=zh`、`?lang=en`、`?lang=ms`。
 
 | 平台 | 获取方式 | 说明 |
 | --- | --- | --- |
-| **Windows 10 / 11（64 位）** | [下载页](https://tsi-k.github.io/luyu/download.html) 选择安装版或免安装包 | 安装版默认安装到当前用户目录，创建开始菜单快捷方式，桌面快捷方式可选；免安装包需完整解压后运行 `luyu.exe`，并保留同目录的 `data/` 与 DLL。 |
-| **Android** | [下载页](https://tsi-k.github.io/luyu/download.html) 下载 APK | 首次安装需允许安装来自未知来源的应用。 |
-| **Web** | 直接打开[在线版](https://tsi-k.github.io/luyu/)，或从 Releases 下载离线 Web 包 | 建议使用较新的 Chrome 或 Edge；录音需要 HTTPS 或 localhost。 |
+| **Windows 10 / 11（64 位）** | [下载页](https://tsi-k.github.io/lvyu/download.html) 选择安装版或免安装包 | 安装版默认安装到当前用户目录，创建开始菜单快捷方式，桌面快捷方式可选；免安装包需完整解压后运行 `lvyu.exe`，并保留同目录的 `data/` 与 DLL。 |
+| **Android** | [下载页](https://tsi-k.github.io/lvyu/download.html) 下载 APK | 首次安装需允许安装来自未知来源的应用。 |
+| **Web** | 直接打开[在线版](https://tsi-k.github.io/lvyu/)，或从 Releases 下载离线 Web 包 | 建议使用较新的 Chrome 或 Edge；录音需要 HTTPS 或 localhost。 |
 
-- 从 v0.9.4 起 Release 附件使用带版本号的文件名，例如 `luyu-android-<版本>.apk`、`luyu-windows-setup-<版本>.exe`、`luyu-windows-<版本>.zip`、`luyu-web-<版本>.zip`。下载页与更新器会自动匹配，不需要手动修改链接。
-- Windows 安装器额外保留兼容别名 `luyu-windows-setup.exe`，供旧版应用内更新器读取；Android 旧版更新器按 `.apk` 后缀匹配，可兼容带版本号的文件名。
+- 从 v0.9.4 起 Release 附件使用带版本号的文件名，例如 `lvyu-android-<版本>.apk`、`lvyu-windows-setup-<版本>.exe`、`lvyu-windows-<版本>.zip`、`lvyu-web-<版本>.zip`。下载页与更新器会自动匹配，不需要手动修改链接。
+- Windows 发布同时上传带版本号安装器、新别名 `lvyu-windows-setup.exe` 与历史兼容别名 `luyu-windows-setup.exe`（供 v0.9.7 及更早的内置更新器读取）；Android 旧版更新器按 `.apk` 后缀匹配，可兼容带版本号的文件名。
+- **Android 覆盖升级**：用户可见品牌与源码 namespace 已全部改为 Lvyu；`applicationId` 保留 `my.luyu.luyu` 作为不可变安装身份，v0.9.7 及更早版本可直接覆盖升级并沿用本机学习记录。
 - 当前安装包未做商业代码签名；首次运行若遇到 SmartScreen 提示，请先确认文件来自本项目的 GitHub Release，再按系统提示决定是否继续。
 
 自托管 Web 版时，将离线 Web 包解压到静态目录并通过 HTTP 提供服务，例如：
@@ -96,15 +97,15 @@ python -m http.server 8080
 | 口语训练 | 126 题 | 随机问答 80、讲解练习 40、行程规划 6 |
 | 词表 | 300 词 | 生词本与间隔复习 |
 
-四个学习板块共 768 条，加上词表共 1068 条；另配 1239 条示范音、72 张授权照片与 13 个闯关节点（含加练共 99 个练习步骤）。课程内容可通过 `content/source/luyu_content.xlsx` 与 `content/source/v093_*.json` 维护，由 `tools/content_build.py` 生成 `assets/content/*.json`；字段与校验规则见 [内容包说明](docs/CONTENT.md)。
+四个学习板块共 768 条，加上词表共 1068 条；另配 1239 条示范音、72 张授权照片与 13 个闯关节点（含加练共 99 个练习步骤）。课程内容可通过 `content/source/lvyu_content.xlsx` 与 `content/source/v093_*.json` 维护，由 `tools/content_build.py` 生成 `assets/content/*.json`；字段与校验规则见 [内容包说明](docs/CONTENT.md)。
 
 ## 本地开发
 
 需要 Flutter，建议使用与 CI 一致的 **Flutter 3.50.1 / Dart 3.14.0**。
 
 ```bash
-git clone https://github.com/Tsi-K/luyu.git
-cd luyu
+git clone https://github.com/Tsi-K/lvyu.git
+cd lvyu
 flutter pub get
 
 # 可选：拉取端侧推理运行时，供 Windows / Android 原生构建
@@ -128,11 +129,11 @@ flutter run -d android    # Android 真机或模拟器
 | 应用框架 | Flutter / Dart，一套代码构建 Windows、Android 与 Web |
 | 状态与界面 | Flutter 内置 `InheritedNotifier`、`ChangeNotifier` 与 Material 组件，不引入第三方状态管理或 UI 框架 |
 | 内容管线 | Python 读取内容源生成 JSON；Dart 侧在 `lib/content/` 中解析、校验并推导跨板块关系 |
-| 音频与评分 | 原生端使用 `audioplayers` 与 `record`；Web 通过 `web/luyu_audio.js` 调用浏览器能力；评分按端侧识别文字做拼音对齐、要点覆盖与停顿 / 语速参考 |
+| 音频与评分 | 原生端使用 `audioplayers` 与 `record`；Web 通过 `web/lvyu_audio.js` 调用浏览器能力；评分按端侧识别文字做拼音对齐、要点覆盖与停顿 / 语速参考 |
 | 端侧语音识别 | `sherpa_onnx` 在设备本地运行 Paraformer / SenseVoice 离线模型；模型按需下载与校验 |
 | 端侧对话模型 | 自研薄 FFI 绑定 `llama.cpp`（MIT），Windows x64 与 Android arm64-v8a CPU 运行时随包，模型权重按需下载 |
 | 持久化 | `shared_preferences`：原生端存本机偏好，Web 存浏览器本地存储 |
-| 更新 | Dart 调用 GitHub Releases API 与安全下载逻辑；Android 通过系统安装器更新，Windows 通过 Inno Setup 与 `WinVerifyTrust` 更新 |
+| 更新 | GitHub Releases API；应用级后台任务在弹窗关闭后继续下载，可暂停 / 断点续传与重启恢复，校验后交 Android 系统安装器或 Windows Inno Setup 安装 |
 
 更多说明见 [设计规范](docs/DESIGN.md)、[素材规范](docs/ASSETS.md)、[评分说明](docs/scoring.md)、[端侧 AI](docs/AI.md)、[ASR](docs/ASR.md) 与 [信息架构](docs/INFORMATION_ARCHITECTURE.md)。
 
@@ -144,7 +145,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-当前快照：静态分析无问题；全量测试 **571 passed / 1 skipped / 0 failed**（跳过项为需显式开启的在线模型测试）；内容校验 0 错误、2 条沿用基础包的货币口径提醒。测试覆盖内容与校验、课程与闯关、音频评分、模型状态、更新流程、三语界面、响应式布局及关键交互。
+当前快照：静态分析无问题；全量测试 **596 passed / 1 skipped / 0 failed**（跳过项为需显式开启的在线模型测试）；内容校验 0 错误、2 条沿用基础包的货币口径提醒。测试覆盖内容与校验、课程与闯关、音频评分、模型状态、更新流程、三语界面、响应式布局及关键交互。
 
 ## 目录结构
 
@@ -169,7 +170,7 @@ python tools/content_build.py --check
 - **界面、录音或评分问题**：请注明平台、版本、设备或浏览器、复现步骤、期望结果与实际结果。
 - **代码或文档贡献**：Fork 后从主分支开发，提交前运行分析、测试与内容校验。
 
-欢迎通过 [GitHub Issues](https://github.com/Tsi-K/luyu/issues) 反馈。版本历史与各版本说明见 [CHANGELOG](CHANGELOG.md) 与 [docs/](docs/)；发布流程见 [发布说明](docs/PUBLISH.md)。
+欢迎通过 [GitHub Issues](https://github.com/Tsi-K/lvyu/issues) 反馈。版本历史与各版本说明见 [CHANGELOG](CHANGELOG.md) 与 [docs/](docs/)；发布流程见 [发布说明](docs/PUBLISH.md)。
 
 ## 许可与致谢
 

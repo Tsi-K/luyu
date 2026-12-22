@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/json_store.dart';
-import 'package:luyu/features/academy/academy_catalog.dart';
-import 'package:luyu/features/academy/academy_controller.dart';
-import 'package:luyu/features/academy/academy_models.dart';
-import 'package:luyu/features/academy/ayou_companion.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/json_store.dart';
+import 'package:lvyu/features/academy/academy_catalog.dart';
+import 'package:lvyu/features/academy/academy_controller.dart';
+import 'package:lvyu/features/academy/academy_models.dart';
+import 'package:lvyu/features/academy/ayou_companion.dart';
 
 /// 阿游只陈述真实进度：到期回炉、三项任务和关卡练习是不同维度，
 /// 不能用其中一个维度的状态代替另一个。

@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.8.7
+# 旅语 Lvyu v0.8.7
 
 > 后续调整：v0.8.8 起首页头像不再推入独立「我的」，而是直接切换主框架「我的」标签（侧栏 / 底栏选中态随之切换，不需要返回键）；独立 `ProfilePage(embedded: false)` 的返回修复仍保留。
 
@@ -40,7 +40,7 @@
 
 ## 下载
 
-- Windows 安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe>
-- Windows 免安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip>
-- Android 安装包：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk>
-- 网页版：<https://tsi-k.github.io/luyu/>
+- Windows 安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows-setup.exe>
+- Windows 免安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows.zip>
+- Android 安装包：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-android.apk>
+- 网页版：<https://tsi-k.github.io/lvyu/>

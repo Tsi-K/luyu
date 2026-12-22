@@ -8,8 +8,8 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/audio/asr/asr_model_store.dart';
-import 'package:luyu/audio/asr/asr_models.dart';
+import 'package:lvyu/audio/asr/asr_model_store.dart';
+import 'package:lvyu/audio/asr/asr_models.dart';
 
 void main() {
   // 64 KiB「模型」+ 几十字节词表：真实走 HTTP、流式写盘、SHA-256 校验与原子重命名，
@@ -59,7 +59,7 @@ void main() {
     stallModelBody = false;
     stallGate = null;
     bodyStarted = null;
-    temp = await Directory.systemTemp.createTemp('luyu_asr_store_test_');
+    temp = await Directory.systemTemp.createTemp('lvyu_asr_store_test_');
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((HttpRequest request) async {
       requested.add(request.uri.path);

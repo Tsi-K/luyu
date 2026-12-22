@@ -8,8 +8,8 @@
 library;
 
 /// Compile-time mirror override, e.g.
-/// `--dart-define=LUYU_AI_MIRROR=https://mirror.example.com`.
-const String _aiMirrorOverride = String.fromEnvironment('LUYU_AI_MIRROR');
+/// `--dart-define=LVYU_AI_MIRROR=https://mirror.example.com`.
+const String _aiMirrorOverride = String.fromEnvironment('LVYU_AI_MIRROR');
 
 /// Download hosts in priority order (custom mirror -> hf-mirror -> official).
 List<String> get ayouModelDownloadHosts => <String>[

@@ -7,10 +7,10 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/ai/ayou_cancel_token.dart';
-import 'package:luyu/ai/ayou_chat_models.dart';
-import 'package:luyu/ai/ayou_model_store.dart';
-import 'package:luyu/ai/ayou_model_store_io.dart';
+import 'package:lvyu/ai/ayou_cancel_token.dart';
+import 'package:lvyu/ai/ayou_chat_models.dart';
+import 'package:lvyu/ai/ayou_model_store.dart';
+import 'package:lvyu/ai/ayou_model_store_io.dart';
 
 void main() {
   final Uint8List payload = Uint8List.fromList(
@@ -48,7 +48,7 @@ void main() {
     stallBody = false;
     bodyStarted = null;
     stallGate = null;
-    temp = await Directory.systemTemp.createTemp('luyu_ai_store_test_');
+    temp = await Directory.systemTemp.createTemp('lvyu_ai_store_test_');
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((HttpRequest request) async {
       requests.add(request.uri.path);

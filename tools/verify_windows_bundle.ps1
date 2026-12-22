@@ -1,9 +1,9 @@
 # Verify that a `flutter build windows --release` output folder is self-contained.
 #
-# A Windows build is not just luyu.exe: it needs the Flutter engine, the AOT
+# A Windows build is not just lvyu.exe: it needs the Flutter engine, the AOT
 # snapshot, bundled Flutter assets and the plugin DLLs. Since 0.8.0 the on-device
 # speech recognizer also needs `sherpa-onnx-c-api.dll` and `onnxruntime.dll` from
-# sherpa_onnx_windows. The DLLs must sit next to luyu.exe so Windows loads the
+# sherpa_onnx_windows. The DLLs must sit next to lvyu.exe so Windows loads the
 # bundled onnxruntime instead of an older copy from System32.
 #
 # Keep this file ASCII-only: Windows PowerShell 5.1 reads BOM-less scripts with
@@ -20,7 +20,7 @@ if (-not (Test-Path -LiteralPath $ReleaseDir -PathType Container)) {
 }
 
 $requiredFiles = @(
-  "luyu.exe",
+  "lvyu.exe",
   "flutter_windows.dll",
   "audioplayers_windows_plugin.dll",
   "flutter_tts_plugin.dll",
@@ -29,7 +29,7 @@ $requiredFiles = @(
   # On-device speech recognition (bundled libraries of sherpa_onnx_windows).
   "sherpa-onnx-c-api.dll",
   "onnxruntime.dll",
-  # On-device AI companion (llama.cpp b13465 CPU runtime, all next to luyu.exe).
+  # On-device AI companion (llama.cpp b13465 CPU runtime, all next to lvyu.exe).
   "llama.dll",
   "ggml.dll",
   "ggml-base.dll",
@@ -78,7 +78,7 @@ foreach ($name in $minSizes.Keys) {
 # ggml-cpu-*.dll the app would bundle a core that cannot run inference.
 $cpuBackends = @(Get-ChildItem -LiteralPath $ReleaseDir -Filter "ggml-cpu-*.dll" -File -ErrorAction SilentlyContinue)
 if ($cpuBackends.Count -lt 1) {
-  Write-Error "AI runtime is incomplete: no ggml-cpu-*.dll next to luyu.exe"
+  Write-Error "AI runtime is incomplete: no ggml-cpu-*.dll next to lvyu.exe"
   exit 1
 }
 foreach ($cpu in $cpuBackends) {

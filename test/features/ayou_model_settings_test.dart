@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/ai/ayou_chat_models.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/core/json_store.dart';
-import 'package:luyu/design/app_theme.dart';
-import 'package:luyu/design/widgets/app_button.dart';
-import 'package:luyu/features/academy/academy_controller.dart';
-import 'package:luyu/features/assistant/ayou_ai_service.dart';
-import 'package:luyu/features/assistant/ayou_assistant_controller.dart';
-import 'package:luyu/features/assistant/ayou_assistant_scope.dart';
-import 'package:luyu/features/settings/ayou_model_panel.dart';
+import 'package:lvyu/ai/ayou_chat_models.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/core/json_store.dart';
+import 'package:lvyu/design/app_theme.dart';
+import 'package:lvyu/design/widgets/app_button.dart';
+import 'package:lvyu/features/academy/academy_controller.dart';
+import 'package:lvyu/features/assistant/ayou_ai_service.dart';
+import 'package:lvyu/features/assistant/ayou_assistant_controller.dart';
+import 'package:lvyu/features/assistant/ayou_assistant_scope.dart';
+import 'package:lvyu/features/settings/ayou_model_panel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _ModelFake extends AyouAiService {

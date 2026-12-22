@@ -2,10 +2,10 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/audio/scoring/oral_scorer.dart';
-import 'package:luyu/audio/scoring/score_status.dart';
-import 'package:luyu/audio/scoring/speech_energy.dart';
-import 'package:luyu/content/content_models.dart';
+import 'package:lvyu/audio/scoring/oral_scorer.dart';
+import 'package:lvyu/audio/scoring/score_status.dart';
+import 'package:lvyu/audio/scoring/speech_energy.dart';
+import 'package:lvyu/content/content_models.dart';
 
 Float32List _tone(double seconds, double hz, {double amp = 0.2}) {
   final int n = (seconds * SpeechEnergy.sampleRate).round();

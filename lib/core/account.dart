@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'legacy_keys.dart';
+
 import 'proficiency.dart';
 
 /// 本地学习档案：不注册、不上传，只存在本机的四位信息。
@@ -98,7 +100,7 @@ abstract interface class AccountStore {
 }
 
 class PrefsAccountStore implements AccountStore {
-  static const String _key = 'luyu.account.v1';
+  static const String _key = 'lvyu.account.v1';
 
   @override
   Future<LocalAccount?> read() async {
@@ -109,7 +111,17 @@ class PrefsAccountStore implements AccountStore {
       // 测试或无存储环境：当成还没建档，不阻断启动。
       return null;
     }
-    final String? raw = prefs.getString(_key);
+    String? raw = prefs.getString(_key);
+    if (raw == null || raw.isEmpty) {
+      // 从 v0.9.7 及更早的旧键一次性迁移；保留旧值直到下次写入或清除。
+      final String? legacyKey = LegacyStorageKeys.forCurrent(_key);
+      final String? legacy =
+          legacyKey == null ? null : prefs.getString(legacyKey);
+      if (legacy != null && legacy.isNotEmpty) {
+        raw = legacy;
+        await prefs.setString(_key, legacy);
+      }
+    }
     if (raw == null || raw.isEmpty) {
       return null;
     }
@@ -129,6 +141,10 @@ class PrefsAccountStore implements AccountStore {
     try {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setString(_key, jsonEncode(account.toJson()));
+      final String? legacyKey = LegacyStorageKeys.forCurrent(_key);
+      if (legacyKey != null && prefs.containsKey(legacyKey)) {
+        await prefs.remove(legacyKey);
+      }
     } catch (_) {
       // 写不进去只影响下次启动是否记得，不影响本次会话。
     }
@@ -139,6 +155,10 @@ class PrefsAccountStore implements AccountStore {
     try {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.remove(_key);
+      final String? legacyKey = LegacyStorageKeys.forCurrent(_key);
+      if (legacyKey != null) {
+        await prefs.remove(legacyKey);
+      }
     } catch (_) {}
   }
 }

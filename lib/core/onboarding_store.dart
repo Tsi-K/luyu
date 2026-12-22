@@ -1,5 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'legacy_keys.dart';
+
 /// 「引导页是否已经看过」的持久化。
 ///
 /// 只在第一次安装时展示 3 页价值说明 + 初始设置；之后直接进主框架。
@@ -12,13 +14,22 @@ abstract interface class OnboardingStore {
 }
 
 class PrefsOnboardingStore implements OnboardingStore {
-  static const String _key = 'luyu.onboarded.v1';
+  static const String _key = 'lvyu.onboarded.v1';
 
   @override
   Future<bool> isDone() async {
     try {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
-      return prefs.getBool(_key) ?? false;
+      final bool? current = prefs.getBool(_key);
+      if (current != null) {
+        return current;
+      }
+      final String? oldKey = LegacyStorageKeys.forCurrent(_key);
+      if (oldKey != null && prefs.getBool(oldKey) == true) {
+        await prefs.setBool(_key, true);
+        return true;
+      }
+      return false;
     } catch (_) {
       return false;
     }
@@ -29,6 +40,10 @@ class PrefsOnboardingStore implements OnboardingStore {
     try {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_key, true);
+      final String? oldKey = LegacyStorageKeys.forCurrent(_key);
+      if (oldKey != null && prefs.containsKey(oldKey)) {
+        await prefs.remove(oldKey);
+      }
     } catch (_) {
       // 记不住就下次再看一遍，不影响使用。
     }

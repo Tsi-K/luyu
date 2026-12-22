@@ -5,8 +5,8 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:luyu/core/app_update_controller.dart';
-import 'package:luyu/core/update_checker.dart';
+import 'package:lvyu/core/app_update_controller.dart';
+import 'package:lvyu/core/update_checker.dart';
 
 /// Android 应用内更新控制器：下载进度、摘要/长度校验、取消、权限恢复与安装失败映射。
 
@@ -71,16 +71,16 @@ ReleaseInfo _release({
   bool withApk = true,
   String? sha256Hex,
 }) {
-  const String url = 'https://example.com/luyu-android.apk';
+  const String url = 'https://example.com/lvyu-android.apk';
   return ReleaseInfo(
     tag: tag,
-    pageUrl: 'https://github.com/Tsi-K/luyu/releases/tag/$tag',
+    pageUrl: 'https://github.com/Tsi-K/lvyu/releases/tag/$tag',
     notes: '修复更新与语音',
     assets: withApk
-        ? <String, String>{'luyu-android.apk': url}
-        : <String, String>{'luyu-web.zip': 'https://example.com/web.zip'},
+        ? <String, String>{'lvyu-android.apk': url}
+        : <String, String>{'lvyu-web.zip': 'https://example.com/web.zip'},
     digests: withApk && sha256Hex != null
-        ? <String, String>{'luyu-android.apk': sha256Hex}
+        ? <String, String>{'lvyu-android.apk': sha256Hex}
         : const <String, String>{},
   );
 }
@@ -103,7 +103,7 @@ void main() {
   late Directory temp;
 
   setUp(() async {
-    temp = await Directory.systemTemp.createTemp('luyu_update_test_');
+    temp = await Directory.systemTemp.createTemp('lvyu_update_test_');
   });
 
   tearDown(() async {
@@ -117,7 +117,7 @@ void main() {
     final String digest = sha256.convert(bytes).toString();
     final StreamController<List<int>> stream = StreamController<List<int>>();
     final _FakeClient client = _FakeClient((http.BaseRequest request) async {
-      expect(request.url.toString(), 'https://example.com/luyu-android.apk');
+      expect(request.url.toString(), 'https://example.com/lvyu-android.apk');
       return http.StreamedResponse(
         stream.stream,
         200,
@@ -161,7 +161,7 @@ void main() {
 
     final File apk = File(
       '${temp.path}${Platform.pathSeparator}updates'
-      '${Platform.pathSeparator}luyu-0.8.2.apk',
+      '${Platform.pathSeparator}lvyu-0.8.2.apk',
     );
     expect(await apk.exists(), isTrue);
     expect(await apk.readAsBytes(), bytes);
@@ -218,7 +218,7 @@ void main() {
     expect(bridge.installCalls, 0);
     expect(
       await File('${temp.path}${Platform.pathSeparator}updates'
-              '${Platform.pathSeparator}luyu-0.8.2.apk.part')
+              '${Platform.pathSeparator}lvyu-0.8.2.apk.part')
           .exists(),
       isFalse,
     );
@@ -411,7 +411,7 @@ void main() {
     );
     final File apk = File(
       '${temp.path}${Platform.pathSeparator}updates'
-      '${Platform.pathSeparator}luyu-0.8.2.apk',
+      '${Platform.pathSeparator}lvyu-0.8.2.apk',
     );
     bool releasedOldResponse = false;
     controller.addListener(() {
@@ -467,7 +467,7 @@ void main() {
     expect(
       left.map(
           (FileSystemEntity e) => e.path.split(Platform.pathSeparator).last),
-      <String>['luyu-0.8.2.apk'],
+      <String>['lvyu-0.8.2.apk'],
       reason: '成功后不应残留任何 .part 临时文件',
     );
     controller.dispose();
@@ -508,7 +508,7 @@ void main() {
     );
     final File apk = File(
       '${temp.path}${Platform.pathSeparator}updates'
-      '${Platform.pathSeparator}luyu-0.8.2.apk',
+      '${Platform.pathSeparator}lvyu-0.8.2.apk',
     );
     bool releasedOldResponse = false;
     newController.addListener(() {
@@ -562,7 +562,7 @@ void main() {
     expect(
       left.map(
           (FileSystemEntity e) => e.path.split(Platform.pathSeparator).last),
-      <String>['luyu-0.8.2.apk'],
+      <String>['lvyu-0.8.2.apk'],
     );
     newController.dispose();
   });

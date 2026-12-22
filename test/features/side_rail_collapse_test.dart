@@ -2,17 +2,17 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/app.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/design/tokens.dart';
-import 'package:luyu/design/widgets/app_chrome.dart';
-import 'package:luyu/design/widgets/app_side_rail.dart';
-import 'package:luyu/features/home/home_page.dart';
-import 'package:luyu/features/profile/profile_page.dart';
-import 'package:luyu/features/settings/settings_page.dart';
-import 'package:luyu/features/shell/app_shell.dart';
+import 'package:lvyu/app.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/design/tokens.dart';
+import 'package:lvyu/design/widgets/app_chrome.dart';
+import 'package:lvyu/design/widgets/app_side_rail.dart';
+import 'package:lvyu/features/home/home_page.dart';
+import 'package:lvyu/features/profile/profile_page.dart';
+import 'package:lvyu/features/settings/settings_page.dart';
+import 'package:lvyu/features/shell/app_shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _account =
@@ -23,14 +23,15 @@ Future<void> _pumpDesktop(
   Size size = const Size(1280, 900),
 }) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
-    'luyu.account.v1': _account,
-    'luyu.onboarded.v1': true,
+    'lvyu.account.v1': _account,
+    'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
   });
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    LuyuApp(
+    LvyuApp(
       askProfile: false,
       repository: ContentRepository(
         loader: (String path) async => File(path).readAsStringSync(),

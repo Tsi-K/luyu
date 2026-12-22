@@ -4,27 +4,27 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/ai/ayou_chat_models.dart';
-import 'package:luyu/ai/ayou_local_ai_engine.dart';
-import 'package:luyu/ai/ayou_model_store_io.dart';
-import 'package:luyu/ai/llama_cpp_backend.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/features/assistant/ayou_ai_service.dart';
-import 'package:luyu/features/assistant/ayou_assistant_models.dart';
-import 'package:luyu/features/assistant/ayou_on_device_ai_service.dart';
+import 'package:lvyu/ai/ayou_chat_models.dart';
+import 'package:lvyu/ai/ayou_local_ai_engine.dart';
+import 'package:lvyu/ai/ayou_model_store_io.dart';
+import 'package:lvyu/ai/llama_cpp_backend.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/features/assistant/ayou_ai_service.dart';
+import 'package:lvyu/features/assistant/ayou_assistant_models.dart';
+import 'package:lvyu/features/assistant/ayou_on_device_ai_service.dart';
 
 /// Live end-to-end check kept out of the default suite (needs network for the
 /// first run, ~192 MB model download, and the Windows x64 runtime DLLs).
 ///
 /// Run locally after `python tools/fetch_ai_runtime.py`:
-///   LUYU_AI_LIVE=1 flutter test test/ai/ayou_live_native_test.dart
+///   LVYU_AI_LIVE=1 flutter test test/ai/ayou_live_native_test.dart
 ///
 /// Downloads through the real `IoAyouModelStore` (hf-mirror -> Hugging Face
 /// fallback, streaming SHA-256), loads through the real worker-isolate llama.cpp
 /// backend, and calls the `AyouOnDeviceAiService` adapter used by the app.
 /// The verified file is cached under build/ai-probe/live_app_store (ignored).
 void main() {
-  final bool live = Platform.environment['LUYU_AI_LIVE'] == '1';
+  final bool live = Platform.environment['LVYU_AI_LIVE'] == '1';
 
   test(
     'LIVE: 真实下载并校验 MNN-Pocket → worker isolate → 适配器 fromModel=true',
@@ -171,7 +171,7 @@ void main() {
     },
     skip: live
         ? false
-        : 'set LUYU_AI_LIVE=1 to run the real download + native inference test',
+        : 'set LVYU_AI_LIVE=1 to run the real download + native inference test',
     timeout: const Timeout(Duration(minutes: 4)),
   );
 }

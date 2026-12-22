@@ -2,11 +2,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/app.dart';
-import 'package:luyu/audio/audio_fake.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/features/board/board_page.dart';
-import 'package:luyu/features/profile/profile_page.dart';
+import 'package:lvyu/app.dart';
+import 'package:lvyu/audio/audio_fake.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/features/board/board_page.dart';
+import 'package:lvyu/features/profile/profile_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// v0.2.0 新增入口：引导页语言切换、生词收录、详情页英文对照。
@@ -16,13 +16,14 @@ const String _testAccountJson = '{"name":"阿明","city":"吉隆坡","level":"A1
 Widget _app({bool seeded = true}) {
   if (seeded) {
     SharedPreferences.setMockInitialValues(<String, Object>{
-      'luyu.account.v1': _testAccountJson,
-      'luyu.onboarded.v1': true,
+      'lvyu.account.v1': _testAccountJson,
+      'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
     });
   } else {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   }
-  return LuyuApp(
+  return LvyuApp(
     askProfile: false,
     repository: ContentRepository(
       loader: (String path) async => File(path).readAsStringSync(),

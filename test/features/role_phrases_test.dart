@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/app.dart';
-import 'package:luyu/audio/audio_fake.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/features/courses/courses_page.dart';
-import 'package:luyu/features/courses/scenario_browser_page.dart';
-import 'package:luyu/features/role_phrases/role_phrases_page.dart';
+import 'package:lvyu/app.dart';
+import 'package:lvyu/audio/audio_fake.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/features/courses/courses_page.dart';
+import 'package:lvyu/features/courses/scenario_browser_page.dart';
+import 'package:lvyu/features/role_phrases/role_phrases_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// v0.6.1：等级说明可查、岗位可改，岗位短句有独立入口与内容。
@@ -17,10 +17,11 @@ void main() {
 
   Widget appUnderTest() {
     SharedPreferences.setMockInitialValues(<String, Object>{
-      'luyu.account.v1': accountJson,
-      'luyu.onboarded.v1': true,
+      'lvyu.account.v1': accountJson,
+      'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
     });
-    return LuyuApp(
+    return LvyuApp(
       askProfile: false,
       repository: ContentRepository(
         loader: (String path) async => File(path).readAsStringSync(),

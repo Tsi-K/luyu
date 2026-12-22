@@ -1,4 +1,4 @@
-## 旅语 Luyu v0.6.1 — 等级看得懂，岗位改得了
+## 旅语 Lvyu v0.6.1 — 等级看得懂，岗位改得了
 
 这一版补齐了「我是什么水平、做哪类工作」这两件最影响学习起点的事：等级写成人人能看懂的话，岗位可以随时改，并为 7 个岗位各补了 6 句可以马上开口的短句。
 
@@ -26,6 +26,6 @@
 - 文档、截图与 `CHANGELOG.md` 同步；版本号 **0.6.1+19**。
 
 ### 下载
-- Android APK / Web 离线包 / Windows 启动包见本次 Release 附件（`luyu-android.apk`、`luyu-web.zip`、`luyu-windows.zip`）。
-- 浏览器试用：https://tsi-k.github.io/luyu/
+- Android APK / Web 离线包 / Windows 启动包见本次 Release 附件（`lvyu-android.apk`、`lvyu-web.zip`、`lvyu-windows.zip`）。
+- 浏览器试用：https://tsi-k.github.io/lvyu/
 - 完整变更见 `CHANGELOG.md`。

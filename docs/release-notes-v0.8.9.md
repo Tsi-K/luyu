@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.8.9
+# 旅语 Lvyu v0.8.9
 
 > 后续调整：v0.9.0 移除了阿游浮标自带的独立焦点环，改为由 Tab 开启的统一品牌焦点框；v0.8.9 的“鼠标点过后按 Ctrl / Alt 不产生内部白环”继续成立。
 
@@ -31,7 +31,7 @@
 
 ## 下载
 
-- Windows 安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe>
-- Windows 免安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip>
-- Android 安装包：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk>
-- 网页版：<https://tsi-k.github.io/luyu/>
+- Windows 安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows-setup.exe>
+- Windows 免安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows.zip>
+- Android 安装包：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-android.apk>
+- 网页版：<https://tsi-k.github.io/lvyu/>

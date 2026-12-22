@@ -11,13 +11,13 @@ import urllib.request
 
 TOKEN = os.environ.get("TSI_PAT", "")
 REF = sys.argv[1] if len(sys.argv) > 1 else "main"
-API = f"https://api.github.com/repos/Tsi-K/luyu/actions/runs?branch={REF}&per_page=1"
+API = f"https://api.github.com/repos/Tsi-K/lvyu/actions/runs?branch={REF}&per_page=1"
 
 
 def fetch() -> dict:
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "luyu-ci-watch",
+        "User-Agent": "lvyu-ci-watch",
     }
     if TOKEN:
         headers["Authorization"] = f"Bearer {TOKEN}"

@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 360" role="img" aria-labelledby="title desc">
+  <title id="title">旅语 v0.9.8 更新速览：一封从街巷寄来的明信片</title>
+  <desc id="desc">玉色背景上，一张盖着大红花邮票与邮戳的暖白明信片斜放，旁边是一枚带海浪与暖阳的圆形邮戳。原创装饰插画，无文字。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#11786D"/>
+      <stop offset="1" stop-color="#084842"/>
+    </linearGradient>
+    <pattern id="kisiHero" width="120" height="120" patternUnits="userSpaceOnUse" patternTransform="scale(1.35)">
+      <g fill="none" stroke="#FFF7E8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="0" cy="0" r="28"/><circle cx="120" cy="0" r="28"/><circle cx="0" cy="120" r="28"/><circle cx="120" cy="120" r="28"/>
+        <path d="M60 17 L103 60 L60 103 L17 60 Z"/><path d="M60 33 L87 60 L60 87 L33 60 Z"/>
+        <path d="M60 60 C47 46 47 34 60 28 C73 34 73 46 60 60 Z"/><path d="M60 60 C74 47 86 47 92 60 C86 73 74 73 60 60 Z"/>
+        <path d="M60 60 C73 74 73 86 60 92 C47 86 47 74 60 60 Z"/><path d="M60 60 C46 73 34 73 28 60 C34 47 46 47 60 60 Z"/>
+      </g>
+    </pattern>
+    <radialGradient id="sunGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#F4C766" stop-opacity="0.5"/><stop offset="1" stop-color="#F4C766" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="frame"><rect width="1120" height="360" rx="0"/></clipPath>
+    <clipPath id="stampClip"><rect x="154" y="-110" width="96" height="122" rx="6"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1120" height="360" fill="url(#bg)"/>
+    <rect width="1120" height="360" fill="url(#kisiHero)" opacity="0.085"/>
+    <circle cx="912" cy="56" r="275" fill="url(#sunGlow)"/>
+    <circle cx="912" cy="56" r="105" fill="#F4C766" opacity="0.82"/>
+    <circle cx="56" cy="330" r="255" fill="#F4C766" opacity="0.95"/>
+    <circle cx="56" cy="330" r="290" fill="none" stroke="#F4C766" stroke-width="5" opacity="0.24"/>
+    <g fill="none" stroke="#FFF7E8" stroke-width="4" stroke-linecap="round" opacity="0.5">
+      <path d="M310 78 Q326 64 342 78 Q358 64 374 78"/>
+      <path d="M682 98 Q692 90 702 98 Q712 90 722 98"/>
+    </g>
+
+    <!-- round sea-and-sun postmark on the left -->
+    <g transform="translate(196 168) rotate(-11)">
+      <circle r="121" fill="#0B5650" opacity="0.38" transform="translate(7 10)"/>
+      <circle r="114" fill="#F7F1E6"/>
+      <circle r="101" fill="none" stroke="#0C6B64" stroke-width="4" stroke-dasharray="2 13" stroke-linecap="round"/>
+      <circle r="86" fill="none" stroke="#B8553A" stroke-width="3"/>
+      <circle cx="28" cy="-22" r="24" fill="#C1494B"/>
+      <circle cx="28" cy="-22" r="10" fill="#D99A2B"/>
+      <g fill="none" stroke="#0C6B64" stroke-linecap="round">
+        <path d="M-57 17 C-42 -4 -25 -4 -10 17 C5 38 22 38 37 17 C48 2 60 -2 69 6" stroke-width="13"/>
+        <path d="M-49 49 C-35 30 -20 30 -6 49 C8 68 24 68 38 49 C46 38 54 36 61 41" stroke-width="11" opacity="0.78"/>
+      </g>
+      <g fill="#B8553A" opacity="0.85">
+        <circle cx="-70" cy="-30" r="3.5"/><circle cx="-80" cy="-8" r="3.5"/><circle cx="-79" cy="16" r="3.5"/>
+        <circle cx="-67" cy="40" r="3.5"/><circle cx="79" cy="-18" r="3.5"/><circle cx="82" cy="11" r="3.5"/>
+      </g>
+    </g>
+    <!-- wavy cancellation lines leaving the postmark -->
+    <g fill="none" stroke="#F4C766" stroke-width="5" stroke-linecap="round" opacity="0.8">
+      <path d="M312 150 C330 134 348 134 366 150 S402 166 420 150 S456 134 474 150 S510 166 528 150"/>
+      <path d="M326 178 C344 162 362 162 380 178 S416 194 434 178 S470 162 488 178 S524 194 542 178"/>
+      <path d="M354 206 C372 190 390 190 408 206 S444 222 462 206 S498 190 516 206"/>
+    </g>
+
+    <!-- back postcard in hibiscus clay -->
+    <g transform="translate(676 191) rotate(7)">
+      <rect x="-270" y="-140" width="540" height="280" rx="24" fill="#063D39" opacity="0.28" transform="translate(9 10)"/>
+      <rect x="-270" y="-140" width="540" height="280" rx="24" fill="#C4634B"/>
+      <rect x="-251" y="-121" width="502" height="242" rx="15" fill="none" stroke="#FFF7E8" stroke-width="3" opacity="0.5"/>
+      <g fill="none" stroke="#FFF7E8" stroke-width="2.5" opacity="0.28">
+        <circle cx="-270" cy="-140" r="70"/><circle cx="270" cy="140" r="84"/>
+        <path d="M-270 -140 L-190 -60 M270 140 L190 60"/>
+      </g>
+    </g>
+
+    <!-- main cream postcard -->
+    <g transform="translate(720 183) rotate(-5)">
+      <rect x="-288" y="-147" width="576" height="294" rx="24" fill="#063D39" opacity="0.34" transform="translate(8 11)"/>
+      <rect x="-288" y="-147" width="576" height="294" rx="24" fill="#FFF9EC"/>
+      <rect x="-270" y="-129" width="540" height="258" rx="15" fill="none" stroke="#D9BC8F" stroke-width="2.4" opacity="0.7"/>
+      <!-- small destination-bar lines -->
+      <rect x="-44" y="-105" width="225" height="2.6" rx="1.3" fill="#CBB28F"/>
+      <g fill="#B8553A"><circle cx="-252" cy="-60" r="12"/><circle cx="-252" cy="-22" r="12"/></g>
+      <g fill="none" stroke="#0C6B64" stroke-width="5" stroke-linecap="round">
+        <path d="M-251 -60 H-234"/><path d="M-251 -22 H-234"/>
+      </g>
+      <!-- playful wave + copy lines -->
+      <path d="M-222 13 C-195 -15 -166 -15 -139 13 C-112 41 -83 41 -56 13 C-29 -15 0 -15 27 13" fill="none" stroke="#0C6B64" stroke-width="12" stroke-linecap="round" opacity="0.92"/>
+      <circle cx="54" cy="-18" r="13" fill="#D99A2B"/>
+      <g fill="#134C47" opacity="0.22">
+        <rect x="-244" y="64" width="322" height="12" rx="6"/>
+        <rect x="-244" y="88" width="268" height="12" rx="6"/>
+      </g>
+      <rect x="-244" y="66" width="118" height="7" rx="3.5" fill="#0C6B64" opacity="0.72"/>
+      <!-- signature flower -->
+      <g transform="translate(-210 111)">
+        <g fill="#C1494B">
+          <ellipse rx="12" ry="20" cy="-16"/><ellipse rx="12" ry="20" cy="-16" transform="rotate(72)"/>
+          <ellipse rx="12" ry="20" cy="-16" transform="rotate(144)"/><ellipse rx="12" ry="20" cy="-16" transform="rotate(216)"/>
+          <ellipse rx="12" ry="20" cy="-16" transform="rotate(288)"/>
+        </g>
+        <circle r="7.5" fill="#F4C766"/>
+        <ellipse cx="-23" cy="9" rx="15" ry="6" transform="rotate(26 -23 9)" fill="#3D8A75"/>
+        <ellipse cx="21" cy="11" rx="14" ry="5.5" transform="rotate(-30 21 11)" fill="#3D8A75"/>
+      </g>
+      <g fill="#C08A3E" opacity="0.7"><circle cx="-137" cy="109" r="3"/><circle cx="-116" cy="112" r="2.2"/><circle cx="-98" cy="109" r="1.6"/></g>
+
+      <!-- postage stamp with hibiscus -->
+      <rect x="148" y="-116" width="108" height="134" rx="7" fill="#F0DFC0"/>
+      <rect x="154" y="-110" width="96" height="122" rx="6" fill="#0B625B"/>
+      <g clip-path="url(#stampClip)">
+        <circle cx="202" cy="-85" r="18" fill="#F4C766" opacity="0.26"/>
+        <g transform="translate(202 -48)">
+          <g fill="#E27A61">
+            <ellipse rx="15" ry="25" cy="-20"/><ellipse rx="15" ry="25" cy="-20" transform="rotate(72)"/>
+            <ellipse rx="15" ry="25" cy="-20" transform="rotate(144)"/><ellipse rx="15" ry="25" cy="-20" transform="rotate(216)"/>
+            <ellipse rx="15" ry="25" cy="-20" transform="rotate(288)"/>
+          </g>
+          <circle r="9.5" fill="#F4C766"/>
+        </g>
+        <path d="M160 0 C171 -9 182 -9 193 0 S215 9 226 0" fill="none" stroke="#FFF7E8" stroke-width="4.5" stroke-linecap="round" opacity="0.85"/>
+        <g fill="#F4C766" opacity="0.9"><circle cx="171" cy="-98" r="2"/><circle cx="235" cy="-99" r="2"/></g>
+      </g>
+      <!-- postmark over stamp -->
+      <g transform="translate(202 -58)" fill="none" stroke="#B8553A" opacity="0.78">
+        <circle r="66" stroke-width="4"/><circle r="54" stroke-width="2.2" stroke-dasharray="2 9" stroke-linecap="round"/>
+        <g stroke-width="3.2" stroke-linecap="round"><path d="M-35 8 C-22 -1 -10 -1 3 8 S28 17 40 8"/><path d="M-30 25 C-18 17 -6 17 6 25 S26 33 36 25"/></g>
+      </g>
+      <!-- small ticket dots at lower right -->
+      <g fill="#B8553A"><circle cx="225" cy="99" r="4"/><circle cx="241" cy="99" r="4" opacity="0.7"/><circle cx="257" cy="99" r="4" opacity="0.4"/></g>
+      <path d="M-4 -108 V-90 M-14 -99 H6" stroke="#D99A2B" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- floating tile confetti -->
+    <g transform="translate(414 72) rotate(-14)">
+      <rect x="-20" y="-20" width="40" height="40" rx="8" fill="#F4C766"/>
+      <circle r="7" fill="none" stroke="#0C6B64" stroke-width="3"/>
+    </g>
+    <g transform="translate(490 276) rotate(18)">
+      <rect x="-14" y="-14" width="28" height="28" rx="6" fill="#E27A61"/>
+      <circle r="4.5" fill="#FFF7E8"/>
+    </g>
+    <g fill="#FFF7E8" opacity="0.92">
+      <path d="M346 278 L350 290 L362 294 L350 298 L346 310 L342 298 L330 294 L342 290 Z"/>
+      <circle cx="1032" cy="88" r="5"/><circle cx="1058" cy="306" r="4" opacity="0.65"/><circle cx="392" cy="322" r="3.5" opacity="0.7"/>
+    </g>
+    <g fill="#F4C766">
+      <path d="M1030 262 L1033 271 L1042 274 L1033 277 L1030 286 L1027 277 L1018 274 L1027 271 Z"/>
+      <circle cx="386" cy="118" r="4"/><circle cx="980" cy="322" r="5" opacity="0.8"/>
+    </g>
+  </g>
+</svg>

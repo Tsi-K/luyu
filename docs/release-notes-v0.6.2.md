@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.6.2
+# 旅语 Lvyu v0.6.2
 
 这一版把桌面端从「手机界面塞进窗口」改成真正的宽屏布局，也顺手修了详情页和跟读练习里最容易让人困惑的地方。
 
@@ -22,16 +22,16 @@
 - 首页「今日开口一句」、详情页标题卡片和课程页筛选区做了视觉升级，层级更清楚。
 
 ### Windows：安装版与免安装版都保留
-- 新增 **`luyu-windows-setup.exe`**：双击安装，自动放到当前用户目录，可选创建桌面快捷方式；不需要管理员权限。
-- 原来的 **`luyu-windows.zip`** 仍然提供，解压后双击 `luyu.exe` 即可，适合绿色便携使用。
-- Windows 窗口默认按屏幕工作区调整（最大 1280×820）并居中打开；程序标题修正为「旅语 Luyu」。
+- 新增 **`lvyu-windows-setup.exe`**：双击安装，自动放到当前用户目录，可选创建桌面快捷方式；不需要管理员权限。
+- 原来的 **`lvyu-windows.zip`** 仍然提供，解压后双击 `lvyu.exe` 即可，适合绿色便携使用。
+- Windows 窗口默认按屏幕工作区调整（最大 1280×820）并居中打开；程序标题修正为「旅语 Lvyu」。
 - 应用内「检查更新」在 Windows 上会优先打开安装包。
 
 ### 下载
-- Windows 安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe>
-- Windows 免安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip>
-- Android 安装包：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk>
-- 网页版：<https://tsi-k.github.io/luyu/>
+- Windows 安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows-setup.exe>
+- Windows 免安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows.zip>
+- Android 安装包：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-android.apk>
+- 网页版：<https://tsi-k.github.io/lvyu/>
 
 ## 小提醒
 - 本版本内容和音频规模不变：384 条板块内容 + 300 词词表、765 条示范音。

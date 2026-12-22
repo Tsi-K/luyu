@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.9.2
+# 旅语 Lvyu v0.9.2
 
 这一版修复 Windows 端两个实际交互问题，并把一级入口整理成「首页 / 课程 / 闯关 / 进度 / 我的」五个职责清晰的标签，配套新增 [功能地图与信息架构](INFORMATION_ARCHITECTURE.md)。
 
@@ -48,7 +48,7 @@
 
 ## 下载
 
-- Windows 安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe>
-- Windows 免安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip>
-- Android 安装包：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk>
-- 网页版：<https://tsi-k.github.io/luyu/>
+- Windows 安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows-setup.exe>
+- Windows 免安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows.zip>
+- Android 安装包：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-android.apk>
+- 网页版：<https://tsi-k.github.io/lvyu/>

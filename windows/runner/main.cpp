@@ -10,10 +10,10 @@
 
 namespace {
 
-constexpr wchar_t kWindowTitle[] = L"\u65C5\u8BED Luyu";
+constexpr wchar_t kWindowTitle[] = L"\u65C5\u8BED Lvyu";
 constexpr wchar_t kWindowClassName[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
 constexpr wchar_t kSingleInstanceMutex[] =
-    L"Local\\Luyu.Desktop.SingleInstance";
+    L"Local\\Lvyu.Desktop.SingleInstance";
 
 // 桌面上重复双击时不再启动第二个进程：把已经运行的窗口唤回前台即可。
 void FocusExistingWindow() {

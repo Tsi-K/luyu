@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.8.1
+# 旅语 Lvyu v0.8.1
 
 这是一版针对 0.8.0 真机反馈的修复与体验更新，重点解决 Android 更新与语音模型下载、Windows 示范音闪退、场景对话排版、主导航、分语言字体、评分可信度与跟读结果保留。
 
@@ -6,7 +6,7 @@
 
 - **应用内检查、下载并调起安装**：在「我的 → 检查更新」发现新版本后，不再只打开浏览器，而是直接在应用内流式下载 APK，显示百分比 / MB 与进度条，可取消；下载完成后先核对 `Content-Length` 与 GitHub Release 资产 SHA-256，再由原生层校验只接受应用缓存目录文件、包名一致、`versionCode` 严格更高、`versionName` 与发布版本一致、APK 签名证书与当前应用完全一致，然后通过 FileProvider 调起系统安装器。
 - **安装未知应用授权**：Android 8+ 未授权时会先打开系统授权页；回到应用后自动继续安装。
-- **可持续覆盖升级**：0.8.1+25 继续使用与 v0.1.3–v0.8.0 相同的 `Luyu App` 证书，可直接覆盖升级；v0.1.0–v0.1.2 曾使用不同的旧 debug 证书，无法覆盖，请先备份后卸载旧版再安装。CI 新增签名指纹校验防止误签。
+- **可持续覆盖升级**：0.8.1+25 继续使用与 v0.1.3–v0.8.0 相同的 `Lvyu App` 证书，可直接覆盖升级；v0.1.0–v0.1.2 曾使用不同的旧 debug 证书，无法覆盖，请先备份后卸载旧版再安装。CI 新增签名指纹校验防止误签。
 - **首次安装说明**：0.8.0 及更早版本还没有新版更新器，需要手动安装一次 0.8.1；从 0.8.1 起后续版本可在应用内直接下载更新。
 - **语音模型下载修复**：正式 APK 的主清单此前缺少 `INTERNET` 权限（仅调试清单有），导致 release 包无法联网下载离线识别模型；0.8.1 已补齐，并加固下载超时换源、重定向、HTTPS 约束、取消清理与并发控制。首次识别前仍需保持联网，在「设置 → 语音 → 离线识别模型」下载一次模型。
 
@@ -54,9 +54,9 @@
 
 ## 下载
 
-- Windows 安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe>
-- Windows 免安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip>
-- Android 安装包：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk>
-- 网页版：<https://tsi-k.github.io/luyu/>
+- Windows 安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows-setup.exe>
+- Windows 免安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows.zip>
+- Android 安装包：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-android.apk>
+- 网页版：<https://tsi-k.github.io/lvyu/>
 
 从 0.8.0 升级：Android 请先手动安装一次 0.8.1 APK（旧版尚无应用内更新器）；Windows 请安装 0.8.1 后确认听音播放与场景课气泡。

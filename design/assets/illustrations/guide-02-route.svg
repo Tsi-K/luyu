@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-labelledby="t d">
+  <title id="t">走路线：一张折起来的探索地图</title>
+  <desc id="d">暖砂底上一张展开的三折地图，虚线路径串起三个站点，终点有一颗星。</desc>
+  <rect width="240" height="180" rx="28" fill="#F1E3C9"/>
+  <circle cx="202" cy="34" r="20" fill="#F4C766"/>
+  <g transform="rotate(-4 120 96)">
+    <rect x="40" y="36" width="160" height="112" rx="18" fill="#FFF7E8" stroke="#0C6B64" stroke-width="4"/>
+    <path d="M93 38 V146 M147 38 V146" stroke="#E4D2B3" stroke-width="3"/>
+    <path d="M106 42 L136 142" stroke="#EADCC4" stroke-width="2" opacity="0.7"/>
+    <path d="M60 124 C80 120 78 84 102 84 C122 84 120 112 144 106 C162 101 162 70 181 58" fill="none" stroke="#B8553A" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="1 10"/>
+    <circle cx="60" cy="124" r="12" fill="#FFF7E8"/>
+    <circle cx="60" cy="124" r="7" fill="#0C6B64"/>
+    <circle cx="144" cy="106" r="12" fill="#FFF7E8"/>
+    <circle cx="144" cy="106" r="7" fill="#D99A2B"/>
+    <path d="M183 44 L187.4 54.6 L199 55.6 L190.2 63.2 L192.9 74.6 L183 68.6 L173.1 74.6 L175.8 63.2 L167 55.6 L178.6 54.6 Z" fill="#C1494B" stroke="#FFF7E8" stroke-width="2.6" stroke-linejoin="round"/>
+  </g>
+  <g stroke="#0C6B64" stroke-width="4" stroke-linecap="round" fill="none">
+    <path d="M27 44 H40"/><path d="M23 56 H40"/><path d="M29 68 H40"/>
+  </g>
+  <circle cx="206" cy="150" r="16" fill="none" stroke="#B8553A" stroke-width="3.5" opacity="0.75"/>
+  <path d="M206 143 L208.6 148.4 L214 149 L210 152.9 L211.2 158.4 L206 155.5 L200.8 158.4 L202 152.9 L198 149 L203.4 148.4 Z" fill="#B8553A"/>
+</svg>

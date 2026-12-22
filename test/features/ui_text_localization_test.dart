@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/design/app_theme.dart';
-import 'package:luyu/design/widgets/app_dialog.dart';
-import 'package:luyu/design/widgets/character_avatar.dart';
-import 'package:luyu/features/academy/academy_l10n.dart';
-import 'package:luyu/features/academy/academy_models.dart';
-import 'package:luyu/features/academy/foundation_catalog.dart';
-import 'package:luyu/features/academy/foundation_l10n.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/design/app_theme.dart';
+import 'package:lvyu/design/widgets/app_dialog.dart';
+import 'package:lvyu/design/widgets/character_avatar.dart';
+import 'package:lvyu/features/academy/academy_l10n.dart';
+import 'package:lvyu/features/academy/academy_models.dart';
+import 'package:lvyu/features/academy/foundation_catalog.dart';
+import 'package:lvyu/features/academy/foundation_l10n.dart';
 
 void main() {
   test('徽章与基础训练营三语映射保留中文原文：未知步骤回退，标题与目标可分语言', () {

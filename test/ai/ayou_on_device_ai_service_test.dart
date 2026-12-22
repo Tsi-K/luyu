@@ -1,16 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/ai/ayou_cancel_token.dart';
-import 'package:luyu/ai/ayou_chat_models.dart';
-import 'package:luyu/ai/ayou_generation.dart';
-import 'package:luyu/ai/ayou_local_ai_engine.dart';
-import 'package:luyu/ai/ayou_model_store.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/json_store.dart';
-import 'package:luyu/features/assistant/ayou_ai_service.dart';
-import 'package:luyu/features/assistant/ayou_assistant_models.dart';
-import 'package:luyu/features/assistant/ayou_on_device_ai_service.dart';
+import 'package:lvyu/ai/ayou_cancel_token.dart';
+import 'package:lvyu/ai/ayou_chat_models.dart';
+import 'package:lvyu/ai/ayou_generation.dart';
+import 'package:lvyu/ai/ayou_local_ai_engine.dart';
+import 'package:lvyu/ai/ayou_model_store.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/json_store.dart';
+import 'package:lvyu/features/assistant/ayou_ai_service.dart';
+import 'package:lvyu/features/assistant/ayou_assistant_models.dart';
+import 'package:lvyu/features/assistant/ayou_on_device_ai_service.dart';
 
 class _Store implements AyouModelStore {
   String? installedPath;

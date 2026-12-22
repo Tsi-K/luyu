@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/audio/asr/asr_models.dart';
-import 'package:luyu/audio/audio_fake.dart';
-import 'package:luyu/audio/audio_scope.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/design/widgets/asr_model_reminder.dart';
-import 'package:luyu/features/practice/widgets/practice_recorder.dart';
-import 'package:luyu/features/settings/asr_models_page.dart';
-import 'package:luyu/features/settings/asr_model_panel.dart';
+import 'package:lvyu/audio/asr/asr_models.dart';
+import 'package:lvyu/audio/audio_fake.dart';
+import 'package:lvyu/audio/audio_scope.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/design/widgets/asr_model_reminder.dart';
+import 'package:lvyu/features/practice/widgets/practice_recorder.dart';
+import 'package:lvyu/features/settings/asr_models_page.dart';
+import 'package:lvyu/features/settings/asr_model_panel.dart';
 
 void main() {
   late SettingsController settings;

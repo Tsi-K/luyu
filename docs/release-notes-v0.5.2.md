@@ -1,4 +1,4 @@
-## 旅语 Luyu v0.5.2 — 时长估算、字号、识别配置与情景配图
+## 旅语 Lvyu v0.5.2 — 时长估算、字号、识别配置与情景配图
 
 ### 本版亮点
 - **参考时长修正**：随机问答、讲解练习、行程规划统一按「约 2.2 字/秒 + 题型保底（10 / 45 / 90 秒）」估算，列表与详情显示一致；不会再出现第一题只给 2 秒、列表全是 45 秒的情况。
@@ -13,6 +13,6 @@
 - **iOS / macOS**：需要系统听写服务与授权。
 
 ### 下载
-- Android APK / Web 离线包 / Windows 启动包：见本次 Release 附件（`luyu-android.apk`、`luyu-web.zip`、`luyu-windows.zip`）。
-- 浏览器试用：https://tsi-k.github.io/luyu/
+- Android APK / Web 离线包 / Windows 启动包：见本次 Release 附件（`lvyu-android.apk`、`lvyu-web.zip`、`lvyu-windows.zip`）。
+- 浏览器试用：https://tsi-k.github.io/lvyu/
 - 完整变更见 `CHANGELOG.md`。

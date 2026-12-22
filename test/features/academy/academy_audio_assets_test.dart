@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/features/academy/academy_catalog.dart';
-import 'package:luyu/features/academy/academy_models.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/features/academy/academy_catalog.dart';
+import 'package:lvyu/features/academy/academy_models.dart';
 
 /// 听辨门（ttsText）与语音挑战（speaking.targetZh）都必须有随包神经语音，
 /// 不能依赖系统 TTS；资源缺失时才会走页面里的兜底分支。

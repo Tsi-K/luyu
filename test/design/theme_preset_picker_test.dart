@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/design/app_theme.dart';
-import 'package:luyu/design/widgets/theme_preset_picker.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/design/app_theme.dart';
+import 'package:lvyu/design/widgets/theme_preset_picker.dart';
 
 void main() {
   testWidgets('点主题卡片切换配色并回调', (WidgetTester tester) async {
@@ -28,7 +28,7 @@ void main() {
       ),
     );
 
-    expect(find.text('海岸绿松'), findsOneWidget);
+    expect(find.text('南洋手帖'), findsOneWidget);
     expect(find.text('暖砂陶土'), findsOneWidget);
     expect(find.text('槟城靛蓝'), findsOneWidget);
     expect(find.text('扶桑玫红'), findsOneWidget);

@@ -97,7 +97,7 @@
     {
       "id": "exp.phone", "title": {"zh": "电话沟通", "en": "Phone calls", "ms": "Panggilan telefon"}, "level": "A2", "audience": "general",
       "items": [
-        {"zh": "您好，这里是旅语服务中心。", "en": "Hello, this is the Luyu Service Centre.", "ms": "Helo, ini Pusat Perkhidmatan Luyu."},
+        {"zh": "您好，这里是旅语服务中心。", "en": "Hello, this is the Lvyu Service Centre.", "ms": "Helo, ini Pusat Perkhidmatan Lvyu."},
         {"zh": "请问有什么可以帮您？", "en": "How may I help you?", "ms": "Ada apa yang boleh saya bantu?"},
         {"zh": "麻烦您稍等，我帮您转接。", "en": "One moment please; I will transfer your call.", "ms": "Tunggu sebentar; saya sambungkan panggilan anda."},
         {"zh": "对不起，这边信号不太好，请您再说一遍。", "en": "Sorry, the signal is poor; could you say that again?", "ms": "Maaf, isyarat kurang baik; boleh ulang sekali lagi?"},

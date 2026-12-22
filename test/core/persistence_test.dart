@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/core/json_store.dart';
-import 'package:luyu/data/models.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/core/json_store.dart';
+import 'package:lvyu/data/models.dart';
 
 /// 持久化：控制器把状态写进 JsonStore，新建的控制器能原样读回来。
 void main() {

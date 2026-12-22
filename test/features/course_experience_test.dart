@@ -3,19 +3,19 @@ import 'dart:io';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/app.dart';
-import 'package:luyu/content/content_models.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/content/content_schema.dart';
-import 'package:luyu/content/content_scope.dart';
-import 'package:luyu/content/content_taxonomy.dart';
-import 'package:luyu/design/widgets/app_hover_scale.dart';
-import 'package:luyu/design/widgets/app_side_rail.dart';
-import 'package:luyu/design/widgets/content_audience_tag.dart';
-import 'package:luyu/features/board/board_page.dart';
-import 'package:luyu/features/courses/courses_page.dart';
-import 'package:luyu/features/courses/scenario_browser_page.dart';
-import 'package:luyu/features/home/home_page.dart';
+import 'package:lvyu/app.dart';
+import 'package:lvyu/content/content_models.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/content/content_schema.dart';
+import 'package:lvyu/content/content_scope.dart';
+import 'package:lvyu/content/content_taxonomy.dart';
+import 'package:lvyu/design/widgets/app_hover_scale.dart';
+import 'package:lvyu/design/widgets/app_side_rail.dart';
+import 'package:lvyu/design/widgets/content_audience_tag.dart';
+import 'package:lvyu/features/board/board_page.dart';
+import 'package:lvyu/features/courses/courses_page.dart';
+import 'package:lvyu/features/courses/scenario_browser_page.dart';
+import 'package:lvyu/features/home/home_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _account =
@@ -27,14 +27,15 @@ Future<BuildContext> _pumpCourses(
   Size size = const Size(1280, 1000),
 }) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
-    'luyu.account.v1': _account,
-    'luyu.onboarded.v1': true,
+    'lvyu.account.v1': _account,
+    'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
   });
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    LuyuApp(
+    LvyuApp(
       askProfile: false,
       repository: ContentRepository(
         loader: (String path) async => File(path).readAsStringSync(),

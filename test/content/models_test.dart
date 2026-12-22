@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/content/content_models.dart';
-import 'package:luyu/content/content_schema.dart';
+import 'package:lvyu/content/content_models.dart';
+import 'package:lvyu/content/content_schema.dart';
 
 import '../support/harness.dart';
 

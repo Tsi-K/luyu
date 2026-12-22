@@ -19,6 +19,6 @@
 - 61 条英/马译文与 14 条参考答案还等人工确认，界面会自动收起未翻译行。
 
 ## 安装
-- Web：https://tsi-k.github.io/luyu/
+- Web：https://tsi-k.github.io/lvyu/
 - Android：下载下方 `app-release.apk`
-- Windows：下载 `luyu-windows-v0.1.2.zip` 解压运行 `luyu.exe`
+- Windows：下载 `lvyu-windows-v0.1.2.zip` 解压运行 `lvyu.exe`

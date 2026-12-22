@@ -1,9 +1,9 @@
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
-#define AppName "旅语 Luyu"
-#define AppPublisher "Luyu"
-#define AppExeName "luyu.exe"
+#define AppName "旅语 Lvyu"
+#define AppPublisher "Lvyu"
+#define AppExeName "lvyu.exe"
 
 [Setup]
 AppId={{C8F1C52A-9C9A-4B7B-9D75-BE4E4E88F001}
@@ -11,7 +11,7 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher={#AppPublisher}
-DefaultDirName={autopf}\Luyu
+DefaultDirName={autopf}\Lvyu
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
@@ -23,7 +23,7 @@ PrivilegesRequiredOverridesAllowed=dialog
 CloseApplications=yes
 RestartApplications=yes
 OutputDir=..\..\dist
-OutputBaseFilename=luyu-windows-setup
+OutputBaseFilename=lvyu-windows-setup
 SetupIconFile=..\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\{#AppExeName}
 Compression=lzma2/ultra64

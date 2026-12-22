@@ -581,8 +581,8 @@ class _RolePlayResult extends StatelessWidget {
     final String header = academyText(
       context,
       '【旅语 · 游客来了话术卡】',
-      en: '[Luyu · Visitors are here phrase card]',
-      ms: '[Luyu · Kad frasa Tetamu tiba]',
+      en: '[Lvyu · Visitors are here phrase card]',
+      ms: '[Lvyu · Kad frasa Tetamu tiba]',
     );
     final String text =
         '$header\n$title ($scene · $touristType · $incident)\n${mission.phraseCard.map((String s) => '· $s').join('\n')}';

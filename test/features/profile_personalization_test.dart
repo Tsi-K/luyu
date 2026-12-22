@@ -2,23 +2,23 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/app.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/features/assistant/ayou_assistant_scope.dart';
-import 'package:luyu/features/assistant/ayou_assistant_controller.dart';
-import 'package:luyu/features/home/home_page.dart';
-import 'package:luyu/features/profile/account_sheet.dart';
-import 'package:luyu/features/profile/profile_avatar.dart';
-import 'package:luyu/features/profile/profile_page.dart';
+import 'package:lvyu/app.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/features/assistant/ayou_assistant_scope.dart';
+import 'package:lvyu/features/assistant/ayou_assistant_controller.dart';
+import 'package:lvyu/features/home/home_page.dart';
+import 'package:lvyu/features/profile/account_sheet.dart';
+import 'package:lvyu/features/profile/profile_avatar.dart';
+import 'package:lvyu/features/profile/profile_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _legacyAccount =
     '{"name":"阿明","city":"吉隆坡","level":"A1","roleId":"guide",'
     '"createdAt":"2026-01-01T00:00:00.000"}';
 
-Widget _app() => LuyuApp(
+Widget _app() => LvyuApp(
       askProfile: false,
       repository: ContentRepository(
         loader: (String path) async => File(path).readAsStringSync(),
@@ -32,8 +32,9 @@ Future<void> _pumpApp(
 }) async {
   if (seed) {
     SharedPreferences.setMockInitialValues(<String, Object>{
-      'luyu.account.v1': _legacyAccount,
-      'luyu.onboarded.v1': true,
+      'lvyu.account.v1': _legacyAccount,
+      'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
     });
   }
   tester.view.devicePixelRatio = 1;
@@ -172,7 +173,7 @@ void main() {
 
     // 本地档案已写入新增字段。
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final String raw = prefs.getString('luyu.account.v1') ?? '';
+    final String raw = prefs.getString('lvyu.account.v1') ?? '';
     expect(raw, contains('"avatarId":"coffee"'));
     expect(raw, contains('每天开口，服务更从容'));
     expect(scope.settings.dailyGoalMinutes, 20);

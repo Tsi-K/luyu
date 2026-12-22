@@ -5,12 +5,12 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:luyu/core/app_update_controller.dart';
-import 'package:luyu/core/update_checker.dart';
-import 'package:luyu/core/windows_update_bridge.dart';
+import 'package:lvyu/core/app_update_controller.dart';
+import 'package:lvyu/core/update_checker.dart';
+import 'package:lvyu/core/windows_update_bridge.dart';
 
 /// Windows 应用内更新控制器：与 Android 共用流式下载/取消/校验，
-/// 但只接受官方 Release 的 luyu-windows-setup.exe + SHA-256，并交给 Windows 安装桥。
+/// 但只接受官方 Release 的 lvyu-windows-setup.exe + SHA-256，并交给 Windows 安装桥。
 
 class _FakeClient extends http.BaseClient {
   _FakeClient(this.onSend);
@@ -50,7 +50,7 @@ class _FakeWindowsBridge implements WindowsInstallerBridge {
 }
 
 const String _trustedUrl =
-    'https://github.com/Tsi-K/luyu/releases/download/v0.8.3/luyu-windows-setup.exe';
+    'https://github.com/Tsi-K/lvyu/releases/download/v0.8.3/lvyu-windows-setup.exe';
 
 ReleaseInfo _windowsRelease({
   String tag = 'v0.8.3',
@@ -61,20 +61,20 @@ ReleaseInfo _windowsRelease({
   final Map<String, String> assets = <String, String>{};
   if (withInstaller) {
     // 故意先放免安装 zip：应用内更新必须只选安装器，不能被 zip 截胡。
-    assets['luyu-windows.zip'] =
-        'https://github.com/Tsi-K/luyu/releases/download/$tag/luyu-windows.zip';
-    assets['luyu-windows-setup.exe'] = url;
+    assets['lvyu-windows.zip'] =
+        'https://github.com/Tsi-K/lvyu/releases/download/$tag/lvyu-windows.zip';
+    assets['lvyu-windows-setup.exe'] = url;
   } else {
-    assets['luyu-windows.zip'] =
-        'https://github.com/Tsi-K/luyu/releases/download/$tag/luyu-windows.zip';
+    assets['lvyu-windows.zip'] =
+        'https://github.com/Tsi-K/lvyu/releases/download/$tag/lvyu-windows.zip';
   }
   return ReleaseInfo(
     tag: tag,
-    pageUrl: 'https://github.com/Tsi-K/luyu/releases/tag/$tag',
+    pageUrl: 'https://github.com/Tsi-K/lvyu/releases/tag/$tag',
     notes: 'Windows 应用内更新',
     assets: assets,
     digests: withInstaller && sha256Hex != null
-        ? <String, String>{'luyu-windows-setup.exe': sha256Hex}
+        ? <String, String>{'lvyu-windows-setup.exe': sha256Hex}
         : const <String, String>{},
   );
 }
@@ -99,7 +99,7 @@ _FakeClient _responseClient(
 File _installerFile(Directory temp) {
   return File(
     '${temp.path}${Platform.pathSeparator}updates'
-    '${Platform.pathSeparator}luyu-windows-setup.exe',
+    '${Platform.pathSeparator}lvyu-windows-setup.exe',
   );
 }
 
@@ -125,7 +125,7 @@ void main() {
   late Directory temp;
 
   setUp(() async {
-    temp = await Directory.systemTemp.createTemp('luyu_win_update_');
+    temp = await Directory.systemTemp.createTemp('lvyu_win_update_');
   });
 
   tearDown(() async {
@@ -199,7 +199,7 @@ void main() {
           .map(
               (FileSystemEntity e) => e.path.split(Platform.pathSeparator).last)
           .toList(),
-      <String>['luyu-windows-setup.exe'],
+      <String>['lvyu-windows-setup.exe'],
       reason: '成功后只保留完整安装包，不应残留 .part',
     );
     expect(controller.state.phase, AppUpdatePhase.installPrompted);
@@ -249,16 +249,16 @@ void main() {
       ),
       'other repository': _windowsRelease(
         sha256Hex: digest,
-        url: _trustedUrl.replaceFirst('/Tsi-K/luyu/', '/attacker/luyu/'),
+        url: _trustedUrl.replaceFirst('/Tsi-K/lvyu/', '/attacker/lvyu/'),
       ),
       'non-release path': _windowsRelease(
         sha256Hex: digest,
-        url: 'https://github.com/Tsi-K/luyu/raw/main/luyu-windows-setup.exe',
+        url: 'https://github.com/Tsi-K/lvyu/raw/main/lvyu-windows-setup.exe',
       ),
       'other asset name': _windowsRelease(
         sha256Hex: digest,
         url: _trustedUrl.replaceFirst(
-            'luyu-windows-setup.exe', 'other-setup.exe'),
+            'lvyu-windows-setup.exe', 'other-setup.exe'),
       ),
       'credentials in url': _windowsRelease(
         sha256Hex: digest,
@@ -499,7 +499,7 @@ void main() {
     );
     final ReleaseInfo info = _windowsRelease(withInstaller: false);
     expect(
-        info.downloadFor(UpdatePlatform.windows), contains('luyu-windows.zip'));
+        info.downloadFor(UpdatePlatform.windows), contains('lvyu-windows.zip'));
     expect(info.windowsInstallerUrl, isNull);
     await controller.downloadAndInstall(info);
     expect(controller.state.phase, AppUpdatePhase.failed);

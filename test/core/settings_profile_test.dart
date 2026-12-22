@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/core/json_store.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/core/json_store.dart';
 
 /// 引导页的三项选择要真正落到本机设置里，首页才能据此调整推荐与目标。
 void main() {

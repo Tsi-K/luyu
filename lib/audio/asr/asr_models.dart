@@ -65,7 +65,7 @@ class AsrModelSpec {
 
   /// 所有可用的下载地址（按优先级排列：镜像优先，官方源兜底）。
   ///
-  /// 可用 `--dart-define=LUYU_ASR_MIRROR=https://your.mirror` 指定自建镜像，
+  /// 可用 `--dart-define=LVYU_ASR_MIRROR=https://your.mirror` 指定自建镜像，
   /// 它会被排在最前面；镜像目录结构需与 Hugging Face 仓库兼容。
   List<String> downloadUrls(AsrModelFile file) {
     return <String>[
@@ -79,7 +79,7 @@ class AsrModelSpec {
 }
 
 /// 自建镜像覆盖项（编译期注入）；为空表示未配置。
-const String _mirrorOverride = String.fromEnvironment('LUYU_ASR_MIRROR');
+const String _mirrorOverride = String.fromEnvironment('LVYU_ASR_MIRROR');
 
 /// 下载主机顺序：自建镜像（如有）→ hf-mirror 镜像 → Hugging Face 官方源。
 ///

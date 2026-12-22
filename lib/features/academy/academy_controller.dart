@@ -10,12 +10,12 @@ import 'academy_models.dart';
 ///
 /// 一个控制器管完：关卡星级与解锁、连续学习、每日任务、错题与间隔复习、
 /// 情景角色扮演成绩、文化桥与启蒙营进度、阿游桌宠位置。所有字段可 JSON
-/// 往返，存档键 `luyu.academy.v1`；旧版交班台档案 `luyu.shifts.v1` 不动。
+/// 往返，存档键 `lvyu.academy.v1`；旧版交班台档案 `lvyu.shifts.v1` 不动。
 class AcademyController extends ChangeNotifier {
   AcademyController({
     JsonStore? store,
     DateTime Function()? clock,
-  })  : _store = store ?? const PrefsJsonStore('luyu.academy.v1'),
+  })  : _store = store ?? const PrefsJsonStore('lvyu.academy.v1'),
         _clock = clock ?? DateTime.now;
 
   final JsonStore _store;

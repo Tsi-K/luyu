@@ -5,11 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/core/update_checker.dart';
-import 'package:luyu/design/app_theme.dart';
-import 'package:luyu/features/profile/update_dialog.dart';
-import 'package:luyu/features/profile/whats_new_dialog.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/core/update_checker.dart';
+import 'package:lvyu/design/app_theme.dart';
+import 'package:lvyu/features/profile/update_dialog.dart';
+import 'package:lvyu/features/profile/whats_new_dialog.dart';
 
 class _BytesBundle extends CachingAssetBundle {
   _BytesBundle(this.bytes);
@@ -66,7 +66,7 @@ void main() {
       client: MockClient((http.Request request) async {
         final List<int> bytes = utf8.encode(jsonEncode(<String, Object?>{
           'tag_name': 'v0.9.7',
-          'html_url': 'https://github.com/Tsi-K/luyu/releases/tag/v0.9.7',
+          'html_url': 'https://github.com/Tsi-K/lvyu/releases/tag/v0.9.7',
           'body': body,
           'assets': <Object?>[],
         }));
@@ -132,7 +132,7 @@ void main() {
       ),
       findsWidgets,
     );
-    expect(find.textContaining('当前版本 v0.9.7'), findsOneWidget);
+    expect(find.textContaining('v0.9.7 · 完整更新说明'), findsOneWidget);
     expect(_allText(tester), contains('条目 1'));
     expect(_allText(tester), isNot(contains('\uFFFD')));
     expect(_allText(tester), isNot(contains('**')));
@@ -217,7 +217,7 @@ Long English update details with **bold** text.
         return http.Response.bytes(
           utf8.encode(jsonEncode(<String, Object?>{
             'tag_name': 'v0.9.7',
-            'html_url': 'https://github.com/Tsi-K/luyu/releases/tag/v0.9.7',
+            'html_url': 'https://github.com/Tsi-K/lvyu/releases/tag/v0.9.7',
             'body': body,
             'assets': <Object?>[],
           })),
@@ -263,7 +263,7 @@ Long English update details with **bold** text.
         builder: (BuildContext context) => TextButton(
           onPressed: () => showDialog<void>(
             context: context,
-            builder: (_) => const WhatsNewDialog(displayVersion: '0.9.7'),
+            builder: (_) => const WhatsNewDialog(),
           ),
           child: const Text('内置更新'),
         ),
@@ -275,8 +275,10 @@ Long English update details with **bold** text.
         find.byKey(const ValueKey<String>('update.whatsNewScroll'));
     expect(scroll, findsOneWidget);
     final String visible = _allText(tester);
-    expect(visible, contains('旅语 Luyu v0.9.7'));
-    expect(visible, contains('全界面三语审计'));
+    expect(visible, contains('旅语 Lvyu v0.9.8'));
+    expect(visible, contains('后台更新'));
+    expect(visible, contains('四步会客'));
+    expect(find.textContaining('v0.9.8'), findsWidgets);
     // 只需要读到开头与内置提示；不可出现错误页或替换字符。
     expect(find.byKey(const ValueKey<String>('update.whatsNewRetry')),
         findsNothing);

@@ -4,15 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/core/update_checker.dart';
-import 'package:luyu/design/app_theme.dart';
-import 'package:luyu/features/profile/release_notes_view.dart';
-import 'package:luyu/features/profile/update_dialog.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/core/update_checker.dart';
+import 'package:lvyu/design/app_theme.dart';
+import 'package:lvyu/features/profile/release_notes_view.dart';
+import 'package:lvyu/features/profile/update_dialog.dart';
 
 const String _trilingual = '''
-# Luyu (旅语) v9.9.9
+# Lvyu (旅语) v9.9.9
 
 **Language / 语言 / Bahasa:** [English](#english) · [简体中文](#zh) · [Bahasa Melayu](#ms)
 
@@ -79,7 +79,7 @@ Future<void> _openDialog(
       return http.Response(
         jsonEncode(<String, Object?>{
           'tag_name': 'v9.9.9',
-          'html_url': 'https://github.com/Tsi-K/luyu/releases/tag/v9.9.9',
+          'html_url': 'https://github.com/Tsi-K/lvyu/releases/tag/v9.9.9',
           'body': body,
           'assets': <Object?>[],
         }),

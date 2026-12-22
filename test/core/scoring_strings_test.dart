@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/strings.dart';
+import 'package:lvyu/core/strings.dart';
 
 void main() {
   const List<String> scoringKeys = <String>[

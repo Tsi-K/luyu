@@ -48,7 +48,7 @@
 >
 > **当前状态（演示版已生成）**：765 条全部由 Edge TTS 合成，共约 15 MB，脚本 `tools/tts_build.py`：
 > 表达/问句用 `zh-CN-XiaoxiaoNeural`（女声，-10%），答句/讲解用 `zh-CN-YunxiNeural`（男声）。
-> 详情页已接「点句子即播」，Web 端走 `luyu_audio.js` 的 `Audio`，缺条目回落浏览器 TTS。
+> 详情页已接「点句子即播」，Web 端走 `lvyu_audio.js` 的 `Audio`，缺条目回落浏览器 TTS。
 > 这版音质只够内测演示——正式发布前请按上表替换为真人 / Azure 神经音（脚本 `--provider azure` 可直连），
 > 换音后跑 `python tools/tts_build.py --force && python tools/content_build.py` 即可。
 

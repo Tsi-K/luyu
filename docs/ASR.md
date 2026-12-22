@@ -46,7 +46,7 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| `lib/audio/asr/asr_models.dart` | 模型清单：仓库、文件、字节数、SHA-256、下载主机顺序、`LUYU_ASR_MIRROR` 覆盖 |
+| `lib/audio/asr/asr_models.dart` | 模型清单：仓库、文件、字节数、SHA-256、下载主机顺序、`LVYU_ASR_MIRROR` 覆盖 |
 | `lib/audio/asr/asr_status.dart` | `AsrPhase` / `AsrFailureKind` / `AsrStatus` / `AsrException` |
 | `lib/audio/asr/asr_audio.dart` | WAV 解码、静音裁剪、能量谷分窗、文本规范与拼接（纯 Dart，可单测） |
 | `lib/audio/asr/asr_model_store.dart` | 存储端口 `AsrModelStore` 与 `AsrInstalledModel`，按平台条件导出 |
@@ -93,7 +93,7 @@
 每个文件按以下顺序尝试，前一个失败（网络错误、超时、HTTP 非 200、大小或摘要不符）
 自动换下一个：
 
-1. `--dart-define=LUYU_ASR_MIRROR=https://your.mirror` 指定的自建镜像（可选，最优先）
+1. `--dart-define=LVYU_ASR_MIRROR=https://your.mirror` 指定的自建镜像（可选，最优先）
 2. `https://hf-mirror.com/<repo>/resolve/main/<file>`（国内镜像）
 3. `https://huggingface.co/<repo>/resolve/main/<file>`（官方源兜底）
 
@@ -103,13 +103,13 @@
 而更早的独立探针中 hf-mirror 带 CORS 成功返回过。也就是说 **hf-mirror 的浏览器跨域
 行为在本机不稳定，官方源兜底本次实际承担了下载**；SenseVoice 另一次下载走
 hf-mirror 仅约 14 s 完成。面向中国大陆用户时 hf-mirror 是否稳定可用仍是一个需要
-上线后观察的外部依赖；必要时用 `LUYU_ASR_MIRROR` 指向自己可控、带 CORS 的镜像。
+上线后观察的外部依赖；必要时用 `LVYU_ASR_MIRROR` 指向自己可控、带 CORS 的镜像。
 用 `http` 包（浏览器 fetch）发起 GET，不带 Range 等会触发预检的请求头。
 
 ### 4.3 原生端（Windows / Android / iOS / macOS / Linux）
 
 - 目录：`getApplicationSupportDirectory()/asr_models/<modelId>/`
-  （Windows 通常为 `%APPDATA%\Luyu\Luyu\asr_models\...`，由 path_provider 决定；
+  （Windows 通常为 `%APPDATA%\Lvyu\Lvyu\asr_models\...`，由 path_provider 决定；
   写到用户可写的数据目录，不写安装目录）。
 - **Android 权限（0.8.1 修复）**：正式包只合并 `android/app/src/main/AndroidManifest.xml`，
   此前 `INTERNET` 只写在 debug / profile 清单里，导致 release 包点下载必然网络失败。
@@ -117,7 +117,7 @@ hf-mirror 仅约 14 s 完成。面向中国大陆用户时 hf-mirror 是否稳�
   不需要外部存储权限。`test/audio/android_manifest_permissions_test.dart` 静态守住该前提。
 - **TLS / 明文策略**：内置下载源全部为 HTTPS；`IoAsrModelStore` 拒绝非本机回环的
   `http://` 下载源并给出明确原因（Android 9+ 默认禁止明文流量，未开启全局
-  `usesCleartextTraffic`）。自建镜像 `LUYU_ASR_MIRROR` 必须是 HTTPS；
+  `usesCleartextTraffic`）。自建镜像 `LVYU_ASR_MIRROR` 必须是 HTTPS；
   仅 `localhost` / `127.0.0.1` / `::1` 允许 HTTP（供本地测试服务器）。
 - **超时、重定向与错误分类**：等待响应头 30 s、数据块间静默 45 s 超时后换下一个源；
   自动跟随最多 5 次重定向（hf-mirror 的 307 → resolve-cache 已验证）；网络错误 /
@@ -152,7 +152,7 @@ hf-mirror 仅约 14 s 完成。面向中国大陆用户时 hf-mirror 是否稳�
 
 - 浏览器不能直接写宿主磁盘：`WebAsrModelStore` 用 `http` 流式下载到内存并边下边算
   SHA-256，校验通过后保存在本次会话的 map 中；`asr_runtime_web.dart` 再把它写入
-  sherpa-onnx WASM 的 MEMFS（`/luyu_asr/<modelId>/<file>`）。
+  sherpa-onnx WASM 的 MEMFS（`/lvyu_asr/<modelId>/<file>`）。
 - 刷新页面后模型需要重新载入（Paraformer 实测要再下载约 90 s）；同一标签页内切换
   已下载的模型不会重复下载。**没有做 IndexedDB / Cache Storage 持久化**，这是后续
   最值得补的 Web 体验优化。
@@ -178,7 +178,7 @@ hf-mirror 仅约 14 s 完成。面向中国大陆用户时 hf-mirror 是否稳�
 
 `AsrStatus { phase, modelId, progress, failure, detail }` 通过
 `ValueListenable<AsrStatus>` 暴露；`detail` 只放错误类型 / 消息（不含音频或文字），
-用于调试（加载失败时 `debugPrint('[luyu-asr] load failed …')`）。
+用于调试（加载失败时 `debugPrint('[lvyu-asr] load failed …')`）。
 
 | 场景 | 状态 / 失败类型 | 界面表现 |
 | --- | --- | --- |
@@ -384,7 +384,7 @@ Flutter 3.50.1 / Dart 3.14.0；Chrome 159.0.8154.108（headless）；Python 3.12
    Cache Storage / IndexedDB 缓存校验后的模型，或在移动 Web 默认只推荐 Paraformer。
 3. **hf-mirror CORS 不稳定**：见 4.2。官方源在本机 Chrome 可达是本次下载成功的
    关键；若目标网络两者都不通，用户会看到「模型下载失败」并保留录音回放自评。
-   可配置 `LUYU_ASR_MIRROR` 自建镜像，或后续增加更多经校验的镜像。
+   可配置 `LVYU_ASR_MIRROR` 自建镜像，或后续增加更多经校验的镜像。
 4. **没有原生流式部分结果**：说话过程中不逐字上屏；仅长录音（>14 s）转写期间逐窗
    部分回填，短句只有一次终稿。要实时逐字需换 streaming 模型并补 Web 端在线
    recognizer 绑定（官方 Dart Web 绑定目前是 stub）。
@@ -413,7 +413,7 @@ Flutter 3.50.1 / Dart 3.14.0；Chrome 159.0.8154.108（headless）；Python 3.12
   `flutter test test/audio/ test/features/practice/practice_recorder_offline_test.dart
   test/features/follow_read/follow_read_clip_asr_test.dart
   test/features/follow_read/follow_read_bar_test.dart`
-- 换镜像：`flutter build web --release --dart-define=LUYU_ASR_MIRROR=https://…`
+- 换镜像：`flutter build web --release --dart-define=LVYU_ASR_MIRROR=https://…`
   （镜像目录结构需为 `<host>/<namespace>/<repo>/resolve/<revision>/<file>`）。
 - 新增模型：在 `asr_models.dart` 的 `asrModelCatalog` 增加带字节数与 SHA-256 的
   `AsrModelSpec`；界面文案键按家族在 `asr_model_panel.dart` 的映射里补上，并更新

@@ -16,7 +16,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:luyu/ai/llama_cpp_ffi.dart';
+import 'package:lvyu/ai/llama_cpp_ffi.dart';
 
 Future<void> main(List<String> args) async {
   if (args.length < 2) {

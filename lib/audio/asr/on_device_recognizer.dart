@@ -30,7 +30,7 @@ class OnDeviceRecognizer implements ClipRecognizer {
     String? initialModelId,
   })  : _store = store ?? createAsrModelStore(),
         _engine = engine ?? SherpaAsrEngine(),
-        _configStore = configStore ?? const PrefsJsonStore('luyu.asr.v1'),
+        _configStore = configStore ?? const PrefsJsonStore('lvyu.asr.v1'),
         _selectedModelId = initialModelId ?? defaultAsrModelId,
         _status = ValueNotifier<AsrStatus>(
           AsrStatus(modelId: initialModelId ?? defaultAsrModelId),
@@ -469,7 +469,7 @@ class OnDeviceRecognizer implements ClipRecognizer {
       return true;
     } on AsrException catch (e) {
       // 仅记录错误类型与引擎消息，不记录音频或识别文本。
-      debugPrint('[luyu-asr] load failed (${e.kind.name}): ${e.message}');
+      debugPrint('[lvyu-asr] load failed (${e.kind.name}): ${e.message}');
       if (!_disposed && _selectedModelId == spec.id) {
         _setStatus(AsrStatus(
           modelId: spec.id,
@@ -481,7 +481,7 @@ class OnDeviceRecognizer implements ClipRecognizer {
       }
       return false;
     } on Object catch (e) {
-      debugPrint('[luyu-asr] load failed: ${_short(e)}');
+      debugPrint('[lvyu-asr] load failed: ${_short(e)}');
       if (!_disposed && _selectedModelId == spec.id) {
         _setStatus(AsrStatus(
             modelId: spec.id,

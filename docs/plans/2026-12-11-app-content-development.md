@@ -1,4 +1,4 @@
-# 旅语 Luyu · 新内容落地开发计划
+# 旅语 Lvyu · 新内容落地开发计划
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
@@ -217,7 +217,7 @@ flutter devices
 
 - 定义三个端口：`SpeechPlayer`（示范音）、`RecorderPort`（录音/回放）、`PermissionGate`。业务代码只依赖端口，`flutter test` 注入 `FakeAudioPort`，测试确定性 100%。
 - Web 实现放 `app-dev/lib/audio/platform/audio_web.dart`，通过条件导入 `if (dart.library.js_interop)` 切换；VM 上自动落到 `audio_stub.dart`，所以 `flutter test` 不会因为 `dart:js_interop` 编译失败。
-- 真正碰浏览器的只有 `app-dev/web/luyu_audio.js`（MediaRecorder + `URL.createObjectURL` + `speechSynthesis`），Dart 侧只做一层薄封装。
+- 真正碰浏览器的只有 `app-dev/web/lvyu_audio.js`（MediaRecorder + `URL.createObjectURL` + `speechSynthesis`），Dart 侧只做一层薄封装。
 - **迁移触发条件**（写进 README，免得以后忘）：① 拿到 Android SDK 或 Mac + Xcode；② 需要把录音存到本地文件（Web 只能存 IndexedDB/内存）；③ 需要离线 TTS。满足任一条，就把 `audio_web.dart` 换成 `record`/`just_audio` 适配器 —— 页面代码零改动。
 - 示范音的诚实说明：`speechSynthesis` 的 `zh-CN` 音色在 Windows Chrome 上可用，但**达不到对外汉语教学的播音级要求**，只能当「素材到位前的占位」。UI 上要标注「示范音（临时）」，避免被当成成品验收。
 
@@ -234,7 +234,7 @@ flutter devices
 04_作业文档/APP内容开发.docx        ← 只读语料，不参与构建
         │  tools/migrate_docx.py（一次性，我已跑）
         ▼
-app-dev/content/source/luyu_content.xlsx   ← 唯一编辑入口（Excel/WPS 离线可改）
+app-dev/content/source/lvyu_content.xlsx   ← 唯一编辑入口（Excel/WPS 离线可改）
         │  tools/content_build.py（校验 + 生成）
         ▼
 app-dev/assets/content/*.json + app-dev/content/report/content_report.md
@@ -245,7 +245,7 @@ app-dev/assets/content/*.json + app-dev/content/report/content_report.md
 
 **为什么是 Excel 而不是 CSV 或 Markdown：** 长段讲解里有逗号、引号、换行，CSV 一编辑就串列；Markdown 对非技术编辑者不友好且难做下拉约束。Excel 能冻结表头、做数据验证下拉、按列上色，用户双击就能改，还能「另存为 CSV」进 git。
 
-**工作簿结构**（`app-dev/content/source/luyu_content.xlsx`，7 个工作表）：
+**工作簿结构**（`app-dev/content/source/lvyu_content.xlsx`，7 个工作表）：
 
 | 工作表 | 粒度 | 关键列 |
 | --- | --- | --- |
@@ -350,7 +350,7 @@ app-dev/assets/content/*.json + app-dev/content/report/content_report.md
 ```dart
 // app-dev/test/content/schema_test.dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/content/content_schema.dart';
+import 'package:lvyu/content/content_schema.dart';
 
 void main() {
   test('id 规则接受四类合法 id，拒绝中文与大写', () {
@@ -371,7 +371,7 @@ void main() {
 **Step 2：跑一次，确认红灯（2 min）**
 
 Run: `flutter test test/content/schema_test.dart`
-Expected: 编译失败 `Error: Couldn't resolve the package 'luyu' ... content_schema.dart`（文件还不存在）
+Expected: 编译失败 `Error: Couldn't resolve the package 'lvyu' ... content_schema.dart`（文件还不存在）
 
 **Step 3：写最小实现（4 min）**
 
@@ -476,7 +476,7 @@ git commit -m "feat(content): 内容契约与 ID/难度枚举，作为模型与�
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/content/content_models.dart';
+import 'package:lvyu/content/content_models.dart';
 
 Map<String, dynamic> _fixture() => jsonDecode(
       File('test/fixtures/content/minimal_bundle.json').readAsStringSync(),
@@ -625,8 +625,8 @@ class ContentIssue {
 ```dart
 // app-dev/test/content/validator_errors_test.dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/content/content_models.dart';
-import 'package:luyu/content/content_validator.dart';
+import 'package:lvyu/content/content_models.dart';
+import 'package:lvyu/content/content_validator.dart';
 
 void main() {
   test('重复 id 报错并定位到第二个', () {
@@ -805,7 +805,7 @@ git commit -m "feat(content): 警告级校验、拼音检查与内容完整性�
 **Files:**
 - Create: `app-dev/tools/migrate_docx.py`（一次性）
 - Create: `app-dev/tools/content_build.py`
-- Create: `app-dev/content/source/luyu_content.xlsx`（脚本产物，入库）
+- Create: `app-dev/content/source/lvyu_content.xlsx`（脚本产物，入库）
 - Create: `app-dev/content/source/README.md`
 - Create: `app-dev/content/report/content_report.md`（脚本产物，入库）
 - Create: `app-dev/assets/content/manifest.json` 等 7 个 JSON（脚本产物，入库）
@@ -821,7 +821,7 @@ git commit -m "feat(content): 警告级校验、拼音检查与内容完整性�
 
 **Step 2：跑迁移，生成工作簿（5 min）**
 
-Run: `python tools/migrate_docx.py --src "../04_作业文档/APP内容开发.docx" --out content/source/luyu_content.xlsx`
+Run: `python tools/migrate_docx.py --src "../04_作业文档/APP内容开发.docx" --out content/source/lvyu_content.xlsx`
 Expected:
 
 ```
@@ -832,7 +832,7 @@ Expected:
 04_口语练习   28 行（18 随机问答 + 10 讲解任务）
 05_游客画像   3 行
 06_词表       0 行（待抽取）
-已写入 content/source/luyu_content.xlsx
+已写入 content/source/lvyu_content.xlsx
 ```
 
 **Step 3：给工作簿加防错（10 min）**
@@ -1342,20 +1342,20 @@ git commit -m "feat(follow-read): 跟读条交互与自评，暂用 Fake 录音�
 > 🟡 说明：能录能放能听 TTS 即达标；「示范音音质」要等真正录音（M5）。
 
 **Files:**
-- Create: `app-dev/web/luyu_audio.js`
+- Create: `app-dev/web/lvyu_audio.js`
 - Create: `app-dev/lib/audio/platform/audio_web.dart`
 - Create: `app-dev/lib/audio/platform/audio_stub.dart`
 - Create: `app-dev/lib/audio/audio_factory.dart`（条件导入）
 - Modify: `app-dev/lib/main.dart`
-- Modify: `app-dev/web/index.html`（引入 `<script src="luyu_audio.js" defer></script>`）
+- Modify: `app-dev/web/index.html`（引入 `<script src="lvyu_audio.js" defer></script>`）
 - Test: `app-dev/test/audio/factory_test.dart`（VM 上必须拿到 stub）
 
 **Step 1：写 JS 桥（12 min）**
 
-`app-dev/web/luyu_audio.js`（约 120 行，纯浏览器 API）：
+`app-dev/web/lvyu_audio.js`（约 120 行，纯浏览器 API）：
 
 ```js
-window.luyuAudio = (() => {
+window.lvyuAudio = (() => {
   let stream = null, recorder = null, chunks = [], audio = null, url = null;
   return {
     async start() {
@@ -1406,7 +1406,7 @@ import 'dart:js_interop_unsafe';
 import 'dart:typed_data';
 import '../audio_port.dart';
 
-@JS('luyuAudio')
+@JS('lvyuAudio')
 external JSObject get _bridge;
 
 class WebRecorder implements RecorderPort {
@@ -1447,7 +1447,7 @@ Expected: `✓ Built build/web`（若 `dart.library.js_interop` 条件键在 was
 **Step 7：提交（2 min）**
 
 ```bash
-git add web/luyu_audio.js web/index.html lib/audio/ test/audio/factory_test.dart
+git add web/lvyu_audio.js web/index.html lib/audio/ test/audio/factory_test.dart
 git commit -m "feat(audio): Web 端 MediaRecorder 录音与 speechSynthesis 示范音（零依赖）"
 ```
 

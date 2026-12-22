@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/audio/audio_fake.dart';
-import 'package:luyu/design/widgets/speech_playback_toggle.dart';
+import 'package:lvyu/audio/audio_fake.dart';
+import 'package:lvyu/design/widgets/speech_playback_toggle.dart';
 
 void main() {
   Widget toggleButton(FakeSpeechPlayer player, List<int> starts,

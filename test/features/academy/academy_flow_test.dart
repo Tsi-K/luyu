@@ -5,36 +5,36 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/app.dart';
-import 'package:luyu/audio/audio_fake.dart';
-import 'package:luyu/audio/scoring/oral_scorer.dart';
-import 'package:luyu/audio/scoring/speech_energy.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/core/router.dart';
-import 'package:luyu/features/academy/academy_catalog.dart';
-import 'package:luyu/features/academy/academy_controller.dart';
-import 'package:luyu/features/academy/academy_home_page.dart';
-import 'package:luyu/features/academy/academy_models.dart';
-import 'package:luyu/features/academy/culture_bridge_page.dart';
-import 'package:luyu/features/academy/culture_catalog.dart';
-import 'package:luyu/features/academy/foundation_catalog.dart';
-import 'package:luyu/features/academy/foundation_pages.dart';
-import 'package:luyu/features/academy/journey_node_page.dart';
-import 'package:luyu/features/academy/legacy_handover_page.dart';
-import 'package:luyu/features/academy/review_page.dart';
-import 'package:luyu/features/academy/roleplay_catalog.dart';
-import 'package:luyu/features/academy/roleplay_pages.dart';
-import 'package:luyu/features/academy/stage_player_page.dart';
-import 'package:luyu/features/home/home_page.dart';
+import 'package:lvyu/app.dart';
+import 'package:lvyu/audio/audio_fake.dart';
+import 'package:lvyu/audio/scoring/oral_scorer.dart';
+import 'package:lvyu/audio/scoring/speech_energy.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/core/router.dart';
+import 'package:lvyu/features/academy/academy_catalog.dart';
+import 'package:lvyu/features/academy/academy_controller.dart';
+import 'package:lvyu/features/academy/academy_home_page.dart';
+import 'package:lvyu/features/academy/academy_models.dart';
+import 'package:lvyu/features/academy/culture_bridge_page.dart';
+import 'package:lvyu/features/academy/culture_catalog.dart';
+import 'package:lvyu/features/academy/foundation_catalog.dart';
+import 'package:lvyu/features/academy/foundation_pages.dart';
+import 'package:lvyu/features/academy/journey_node_page.dart';
+import 'package:lvyu/features/academy/legacy_handover_page.dart';
+import 'package:lvyu/features/academy/review_page.dart';
+import 'package:lvyu/features/academy/roleplay_catalog.dart';
+import 'package:lvyu/features/academy/roleplay_pages.dart';
+import 'package:lvyu/features/academy/stage_player_page.dart';
+import 'package:lvyu/features/home/home_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _account =
     '{"name":"阿明","city":"槟城","level":"A1","roleId":"guide",'
     '"createdAt":"2026-01-01T00:00:00.000"}';
 
-Widget _app({FakeSpeechPlayer? player}) => LuyuApp(
+Widget _app({FakeSpeechPlayer? player}) => LvyuApp(
       askProfile: false,
       player: player,
       repository: ContentRepository(
@@ -45,8 +45,9 @@ Widget _app({FakeSpeechPlayer? player}) => LuyuApp(
 Future<void> _pumpApp(WidgetTester tester,
     {Size size = const Size(414, 896), FakeSpeechPlayer? player}) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
-    'luyu.account.v1': _account,
-    'luyu.onboarded.v1': true,
+    'lvyu.account.v1': _account,
+    'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
   });
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -533,8 +534,9 @@ void main() {
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
-      'luyu.account.v1': _account,
-      'luyu.onboarded.v1': true,
+      'lvyu.account.v1': _account,
+      'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
     });
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(414, 896);
@@ -544,7 +546,7 @@ void main() {
     final FakeClipRecognizer recognizer = FakeClipRecognizer(
       reply: '欢迎来到马来西亚，我是您的导游，请问您是王先生吗',
     );
-    await tester.pumpWidget(LuyuApp(
+    await tester.pumpWidget(LvyuApp(
       askProfile: false,
       repository: ContentRepository(
         loader: (String path) async => File(path).readAsStringSync(),
@@ -646,8 +648,9 @@ void main() {
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
-      'luyu.account.v1': _account,
-      'luyu.onboarded.v1': true,
+      'lvyu.account.v1': _account,
+      'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
     });
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(420, 1900);
@@ -664,7 +667,7 @@ void main() {
     final FakeClipRecognizer recognizer =
         FakeClipRecognizer(reply: task.targetZh);
     final FakeSpeechPlayer player = FakeSpeechPlayer();
-    await tester.pumpWidget(LuyuApp(
+    await tester.pumpWidget(LvyuApp(
       askProfile: false,
       repository: ContentRepository(
         loader: (String path) async => File(path).readAsStringSync(),
@@ -733,8 +736,9 @@ void main() {
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
-      'luyu.account.v1': _account,
-      'luyu.onboarded.v1': true,
+      'lvyu.account.v1': _account,
+      'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
     });
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(420, 1700);
@@ -744,7 +748,7 @@ void main() {
         .firstWhere((JourneyStage s) => s.kind == JourneyStageKind.speaking);
     final FakeClipRecognizer recognizer =
         FakeClipRecognizer(installed: const <String>[]);
-    await tester.pumpWidget(LuyuApp(
+    await tester.pumpWidget(LvyuApp(
       askProfile: false,
       repository: ContentRepository(
         loader: (String path) async => File(path).readAsStringSync(),

@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/core/strings.dart';
-import 'package:luyu/design/app_theme.dart';
-import 'package:luyu/design/tokens.dart';
-import 'package:luyu/features/assistant/ayou_assistant_models.dart';
-import 'package:luyu/features/assistant/ayou_assistant_panel_view.dart';
-import 'package:luyu/features/assistant/ayou_bubble_view.dart';
-import 'package:luyu/features/handover/ayou_companion.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/core/strings.dart';
+import 'package:lvyu/design/app_theme.dart';
+import 'package:lvyu/design/tokens.dart';
+import 'package:lvyu/features/assistant/ayou_assistant_models.dart';
+import 'package:lvyu/features/assistant/ayou_assistant_panel_view.dart';
+import 'package:lvyu/features/assistant/ayou_bubble_view.dart';
+import 'package:lvyu/features/handover/ayou_companion.dart';
 
 const ValueKey<String> _panelKey = ValueKey<String>('ayou.panel');
 const ValueKey<String> _inputKey = ValueKey<String>('ayou.input');

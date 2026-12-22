@@ -913,7 +913,7 @@ class AppScope extends InheritedNotifier<Listenable> {
   static AppScope of(BuildContext context) {
     final AppScope? scope =
         context.dependOnInheritedWidgetOfExactType<AppScope>();
-    assert(scope != null, 'AppScope 未找到：请确认 LuyuApp 包住了页面树。');
+    assert(scope != null, 'AppScope 未找到：请确认 LvyuApp 包住了页面树。');
     return scope!;
   }
 }

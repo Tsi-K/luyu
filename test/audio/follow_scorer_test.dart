@@ -2,10 +2,10 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/audio/scoring/follow_score.dart';
-import 'package:luyu/audio/scoring/follow_scorer.dart';
-import 'package:luyu/audio/scoring/score_status.dart';
-import 'package:luyu/audio/scoring/speech_energy.dart';
+import 'package:lvyu/audio/scoring/follow_score.dart';
+import 'package:lvyu/audio/scoring/follow_scorer.dart';
+import 'package:lvyu/audio/scoring/score_status.dart';
+import 'package:lvyu/audio/scoring/speech_energy.dart';
 
 const String _target = '我们现在来到的是石油双塔';
 

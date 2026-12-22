@@ -38,7 +38,7 @@ String _text(BuildContext context, String zh, String en, String ms) {
 /// 本页只负责「选站 → 看当前站 → 进入闯关」和随行的阿游／文化桥／回炉入口。
 /// 十三站的真实目录、六阶段（地点线五阶段）内容、星级、解锁、错题排期都在
 /// `lib/features/academy/`，由 [AcademyController]（`context.academy`）持有；
-/// 旧交班台的三轮对话与交班条仍保留在各自入口和 `luyu.shifts.v1`。
+/// 旧交班台的三轮对话与交班条仍保留在各自入口和 `lvyu.shifts.v1`。
 class ShiftDeskPage extends StatefulWidget {
   const ShiftDeskPage({
     super.key,

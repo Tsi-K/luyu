@@ -1,4 +1,4 @@
-## 旅语 Luyu v0.5.1 — 练习录音条、识别文字与跟读范围调整
+## 旅语 Lvyu v0.5.1 — 练习录音条、识别文字与跟读范围调整
 
 ### 本版亮点
 - **随机问答 / 讲解练习 / 行程规划** 改成录音回放条：开始说 → 说完了 → 听我的 / 再录一次；同一时间只显示一次题目、示范音与播放按钮。
@@ -14,6 +14,6 @@
 - 设置页「正文字号」仍为固定值占位。
 
 ### 下载
-- Android APK / Web 离线包 / Windows 启动包：见本次 Release 附件（`luyu-android.apk`、`luyu-web.zip`、`luyu-windows.zip`）。
-- 浏览器试用：https://tsi-k.github.io/luyu/
+- Android APK / Web 离线包 / Windows 启动包：见本次 Release 附件（`lvyu-android.apk`、`lvyu-web.zip`、`lvyu-windows.zip`）。
+- 浏览器试用：https://tsi-k.github.io/lvyu/
 - 完整变更见 `CHANGELOG.md`。

@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/answer_shuffle.dart';
+import 'package:lvyu/core/answer_shuffle.dart';
 
 void main() {
   group('AnswerShuffler', () {

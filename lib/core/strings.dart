@@ -32,16 +32,16 @@ class L10nText {
 /// 后续接入专业译者时只需替换本表，不影响任何页面代码。
 const Map<String, List<String>> kStrings = <String, List<String>>{
   // 应用
-  'app.name': <String>['旅语', 'Luyu', 'Luyu'],
+  'app.name': <String>['旅语', 'Lvyu', 'Lvyu'],
   'app.tagline': <String>[
-    '马来西亚旅游从业者的中文口语课',
-    'Chinese speaking practice for Malaysia’s tourism front line',
-    'Latihan bertutur bahasa Cina untuk barisan hadapan pelancongan Malaysia',
+    '开口，就是风景。马来西亚文旅一线人员的中文口语课。',
+    'Say it. Open doors. Mandarin for Malaysia’s tourism front line.',
+    'Cakap, pintu terbuka. Cina untuk barisan hadapan pelancongan Malaysia.',
   ],
   'app.subtitle': <String>[
-    '导游 · 酒店 · 民宿 · 餐饮 · 零售',
-    'Guides · Hotels · Homestays · F&B · Retail',
-    'Pemandu · Hotel · Homestay · F&B · Runcit',
+    '马来西亚文旅中文',
+    'Mandarin for Malaysian tourism',
+    'Cina untuk pelancongan Malaysia',
   ],
 
   // 通用
@@ -644,14 +644,14 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     '旅语 · 从一句你好，到从容应对每一场接待。',
   ],
   'font.sample.en': <String>[
-    'Luyu · Clear words for every visitor you welcome.',
-    'Luyu · Clear words for every visitor you welcome.',
-    'Luyu · Clear words for every visitor you welcome.',
+    'Lvyu · Clear words for every visitor you welcome.',
+    'Lvyu · Clear words for every visitor you welcome.',
+    'Lvyu · Clear words for every visitor you welcome.',
   ],
   'font.sample.ms': <String>[
-    'Luyu · Bahasa yang jelas untuk setiap tetamu.',
-    'Luyu · Bahasa yang jelas untuk setiap tetamu.',
-    'Luyu · Bahasa yang jelas untuk setiap tetamu.',
+    'Lvyu · Bahasa yang jelas untuk setiap tetamu.',
+    'Lvyu · Bahasa yang jelas untuk setiap tetamu.',
+    'Lvyu · Bahasa yang jelas untuk setiap tetamu.',
   ],
   'settings.mic': <String>['麦克风权限', 'Microphone', 'Mikrofon'],
   'settings.micHint': <String>[
@@ -718,9 +718,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Palet warna',
   ],
   'theme.preset.santai': <String>[
-    '海岸绿松',
-    'Coastal teal',
-    'Teal pesisir',
+    '南洋手帖',
+    'Jalan-Jalan',
+    'Jalan-Jalan',
   ],
   'theme.preset.terracotta': <String>[
     '暖砂陶土',
@@ -855,15 +855,15 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
   'profile.joinedDays': <String>[
     '已加入 {n} 天',
-    'Day {n} with Luyu',
-    'Hari ke-{n} bersama Luyu'
+    'Day {n} with Lvyu',
+    'Hari ke-{n} bersama Lvyu'
   ],
   'profile.goalMinutes': <String>['{n} 分钟/天', '{n} min/day', '{n} min/hari'],
-  'profile.about': <String>['关于旅语', 'About Luyu', 'Tentang Luyu'],
+  'profile.about': <String>['关于旅语', 'About Lvyu', 'Tentang Lvyu'],
   'profile.aboutBody': <String>[
     '旅语是一个职业中文学习工具：内容按岗位与真实服务场景组织，从零基础到独立兜底，陪你一步步开口。',
-    'Luyu is a vocational Chinese learning tool. Lessons follow real roles and service scenes, from first words to handling difficult moments on your own.',
-    'Luyu ialah alat pembelajaran Bahasa Cina vokasional. Pelajaran mengikut peranan dan senario perkhidmatan sebenar, daripada perkataan pertama hingga menangani situasi sukar.',
+    'Lvyu is a vocational Chinese learning tool. Lessons follow real roles and service scenes, from first words to handling difficult moments on your own.',
+    'Lvyu ialah alat pembelajaran Bahasa Cina vokasional. Pelajaran mengikut peranan dan senario perkhidmatan sebenar, daripada perkataan pertama hingga menangani situasi sukar.',
   ],
   'profile.reset': <String>['重置学习记录', 'Reset progress', 'Set semula kemajuan'],
   'account.section': <String>[
@@ -944,9 +944,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Nota keluaran penuh · boleh dibaca luar talian',
   ],
   'update.whatsNewVersion': <String>[
-    '当前版本 v{version} · 完整发布说明',
-    'Current version v{version} · Full release notes',
-    'Versi semasa v{version} · Nota keluaran penuh',
+    'v{version} · 完整更新说明',
+    'v{version} · Full release notes',
+    'v{version} · Nota keluaran penuh',
   ],
   'update.whatsNewLink': <String>[
     '查看完整更新内容',
@@ -1001,8 +1001,8 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
   'update.permissionHint': <String>[
     '请在系统设置中允许“旅语”安装未知应用，返回后会自动继续。',
-    'Allow Luyu to install unknown apps in system settings; we will continue when you return.',
-    'Benarkan Luyu memasang aplikasi tidak diketahui dalam tetapan sistem; kami akan teruskan apabila anda kembali.',
+    'Allow Lvyu to install unknown apps in system settings; we will continue when you return.',
+    'Benarkan Lvyu memasang aplikasi tidak diketahui dalam tetapan sistem; kami akan teruskan apabila anda kembali.',
   ],
   'update.installPrompted': <String>[
     '已打开系统安装界面，请按提示完成安装。',
@@ -2184,8 +2184,8 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
   'level.guide.intro': <String>[
     '旅语按欧洲语言共同参考框架（CEFR）的 can-do 描述，把练习任务分为 A1 入门、A2 基础、B1 进阶三级；它说明课程难度，不是官方考试或认证。零基础内容放在 A1 的启蒙营里。',
-    'Luyu tags practice tasks as A1, A2 or B1 using CEFR can-do descriptors. These levels describe lesson demand, not an official exam or certificate. Complete-beginner lessons sit inside the A1 starter camp.',
-    'Luyu menandakan tugasan sebagai A1, A2 atau B1 berdasarkan deskriptor can-do CEFR. Tahap ini menerangkan tahap kesukaran pelajaran, bukan peperiksaan rasmi. Pelajaran untuk pemula sepenuhnya berada dalam kem A1.',
+    'Lvyu tags practice tasks as A1, A2 or B1 using CEFR can-do descriptors. These levels describe lesson demand, not an official exam or certificate. Complete-beginner lessons sit inside the A1 starter camp.',
+    'Lvyu menandakan tugasan sebagai A1, A2 atau B1 berdasarkan deskriptor can-do CEFR. Tahap ini menerangkan tahap kesukaran pelajaran, bukan peperiksaan rasmi. Pelajaran untuk pemula sepenuhnya berada dalam kem A1.',
   ],
   'level.a1.short': <String>['A1', 'A1', 'A1'],
   'level.a1.name': <String>['入门', 'Starter', 'Permulaan'],
@@ -2210,8 +2210,8 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
   'level.guide.footnote': <String>[
     '依据：欧洲委员会 CEFR 自我评估表与 Companion Volume 的 can-do 描述；旅语按任务复杂度、语言复杂度、熟悉度与独立程度为每条语料定级。分级只用于推荐与筛选，不是官方测评，也不解锁内容。',
-    'Basis: Council of Europe CEFR self-assessment grid and Companion Volume can-do descriptors. Luyu rates each item by task demand, language complexity, familiarity and independence. Levels guide recommendations only; they are not certification or locks.',
-    'Asas: grid penilaian kendiri CEFR dan deskriptor can-do Companion Volume Majlis Eropah. Luyu menilai setiap item berdasarkan kerumitan tugasan, bahasa, kebiasaan dan kemandirian. Tahap hanya panduan, bukan pensijilan atau kunci.',
+    'Basis: Council of Europe CEFR self-assessment grid and Companion Volume can-do descriptors. Lvyu rates each item by task demand, language complexity, familiarity and independence. Levels guide recommendations only; they are not certification or locks.',
+    'Asas: grid penilaian kendiri CEFR dan deskriptor can-do Companion Volume Majlis Eropah. Lvyu menilai setiap item berdasarkan kerumitan tugasan, bahasa, kebiasaan dan kemandirian. Tahap hanya panduan, bukan pensijilan atau kunci.',
   ],
   'level.guide.close': <String>['知道了', 'Got it', 'Faham'],
   'account.role': <String>['岗位', 'Role', 'Peranan'],
@@ -2444,6 +2444,285 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Tiada pertuturan dikenali — dekatkan mikrofon, bercakap dengan jelas dan cuba lagi.',
   ],
   'asr.error.cancelled': <String>['已取消。', 'Cancelled.', 'Dibatalkan.'],
+
+  // v0.9.8 · 南洋手帖首页与首次使用指引
+  'home.hero.kicker': <String>[
+    '今日开口一句',
+    'Today’s line',
+    'Ayat hari ini',
+  ],
+  'home.hero.place': <String>[
+    '吉隆坡 · 双子塔',
+    'Petronas Towers · Kuala Lumpur',
+    'Menara Petronas · Kuala Lumpur',
+  ],
+  'home.hero.stamp': <String>[
+    '马来西亚 · 文旅中文',
+    'Malaysia · Travel Mandarin',
+    'Malaysia · Mandarin Pelancongan',
+  ],
+  'home.guide.eyebrow': <String>[
+    '初到旅语 · 四步会客',
+    'New to Lvyu · Four stops',
+    'Baharu di Lvyu · Empat perhentian',
+  ],
+  'home.guide.stepLabel': <String>[
+    '第 {n} / 4 步',
+    'Stop {n} of 4',
+    'Perhentian {n} daripada 4',
+  ],
+  'home.guide.step.1.kicker': <String>['先开口', 'Speak first', 'Mula bercakap'],
+  'home.guide.step.1.title': <String>[
+    '今天的第一句，已经替你选好。',
+    'Your first line for today is ready.',
+    'Ayat pertama untuk hari ini sudah sedia.',
+  ],
+  'home.guide.step.1.body': <String>[
+    '首页「今日开口一句」每天为你挑一句。点开听示范、跟读，再把这句话带回你的岗位。',
+    'The Today’s line card on Home picks one sentence for you. Open it to listen, repeat, and bring the line back to your workplace.',
+    'Kad Ayat hari ini di Laman Utama memilih satu ayat. Buka untuk mendengar, mengulang dan menggunakannya di tempat kerja.',
+  ],
+  'home.guide.step.1.tip': <String>[
+    '今日开口一句 · 听 → 跟 → 用',
+    'Today’s line · Listen → Repeat → Use',
+    'Ayat hari ini · Dengar → Ulang → Guna',
+  ],
+  'home.guide.step.2.kicker': <String>[
+    '走路线',
+    'Follow the route',
+    'Ikut laluan'
+  ],
+  'home.guide.step.2.title': <String>[
+    '四条路线，一步一步来。',
+    'Four tracks, one step at a time.',
+    'Empat laluan, langkah demi langkah.',
+  ],
+  'home.guide.step.2.body': <String>[
+    '去「课程」：先常用表达，再导览讲解、情景对话、口语训练。每一区都从一句开始，不必一次学完。',
+    'Open Courses: everyday expressions first, then guide talks, scenario dialogues and speaking drills. Every track starts with one line — no need to finish at once.',
+    'Buka Kursus: ungkapan harian dahulu, kemudian penerangan pemandu, dialog senario dan latihan bertutur. Setiap laluan bermula dengan satu ayat.',
+  ],
+  'home.guide.step.2.tip': <String>[
+    '课程 · 四区连成一条路',
+    'Courses · Four tracks, one path',
+    'Kursus · Empat laluan, satu perjalanan',
+  ],
+  'home.guide.step.3.kicker': <String>[
+    '去闯关',
+    'Take on challenges',
+    'Cuba cabaran'
+  ],
+  'home.guide.step.3.title': <String>[
+    '带着任务练，看得见成长。',
+    'Practise with a purpose. See your growth.',
+    'Berlatih dengan tugasan. Lihat kemajuan anda.',
+  ],
+  'home.guide.step.3.body': <String>[
+    '「闯关」把练习变成每日任务和岗位、城市两条通关线；「进度」替你记下练过的题、开口时长与掌握的内容。',
+    'Challenges turn practice into daily missions along job and city routes. Progress records questions practised, speaking time and what you have mastered.',
+    'Cabaran menjadikan latihan sebagai misi harian mengikut laluan pekerjaan dan bandar. Kemajuan merekodkan soalan yang dilatih, masa bertutur dan penguasaan anda.',
+  ],
+  'home.guide.step.3.tip': <String>[
+    '闯关带练 · 进度记成长',
+    'Challenges practise · Progress tracks growth',
+    'Cabaran melatih · Kemajuan merekod',
+  ],
+  'home.guide.step.4.kicker': <String>['叫阿游', 'Ask Ayou', 'Tanya Ayou'],
+  'home.guide.step.4.title': <String>[
+    '需要时，阿游就在右下角。',
+    'Whenever you need help, Ayou is at the bottom right.',
+    'Apabila perlukan bantuan, Ayou ada di kanan bawah.',
+  ],
+  'home.guide.step.4.body': <String>[
+    '点阿游问用法、要提示；右上头像进入「我的」，可改岗位与每日目标，也能检查更新。',
+    'Tap Ayou to ask how to say something or get a hint. The avatar on the top right opens Me, where you can change your role and daily goal or check for updates.',
+    'Ketik Ayou untuk bertanya cara penggunaan atau mendapatkan petunjuk. Avatar di kanan atas membuka Saya, tempat anda menukar peranan, sasaran harian atau menyemak kemas kini.',
+  ],
+  'home.guide.step.4.tip': <String>[
+    '阿游助手 · 我的与更新',
+    'Ayou assistant · Me & updates',
+    'Pembantu Ayou · Saya & kemas kini',
+  ],
+  'home.guide.next': <String>['下一步', 'Next', 'Seterusnya'],
+  'home.guide.prev': <String>['上一步', 'Back', 'Kembali'],
+  'home.guide.skip': <String>['跳过指引', 'Skip guide', 'Langkau panduan'],
+  'home.guide.finish': <String>[
+    '开始今天的练习',
+    'Start today’s practice',
+    'Mulakan latihan hari ini',
+  ],
+  'home.guide.reopen': <String>[
+    '初用指引',
+    'Getting-started guide',
+    'Panduan permulaan'
+  ],
+  'home.guide.reopenHint': <String>[
+    '重新查看首页四步导览与各区域用途',
+    'Reopen the four-stop home tour and what each area is for',
+    'Buka semula lawatan empat perhentian di Laman Utama',
+  ],
+
+  // v0.9.8 · 当前版本更新说明放在「关于」；升级后首开弹出本版亮点
+  'about.whatsNew.title': <String>[
+    '更新说明',
+    'What’s new',
+    'Apa yang baharu',
+  ],
+  'about.whatsNew.subtitle': <String>[
+    'v0.9.8 · 改名、初用指引、南洋手帖与后台更新',
+    'v0.9.8 · New name, guided Home, travel theme and background updates',
+    'v0.9.8 · Nama baharu, panduan Utama, tema pelancongan dan kemas kini latar belakang',
+  ],
+  'about.whatsNew.open': <String>[
+    '查看本版完整更新说明',
+    'Read the full release notes',
+    'Baca nota keluaran penuh',
+  ],
+  'about.slogan': <String>[
+    '开口，就是风景。',
+    'Say it. Open doors.',
+    'Cakap, pintu terbuka.',
+  ],
+  'about.origin': <String>[
+    '从吉隆坡的双子塔到槟城的娘惹糕，从马六甲的红屋到沙巴的神山——旅语把马来西亚的街巷、美食与待客之道，变成你每天敢开口的一句中文。',
+    'From Kuala Lumpur’s twin towers to Nyonya kuih in Penang, from Melaka’s red square to Mount Kinabalu — Lvyu turns Malaysian streets, food and hospitality into a Chinese line you dare to say each day.',
+    'Dari menara kembar Kuala Lumpur ke kuih Nyonya Pulau Pinang, dari bangunan merah Melaka ke Gunung Kinabalu — Lvyu menjadikan jalan, makanan dan layanan Malaysia sebagai ayat Cina yang berani anda ucapkan setiap hari.',
+  ],
+  'upgrade.title': <String>[
+    '欢迎升级到旅语 Lvyu v0.9.8',
+    'Welcome to Lvyu v0.9.8',
+    'Selamat datang ke Lvyu v0.9.8',
+  ],
+  'upgrade.lead': <String>[
+    '新名字，新风景。花半分钟看看这一版为你准备的四件事；你的学习记录与设置已完整保留。',
+    'A new name and a new view. Take a moment for four things this release brings; your learning records and settings are intact.',
+    'Nama baharu, panorama baharu. Luangkan seketika untuk empat perkara baharu ini; rekod pembelajaran dan tetapan anda tetap utuh.',
+  ],
+  'upgrade.cta': <String>['开始体验', 'Start exploring', 'Mula terokai'],
+  'upgrade.viewNotes': <String>[
+    '查看 v0.9.8 完整更新说明',
+    'Read the full v0.9.8 release notes',
+    'Baca nota penuh v0.9.8',
+  ],
+  'upgrade.card.name.title': <String>[
+    '更名旅语 Lvyu',
+    'Now called Lvyu',
+    'Kini dikenali Lvyu',
+  ],
+  'upgrade.card.name.body': <String>[
+    '应用、安装包和界面统一使用新拼写；Android 保留原安装身份与本地学习记录，可以直接覆盖升级。',
+    'The app, installers and interface use the new spelling. Android keeps its install identity and local progress, so you can upgrade in place.',
+    'Aplikasi, pemasang dan paparan menggunakan ejaan baharu. Android mengekalkan identiti pemasangan dan rekod setempat, jadi anda boleh naik taraf terus.',
+  ],
+  'upgrade.card.guide.title': <String>[
+    '初到旅语 · 四步会客',
+    'A four-stop welcome',
+    'Empat perhentian pertama',
+  ],
+  'upgrade.card.guide.body': <String>[
+    '首页四步指引说明今日一句、课程路线、闯关与进度、阿游与「我的」；看完或跳过会收起，也能从「关于」重看。',
+    'The four-stop Home guide explains today’s line, courses, challenges and progress, Ayou and Me. Dismiss it or replay it from About whenever you like.',
+    'Panduan empat perhentian di Utama menerangkan ayat hari ini, kursus, cabaran dan kemajuan, Ayou serta Saya. Tutupnya atau ulang dari Tentang bila-bila masa.',
+  ],
+  'upgrade.card.theme.title': <String>[
+    '南洋手帖般的首页',
+    'Home, like a travel journal',
+    'Utama ibarat jurnal perjalanan',
+  ],
+  'upgrade.card.theme.body': <String>[
+    '暖砂纸底、娘惹花砖与深玉色，配上吉隆坡双子塔明信片；一打开就能看出这是马来西亚文旅中文。',
+    'Warm sand paper, nyonya tiles and deep jade now meet a Petronas Towers postcard: Malaysia’s travel Mandarin is clear at first glance.',
+    'Kertas pasir hangat, jubin nyonya dan hijau tua dengan poskad Menara Petronas: Mandarin pelancongan Malaysia jelas pada pandangan pertama.',
+  ],
+  'upgrade.card.update.title': <String>[
+    '更新可以在后台下载',
+    'Updates download in the background',
+    'Kemas kini dimuat turun di latar belakang',
+  ],
+  'upgrade.card.update.body': <String>[
+    '离开更新弹窗也会继续下载，还能暂停、继续或取消；重新打开应用后可从断点恢复，校验通过后由你确认安装。',
+    'Close the update dialog and the download keeps going. Pause, resume or cancel it, pick it up after reopening the app, then confirm installation once verified.',
+    'Tutup dialog kemas kini dan muat turun terus berjalan. Jedakan, sambung atau batalkan; sambung semula selepas apl dibuka, kemudian sahkan pemasangan selepas disahkan.',
+  ],
+  'update.bg.title': <String>[
+    '更新下载',
+    'Update download',
+    'Muat turun kemas kini'
+  ],
+  'update.bg.downloading': <String>[
+    '正在后台下载 v{version} · {pct}%',
+    'Downloading v{version} in the background · {pct}%',
+    'Memuat turun v{version} di latar belakang · {pct}%',
+  ],
+  'update.bg.downloadingUnknown': <String>[
+    '正在后台下载 v{version} · 已接收 {received} MB',
+    'Downloading v{version} in the background · {received} MB received',
+    'Memuat turun v{version} di latar belakang · {received} MB diterima',
+  ],
+  'update.bg.paused': <String>[
+    '更新下载已暂停 · {pct}%',
+    'Update download paused · {pct}%',
+    'Muat turun kemas kini dijeda · {pct}%',
+  ],
+  'update.bg.verifying': <String>[
+    '正在校验安装包…',
+    'Verifying the package…',
+    'Mengesahkan pakej…',
+  ],
+  'update.bg.ready': <String>[
+    'v{version} 已准备好，可以安装',
+    'v{version} is ready to install',
+    'v{version} sedia untuk dipasang',
+  ],
+  'update.bg.failed': <String>[
+    '更新下载未完成 · 当前版本仍可正常使用。',
+    'Download not finished · Your current version still works normally.',
+    'Muat turun belum siap · Versi semasa masih berfungsi seperti biasa.',
+  ],
+  'update.bg.cancelled': <String>[
+    '更新下载已取消，当前版本不受影响。',
+    'Update download cancelled. Your current version is unaffected.',
+    'Muat turun kemas kini dibatalkan. Versi semasa anda tidak terjejas.',
+  ],
+  'update.bg.restored': <String>[
+    '应用重新打开后已暂停，点击「继续」从断点续传。',
+    'Paused after reopening the app. Tap Resume to continue from where it stopped.',
+    'Dijeda selepas aplikasi dibuka semula. Tekan Sambung untuk meneruskan.',
+  ],
+  'update.bg.needsRestart': <String>[
+    '临时文件已不在，点击「继续」重新下载完整安装包。',
+    'The temporary file is gone. Tap Resume to download the full package again.',
+    'Fail sementara tiada. Tekan Sambung untuk memuat turun semula pakej penuh.',
+  ],
+  'update.bg.installedPrompt': <String>[
+    '安装程序已打开，请按系统提示完成更新。',
+    'The installer is open. Follow the system prompts to finish updating.',
+    'Pemasang telah dibuka. Ikut gesaan sistem untuk selesai mengemas kini.',
+  ],
+  'update.bg.backgroundHint': <String>[
+    '下载会在后台继续，关闭弹窗不会丢失进度；重新打开应用后可接着下载。',
+    'The download continues in the background when you close this dialog, and can resume after reopening the app.',
+    'Muat turun diteruskan di latar belakang apabila dialog ditutup, dan boleh disambung selepas aplikasi dibuka semula.',
+  ],
+  'update.bg.pause': <String>['暂停', 'Pause', 'Jeda'],
+  'update.bg.resume': <String>['继续', 'Resume', 'Sambung'],
+  'update.bg.retry': <String>['重试', 'Retry', 'Cuba lagi'],
+  'update.bg.cancel': <String>['取消下载', 'Cancel download', 'Batal muat turun'],
+  'update.bg.dismiss': <String>['知道了', 'Got it', 'Faham'],
+  'update.bg.install': <String>['立即安装', 'Install', 'Pasang'],
+  'update.bg.authorize': <String>['去授权', 'Grant permission', 'Beri kebenaran'],
+  'update.bg.later': <String>['稍后', 'Later', 'Kemudian'],
+  'update.bg.continueInBackground': <String>[
+    '关闭，后台继续下载',
+    'Close · keep downloading',
+    'Tutup · terus muat turun',
+  ],
+  'update.bg.open': <String>['查看更新', 'View update', 'Lihat kemas kini'],
+  'update.bg.progressRules': <String>[
+    '支持断点续传；无法续传时会重新下载完整安装包，当前版本不受影响。',
+    'Resumable downloads are supported. If resuming is not possible, the full package is downloaded again; your current version is unaffected.',
+    'Muat turun boleh disambung. Jika penyambungan tidak mungkin, pakej penuh dimuat turun semula; versi semasa anda tidak terjejas.',
+  ],
 };
 
 /// 轻量文案查找器（不引入 intl / flutter_localizations，保持零依赖）。

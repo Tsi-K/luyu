@@ -23,7 +23,7 @@ import 'dart:io';
 const String windowsSpeechScript = r'''
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Speech
-$text = $env:LUYU_TTS_TEXT
+$text = $env:LVYU_TTS_TEXT
 if ([string]::IsNullOrWhiteSpace($text)) { exit 2 }
 $synth = New-Object System.Speech.Synthesis.SpeechSynthesizer
 try {
@@ -34,7 +34,7 @@ try {
   }
   if ($null -ne $voice) { $synth.SelectVoice($voice.VoiceInfo.Name) }
   $rate = 0
-  [void][int]::TryParse($env:LUYU_TTS_RATE, [ref]$rate)
+  [void][int]::TryParse($env:LVYU_TTS_RATE, [ref]$rate)
   if ($rate -lt -10) { $rate = -10 }
   if ($rate -gt 10) { $rate = 10 }
   $synth.Rate = $rate
@@ -167,8 +167,8 @@ Future<SpeechProcessHandle> launchWindowsSpeechProcess(
       encodePowerShellCommand(windowsSpeechScript),
     ],
     environment: <String, String>{
-      'LUYU_TTS_TEXT': text,
-      'LUYU_TTS_RATE': '${windowsSpeechRate(rate)}',
+      'LVYU_TTS_TEXT': text,
+      'LVYU_TTS_RATE': '${windowsSpeechRate(rate)}',
     },
     mode: ProcessStartMode.normal,
   );

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/content/content_validator.dart';
-import 'package:luyu/content/content_scope.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/design/app_theme.dart';
-import 'package:luyu/features/progress/progress_page.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/content/content_validator.dart';
+import 'package:lvyu/content/content_scope.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/design/app_theme.dart';
+import 'package:lvyu/features/progress/progress_page.dart';
 
 import '../../support/harness.dart';
 

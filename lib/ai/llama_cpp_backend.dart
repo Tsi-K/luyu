@@ -537,7 +537,7 @@ void _preloadWindowsRuntimeDependencies(String libraryPath) {
   // Dart opens DLLs with the default loader search path, which does not
   // include the injected library's own directory. Add it explicitly so tests
   // and probes can load a runtime that lives outside the executable folder
-  // (the shipped app already has llama.dll next to luyu.exe).
+  // (the shipped app already has llama.dll next to lvyu.exe).
   try {
     final DynamicLibrary kernel32 = DynamicLibrary.open('kernel32.dll');
     final int Function(Pointer<Utf16>) setDllDirectory =

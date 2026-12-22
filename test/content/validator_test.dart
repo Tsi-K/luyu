@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/content/content_models.dart';
-import 'package:luyu/content/content_validator.dart';
+import 'package:lvyu/content/content_models.dart';
+import 'package:lvyu/content/content_validator.dart';
 
 import '../support/harness.dart';
 

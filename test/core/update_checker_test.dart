@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:luyu/core/update_checker.dart';
+import 'package:lvyu/core/update_checker.dart';
 
 Map<String, Object?> _release({
   String tag = 'v0.1.2',
@@ -11,7 +11,7 @@ Map<String, Object?> _release({
 }) {
   return <String, Object?>{
     'tag_name': tag,
-    'html_url': 'https://github.com/Tsi-K/luyu/releases/tag/$tag',
+    'html_url': 'https://github.com/Tsi-K/lvyu/releases/tag/$tag',
     'body': '  修好了情景课的声音  ',
     'assets': <Object?>[
       for (final String name in assets)
@@ -37,7 +37,7 @@ void main() {
   group('ReleaseInfo', () {
     test('解析 assets 与版本号', () {
       final ReleaseInfo info = ReleaseInfo.fromGitHubJson(
-        _release(assets: <String>['app-release.apk', 'luyu-web-v0.1.2.zip']),
+        _release(assets: <String>['app-release.apk', 'lvyu-web-v0.1.2.zip']),
       );
       expect(info.version, '0.1.2');
       expect(info.notes, '修好了情景课的声音');
@@ -48,8 +48,8 @@ void main() {
       final ReleaseInfo info =
           ReleaseInfo.fromGitHubJson(_release(assets: <String>[
         'app-release.apk',
-        'luyu-windows-v0.1.2.zip',
-        'luyu-web-v0.1.2.zip',
+        'lvyu-windows-v0.1.2.zip',
+        'lvyu-web-v0.1.2.zip',
       ]));
       expect(info.downloadFor(UpdatePlatform.android), endsWith('.apk'));
       expect(info.downloadFor(UpdatePlatform.windows), contains('windows'));
@@ -59,38 +59,38 @@ void main() {
     test('Windows 同时有安装包与压缩包时优先返回安装包', () {
       final ReleaseInfo info =
           ReleaseInfo.fromGitHubJson(_release(assets: <String>[
-        'luyu-windows.zip',
-        'luyu-windows-setup.exe',
+        'lvyu-windows.zip',
+        'lvyu-windows-setup.exe',
       ]));
       expect(
         info.downloadFor(UpdatePlatform.windows),
-        endsWith('luyu-windows-setup.exe'),
+        endsWith('lvyu-windows-setup.exe'),
       );
     });
 
     test('版本化附件兼容：Android 读取带版本号 APK，Windows 旧更新器仍读兼容别名', () {
       final ReleaseInfo info =
           ReleaseInfo.fromGitHubJson(_release(tag: 'v0.9.4', assets: <String>[
-        'luyu-web-0.9.4.zip',
-        'luyu-windows-0.9.4.zip',
-        'luyu-windows-setup-0.9.4.exe',
-        'luyu-windows-setup.exe',
-        'luyu-android-0.9.4.apk',
+        'lvyu-web-0.9.4.zip',
+        'lvyu-windows-0.9.4.zip',
+        'lvyu-windows-setup-0.9.4.exe',
+        'lvyu-windows-setup.exe',
+        'lvyu-android-0.9.4.apk',
       ]));
       expect(
         info.downloadFor(UpdatePlatform.android),
-        'https://example.com/luyu-android-0.9.4.apk',
+        'https://example.com/lvyu-android-0.9.4.apk',
       );
       expect(
         info.windowsInstallerUrl,
-        'https://example.com/luyu-windows-setup.exe',
+        'https://example.com/lvyu-windows-setup.exe',
         reason: 'v0.9.3 及更早 Windows 更新器固定查找这个兼容别名',
       );
       expect(
         info.downloadFor(UpdatePlatform.windows),
         anyOf(
-          endsWith('luyu-windows-setup-0.9.4.exe'),
-          endsWith('luyu-windows-setup.exe'),
+          endsWith('lvyu-windows-setup-0.9.4.exe'),
+          endsWith('lvyu-windows-setup.exe'),
         ),
       );
     });
@@ -99,21 +99,21 @@ void main() {
       final Map<String, Object?> json = _release(tag: 'v0.8.2');
       json['assets'] = <Object?>[
         <String, Object?>{
-          'name': 'luyu-android.apk',
-          'browser_download_url': 'https://example.com/luyu-android.apk',
+          'name': 'lvyu-android.apk',
+          'browser_download_url': 'https://example.com/lvyu-android.apk',
           'digest': 'sha256:${List<String>.filled(32, 'AB').join()}',
         },
         <String, Object?>{
-          'name': 'luyu-web.zip',
-          'browser_download_url': 'https://example.com/luyu-web.zip',
+          'name': 'lvyu-web.zip',
+          'browser_download_url': 'https://example.com/lvyu-web.zip',
         },
       ];
       final ReleaseInfo info = ReleaseInfo.fromGitHubJson(json);
       expect(
-        info.sha256ForUrl('https://example.com/luyu-android.apk'),
+        info.sha256ForUrl('https://example.com/lvyu-android.apk'),
         List<String>.filled(32, 'ab').join(),
       );
-      expect(info.sha256ForUrl('https://example.com/luyu-web.zip'), isNull);
+      expect(info.sha256ForUrl('https://example.com/lvyu-web.zip'), isNull);
       expect(info.sha256ForUrl('https://example.com/other.apk'), isNull);
     });
   });
@@ -121,7 +121,7 @@ void main() {
   group('UpdateChecker', () {
     test('远端版本更高时返回发布信息', () async {
       final http.Client client = MockClient((http.Request request) async {
-        expect(request.url.path, contains('/repos/Tsi-K/luyu/releases/latest'));
+        expect(request.url.path, contains('/repos/Tsi-K/lvyu/releases/latest'));
         return http.Response(
           jsonEncode(_release(tag: 'v0.1.3')),
           200,

@@ -1,7 +1,7 @@
 # 内容包说明（assets/content/）
 
 App 运行时只读 `assets/content/*.json`，不读 docx / xlsx。JSON 由 `tools/` 管线生成，
-手改会在下一次重建时被覆盖；需要改内容请改 `content/source/luyu_content.xlsx`，
+手改会在下一次重建时被覆盖；需要改内容请改 `content/source/lvyu_content.xlsx`，
 再跑下面的命令。
 
 ```bash
@@ -9,7 +9,7 @@ App 运行时只读 `assets/content/*.json`，不读 docx / xlsx。JSON 由 `too
 python tools/content_build.py --check
 
 # 从 xlsx 重建内容 JSON + 校验报告
-python tools/content_build.py            # 读 content/source/luyu_content.xlsx
+python tools/content_build.py            # 读 content/source/lvyu_content.xlsx
 ```
 
 运行需要 Python 3 及 `openpyxl`、`pypinyin`。`tools/migrate_docx.py` 仅用于早期 Word 底稿的一次性迁移，不属于日常流程，见〈从旧版 Word 底稿迁移〉。
@@ -50,7 +50,7 @@ python tools/content_build.py            # 读 content/source/luyu_content.xlsx
 - **内容种子用量**：首页「今日开口一句」从岗位推荐分组里取一句未完成的表达；岗位 / 水平 / 每日目标由引导页写入 `SettingsController` 并持久化。不改内容 JSON 结构，也不需要迁移学习记录。
 - **岗位短句**：`07_岗位短句` 表按 `role_id`（guide / frontdesk / housekeeping / homestay / interpreter / fnb / retail）归组，构建后并入 `expressions.json` 的 16 个分组，组上带 `roleId` 字段、句上带 `sourceRef: role:<role_id>`。每个岗位 6 句，覆盖 A1 / A2 / B1 三级，同一套卡片、音频与跟读链路，不新增内容模块。
 
-### 岗位短句表（`content/source/luyu_content.xlsx` · `07_岗位短句`）
+### 岗位短句表（`content/source/lvyu_content.xlsx` · `07_岗位短句`）
 
 列：`group_id, group_title, role_id, order, zh, pinyin, en, ms, level, source_ref`。
 `group_id` 省略时按 `exp.role.<role_id>` 生成；`role_id` 不在 7 个岗位内报 `E_ROLE`；
@@ -109,12 +109,12 @@ python tools/content_build.py            # 读 content/source/luyu_content.xlsx
 
 ## 从旧版 Word 底稿迁移（非日常流程）
 
-`tools/migrate_docx.py` 只保留用于早期 Word 底稿的一次性迁移，原始底稿不随仓库分发，正常维护不需要运行它；日常内容入口始终是 `content/source/luyu_content.xlsx`。脚本中的解析规则包括：
+`tools/migrate_docx.py` 只保留用于早期 Word 底稿的一次性迁移，原始底稿不随仓库分发，正常维护不需要运行它；日常内容入口始终是 `content/source/lvyu_content.xlsx`。脚本中的解析规则包括：
 
 - 段落里的软换行（`<w:br/>`）会拆成独立行；全角数字先归一化再剥编号。
 - 三个表格按列名认表头，不按列位置；空列补 `None` 而不是 `""`，避免等级落进出处列。
 - 讲解稿按句号/问号切句，超过 46 字再在逗号处切，优先切在「您 / 我们 / 这里」等主语前。
-- 产物：`content/source/raw.json`（解析原文，可 diff）与基础 `content/source/luyu_content.xlsx`（00–06 共 7 个 sheet）；当前工作簿另有 `07_岗位短句` 表，共 8 个 sheet。
+- 产物：`content/source/raw.json`（解析原文，可 diff）与基础 `content/source/lvyu_content.xlsx`（00–06 共 7 个 sheet）；当前工作簿另有 `07_岗位短句` 表，共 8 个 sheet。
 - **不要对现有 xlsx 重跑 `migrate_docx.py`**：它只解析早期 Word 底稿，会覆盖后来用 `import_v03.py` 合入的增量内容与 `07_岗位短句`。脚本检测到已有 xlsx 会直接退出；确需重建底稿时先备份，并自行准备对应的 Word 底稿，再加 `--force`。
 
 ## 配音与示范音

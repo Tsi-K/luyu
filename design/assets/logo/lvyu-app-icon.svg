@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">旅语 Lvyu 应用图标</title>
+  <desc id="desc">满版方印，供操作系统裁切；核心图形位于中央 66% 安全区。</desc>
+  <defs>
+    <linearGradient id="jade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#128276"/>
+      <stop offset="1" stop-color="#074E49"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#jade)"/>
+  <g fill="none" stroke="#FFF7E8" stroke-width="15" opacity="0.10">
+    <circle cx="0" cy="0" r="330"/><circle cx="0" cy="0" r="208"/>
+    <path d="M0 0 L-230 -230 M0 0 L230 -230 M0 0 L-230 230 M0 0 L230 230"/>
+    <circle cx="1024" cy="1024" r="370"/><circle cx="1024" cy="1024" r="236"/>
+    <path d="M1024 1024 L700 700 M1024 1024 L1348 700 M1024 1024 L700 1348 M1024 1024 L1348 1348"/>
+  </g>
+  <g transform="translate(512 512) scale(0.79) translate(-512 -512)">
+    <circle cx="696" cy="288" r="86" fill="#F4C766"/>
+    <circle cx="696" cy="288" r="122" fill="none" stroke="#F4C766" stroke-width="10" opacity="0.26"/>
+    <g fill="none" stroke="#FFF7E8" stroke-linecap="round" stroke-width="76">
+      <path d="M208 570 C282 466 358 466 432 570 C506 674 582 674 656 570 C730 466 806 466 874 558"/>
+      <path d="M236 720 C300 632 366 632 434 720 C500 808 568 808 636 720 C696 632 768 632 830 704" opacity="0.84"/>
+    </g>
+  </g>
+</svg>

@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.8.5.1
+# 旅语 Lvyu v0.8.5.1
 
 > 更新说明：v0.8.5.1 的 Android APK 内部 `versionName` 仍为 `0.8.5`，与 Release 版本 `0.8.5.1` 不一致，导致 Android 应用内更新报“安装包与当前应用不匹配”。该问题已在 **v0.8.5.2** 修复（见 [v0.8.5.2 发布说明](release-notes-v0.8.5.2.md)）；Windows 与网页版不受影响。
 
@@ -15,9 +15,9 @@
 
 ## 2. Windows 桌面端限制为单实例
 
-以前 Windows runner 没有单实例保护，所以重复双击会启动多个独立程序。现在在创建窗口之前用命名 Mutex `Local\Luyu.Desktop.SingleInstance` 抢占当前登录会话的唯一实例：
+以前 Windows runner 没有单实例保护，所以重复双击会启动多个独立程序。现在在创建窗口之前用命名 Mutex `Local\Lvyu.Desktop.SingleInstance` 抢占当前登录会话的唯一实例：
 
-- 再次启动时，新进程不创建窗口，而是查找已运行的「旅语 Luyu」主窗口，恢复最小化 / 置前并退出；第一个实例正在初始化时最多等待约 5 秒再尝试唤回。
+- 再次启动时，新进程不创建窗口，而是查找已运行的「旅语 Lvyu」主窗口，恢复最小化 / 置前并退出；第一个实例正在初始化时最多等待约 5 秒再尝试唤回。
 - 正常退出会释放互斥量；同一用户再次启动可正常打开。不同用户或不同远程桌面会话各自仍可运行一份，互不干扰。
 - 本次修改只在 Windows 原生 runner；安装版与免安装版都由同一个 runner 启动。新增了静态契约测试；真实可执行编译与单开行为由发布 CI 的 Windows 构建和实际运行验收。
 
@@ -37,14 +37,14 @@
 
 ## 验证与升级
 
-- `pubspec` 为 `0.8.5+30`，对外/更新检查版本为 **`0.8.5.1`**（四段热修版本；更新比较器支持按第四段判断，tag 为 `v0.8.5.1`）。`flutter analyze --no-fatal-infos` 无问题；全量 `flutter test --no-pub` **467 passed / 1 skipped / 0 failed**；本地 `flutter build web --release` 成功；真实缓存 MNN-Pocket 0.3B 的 `LUYU_AI_LIVE=1` live 用例通过。
+- `pubspec` 为 `0.8.5+30`，对外/更新检查版本为 **`0.8.5.1`**（四段热修版本；更新比较器支持按第四段判断，tag 为 `v0.8.5.1`）。`flutter analyze --no-fatal-infos` 无问题；全量 `flutter test --no-pub` **467 passed / 1 skipped / 0 failed**；本地 `flutter build web --release` 成功；真实缓存 MNN-Pocket 0.3B 的 `LVYU_AI_LIVE=1` live 用例通过。
 - 新增回归覆盖：三语四个按钮的本地 / 模型分流、考考我四题计分与完成后恢复普通问答、情景陪练三回合关键词判定、模型不可用时静默切到内置练习、同页换题后答错提示使用当前题反馈、Windows 单实例静态契约与版本同源。界面上的「互动练习」来源徽标也已纳入现有消息组件。
 - Windows 安装版 / 免安装版与 Android APK 由发布 CI 构建并校验；本机没有 Android SDK 与 Visual Studio C++ 工具链，Android 真机、Windows 安装版内聊天与真实双击单开行为仍以 CI 产物和实际设备验收为准。默认跳过的 1 条是 live 用例，本次已显式开启并通过。
 - Windows 0.8.3 及更新版本、Android 0.8.1 及更新版本可在「我的 → 检查更新」应用内升级；更早的 Windows 版本需手动安装一次新版。
 
 ## 下载
 
-- Windows 安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe>
-- Windows 免安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip>
-- Android 安装包：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk>
-- 网页版：<https://tsi-k.github.io/luyu/>
+- Windows 安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows-setup.exe>
+- Windows 免安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows.zip>
+- Android 安装包：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-android.apk>
+- 网页版：<https://tsi-k.github.io/lvyu/>

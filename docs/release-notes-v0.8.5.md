@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.8.5
+# 旅语 Lvyu v0.8.5
 
 这一版主要修三件会直接影响使用的事：阿游互动玩法里“答非所问 / 复述要求”的模型草稿不再展示给学员；在常用表达里连续点「同类表达」不再层层叠页面；录音时向下翻页面查看文字，不会再自动停麦。
 
@@ -28,12 +28,12 @@
 
 - 版本为 `0.8.5+29`（`AppMeta.version = 0.8.5`）。`flutter analyze --no-fatal-infos` 无问题；全量 `flutter test --no-pub` **463 passed / 1 skipped / 0 failed**；本地完成 `flutter build web --release`。
 - 新增回归覆盖：短标签 / `quickPlayId` / 活动指令只进 system、互动草稿被拒绝且回退干净规则开头、控制器不把旧活动带到下一次普通提问、真实 MNN live 打印拒绝 / 回退证据；连续点击同类表达后一次返回回入口页；长列表滚动录音条仍保持录音并可完成识别（跟读与口语练习各一条）。
-- 默认跳过的 1 条是需显式 `LUYU_AI_LIVE=1` 的 live 用例；本次已开启并通过真实缓存模型验证。Windows 安装版 / 免安装版与 Android APK 由发布 CI 构建并校验；本机没有 Android SDK 与 Visual Studio C++ 工具链，真机安装、Android 模型推理与 Windows 安装版内聊天的最终冒烟仍以实际 CI 产物和设备验收为准。
+- 默认跳过的 1 条是需显式 `LVYU_AI_LIVE=1` 的 live 用例；本次已开启并通过真实缓存模型验证。Windows 安装版 / 免安装版与 Android APK 由发布 CI 构建并校验；本机没有 Android SDK 与 Visual Studio C++ 工具链，真机安装、Android 模型推理与 Windows 安装版内聊天的最终冒烟仍以实际 CI 产物和设备验收为准。
 - Windows 0.8.3 及更新版本、Android 0.8.1 及更新版本可在「我的 → 检查更新」应用内升级；更早的 Windows 版本需手动安装一次新版。
 
 ## 下载
 
-- Windows 安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe>
-- Windows 免安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip>
-- Android 安装包：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk>
-- 网页版：<https://tsi-k.github.io/luyu/>
+- Windows 安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows-setup.exe>
+- Windows 免安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows.zip>
+- Android 安装包：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-android.apk>
+- 网页版：<https://tsi-k.github.io/lvyu/>

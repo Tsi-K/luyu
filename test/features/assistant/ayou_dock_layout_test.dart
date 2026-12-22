@@ -2,17 +2,17 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/app.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/core/json_store.dart';
-import 'package:luyu/design/widgets/app_side_rail.dart';
-import 'package:luyu/design/widgets/app_chrome.dart';
-import 'package:luyu/features/academy/academy_controller.dart';
-import 'package:luyu/features/assistant/ayou_assistant_controller.dart';
-import 'package:luyu/features/assistant/ayou_assistant_scope.dart';
-import 'package:luyu/features/assistant/ayou_float_badge.dart';
-import 'package:luyu/features/home/home_page.dart';
+import 'package:lvyu/app.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/core/json_store.dart';
+import 'package:lvyu/design/widgets/app_side_rail.dart';
+import 'package:lvyu/design/widgets/app_chrome.dart';
+import 'package:lvyu/features/academy/academy_controller.dart';
+import 'package:lvyu/features/assistant/ayou_assistant_controller.dart';
+import 'package:lvyu/features/assistant/ayou_assistant_scope.dart';
+import 'package:lvyu/features/assistant/ayou_float_badge.dart';
+import 'package:lvyu/features/home/home_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _account =
@@ -25,8 +25,9 @@ Future<BuildContext> _pump(
   FakeViewPadding padding = FakeViewPadding.zero,
 }) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
-    'luyu.account.v1': _account,
-    'luyu.onboarded.v1': true,
+    'lvyu.account.v1': _account,
+    'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
   });
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -34,7 +35,7 @@ Future<BuildContext> _pump(
   tester.view.viewPadding = padding;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    LuyuApp(
+    LvyuApp(
       askProfile: false,
       repository: ContentRepository(
         loader: (String path) async => File(path).readAsStringSync(),

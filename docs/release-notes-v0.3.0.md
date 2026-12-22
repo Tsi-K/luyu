@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.3.0 — 内容扩容、岗位场景与间隔重复
+# 旅语 Lvyu v0.3.0 — 内容扩容、岗位场景与间隔重复
 
 这版把内容量翻了近四倍，并补上职业工作场景与生词复习。
 
@@ -18,7 +18,7 @@
 
 - `flutter analyze` 无问题；`flutter test` 91 个通过（新增 SRS、岗位场景、口语句型、内容管线断言）。
 - 构建 642 条内容、0 错误、31 条警告（29 条草稿示例答案 + 2 条银行换汇语境货币提示）。
-- 三端同包：`luyu-android.apk` / `luyu-web.zip` / `luyu-windows.zip`，在线版 <https://tsi-k.github.io/luyu/>。
+- 三端同包：`lvyu-android.apk` / `lvyu-web.zip` / `lvyu-windows.zip`，在线版 <https://tsi-k.github.io/lvyu/>。
 
 ## 仍待下一步
 

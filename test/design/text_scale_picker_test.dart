@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/design/app_theme.dart';
-import 'package:luyu/design/widgets/text_scale_picker.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/design/app_theme.dart';
+import 'package:lvyu/design/widgets/text_scale_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

@@ -21,7 +21,7 @@ class WindowsInstallerRequest {
     required this.sourceUrl,
   });
 
-  /// 应用临时目录 `updates/luyu-windows-setup.exe` 的绝对路径。
+  /// 应用临时目录 `updates/lvyu-windows-setup.exe` 的绝对路径。
   final String installerPath;
   final String expectedVersion;
 
@@ -74,16 +74,19 @@ bool isTrustedWindowsInstallerUrl(String rawUrl) {
     return false;
   }
   final List<String> segments = uri.pathSegments;
+  final bool knownInstallerAsset = segments.length == 6 &&
+      (segments[5] == ReleaseInfo.windowsInstallerAssetName ||
+          segments[5] == ReleaseInfo.legacyWindowsInstallerAssetName);
   return segments.length == 6 &&
       segments[0] == AppMeta.owner &&
-      segments[1] == AppMeta.repo &&
+      (segments[1] == AppMeta.repo || segments[1] == AppMeta.legacyRepo) &&
       segments[2] == 'releases' &&
       segments[3] == 'download' &&
       segments[4].isNotEmpty &&
-      segments[5] == ReleaseInfo.windowsInstallerAssetName;
+      knownInstallerAsset;
 }
 
-/// 从 `windows/installer/luyu_setup.iss` 的 `[Setup]` 段推出的应用内安装策略。
+/// 从 `windows/installer/lvyu_setup.iss` 的 `[Setup]` 段推出的应用内安装策略。
 ///
 /// 运行时使用与仓库 iss 同步的常量 [forInAppUpdate]；测试会解析真实 iss
 /// 并逐项比对，iss 改动而未同步更新策略时会在 CI 失败。解析器也用于该契约测试。
@@ -97,22 +100,22 @@ class WindowsInstallerPolicy {
     required this.outputBaseFilename,
   });
 
-  /// 与当前 `windows/installer/luyu_setup.iss` 一致的策略：
+  /// 与当前 `windows/installer/lvyu_setup.iss` 一致的策略：
   /// - `PrivilegesRequired=lowest` + `PrivilegesRequiredOverridesAllowed=dialog`：
   ///   应用内更新走当前用户的静默进度界面（`/SILENT /CURRENTUSER`），不弹提权向导。
   /// - `CloseApplications=yes` + `RestartApplications=yes`：Inno 用 Restart Manager
   ///   静默关闭占用文件的旧进程，安装完成后重启已用 RegisterApplicationRestart
   ///   登记的应用。传 `/RESTARTAPPLICATIONS` 要求执行该重启；`/NORESTART` 只阻止
   ///   系统重启，不阻止应用重启。
-  static const WindowsInstallerPolicy _luyu = WindowsInstallerPolicy(
+  static const WindowsInstallerPolicy _lvyu = WindowsInstallerPolicy(
     privilegesRequired: 'lowest',
     privilegesOverrides: <String>{'dialog'},
     closeApplications: 'yes',
     restartApplications: 'yes',
-    outputBaseFilename: 'luyu-windows-setup',
+    outputBaseFilename: 'lvyu-windows-setup',
   );
 
-  static WindowsInstallerPolicy forInAppUpdate() => _luyu;
+  static WindowsInstallerPolicy forInAppUpdate() => _lvyu;
 
   final String privilegesRequired;
   final Set<String> privilegesOverrides;
@@ -177,7 +180,7 @@ class WindowsInstallerPolicy {
     );
   }
 
-  /// 传给 `luyu-windows-setup.exe` 的 Inno Setup 参数。
+  /// 传给 `lvyu-windows-setup.exe` 的 Inno Setup 参数。
   ///
   /// - 默认 `lowest`：`/SILENT` 只显示安装进度窗，不弹向导问题；带
   ///   `dialog` 覆写能力时显式 `/CURRENTUSER`，避免静默模式走提权安装。
@@ -220,9 +223,9 @@ typedef WindowsProcessStarter = Future<void> Function(
 /// 生产 Windows 安装桥：不取得任何提权，只在本应用临时目录内工作。
 ///
 /// [verifyAndLaunch] 在启动安装器前依次确认：
-/// 1. 来源是本仓库官方 GitHub Release 的 HTTPS `luyu-windows-setup.exe`；
+/// 1. 来源是本仓库官方 GitHub Release 的 HTTPS `lvyu-windows-setup.exe`；
 /// 2. 期望摘要是合法 SHA-256，且磁盘文件重新计算的摘要与之匹配；
-/// 3. 文件仍是应用临时目录 `updates/luyu-windows-setup.exe` 本身（规范化路径）；
+/// 3. 文件仍是应用临时目录 `updates/lvyu-windows-setup.exe` 本身（规范化路径）；
 /// 4. Authenticode：可信签名通过；明确无签名时仅按「官方 Release + 匹配摘要」
 ///    的可信来源路径放行；签名被篡改、不受信任或校验不可用一律拒绝；
 /// 5. 登记 Restart Manager 重启（失败不阻塞安装），再以分离进程启动 Inno Setup。

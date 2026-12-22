@@ -11,7 +11,7 @@ import 'asr_models.dart';
 /// 原生端（Windows / Android / iOS / macOS / Linux）的模型存储与下载。
 ///
 /// 目录：`<getApplicationSupportDirectory()>/asr_models/<modelId>/`
-///   - Windows 一般是 `%APPDATA%\Luyu\Luyu\asr_models\...`（可写，升级不丢）；
+///   - Windows 一般是 `%APPDATA%\Lvyu\Lvyu\asr_models\...`（可写，升级不丢）；
 ///   - Android / iOS 是应用私有支持目录，其它应用读不到。
 ///
 /// 下载用流式写盘（不把 82–240 MB 模型整个读进内存）：先写 `<文件名>.part`，

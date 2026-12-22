@@ -5,7 +5,8 @@ plugins {
 }
 
 android {
-    namespace = "my.luyu.luyu"
+    // 编译期 R 类、资源与 Kotlin 源码归属使用新品牌命名空间；它不决定安装身份。
+    namespace = "my.lvyu.lvyu"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -27,7 +28,9 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // 兼容性必要例外：applicationId 是不可变的安装身份，必须保留旧包名，
+        // 才能让已装 v0.9.7 及更早版本的用户直接覆盖升级并沿用数据与升级公告。
+        // 不要因为品牌/namespace 已改为 my.lvyu.lvyu 而同步修改这一行。
         applicationId = "my.luyu.luyu"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -47,11 +50,11 @@ android {
         create("release") {
             // 固定签名：CI 每次构建用同一份 keystore，才能覆盖安装。
             // 演示项目把 keystore 一起放进仓库；正式项目请改用 Secrets 注入。
-            storeFile = file("luyu-release.p12")
+            storeFile = file("lvyu-release.p12")
             storeType = "PKCS12"
-            storePassword = "luyu-release-2026"
-            keyAlias = "luyu"
-            keyPassword = "luyu-release-2026"
+            storePassword = "lvyu-release-2026"
+            keyAlias = "lvyu"
+            keyPassword = "lvyu-release-2026"
         }
     }
 

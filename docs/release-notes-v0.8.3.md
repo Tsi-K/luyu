@@ -1,12 +1,12 @@
-# 旅语 Luyu v0.8.3
+# 旅语 Lvyu v0.8.3
 
 这一版完成两件大事：Windows 与 Android 一样支持应用内下载并调起安装更新；阿游从某个页面里的桌宠升级为 **全应用可拖动的 AI 伴学助手**，会主动气泡提醒、结合当前题目给提示，并可选下载真正的端侧小模型进行问答。
 
 ## Windows：应用内下载并安装，无需跳转浏览器
 
-- Windows 安装版在「我的 → 检查更新」发现新版后，直接在应用内流式下载官方的 `luyu-windows-setup.exe`，显示百分比 / MB 进度，可取消。
+- Windows 安装版在「我的 → 检查更新」发现新版后，直接在应用内流式下载官方的 `lvyu-windows-setup.exe`，显示百分比 / MB 进度，可取消。
 - 下载过程校验超时、`Content-Length` 与 GitHub Release 资产 SHA-256；下载完成后再对磁盘文件复核摘要、限定在应用临时目录，并调用 Windows `WinVerifyTrust` 检查 Authenticode 签名。
-- 当前安装包尚无商业代码签名，因此未签名安装包只在「官方 `Tsi-K/luyu` GitHub Release HTTPS 来源 + 匹配 GitHub 资产摘要」时按可信来源放行；签名损坏、不受信任或验签失败一律拒绝启动并清理安装包。
+- 当前安装包尚无商业代码签名，因此未签名安装包只在「官方 `Tsi-K/lvyu` GitHub Release HTTPS 来源 + 匹配 GitHub 资产摘要」时按可信来源放行；签名损坏、不受信任或验签失败一律拒绝启动并清理安装包。
 - 校验通过后通过 `RegisterApplicationRestart` 登记，直接启动 Inno Setup：`/SILENT /CURRENTUSER /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS /NORESTART`。安装器以当前用户显示进度并覆盖升级，Restart Manager 关闭旧进程，安装完成后自动重启新版本。全程不打开浏览器；仅当发布缺少安装器时才回退外链。
 - **首次升级说明**：0.8.2 及更早的 Windows 版还没有新的更新器，需要手动安装一次 0.8.3；从 0.8.3 起后续版本可在应用内直接更新。0.8.1+ 的 Android 版已具备应用内更新，可直接检查更新到 0.8.3。
 
@@ -23,7 +23,7 @@
 
 - **首页**：打开后延迟出现，告诉你今天三项任务完成了多少、还差哪一项，并给出下一步推荐关卡，可直接点「去继续」；任务状态不变不重复打扰。
 - **答题卡住时**：在听辨、词汇桥、拼句、角色对话、Boss、错题回炉、文化桥、角色扮演、启蒙营等题目页，停留约 45 秒未操作，或连续答错 2 次，阿游会结合当前题目、页内提示与薄弱项给一句安抚和可执行的下一步。
-- 同一触发每页访问只出现一次，答对会清除答错计数；气泡可关闭、可「静默主动提醒」，静默开关与聊天历史一起保存在本机 `luyu.assistant.v1`。静默后仍可手动点开阿游提问。
+- 同一触发每页访问只出现一次，答对会清除答错计数；气泡可关闭、可「静默主动提醒」，静默开关与聊天历史一起保存在本机 `lvyu.assistant.v1`。静默后仍可手动点开阿游提问。
 
 ### 形象与对话面板
 
@@ -39,7 +39,7 @@
 - 采用 **llama.cpp b13465 CPU 运行时 + 自写 Dart FFI + 独立 worker isolate**，在设备本机推理，不调用云端大模型 API。
 - 默认模型 **MNN-Pocket-0.3B-Instruct Q4_1**：官方 `taobao-mnn/MNN-Pocket-0.3B-GGUF`，Apache-2.0，约 **191.9 MB**，QAT 4-bit，中英双语。
 - 可选 **Qwen2.5-0.5B-Instruct Q4_K_M**：Apache-2.0，约 491 MB。模型不随安装包分发，首次在阿游面板点「去下载模型」才联网，流式写入应用支持目录的 `ai_models/`，校验长度与 SHA-256 后离线加载，后续无需联网；失败或取消不会留下半截模型。
-- 模型下载优先 `hf-mirror.com`，回退 `huggingface.co`，可编译期指定 `LUYU_AI_MIRROR`。问题、对话、学习记录与生成结果不上传到云端。
+- 模型下载优先 `hf-mirror.com`，回退 `huggingface.co`，可编译期指定 `LVYU_AI_MIRROR`。问题、对话、学习记录与生成结果不上传到云端。
 
 ### 它能做什么、怎么保证不乱说
 
@@ -57,7 +57,7 @@
 
 ## 验证
 
-- `flutter analyze --no-fatal-infos` 无问题；`flutter test --no-pub` 全量 **448 passed / 1 skipped / 0 failed**。跳过的 1 条是需显式设置 `LUYU_AI_LIVE=1` 的真实模型 live 用例；已在 Windows 上单独开启，使用生产模型下载 / 校验 / worker isolate / 适配器链路实际加载 **MNN-Pocket-0.3B** 并返回 `fromModel:true`。
+- `flutter analyze --no-fatal-infos` 无问题；`flutter test --no-pub` 全量 **448 passed / 1 skipped / 0 failed**。跳过的 1 条是需显式设置 `LVYU_AI_LIVE=1` 的真实模型 live 用例；已在 Windows 上单独开启，使用生产模型下载 / 校验 / worker isolate / 适配器链路实际加载 **MNN-Pocket-0.3B** 并返回 `fromModel:true`。
 - **真实模型与本机验证**：本机用官方 llama.cpp DLL 和真实 GGUF 加载、带学习快照生成、取消、极短超时与安全卸载；MNN 在带完整上下文时首 token 约 1.2 秒、之后约 122 token/秒、worker 进程峰值约 415 MB（Windows i5-14490F，CPU 6 线程；非所有设备保证）。真实下载经 hf-mirror 校验 191,896,672 字节与 SHA-256。
 - **Windows 更新**：真实 `WinVerifyTrust` 对已签名 / 篡改 / 无签名文件分别返回有效 / 无效 / 无签名；真实 `RegisterApplicationRestart` 成功；Inno Setup 编译与隔离的 v1→v2 静默覆盖、旧进程关闭、磁盘负载更新、新进程自动重启均已实测。
 - **Android**：CI 在构建 APK 前拉取并校验 10 个 arm64 运行库、构建后检查 APK 内库与许可证，再验签名指纹；Android 运行时与 APK 打包因本机无 Android SDK，尚未在本机真机实测，首次 CI 构建与真机安装 / 模型推理需实际验收。
@@ -66,9 +66,9 @@
 
 ## 下载
 
-- Windows 安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows-setup.exe>
-- Windows 免安装版：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip>
-- Android 安装包：<https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk>
-- 网页版：<https://tsi-k.github.io/luyu/>
+- Windows 安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows-setup.exe>
+- Windows 免安装版：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows.zip>
+- Android 安装包：<https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-android.apk>
+- 网页版：<https://tsi-k.github.io/lvyu/>
 
 Windows 0.8.2 及更早用户请手动安装一次 0.8.3；0.8.1+ Android 用户可直接在「我的 → 检查更新」中升级。

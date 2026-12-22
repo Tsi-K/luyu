@@ -3,13 +3,13 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/audio/audio_fake.dart';
-import 'package:luyu/audio/audio_port.dart';
-import 'package:luyu/audio/audio_scope.dart';
-import 'package:luyu/audio/scoring/speech_energy.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/features/follow_read/follow_read_bar.dart';
+import 'package:lvyu/audio/audio_fake.dart';
+import 'package:lvyu/audio/audio_port.dart';
+import 'package:lvyu/audio/audio_scope.dart';
+import 'package:lvyu/audio/scoring/speech_energy.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/features/follow_read/follow_read_bar.dart';
 
 void main() {
   late SettingsController settings;

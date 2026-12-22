@@ -535,7 +535,7 @@ def write_xlsx(m: Migrator, out_path: Path) -> None:
     help_ws = wb.active
     help_ws.title = "00_说明"
     for line in [
-        "旅语 Luyu 内容源文件",
+        "旅语 Lvyu 内容源文件",
         "",
         "编辑规则：",
         "1. 只改文字，不要改 id 列（灰色）；id 由构建脚本按分组 + 序号生成。",
@@ -565,7 +565,7 @@ def write_xlsx(m: Migrator, out_path: Path) -> None:
         [16, 14, 6, 58, 30, 40, 40, 8, 22],
     )
     ws.cell(row=1, column=4).fill = required_fill
-    ws.cell(row=1, column=4).comment = Comment("必填：中文原文", "luyu")
+    ws.cell(row=1, column=4).comment = Comment("必填：中文原文", "lvyu")
     dv = DataValidation(type="list", formula1='"A0,A1,A2"', allow_blank=False)
     ws.add_data_validation(dv)
     dv.add(f"H2:H{ws.max_row}")
@@ -692,7 +692,7 @@ def main() -> int:
     if not docx_path.exists():
         print(f"[迁移失败] 找不到 {docx_path}", file=sys.stderr)
         return 1
-    out_xlsx = SOURCE_DIR / "luyu_content.xlsx"
+    out_xlsx = SOURCE_DIR / "lvyu_content.xlsx"
     if out_xlsx.exists() and not args.force:
         print(
             f"[迁移已取消] {out_xlsx} 已存在。本脚本只生成 docx 原始底稿，"
@@ -715,7 +715,7 @@ def main() -> int:
     (SOURCE_DIR / "raw.json").write_text(
         json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    write_xlsx(m, SOURCE_DIR / "luyu_content.xlsx")
+    write_xlsx(m, SOURCE_DIR / "lvyu_content.xlsx")
 
     total = (
         len(m.expressions) + len(m.guides)
@@ -729,7 +729,7 @@ def main() -> int:
         f"随机问答 {len(m.qa)} 题 / 讲解练习 {len(m.practice)} 题 / "
         f"游客画像 {len(m.profiles)} 个"
     )
-    print(f"合计 {total} 条 -> {SOURCE_DIR / 'luyu_content.xlsx'}")
+    print(f"合计 {total} 条 -> {SOURCE_DIR / 'lvyu_content.xlsx'}")
     return 0
 
 

@@ -11,11 +11,14 @@
          nativeLibraryDir。AGP 9 要求用 build.gradle.kts 的 jniLibs.useLegacyPackaging
          设置，不能在这里显式写 extractNativeLibs=true。 -->
     <application
-        android:label="旅语 Luyu"
+        android:label="旅语 Lvyu"
         android:name="${applicationName}"
-        android:icon="@drawable/launcher_icon">
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher">
+        <!-- applicationId 保留稳定旧值以支持覆盖升级；Activity 类已迁到新 namespace，
+             这里必须写全限定类名，不能使用会按旧 applicationId 解析的相对名 .MainActivity。 -->
         <activity
-            android:name=".MainActivity"
+            android:name="my.lvyu.lvyu.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""

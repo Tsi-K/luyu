@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/audio/scoring/oral_scorer.dart';
-import 'package:luyu/audio/scoring/score_status.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/features/oral/widgets/oral_result_card.dart';
+import 'package:lvyu/audio/scoring/oral_scorer.dart';
+import 'package:lvyu/audio/scoring/score_status.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/features/oral/widgets/oral_result_card.dart';
 
 OralScore _score({
   int content = 95,

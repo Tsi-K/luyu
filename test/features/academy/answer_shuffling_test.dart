@@ -2,32 +2,32 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/app.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/core/answer_shuffle.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/core/router.dart';
-import 'package:luyu/features/academy/academy_catalog.dart';
-import 'package:luyu/features/academy/academy_controller.dart';
-import 'package:luyu/features/academy/academy_models.dart';
-import 'package:luyu/features/academy/academy_review.dart';
-import 'package:luyu/features/academy/academy_widgets.dart';
-import 'package:luyu/features/academy/culture_bridge_page.dart';
-import 'package:luyu/features/academy/culture_catalog.dart';
-import 'package:luyu/features/academy/foundation_catalog.dart';
-import 'package:luyu/features/academy/foundation_pages.dart';
-import 'package:luyu/features/academy/review_page.dart';
-import 'package:luyu/features/academy/roleplay_catalog.dart';
-import 'package:luyu/features/academy/roleplay_pages.dart';
-import 'package:luyu/features/academy/stage_player_page.dart';
-import 'package:luyu/features/home/home_page.dart';
+import 'package:lvyu/app.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/core/answer_shuffle.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/core/router.dart';
+import 'package:lvyu/features/academy/academy_catalog.dart';
+import 'package:lvyu/features/academy/academy_controller.dart';
+import 'package:lvyu/features/academy/academy_models.dart';
+import 'package:lvyu/features/academy/academy_review.dart';
+import 'package:lvyu/features/academy/academy_widgets.dart';
+import 'package:lvyu/features/academy/culture_bridge_page.dart';
+import 'package:lvyu/features/academy/culture_catalog.dart';
+import 'package:lvyu/features/academy/foundation_catalog.dart';
+import 'package:lvyu/features/academy/foundation_pages.dart';
+import 'package:lvyu/features/academy/review_page.dart';
+import 'package:lvyu/features/academy/roleplay_catalog.dart';
+import 'package:lvyu/features/academy/roleplay_pages.dart';
+import 'package:lvyu/features/academy/stage_player_page.dart';
+import 'package:lvyu/features/home/home_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _account =
     '{"name":"阿明","city":"槟城","level":"A1","roleId":"guide",'
     '"createdAt":"2026-01-01T00:00:00.000"}';
 
-Widget _app(AnswerShuffler shuffler) => LuyuApp(
+Widget _app(AnswerShuffler shuffler) => LvyuApp(
       askProfile: false,
       answerShuffler: shuffler,
       repository: ContentRepository(
@@ -37,8 +37,9 @@ Widget _app(AnswerShuffler shuffler) => LuyuApp(
 
 Future<void> _pumpApp(WidgetTester tester, AnswerShuffler shuffler) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
-    'luyu.account.v1': _account,
-    'luyu.onboarded.v1': true,
+    'lvyu.account.v1': _account,
+    'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
   });
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(430, 1600);

@@ -2,15 +2,15 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/app.dart';
-import 'package:luyu/content/content_repository.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/core/router.dart';
-import 'package:luyu/features/academy/foundation_catalog.dart';
-import 'package:luyu/features/academy/foundation_l10n.dart';
-import 'package:luyu/features/academy/foundation_pages.dart';
-import 'package:luyu/features/home/home_page.dart';
+import 'package:lvyu/app.dart';
+import 'package:lvyu/content/content_repository.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/core/router.dart';
+import 'package:lvyu/features/academy/foundation_catalog.dart';
+import 'package:lvyu/features/academy/foundation_l10n.dart';
+import 'package:lvyu/features/academy/foundation_pages.dart';
+import 'package:lvyu/features/home/home_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _account =
@@ -19,14 +19,15 @@ const String _account =
 
 Future<BuildContext> _pump(WidgetTester tester, AppLanguage language) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
-    'luyu.account.v1': _account,
-    'luyu.onboarded.v1': true,
+    'lvyu.account.v1': _account,
+    'lvyu.onboarded.v1': true,
+      'lvyu.guide.home.v1.seen': true,
   });
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(414, 896);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    LuyuApp(
+    LvyuApp(
       askProfile: false,
       repository: ContentRepository(
         loader: (String path) async => File(path).readAsStringSync(),

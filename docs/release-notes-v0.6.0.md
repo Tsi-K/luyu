@@ -1,4 +1,4 @@
-## 旅语 Luyu v0.6.0 — 从一句，到开口
+## 旅语 Lvyu v0.6.0 — 从一句，到开口
 
 这一版把首页和四个板块重新排成一条真正能走通的学习路线：先学一句，再讲一段，进场景，最后开口闯关。
 
@@ -26,6 +26,6 @@
 - README、MATERIALS、内容与设计文档同步到当前实现；版本号 0.6.0+18。
 
 ### 下载
-- Android APK / Web 离线包 / Windows 启动包见本次 Release 附件（`luyu-android.apk`、`luyu-web.zip`、`luyu-windows.zip`）。
-- 浏览器试用：https://tsi-k.github.io/luyu/
+- Android APK / Web 离线包 / Windows 启动包见本次 Release 附件（`lvyu-android.apk`、`lvyu-web.zip`、`lvyu-windows.zip`）。
+- 浏览器试用：https://tsi-k.github.io/lvyu/
 - 完整变更见 `CHANGELOG.md`。

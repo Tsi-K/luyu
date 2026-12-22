@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/strings.dart';
-import 'package:luyu/data/mock_data.dart';
-import 'package:luyu/data/models.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/strings.dart';
+import 'package:lvyu/data/mock_data.dart';
+import 'package:lvyu/data/models.dart';
 
 /// 内容层测试：不依赖 Flutter 渲染，纯数据一致性。
 /// 换成真实内容包后，这组测试就是内容导入的守门人。

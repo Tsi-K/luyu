@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.2.0
+# 旅语 Lvyu v0.2.0
 
 **有对照、有记录、能收录。**
 
@@ -12,8 +12,8 @@
 
 下载（固定链接，始终指向最新版）：
 
-- Android：https://github.com/Tsi-K/luyu/releases/latest/download/luyu-android.apk
-- Windows：https://github.com/Tsi-K/luyu/releases/latest/download/luyu-windows.zip
-- Web：https://github.com/Tsi-K/luyu/releases/latest/download/luyu-web.zip ｜ 在线版 https://tsi-k.github.io/luyu/
+- Android：https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-android.apk
+- Windows：https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-windows.zip
+- Web：https://github.com/Tsi-K/lvyu/releases/latest/download/lvyu-web.zip ｜ 在线版 https://tsi-k.github.io/lvyu/
 
 > 仍在测试期：示范音为 Edge TTS 合成（188 条）；马来文译文待母语者补齐；示例答案为草稿状态。

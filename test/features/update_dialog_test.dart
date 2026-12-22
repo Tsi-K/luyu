@@ -7,11 +7,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/core/app_update_controller.dart';
-import 'package:luyu/core/update_checker.dart';
-import 'package:luyu/design/app_theme.dart';
-import 'package:luyu/features/profile/update_dialog.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/core/app_update_controller.dart';
+import 'package:lvyu/core/background_update_manager.dart';
+import 'package:lvyu/core/json_store.dart';
+import 'package:lvyu/core/update_checker.dart';
+import 'package:lvyu/core/update_scope.dart';
+import 'package:lvyu/design/app_theme.dart';
+import 'package:lvyu/features/profile/update_dialog.dart';
 
 class _FakeClient extends http.BaseClient {
   _FakeClient(this.onSend);
@@ -59,12 +62,12 @@ UpdateChecker _checker(String digest) {
       return http.Response(
         jsonEncode(<String, Object?>{
           'tag_name': 'v9.9.9',
-          'html_url': 'https://github.com/Tsi-K/luyu/releases/tag/v9.9.9',
+          'html_url': 'https://github.com/Tsi-K/lvyu/releases/tag/v9.9.9',
           'body': '应用内更新、语音与字体修复',
           'assets': <Object?>[
             <String, Object?>{
-              'name': 'luyu-android.apk',
-              'browser_download_url': 'https://example.com/luyu-android.apk',
+              'name': 'lvyu-android.apk',
+              'browser_download_url': 'https://example.com/lvyu-android.apk',
               'digest': 'sha256:$digest',
             },
           ],
@@ -77,30 +80,36 @@ UpdateChecker _checker(String digest) {
   );
 }
 
-Future<void> _openDialog(WidgetTester tester, UpdateDialog dialog) async {
-  await tester.pumpWidget(
-    AppScope(
-      settings: SettingsController(),
-      learning: LearningController(),
-      child: MaterialApp(
-        theme: AppTheme.light,
-        home: Scaffold(
-          body: Builder(
-            builder: (BuildContext context) => Center(
-              child: FilledButton(
-                key: const Key('openUpdate'),
-                onPressed: () => showDialog<void>(
-                  context: context,
-                  builder: (BuildContext ctx) => dialog,
-                ),
-                child: const Text('检查更新'),
+Future<void> _openDialog(
+  WidgetTester tester,
+  UpdateDialog dialog, {
+  BackgroundUpdateManager? manager,
+}) async {
+  Widget app = AppScope(
+    settings: SettingsController(),
+    learning: LearningController(),
+    child: MaterialApp(
+      theme: AppTheme.light,
+      home: Scaffold(
+        body: Builder(
+          builder: (BuildContext context) => Center(
+            child: FilledButton(
+              key: const Key('openUpdate'),
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (BuildContext ctx) => dialog,
               ),
+              child: const Text('检查更新'),
             ),
           ),
         ),
       ),
     ),
   );
+  if (manager != null) {
+    app = UpdateScope(manager: manager, child: app);
+  }
+  await tester.pumpWidget(app);
   await tester.tap(find.byKey(const Key('openUpdate')));
   await tester.pumpAndSettle();
 }
@@ -140,7 +149,7 @@ void main() {
     });
     final _FakeBridge bridge = _FakeBridge();
     // 用真实临时目录承载下载文件。
-    final Directory temp = Directory.systemTemp.createTempSync('luyu_dlg_');
+    final Directory temp = Directory.systemTemp.createTempSync('lvyu_dlg_');
     final AppUpdateController controller = AppUpdateController(
       client: client,
       bridge: bridge,
@@ -225,7 +234,7 @@ void main() {
       allowed: false,
       grantOnOpenSettings: true,
     );
-    final Directory temp = Directory.systemTemp.createTempSync('luyu_perm_');
+    final Directory temp = Directory.systemTemp.createTempSync('lvyu_perm_');
     final AppUpdateController controller = AppUpdateController(
       client: client,
       bridge: bridge,
@@ -267,5 +276,79 @@ void main() {
     expect(bridge.installCalls, 1);
     expect(find.textContaining('已打开系统安装界面'), findsOneWidget);
     expect(find.text('重新调起安装'), findsOneWidget);
+  });
+
+  testWidgets('生产后台更新：下载中可主动关闭弹窗，任务保持运行且不清除进度', (
+    WidgetTester tester,
+  ) async {
+    final List<int> bytes = utf8.encode('background-apk-' * 6000);
+    final String digest = sha256.convert(bytes).toString();
+    final StreamController<List<int>> stream = StreamController<List<int>>();
+    final _FakeClient client = _FakeClient((http.BaseRequest request) async {
+      return http.StreamedResponse(
+        stream.stream,
+        200,
+        contentLength: bytes.length,
+        request: request,
+      );
+    });
+    final Directory temp = Directory.systemTemp.createTempSync('lvyu_bg_dlg_');
+    final _FakeBridge bridge = _FakeBridge();
+    final MemoryJsonStore store = MemoryJsonStore();
+    final BackgroundUpdateManager manager = BackgroundUpdateManager(
+      client: client,
+      bridge: bridge,
+      platform: UpdatePlatform.android,
+      temporaryDirectory: () async => temp,
+      store: store,
+    );
+    addTearDown(() async {
+      manager.dispose();
+      await stream.close().catchError((_) {});
+      // 测试的 fake async 仍可能持有写入句柄，尽力清理而不掩盖断言。
+      try {
+        temp.deleteSync(recursive: true);
+      } on FileSystemException {
+        // OS 临时目录会在进程退出后回收。
+      }
+    });
+
+    await _openDialog(
+      tester,
+      UpdateDialog(checker: _checker(digest)),
+      manager: manager,
+    );
+    await tester.tap(find.byKey(const Key('update.primaryAction')));
+    await tester.pump();
+    await _waitFor(
+      tester,
+      () =>
+          manager.state.phase == BackgroundUpdatePhase.downloading &&
+          manager.state.totalBytes == bytes.length,
+      reason: 'background manager response headers',
+    );
+    final int half = bytes.length ~/ 2;
+    stream.add(bytes.sublist(0, half));
+    await _waitFor(
+      tester,
+      () => manager.state.receivedBytes == half,
+      reason: 'background manager first half',
+    );
+    expect(
+      find.byKey(const Key('update.backgroundClose')),
+      findsOneWidget,
+      reason: '下载中必须给用户明确的后台下载退出入口',
+    );
+    expect(find.textContaining('关闭弹窗不会丢失进度'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('update.backgroundClose')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(UpdateDialog), findsNothing);
+    expect(manager.state.phase, BackgroundUpdatePhase.downloading);
+    expect(manager.state.receivedBytes, half);
+    expect(manager.state.isBusy, isTrue);
+    expect(manager.state.assetUrl, contains('lvyu-android.apk'));
+    expect(bridge.installCalls, 0);
   });
 }

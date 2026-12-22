@@ -17,7 +17,7 @@ void main() {
         File('android/app/src/main/res/xml/file_paths.xml').readAsStringSync();
     gradle = File('android/app/build.gradle.kts').readAsStringSync();
     activity = File(
-      'android/app/src/main/kotlin/my/luyu/luyu/MainActivity.kt',
+      'android/app/src/main/kotlin/my/lvyu/lvyu/MainActivity.kt',
     ).readAsStringSync();
   });
 
@@ -54,25 +54,66 @@ void main() {
     expect(filePaths, isNot(contains('external-path')));
   });
 
-  test('Gradle：固定 release 签名与 applicationId，versionName 由三段 pubspec 版本生成', () {
-    expect(gradle, contains('applicationId = "my.luyu.luyu"'));
+  test('Gradle：固定 release 签名与稳定 applicationId，versionName 由三段 pubspec 版本生成',
+      () {
+    expect(gradle, contains('applicationId = "my.luyu.luyu"'),
+        reason: 'applicationId 是不可变安装身份，必须保留旧值以覆盖升级 v0.9.7 及更早版本');
+    expect(gradle, isNot(contains('applicationId = "my.lvyu.lvyu"')));
     expect(gradle, contains('versionCode = flutter.versionCode'));
     expect(gradle, contains('versionName = flutter.versionName'));
-    expect(gradle, isNot(contains('luyu.versionName')));
+    expect(gradle, isNot(contains('lvyu.versionName')));
     expect(gradle, contains('signingConfigs.getByName("release")'));
-    expect(gradle, contains('storeFile = file("luyu-release.p12")'));
+    expect(gradle, contains('storeFile = file("lvyu-release.p12")'));
     expect(gradle, contains('storeType = "PKCS12"'));
-    expect(gradle, contains('keyAlias = "luyu"'));
+    expect(gradle, contains('keyAlias = "lvyu"'));
     expect(gradle, contains('androidx.core:core:1.13.1'));
-    expect(File('android/app/luyu-release.p12').existsSync(), isTrue,
+    expect(File('android/app/lvyu-release.p12').existsSync(), isTrue,
         reason: '必须继续使用 v0.1.3+ 以来同一把发布证书，不能换签名');
     final String props = File('android/gradle.properties').readAsStringSync();
-    expect(props, isNot(contains('luyu.versionName')),
+    expect(props, isNot(contains('lvyu.versionName')),
         reason: '不再维护四段版本覆盖；三段版本直接来自 pubspec.yaml');
   });
 
+  test('Android 身份分离：稳定 applicationId + 新 namespace + 全限定新 Activity 名', () {
+    // 编译期源码/资源 namespace 已迁到新品牌；安装身份仍为旧 applicationId。
+    expect(gradle, contains('namespace = "my.lvyu.lvyu"'));
+    expect(gradle, contains('applicationId = "my.luyu.luyu"'));
+    expect(manifest, contains('android:name="my.lvyu.lvyu.MainActivity"'),
+        reason: '相对名 .MainActivity 会按旧 applicationId 解析而找不到新包里的类');
+    expect(manifest, isNot(contains('android:name=".MainActivity"')));
+    expect(manifest,
+        contains(r'android:authorities="${applicationId}.fileprovider"'),
+        reason:
+            '运行时 FileProvider authority 随稳定 applicationId 保持旧值，与 Kotlin packageName 一致');
+    expect(activity, startsWith('package my.lvyu.lvyu\n'));
+    expect(activity, contains('"my.lvyu/updater"'));
+  });
+
+  test('Android 启动器图标使用品牌位图，不再引用旧的占位矢量', () {
+    expect(manifest, contains('android:label="旅语 Lvyu"'));
+    expect(manifest, contains('android:icon="@mipmap/ic_launcher"'));
+    expect(manifest, contains('android:roundIcon="@mipmap/ic_launcher"'));
+    expect(
+      File('android/app/src/main/res/drawable/launcher_icon.xml').existsSync(),
+      isFalse,
+    );
+    for (final String density in <String>[
+      'mdpi',
+      'hdpi',
+      'xhdpi',
+      'xxhdpi',
+      'xxxhdpi',
+    ]) {
+      final File icon = File(
+        'android/app/src/main/res/mipmap-$density/ic_launcher.png',
+      );
+      expect(icon.existsSync(), isTrue, reason: '${icon.path} 应随包提供');
+      expect(icon.lengthSync(), greaterThan(1000), reason: icon.path);
+    }
+  });
+
   test('Kotlin：包名/版本/签名证书校验完整，覆盖 API 24–27 与 28+', () {
-    expect(activity, contains('"my.luyu/updater"'));
+    expect(activity, contains('"my.lvyu/updater"'));
     expect(activity, contains('getPackageArchiveInfo'));
     expect(activity, contains('GET_SIGNING_CERTIFICATES'));
     expect(activity, contains('apkContentsSigners'));

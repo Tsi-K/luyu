@@ -1,4 +1,4 @@
-# 旅语 Luyu v0.1.4
+# 旅语 Lvyu v0.1.4
 
 > 本次把「看不到图、听不到声、不知道点哪下载」三件事一起解决了。
 
@@ -13,9 +13,9 @@
 
 | 平台 | 文件 | 步骤 |
 | --- | --- | --- |
-| Windows 10/11 | `luyu-windows.zip` | 解压 → 双击 `luyu.exe`。免安装；SmartScreen 拦了选「更多信息 → 仍要运行」 |
+| Windows 10/11 | `lvyu-windows.zip` | 解压 → 双击 `lvyu.exe`。免安装；SmartScreen 拦了选「更多信息 → 仍要运行」 |
 | Android | `app-release.apk` | 手机下载 → 允许「安装未知应用」→ 安装 |
-| 网页 | 在线版或 `luyu-web.zip` | 在线版直接打开；zip 需本地 HTTP 服务（双击 `index.html` 受浏览器安全限制打不开） |
+| 网页 | 在线版或 `lvyu-web.zip` | 在线版直接打开；zip 需本地 HTTP 服务（双击 `index.html` 受浏览器安全限制打不开） |
 
 ## 已知限制
 

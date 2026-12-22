@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/app_language.dart';
-import 'package:luyu/core/json_store.dart';
-import 'package:luyu/features/academy/academy_controller.dart';
-import 'package:luyu/features/assistant/ayou_ai_service.dart';
-import 'package:luyu/features/assistant/ayou_assistant_controller.dart';
-import 'package:luyu/features/assistant/ayou_assistant_models.dart';
-import 'package:luyu/features/assistant/ayou_quick_play_engine.dart';
+import 'package:lvyu/core/app_language.dart';
+import 'package:lvyu/core/json_store.dart';
+import 'package:lvyu/features/academy/academy_controller.dart';
+import 'package:lvyu/features/assistant/ayou_ai_service.dart';
+import 'package:lvyu/features/assistant/ayou_assistant_controller.dart';
+import 'package:lvyu/features/assistant/ayou_assistant_models.dart';
+import 'package:lvyu/features/assistant/ayou_quick_play_engine.dart';
 
 class _RecordingAiService extends AyouAiService {
   final List<AyouAiRequest> requests = <AyouAiRequest>[];

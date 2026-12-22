@@ -27,7 +27,7 @@ Noto Serif SC 两档各约 3.3 MB）；拉丁六款合计约 5 MB。缺字时仍
 
 ## 行为与持久化
 
-- 每个语言的选择分别保存在设置存档 `luyu.settings.v1` 的 `fonts` 字段：
+- 每个语言的选择分别保存在设置存档 `lvyu.settings.v1` 的 `fonts` 字段：
   `{"zh":"noto-serif-sc","en":"inter","ms":"andika"}`；旧存档没有该字段时全部为
   `system`，未知值回退到系统默认，不会因升级损坏。
 - 当前界面语言选中的字体通过 `AppTheme.forPreset(fontFamily:, fontFamilyFallback:)`

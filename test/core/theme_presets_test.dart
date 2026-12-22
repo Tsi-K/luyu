@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:luyu/core/app_scope.dart';
-import 'package:luyu/core/json_store.dart';
-import 'package:luyu/design/app_theme.dart';
-import 'package:luyu/design/theme_presets.dart';
-import 'package:luyu/design/tokens.dart';
+import 'package:lvyu/core/app_scope.dart';
+import 'package:lvyu/core/json_store.dart';
+import 'package:lvyu/design/app_theme.dart';
+import 'package:lvyu/design/theme_presets.dart';
+import 'package:lvyu/design/tokens.dart';
 
 void main() {
   test('四套配色 id 唯一，浅色主色互不相同', () {
