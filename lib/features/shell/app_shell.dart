@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../core/account.dart';
 import '../../core/app_scope.dart';
+import '../../core/guided_tour_store.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_chrome.dart';
+import '../guide/guided_tour.dart';
 import '../academy/academy_home_page.dart';
 import '../assistant/ayou_assistant_controller.dart';
 import '../assistant/ayou_assistant_scope.dart';
@@ -40,7 +42,41 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     if (widget.askProfile) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _maybeAskProfile());
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _startFirstRunGuidance());
+    }
+  }
+
+  /// 首次建档结束后，如果升级公告/系统弹窗都已关闭，再启动高亮带路。
+  /// [askProfile] 在生产为 true，测试通常关闭它以免导览遮挡被测控件。
+  Future<void> _startFirstRunGuidance() async {
+    await _maybeAskProfile();
+    if (!mounted || !widget.askProfile) {
+      return;
+    }
+    await _maybeStartGuidedTour();
+  }
+
+  Future<void> _maybeStartGuidedTour() async {
+    const GuidedTourStore store = PrefsGuidedTourStore();
+    if (await store.isSeen() || !mounted) {
+      return;
+    }
+    // 等学习档案、升级首开公告和路由过渡结束；只有回到首页且没有上层
+    // 路由时才打开导览。用户已离开首页则稍后回来再开始，不打断正在做的事。
+    for (int attempt = 0; attempt < 100 && mounted; attempt++) {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      if (!mounted || await store.isSeen()) {
+        return;
+      }
+      final NavigatorState navigator =
+          Navigator.of(context, rootNavigator: true);
+      final bool topRouteCurrent = ModalRoute.of(context)?.isCurrent ?? false;
+      final int tab = _navigation?.index ?? _localIndex;
+      if (topRouteCurrent && !navigator.canPop() && tab == 0) {
+        await showGuidedTour(context, onSelectTab: _select);
+        return;
+      }
     }
   }
 

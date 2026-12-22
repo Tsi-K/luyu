@@ -13,6 +13,8 @@ import 'ayou_assistant_models.dart';
 import 'ayou_assistant_panel_view.dart';
 import 'ayou_bubble_view.dart';
 import 'ayou_float_badge.dart';
+import '../guide/guided_tour_host.dart';
+import '../guide/tour_targets.dart';
 
 /// 全局阿游浮层：挂在 `MaterialApp.builder` 里，位于 Navigator/Overlay 之上，
 /// 因此主框架和所有 push 路由（含详情、练习、弹窗背后的页面）都能看到它。
@@ -68,6 +70,8 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
   double _currentFy = 1;
   late final OverlayEntry _overlayEntry;
   bool _entryRebuildScheduled = false;
+  final GlobalKey<OverlayState> _outerOverlayKey = GlobalKey<OverlayState>();
+  OverlayState? _registeredGuidedTourOverlay;
 
   @override
   void initState() {
@@ -79,6 +83,24 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
     _overlayEntry = OverlayEntry(
       builder: (BuildContext overlayContext) => _buildLayer(overlayContext),
     );
+    _registerGuidedTourHostWhenReady();
+  }
+
+  /// 首帧后把最外层 Overlay 交给导览宿主；它覆盖整个应用（含桌面侧栏）。
+  void _registerGuidedTourHostWhenReady() {
+    if (_registeredGuidedTourOverlay != null) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _registeredGuidedTourOverlay != null) {
+        return;
+      }
+      final OverlayState? overlay = _outerOverlayKey.currentState;
+      if (overlay != null) {
+        _registeredGuidedTourOverlay = overlay;
+        GuidedTourOverlayHost.attach(overlay);
+      }
+    });
   }
 
   @override
@@ -99,6 +121,10 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
 
   @override
   void dispose() {
+    final OverlayState? tourHost = _registeredGuidedTourOverlay;
+    if (tourHost != null) {
+      GuidedTourOverlayHost.detach(tourHost);
+    }
     _dockFocus.removeListener(_onDockFocusChanged);
     _dockFocus.dispose();
     super.dispose();
@@ -119,9 +145,9 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
     if (local != null) {
       return local.clamp(0.0, 1.0).toDouble();
     }
-    // 从未拖动：默认停靠右下角（fx=1, fy=1），与左侧栏底部文字和左下
-    // 正文完全分离；只有用户真正拖动/方向键移动后才写入学院存档。
-    return (context.academy.mascotDx ?? 1.0).clamp(0.0, 1.0).toDouble();
+    // 没有拖动记录时由布局按「左下角小字上方」计算默认像素位置；这里只
+    // 在真正保存过拖动位置时读取学院存档。
+    return (context.academy.mascotDx ?? 0.0).clamp(0.0, 1.0).toDouble();
   }
 
   double get _fy {
@@ -333,7 +359,9 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
   @override
   Widget build(BuildContext context) {
     _scheduleEntryRebuild();
+    _registerGuidedTourHostWhenReady();
     return Overlay(
+      key: _outerOverlayKey,
       initialEntries: <OverlayEntry>[_overlayEntry],
     );
   }
@@ -404,8 +432,29 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
         );
         _rangeX = _maxLeft - _minLeft;
         _rangeY = _maxTop - _minTop;
+        // 从未拖动：桌面宽屏（含侧栏仍可见的二级页）默认停在左下角小字
+        // （标语 + 每日提醒条）上方，不遮挡它们；窄屏则停靠在底部导航
+        // 上方的左侧。留出约 110 px 给侧栏底部的两段小字。真正拖动/
+        // 方向键移动后才持久化归一化位置。
+        final bool hasCustomDockPosition = _localFx != null ||
+            _localFy != null ||
+            context.academy.mascotDx != null ||
+            context.academy.mascotDy != null;
+        final bool wideWithRail = screen.width >= AppLayout.sidebarBreakpoint;
+        final double defaultLeft = _minLeft;
+        final double defaultTop =
+            math.max(_minTop, _maxTop - (wideWithRail ? 110.0 : 0.0));
+        if (hasCustomDockPosition) {
         _currentFx = _fx;
         _currentFy = _fy;
+        } else {
+          _currentFx = _rangeX <= 0
+              ? 0.0
+              : ((defaultLeft - _minLeft) / _rangeX).clamp(0.0, 1.0);
+          _currentFy = _rangeY <= 0
+              ? 0.0
+              : ((defaultTop - _minTop) / _rangeY).clamp(0.0, 1.0);
+        }
         final double dockLeft = _minLeft + _currentFx * _rangeX;
         final double dockTop = _minTop + _currentFy * _rangeY;
         final Offset dockCenter = Offset(
@@ -586,6 +635,8 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
             top: dockTop,
             width: dockW,
             height: dockH,
+            child: TourAnchor(
+              target: TourTargets.ayouDock,
             child: Semantics(
               key: const ValueKey<String>('ayou.dock'),
               container: true,
@@ -628,6 +679,7 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
                   ),
                 ),
               ),
+            ),
             ),
           );
           overlay.add(dock);

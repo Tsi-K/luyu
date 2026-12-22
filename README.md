@@ -10,7 +10,7 @@
 
 [Try online](https://tsi-k.github.io/lvyu/) · [Download page](https://tsi-k.github.io/lvyu/download.html) · [All releases](https://github.com/Tsi-K/lvyu/releases) · [Version history](CHANGELOG.md)
 
-![Lvyu desktop home: sidebar navigation, today's speaking line and three learning tracks](web/product-home.png)
+![Lvyu desktop home: sidebar navigation, custom avatar, today's speaking line and Ayou at the lower left](web/product-home.png)
 
 ## Overview
 
@@ -39,13 +39,13 @@ Built with Flutter, Lvyu runs on Windows, Android and the Web. Lessons, demo aud
 
 ### Personalised for your role and level
 
-- On first run, choose your name, city, role and level (CEFR A1–B1); edit them in **Me**, alongside eight built-in avatars, a personal note, daily goal, pinyin display, demo speed and Ayou reminders. **Home** adds a four-step welcome guide explaining every area; after an update, a one-time what’s-new dialog appears, while **Me → About** keeps the full Chinese notes (bundled, strict UTF-8, scrollable, offline).
+- On first run, choose your name, city, role and level (CEFR A1–B1); edit them in **Me**, alongside eight built-in avatars, your own local photo, a note, daily goal, pinyin, demo speed and Ayou reminders. An 11-stop **highlight, arrow and card tour** introduces the main areas and Ayou; it can be skipped and does not repeat. **Me → About** keeps the four-step illustrated recap, the spotlight-tour replay and full Chinese notes offline.
 - The Home tab focuses on **today's speaking line**, **continue your last lesson**, and the **Courses / Challenges / Progress** tracks.
 - Course sections and lesson pages include short purpose notes so learners know what each part practises and when to use it.
 
 ### Ayou companion and on-device AI
 
-- **Ayou** is a global floating companion that helps with page hints, daily tasks, mistake reviews and stage challenges. It docks at the bottom-right by default, clear of the sidebar's bottom text, and starts without a glow; the highlight halo is opt-in in Settings. The bubble can be dragged, dismissed or muted, and proactive reminders can be re-enabled in Settings.
+- **Ayou** is a global floating companion for page hints, daily tasks, mistake reviews and stage challenges. On wide desktops (including pushed pages) it docks above the small-print sidebar note and tagline at the lower left; on narrow screens it sits above the bottom navigation. Dragging still saves its position, and it starts without a glow; the highlight halo is opt-in. The bubble can be dragged, dismissed or muted, and reminders re-enabled in Settings.
 - Activities include *Quiz me*, *Scenario practice*, *Say it another way* and *Cheer me on*. Built-in question banks and rule-based fallbacks work without any model.
 - Optional on-device small language models (MNN-Pocket 0.3B, about 192 MB; Qwen2.5 0.5B, about 491 MB) support open-ended questions and teaching hints and download only when requested. Exact progress questions use deterministic rules; model output is supplementary and may contain mistakes.
 - Neither recognition nor language-model weights are bundled with the installer—only the native runtimes needed to execute them.
@@ -75,9 +75,9 @@ The download page is available in **简体中文 / English / Bahasa Melayu**; us
 | **Android** | Download the APK from the [download page](https://tsi-k.github.io/lvyu/download.html) | Allow installation from an unknown source when prompted. |
 | **Web** | Open the [online app](https://tsi-k.github.io/lvyu/) or download the offline Web bundle from Releases | Recent Chrome or Edge is recommended. Microphone recording requires HTTPS or localhost. |
 
-- Release assets use versioned names from v0.9.4 onward, such as `lvyu-android-<version>.apk`, `lvyu-windows-setup-<version>.exe`, `lvyu-windows-<version>.zip` and `lvyu-web-<version>.zip`. The download page and built-in updater resolve them automatically.
-- Windows releases upload the versioned installer, the new alias `lvyu-windows-setup.exe`, and the historical compatibility alias `luyu-windows-setup.exe` read by v0.9.7 and earlier in-app updaters. Existing Android updaters match any `.apk` asset and can read versioned file names directly.
-- **Android upgrades:** the visible brand and source namespace are now Lvyu, while `applicationId` stays `my.luyu.luyu` as the immutable installation identity so v0.9.7 and earlier installs can upgrade in place and keep local learning data.
+- v0.9.9 publishes only versioned assets: `lvyu-android-<version>.apk`, `lvyu-windows-setup-<version>.exe`, `lvyu-windows-<version>.zip` and `lvyu-web-<version>.zip`. Unversioned aliases are removed; built-in updates require the exact versioned installer and SHA-256 from `Tsi-K/lvyu`, with no legacy-repository fallback.
+- **Windows data:** first launch merges the old `%APPDATA%\Luyu\Luyu` account, progress and safe-to-move models into `%APPDATA%\Lvyu\Lvyu`, backs up the existing preferences, archives the old folder and never repeats. Old `luyu.exe` launchers are no longer shipped.
+- **Android:** `applicationId` is now `my.lvyu.lvyu`, matching the brand and signer. This is a new installation identity; the private `my.luyu.luyu` sandbox cannot migrate automatically, so keep any important old data in mind before installing.
 - Installers are not commercially code-signed yet. If SmartScreen warns on first launch, confirm the file came from this project's GitHub Release before continuing.
 
 To self-host the Web build, extract the offline Web archive into a static directory and serve it over HTTP:
@@ -146,7 +146,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-Current snapshot: static analysis reports no issues; the full test suite reports **596 passed / 1 skipped / 0 failed** (the skipped test requires an explicit online-model flag); content validation reports 0 errors and 2 legacy currency-wording warnings. Tests cover content and validation, courses and challenges, audio scoring, model states, updates, trilingual UI, responsive layouts and key interactions.
+Current snapshot: static analysis reports no issues; the full test suite reports **610 passed / 1 skipped / 0 failed** (the skipped test requires an explicit online-model flag); content validation reports 0 errors and 2 legacy currency-wording warnings. Tests cover content and validation, courses and challenges, audio scoring, model states, updates, trilingual UI, responsive layouts and key interactions.
 
 ## Repository layout
 

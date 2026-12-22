@@ -6,10 +6,10 @@
   var WEB_APP = 'https://tsi-k.github.io/lvyu/';
   var I18N = window.LVYU_DOWNLOAD_I18N || {};
   var ASSET_PATTERNS = {
-    windows: [/^lvyu-windows-setup-\d+(?:\.\d+)+\.exe$/i, /^lvyu-windows-setup\.exe$/i],
-    windowsZip: [/^lvyu-windows-\d+(?:\.\d+)+\.zip$/i, /^lvyu-windows\.zip$/i],
-    android: [/^lvyu-android-\d+(?:\.\d+)+\.apk$/i, /^lvyu-android\.apk$/i],
-    web: [/^lvyu-web-\d+(?:\.\d+)+\.zip$/i, /^lvyu-web\.zip$/i]
+    windows: [/^lvyu-windows-setup-\d+(?:\.\d+)+\.exe$/i],
+    windowsZip: [/^lvyu-windows-\d+(?:\.\d+)+\.zip$/i],
+    android: [/^lvyu-android-\d+(?:\.\d+)+\.apk$/i],
+    web: [/^lvyu-web-\d+(?:\.\d+)+\.zip$/i]
   };
   var DYNAMIC_IDS = {
     'hero-primary-label': true,

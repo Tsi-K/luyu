@@ -150,7 +150,7 @@ IconData _phaseIcon(BackgroundUpdatePhase phase) {
 }
 
 /// 全应用浮层：底部导航上方（窄屏）/ 底部居中（宽屏）的后台更新胶囊。
-/// 不改动主框架布局，不遮挡阿游右下角浮标，并且只在有活动任务时出现。
+/// 不改动主框架布局，不遮挡底部阿游浮标与侧栏小字，并且只在有活动任务时出现。
 class UpdateStatusOverlay extends StatelessWidget {
   const UpdateStatusOverlay({
     super.key,

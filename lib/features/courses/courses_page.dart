@@ -14,6 +14,7 @@ import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/content_audience_tag.dart';
 import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/section_header.dart';
+import '../guide/tour_targets.dart';
 import '../home/learning_route.dart';
 
 /// 课程总览：只放四条同构学习路线与「推荐情景课」直达卡。
@@ -73,7 +74,7 @@ class CoursesPage extends StatelessWidget {
                       'Setiap satu daripada empat laluan mempunyai halaman penuh sendiri. Buka mana-mana laluan untuk meneruskan; halaman Dialog Situasi boleh ditapis mengikut topik, khalayak, tahap atau peranan.',
                     )),
                     const SizedBox(height: AppSpace.xs),
-                    const LearningRoute(),
+                    LearningRoute(attachTourAnchor: embedded),
                     const SizedBox(height: AppSpace.x2l),
                     SectionHeader(
                       kicker: context.t('course.recommendKicker'),
@@ -87,6 +88,9 @@ class CoursesPage extends StatelessWidget {
                       'Cadangan mengikut peranan profil dan topik yang biasa anda latih. Ketik kad untuk terus membuka dialog itu.',
                     )),
                     const SizedBox(height: AppSpace.sm),
+                    tourAnchorIf(
+                      embedded,
+                      TourTargets.coursesRecommend,
                     SizedBox(
                       // 基础高度容纳中英文两行标题；字号放大时按比例增高，
                       // 上下各 4px 是悬停放大时的视口内缓冲。
@@ -102,6 +106,7 @@ class CoursesPage extends StatelessWidget {
                         itemBuilder: (BuildContext context, int index) =>
                             _RecommendedSceneCard(scene: recommended[index]),
                       ),
+                    ),
                     ),
                   ],
                 ),

@@ -23,10 +23,15 @@ class LocalAccount {
     this.roleId = '',
     this.avatarId = defaultAvatarId,
     this.bio = '',
+    this.customAvatar = '',
   });
 
   /// 内置头像预设 id（展示与校验在 profile_avatar.dart；核心层只存字符串）。
   static const String defaultAvatarId = 'compass';
+  static const String customAvatarId = 'custom';
+
+  /// 压缩后的自定义头像 JPEG 的 Base64；只保存在本机账号 JSON 中。
+  static const int customAvatarMaxEncodedLength = 700 * 1024;
 
   final String name;
   final String city;
@@ -40,6 +45,9 @@ class LocalAccount {
   /// 用户挑选的内置头像图标 id；旧档案默认罗盘。
   final String avatarId;
 
+  /// 用户从本机照片选的头像：256 px、JPEG 的 Base64；为空表示未设置。
+  final String customAvatar;
+
   /// 个性签名，一句话介绍学习目标或工作场景；可为空。
   final String bio;
   final DateTime createdAt;
@@ -50,19 +58,26 @@ class LocalAccount {
         'level': level,
         'roleId': roleId,
         'avatarId': avatarId,
+        'customAvatar': customAvatar,
         'bio': bio,
         'createdAt': createdAt.toIso8601String(),
       };
 
   static LocalAccount fromJson(Map<String, Object?> json) {
+    final String avatarId =
+        (json['avatarId'] as String?)?.trim().isNotEmpty == true
+            ? (json['avatarId'] as String).trim()
+            : defaultAvatarId;
+    final String customAvatar = sanitizeCustomAvatar(json['customAvatar']);
     return LocalAccount(
       name: (json['name'] as String?)?.trim() ?? '',
       city: (json['city'] as String?)?.trim() ?? '',
       level: CefrLevel.migrateStoredCode(json['level'] as String?),
       roleId: (json['roleId'] as String?)?.trim() ?? '',
-      avatarId: (json['avatarId'] as String?)?.trim().isNotEmpty == true
-          ? (json['avatarId'] as String).trim()
-          : defaultAvatarId,
+      avatarId: avatarId == customAvatarId && customAvatar.isEmpty
+          ? defaultAvatarId
+          : avatarId,
+      customAvatar: customAvatar,
       bio: (json['bio'] as String?)?.trim() ?? '',
       createdAt: DateTime.tryParse((json['createdAt'] as String?) ?? '') ??
           DateTime.now(),
@@ -76,6 +91,7 @@ class LocalAccount {
     String? roleId,
     String? avatarId,
     String? bio,
+    String? customAvatar,
   }) {
     return LocalAccount(
       name: name ?? this.name,
@@ -84,8 +100,37 @@ class LocalAccount {
       roleId: roleId ?? this.roleId,
       avatarId: avatarId ?? this.avatarId,
       bio: bio ?? this.bio,
+      customAvatar: customAvatar ?? this.customAvatar,
       createdAt: createdAt,
     );
+  }
+
+  /// 解码失败或超出本机保存上限的旧/损坏值不参与渲染与保存。
+  static String sanitizeCustomAvatar(Object? raw) {
+    if (raw is! String) {
+      return '';
+    }
+    final String value = raw.trim();
+    if (value.isEmpty || value.length > customAvatarMaxEncodedLength) {
+      return '';
+    }
+    try {
+      return base64Decode(value).isEmpty ? '' : value;
+    } on FormatException {
+      return '';
+    }
+  }
+
+  Uint8List? get customAvatarBytes {
+    if (customAvatar.isEmpty) {
+      return null;
+    }
+    try {
+      final Uint8List decoded = base64Decode(customAvatar);
+      return decoded.isEmpty ? null : decoded;
+    } on FormatException {
+      return null;
+    }
   }
 }
 
@@ -192,19 +237,29 @@ class AccountController extends ChangeNotifier {
     String? roleId,
     String? avatarId,
     String? bio,
+    String? customAvatar,
   }) async {
     final String trimmed = name.trim();
     if (trimmed.isEmpty) {
       return;
+    }
+    final String nextCustomAvatar = customAvatar == null
+        ? (_account?.customAvatar ?? '')
+        : LocalAccount.sanitizeCustomAvatar(customAvatar);
+    String nextAvatarId = avatarId == null || avatarId.trim().isEmpty
+        ? (_account?.avatarId ?? LocalAccount.defaultAvatarId)
+        : avatarId.trim();
+    if (nextAvatarId == LocalAccount.customAvatarId &&
+        nextCustomAvatar.isEmpty) {
+      nextAvatarId = LocalAccount.defaultAvatarId;
     }
     _account = LocalAccount(
       name: trimmed,
       city: city.trim().isEmpty ? '吉隆坡' : city.trim(),
       level: CefrLevel.migrateStoredCode(level),
       roleId: roleId == null ? (_account?.roleId ?? '') : roleId.trim(),
-      avatarId: avatarId == null || avatarId.trim().isEmpty
-          ? (_account?.avatarId ?? LocalAccount.defaultAvatarId)
-          : avatarId.trim(),
+      avatarId: nextAvatarId,
+      customAvatar: nextCustomAvatar,
       bio: (bio ?? _account?.bio ?? '').trim(),
       createdAt: _account?.createdAt ?? DateTime.now(),
     );
@@ -214,16 +269,32 @@ class AccountController extends ChangeNotifier {
   }
 
   /// 只更新头像或个性签名，不触碰姓名、岗位与等级。
-  Future<void> updatePersonalization({String? avatarId, String? bio}) async {
+  Future<void> updatePersonalization({
+    String? avatarId,
+    String? bio,
+    String? customAvatar,
+  }) async {
     final LocalAccount? current = _account;
     if (current == null) {
       return;
     }
+    final String nextCustom = customAvatar == null
+        ? current.customAvatar
+        : LocalAccount.sanitizeCustomAvatar(customAvatar);
+    String nextAvatarId = avatarId?.trim().isEmpty == true
+        ? current.avatarId
+        : (avatarId?.trim() ?? current.avatarId);
+    if (nextAvatarId == LocalAccount.customAvatarId && nextCustom.isEmpty) {
+      nextAvatarId = LocalAccount.defaultAvatarId;
+    }
     final LocalAccount next = current.copyWith(
-      avatarId: avatarId?.trim().isEmpty == true ? null : avatarId?.trim(),
+      avatarId: nextAvatarId,
       bio: bio?.trim(),
+      customAvatar: nextCustom,
     );
-    if (next.avatarId == current.avatarId && next.bio == current.bio) {
+    if (next.avatarId == current.avatarId &&
+        next.bio == current.bio &&
+        next.customAvatar == current.customAvatar) {
       return;
     }
     _account = next;

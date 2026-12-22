@@ -54,11 +54,10 @@ void main() {
     expect(filePaths, isNot(contains('external-path')));
   });
 
-  test('Gradle：固定 release 签名与稳定 applicationId，versionName 由三段 pubspec 版本生成',
-      () {
-    expect(gradle, contains('applicationId = "my.luyu.luyu"'),
-        reason: 'applicationId 是不可变安装身份，必须保留旧值以覆盖升级 v0.9.7 及更早版本');
-    expect(gradle, isNot(contains('applicationId = "my.lvyu.lvyu"')));
+  test('Gradle：固定 release 签名、新 applicationId，versionName 由三段 pubspec 版本生成', () {
+    expect(gradle, contains('applicationId = "my.lvyu.lvyu"'),
+        reason: 'v0.9.9 起安装身份与 namespace、品牌一致，不再保留 luyu 包名');
+    expect(gradle, isNot(contains('applicationId = "my.luyu.luyu"')));
     expect(gradle, contains('versionCode = flutter.versionCode'));
     expect(gradle, contains('versionName = flutter.versionName'));
     expect(gradle, isNot(contains('lvyu.versionName')));
@@ -74,17 +73,16 @@ void main() {
         reason: '不再维护四段版本覆盖；三段版本直接来自 pubspec.yaml');
   });
 
-  test('Android 身份分离：稳定 applicationId + 新 namespace + 全限定新 Activity 名', () {
-    // 编译期源码/资源 namespace 已迁到新品牌；安装身份仍为旧 applicationId。
+  test('Android 身份对齐：新 applicationId + 新 namespace + 全限定新 Activity 名', () {
     expect(gradle, contains('namespace = "my.lvyu.lvyu"'));
-    expect(gradle, contains('applicationId = "my.luyu.luyu"'));
+    expect(gradle, contains('applicationId = "my.lvyu.lvyu"'));
     expect(manifest, contains('android:name="my.lvyu.lvyu.MainActivity"'),
         reason: '相对名 .MainActivity 会按旧 applicationId 解析而找不到新包里的类');
     expect(manifest, isNot(contains('android:name=".MainActivity"')));
     expect(manifest,
         contains(r'android:authorities="${applicationId}.fileprovider"'),
         reason:
-            '运行时 FileProvider authority 随稳定 applicationId 保持旧值，与 Kotlin packageName 一致');
+            '运行时 FileProvider authority 随 applicationId，与 Kotlin packageName 一致');
     expect(activity, startsWith('package my.lvyu.lvyu\n'));
     expect(activity, contains('"my.lvyu/updater"'));
   });

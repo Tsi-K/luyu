@@ -317,7 +317,7 @@
       <div class="hero-visual">
         <div class="browser">
           <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span class="browser-url">lvyu · 学习首页</span></div>
-          <img src="product-home.png" alt="旅语桌面版首页：左侧导航、四步会客指引、今日开口一句、继续学习卡片与三条主线入口" width="1280" height="800">
+          <img src="product-home.png" alt="旅语桌面版首页：左侧导航、右上角自定义头像、今日开口一句与左下角的阿游" width="1280" height="800">
         </div>
         <div class="floating-card" aria-hidden="true">
           <span class="floating-icon">
@@ -382,9 +382,17 @@
       <div class="section-head">
         <p class="kicker">看得见的学习体验</p>
         <h2>每一屏，都为下一次开口做准备。</h2>
-        <p>首页只留今日学习起点与三条主线，课程按岗位与场景组织；情景对话用真实话题照片和手绘角色，把「谁在问、怎么答」放进具体现场。</p>
+        <p>新版用高亮、箭头与卡片带你走完 11 站新手导览；头像可从本机选照片。首页只留今日学习起点与三条主线，课程按岗位与场景组织，情景对话把「谁在问、怎么答」放进具体现场。</p>
       </div>
       <div class="gallery">
+        <figure class="shot">
+          <img src="product-tour.png" alt="旅语新手导览：金色圆角高亮圈出今日一句，箭头连接到右侧金色标题的说明卡" loading="lazy" width="1280" height="800">
+          <figcaption><b>新手导览：高亮、箭头和卡片，带你走完 11 站</b><span>从今日一句到阿游，自动切换首页、课程、闯关、进度、我的、设置与关于</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="product-avatar.png" alt="旅语我的页面更换头像面板：选中的本机照片、八个内置预设、换一张照片与移除自定义头像" loading="lazy" width="1280" height="800">
+          <figcaption><b>我的头像：八个预设，或你自己的照片</b><span>居中裁成 256px 圆形 JPEG · 只保存本机、不上传 · 编辑徽标完整显示</span></figcaption>
+        </figure>
         <figure class="shot">
           <img src="product-courses.png" alt="旅语课程页：四条学习路线、推荐情景课与真实场景配图" loading="lazy" width="1280" height="800">
           <figcaption><b>课程：按岗位与场景找到今天要练的内容</b><span>支持搜索、主题 / 等级 / 适用标签筛选</span></figcaption>
@@ -424,6 +432,7 @@
             <a class="text-link" data-download="windowsZip" href="https://github.com/Tsi-K/lvyu/releases/latest" rel="noopener">免安装版（<span data-file="windowsZip">lvyu-windows.zip</span>）</a>
           </div>
           <p class="platform-foot">若 SmartScreen 提示未知发布者：点「更多信息 → 仍要运行」。请确认文件来自本项目的 GitHub Release。</p>
+          <p class="platform-foot">旧版 Windows 数据迁移：首次运行 v0.9.9 会把 %APPDATA%\Luyu\Luyu 的账号与学习记录自动并入新版数据目录，并先备份已有偏好；不再分发旧 luyu.exe，可手动移除。</p>
         </article>
 
         <article class="platform-card" data-platform="android">
@@ -433,7 +442,7 @@
             <div><h3>Android</h3><p class="platform-sub">arm64 手机与平板 · APK</p></div>
           </div>
           <p class="platform-desc">下载 APK 后在手机上打开，按提示允许安装来自未知来源的应用。没有 Android 设备？网页版也能直接开始。</p>
-          <p class="platform-foot">兼容升级：用户可见品牌与源码 namespace 已改为 Lvyu；Android applicationId 仍为 my.luyu.luyu（不可变安装身份），用于从 v0.9.7 及更早版本直接覆盖升级并保留本机学习记录。</p>
+          <p class="platform-foot">Android 新安装身份：applicationId 现为 my.lvyu.lvyu（与品牌和签名一致）。旧 my.luyu.luyu 应用的私有数据无法自动迁入；如旧版有需要保留的学习记录，请先不要卸载旧应用。</p>
           <div class="file-row"><code data-file="android">lvyu-android</code><span class="size" data-size="android">—</span></div>
           <div class="platform-actions">
             <a class="btn btn-primary btn-block" data-download="android" href="https://github.com/Tsi-K/lvyu/releases/latest" rel="noopener">下载 Android APK</a>

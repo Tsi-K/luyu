@@ -28,10 +28,9 @@ android {
     }
 
     defaultConfig {
-        // 兼容性必要例外：applicationId 是不可变的安装身份，必须保留旧包名，
-        // 才能让已装 v0.9.7 及更早版本的用户直接覆盖升级并沿用数据与升级公告。
-        // 不要因为品牌/namespace 已改为 my.lvyu.lvyu 而同步修改这一行。
-        applicationId = "my.luyu.luyu"
+        // v0.9.9 起安装身份与 namespace 对齐为新品牌 my.lvyu.lvyu。
+        // 旧 my.luyu.luyu 应用保留独立沙箱；Android 无法跨包自动搬运私有数据。
+        applicationId = "my.lvyu.lvyu"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

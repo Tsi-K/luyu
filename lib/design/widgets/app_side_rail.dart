@@ -226,6 +226,7 @@ class _AppSideRailBody extends StatelessWidget {
           padding: const EdgeInsets.only(left: AppSpace.sm + 4),
           child: Text(
             context.t('app.tagline'),
+            key: const ValueKey<String>('sideRail.tagline'),
             style: context.tt.labelSmall?.copyWith(
               color: p.inkMuted,
               height: 1.45,
@@ -334,6 +335,7 @@ class _RailNote extends StatelessWidget {
       );
     }
     return Container(
+      key: const ValueKey<String>('sideRail.note'),
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpace.md),
       decoration: BoxDecoration(

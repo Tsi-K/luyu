@@ -39,13 +39,13 @@ Dibina dengan Flutter, Lvyu berjalan di Windows, Android dan Web. Pelajaran, aud
 
 ### Disesuaikan dengan peranan dan tahap anda
 
-- Panduan kali pertama meminta nama, bandar, peranan dan tahap (CEFR A1–B1); ubah di **Saya**, bersama lapan avatar terbina, nota peribadi, sasaran harian, paparan pinyin, kelajuan audio demo dan peringatan Ayou. Di **Utama**, panduan empat perhentian menerangkan setiap kawasan; selepas kemas kini, dialog apa-baharu muncul sekali, dan nota Cina penuh (terbina, UTF-8 ketat, boleh ditatal, luar talian) kekal di **Saya → Tentang**.
+- Panduan kali pertama meminta nama, bandar, peranan dan tahap (CEFR A1–B1); ubah di **Saya**, bersama lapan avatar terbina, foto tempatan anda sendiri, nota, sasaran harian, paparan pinyin, kelajuan audio demo dan peringatan Ayou. Lawatan 11 perhentian dengan **sorotan, anak panah dan kad** memperkenalkan kawasan utama serta Ayou; ia boleh dilangkau dan tidak berulang. **Saya → Tentang** menyimpan ringkasan empat langkah bergambar, ulangan lawatan sorotan dan nota Cina penuh di luar talian.
 - Halaman Utama menumpukan pada **ayat tutur hari ini**, **teruskan pelajaran terakhir** dan **Kursus / Cabaran / Kemajuan**.
 - Bahagian kursus dan halaman pelajaran menyertakan nota tujuan ringkas supaya pelajar tahu apa yang dilatih dan bila ia digunakan.
 
 ### Rakan Ayou dan AI pada peranti
 
-- **Ayou** ialah rakan terapung global yang membantu dengan petunjuk halaman, tugas harian, ulang kaji kesilapan dan cabaran peringkat. Ia berlabuh di kanan bawah secara lalai, jelas daripada teks bawah bar sisi, dan bermula tanpa cahaya; halo sorotan perlu dihidupkan dalam Tetapan. Gelembung boleh diseret, ditutup atau disenyapkan, dan peringatan aktif boleh dihidupkan semula dalam Tetapan.
+- **Ayou** ialah rakan terapung global untuk petunjuk halaman, tugas harian, ulang kaji kesilapan dan cabaran peringkat. Di desktop lebar (termasuk halaman ditolak) ia berlabuh di kiri bawah di atas nota kecil dan tagline; di skrin sempit ia di atas navigasi bawah. Seretan masih menyimpan kedudukan, dan ia bermula tanpa cahaya; halo sorotan perlu dihidupkan. Gelembung boleh diseret, ditutup atau disenyapkan, dan peringatan aktif boleh dihidupkan semula dalam Tetapan.
 - Aktiviti termasuk *Uji saya*, *Latihan situasi*, *Ungkap dengan cara lain* dan *Beri semangat*. Bank soalan terbina dan jawapan peraturan berfungsi tanpa sebarang model.
 - Model bahasa kecil pilihan pada peranti (MNN-Pocket 0.3B, kira-kira 192 MB; Qwen2.5 0.5B, kira-kira 491 MB) menyokong soalan terbuka dan petunjuk pengajaran, dan hanya dimuat turun apabila diminta. Soalan kemajuan tepat menggunakan peraturan deterministik; output model hanyalah bantuan tambahan dan mungkin mengandungi kesilapan.
 - Tiada pemberat model pengecaman atau bahasa disertakan dalam pemasang—hanya runtime asli yang diperlukan untuk menjalankannya.
@@ -75,9 +75,9 @@ Halaman muat turun tersedia dalam **简体中文 / English / Bahasa Melayu**; gu
 | **Android** | Muat turun APK dari [halaman muat turun](https://tsi-k.github.io/lvyu/download.html) | Benarkan pemasangan daripada sumber tidak diketahui apabila diminta. |
 | **Web** | Buka [aplikasi dalam talian](https://tsi-k.github.io/lvyu/) atau muat turun pek Web luar talian dari Releases | Chrome atau Edge yang terkini disyorkan. Rakaman mikrofon memerlukan HTTPS atau localhost. |
 
-- Aset keluaran menggunakan nama berversi mulai v0.9.4, seperti `lvyu-android-<versi>.apk`, `lvyu-windows-setup-<versi>.exe`, `lvyu-windows-<versi>.zip` dan `lvyu-web-<versi>.zip`. Halaman muat turun dan pengemas kini terbina akan mencarinya secara automatik.
-- Windows memuat naik alias baharu `lvyu-windows-setup.exe` dan alias keserasian sejarah `luyu-windows-setup.exe` untuk pengemas kini v0.9.7 dan lebih awal. Pengemas kini Android sedia ada memadankan sebarang aset `.apk`.
-- **Naik taraf Android:** jenama dan namespace sumber baharu; applicationId `my.luyu.luyu` dikekalkan untuk naik taraf di tempat dan simpan data.
+- v0.9.9 hanya menerbitkan aset berversi: `lvyu-android-<versi>.apk`, `lvyu-windows-setup-<versi>.exe`, `lvyu-windows-<versi>.zip` dan `lvyu-web-<versi>.zip`. Alias tanpa versi dibuang; kemas kini terbina memerlukan pemasang berversi tepat dan SHA-256 daripada `Tsi-K/lvyu`, tanpa sandaran repo lama.
+- **Data Windows:** pelancaran pertama menggabungkan akaun, kemajuan dan model selamat lama `%APPDATA%\Luyu\Luyu` ke `%APPDATA%\Lvyu\Lvyu`, menyandarkan keutamaan sedia ada, mengarkibkan folder lama dan tidak berulang. Pelancar `luyu.exe` lama tidak diedarkan.
+- **Android:** `applicationId` kini `my.lvyu.lvyu`, sepadan dengan jenama dan penandatangan. Ini identiti baharu; ruang peribadi `my.luyu.luyu` tidak boleh berhijrah automatik, jadi simpan data lama penting sebelum memasang.
 - Pemasang belum ditandatangani secara komersial. Jika SmartScreen memberi amaran pada pelancaran pertama, pastikan fail datang daripada GitHub Release projek ini sebelum meneruskan.
 
 Untuk mengehos sendiri versi Web, ekstrak arkib Web luar talian ke direktori statik dan hidangkannya melalui HTTP:
@@ -146,7 +146,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **596 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian meliputi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
+Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **610 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian meliputi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
 
 ## Struktur repositori
 

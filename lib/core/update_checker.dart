@@ -44,15 +44,17 @@ class ReleaseInfo {
   /// 旧资产或自建镜像缺省为空。下载后用于完整性校验，签名与包名仍由原生检查。
   final Map<String, String> digests;
 
-  /// Windows 应用内更新唯一接受的 Inno Setup 安装器资产名。
-  static const String windowsInstallerAssetName = 'lvyu-windows-setup.exe';
+  /// Windows 应用内更新唯一接受的版本化 Inno Setup 安装器资产名。
+  ///
+  /// v0.9.9 起不再发布 `luyu-windows-setup.exe` 或 `lvyu-windows-setup.exe`
+  /// 无版本别名：每个 Release 只保留 `lvyu-windows-setup-<version>.exe`。
+  static String windowsInstallerAssetNameFor(String version) =>
+      'lvyu-windows-setup-${version.replaceFirst(RegExp('^v'), '')}.exe';
+
+  String get windowsInstallerAssetName => windowsInstallerAssetNameFor(version);
 
   /// `v0.1.2` → `0.1.2`，方便直接显示与比较。
   String get version => tag.startsWith('v') ? tag.substring(1) : tag;
-
-  /// 历史版本仍使用旧品牌前缀发布安装包；读元数据时兼容两者，新版本优先。
-  static const String legacyWindowsInstallerAssetName =
-      'lu' 'yu-windows-setup.exe';
 
   static ReleaseInfo fromGitHubJson(Map<String, Object?> json) {
     final Object? rawAssets = json['assets'];
@@ -95,23 +97,16 @@ class ReleaseInfo {
     return null;
   }
 
-  /// Windows 应用内更新可用的官方安装器地址；没有固定命名的 setup.exe 时返回 null。
+  /// Windows 应用内更新可用的官方安装器地址；只接受与本 Release 版本精确
+  /// 对应的 `lvyu-windows-setup-<version>.exe`，没有时返回 null。
   ///
   /// 与 [downloadFor] 的「没有 exe 就退回 zip」不同：应用内安装绝不能把免安装
   /// 压缩包当安装器执行。旧版或只有 zip 的发布由弹窗回退到浏览器下载。
   String? get windowsInstallerUrl {
-    for (final MapEntry<String, String> entry in assets.entries) {
-      if (entry.key == windowsInstallerAssetName) {
-        return entry.value;
-      }
-    }
-    // 兼容尚未改名的历史 Release（仅接受固定的兼容别名，不接受任意 exe）。
-    for (final MapEntry<String, String> entry in assets.entries) {
-      if (entry.key == legacyWindowsInstallerAssetName) {
-        return entry.value;
-      }
-    }
+    if (version.isEmpty) {
     return null;
+  }
+    return assets[windowsInstallerAssetName];
   }
 
   /// 找当前平台对应的安装包；网页版没有可替换的包，返回 null。
@@ -123,12 +118,8 @@ class ReleaseInfo {
             .map((MapEntry<String, String> e) => e.value)
             .firstOrNull;
       case UpdatePlatform.windows:
-        // 新版 Release 同时提供安装包和免安装压缩包，优先引导下载安装包。
-        final String? setup = assets.entries
-            .where((MapEntry<String, String> e) =>
-                e.key.endsWith('.exe') && e.key.contains('windows'))
-            .map((MapEntry<String, String> e) => e.value)
-            .firstOrNull;
+        // 只取与 Release 版本一致的官方安装包；没有时再引导免安装压缩包。
+        final String? setup = windowsInstallerUrl;
         if (setup != null) {
           return setup;
         }
@@ -185,17 +176,15 @@ class UpdateChecker {
   static const String _apiBase = 'https://api.github.com/repos';
 
   Future<ReleaseInfo?> latest() async {
-    // 优先新仓库名；若远端仍沿用旧名（404/网络异常），自动回退到旧仓库。
-    for (final String repo in <String>[AppMeta.repo, AppMeta.legacyRepo]) {
       try {
-        final Uri uri =
-            Uri.parse('$_apiBase/${AppMeta.owner}/$repo/releases/latest');
+      final Uri uri = Uri.parse(
+          '$_apiBase/${AppMeta.owner}/${AppMeta.repo}/releases/latest');
         final http.Response response = await _client.get(uri,
             headers: <String, String>{
               'Accept': 'application/vnd.github+json'
             }).timeout(const Duration(seconds: 15));
         if (response.statusCode != 200) {
-          continue;
+        return null;
         }
         final String? contentType = response.headers['content-type'];
         final RegExpMatch? charsetMatch = contentType == null
@@ -207,14 +196,13 @@ class UpdateChecker {
         );
         final Object? decoded = jsonDecode(body);
         if (decoded is! Map<String, Object?>) {
-          continue;
+        return null;
         }
         return ReleaseInfo.fromGitHubJson(decoded);
       } catch (_) {
-        // 尝试下一个仓库；全部失败时返回 null（界面提示暂时查不到）。
-      }
-    }
+      // 网络异常/非 JSON/超时：界面提示暂时查不到，可使用 Release 页面。
     return null;
+  }
   }
 
   /// 是否有更新。拿不到发布信息时返回 null。

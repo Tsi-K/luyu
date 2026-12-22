@@ -56,25 +56,12 @@ void main() {
       expect(info.downloadFor(UpdatePlatform.web), isNull);
     });
 
-    test('Windows 同时有安装包与压缩包时优先返回安装包', () {
-      final ReleaseInfo info =
-          ReleaseInfo.fromGitHubJson(_release(assets: <String>[
-        'lvyu-windows.zip',
-        'lvyu-windows-setup.exe',
-      ]));
-      expect(
-        info.downloadFor(UpdatePlatform.windows),
-        endsWith('lvyu-windows-setup.exe'),
-      );
-    });
-
-    test('版本化附件兼容：Android 读取带版本号 APK，Windows 旧更新器仍读兼容别名', () {
+    test('v0.9.9：Android 读取版本化 APK，Windows 只取版本化安装器', () {
       final ReleaseInfo info =
           ReleaseInfo.fromGitHubJson(_release(tag: 'v0.9.4', assets: <String>[
         'lvyu-web-0.9.4.zip',
         'lvyu-windows-0.9.4.zip',
         'lvyu-windows-setup-0.9.4.exe',
-        'lvyu-windows-setup.exe',
         'lvyu-android-0.9.4.apk',
       ]));
       expect(
@@ -83,15 +70,42 @@ void main() {
       );
       expect(
         info.windowsInstallerUrl,
-        'https://example.com/lvyu-windows-setup.exe',
-        reason: 'v0.9.3 及更早 Windows 更新器固定查找这个兼容别名',
+        'https://example.com/lvyu-windows-setup-0.9.4.exe',
+        reason: '安装器资产名与 Release 版本逐字一致',
       );
       expect(
         info.downloadFor(UpdatePlatform.windows),
-        anyOf(
           endsWith('lvyu-windows-setup-0.9.4.exe'),
-          endsWith('lvyu-windows-setup.exe'),
-        ),
+      );
+      expect(info.windowsInstallerAssetName, 'lvyu-windows-setup-0.9.4.exe');
+    });
+
+    test('v0.9.9：拒绝无版本新旧别名及版本不匹配的 setup', () {
+      final ReleaseInfo info =
+          ReleaseInfo.fromGitHubJson(_release(tag: 'v0.9.9', assets: <String>[
+        'lvyu-windows-0.9.9.zip',
+        'lvyu-windows-setup.exe',
+        'luyu-windows-setup.exe',
+        'luyu-windows-setup-0.9.9.exe',
+        'lvyu-windows-setup-0.9.8.exe',
+      ]));
+      expect(info.windowsInstallerUrl, isNull);
+      expect(
+        info.downloadFor(UpdatePlatform.windows),
+        'https://example.com/lvyu-windows-0.9.9.zip',
+        reason: '没有精确匹配的版本化安装器时只能下载便携包',
+      );
+    });
+
+    test('Windows 同时有匹配的版本化安装器与压缩包时优先返回安装器', () {
+      final ReleaseInfo info =
+          ReleaseInfo.fromGitHubJson(_release(tag: 'v0.9.9', assets: <String>[
+        'lvyu-windows-0.9.9.zip',
+        'lvyu-windows-setup-0.9.9.exe',
+      ]));
+      expect(
+        info.downloadFor(UpdatePlatform.windows),
+        endsWith('lvyu-windows-setup-0.9.9.exe'),
       );
     });
 
@@ -145,10 +159,17 @@ void main() {
     });
 
     test('接口失败时安静返回 null', () async {
+      int requests = 0;
       final http.Client client = MockClient(
-        (http.Request request) async => http.Response('rate limited', 403),
+        (http.Request request) async {
+          requests++;
+          expect(request.url.host, 'api.github.com');
+          expect(request.url.path, '/repos/Tsi-K/lvyu/releases/latest');
+          return http.Response('rate limited', 403);
+        },
       );
       expect(await UpdateChecker(client: client).check(), isNull);
+      expect(requests, 1, reason: 'v0.9.9 不再回退旧仓库路径');
     });
   });
 }

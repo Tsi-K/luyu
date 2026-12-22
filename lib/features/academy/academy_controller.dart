@@ -556,7 +556,7 @@ class AcademyController extends ChangeNotifier {
       _intMap(decoded['foundationStars']).forEach((String k, int v) {
         _foundationStars[k] = v;
       });
-      // 坐标必须成对有效：缺一边或任一边损坏时回到默认右下角，避免浮标
+      // 坐标必须成对有效：缺一边或任一边损坏时回到默认左下角，避免浮标
       // 被半条记录带到不可预期的边缘；显式成对保存的位置继续保留。
       final Object? mascotDx = decoded['mascotDx'];
       final Object? mascotDy = decoded['mascotDy'];

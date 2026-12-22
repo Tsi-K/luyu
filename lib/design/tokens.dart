@@ -322,7 +322,7 @@ class AppLayout {
   /// 页面左右内边距——页头、列表、底栏、弹层统一用它。
   static const double pagePadding = AppSpace.page;
 
-  /// 阿游浮标默认停靠右下角时的滚动底部净空：最大缩放 1.25× 的浮标高
+  /// 阿游浮标最大缩放 1.25× 时，为窄屏页面底部保留的可滚动净空：
   /// 92.5 + 底部间距 12 + 呼吸间隔 16，确保滚到末尾时页脚/末项不被盖住。
   static const double assistantDockClearance = 121;
 }

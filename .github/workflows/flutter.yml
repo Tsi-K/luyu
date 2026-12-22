@@ -158,7 +158,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lvyu-windows-installer
-          path: dist/lvyu-windows-setup.exe
+          path: dist/lvyu-windows-setup-*.exe
           retention-days: 7
 
 
@@ -270,9 +270,7 @@ jobs:
           name: lvyu-android-apk
           path: dist/android
 
-      # 发布附件统一带版本号（v0.9.4 起）；仅 Windows 安装器额外保留
-      # lvyu-windows-setup.exe 兼容别名，供 v0.9.3 及更早应用内更新器读取。
-      # Android 旧更新器按 .apk 后缀匹配，可直接读取带版本号文件。
+      # 发布附件统一带版本号，不保留 Windows 无版本别名（v0.9.9 起）。
       - name: Resolve release asset names
         id: assets
         shell: bash
@@ -298,11 +296,7 @@ jobs:
           (cd dist/web && zip -qr "../../${WEB_ZIP}" .)
           (cd dist/windows && zip -qr "../../${WINDOWS_ZIP}" .)
           cp dist/android/app-release.apk "${ANDROID_APK}"
-          cp dist/windows-installer/lvyu-windows-setup.exe "${WINDOWS_SETUP}"
-          # v0.9.8+ 客户端优先查找的新品牌固定别名。
-          cp "${WINDOWS_SETUP}" lvyu-windows-setup.exe
-          # 兼容例外：v0.9.7 及更早 Windows 客户端只查找旧拼写固定别名，必须同时上传。
-          cp "${WINDOWS_SETUP}" luyu-windows-setup.exe
+          cp dist/windows-installer/lvyu-windows-setup-*.exe "${WINDOWS_SETUP}"
           unzip -l "${WINDOWS_ZIP}" | grep -q 'sherpa-onnx-c-api.dll'
           unzip -l "${WINDOWS_ZIP}" | grep -q 'onnxruntime.dll'
           unzip -l "${WINDOWS_ZIP}" | grep -q 'llama.dll'
@@ -330,8 +324,6 @@ jobs:
             ${{ steps.assets.outputs.web_zip }}
             ${{ steps.assets.outputs.windows_zip }}
             ${{ steps.assets.outputs.windows_setup }}
-            lvyu-windows-setup.exe
-            luyu-windows-setup.exe
             ${{ steps.assets.outputs.android }}
           draft: false
           prerelease: false

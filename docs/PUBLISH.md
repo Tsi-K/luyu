@@ -18,17 +18,16 @@ Release 正文只维护一份中文：`docs/release-notes-${GITHUB_REF_NAME}.md`
 
 应用的「我的 → 关于 → 更新说明」与升级后首开弹窗读取安装包内置的 `assets/release_notes/notes.md`（`WhatsNewDialog` 不联网）。每次修改或新增当版 `docs/release-notes-vX.Y.Z.md` 后，先在本机运行 `python tools/sync_release_notes.py vX.Y.Z`（或省略版本读取 `pubspec.yaml`），核对字节同步后再提交、打标签；弹窗离线可用、按严格 UTF-8 解码且不会截断。
 
-v0.9.8 起 GitHub 仓库更名为 `Tsi-K/lvyu`；GitHub 会重定向旧仓库与旧 Release 链接，但旧版 Windows 客户端的可信来源校验只接受旧仓库路径，无法在应用内接受新仓库重定向后的安装包，会回退浏览器。Android 覆盖升级不受仓库改名影响，但 v0.9.7 及更早版本的内置更新器检查接口同样依赖 GitHub 的旧路径重定向。
+v0.9.8 起 GitHub 仓库更名为 `Tsi-K/lvyu`。v0.9.9 的内置更新器只请求新仓库与当前版本的精确版本化资产，不再接受旧仓库回退；v0.9.7 及更早 Windows 客户端原本只认旧拼写的无版本别名，而 v0.9.9 不再上传这些别名，所以使用旧 Windows 启动器的用户需要手动从 [Releases](https://github.com/Tsi-K/lvyu/releases) 或下载页获取新版版本化安装包；旧 Android 客户端还受 applicationId 改变影响，不能覆盖安装，详见发布说明。
 
-**附件命名（v0.9.4 起）**：Release 作业从 `pubspec.yaml` 取版本号并校验 `v<version>` 与标签一致；四个主要附件带版本号，Windows 安装器另上传一个兼容别名：
+**附件命名（v0.9.9 起只保留版本化主附件）**：Release 作业从 `pubspec.yaml` 取版本号并校验 `v<version>` 与标签一致；只上传以下四个文件，不再生成 `luyu-windows-setup.exe` 或 `lvyu-windows-setup.exe` 兼容别名：
 
 - `lvyu-android-<version>.apk` — Android 安装包（首次安装需允许「未知来源」）
 - `lvyu-windows-setup-<version>.exe` — Windows 安装包（Inno Setup，推荐；安装在当前用户目录，可建开始菜单 / 桌面快捷方式）
 - `lvyu-windows-<version>.zip` — 解压后双击 `lvyu.exe`（需与 `data/`、dll 同目录）
 - `lvyu-web-<version>.zip` — 解压到任意静态目录，`python -m http.server` 即用
-- `lvyu-windows-setup.exe` — 与对应版本安装器相同的兼容副本，仅保留给 v0.9.3 及更早的 Windows 应用内更新器（`lib/core/update_checker.dart` 固定匹配该文件名）；以后不要删除，直到旧客户端全部升级。
 
-历史上已发布的 Release 附件保持原名不动，避免旧链接失效。下载页 <https://tsi-k.github.io/lvyu/download.html> 通过 GitHub API 解析最新 Release 的附件名、版本与大小，并在 Windows 安装器同时存在主附件与别名时优先选带版本号的主附件；API 不可用时回退到最新 Release 页面。Android 旧版更新器按 `.apk` 后缀匹配，可直接读取带版本号文件。
+历史上已发布的 Release 附件保持原名不动，避免旧链接失效；不要把历史附件误当成 v0.9.9 的发布清单。下载页 <https://tsi-k.github.io/lvyu/download.html> 与 `web/download.js` 只从最新 Release 解析带精确版本号的四个主附件；API 不可用时回退到最新 Release 页面。应用内更新只接受版本匹配的安装器、官方来源与 SHA-256；Android 新版 `applicationId` 为 `my.lvyu.lvyu`，旧 `my.luyu.luyu` 的私有数据不能自动迁入。
 
 下载页支持简体中文、English、Bahasa Melayu：右上角切换，`?lang=zh|en|ms` 可直达并写入 `localStorage`；正文在 `web/download.html`，文案词典在 `web/download.i18n.js`，版本解析与交互在 `web/download.js`。README 以英文 `README.md` 为主入口，中文与马来文分别为 `README.zh-CN.md`、`README.ms.md`。
 
@@ -70,8 +69,8 @@ pwsh -File tools/verify_windows_bundle.ps1
 
 ### Android 签名与版本校验（0.8.1 起）
 
-- `build-android` 在 `flutter build apk --release` 后运行 `tools/verify_android_signing.sh`，用 `apksigner` 校验唯一的签名证书为 `Lvyu App`（SHA-256 `8be4ff52e377a5c65c490b729b0e87648b3d9b284706c03d3400b9cc96b1ba7f`）；误用 debug 证书会直接阻断发布。
-- 应用内更新器只接受更高 `versionCode`、相同包名、相同签名证书，以及 `versionName` 与 Release 版本逐字相等的 APK；因此每次发版必须递增 `pubspec.yaml` 的构建号（0.8.1 为 `0.8.1+25`），并保持 `android/app/lvyu-release.p12` 不变。不得为修复更新问题而更换现有证书，否则 v0.1.3+ 用户无法覆盖安装。
+- `build-android` 在 `flutter build apk --release` 后运行 `tools/verify_android_signing.sh`，用 `apksigner` 校验唯一的发布证书指纹为 `8be4ff52e377a5c65c490b729b0e87648b3d9b284706c03d3400b9cc96b1ba7f`；误用 debug 证书或别的证书会直接阻断发布。证书可读 subject 仍保留历史名称 `CN=Luyu App, O=Luyu`，指纹校验和新的 `my.lvyu.lvyu` 安装身份不受该显示名称影响。
+- 应用内更新器只接受更高 `versionCode`、相同包名 `my.lvyu.lvyu`、相同签名证书，以及 `versionName` 与 Release 版本逐字相等的 APK；因此每次发版必须递增 `pubspec.yaml` 的构建号（v0.9.9 为 `0.9.9+45`），并保持 `android/app/lvyu-release.p12` 不变。v0.9.9 更换 applicationId 后旧包不能在应用内覆盖安装，旧沙箱数据也不会自动迁入；保留旧应用与人工迁移边界见发布说明。
 - **版本号只用三段式**：`pubspec.yaml`（如 `0.8.6+32`）同时生成 Android `versionCode` 与 `versionName`（`0.8.6`）；`AppMeta.version` 与 Release 标签（`v0.8.6`）必须逐字一致。不要使用四段热修号或另外维护 `lvyu.versionName` 覆盖：Flutter 从三段 pubspec 生成的 `versionName` 会与四段标签不一致，被原生安装器判为 `version_name_mismatch`（0.8.5.1 曾踩此问题；0.8.6 已移除覆盖并统一三段版本，`android_update_config_test.dart` 与 `app_version_test.dart` 锁定来源）。
 - 发布前由 CI 完成编译与签名校验；安装授权返回与系统安装器兼容性仍需在真机验收。实现说明见 [Android 应用内更新](ANDROID_UPDATE.md)。
 

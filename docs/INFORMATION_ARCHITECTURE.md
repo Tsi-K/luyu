@@ -1,4 +1,4 @@
-# 旅语 Lvyu 功能地图与信息架构（v0.9.8）
+# 旅语 Lvyu 功能地图与信息架构（v0.9.9）
 
 这份文档回答两个问题：**每个模块到底负责什么**，以及**做一件事应该从哪里进**。
 界面入口以这份分工为准；同一批内容不再在首页、闯关页和课程页各铺一遍。
@@ -9,13 +9,13 @@
 
 | 一级入口 | 一句话职责 | 主要功能 | 不该在这里找 |
 | --- | --- | --- | --- |
-| **首页** | 今天从这里开始 | 初次进入的「四步会客」指引、今日开口一句、继续上次的讲解、三条主线功能卡 | 全部课程目录、口语训练列表、统计报表 |
+| **首页** | 今天从这里开始 | 首次进入的 11 站高亮 + 箭头界面导览、今日开口一句、继续上次的讲解、三条主线功能卡 | 全部课程目录、口语训练列表、统计报表 |
 | **课程** | 系统学内容、查情景课 | 四模块统一学习路线（每步进入独立页）、推荐情景课单项直达；第三步进入情景对话浏览器（搜索 / 三维筛选 / 全部情景 / 按岗位） | 闯关任务、成长统计 |
 | **闯关** | 带着任务练、按地图闯关 | 继续闯关、阿游每日任务、双线通关图入口、角色扮演、文化桥、错题回炉、零基础启蒙营、旧版经典交班台回访 | 系统课程目录、徽章册与学习报告 |
 | **进度** | 看清自己的成长 | 学习总览、四大板块完成度、口语训练统计、近七日时长、场景完成情况、徽章册、阿游学习报告 | 学习内容与练习入口 |
-| **我的** | 管档案、词句与设置 | 头像与个性签名、身份档案、学习偏好（每日目标 / 拼音 / 示范音语速 / 阿游提醒）、岗位短句、账号、检查更新、生词本、字号字体、语言、主题与「关于」（含本版更新说明、初用指引重开） | 课程目录、闯关任务 |
+| **我的** | 管档案、词句与设置 | 头像（8 个预设 / 本机照片）与个性签名、身份档案、学习偏好（每日目标 / 拼音 / 示范音语速 / 阿游提醒）、岗位短句、账号、检查更新、生词本、字号字体、语言、主题与「关于」（含本版更新说明、四步图文回顾与聚光灯导览重开） | 课程目录、闯关任务 |
 
-阿游浮标是全局助手：默认停靠右下角（高亮关闭，不遮挡左侧栏底部提示与标语），任何页面都可以拖动、点开聊天或看当前页面提示，不单独占一个导航入口。
+阿游浮标是全局助手：v0.9.9 起默认停在左下角小字（侧栏提醒条与标语）上方，宽屏主框架与仍显示侧栏的二级页都遵守，窄屏在底部导航上方左侧；高亮关闭，不遮挡侧栏小字。任何页面都可以拖动并记住位置、点开聊天或看当前页面提示，不单独占一个导航入口。
 
 ## 首页：每天只回答「先做什么」
 
@@ -30,9 +30,9 @@
 
 原来首页上的「为你推荐 / 口语训练列表 / 今日学习数字 / 岗位短句卡 / 双线通关大卡」不再重复出现；它们分别归入课程、进度、我的与闯关。
 
-- **首次使用指引**：头部之后内联展示「初到旅语 · 四步会客」，用今日一句 → 课程 → 闯关与进度 → 阿游与我的四步说明每个部分做什么。支持步骤点、上一步 / 下一步、跳过和关闭；关闭后写 `lvyu.guide.home.v1.seen`，不再出现。可从「我的 → 关于 → 初用指引」重新打开只读回顾。
+- **首次使用指引（v0.9.9）**：`GuidedTourStore` 未记录 `lvyu.guide.coachmark.v1.seen` 时，在档案面板与升级公告都关闭后启动 11 站全屏带路：最外层 Overlay 用磨砂遮罩 + 金色圆角高亮框 + 曲线箭头 + 说明卡，自动切到首页（今日一句、三条主线）、课程（四条路线、岗位推荐情景课）、闯关（伴学主卡、双线通关图）、进度（指标）、我的（身份卡、设置齿轮、关于更新说明/指引入口），最后揭晓阿游。长页用滚动定位（推荐情景课整卡入画、懒加载关于区迭代滚到底），箭头和卡片在下一帧量取并跟随真实布局。可下一步 / 上一步 / 跳过 / 关闭，看过不重复；导览期间隐藏阿游并暂停提醒，结束恢复。旧 v0.9.8 的首页内联四步卡不再自动出现；`lvyu.guide.home.v1.seen` 只服务「我的 → 关于 → 初用指引」的四步图文回顾，关于新增「界面导览」可重开全部 11 站且不改已看状态。
 - **视觉**：默认「南洋手帖 / Jalan-Jalan」色板与宋吉纹样；宽屏今日一句卡右侧有授权的吉隆坡双子塔明信片，副标题「马来西亚文旅中文」。
-- **升级后首开**：已有旧版本存档或记录的 `lvyu.upgrade.lastAnnouncedVersion.v1` 低于当前版 → 首帧后弹一次本版更新公告（更名、四步会客、新视觉、后台更新），可直达完整说明。全新安装不弹，静默记录本版；同版看过不重复。
+- **升级后首开**：已有旧版本存档或记录的 `lvyu.upgrade.lastAnnouncedVersion.v1` 低于当前版 → 首帧后弹一次 v0.9.9 本版更新公告（身份对齐、聚光灯导览、自定义头像、阿游位置），可直达完整说明；Windows 旧目录数据已在应用启动前自动迁移。全新安装不弹，静默记录本版；同版看过不重复。
 
 ## 课程：所有「学内容」的入口都在这里
 
@@ -65,13 +65,13 @@
 
 ## 我的：所有「管自己」的设置都在这里
 
-- 身份卡与学习档案：8 款内置图标头像（同步首页右上头像）、个性签名（≤40 字）、加入天数、每日目标标签；点击头像换头像、点铅笔编辑姓名 / 城市 / 头像 / 签名 / 岗位 / 水平 / 每日目标（首次引导保持精简，不展示可选增强项）。课程推荐与每日一句跟随岗位。
+- 身份卡与学习档案：8 款内置图标头像与**自定义照片头像**（`customAvatar`，本机选图 → 居中裁成 256px 方形 JPEG → Base64 存账号 JSON；只存本机、不上传，可换图 / 切回预设 / 移除；损坏数据回退默认）。首页右上、身份卡、选择器与编辑档案预览显示同一份头像。个性签名（≤40 字）、加入天数、每日目标标签；点击头像换头像、点铅笔编辑姓名 / 城市 / 头像 / 签名 / 岗位 / 水平 / 每日目标（首次引导保持精简，不展示可选增强项）。课程推荐与每日一句跟随岗位。
 - 学习偏好卡（点选即时生效并持久化）：每日目标 5–45 分钟、显示拼音开关、示范音语速 0.8 / 0.9 / 1.0×、阿游主动提醒（复用助手 `muted`）；下方「偏好设置」保留字号字体、界面语言、主题。
 - 岗位短句（按等级查看本岗位高频句，点句进入详情听示范）。
 - 账号、检查更新（Windows 0.8.3+ / Android 0.8.1+ 支持应用内更新）。更新说明只维护中文单语 Markdown，随应用内置在 `assets/release_notes/notes.md`，放在 **关于** 区块的「更新说明」高亮卡（不在账号与更新里重复条目），点击在离线弹窗中阅读完整正文并滚动。弹窗严格 UTF-8 解码、保留标题 / 列表 / 粗体 / 链接排版，读取失败可重试；「关于」另有文旅街屋封面、口号、起源、v0.9.8 说明与「初用指引」重开。
 - **应用级后台更新**（v0.9.8）：`BackgroundUpdateManager` / `UpdateScope` 挂在应用根；关闭检查更新弹窗仍继续下载。全局更新胶囊位于底栏上方并避让阿游，点开可暂停、继续、取消、重试或安装。任务与 `.part` 持久化，重启恢复为暂停、按 Range 续传，升级完成后清旧任务。它是应用进程内后台任务，不是系统级下载服务。README 与下载页保留三语，Release 说明不维护英 / 马译文；v0.9.8 起品牌与仓库为 Lvyu / lvyu。
 - 我的生词本（查看与复习）。
-- 字号与字体、语言、主题等偏好；右上角齿轮进入完整设置（语音播放语速、语音识别与离线模型、阿游外观与模型等）。阿游默认高亮关闭、右下停靠；设置面板可开启高亮光环、调整大小 / 透明度 / 强调色 / 主动提醒。
+- 字号与字体、语言、主题等偏好；右上角齿轮进入完整设置（语音播放语速、语音识别与离线模型、阿游外观与模型等）。阿游默认高亮关闭、停在左下角小字上方（窄屏底栏上方左侧）；设置面板可开启高亮光环、调整大小 / 透明度 / 强调色 / 主动提醒。
 
 ## 按任务速查
 
@@ -86,17 +86,17 @@
 | 做每日任务 / 角色扮演 / 文化桥 / 错题 / 启蒙营 | 闯关 |
 | 看学习时长、完成度、口语统计、徽章与报告 | 进度 |
 | 改头像 / 签名、调每日目标 / 拼音 / 语速 / 提醒 | 我的 → 身份卡或「学习偏好」 |
-| 重看首页四步指引 | 我的 → 关于 → 初用指引 |
+| 重看四步图文回顾或高亮界面导览 | 我的 → 关于 → 初用指引（四步图文 BottomSheet）或界面导览（11 站聚光灯重看，返回我的） |
 | 阅读当前版本完整更新说明 | 我的 → 关于 → 更新说明（离线可读），升级后首开也会自动弹出摘要，或检查更新弹窗中的「查看完整更新内容」 |
 | 改岗位、看岗位短句、生词本、更新、字体主题 | 我的（完整设置点右上角齿轮） |
-| 让阿游提示、答疑或互动练习 | 任意页面点右下的阿游浮标（可拖动，默认高亮关闭） |
+| 让阿游提示、答疑或互动练习 | 任意页面点左下角小字上方的阿游浮标（窄屏在底栏上方左侧；可拖动记住位置，默认高亮关闭） |
 
 ## 代码对应
 
 - 一级外壳与导航：`lib/features/shell/app_shell.dart`、`app_shell_navigation.dart`、`app_desktop_frame.dart`
-- 首页：`lib/features/home/home_page.dart`、`home_guide_card.dart`、`lib/core/home_guide_store.dart`
+- 首页：`lib/features/home/home_page.dart`（旧 `home_guide_card.dart` 仅提供关于里的四步图文回顾）、`lib/features/guide/guided_tour.dart`、`guided_tour_host.dart`、`guided_tour_store.dart`、`tour_targets.dart`、`lib/core/guided_tour_store.dart`、`lib/core/home_guide_store.dart`
 - 课程：`lib/features/courses/courses_page.dart`（总览）、`scenario_browser_page.dart`（唯一情景浏览器）、`scenario_groups.dart`（按岗位分组）、`lib/features/home/learning_route.dart`、`lib/features/board/board_page.dart`、`course_module_chrome.dart`（共用封面 / 下一站 / 统计）
 - 闯关：`lib/features/academy/academy_home_page.dart`、`academy_l10n.dart`、`lib/features/handover/shift_desk_page.dart`、`lib/features/academy/*_page.dart`
 - 进度：`lib/features/progress/progress_page.dart`、`lib/features/academy/academy_summary_cards.dart`
-- 我的：`lib/features/profile/profile_page.dart`、`profile_avatar.dart`、`account_sheet.dart`、`update_dialog.dart`、`whats_new_dialog.dart`、`release_notes_view.dart`、`upgrade_announcement.dart`、`update_status_pill.dart`、`lib/core/background_update_manager.dart`、`lib/core/update_scope.dart`、`lib/features/settings/settings_page.dart`
-- 品牌与迁移：`lib/core/legacy_keys.dart`、`lib/design/tokens.dart`、`lib/design/travel_motifs.dart`、`lib/design/travel_palette.dart`、`assets/images/travel/`、`design/`
+- 我的：`lib/features/profile/profile_page.dart`、`profile_avatar.dart`、`avatar_media.dart`、`account_sheet.dart`、`update_dialog.dart`、`whats_new_dialog.dart`、`release_notes_view.dart`、`upgrade_announcement.dart`、`update_status_pill.dart`、`lib/core/background_update_manager.dart`、`lib/core/update_scope.dart`、`lib/features/settings/settings_page.dart`
+- 品牌与迁移：`lib/core/legacy_keys.dart`、`lib/core/windows_legacy_data_migration.dart`、`lib/design/tokens.dart`、`lib/design/travel_motifs.dart`、`lib/design/travel_palette.dart`、`assets/images/travel/`、`design/`

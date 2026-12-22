@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../core/account.dart';
@@ -6,6 +9,7 @@ import '../../core/level_guide.dart';
 import '../../core/proficiency.dart';
 import '../../data/mock_data.dart';
 import '../../design/tokens.dart';
+import 'avatar_media.dart';
 import 'profile_avatar.dart';
 
 /// 学习档案编辑面板；首次启动与「我的 → 学习档案」共用同一份表单。
@@ -50,6 +54,8 @@ class _AccountSheetState extends State<AccountSheet> {
   late String _level;
   late String _roleId;
   late String _avatarId;
+  late String _customAvatarBase64;
+  bool _pickingAvatar = false;
   int _goalMinutes = 10;
   bool _seeded = false;
   bool _saving = false;
@@ -63,6 +69,11 @@ class _AccountSheetState extends State<AccountSheet> {
     _seeded = true;
     _level = widget.initial?.level ?? context.settings.onboardingLevel;
     _avatarId = widget.initial?.avatarId ?? LocalAccount.defaultAvatarId;
+    _customAvatarBase64 = widget.initial?.customAvatar ?? '';
+    if (_avatarId == LocalAccount.customAvatarId &&
+        _customAvatarBase64.isEmpty) {
+      _avatarId = LocalAccount.defaultAvatarId;
+    }
     _goalMinutes = context.settings.dailyGoalMinutes;
     final String storedRole = widget.initial?.roleId ?? '';
     _roleId = storedRole.trim().isNotEmpty
@@ -94,6 +105,7 @@ class _AccountSheetState extends State<AccountSheet> {
       level: _level,
       roleId: _roleId,
       avatarId: _avatarId,
+      customAvatar: _customAvatarBase64,
       bio: _bio.text,
     );
     context.settings.saveOnboardingProfile(
@@ -108,6 +120,55 @@ class _AccountSheetState extends State<AccountSheet> {
     messenger.showSnackBar(
       SnackBar(content: Text(context.t('account.saved'))),
     );
+  }
+
+  Uint8List? get _customAvatarBytes {
+    if (_customAvatarBase64.isEmpty) {
+      return null;
+    }
+    try {
+      final Uint8List bytes = base64Decode(_customAvatarBase64);
+      return bytes.isEmpty ? null : bytes;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> _pickCustomAvatar() async {
+    if (_pickingAvatar) {
+      return;
+    }
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    setState(() => _pickingAvatar = true);
+    try {
+      final Uint8List? bytes = await pickAndPrepareCustomAvatar();
+      if (bytes == null || !mounted) {
+        return;
+      }
+      setState(() {
+        _customAvatarBase64 = base64Encode(bytes);
+        _avatarId = LocalAccount.customAvatarId;
+      });
+    } on Object catch (e) {
+      if (mounted) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(context.t(avatarImageErrorKey(e)))),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _pickingAvatar = false);
+      }
+    }
+  }
+
+  void _removeCustomAvatar() {
+    setState(() {
+      _customAvatarBase64 = '';
+      if (_avatarId == LocalAccount.customAvatarId) {
+        _avatarId = LocalAccount.defaultAvatarId;
+      }
+    });
   }
 
   @override
@@ -148,6 +209,10 @@ class _AccountSheetState extends State<AccountSheet> {
               ProfileAvatarPicker(
                 selectedId: _avatarId,
                 onSelected: (String id) => setState(() => _avatarId = id),
+                customImageBytes: _customAvatarBytes,
+                onPickCustom: _pickCustomAvatar,
+                onRemoveCustom: _removeCustomAvatar,
+                pickingCustom: _pickingAvatar,
               ),
               const SizedBox(height: AppSpace.md),
             ],

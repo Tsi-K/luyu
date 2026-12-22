@@ -90,6 +90,8 @@ class AyouAssistantController extends ChangeNotifier {
   bool _onboardingHome = false;
   bool _hostEnabled = true;
   bool _shellMounted = false;
+  bool _guidedTourActive = false;
+  bool _guidedTourReveal = false;
   final Set<String> _shownKeys = <String>{};
 
   // --- 路由/页面状态 --------------------------------------------------------
@@ -155,6 +157,9 @@ class AyouAssistantController extends ChangeNotifier {
   /// 引导页（首次启动 home 或 `/onboarding` 路由）与任何弹窗/底部面板
   /// 盖在上面时都返回 false；主框架（`/`、`/shell`）与所有 push 路由可见。
   bool get overlayVisible {
+    if (_guidedTourActive) {
+      return _guidedTourReveal && _hostEnabled;
+    }
     if (!_hostEnabled || _modalRoutes.isNotEmpty) {
       return false;
     }
@@ -184,7 +189,8 @@ class AyouAssistantController extends ChangeNotifier {
       _onShell &&
       _shellTab == 0 &&
       overlayVisible &&
-      !_muted;
+      !_muted &&
+      !_guidedTourActive;
 
   static bool _isQuestionName(String? name) {
     if (name == null) {
@@ -384,6 +390,37 @@ class AyouAssistantController extends ChangeNotifier {
     _notifySoon();
   }
 
+  /// 新手导览期间：先隐藏阿游，避免浮标穿过高亮遮罩；导览最后一步再用
+  /// [revealAssistantForTour] 把它显示出来作为高亮对象。此模式不调度主动
+  /// 提醒，也不改用户自己的静音/外观设置。
+  void beginGuidedTour() {
+    _guidedTourActive = true;
+    _guidedTourReveal = false;
+    _bubble = null;
+    _expanded = false;
+    _chatOpen = false;
+    _cancelTimers();
+    _notifyNow();
+  }
+
+  void revealAssistantForTour() {
+    if (!_guidedTourActive) {
+      return;
+    }
+    _guidedTourReveal = true;
+    _notifyNow();
+  }
+
+  void endGuidedTour() {
+    if (!_guidedTourActive) {
+      return;
+    }
+    _guidedTourActive = false;
+    _guidedTourReveal = false;
+    _refreshForCurrentPage();
+    _notifyNow();
+  }
+
   /// 主框架底部/侧栏 tab 切换：只有首页标签才触发主页提醒。
   void setShellTab(int index) {
     if (_shellTab == index) {
@@ -533,7 +570,11 @@ class AyouAssistantController extends ChangeNotifier {
   }
 
   void _refreshForCurrentPage() {
-    if (_disposed || _muted || !overlayVisible || _activePageRoute == null) {
+    if (_disposed ||
+        _muted ||
+        !overlayVisible ||
+        _activePageRoute == null ||
+        _guidedTourActive) {
       return;
     }
     if (_onShell) {
@@ -548,7 +589,8 @@ class AyouAssistantController extends ChangeNotifier {
   // ---------------------------------------------------------------------------
   // 主动气泡：主页提醒、停留提示、答错提示
   // ---------------------------------------------------------------------------
-  bool get _canShowProactive => overlayVisible && !_muted && !_chatOpen;
+  bool get _canShowProactive =>
+      overlayVisible && !_muted && !_chatOpen && !_guidedTourActive;
 
   AyouBubbleDraft _homeDraft() {
     final List<AyouDailyItem> items = ayouDailyItems(_academy);
@@ -606,12 +648,12 @@ class AyouAssistantController extends ChangeNotifier {
             ' 下一步推荐「${node.title}」· ${stage.kind.label}「${stage.title}」，约 2 分钟。';
         final String enTitle = journeyNodeTitle(node, AppLanguage.en);
         final String msTitle = journeyNodeTitle(node, AppLanguage.ms);
-        final String enStage = journeyStageKindLabel(stage.kind, AppLanguage.en);
-        final String msStage = journeyStageKindLabel(stage.kind, AppLanguage.ms);
-        en +=
-            ' Next: $enStage ($enTitle), about 2 minutes.';
-        ms +=
-            ' Seterusnya: $msStage ($msTitle), kira-kira 2 minit.';
+        final String enStage =
+            journeyStageKindLabel(stage.kind, AppLanguage.en);
+        final String msStage =
+            journeyStageKindLabel(stage.kind, AppLanguage.ms);
+        en += ' Next: $enStage ($enTitle), about 2 minutes.';
+        ms += ' Seterusnya: $msStage ($msTitle), kira-kira 2 minit.';
       } else {
         zh += ' 下一步去通关图挑一站吧。';
         en += ' Next, pick a stop on the journey map.';
@@ -679,7 +721,11 @@ class AyouAssistantController extends ChangeNotifier {
   void _armStayTimer() {
     _stayTimer?.cancel();
     _stayTimer = null;
-    if (_disposed || _muted || !overlayVisible || _chatOpen) {
+    if (_disposed ||
+        _muted ||
+        !overlayVisible ||
+        _chatOpen ||
+        _guidedTourActive) {
       return;
     }
     final bool hasContext = _questionPageId != null ||
@@ -1153,8 +1199,10 @@ class AyouAssistantController extends ChangeNotifier {
       streakDays: _academy.streakDays,
       totalStars: _academy.totalStars,
       nextNodeTitle: node == null ? null : journeyNodeTitle(node, language),
-      nextStageTitle: stage == null ? null : journeyStageKindLabel(stage.kind, language),
-      nextStageKind: stage == null ? null : journeyStageKindLabel(stage.kind, language),
+      nextStageTitle:
+          stage == null ? null : journeyStageKindLabel(stage.kind, language),
+      nextStageKind:
+          stage == null ? null : journeyStageKindLabel(stage.kind, language),
       weakestNodeTitle: _academy.weakestNode == null
           ? null
           : journeyNodeTitle(_academy.weakestNode!, language),

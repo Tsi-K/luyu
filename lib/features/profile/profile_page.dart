@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../core/account.dart';
@@ -33,6 +36,10 @@ import '../../design/travel_motifs.dart';
 import '../assistant/ayou_assistant_scope.dart';
 import '../assistant/ayou_assistant_controller.dart';
 import '../home/home_guide_card.dart';
+import '../guide/guided_tour.dart';
+import '../guide/tour_targets.dart';
+import '../shell/app_shell_navigation.dart';
+import 'avatar_media.dart';
 import 'profile_avatar.dart';
 
 /// 我的：身份、学习概览、收藏与入口。
@@ -87,11 +94,15 @@ class ProfilePage extends StatelessWidget {
               border: false,
               back: !embedded,
               actions: <Widget>[
+                tourAnchorIf(
+                  embedded,
+                  TourTargets.profileSettings,
                 AppIconButton(
                   key: const Key('profile.settingsAction'),
                   icon: Icons.settings_outlined,
                   tooltip: context.t('settings.title'),
                   onPressed: () => Routes.openSettings(context),
+                ),
                 ),
               ],
             ),
@@ -105,6 +116,9 @@ class ProfilePage extends StatelessWidget {
                 ),
                 children: <Widget>[
                   // --- 身份卡 -------------------------------------------
+                  tourAnchorIf(
+                    embedded,
+                    TourTargets.profileIdentity,
                   AppCard(
                     key: const Key('profile.identityCard'),
                     padding: const EdgeInsets.all(AppSpace.lg),
@@ -118,6 +132,10 @@ class ProfilePage extends StatelessWidget {
                             ProfileAvatar(
                               key: const Key('profile.avatar'),
                               presetId: avatarId,
+                                imageBytes:
+                                    avatarId == LocalAccount.customAvatarId
+                                        ? account?.customAvatarBytes
+                                        : null,
                               size: 64,
                               showEditBadge: account != null,
                               tooltip: context.t('profile.changeAvatar'),
@@ -134,8 +152,8 @@ class ProfilePage extends StatelessWidget {
                                         child: Text(
                                           account?.name ??
                                               context.t('account.none'),
-                                          style:
-                                              context.tt.titleMedium?.copyWith(
+                                            style: context.tt.titleMedium
+                                                ?.copyWith(
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),
@@ -178,8 +196,8 @@ class ProfilePage extends StatelessWidget {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: context.tt.bodySmall?.copyWith(
-                                      color:
-                                          account == null || account.bio.isEmpty
+                                        color: account == null ||
+                                                account.bio.isEmpty
                                               ? p.inkMuted
                                               : p.inkSecondary,
                                       height: 1.5,
@@ -238,6 +256,7 @@ class ProfilePage extends StatelessWidget {
                         ),
                       ],
                     ),
+                  ),
                   ),
 
                   // --- 账号与更新 ----------------------------------------
@@ -611,6 +630,9 @@ class ProfilePage extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: AppSpace.lg),
+                        tourAnchorIf(
+                          embedded,
+                          TourTargets.profileAboutNotes,
                         Container(
                           key: const Key('profile.about.whatsNew'),
                           decoration: BoxDecoration(
@@ -657,8 +679,10 @@ class ProfilePage extends StatelessWidget {
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
-                                          context.t('about.whatsNew.subtitle'),
-                                          style: context.tt.bodySmall?.copyWith(
+                                            context
+                                                .t('about.whatsNew.subtitle'),
+                                            style:
+                                                context.tt.bodySmall?.copyWith(
                                             color: p.inkSecondary,
                                             height: 1.45,
                                           ),
@@ -677,6 +701,7 @@ class ProfilePage extends StatelessWidget {
                             ),
                           ),
                         ),
+                        ),
                         const SizedBox(height: AppSpace.md),
                         const Divider(height: 1),
                         const SizedBox(height: AppSpace.xs),
@@ -693,6 +718,20 @@ class ProfilePage extends StatelessWidget {
                             size: 20,
                           ),
                           onTap: () => showHomeGuideTour(context),
+                        ),
+                        AppListTile(
+                          key: const Key('profile.about.reopenSpotlight'),
+                          leading: AppTileGlyph(
+                            icon: Icons.center_focus_strong_outlined,
+                            size: 36,
+                          ),
+                          title: context.t('guide.tour.reopen'),
+                          subtitle: context.t('guide.tour.reopenHint'),
+                          trailing: const Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                          ),
+                          onTap: () => _replayGuidedTour(context),
                         ),
                       ],
                     ),
@@ -714,6 +753,12 @@ class ProfilePage extends StatelessWidget {
       return;
     }
     String selected = profileAvatarPresetFor(account.avatarId).id;
+    if (account.avatarId == LocalAccount.customAvatarId &&
+        account.customAvatarBytes != null) {
+      selected = LocalAccount.customAvatarId;
+    }
+    Uint8List? customBytes = account.customAvatarBytes;
+    bool pickingCustom = false;
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     await showModalBottomSheet<void>(
       context: context,
@@ -722,9 +767,59 @@ class ProfilePage extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
       ),
-      builder: (BuildContext ctx) {
+      builder: (BuildContext sheetContext) {
         return StatefulBuilder(
           builder: (BuildContext ctx, StateSetter setSheetState) {
+            Future<void> select(String id) async {
+              setSheetState(() => selected = id);
+              await ctx.account.updatePersonalization(avatarId: id);
+            }
+
+            Future<void> pickCustom() async {
+              if (pickingCustom) {
+                return;
+              }
+              setSheetState(() => pickingCustom = true);
+              try {
+                final Uint8List? bytes = await pickAndPrepareCustomAvatar();
+                if (bytes == null || !ctx.mounted) {
+                  return;
+                }
+                final String encoded = base64Encode(bytes);
+                setSheetState(() {
+                  customBytes = bytes;
+                  selected = LocalAccount.customAvatarId;
+                });
+                await ctx.account.updatePersonalization(
+                  avatarId: LocalAccount.customAvatarId,
+                  customAvatar: encoded,
+                );
+              } on Object catch (e) {
+                if (ctx.mounted) {
+                  messenger.showSnackBar(
+                    SnackBar(content: Text(ctx.t(avatarImageErrorKey(e)))),
+                  );
+                }
+              } finally {
+                if (ctx.mounted) {
+                  setSheetState(() => pickingCustom = false);
+                }
+              }
+            }
+
+            Future<void> removeCustom() async {
+              setSheetState(() {
+                customBytes = null;
+                if (selected == LocalAccount.customAvatarId) {
+                  selected = LocalAccount.defaultAvatarId;
+                }
+              });
+              await ctx.account.updatePersonalization(
+                avatarId: selected,
+                customAvatar: '',
+              );
+            }
+
             return SafeArea(
               top: false,
               child: SingleChildScrollView(
@@ -742,6 +837,9 @@ class ProfilePage extends StatelessWidget {
                       children: <Widget>[
                         ProfileAvatar(
                           presetId: selected,
+                          imageBytes: selected == LocalAccount.customAvatarId
+                              ? customBytes
+                              : null,
                           size: 52,
                           selected: true,
                         ),
@@ -771,10 +869,14 @@ class ProfilePage extends StatelessWidget {
                     const SizedBox(height: AppSpace.md),
                     ProfileAvatarPicker(
                       selectedId: selected,
+                      customImageBytes: customBytes,
+                      pickingCustom: pickingCustom,
                       onSelected: (String id) async {
-                        setSheetState(() => selected = id);
-                        await ctx.account.updatePersonalization(avatarId: id);
+                        await select(id);
                       },
+                      onPickCustom: () => pickCustom(),
+                      onRemoveCustom:
+                          customBytes == null ? null : () => removeCustom(),
                     ),
                     const SizedBox(height: AppSpace.md),
                     SizedBox(
@@ -799,6 +901,24 @@ class ProfilePage extends StatelessWidget {
     messenger.showSnackBar(
       SnackBar(content: Text(context.t('profile.avatarSaved'))),
     );
+  }
+
+  Future<void> _replayGuidedTour(BuildContext context) async {
+    if (!embedded) {
+      await showHomeGuideTour(context);
+      return;
+    }
+    final ShellNavigationController? navigation =
+        ShellNavigationScope.maybeOf(context);
+    final int originalTab = navigation?.index ?? 4;
+    await showGuidedTour(
+      context,
+      onSelectTab: navigation == null ? null : navigation.select,
+      markSeen: false,
+    );
+    if (context.mounted && navigation != null) {
+      navigation.select(originalTab);
+    }
   }
 
   Future<void> _pickDailyGoal(BuildContext context) async {

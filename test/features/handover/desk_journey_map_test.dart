@@ -309,14 +309,14 @@ void main() {
     expect(find.textContaining('过桥一句 · 清真、素食与忌口'), findsOneWidget);
 
     // 0.8.3：阿游升级为全局浮层（页面内旧浮标不再重复出现）。
-    // 默认右下，拖到左侧并上移后停在手指位置；此时选中槟城为锁定站，点开给现场提示。
+    // 默认左下，拖向右侧并上移后停在手指位置；此时选中槟城为锁定站，点开给现场提示。
     final Finder dock = find.byKey(const ValueKey<String>('ayou.dock'));
     expect(dock, findsOneWidget);
     final Offset before = tester.getCenter(dock);
-    await tester.drag(dock, const Offset(-200, -120));
+    await tester.drag(dock, const Offset(200, -120));
     await tester.pumpAndSettle();
     final Offset after = tester.getCenter(dock);
-    expect(after.dx, lessThan(before.dx - 150));
+    expect(after.dx, greaterThan(before.dx + 150));
     expect(after.dy, lessThan(before.dy));
     expect(find.byType(ShiftDeskPage), findsOneWidget);
     expect(find.byType(AyouDockLayer), findsNothing,

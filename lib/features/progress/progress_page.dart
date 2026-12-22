@@ -16,6 +16,7 @@ import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/section_header.dart';
 import '../academy/academy_summary_cards.dart';
 import '../academy/ayou_companion.dart';
+import '../guide/tour_targets.dart';
 
 /// 学习进度：关键指标、四项能力、近七日时长、场景完成情况。
 class ProgressPage extends StatelessWidget {
@@ -106,6 +107,9 @@ class ProgressPage extends StatelessWidget {
                 ),
                 children: <Widget>[
                   // --- 三个关键指标 --------------------------------------
+                  tourAnchorIf(
+                    embedded,
+                    TourTargets.progressMetrics,
                   AppCard(
                     padding: const EdgeInsets.symmetric(
                       vertical: AppSpace.lg,
@@ -148,6 +152,7 @@ class ProgressPage extends StatelessWidget {
                         ),
                       ],
                     ),
+                  ),
                   ),
                   const SizedBox(height: AppSpace.md),
                   PurposeNote(_progressText(

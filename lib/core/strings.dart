@@ -772,9 +772,46 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'profile.editProfile': <String>['编辑资料', 'Edit profile', 'Sunting profil'],
   'profile.avatar': <String>['头像', 'Avatar', 'Avatar'],
   'profile.avatarHint': <String>[
-    '选一个代表你的小图标；会同时显示在首页与「我的」。',
-    'Pick an icon that feels like you. It appears on Home and Me.',
-    'Pilih ikon yang mewakili anda. Ia dipaparkan di Utama dan Saya.',
+    '选一个代表你的小图标，或从本机照片选一张；会同时显示在首页与「我的」。',
+    'Pick an icon that feels like you, or choose a photo from this device. It appears on Home and Me.',
+    'Pilih ikon yang mewakili anda, atau pilih foto daripada peranti ini. Ia dipaparkan di Utama dan Saya.',
+  ],
+  'profile.avatarCustom': <String>['自定义头像', 'Custom avatar', 'Avatar tersuai'],
+  'profile.avatarPhotoOption': <String>['我的照片', 'My photo', 'Foto saya'],
+  'profile.avatarPick': <String>[
+    '从照片选择',
+    'Choose a photo',
+    'Pilih foto',
+  ],
+  'profile.avatarReplace': <String>[
+    '换一张照片',
+    'Replace photo',
+    'Ganti foto',
+  ],
+  'profile.avatarRemove': <String>[
+    '移除自定义头像',
+    'Remove custom photo',
+    'Buang foto tersuai',
+  ],
+  'profile.avatarUploading': <String>[
+    '正在处理…',
+    'Processing…',
+    'Sedang diproses…',
+  ],
+  'profile.avatarStoredLocally': <String>[
+    '照片只保存在这台设备上，不会上传。',
+    'Your photo stays on this device and is never uploaded.',
+    'Foto hanya disimpan pada peranti ini dan tidak dimuat naik.',
+  ],
+  'profile.avatarTooLarge': <String>[
+    '图片超过 12 MB，请换一张小一点的。',
+    'That image is over 12 MB. Try a smaller one.',
+    'Imej melebihi 12 MB. Cuba yang lebih kecil.',
+  ],
+  'profile.avatarInvalid': <String>[
+    '这张图片无法读取，请换一张 JPG、PNG 或 WebP 照片。',
+    'That image could not be read. Try a JPG, PNG or WebP photo.',
+    'Imej itu tidak dapat dibaca. Cuba foto JPG, PNG atau WebP.',
   ],
   'profile.changeAvatar': <String>['更换头像', 'Change avatar', 'Tukar avatar'],
   'profile.avatarSaved': <String>[
@@ -2529,14 +2566,14 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
   'home.guide.step.4.kicker': <String>['叫阿游', 'Ask Ayou', 'Tanya Ayou'],
   'home.guide.step.4.title': <String>[
-    '需要时，阿游就在右下角。',
-    'Whenever you need help, Ayou is at the bottom right.',
-    'Apabila perlukan bantuan, Ayou ada di kanan bawah.',
+    '需要时，阿游就在左下角小字上方。',
+    'Whenever you need help, Ayou sits at the lower left, above the sidebar note.',
+    'Apabila perlukan bantuan, Ayou berada di kiri bawah, di atas nota sisi.',
   ],
   'home.guide.step.4.body': <String>[
-    '点阿游问用法、要提示；右上头像进入「我的」，可改岗位与每日目标，也能检查更新。',
-    'Tap Ayou to ask how to say something or get a hint. The avatar on the top right opens Me, where you can change your role and daily goal or check for updates.',
-    'Ketik Ayou untuk bertanya cara penggunaan atau mendapatkan petunjuk. Avatar di kanan atas membuka Saya, tempat anda menukar peranan, sasaran harian atau menyemak kemas kini.',
+    '点阿游问用法、要提示，也可以按住拖到别处；右上头像进入「我的」，可改岗位、头像与每日目标，也能检查更新。',
+    'Tap Ayou to ask how to say something or get a hint, or drag it elsewhere. The avatar on the top right opens Me for role, avatar and daily-goal changes or checking updates.',
+    'Ketik Ayou untuk bertanya cara penggunaan atau mendapat petunjuk, atau seret ke tempat lain. Avatar di kanan atas membuka Saya untuk menukar peranan, avatar dan sasaran harian atau menyemak kemas kini.',
   ],
   'home.guide.step.4.tip': <String>[
     '阿游助手 · 我的与更新',
@@ -2557,21 +2594,163 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Panduan permulaan'
   ],
   'home.guide.reopenHint': <String>[
-    '重新查看首页四步导览与各区域用途',
-    'Reopen the four-stop home tour and what each area is for',
-    'Buka semula lawatan empat perhentian di Laman Utama',
+    '以四张图和四步说明，回看首页各区域用途',
+    'Revisit what each home area is for through four illustrated stops',
+    'Tinjau semula kegunaan setiap kawasan Utama melalui empat perhentian berilustrasi',
   ],
 
-  // v0.9.8 · 当前版本更新说明放在「关于」；升级后首开弹出本版亮点
+  // v0.9.9 · 高亮 + 箭头 + 卡片的新手界面导览（每个一级模块都有站点）
+  'guide.tour.kicker': <String>[
+    '旅语新手导览',
+    'Lvyu first-step tour',
+    'Lawatan langkah pertama Lvyu',
+  ],
+  'guide.tour.stepLabel': <String>[
+    '第 {current} / {total} 站',
+    'Stop {current} of {total}',
+    'Perhentian {current} daripada {total}',
+  ],
+  'guide.tour.hint': <String>[
+    '看高亮和箭头；点「下一步」会带你切到对应页面。',
+    'Follow the glow and arrow — Next takes you to the matching area.',
+    'Ikut sorotan dan anak panah — Seterusnya membawa anda ke kawasan berkenaan.',
+  ],
+  'guide.tour.step.1.title': <String>[
+    '先开口：今日一句',
+    'Start speaking: Today’s line',
+    'Mula bercakap: Ayat hari ini',
+  ],
+  'guide.tour.step.1.body': <String>[
+    '首页的「今日开口一句」每天为你选一句。点开听示范、跟读，再把它带回自己的岗位。',
+    'Home’s Today’s line picks one sentence for you each day. Open it to listen, repeat and bring it back to your role.',
+    'Ayat hari ini di Utama memilih satu ayat setiap hari. Buka untuk mendengar, mengulang dan membawanya ke peranan anda.',
+  ],
+  'guide.tour.step.2.title': <String>[
+    '从首页看三条主线',
+    'Three tracks from Home',
+    'Tiga laluan dari Utama',
+  ],
+  'guide.tour.step.2.body': <String>[
+    '这三张主线卡分别通向课程、闯关与进度；「我的」在左侧导航和右上头像里。跟着箭头，下一站先看课程。',
+    'These three cards lead to Courses, Challenges and Progress. Me lives in the side navigation and the top-right avatar. Next we open Courses.',
+    'Tiga kad ini membawa ke Kursus, Cabaran dan Kemajuan. Saya ada dalam navigasi sisi dan avatar kanan atas. Seterusnya kita buka Kursus.',
+  ],
+  'guide.tour.step.3.title': <String>[
+    '课程：四条路线，从一句到开口',
+    'Courses: four tracks, one step at a time',
+    'Kursus: empat laluan, langkah demi langkah',
+  ],
+  'guide.tour.step.3.body': <String>[
+    '常用表达、导览讲解、情景对话、口语训练依次排开。点任意一行进入完整目录，按自己的节奏学。',
+    'Everyday expressions, guide talks, scenario dialogues and speaking drills sit in order. Open any row for its full library and learn at your pace.',
+    'Ungkapan harian, penerangan pemandu, dialog senario dan latihan bertutur tersusun. Buka mana-mana baris untuk katalog penuh dan belajar mengikut rentak anda.',
+  ],
+  'guide.tour.step.4.title': <String>[
+    '课程：按岗位推荐情景课',
+    'Courses: scenarios matched to your role',
+    'Kursus: senario mengikut peranan anda',
+  ],
+  'guide.tour.step.4.body': <String>[
+    '推荐会按你的档案岗位和常练话题排序。点一张卡，直接进入真实服务场景的对话。',
+    'Recommendations follow your profile role and familiar topics. Tap a card to enter a real service dialogue.',
+    'Cadangan mengikut peranan profil dan topik biasa anda. Ketik kad untuk terus membuka dialog perkhidmatan sebenar.',
+  ],
+  'guide.tour.step.5.title': <String>[
+    '闯关：先接今日任务',
+    'Challenges: start with today’s tasks',
+    'Cabaran: mula dengan tugasan hari ini',
+  ],
+  'guide.tour.step.5.body': <String>[
+    '「闯关」把练习变成每天的小任务和岗位、地点两条通关线；继续闯关会接着上次的进度。',
+    'Challenges turns practice into daily missions along job and place tracks; Continue picks up where you stopped.',
+    'Cabaran menjadikan latihan sebagai misi harian mengikut laluan pekerjaan dan tempat; Teruskan menyambung daripada titik terakhir.',
+  ],
+  'guide.tour.step.6.title': <String>[
+    '闯关：两条线路，多种练法',
+    'Challenges: two routes, many ways to practise',
+    'Cabaran: dua laluan, banyak cara berlatih',
+  ],
+  'guide.tour.step.6.body': <String>[
+    '在双线通关图选下一站；还有角色扮演、文化桥、错题回炉和零基础启蒙，换一种方式继续练。',
+    'Choose your next stop on the dual-track map. Role play, Culture Bridge, review queue and beginner lessons offer more ways to practise.',
+    'Pilih perhentian seterusnya pada peta dua laluan. Main peranan, Jambatan Budaya, ulang kaji dan asas pemula menawarkan cara lain untuk berlatih.',
+  ],
+  'guide.tour.step.7.title': <String>[
+    '进度：只看成长记录',
+    'Progress: see how far you have come',
+    'Kemajuan: lihat perkembangan anda',
+  ],
+  'guide.tour.step.7.body': <String>[
+    '累计时长、完成场景、掌握词汇，以及四大板块与近七日节奏。这里记录成果，不开始新练习。',
+    'Study time, scenes completed, words mastered, track completion and your seven-day rhythm live here. Start new practice elsewhere.',
+    'Masa belajar, senario siap, perkataan dikuasai, penyelesaian laluan dan rentak tujuh hari ada di sini. Mulakan latihan baharu di tempat lain.',
+  ],
+  'guide.tour.step.8.title': <String>[
+    '我的：头像与学习档案',
+    'Me: avatar and learning profile',
+    'Saya: avatar dan profil pembelajaran',
+  ],
+  'guide.tour.step.8.body': <String>[
+    '点头像可换内置预设，也能从本机选照片，自动裁成圆形并存成自定义头像。身份卡还能改称呼、岗位、等级与签名。',
+    'Tap the avatar for built-in presets or choose a local photo — it is cropped and saved as your custom avatar. The identity card also edits name, role, level and note.',
+    'Ketik avatar untuk pratetap terbina atau pilih foto setempat — ia dipangkas dan disimpan sebagai avatar tersuai. Kad identiti juga menyunting nama, peranan, tahap dan nota.',
+  ],
+  'guide.tour.step.9.title': <String>[
+    '设置：语言、外观与字号',
+    'Settings: language, look and text size',
+    'Tetapan: bahasa, rupa dan saiz teks',
+  ],
+  'guide.tour.step.9.body': <String>[
+    '右上角齿轮可切换中文、English、Bahasa Melayu，调整明暗外观、配色主题、字号与语音。',
+    'The top-right gear switches 中文, English and Bahasa Melayu, and adjusts light or dark appearance, colour theme, text size and audio.',
+    'Gear di kanan atas menukar 中文, English dan Bahasa Melayu, serta menyesuaikan rupa cerah atau gelap, tema warna, saiz teks dan audio.',
+  ],
+  'guide.tour.step.10.title': <String>[
+    '关于：更新说明与图文指引',
+    'About: release notes and illustrated guide',
+    'Tentang: nota keluaran dan panduan bergambar',
+  ],
+  'guide.tour.step.10.body': <String>[
+    '「我的 → 关于」有本版更新说明、四步会客图文回顾，以及随时重看这次高亮导览的入口。',
+    'Me → About holds this release’s notes, the four-stop illustrated recap and a way to replay this spotlight tour.',
+    'Saya → Tentang mengandungi nota keluaran ini, ringkasan bergambar empat perhentian dan cara memainkan semula lawatan sorotan ini.',
+  ],
+  'guide.tour.step.11.title': <String>[
+    '阿游：现在就在左下角',
+    'Ayou: now at the lower left',
+    'Ayou: kini di kiri bawah',
+  ],
+  'guide.tour.step.11.body': <String>[
+    '阿游默认停在左下角小字上方，不遮挡标语和主内容。点它提问或要提示；按住拖动可换位置，C 键可打开对话。',
+    'Ayou rests at the lower left, above the sidebar note, leaving the tagline and main content clear. Tap for help, drag to move, or press C for chat.',
+    'Ayou duduk di kiri bawah, di atas nota sisi, tanpa menghalang tagline atau kandungan utama. Ketik untuk bantuan, seret untuk gerak, atau tekan C untuk sembang.',
+  ],
+  'guide.tour.next': <String>['下一步', 'Next', 'Seterusnya'],
+  'guide.tour.prev': <String>['上一步', 'Back', 'Kembali'],
+  'guide.tour.skip': <String>['跳过导览', 'Skip tour', 'Langkau lawatan'],
+  'guide.tour.done': <String>['开始体验', 'Start exploring', 'Mula meneroka'],
+  'guide.tour.close': <String>['关闭导览', 'Close tour', 'Tutup lawatan'],
+  'guide.tour.reopen': <String>[
+    '界面导览',
+    'Interface tour',
+    'Lawatan antara muka'
+  ],
+  'guide.tour.reopenHint': <String>[
+    '跟着高亮和箭头，逐个看首页、课程、闯关、进度、我的与阿游',
+    'Follow highlights and arrows through Home, Courses, Challenges, Progress, Me and Ayou',
+    'Ikut sorotan dan anak panah melalui Utama, Kursus, Cabaran, Kemajuan, Saya dan Ayou',
+  ],
+
+  // 当前版本更新说明放在「关于」；升级后首开弹出本版亮点
   'about.whatsNew.title': <String>[
     '更新说明',
     'What’s new',
     'Apa yang baharu',
   ],
   'about.whatsNew.subtitle': <String>[
-    'v0.9.8 · 改名、初用指引、南洋手帖与后台更新',
-    'v0.9.8 · New name, guided Home, travel theme and background updates',
-    'v0.9.8 · Nama baharu, panduan Utama, tema pelancongan dan kemas kini latar belakang',
+    'v0.9.9 · 高亮新手指引、自定义头像、身份对齐与旧数据迁移',
+    'v0.9.9 · Highlighted tour, custom avatar, aligned identity and data migration',
+    'v0.9.9 · Panduan bersorot, avatar tersuai, identiti sejajar dan migrasi data',
   ],
   'about.whatsNew.open': <String>[
     '查看本版完整更新说明',
@@ -2589,60 +2768,60 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Dari menara kembar Kuala Lumpur ke kuih Nyonya Pulau Pinang, dari bangunan merah Melaka ke Gunung Kinabalu — Lvyu menjadikan jalan, makanan dan layanan Malaysia sebagai ayat Cina yang berani anda ucapkan setiap hari.',
   ],
   'upgrade.title': <String>[
-    '欢迎升级到旅语 Lvyu v0.9.8',
-    'Welcome to Lvyu v0.9.8',
-    'Selamat datang ke Lvyu v0.9.8',
+    '欢迎升级到旅语 Lvyu v0.9.9',
+    'Welcome to Lvyu v0.9.9',
+    'Selamat datang ke Lvyu v0.9.9',
   ],
   'upgrade.lead': <String>[
-    '新名字，新风景。花半分钟看看这一版为你准备的四件事；你的学习记录与设置已完整保留。',
-    'A new name and a new view. Take a moment for four things this release brings; your learning records and settings are intact.',
-    'Nama baharu, panorama baharu. Luangkan seketika untuk empat perkara baharu ini; rekod pembelajaran dan tetapan anda tetap utuh.',
+    '这一版把带路变成看得见的高亮与箭头，也让头像和身份更像你。花半分钟看看四处变化；Windows 旧版学习记录会一并带回。',
+    'This release turns the first-step guide into visible highlights and arrows, and makes your avatar and identity truly yours. Take a moment for four changes; your old Windows learning records come along.',
+    'Keluaran ini menjadikan panduan langkah pertama sebagai sorotan dan anak panah yang kelihatan, serta menjadikan avatar dan identiti anda benar-benar milik anda. Luangkan seketika untuk empat perubahan; rekod pembelajaran Windows lama turut dibawa.',
   ],
   'upgrade.cta': <String>['开始体验', 'Start exploring', 'Mula terokai'],
   'upgrade.viewNotes': <String>[
-    '查看 v0.9.8 完整更新说明',
-    'Read the full v0.9.8 release notes',
-    'Baca nota penuh v0.9.8',
+    '查看 v0.9.9 完整更新说明',
+    'Read the full v0.9.9 release notes',
+    'Baca nota penuh v0.9.9',
   ],
-  'upgrade.card.name.title': <String>[
-    '更名旅语 Lvyu',
-    'Now called Lvyu',
-    'Kini dikenali Lvyu',
+  'upgrade.card.identity.title': <String>[
+    '更干净的 Lvyu 身份',
+    'A cleaner Lvyu identity',
+    'Identiti Lvyu yang lebih bersih',
   ],
-  'upgrade.card.name.body': <String>[
-    '应用、安装包和界面统一使用新拼写；Android 保留原安装身份与本地学习记录，可以直接覆盖升级。',
-    'The app, installers and interface use the new spelling. Android keeps its install identity and local progress, so you can upgrade in place.',
-    'Aplikasi, pemasang dan paparan menggunakan ejaan baharu. Android mengekalkan identiti pemasangan dan rekod setempat, jadi anda boleh naik taraf terus.',
+  'upgrade.card.identity.body': <String>[
+    'Windows 只发布带版本号的安装包，不再保留无版本别名；Android 安装包名也对齐为 my.lvyu.lvyu。',
+    'Windows now publishes only versioned installers with no unversioned aliases; Android’s package id is aligned to my.lvyu.lvyu too.',
+    'Windows kini menerbitkan pemasang berversi sahaja tanpa alias tanpa versi; id pakej Android juga diselaraskan kepada my.lvyu.lvyu.',
   ],
-  'upgrade.card.guide.title': <String>[
-    '初到旅语 · 四步会客',
-    'A four-stop welcome',
-    'Empat perhentian pertama',
+  'upgrade.card.tour.title': <String>[
+    '高亮、带箭头的新手导览',
+    'Highlights, arrows and a guide card',
+    'Sorotan, anak panah dan kad panduan',
   ],
-  'upgrade.card.guide.body': <String>[
-    '首页四步指引说明今日一句、课程路线、闯关与进度、阿游与「我的」；看完或跳过会收起，也能从「关于」重看。',
-    'The four-stop Home guide explains today’s line, courses, challenges and progress, Ayou and Me. Dismiss it or replay it from About whenever you like.',
-    'Panduan empat perhentian di Utama menerangkan ayat hari ini, kursus, cabaran dan kemajuan, Ayou serta Saya. Tutupnya atau ulang dari Tentang bila-bila masa.',
+  'upgrade.card.tour.body': <String>[
+    '聚光灯圈出当前要用的区域，箭头连着说明卡；从首页一路看过课程、闯关、进度、我的、设置与阿游。',
+    'A spotlight marks the area to use and an arrow links it to a guide card — from Home through Courses, Challenges, Progress, Me, Settings and Ayou.',
+    'Sorotan menandakan kawasan yang perlu digunakan dan anak panah menghubungkannya dengan kad panduan — dari Utama melalui Kursus, Cabaran, Kemajuan, Saya, Tetapan dan Ayou.',
   ],
-  'upgrade.card.theme.title': <String>[
-    '南洋手帖般的首页',
-    'Home, like a travel journal',
-    'Utama ibarat jurnal perjalanan',
+  'upgrade.card.avatar.title': <String>[
+    '头像，换成你自己的照片',
+    'Make the avatar your own photo',
+    'Jadikan avatar foto anda sendiri',
   ],
-  'upgrade.card.theme.body': <String>[
-    '暖砂纸底、娘惹花砖与深玉色，配上吉隆坡双子塔明信片；一打开就能看出这是马来西亚文旅中文。',
-    'Warm sand paper, nyonya tiles and deep jade now meet a Petronas Towers postcard: Malaysia’s travel Mandarin is clear at first glance.',
-    'Kertas pasir hangat, jubin nyonya dan hijau tua dengan poskad Menara Petronas: Mandarin pelancongan Malaysia jelas pada pandangan pertama.',
+  'upgrade.card.avatar.body': <String>[
+    '除了八个内置头像，现在可以从手机或电脑选一张照片；自动居中裁成圆形，只保存在本机，不会上传。',
+    'Alongside eight built-in icons, you can now pick a photo from your phone or computer. It is cropped to a circle and stays on this device — never uploaded.',
+    'Selain lapan ikon terbina, anda kini boleh memilih foto daripada telefon atau komputer. Ia dipangkas bulat dan kekal pada peranti ini — tidak dimuat naik.',
   ],
-  'upgrade.card.update.title': <String>[
-    '更新可以在后台下载',
-    'Updates download in the background',
-    'Kemas kini dimuat turun di latar belakang',
+  'upgrade.card.ayou.title': <String>[
+    '阿游挪到了左下角',
+    'Ayou now rests at the lower left',
+    'Ayou kini berada di kiri bawah',
   ],
-  'upgrade.card.update.body': <String>[
-    '离开更新弹窗也会继续下载，还能暂停、继续或取消；重新打开应用后可从断点恢复，校验通过后由你确认安装。',
-    'Close the update dialog and the download keeps going. Pause, resume or cancel it, pick it up after reopening the app, then confirm installation once verified.',
-    'Tutup dialog kemas kini dan muat turun terus berjalan. Jedakan, sambung atau batalkan; sambung semula selepas apl dibuka, kemudian sahkan pemasangan selepas disahkan.',
+  'upgrade.card.ayou.body': <String>[
+    '阿游默认停在左下角小字上方，不遮挡标语和正文；仍然可以随手拖动，也可以点它提问。',
+    'Ayou now sits above the small sidebar note at the lower left, clear of the tagline and content. Drag it anywhere or tap it to ask for help.',
+    'Ayou kini berada di atas nota kecil sisi di kiri bawah, tanpa menghalang tagline dan kandungan. Seret ke mana-mana atau ketik untuk bertanya.',
   ],
   'update.bg.title': <String>[
     '更新下载',

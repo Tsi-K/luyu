@@ -437,7 +437,10 @@ class BackgroundUpdateManager extends ChangeNotifier {
     final String safeVersion =
         version.replaceAll(RegExp(r'[^0-9A-Za-z._-]'), '_');
     final File finalFile = isWindows
-        ? File('${dir.path}$sep${ReleaseInfo.windowsInstallerAssetName}')
+        ? File(
+            '${dir.path}$sep'
+            '${ReleaseInfo.windowsInstallerAssetNameFor(safeVersion)}',
+          )
         : File('${dir.path}${sep}lvyu-$safeVersion.apk');
     final File part = File('${finalFile.path}.download.part');
     return (dir, finalFile, part, finalFile);

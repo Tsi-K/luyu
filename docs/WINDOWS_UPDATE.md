@@ -1,10 +1,8 @@
 # Windows 应用内更新（0.8.3+27）
 
-0.8.2 及更早在 Windows 上点「检查更新」只会打开浏览器下载。0.8.3 起，已安装的
-Windows 安装版在「我的 → 检查更新」发现更高版本后，走与 Android 一致的应用内流程：
-检查到新版 → 应用内流式下载 → 进度 / 取消 → 长度 / SHA-256 校验 → 启动已校验的
-Inno Setup 安装器。全程不打开浏览器；只有发布没有任何受支持的固定安装器别名
-（`lvyu-windows-setup.exe` 或历史兼容别名 `luyu-windows-setup.exe`）时才回退到浏览器下载。
+> **v0.9.9 当前规则（优先）**：只接受官方仓库 `Tsi-K/lvyu` 上**与目标版本精确匹配**的 `lvyu-windows-setup-<version>.exe`，以及匹配版本、官方来源与 SHA-256 的校验。不再信任旧仓库 `luyu`，也不再把任何无版本固定名（`lvyu-windows-setup.exe` / `luyu-windows-setup.exe`）当作安装器；没有匹配的版本化安装器时不会退而选择任意 `.exe`，更新入口回退到版本化 ZIP / 浏览器下载。v0.9.9 Release 也不再上传这两个无版本别名。
+
+0.8.2 及更早在 Windows 上点「检查更新」只会打开浏览器下载。0.8.3 起，已安装的 Windows 安装版发现更高版本后走应用内流程：检查到新版 → 流式下载 → 进度 / 取消 → 长度 / SHA-256 校验 → 启动已校验的 Inno Setup 安装器。当前生产路径使用应用级 `BackgroundUpdateManager`，下载可离开弹窗、暂停、继续、重启后断点恢复，并在待安装状态由用户确认。
 
 > 升级路径说明：0.8.2 及更早版本的 Windows 端还没有应用内更新器，需要手动安装一次
 > 0.8.3 或更新版；之后的新版本才可由应用内直接调起安装器。
@@ -13,7 +11,7 @@ Inno Setup 安装器。全程不打开浏览器；只有发布没有任何受支
 
 | 层 | 位置 | 职责 |
 | --- | --- | --- |
-| 发布信息 | `lib/core/update_checker.dart` | 读 GitHub Releases `latest`（先查新仓库名，失败回退历史仓库名）；`ReleaseInfo.windowsInstallerUrl` 优先取无版本新别名 `lvyu-windows-setup.exe`，仅在缺失时回退到精确匹配的历史兼容别名 `luyu-windows-setup.exe`；`digest` 为 GitHub 计算的资产 SHA-256 |
+| 发布信息 | `lib/core/update_checker.dart` | 只读 `Tsi-K/lvyu` 的 GitHub Releases `latest`（不请求旧仓库、不回退）；`ReleaseInfo.windowsInstallerAssetNameFor(version)` / `windowsInstallerUrl` 只取名为 `lvyu-windows-setup-<该版本>.exe` 的资产；`digest` 为 GitHub 计算的资产 SHA-256。`downloadFor(Windows)` 无该安装器时优先版本化 Windows ZIP，不取任意 exe |
 | 控制器 | `lib/core/background_update_manager.dart`（v0.9.8+ 生产）/ `lib/core/app_update_controller.dart`（保留兼容） | 生产走应用级后台任务：持久化进度、暂停/继续、Range 断点续传、失败重试、重启恢复为暂停，校验完成后停在待安装并由用户确认；旧控制器保留原有流式下载、取消与自动调起安装行为供既有调用和回归测试使用 |
 | Android 桥 | `ApkInstallBridge` / `MainActivity.kt` | 保持原样：APK 签名、包名、版本与安装权限流程不变 |
 | Windows 桥接口 | `lib/core/windows_update_bridge.dart` | `WindowsInstallerBridge.verifyAndLaunch(WindowsInstallerRequest)`，测试注入 Fake |
@@ -22,47 +20,32 @@ Inno Setup 安装器。全程不打开浏览器；只有发布没有任何受支
 | 弹窗 | `lib/features/profile/update_dialog.dart` + `lib/core/strings.dart` | Android / Windows 共用进度条、百分比 / MB、取消、校验与安装状态；Windows 使用独立的三语安装提示与验签失败提示 |
 
 1. **下载前预检（不联网、不落盘）**：Windows 只接受
-   `https://github.com/Tsi-K/<repo>/releases/download/<tag>/<asset>`，其中 `<repo>` 为
-   `lvyu` 或历史兼容 `luyu`，`<asset>` 精确匹配 `lvyu-windows-setup.exe` 或历史兼容
-   `luyu-windows-setup.exe`（scheme、host、仓库、路径、固定文件名精确匹配，拒绝查询串、
-   片段、用户信息、显式端口与其它任意 `.exe`）。
+   `https://github.com/Tsi-K/lvyu/releases/download/v<version>/lvyu-windows-setup-<version>.exe`，
+   其中 tag 目录、文件名中的版本都必须等于请求的目标版本（scheme、host、仓库、路径、资产名与
+   文件名精确匹配，拒绝查询串、片段、用户信息、显式端口、旧仓库、无版本别名与其它 `.exe`）。
    同时必须存在合法的 64 位十六进制 SHA-256 摘要。缺少摘要 → `missingDigest`；
    其它来源 → `untrustedSource`。不会把 `lvyu-windows.zip` 当安装器。
-2. **流式下载**：写入 `getTemporaryDirectory()/updates/lvyu-windows-setup.exe.<attempt>.part`，
-   到达 / 本地校验失败只删除本次尝试自己的 `.part`。每次新尝试先清理 `updates/` 中旧的
-   `.exe` 与 `.part`。取消会关闭流、清理 `.part`、不调起安装器，之后可立即重试。
+2. **流式下载**：安装包与临时分段名为 `updates/lvyu-windows-setup-<expectedVersion>.exe`；当前后台任务使用 `updates/lvyu-windows-setup-<version>.exe.download.part`，旧控制器保留 `.attempt.part` 命名。到达 / 本地校验失败只删除本次尝试自己的 `.part`；取消会关闭流、清理 `.part`、不调起安装器，之后可立即重试。
 3. **完整性**：逐块更新进度并计算 SHA-256；校验 `Content-Length`（超长立即中止、不足拒绝）、
-   非空、GitHub 资产摘要。通过后原子改名为 `updates/lvyu-windows-setup.exe`。
+   非空、GitHub 资产摘要。通过后校验版本化目标文件名，再由用户确认安装。
 4. **启动前复核**：`WindowsAuthenticodeInstallerBridge` 对磁盘文件再次计算 SHA-256，
-   规范化路径确认仍是本应用临时目录下的固定文件，然后验签；任何一步失败都不启动进程。
+   规范化路径确认仍是本应用临时目录下、匹配 `expectedVersion` 的版本化文件，然后验签；
+   任何一步失败都不启动进程。
 5. **调起 Inno Setup**：不经过 shell、不打开浏览器；`Process.start(..., runInShell: false,
    mode: detached)` 直接执行已验证的安装器。`ok` 只表示安装器进程已启动，界面显示
    「安装程序已启动，请按提示完成更新。」，不代表安装已经完成。
 
-## v0.9.8 品牌改名：三份 Windows 安装器与旧客户端边界
+## v0.9.9 版本化单附件与旧客户端边界
 
-GitHub Release 的 Windows 安装器资产在 v0.9.8 起同时包含：
-
-| 资产名 | 角色 |
+| 资产名 | v0.9.9 角色 |
 | --- | --- |
-| `lvyu-windows-setup-<version>.exe` | 新品牌带版本号主文件名 |
-| `lvyu-windows-setup.exe` | v0.9.8+ 客户端优先查找的无版本新别名 |
-| `luyu-windows-setup.exe` | **历史兼容别名**：旧拼写，不是新品牌名；v0.9.7 及更早 Windows 客户端 `ReleaseInfo.windowsInstallerUrl` 只识别这一个固定名字 |
+| `lvyu-windows-setup-<version>.exe` | **唯一** Windows 安装器附件，由 Inno `OutputBaseFilename=lvyu-windows-setup-{#AppVersion}` 直接生成 |
+| `lvyu-windows-setup.exe` / `luyu-windows-setup.exe` | v0.9.8 及更早的历史无版本别名；v0.9.9 的 CI、iss、更新器与可信白名单均已移除，不再上传或信任 |
 
-- 工作流的 `Package assets` 从同一个已签名（当前为未商业签名）Inno 产物复制出三个文件，`Create GitHub Release` 的 `files:` 同时上传带版本号主文件、新别名与历史别名；三者内容逐字节相同，Release 摘要分别由 GitHub 生成。
-- **旧客户端的路径限制**：已安装的 v0.9.7 Windows 客户端代码不会更新，仍请求
-  `https://api.github.com/repos/Tsi-K/luyu/releases/latest`，从资产列表找
-  `luyu-windows-setup.exe`，且 `isTrustedWindowsInstallerUrl` 只信任
-  `github.com/Tsi-K/luyu/releases/download/.../luyu-windows-setup.exe`。旧仓库仍存在时历史别名可正常工作；v0.9.8 发布时已将仓库更名为 `Tsi-K/lvyu`。
-- **更名后的旧客户端边界**：GitHub 仓库已从 `Tsi-K/luyu` 改名为 `Tsi-K/lvyu`，旧客户端请求的
-  仓库 API 或 GitHub 重定向后的资产 URL 会落到新仓库路径；v0.9.7 的
-  `isTrustedWindowsInstallerUrl` 只认旧仓库段 `luyu`，会把安装包判为 `untrustedSource`
-  并回退浏览器下载。该限制已在旧客户端二进制中，无法由服务端补丁修复。v0.9.7 用户可手动从下载页或新 Release 更新；新 v0.9.8+ 客户端同时信任新旧仓库段与新旧别名，
-  可正常使用应用内后台更新。
-
-另：v0.9.8+ 的生产后台下载使用 `updates/lvyu-windows-setup.exe.download.part` → `updates/lvyu-windows-setup.exe`；
-下文第 1 节关于 `.attempt.part` 与“下载完成自动调起安装”的描述属于保留的旧
-`AppUpdateController` 回归路径，不再代表新后台任务的交互（新任务完成后显示待安装，由用户点「立即安装」）。
+- 工作流只上传四个带版本号主附件（APK、安装器、便携 ZIP、Web ZIP）；不再复制兼容别名，也不把它们列进 Release `files:`。历史 Release 的旧附件原样保留用于追溯，不代表当前白名单。
+- 可信 URL 精确要求 `Tsi-K/lvyu` 的 `releases/download/v<version>/lvyu-windows-setup-<version>.exe`；下载前、完成后的目标文件检查都传 `request.expectedVersion`。旧仓库 `Tsi-K/luyu` 被拒绝，官方仓库重定向不被当作安装器信任锚点。
+- v0.9.8 曾同时上传版本化文件和两个无版本副本以兼容旧客户端；v0.9.9 清理该兼容层。已安装的 v0.9.9+ 客户端可正常使用应用内后台更新；仍在旧 Windows 启动器（v0.9.7 及更早，或只寻找无版本别名的版本）的用户需要手动从下载页或 GitHub Releases 获取 v0.9.9 版本化安装包，不能依赖这些旧别名继续自动更新。
+- v0.9.9 首次启动的数据迁移（`%APPDATA%\Luyu\Luyu` → `%APPDATA%\Lvyu\Lvyu`，备份、模型移动、归档、一次性标记）见 [v0.9.9 发布说明](release-notes-v0.9.9.md) §2 与 `lib/core/windows_legacy_data_migration.dart`。该迁移发生在更新到新版之后的首次启动，与安装器下载白名单独立。
 
 ## 2. `lvyu_setup.iss` 与启动参数
 
@@ -104,7 +87,7 @@ Release 目录，就会同时进入安装版与免安装 zip。
 
 ## 3. 信任模型（当前安装包未商业签名）
 
-仓库当前没有购买 Windows 商业代码签名证书，CI 产出的 `lvyu-windows-setup.exe`
+仓库当前没有购买 Windows 商业代码签名证书，CI 产出的 `lvyu-windows-setup-<version>.exe`
 没有 Authenticode 签名。运行时用 Windows 自带 `WinVerifyTrust`
 （`WINTRUST_ACTION_GENERIC_VERIFY_V2`）区分三种状态：
 
@@ -117,7 +100,7 @@ Release 目录，就会同时进入安装版与免安装 zip。
 - 验签参数：`WTD_UI_NONE`、`WTD_REVOKE_NONE`、`WTD_CACHE_ONLY_URL_RETRIEVAL`，不联网做吊销
   查询，离线或受限网络下不会卡住；仍校验摘要、证书有效期与信任链。
 - 摘要锚点来自 `api.github.com` 的 Release `digest`（`sha256:...`）。已实测本仓库 v0.8.2
-  的四个资产均带 `digest`，其中 `lvyu-windows-setup.exe` 的摘要可被
+  的四个资产均带 `digest`（当时安装器名含无版本别名）；v0.9.9 的版本化安装器摘要可被
   `ReleaseInfo.sha256ForUrl` 读取。若某次发布元数据缺少合法摘要，Windows 在联网下载前
   就拒绝并提示手动打开 Releases，不会退化为「只要 HTTPS 就执行」。
 - 因此对**当前未签名安装包**，可执行性的锚点是「GitHub 官方仓库发布 + TLS + GitHub
@@ -171,7 +154,7 @@ Release 目录，就会同时进入安装版与免安装 zip。
   （`TRUST_E_BAD_DIGEST`）；无签名占位 PE → `unsigned`，HRESULT `0x800B0003`；
   不存在的文件 → `unavailable`。
 - **真实 RegisterApplicationRestart（Dart FFI）**：Windows 测试进程中返回 `S_OK`（true）。
-- **真实分离进程启动**：用一次性探针把无害的标记程序放在临时 `updates/lvyu-windows-setup.exe`，
+- **真实分离进程启动**：用一次性探针把无害的标记程序放在临时 `updates/lvyu-windows-setup-<expectedVersion>.exe`，
   生产桥在注入的「未签名」验签结果下走默认的 `Process.start(..., mode: detached,
   runInShell: false)`；探针实际运行并写出收到的参数，恰为策略要求的
   `/SILENT /CURRENTUSER /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS /NORESTART`。

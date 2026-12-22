@@ -10,6 +10,7 @@ import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/section_header.dart';
 import '../handover/ayou_companion.dart' show AyouMascot;
+import '../guide/tour_targets.dart';
 import 'academy_catalog.dart';
 import 'academy_controller.dart';
 import 'academy_l10n.dart';
@@ -46,7 +47,11 @@ class AcademyHomePage extends StatelessWidget {
       maxWidth: 1040,
       embedded: embedded,
       children: <Widget>[
+        tourAnchorIf(
+          embedded,
+          TourTargets.academyDaily,
         _HeroCard(controller: c, advice: advice),
+        ),
         const SizedBox(height: AppSpace.md),
         PurposeNote(academyText(
           context,
@@ -57,7 +62,11 @@ class AcademyHomePage extends StatelessWidget {
         const SizedBox(height: AppSpace.xl),
         _DailyCard(controller: c),
         const SizedBox(height: AppSpace.x2l),
+        tourAnchorIf(
+          embedded,
+          TourTargets.academyMap,
         _MapOverviewCard(controller: c),
+        ),
         const SizedBox(height: AppSpace.x2l),
         SectionHeader(
           title: academyText(context, '更多练法',

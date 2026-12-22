@@ -26,13 +26,13 @@ void main() {
     expect(int.parse(match.group(2)!), greaterThan(0));
   });
 
-  test('v0.9.8 品牌改名、首用指引与后台更新版本的版本号为 0.9.8+44', () {
+  test('v0.9.9 高亮导览、自定义头像与旧数据迁移版本的版本号为 0.9.9+45', () {
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(
-      RegExp(r'^version:\s*0\.9\.8\+44\s*$', multiLine: true).hasMatch(pubspec),
+      RegExp(r'^version:\s*0\.9\.9\+45\s*$', multiLine: true).hasMatch(pubspec),
       isTrue,
     );
-    expect(AppMeta.version, '0.9.8');
+    expect(AppMeta.version, '0.9.9');
     expect(pubspec, contains('name: lvyu'));
     expect(pubspec, isNot(contains('name: luyu')));
   });

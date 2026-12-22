@@ -25,6 +25,9 @@ const String _testAccountJson = '{"name":"阿明","city":"吉隆坡","level":"A1
 void seedTestAccount() {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _testAccountJson,
+    // 响应式布局冒烟只验证页面不溢出；新手的聚光灯导览由专门用例覆盖，
+    // 否则 onboarding → AppShell 后会盖住被测页面。
+    'lvyu.guide.coachmark.v1.seen': true,
   });
 }
 

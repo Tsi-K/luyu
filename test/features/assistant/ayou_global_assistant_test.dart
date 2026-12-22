@@ -157,10 +157,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(_bubbleKey), findsOneWidget);
     final Offset beforeKey = tester.getCenter(dock);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    // 新默认在左侧：方向键向右才是从默认位置向屏幕内部移动。
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pumpAndSettle();
     final Offset afterKey = tester.getCenter(dock);
-    expect(afterKey.dx, lessThan(beforeKey.dx - 10));
+    expect(afterKey.dx, greaterThan(beforeKey.dx + 10));
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(find.byKey(_bubbleKey), findsNothing);
@@ -170,12 +171,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('ayou.bubble.close')));
     await tester.pumpAndSettle();
 
-    // 默认停靠右下；鼠标拖到左上方：位置落在安全边界内并写入学院存档。
+    // 默认停靠左下；鼠标拖向右上方：位置落在安全边界内并写入学院存档。
     final Offset beforeDrag = tester.getCenter(dock);
-    await tester.drag(dock, const Offset(-160, -140));
+    await tester.drag(dock, const Offset(140, -140));
     await tester.pumpAndSettle();
     final Offset afterDrag = tester.getCenter(dock);
-    expect(afterDrag.dx, lessThan(beforeDrag.dx - 80));
+    expect(afterDrag.dx, greaterThan(beforeDrag.dx + 100));
     expect(afterDrag.dy, lessThan(beforeDrag.dy - 60));
     expect(afterDrag.dx, lessThanOrEqualTo(414 - 8));
     expect(afterDrag.dy, greaterThanOrEqualTo(8));
@@ -233,7 +234,11 @@ void main() {
   ) async {
     final _FakeAiService fake = _FakeAiService();
     addTearDown(fake.dispose);
-    SharedPreferences.setMockInitialValues(<String, Object>{});
+    // 本用例只验证阿游随 onboarding 出现；高亮导览另有专门用例，
+    // 这里标记已看，避免自动导览接管浮层影响断言。
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'lvyu.guide.coachmark.v1.seen': true,
+    });
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(414, 896);
     addTearDown(tester.view.reset);

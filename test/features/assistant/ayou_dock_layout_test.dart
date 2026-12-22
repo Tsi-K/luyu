@@ -6,6 +6,7 @@ import 'package:lvyu/app.dart';
 import 'package:lvyu/content/content_repository.dart';
 import 'package:lvyu/core/app_scope.dart';
 import 'package:lvyu/core/json_store.dart';
+import 'package:lvyu/core/router.dart';
 import 'package:lvyu/design/widgets/app_side_rail.dart';
 import 'package:lvyu/design/widgets/app_chrome.dart';
 import 'package:lvyu/features/academy/academy_controller.dart';
@@ -49,21 +50,30 @@ Future<BuildContext> _pump(
 const ValueKey<String> _dockKey = ValueKey<String>('ayou.dock');
 
 void main() {
-  testWidgets('桌面默认：浮标停右下角、不压左侧栏底部文字，高亮默认关闭', (
+  testWidgets('桌面默认：浮标停左下角小字上方、不压侧栏底部提示/标语，高亮默认关闭', (
     WidgetTester tester,
   ) async {
     await _pump(tester, size: const Size(1280, 800));
     final Finder dock = find.byKey(_dockKey);
     expect(dock, findsOneWidget);
     final Rect dockRect = tester.getRect(dock);
-    expect(dockRect.left, moreOrLessEquals(1208, epsilon: 0.6));
-    expect(dockRect.top, moreOrLessEquals(714, epsilon: 0.6));
+    expect(dockRect.left, moreOrLessEquals(8, epsilon: 0.6));
+    expect(dockRect.top, moreOrLessEquals(604, epsilon: 0.6));
     expect(dockRect.size, const Size(64, 74));
 
     final Rect railRect = tester.getRect(find.byType(AppSideRail));
-    expect(dockRect.left, greaterThan(railRect.right + 400),
-        reason: '右下默认浮标与 232px 侧栏及其底部提示/标语完全分离');
-    expect(dockRect.bottom, moreOrLessEquals(788, epsilon: 0.6));
+    expect(dockRect.right, lessThanOrEqualTo(railRect.right - 8),
+        reason: '默认浮标留在 232px 侧栏的左下方，不进入正文内容区');
+    final Rect noteRect = tester.getRect(
+      find.byKey(const ValueKey<String>('sideRail.note')),
+    );
+    final Rect taglineRect = tester.getRect(
+      find.byKey(const ValueKey<String>('sideRail.tagline')),
+    );
+    expect(dockRect.bottom, lessThanOrEqualTo(noteRect.top - 8),
+        reason: '默认浮标必须在左下角提示条/小字上方，不能遮挡');
+    expect(dockRect.bottom, lessThanOrEqualTo(taglineRect.top - 8),
+        reason: '默认浮标不能遮挡左下角标语');
 
     final AyouAssistantController controller =
         AyouAssistantScope.read(tester.element(dock))!;
@@ -82,7 +92,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('手机默认：浮标在底栏上方 12px；安全区、字号缩放后仍靠右贴边且不越界', (
+  testWidgets('手机默认：浮标在底栏上方 12px、停在左侧；安全区与字号缩放后不越界', (
     WidgetTester tester,
   ) async {
     await _pump(tester, size: const Size(414, 896));
@@ -91,7 +101,8 @@ void main() {
     expect(find.byType(AppBottomNav), findsOneWidget);
     Rect dockRect = tester.getRect(dock);
     final Rect navRect = tester.getRect(nav);
-    expect(dockRect.right, moreOrLessEquals(406, epsilon: 0.6));
+    expect(dockRect.left, moreOrLessEquals(8, epsilon: 0.6));
+    expect(dockRect.right, moreOrLessEquals(72, epsilon: 0.6));
     expect(dockRect.bottom, lessThanOrEqualTo(navRect.top - 11.5),
         reason: '手机默认浮标应位于底栏上方并留 12px 间距');
 
@@ -102,7 +113,8 @@ void main() {
     dockRect = tester.getRect(dock);
     expect(dockRect.width, moreOrLessEquals(80, epsilon: 0.6));
     expect(dockRect.height, moreOrLessEquals(92.5, epsilon: 0.6));
-    expect(dockRect.right, moreOrLessEquals(406, epsilon: 0.6));
+    expect(dockRect.left, moreOrLessEquals(8, epsilon: 0.6));
+    expect(dockRect.right, moreOrLessEquals(88, epsilon: 0.6));
     expect(dockRect.bottom, lessThanOrEqualTo(navRect.top - 11.5),
         reason: '放大到 125% 后仍保持底栏上方 12px');
 
@@ -116,20 +128,52 @@ void main() {
     );
     final Rect safeDock = tester.getRect(find.byKey(_dockKey));
     final Rect safeNav = tester.getRect(find.byType(AppBottomNav));
-    expect(safeDock.right, moreOrLessEquals(382, epsilon: 0.6));
+    expect(safeDock.left, moreOrLessEquals(8, epsilon: 0.6));
+    expect(safeDock.right, moreOrLessEquals(72, epsilon: 0.6));
     expect(safeDock.bottom, lessThanOrEqualTo(safeNav.top - 11.5));
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('宽屏最窄 900×700 与收起侧栏时，默认浮标仍在右侧安全区', (
+  testWidgets('宽屏最窄 900×700 时，默认浮标仍在左下角小字上方安全区', (
     WidgetTester tester,
   ) async {
     await _pump(tester, size: const Size(900, 700));
     final Rect rail = tester.getRect(find.byType(AppSideRail));
     final Rect dock = tester.getRect(find.byKey(_dockKey));
-    expect(dock.left, greaterThan(rail.right + 500));
-    expect(dock.right, moreOrLessEquals(892, epsilon: 0.6));
-    expect(dock.bottom, moreOrLessEquals(688, epsilon: 0.6));
+    expect(dock.left, moreOrLessEquals(8, epsilon: 0.6));
+    expect(dock.right, moreOrLessEquals(72, epsilon: 0.6));
+    expect(dock.right, lessThanOrEqualTo(rail.right - 8));
+    final Rect noteRect = tester.getRect(
+      find.byKey(const ValueKey<String>('sideRail.note')),
+    );
+    final Rect taglineRect = tester.getRect(
+      find.byKey(const ValueKey<String>('sideRail.tagline')),
+    );
+    expect(dock.bottom, lessThanOrEqualTo(noteRect.top - 8));
+    expect(dock.bottom, lessThanOrEqualTo(taglineRect.top - 8));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('宽屏二级页（设置/课程目录等）默认同样在侧栏小字上方，不因 push 掉回底部', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester, size: const Size(1280, 800));
+    final BuildContext home = tester.element(find.byType(HomePage));
+    Routes.openSettings(home);
+    await tester.pumpAndSettle();
+    expect(find.byType(AppSideRail), findsOneWidget, reason: '二级页仍显示常驻侧栏');
+    final Rect dock = tester.getRect(find.byKey(_dockKey));
+    final Rect note = tester.getRect(
+      find.byKey(const ValueKey<String>('sideRail.note')),
+    );
+    final Rect tagline = tester.getRect(
+      find.byKey(const ValueKey<String>('sideRail.tagline')),
+    );
+    expect(dock.left, moreOrLessEquals(8, epsilon: 0.6));
+    expect(dock.bottom, lessThanOrEqualTo(note.top - 8),
+        reason: '二级页默认阿游不能盖住「今天也练一句」提示');
+    expect(dock.bottom, lessThanOrEqualTo(tagline.top - 8),
+        reason: '二级页默认阿游不能盖住左下角标语');
     expect(tester.takeException(), isNull);
   });
 

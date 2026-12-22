@@ -81,13 +81,15 @@ void main() {
     }
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(pubspec, contains('- assets/images/travel/'));
-    expect(pubspec, contains('version: 0.9.8+44'));
+    expect(pubspec, contains('version: 0.9.9+45'));
   });
 
-  test('v0.9.8 新增首用指引、关于更新说明、首开公告与后台更新文案三语齐全', () {
+  test('v0.9.9 高亮导览、自定义头像、关于更新说明与首开公告文案三语齐全', () {
     final List<MapEntry<String, List<String>>> added = kStrings.entries
         .where((MapEntry<String, List<String>> entry) =>
             entry.key.startsWith('home.guide.') ||
+            entry.key.startsWith('guide.tour.') ||
+            entry.key.startsWith('profile.avatar') ||
             entry.key.startsWith('about.whatsNew.') ||
             entry.key.startsWith('upgrade.') ||
             entry.key.startsWith('update.bg.'))

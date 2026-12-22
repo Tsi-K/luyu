@@ -10,7 +10,7 @@ import 'package:lvyu/core/update_checker.dart';
 import 'package:lvyu/core/windows_update_bridge.dart';
 
 /// Windows 应用内更新控制器：与 Android 共用流式下载/取消/校验，
-/// 但只接受官方 Release 的 lvyu-windows-setup.exe + SHA-256，并交给 Windows 安装桥。
+/// 但只接受官方 Release 与版本一致的 lvyu-windows-setup-<version>.exe + SHA-256，并交给 Windows 安装桥。
 
 class _FakeClient extends http.BaseClient {
   _FakeClient(this.onSend);
@@ -50,10 +50,10 @@ class _FakeWindowsBridge implements WindowsInstallerBridge {
 }
 
 const String _trustedUrl =
-    'https://github.com/Tsi-K/lvyu/releases/download/v0.8.3/lvyu-windows-setup.exe';
+    'https://github.com/Tsi-K/lvyu/releases/download/v0.9.9/lvyu-windows-setup-0.9.9.exe';
 
 ReleaseInfo _windowsRelease({
-  String tag = 'v0.8.3',
+  String tag = 'v0.9.9',
   String? sha256Hex,
   String url = _trustedUrl,
   bool withInstaller = true,
@@ -63,7 +63,8 @@ ReleaseInfo _windowsRelease({
     // 故意先放免安装 zip：应用内更新必须只选安装器，不能被 zip 截胡。
     assets['lvyu-windows.zip'] =
         'https://github.com/Tsi-K/lvyu/releases/download/$tag/lvyu-windows.zip';
-    assets['lvyu-windows-setup.exe'] = url;
+    final String installerName = ReleaseInfo.windowsInstallerAssetNameFor(tag);
+    assets[installerName] = url;
   } else {
     assets['lvyu-windows.zip'] =
         'https://github.com/Tsi-K/lvyu/releases/download/$tag/lvyu-windows.zip';
@@ -74,7 +75,9 @@ ReleaseInfo _windowsRelease({
     notes: 'Windows 应用内更新',
     assets: assets,
     digests: withInstaller && sha256Hex != null
-        ? <String, String>{'lvyu-windows-setup.exe': sha256Hex}
+        ? <String, String>{
+            ReleaseInfo.windowsInstallerAssetNameFor(tag): sha256Hex
+          }
         : const <String, String>{},
   );
 }
@@ -99,7 +102,7 @@ _FakeClient _responseClient(
 File _installerFile(Directory temp) {
   return File(
     '${temp.path}${Platform.pathSeparator}updates'
-    '${Platform.pathSeparator}lvyu-windows-setup.exe',
+    '${Platform.pathSeparator}lvyu-windows-setup-0.9.9.exe',
   );
 }
 
@@ -199,7 +202,7 @@ void main() {
           .map(
               (FileSystemEntity e) => e.path.split(Platform.pathSeparator).last)
           .toList(),
-      <String>['lvyu-windows-setup.exe'],
+      <String>['lvyu-windows-setup-0.9.9.exe'],
       reason: '成功后只保留完整安装包，不应残留 .part',
     );
     expect(controller.state.phase, AppUpdatePhase.installPrompted);
@@ -221,7 +224,7 @@ void main() {
     expect(bridge.calls, 1);
     final WindowsInstallerRequest request = bridge.requests.single;
     expect(request.installerPath, installer.path);
-    expect(request.expectedVersion, '0.8.3');
+    expect(request.expectedVersion, '0.9.9');
     expect(request.expectedSha256, digest);
     expect(request.sourceUrl, _trustedUrl);
 
@@ -253,12 +256,13 @@ void main() {
       ),
       'non-release path': _windowsRelease(
         sha256Hex: digest,
-        url: 'https://github.com/Tsi-K/lvyu/raw/main/lvyu-windows-setup.exe',
+        url:
+            'https://github.com/Tsi-K/lvyu/raw/main/lvyu-windows-setup-0.9.9.exe',
       ),
       'other asset name': _windowsRelease(
         sha256Hex: digest,
         url: _trustedUrl.replaceFirst(
-            'lvyu-windows-setup.exe', 'other-setup.exe'),
+            'lvyu-windows-setup-0.9.9.exe', 'other-setup.exe'),
       ),
       'credentials in url': _windowsRelease(
         sha256Hex: digest,

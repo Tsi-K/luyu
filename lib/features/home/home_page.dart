@@ -6,6 +6,7 @@ import '../../content/content_scope.dart';
 import '../../content/guide_photo.dart';
 import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
+import '../../core/account.dart';
 import '../../core/router.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
@@ -16,8 +17,8 @@ import '../../design/widgets/section_header.dart';
 import '../../design/travel_motifs.dart';
 import '../profile/profile_avatar.dart';
 import '../academy/academy_controller.dart';
+import '../guide/tour_targets.dart';
 import '../shell/app_shell_navigation.dart';
-import 'home_guide_card.dart';
 
 /// 首页 = 每日起点：只保留「今天说一句」「继续上次」和三条学习主线的入口，
 /// 不再把课程目录、口语训练、推荐列表、统计和岗位短句重复堆在一页里。
@@ -183,6 +184,10 @@ class HomePage extends StatelessWidget {
                 onTap: () => _openModule(context, 4),
                 child: ProfileAvatar(
                   presetId: context.account.account?.avatarId,
+                  imageBytes: context.account.account?.avatarId ==
+                          LocalAccount.customAvatarId
+                      ? context.account.account?.customAvatarBytes
+                      : null,
                   size: 44,
                 ),
               ),
@@ -199,14 +204,19 @@ class HomePage extends StatelessWidget {
     );
     final Widget? todayBlock = todayLine == null
         ? null
-        : _TodayHeroCard(
+        : TourAnchor(
+            target: TourTargets.homeToday,
+            child: _TodayHeroCard(
             item: todayLine.item,
             groupTitle: todayLine.groupTitle,
+            ),
           );
     final Widget resume = _ResumeCard(script: resumeScript);
 
     final List<Widget> modules = <Widget>[
-      _HomeModuleCard(
+      TourAnchor(
+        target: TourTargets.homeCourses,
+        child: _HomeModuleCard(
         key: const ValueKey<String>('home.module.courses'),
         icon: Icons.menu_book_rounded,
         color: p.primary,
@@ -217,6 +227,7 @@ class HomePage extends StatelessWidget {
           <String, String>{'n': '$contentCount'},
         ),
         onTap: () => _openModule(context, 1),
+      ),
       ),
       const SizedBox(height: AppSpace.sm),
       _HomeModuleCard(
@@ -280,13 +291,6 @@ class HomePage extends StatelessWidget {
           children: <Widget>[
             header,
             const SizedBox(height: AppSpace.xl),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 780),
-                child: const HomeGuideCard(),
-              ),
-            ),
             LayoutBuilder(
               builder: (BuildContext context, BoxConstraints constraints) {
                 if (constraints.maxWidth < 900) {

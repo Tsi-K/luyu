@@ -91,7 +91,7 @@ class _UpgradeAnnouncementGateState extends State<UpgradeAnnouncementGate> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// 升级后首次打开时展示本版（v0.9.8）更新亮点。返回是否实际展示了弹窗。
+/// 升级后首次打开时展示本版（v0.9.9）更新亮点。返回是否实际展示了弹窗。
 Future<bool> maybeShowUpgradeAnnouncement(
   BuildContext context, {
   UpgradeAnnouncementStore store = const UpgradeAnnouncementStore(),
@@ -120,7 +120,7 @@ Future<bool> maybeShowUpgradeAnnouncement(
   return true;
 }
 
-/// 升级后首开的 v0.9.8 更新亮点弹窗：暖砂明信片 + 新名、指引、视觉、后台更新。
+/// 升级后首开的 v0.9.9 更新亮点弹窗：身份对齐、高亮导览、自定义头像、阿游位置。
 class UpgradeAnnouncementDialog extends StatelessWidget {
   const UpgradeAnnouncementDialog({super.key, this.onViewNotes});
 
@@ -133,27 +133,27 @@ class UpgradeAnnouncementDialog extends StatelessWidget {
     final List<(IconData, String, String, Color)> cards =
         <(IconData, String, String, Color)>[
       (
-        Icons.badge_rounded,
-        context.t('upgrade.card.name.title'),
-        context.t('upgrade.card.name.body'),
+        Icons.verified_user_outlined,
+        context.t('upgrade.card.identity.title'),
+        context.t('upgrade.card.identity.body'),
         p.clay,
       ),
       (
         Icons.explore_outlined,
-        context.t('upgrade.card.guide.title'),
-        context.t('upgrade.card.guide.body'),
+        context.t('upgrade.card.tour.title'),
+        context.t('upgrade.card.tour.body'),
         p.primary,
       ),
       (
-        Icons.auto_stories_rounded,
-        context.t('upgrade.card.theme.title'),
-        context.t('upgrade.card.theme.body'),
+        Icons.photo_camera_outlined,
+        context.t('upgrade.card.avatar.title'),
+        context.t('upgrade.card.avatar.body'),
         p.accent,
       ),
       (
-        Icons.download_for_offline_outlined,
-        context.t('upgrade.card.update.title'),
-        context.t('upgrade.card.update.body'),
+        Icons.near_me_outlined,
+        context.t('upgrade.card.ayou.title'),
+        context.t('upgrade.card.ayou.body'),
         p.success,
       ),
     ];

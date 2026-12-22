@@ -8,13 +8,17 @@ import '../../core/router.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_hover_scale.dart';
+import '../guide/tour_targets.dart';
 
 /// 学习路线：把四个板块收成一条「学 → 练 → 用」的路径。
 ///
 /// 不是新的内容模块，只负责导航与进度展示；点击每一步仍然进入原来的
 /// [BoardPage]，内容与学习记录保持同一条数据链。
 class LearningRoute extends StatelessWidget {
-  const LearningRoute({super.key});
+  const LearningRoute({super.key, this.attachTourAnchor = false});
+
+  /// 仅主导航课程页的常驻实例挂高亮锚点；push 的第二份页面不挂。
+  final bool attachTourAnchor;
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +77,19 @@ class LearningRoute extends StatelessWidget {
                 padding: const EdgeInsets.only(left: 66),
                 child: Container(height: AppStroke.hair, color: p.lineSoft),
               ),
+            if (i == 0)
+              tourAnchorIf(
+                attachTourAnchor,
+                TourTargets.coursesRoutes,
+                _RouteRow(
+                  key: ValueKey<String>(
+                    'home.route.${steps[i].board.wireName}',
+                  ),
+                  index: i + 1,
+                  step: steps[i],
+                ),
+              )
+            else
             _RouteRow(
               key: ValueKey<String>(
                 'home.route.${steps[i].board.wireName}',

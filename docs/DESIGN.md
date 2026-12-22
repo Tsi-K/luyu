@@ -345,7 +345,7 @@
 1. 改 `lib/design/tokens.dart`（唯一的常量来源）。
 2. 若是新增语义色/新字阶，**同时**补 light 与 dark，并更新本文对应表格。
 3. `flutter analyze` 必须 0 issue；`flutter build web --release` 必须通过。
-4. 明暗 × 窄屏宽屏四种组合各截一张图，放进 `docs/screenshots/`。
+4. 明暗 × 窄屏宽屏四种组合各截一张图，放进 `docs/screenshots/`；当前图集、来源与拍摄边界见 [`docs/screenshots/README.md`](screenshots/README.md)。
 5. 若改动影响素材规格（尺寸、留白、风格），同步更新 `ASSETS.md` 与 `MATERIALS.md`。
 
 ---
@@ -397,7 +397,7 @@ v0.7.0 的旧三轮对话与交班条保留为兼容历史的「交班模式」�
 - **当前站班前卡只给一个主行动**：卡内读 `context.academy` 的真实 `JourneyNode` 与星级：状态小标（可开始/进行中/已通关/待解锁）＋路线标＋标题＋副标题（含 A1/A2/B1 任务难度）＋地点·角色＋钩子＋可横滑的阶段轨迹（已过阶段带勾、星标与 1–3 数字）。可进入时唯一实心主按钮按状态为「开始闯关／继续闯关／再练一次，刷新星级／再走一遍」，进入 `Routes.openJourneyNode`。
 - **页面不再存一份进度**：底部进度行直接读 `AcademyController` 的岗位线/地点线通关数、累计星数与连续天数；旧 `lvyu.shifts.v1` 的交班条只在非空时作为更弱的灰色历史行「已交出去 N 张交班条」，不参与 academy 解锁。
 - **文化桥就是地点上的一句提醒**：选中站归属的城市（岗位站按 `node.place` 映射，如机场接机→吉隆坡、酒店入住→槟城、景点讲解→马六甲、应急求助→沙巴）决定底部「过桥一句」浅砂提示；点它或右上「文化桥」开底部弹层，先列当地卡再列通用卡。五张 `CultureBridgeCard` 全部中／英／马来文，是可立即使用的行为建议；弹层主按钮「去文化桥做一题」进入 academy 的 15 题案例页，不在本地复制题库。
-- **阿游是全局随行浮标，不是入口宫格**：代码绘制的草帽导游头像（暖砂草帽、赤陶腰带与笑纹、绿松石马甲，无新图片依赖）＋名称徽标，挂在全局 `MaterialApp.builder` 的 Overlay 之上。**默认停靠右下角、高亮关闭**：保留暖阳金强调色描边、1px 中性外轮廓与不透明名称牌，不画光晕；默认位置不写回存档，与左侧栏底部提示/标语完全分离，窄屏位于底栏上方 12px。用户拖动或方向键微调后才把归一化坐标写入 `AcademyController` 的 `mascotDx/mascotDy`；旧位置保留，半条或损坏坐标回退右下。设置页「阿游的浮窗外观」可主动开启高亮光环并调整大小（0.85–1.25×）、不透明度（0.55–1.0）与五套强调色。提示 / 聊天由 `AyouAssistantController` 与端侧 AI 服务驱动，见 `docs/AI.md`。
+- **阿游是全局随行浮标，不是入口宫格**：代码绘制的草帽导游头像（暖砂草帽、赤陶腰带与笑纹、绿松石马甲，无新图片依赖）＋名称徽标，挂在全局 `MaterialApp.builder` 的顶层 Overlay 之上。**v0.9.9 起默认停靠左下角小字上方、高亮关闭**：保留暖阳金强调色描边、1px 中性外轮廓与不透明名称牌，不画光晕；宽屏主框架与仍显示侧栏的二级页都停在左侧栏底部提醒条/标语上方约 110px，窄屏停在底部导航上方 12px 的左侧。默认位置不写回存档；用户拖动或方向键微调后才把归一化坐标写入 `AcademyController` 的 `mascotDx/mascotDy`，已保存位置仍优先，不强制搬动。设置页「阿游的浮窗外观」可主动开启高亮光环并调整大小（0.85–1.25×）、不透明度（0.55–1.0）与五套强调色。提示 / 聊天由 `AyouAssistantController` 与端侧 AI 服务驱动，见 `docs/AI.md`。
 - **回炉入口按需出现**：`ShiftDeskPage` 的 `dueReviewCount` 可注入覆盖；默认实时读 `context.academy.dueReviewCount()`。为 0 时完全不占版面，大于 0 时在地图卡下方出现一张 `回炉站 · 今天 N 题` 的可点卡片，进入 `Routes.openReview`。旧生词 SRS 尚未合并到同一队列（见规格 §6.5）。
 - **不再把实现细节放在学习现场**：首页深色主卡已改由 `context.academy` 驱动，整卡直达 `recommendedNode`，胶囊为「打开通关图 · 八岗五站」与「学习总览与错题本」；地图页删除旧「新练法」大卡、`_DeskNote` 原型说明与「只保存在这台设备里」尾注；任务页删除交班前的本机保存提示。新页面只保留学习向文案「卡住了？点开阿游，随时问一句」和回炉节奏解释。
 - **组件与 token**：仅用现有 `AppCard`、`AppButton`、`AppTag` 及 `AppPalette` / `AppSpace` / `AppRadius` / `AppMotion` / `AppShadow`，无硬编码颜色。站点、岗位片、按钮均 ≥44 高；站点片带 `Semantics(button,selected,label)`；`AnimatedSwitcher`、`AnimatedContainer` 与浮标吸附尊重 `MediaQuery.disableAnimationsOf`。新页面导航/状态三语文案用页面内 `_text` + `L10nText`；节点标题、副标题、钩子、阶段名沿用 academy 的中文学习内容为主语言。阿游用 `ayouText`，不等同于旧 `handoverText` 的中英双语策略。
@@ -425,8 +425,19 @@ v0.7.0 的旧三轮对话与交班条保留为兼容历史的「交班模式」�
 ## 17. 南洋手帖、四步会客与更新首开（v0.9.8）
 
 - **品牌与颜色**：用户可见名称统一为旅语 Lvyu。默认预设 id 仍为 `santai`（旧偏好不失效），显示名「南洋手帖 / Jalan-Jalan」；纸面暖砂、深玉主色、宋吉金和赤陶构成亮色体系，暗色为夜玉。娘惹玫红 / 姜黄 / 咖啡棕只作装饰，不承载语义。设计源与色板记录留在 `design/`，应用运行时只用已随包的 PNG、代码纹样与现有授权实拍。
-- **首页首用指引**：「初到旅语 · 四步会客」为不遮罩的内联卡，头部后展示。第 1 步今日一句，第 2 步课程四线，第 3 步闯关与进度，第 4 步阿游与「我的」；四张原创插画随步骤切换，标题用衬线，深玉底上保留高对比的浅文字与金色按钮。支持步骤点（触控 ≥44）与上一步 / 下一步 / 跳过 / 关闭；路由离开仍保留当前步，直到用户真正关闭才写 `lvyu.guide.home.v1.seen`。关闭之后只藏在「关于 → 初用指引」里可重开。
+- **首页首用指引（v0.9.8 历史，v0.9.9 已替换）**：「初到旅语 · 四步会客」为不遮罩的内联卡，头部后展示。第 1 步今日一句，第 2 步课程四线，第 3 步闯关与进度，第 4 步阿游与「我的」；四张原创插画随步骤切换，标题用衬线，深玉底上保留高对比的浅文字与金色按钮。支持步骤点（触控 ≥44）与上一步 / 下一步 / 跳过 / 关闭；路由离开仍保留当前步，直到用户真正关闭才写 `lvyu.guide.home.v1.seen`。关闭之后只藏在「关于 → 初用指引」里可重开。
 - **关于区块**：`ProfilePage` 的关于卡按「封面街屋 → 方印 / 口号 / 版本 → 起源段落 → 更新说明入口 → 初用指引」排列。关于卡不是独立长页，不伪造设计稿中未上线的内容数字卡。
 - **更新说明与通告**：`assets/release_notes/notes.md` 为当前版本完整中文单语正文，由发布前脚本从 `docs/release-notes-vX.Y.Z.md` 按原字节同步。`UpgradeAnnouncementDialog` 只在旧版升级后首开弹一次，四张要点卡（更名、四步会客、视觉、后台下载）对应本版真实内容，底部可直接打开 `WhatsNewDialog` 完整说明。新装不弹并记录当前版本，后续版本按版本号差异提醒。入口没有留在账号与更新区，避免与「关于」重复。
 - **后台更新的视觉**：低干扰的底部胶囊只展示阶段摘要、一条主操作与保持移动的迷你进度条；进度不播报每一块数据，以 10% 为读屏节流。窄屏右侧避让阿游，宽屏居中。明细用 `BackgroundUpdateDialog`（进度条、阶段说明、暂停 / 继续 / 取消 / 安装），失败只展示本地化分类，技术诊断留在状态对象和日志而非界面正文。
 - **边界**：后台下载是应用进程内任务，能跨页面与弹窗存活并在重启后从暂停恢复；不冒充 Android 前台服务。应用被系统冻结或杀掉后不声称仍在下载；本地升级已完成会清掉旧任务和缓存，避免再次提示安装。
+
+---
+
+## 18. v0.9.9：聚光灯带路、自定义头像、阿游左下与身份对齐
+
+- **导览从内联卡升级为 11 站全屏引导**：`showGuidedTour` 把 `GuidedTourOverlay` 插入阿游所注册的最外层 `Overlay`（`GuidedTourOverlayHost`），因而能覆盖桌面常驻侧栏、遮住交互并高亮左下角阿游；不是只覆盖 Navigator 正文的页面路由。`CustomPaint` 以 even-odd 磨砂遮罩挖出真实控件的圆角矩形，金边 + `_TourArrowPainter` 曲线箭头 + 自动避让屏边的 `_TourCard`。站点通过 `TourTargets` 静态锚点与嵌入页条件挂载量取实时矩形；`Scrollable.ensureVisible` 处理课程推荐整卡入画，懒加载的关于条目则从已挂载锚点迭代滚到底，显式 `scheduleFrame` 保证量取进入下一帧。自动切换首页/课程/闯关/进度/我的，最后揭晓阿游；导览期间控制器暂停 bubble、主动提醒，不覆盖用户设置。`PrefsGuidedTourStore` 以 `lvyu.guide.coachmark.v1.seen` 单独标记；保留 `showHomeGuideTour` 四步图文 BottomSheet 为「初用指引」回顾，关于新增「界面导览」随时重开。
+- **自定义头像**：`avatar_media.dart` 用 `file_picker` 读取本机图片（上限 12MB）并由 `image` 做方向矫正、居中裁方、256×256 JPEG（quality 82，最多 512KB），Base64 存 `LocalAccount.customAvatar`；选择器保留 8 个预设并增加「我的照片 / 换一张照片 / 移除自定义头像」，仅存本机。半圆根因：22px 编辑徽标 `right:-2,bottom:-2` 伸出 `CircleBorder` 交互层且被 `Clip.antiAlias` 裁切；现徽标收进边界、交互 `Material` 不再裁剪，视觉与语义完整。损坏或超限自定义数据回退默认预设。
+- **阿游位置**：宽屏默认左上移 110px（无论 shell 或仍见侧栏的 push 页），窄屏保持底栏上方左侧，不遮挡 `sideRail.note` / `sideRail.tagline`；保存位置仍优先。
+- **更新说明与公告**：v0.9.9 公告四张要点卡更新为身份对齐、聚光灯导览、自定义头像、阿游位置；内置中文正文见 `assets/release_notes/notes.md`，与 `docs/release-notes-v0.9.9.md` 字节同步。关于保留四步图文回顾并新增聚光灯重开。
+- **身份与迁移边界**：Windows 仅版本化安装器，Android `applicationId=my.lvyu.lvyu`，旧 Android 沙箱无法自动迁入；Windows 首次启动自动迁移旧 `%APPDATA%\Luyu\Luyu` 数据到 `%APPDATA%\Lvyu\Lvyu`，细节见 v0.9.9 发布说明。
+- **视觉证据**：`docs/screenshots/` 与 `design/preview/shots/` 仅保留 24 张 v0.9.9 最终 Web 构建实拍；离线画廊 `design/preview/v099.html`。`design/preview/index.html` 是 v0.9.8 历史蓝图，顶部已明确标注。

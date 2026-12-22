@@ -19,7 +19,7 @@ import 'whats_new_dialog.dart';
 /// - Android：检测到新版本后在应用内下载 APK，展示进度与校验状态；下载完成后
 ///   由原生桥验证签名/包名/版本并调起系统安装。没有「安装未知应用」权限时
 ///   先引导到系统授权页，回到应用后自动继续。
-/// - Windows：同一套进度/取消/校验/失败界面，下载官方 `lvyu-windows-setup.exe`，
+/// - Windows：同一套进度/取消/校验/失败界面，下载官方 `lvyu-windows-setup-<version>.exe`，
 ///   由 [WindowsInstallerBridge] 复核摘要与 Authenticode/可信来源后启动 Inno Setup
 ///   安装器；只有发布没有固定命名的安装器时才回退到浏览器下载。
 /// - 其它平台：保留原有行为（打开 Releases 或下载页）。

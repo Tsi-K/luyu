@@ -61,11 +61,11 @@ Uint8List _payload(int length) {
 }
 
 ReleaseInfo _release(Uint8List bytes, {bool withDigest = true}) {
-  const String name = 'lvyu-android-0.9.9.apk';
-  const String url = 'https://example.com/lvyu-android-0.9.9.apk';
+  const String name = 'lvyu-android-0.10.0.apk';
+  const String url = 'https://example.com/lvyu-android-0.10.0.apk';
   return ReleaseInfo(
-    tag: 'v0.9.9',
-    pageUrl: 'https://github.com/Tsi-K/lvyu/releases/tag/v0.9.9',
+    tag: 'v0.10.0',
+    pageUrl: 'https://github.com/Tsi-K/lvyu/releases/tag/v0.10.0',
     notes: '测试版本',
     assets: const <String, String>{name: url},
     digests: withDigest
@@ -157,7 +157,7 @@ void main() {
         BackgroundUpdateState.fromJson(store.value)!;
     expect(persisted.phase, BackgroundUpdatePhase.paused);
     expect(persisted.receivedBytes, half);
-    expect(persisted.version, '0.9.9');
+    expect(persisted.version, '0.10.0');
 
     await manager.resume();
     await started.timeout(const Duration(seconds: 5));
@@ -180,7 +180,7 @@ void main() {
         () => manager.state.phase == BackgroundUpdatePhase.installPrompted);
     expect(bridge.installCalls, 1);
     expect(bridge.lastApkPath, manager.state.finalPath);
-    expect(bridge.lastVersionName, '0.9.9');
+    expect(bridge.lastVersionName, '0.10.0');
     manager.dispose();
   });
 
@@ -212,7 +212,7 @@ void main() {
     // dispose 后可能已被后台清理 .part；重新写入残包以代表仍在磁盘上的文件。
     final File partFile = File(
         Directory('${temp.path}${Platform.pathSeparator}updates').path +
-            '${Platform.pathSeparator}lvyu-0.9.9.apk.download.part');
+            '${Platform.pathSeparator}lvyu-0.10.0.apk.download.part');
     await partFile.parent.create(recursive: true);
     await partFile.writeAsBytes(bytes.sublist(0, half), flush: true);
 
@@ -236,7 +236,7 @@ void main() {
     expect(after.state.phase, BackgroundUpdatePhase.paused);
     expect(after.state.detail, 'restored-after-restart');
     expect(after.state.receivedBytes, half);
-    expect(after.state.version, '0.9.9');
+    expect(after.state.version, '0.10.0');
     await after.resume();
     await _waitFor(() => after.state.phase == BackgroundUpdatePhase.ready);
     expect(secondClient.ranges, <String?>['bytes=$half-']);
@@ -394,9 +394,9 @@ void main() {
     expect(manager.state.failure, AppUpdateFailure.notNewer);
 
     final UpdateChecker checker = UpdateChecker(
-      currentVersion: '0.9.8',
+      currentVersion: '0.9.9',
       client: _StaticClient('''
-{"tag_name":"v0.9.9","html_url":"https://github.com/Tsi-K/lvyu/releases/tag/v0.9.9","body":"notes","assets":[{"name":"lvyu-windows-setup.exe","browser_download_url":"https://github.com/Tsi-K/lvyu/releases/download/v0.9.9/lvyu-windows-setup.exe"}]}
+{"tag_name":"v0.10.0","html_url":"https://github.com/Tsi-K/lvyu/releases/tag/v0.10.0","body":"notes","assets":[{"name":"lvyu-windows-setup-0.10.0.exe","browser_download_url":"https://github.com/Tsi-K/lvyu/releases/download/v0.10.0/lvyu-windows-setup-0.10.0.exe"}]}
 '''),
     );
     final ReleaseInfo? windows = await checker.latest();
@@ -464,10 +464,10 @@ void main() {
         MemoryJsonStore(jsonEncode(<String, Object?>{
       'schema': 1,
       'phase': 'paused',
-      'version': '0.9.9',
-      'tag': 'v0.9.9',
+      'version': '0.10.0',
+      'tag': 'v0.10.0',
       'assetUrl':
-          'https://github.com/Tsi-K/lvyu/releases/download/v0.9.9/lvyu-windows-setup.exe',
+          'https://github.com/Tsi-K/lvyu/releases/download/v0.10.0/lvyu-windows-setup-0.10.0.exe',
       'expectedSha256': '',
       'totalBytes': 0,
       'receivedBytes': 0,
@@ -495,9 +495,9 @@ void main() {
         MemoryJsonStore(jsonEncode(<String, Object?>{
       'schema': 1,
       'phase': 'paused',
-      'version': '0.9.9',
-      'tag': 'v0.9.9',
-      'assetUrl': 'https://example.com/lvyu-windows-setup.exe',
+      'version': '0.10.0',
+      'tag': 'v0.10.0',
+      'assetUrl': 'https://example.com/lvyu-windows-setup-0.10.0.exe',
       'expectedSha256':
           'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
       'totalBytes': 0,

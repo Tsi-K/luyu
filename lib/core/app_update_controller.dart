@@ -207,7 +207,7 @@ class _DigestSink implements Sink<Digest> {
 /// 再交给对应平台的安装桥。
 ///
 /// - Android：下载 APK，由 [ApkInstallBridge] 校验签名/包名并调起系统安装器。
-/// - Windows：下载官方 `lvyu-windows-setup.exe`，由 [WindowsInstallerBridge]
+/// - Windows：下载官方版本化 `lvyu-windows-setup-<version>.exe`，由 [WindowsInstallerBridge]
 ///   校验摘要与 Authenticode/可信来源后启动 Inno Setup 安装器。
 /// - 其它平台 [supportsInAppInstall] 为 false，更新弹窗仍走浏览器下载。
 class AppUpdateController extends ChangeNotifier {
@@ -312,7 +312,7 @@ class AppUpdateController extends ChangeNotifier {
         _fail(
           AppUpdateFailure.missingDigest,
           'release=${info.tag} has no valid sha256 digest for '
-          '${ReleaseInfo.windowsInstallerAssetName}',
+          '${info.windowsInstallerAssetName}',
         );
         return;
       }
@@ -360,7 +360,7 @@ class AppUpdateController extends ChangeNotifier {
     final File target = windows
         ? File(
             '${updatesDir.path}${Platform.pathSeparator}'
-            '${ReleaseInfo.windowsInstallerAssetName}',
+            '${info.windowsInstallerAssetName}',
           )
         : File(
             '${updatesDir.path}${Platform.pathSeparator}lvyu-$safeVersion.apk',

@@ -12,7 +12,7 @@ import 'package:lvyu/core/windows_update_bridge.dart';
 int _hr(int unsigned32) => unsigned32.toSigned(32);
 
 const String _trustedUrl =
-    'https://github.com/Tsi-K/lvyu/releases/download/v0.8.3/lvyu-windows-setup.exe';
+    'https://github.com/Tsi-K/lvyu/releases/download/v0.9.9/lvyu-windows-setup-0.9.9.exe';
 
 class _Launch {
   _Launch(this.executable, this.arguments);
@@ -87,7 +87,7 @@ void main() {
       expect(policy.privilegesOverrides, contains('dialog'));
       expect(policy.closeApplications, 'yes');
       expect(policy.restartApplications, 'yes');
-      expect(policy.outputBaseFilename, 'lvyu-windows-setup');
+      expect(policy.outputBaseFilename, 'lvyu-windows-setup-{#AppVersion}');
       expect(
         policy.launchArguments,
         <String>[
@@ -195,7 +195,7 @@ void main() {
       digest = sha256.convert(bytes).toString();
       final File installer = File(
         '${temp.path}${Platform.pathSeparator}updates'
-        '${Platform.pathSeparator}lvyu-windows-setup.exe',
+        '${Platform.pathSeparator}lvyu-windows-setup-0.9.9.exe',
       );
       installer.parent.createSync(recursive: true);
       installer.writeAsBytesSync(bytes);
@@ -208,13 +208,13 @@ void main() {
     });
 
     String installerPath() => '${temp.path}${Platform.pathSeparator}updates'
-        '${Platform.pathSeparator}lvyu-windows-setup.exe';
+        '${Platform.pathSeparator}lvyu-windows-setup-0.9.9.exe';
 
     WindowsInstallerRequest request({
       String? path,
       String? sha,
       String? url,
-      String version = '0.8.3',
+      String version = '0.9.9',
     }) {
       return WindowsInstallerRequest(
         installerPath: path ?? installerPath(),
@@ -338,7 +338,7 @@ void main() {
           Directory('${temp.path}${Platform.pathSeparator}outside')
             ..createSync();
       final File outsideFile = File(
-        '${outside.path}${Platform.pathSeparator}lvyu-windows-setup.exe',
+        '${outside.path}${Platform.pathSeparator}lvyu-windows-setup-0.9.9.exe',
       )..writeAsBytesSync(bytes);
       final WindowsInstallResult traversal = await h1
           .bridge(() async => temp)
@@ -372,7 +372,7 @@ void main() {
       final _Harness h = _Harness()
         ..signature = WindowsSignatureResult.fromHresult(0)
         ..launchError = const ProcessException(
-            'lvyu-windows-setup.exe', <String>[], 'denied');
+            'lvyu-windows-setup-0.9.9.exe', <String>[], 'denied');
       final WindowsInstallResult launchFailed =
           await h.bridge(() async => temp).verifyAndLaunch(request());
       expect(launchFailed.ok, isFalse);
@@ -386,7 +386,7 @@ void main() {
         privilegesOverrides: <String>{},
         closeApplications: 'yes',
         restartApplications: 'yes',
-        outputBaseFilename: 'lvyu-windows-setup',
+        outputBaseFilename: 'lvyu-windows-setup-{#AppVersion}',
       );
       harness.signature = WindowsSignatureResult.fromHresult(0);
       final WindowsInstallResult result = await harness
@@ -395,6 +395,20 @@ void main() {
       expect(result.ok, isTrue);
       expect(harness.launches.single.arguments,
           <String>['/CLOSEAPPLICATIONS', '/RESTARTAPPLICATIONS', '/NORESTART']);
+    });
+
+    test('v0.9.9 可信来源只认新仓库与精确版本化安装器：无版本别名/旧仓库/错版本均拒绝', () {
+      expect(isTrustedWindowsInstallerUrl(_trustedUrl), isTrue);
+      for (final String old in <String>[
+        'https://github.com/Tsi-K/lvyu/releases/download/v0.9.9/lvyu-windows-setup.exe',
+        'https://github.com/Tsi-K/lvyu/releases/download/v0.9.9/luyu-windows-setup.exe',
+        'https://github.com/Tsi-K/lvyu/releases/download/v0.9.9/luyu-windows-setup-0.9.9.exe',
+        'https://github.com/Tsi-K/lvyu/releases/download/v0.9.9/lvyu-windows-setup-0.9.8.exe',
+        'https://github.com/Tsi-K/luyu/releases/download/v0.9.9/lvyu-windows-setup-0.9.9.exe',
+        'https://github.com/Tsi-K/luyu/releases/download/v0.9.9/luyu-windows-setup.exe',
+      ]) {
+        expect(isTrustedWindowsInstallerUrl(old), isFalse, reason: old);
+      }
     });
   });
 

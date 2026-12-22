@@ -15,8 +15,8 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher">
-        <!-- applicationId 保留稳定旧值以支持覆盖升级；Activity 类已迁到新 namespace，
-             这里必须写全限定类名，不能使用会按旧 applicationId 解析的相对名 .MainActivity。 -->
+        <!-- applicationId 与 namespace 均为 my.lvyu.lvyu；Activity 写全限定类名，
+             不依赖 Manifests 的相对名解析。 -->
         <activity
             android:name="my.lvyu.lvyu.MainActivity"
             android:exported="true"

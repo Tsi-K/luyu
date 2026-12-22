@@ -21,7 +21,7 @@ class WindowsInstallerRequest {
     required this.sourceUrl,
   });
 
-  /// 应用临时目录 `updates/lvyu-windows-setup.exe` 的绝对路径。
+  /// 应用临时目录 `updates/lvyu-windows-setup-<version>.exe` 的绝对路径。
   final String installerPath;
   final String expectedVersion;
 
@@ -74,15 +74,16 @@ bool isTrustedWindowsInstallerUrl(String rawUrl) {
     return false;
   }
   final List<String> segments = uri.pathSegments;
-  final bool knownInstallerAsset = segments.length == 6 &&
-      (segments[5] == ReleaseInfo.windowsInstallerAssetName ||
-          segments[5] == ReleaseInfo.legacyWindowsInstallerAssetName);
+  final String tagVersion =
+      segments.length == 6 ? segments[4].replaceFirst(RegExp('^v'), '') : '';
+  final bool knownInstallerAsset = tagVersion.isNotEmpty &&
+      segments[5] == ReleaseInfo.windowsInstallerAssetNameFor(tagVersion);
   return segments.length == 6 &&
       segments[0] == AppMeta.owner &&
-      (segments[1] == AppMeta.repo || segments[1] == AppMeta.legacyRepo) &&
+      segments[1] == AppMeta.repo &&
       segments[2] == 'releases' &&
       segments[3] == 'download' &&
-      segments[4].isNotEmpty &&
+      segments[4] == 'v$tagVersion' &&
       knownInstallerAsset;
 }
 
@@ -112,7 +113,7 @@ class WindowsInstallerPolicy {
     privilegesOverrides: <String>{'dialog'},
     closeApplications: 'yes',
     restartApplications: 'yes',
-    outputBaseFilename: 'lvyu-windows-setup',
+    outputBaseFilename: 'lvyu-windows-setup-{#AppVersion}',
   );
 
   static WindowsInstallerPolicy forInAppUpdate() => _lvyu;
@@ -180,7 +181,7 @@ class WindowsInstallerPolicy {
     );
   }
 
-  /// 传给 `lvyu-windows-setup.exe` 的 Inno Setup 参数。
+  /// 传给版本化 `lvyu-windows-setup-<version>.exe` 的 Inno Setup 参数。
   ///
   /// - 默认 `lowest`：`/SILENT` 只显示安装进度窗，不弹向导问题；带
   ///   `dialog` 覆写能力时显式 `/CURRENTUSER`，避免静默模式走提权安装。
@@ -223,9 +224,9 @@ typedef WindowsProcessStarter = Future<void> Function(
 /// 生产 Windows 安装桥：不取得任何提权，只在本应用临时目录内工作。
 ///
 /// [verifyAndLaunch] 在启动安装器前依次确认：
-/// 1. 来源是本仓库官方 GitHub Release 的 HTTPS `lvyu-windows-setup.exe`；
+/// 1. 来源是本仓库官方 GitHub Release 的 HTTPS 版本化安装器；
 /// 2. 期望摘要是合法 SHA-256，且磁盘文件重新计算的摘要与之匹配；
-/// 3. 文件仍是应用临时目录 `updates/lvyu-windows-setup.exe` 本身（规范化路径）；
+/// 3. 文件仍是应用临时目录 `updates/lvyu-windows-setup-<version>.exe` 本身；
 /// 4. Authenticode：可信签名通过；明确无签名时仅按「官方 Release + 匹配摘要」
 ///    的可信来源路径放行；签名被篡改、不受信任或校验不可用一律拒绝；
 /// 5. 登记 Restart Manager 重启（失败不阻塞安装），再以分离进程启动 Inno Setup。
@@ -259,7 +260,10 @@ class WindowsAuthenticodeInstallerBridge implements WindowsInstallerBridge {
     );
   }
 
-  Future<bool> _isOwnedInstaller(String rawPath) async {
+  Future<bool> _isOwnedInstaller(
+    String rawPath,
+    String expectedVersion,
+  ) async {
     if (rawPath.isEmpty) {
       return false;
     }
@@ -270,7 +274,8 @@ class WindowsAuthenticodeInstallerBridge implements WindowsInstallerBridge {
     final Directory temp = await _temporaryDirectory();
     final String sep = Platform.pathSeparator;
     final File expected = File(
-      '${temp.path}$sep${'updates'}$sep${ReleaseInfo.windowsInstallerAssetName}',
+      '${temp.path}$sep${'updates'}$sep'
+      '${ReleaseInfo.windowsInstallerAssetNameFor(expectedVersion)}',
     );
     if (!await expected.exists()) {
       return false;
@@ -303,14 +308,17 @@ class WindowsAuthenticodeInstallerBridge implements WindowsInstallerBridge {
 
     bool owned;
     try {
-      owned = await _isOwnedInstaller(request.installerPath);
+      owned = await _isOwnedInstaller(
+        request.installerPath,
+        request.expectedVersion,
+      );
     } on Object catch (e) {
       return _failure('file_invalid', 'cannot resolve installer path: $e');
     }
     if (!owned) {
       return _failure(
         'file_invalid',
-        'installer is not the app-owned updates/${ReleaseInfo.windowsInstallerAssetName}',
+        'installer is not the app-owned versioned setup for ${request.expectedVersion}',
       );
     }
     final String canonicalPath =
