@@ -105,7 +105,7 @@ class SettingsPage extends StatelessWidget {
                         for (final AppLanguage lang in AppLanguage.values)
                           _PickRow(
                             label: lang.nativeLabel,
-                            caption: _languageCaption(lang),
+                            caption: _languageCaption(context, lang),
                             selected: settings.language == lang,
                             onTap: () => settings.setLanguage(lang),
                           ),
@@ -114,28 +114,46 @@ class SettingsPage extends StatelessWidget {
                   ),
 
                   // --- 外观 -------------------------------------------------
-                  const SectionHeader(title: '外观 · Appearance'),
+                  SectionHeader(
+                    title: context.localized(
+                      '外观 · Appearance',
+                      'Appearance',
+                      'Penampilan',
+                    ),
+                  ),
                   AppCard(
                     padding: const EdgeInsets.all(AppSpace.sm),
                     child: Column(
                       children: <Widget>[
                         _PickRow(
                           label: context.t('profile.themeSystem'),
-                          caption: '跟随系统明暗',
+                          caption: context.localized(
+                            '跟随系统明暗',
+                            'Follow system light/dark',
+                            'Ikut mod terang/gelap sistem',
+                          ),
                           icon: Icons.brightness_auto_outlined,
                           selected: settings.themeMode == ThemeMode.system,
                           onTap: () => settings.setThemeMode(ThemeMode.system),
                         ),
                         _PickRow(
                           label: context.t('profile.themeLight'),
-                          caption: '暖砂底色 · 适合白天与户外',
+                          caption: context.localized(
+                            '暖砂底色 · 适合白天与户外',
+                            'Warm sand base · suits daytime and outdoor use',
+                            'Latar pasir hangat · sesuai siang dan luar',
+                          ),
                           icon: Icons.light_mode_outlined,
                           selected: settings.themeMode == ThemeMode.light,
                           onTap: () => settings.setThemeMode(ThemeMode.light),
                         ),
                         _PickRow(
                           label: context.t('profile.themeDark'),
-                          caption: '低照度 · 夜班与前厅夜间值班',
+                          caption: context.localized(
+                            '低照度 · 夜班与前厅夜间值班',
+                            'Low light · for night shifts and evening front desk',
+                            'Cahaya rendah · untuk syif malam dan kaunter hadapan pada malam',
+                          ),
                           icon: Icons.dark_mode_outlined,
                           selected: settings.themeMode == ThemeMode.dark,
                           onTap: () => settings.setThemeMode(ThemeMode.dark),
@@ -211,7 +229,11 @@ class SettingsPage extends StatelessWidget {
                   // --- 语音 -------------------------------------------------
                   SectionHeader(
                     title: context.t('settings.audio'),
-                    subtitle: '朗读、识别与录音练习',
+                    subtitle: context.localized(
+                      '朗读、识别与录音练习',
+                      'Reading aloud, recognition and recording practice',
+                      'Bacaan kuat, pengecaman dan latihan rakaman',
+                    ),
                   ),
                   AppCard(
                     padding: const EdgeInsets.all(AppSpace.lg),
@@ -301,14 +323,26 @@ class SettingsPage extends StatelessWidget {
                   ),
 
                   // --- 阿游的 AI 模型 ---------------------------------------
-                  const SectionHeader(title: '阿游的 AI 模型'),
+                  SectionHeader(
+                    title: context.localized(
+                      '阿游的 AI 模型',
+                      'Ayou AI models',
+                      'Model AI Ayou',
+                    ),
+                  ),
                   AppCard(
                     padding: const EdgeInsets.all(AppSpace.lg),
                     child: const AyouModelSettingsPanel(),
                   ),
 
                   // --- 阿游的浮窗外观 ---------------------------------------
-                  const SectionHeader(title: '阿游的浮窗外观'),
+                  SectionHeader(
+                    title: context.localized(
+                      '阿游的浮窗外观',
+                      'Ayou floating appearance',
+                      'Rupa terapung Ayou',
+                    ),
+                  ),
                   AppCard(
                     padding: const EdgeInsets.all(AppSpace.lg),
                     child: const AyouAppearanceSettingsPanel(),
@@ -411,14 +445,35 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
-  static String _languageCaption(AppLanguage lang) {
-    switch (lang) {
+  static String _languageCaption(BuildContext context, AppLanguage lang) {
+    switch (context.language) {
       case AppLanguage.zh:
-        return '界面与释义默认中文';
+        switch (lang) {
+          case AppLanguage.zh:
+            return '界面与释义默认中文';
+          case AppLanguage.en:
+            return '界面为英文';
+          case AppLanguage.ms:
+            return '界面为马来文';
+        }
       case AppLanguage.en:
-        return 'Interface in English';
+        switch (lang) {
+          case AppLanguage.zh:
+            return 'Interface and explanations in Chinese';
+          case AppLanguage.en:
+            return 'Interface in English';
+          case AppLanguage.ms:
+            return 'Interface in Malay';
+        }
       case AppLanguage.ms:
-        return 'Antara muka dalam Bahasa Melayu';
+        switch (lang) {
+          case AppLanguage.zh:
+            return 'Antara muka dan penjelasan dalam bahasa Cina';
+          case AppLanguage.en:
+            return 'Antara muka dalam bahasa Inggeris';
+          case AppLanguage.ms:
+            return 'Antara muka dalam Bahasa Melayu';
+        }
     }
   }
 }
@@ -757,8 +812,16 @@ class _MicBlockState extends State<_MicBlock> {
     final bool blocked =
         state == RecorderState.denied || state == RecorderState.error;
     final String caption = switch (state) {
-      RecorderState.requestingPermission => '正在请求麦克风…',
-      RecorderState.recording => '正在录音',
+      RecorderState.requestingPermission => context.localized(
+          '正在请求麦克风…',
+          'Requesting microphone access…',
+          'Meminta akses mikrofon…',
+        ),
+      RecorderState.recording => context.localized(
+          '正在录音',
+          'Recording',
+          'Merakam',
+        ),
       RecorderState.denied ||
       RecorderState.error =>
         context.t('settings.micDenied'),

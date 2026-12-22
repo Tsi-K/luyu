@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_scope.dart';
 import '../tokens.dart';
 
 enum AppDialogTone { neutral, primary, danger }
@@ -11,7 +12,7 @@ class AppDialog extends StatelessWidget {
     super.key,
     required this.title,
     this.message,
-    this.confirmLabel = '好的',
+    this.confirmLabel,
     this.cancelLabel,
     this.icon,
     this.tone = AppDialogTone.neutral,
@@ -19,7 +20,7 @@ class AppDialog extends StatelessWidget {
 
   final String title;
   final String? message;
-  final String confirmLabel;
+  final String? confirmLabel;
   final String? cancelLabel;
   final IconData? icon;
   final AppDialogTone tone;
@@ -29,7 +30,7 @@ class AppDialog extends StatelessWidget {
     BuildContext context, {
     required String title,
     String? message,
-    String confirmLabel = '好的',
+    String? confirmLabel,
     String? cancelLabel,
     IconData? icon,
     AppDialogTone tone = AppDialogTone.neutral,
@@ -77,6 +78,8 @@ class AppDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final String resolvedConfirm =
+        confirmLabel ?? context.localized('好的', 'OK', 'OK');
 
     Color accentColor;
     switch (tone) {
@@ -177,7 +180,7 @@ class AppDialog extends StatelessWidget {
                             fontSize: 15,
                           ),
                         ),
-                        child: Text(confirmLabel),
+                        child: Text(resolvedConfirm),
                       ),
                     ],
                   ),

@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.9.7 — 全界面三语提示适配与「更新内容」内置完整弹窗（2026-12-22）
+
+- **界面提示与中文学习内容分层**：新增 `context.localized(zh, en, ms)` 与 `content/place_names.dart`；仅翻译页面标题 / 操作 / 状态 / 反馈 / 建议 / 空状态与读屏说明，中文目标句、拼音、音节、选项、对话与讲解正文始终保留中文。口语任务页与自评面板中的日期 / 人数等短单位跟随语言。
+- **启蒙营完整三语引导**：新增 `foundation_l10n.dart`，6 节课的课程名称、副标题、目标、每步提示、教学说明、12 个示例提示与选项反馈均有英 / 马译文；拼音 b / p / m / f 与四声等中文示例保留原样；听讲、选择、拼句、录音操作与保存逻辑不变。`foundation_i18n_test.dart` 锁定全部 6 节和主要课程页渲染。
+- **其他练法补漏**：`journeyStageKindLabel` 覆盖 24 个加练步骤（进阶听辨 / 巩固开口）；经典交班台页面外壳、档位与历史提示补齐三语；阿游学习报告建议与 9 个徽章描述补英 / 马；阿游主动提醒和发现内容中的路线 / 阶段标题按语言选名；设置页外观、语音、AI 模型、浮窗外观标题与色板 / 模型 / 麦克风状态补齐三语。中文学习内容、默认中文界面与既有配色不变。
+- **新增「更新内容」弹窗**：`WhatsNewDialog` 展示随应用打包的 `assets/release_notes/notes.md`（由 `tools/sync_release_notes.py` 从单语 `docs/release-notes-v0.9.7.md` 同步），无需联网；严格 UTF-8 解码，非法字节显示失败与重试而不出现乱码；通过 `ReleaseNotesView` 可滚动阅读完整长文。「我的 → 账号与更新」新增内建入口，更新检查弹窗可打开同一说明；`update_checker.dart` 按 UTF-8 解析 API，`whats_new_dialog_test.dart` 覆盖解码、长文滚动、重试与兼容旧三语。
+- **版本 / 验证**：`0.9.7+43` / `AppMeta.version=0.9.7`；`flutter analyze --no-pub --no-fatal-infos` 无问题；全量 **571 passed / 1 skipped / 0 failed**；内容 / 音频 / 图片 schema 与学习记录兼容；`flutter build web --release` 构建通过；新增 [v0.9.7 发布说明](docs/release-notes-v0.9.7.md)。
+
 ## 发布说明语言口径回退（2026-12-20，文档 / 发布流程修订，不改应用版本）
 
 - **结论**：README 与下载页适合保留中 / 英 / 马三语；GitHub Release 说明改回只维护一份中文。删除 v0.9.3–v0.9.6 的 `.en.md` / `.ms.md` 发布说明与 `tools/build_release_notes.py`。

@@ -19,18 +19,18 @@ import 'widgets/practice_recorder.dart';
 import 'widgets/rubric_panel.dart';
 import 'widgets/script_link_card.dart';
 
-String _kindLabel(String kind) {
+String _kindLabel(BuildContext context, String kind) {
   switch (kind) {
     case 'food':
-      return '美食';
+      return context.t('guide.kind.food');
     case 'craft':
-      return '手工艺';
+      return context.t('guide.kind.craft');
     case 'service':
-      return '服务';
+      return context.t('guide.kind.service');
     case 'specialty':
-      return '特产';
+      return context.t('guide.kind.specialty');
     default:
-      return '景点';
+      return context.t('guide.kind.attraction');
   }
 }
 
@@ -148,7 +148,11 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
               Expanded(
                 child: Center(
                   child: Text(
-                    '内容包里还没有讲解练习',
+                    context.localized(
+                      '内容包里还没有讲解练习',
+                      'No guide practice is available in the content pack yet.',
+                      'Belum ada latihan pemanduan dalam pek kandungan.',
+                    ),
                     style: context.tt.bodyMedium?.copyWith(color: p.inkMuted),
                   ),
                 ),
@@ -215,7 +219,7 @@ class _GuidePracticePageState extends State<GuidePracticePage> {
                             const SizedBox(width: AppSpace.sm),
                             if (script != null)
                               AppTag(
-                                label: _kindLabel(script.kind),
+                                label: _kindLabel(context, script.kind),
                                 dense: true,
                                 tone: AppTagTone.sand,
                               ),
@@ -416,63 +420,63 @@ class _ScriptSentence extends StatelessWidget {
         onTap: onPlay,
         borderRadius: BorderRadius.circular(AppRadius.sm),
         child: Container(
-        margin: const EdgeInsets.only(top: AppSpace.xs),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpace.sm,
-          vertical: AppSpace.xs,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            SizedBox(
-              width: 22,
-              child: Text(
-                '$index',
-                style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-              ),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    sentence.text.zh,
-                    style: context.tt.bodyMedium?.copyWith(height: 1.7),
-                  ),
-                  if (sentence.text.pinyin.isNotEmpty)
-                    Text(
-                      sentence.text.pinyin,
-                      style: context.tt.labelSmall?.copyWith(
-                        color: p.inkMuted,
-                        height: 1.6,
-                      ),
-                    ),
-                  if (sentence.text.en.isNotEmpty)
-                    Text(
-                      sentence.text.en,
-                      style: context.tt.bodySmall?.copyWith(
-                        color: p.inkSecondary,
-                        height: 1.5,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpace.xs),
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpace.xs),
-              child: AnimatedSwitcher(
-                duration: AppMotion.fast,
-                child: SpeechPlaybackStateIcon(
-                  key: ValueKey<SpeechPlaybackVisual>(visual),
-                  visual: visual,
-                  size: 18,
-                  color: p.primary,
+          margin: const EdgeInsets.only(top: AppSpace.xs),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.sm,
+            vertical: AppSpace.xs,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              SizedBox(
+                width: 22,
+                child: Text(
+                  '$index',
+                  style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
                 ),
               ),
-            ),
-          ],
-        ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      sentence.text.zh,
+                      style: context.tt.bodyMedium?.copyWith(height: 1.7),
+                    ),
+                    if (sentence.text.pinyin.isNotEmpty)
+                      Text(
+                        sentence.text.pinyin,
+                        style: context.tt.labelSmall?.copyWith(
+                          color: p.inkMuted,
+                          height: 1.6,
+                        ),
+                      ),
+                    if (sentence.text.en.isNotEmpty)
+                      Text(
+                        sentence.text.en,
+                        style: context.tt.bodySmall?.copyWith(
+                          color: p.inkSecondary,
+                          height: 1.5,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpace.xs),
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpace.xs),
+                child: AnimatedSwitcher(
+                  duration: AppMotion.fast,
+                  child: SpeechPlaybackStateIcon(
+                    key: ValueKey<SpeechPlaybackVisual>(visual),
+                    visual: visual,
+                    size: 18,
+                    color: p.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

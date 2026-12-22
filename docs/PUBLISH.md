@@ -16,6 +16,8 @@
 
 Release 正文只维护一份中文：`docs/release-notes-${GITHUB_REF_NAME}.md`（例如标签 `v0.9.6` 对应 `docs/release-notes-v0.9.6.md`）。标签作业直接把它作为 `body_path`，不再合并英 / 马译文；缺少对应文件会立刻失败，不会拿旧版说明顶上。README 与下载页继续提供三语，Release 说明保持单语。
 
+应用的「我的 → 更新内容」弹窗读取安装包内置的 `assets/release_notes/notes.md`。每次修改或新增当版 `docs/release-notes-vX.Y.Z.md` 后，先在本机运行 `python tools/sync_release_notes.py vX.Y.Z`（或省略版本读取 `pubspec.yaml`），核对字节同步后再提交、打标签；弹窗离线可用、按严格 UTF-8 解码且不会截断。
+
 **附件命名（v0.9.4 起）**：Release 作业从 `pubspec.yaml` 取版本号并校验 `v<version>` 与标签一致；四个主要附件带版本号，Windows 安装器另上传一个兼容别名：
 
 - `luyu-android-<version>.apk` — Android 安装包（首次安装需允许「未知来源」）

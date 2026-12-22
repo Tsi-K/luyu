@@ -944,4 +944,16 @@ extension AppScopeContext on BuildContext {
   /// 取当前语言的文案并做占位符替换，如 `{n}`。
   String tn(String key, Map<String, String> values) =>
       AppScope.of(this).settings.strings.tn(key, values);
+
+  /// 就地三语提示：只用于界面提示 / 操作文案；中文学习内容不要走这里。
+  String localized(String zh, String en, String ms) {
+    switch (language) {
+      case AppLanguage.zh:
+        return zh;
+      case AppLanguage.en:
+        return en;
+      case AppLanguage.ms:
+        return ms;
+    }
+  }
 }

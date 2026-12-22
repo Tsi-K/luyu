@@ -15,6 +15,7 @@ import 'academy_controller.dart';
 import 'academy_models.dart';
 import 'academy_widgets.dart';
 import 'foundation_catalog.dart';
+import 'foundation_l10n.dart';
 import '../assistant/ayou_assistant_scope.dart';
 
 /// 零基础启蒙营：A1 入门里的起步课，不识字也能先听、先读拼音、先开口。
@@ -135,15 +136,15 @@ class _FoundationCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(lesson.title,
+                Text(foundationLessonTitle(lesson, context.language),
                     style: context.tt.titleSmall
                         ?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
-                Text(lesson.subtitle,
+                Text(foundationLessonSubtitle(lesson, context.language),
                     style:
                         context.tt.labelSmall?.copyWith(color: p.inkSecondary)),
                 const SizedBox(height: 4),
-                Text(lesson.goal,
+                Text(foundationLessonGoal(lesson, context.language),
                     style: context.tt.labelSmall
                         ?.copyWith(color: p.inkMuted, height: 1.5)),
               ],
@@ -217,15 +218,27 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
   }
 
   void _reportContext() {
-    final String tip = step.explanation.trim().isNotEmpty
+    final String zh = step.explanation.trim().isNotEmpty
         ? step.explanation.trim()
         : (step.prompt.trim().isNotEmpty
             ? step.prompt.trim()
             : '先听清题目里的关键词，再排除明显不合场景的选项。');
+    final String en = step.explanation.trim().isNotEmpty
+        ? foundationStepExplanation(step, AppLanguage.en)
+        : (step.prompt.trim().isNotEmpty
+            ? foundationStepPrompt(step, AppLanguage.en)
+            : 'Spot the key words in the prompt, then rule out options that clearly do not fit.');
+    final String ms = step.explanation.trim().isNotEmpty
+        ? foundationStepExplanation(step, AppLanguage.ms)
+        : (step.prompt.trim().isNotEmpty
+            ? foundationStepPrompt(step, AppLanguage.ms)
+            : 'Kenal pasti kata kunci dalam soalan, kemudian buang pilihan yang jelas tidak sesuai.');
     AyouAssistantScope.read(context)?.reportQuestionContext(
       pageId: 'foundation:${lesson.id}:${step.id}',
-      hint: L10nText(zh: tip, en: tip, ms: tip),
-      question: step.prompt.trim().isNotEmpty ? step.prompt : null,
+      hint: L10nText(zh: zh, en: en, ms: ms),
+      question: step.prompt.trim().isNotEmpty
+          ? foundationStepPrompt(step, context.language)
+          : null,
     );
   }
 
@@ -284,7 +297,9 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
     }
     AyouAssistantScope.read(context)?.reportAnswer(
       correct: o.correct,
-      hint: o.correct ? null : o.feedback,
+      hint: o.correct
+          ? null
+          : foundationOptionFeedback(step, index, context.language),
     );
   }
 
@@ -318,7 +333,13 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
     });
     AyouAssistantScope.read(context)?.reportAnswer(
       correct: ok,
-      hint: ok ? null : '顺序还不对，再试一次。',
+      hint: ok
+          ? null
+          : context.localized(
+              '顺序还不对，再试一次。',
+              'Not in the right order yet. Try again.',
+              'Susunan masih belum betul. Cuba sekali lagi.',
+            ),
     );
   }
 
@@ -327,14 +348,14 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
     final AppPalette p = context.palette;
     final bool done = _finished;
     return AcademyPageScaffold(
-      title: lesson.title,
+      title: foundationLessonTitle(lesson, context.language),
       eyebrow: academyText(
         context,
         '零基础启蒙营 · 第 ${done ? lesson.steps.length : _stepIndex + 1}/${lesson.steps.length} 步',
         en: 'Foundations camp · Step ${done ? lesson.steps.length : _stepIndex + 1}/${lesson.steps.length}',
         ms: 'Kem asas · Langkah ${done ? lesson.steps.length : _stepIndex + 1}/${lesson.steps.length}',
       ),
-      subtitle: lesson.subtitle,
+      subtitle: foundationLessonSubtitle(lesson, context.language),
       children: <Widget>[
         if (done)
           AcademyPanel(
@@ -350,7 +371,7 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
                     style: context.tt.titleLarge
                         ?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: AppSpace.sm),
-                Text(lesson.goal,
+                Text(foundationLessonGoal(lesson, context.language),
                     textAlign: TextAlign.center,
                     style: context.tt.bodyMedium?.copyWith(height: 1.7)),
                 const SizedBox(height: AppSpace.lg),
@@ -390,7 +411,7 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
             color: p.success,
           ),
           const SizedBox(height: AppSpace.lg),
-          Text(step.title,
+          Text(foundationStepTitle(step, context.language),
               style: context.tt.titleLarge
                   ?.copyWith(fontWeight: FontWeight.w700, height: 1.45)),
           const SizedBox(height: AppSpace.md),
@@ -407,7 +428,10 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
   List<Widget> _buildTeach(BuildContext context) {
     final AppPalette p = context.palette;
     return <Widget>[
-      Text(step.body, style: context.tt.bodyLarge?.copyWith(height: 1.75)),
+      Text(
+        foundationStepBody(step, context.language),
+        style: context.tt.bodyLarge?.copyWith(height: 1.75),
+      ),
       const SizedBox(height: AppSpace.lg),
       for (final FoundationExample e in step.examples)
         AcademyPanel(
@@ -429,7 +453,12 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
                         style: context.tt.bodySmall?.copyWith(
                             color: p.primary, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),
-                    Text(e.hint,
+                    Text(
+                        foundationExampleHint(
+                          step,
+                          step.examples.indexOf(e),
+                          context.language,
+                        ),
                         style: context.tt.labelSmall
                             ?.copyWith(color: p.inkSecondary, height: 1.6)),
                   ],
@@ -484,7 +513,7 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
   List<Widget> _buildChoice(BuildContext context) {
     final AppPalette p = context.palette;
     return <Widget>[
-      Text(step.prompt,
+      Text(foundationStepPrompt(step, context.language),
           style: context.tt.bodyLarge
               ?.copyWith(height: 1.7, fontWeight: FontWeight.w600)),
       if (step.ttsText != null) ...<Widget>[
@@ -541,16 +570,23 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
             correct: false,
             title: academyText(context, '再听一听、想一想',
                 en: 'Listen again and think', ms: 'Dengar lagi dan fikirkan'),
-            message: step.options[_wrongIndex!].feedback),
+            message: foundationOptionFeedback(
+              step,
+              _wrongIndex!,
+              context.language,
+            )),
         const SizedBox(height: AppSpace.sm),
       ],
       if (_answered) ...<Widget>[
         FeedbackCard(
           correct: true,
           title: academyText(context, '答对了！', en: 'Correct!', ms: 'Betul!'),
-          message:
-              step.options.firstWhere((StageOption o) => o.correct).feedback,
-          explanation: step.explanation,
+          message: foundationOptionFeedback(
+            step,
+            step.options.indexWhere((StageOption o) => o.correct),
+            context.language,
+          ),
+          explanation: foundationStepExplanation(step, context.language),
         ),
         const SizedBox(height: AppSpace.lg),
         AppButton(
@@ -579,7 +615,7 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
   List<Widget> _buildOrder(BuildContext context) {
     final AppPalette p = context.palette;
     return <Widget>[
-      Text(step.prompt,
+      Text(foundationStepPrompt(step, context.language),
           style: context.tt.bodyLarge
               ?.copyWith(height: 1.7, fontWeight: FontWeight.w600)),
       const SizedBox(height: AppSpace.md),
@@ -651,7 +687,9 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
                     en: 'Not the right order yet',
                     ms: 'Susunan masih belum betul'),
             message: _orderMessageFor(context),
-            explanation: _orderOk ? step.explanation : ''),
+            explanation: _orderOk
+                ? foundationStepExplanation(step, context.language)
+                : ''),
       ],
       if (!_answered) ...<Widget>[
         const SizedBox(height: AppSpace.sm),
@@ -707,7 +745,7 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
     final AppPalette p = context.palette;
     final SpeakingTask task = step.speaking!;
     return <Widget>[
-      Text(step.prompt,
+      Text(foundationStepPrompt(step, context.language),
           style: context.tt.bodyLarge
               ?.copyWith(height: 1.7, fontWeight: FontWeight.w600)),
       const SizedBox(height: AppSpace.md),
@@ -763,7 +801,10 @@ class _FoundationLessonPageState extends State<FoundationLessonPage> {
         ),
       ),
       const SizedBox(height: AppSpace.md),
-      InfoNote(text: task.tip, icon: Icons.lightbulb_outline_rounded),
+      InfoNote(
+        text: foundationStepTip(step, context.language),
+        icon: Icons.lightbulb_outline_rounded,
+      ),
       const SizedBox(height: AppSpace.md),
       AcademyPanel(
         child: PracticeRecorder(

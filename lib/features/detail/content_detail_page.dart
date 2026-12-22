@@ -12,6 +12,7 @@ import '../../content/content_schema.dart';
 import '../../content/content_scope.dart';
 import '../../content/guide_photo.dart';
 import '../../content/learning_relations.dart';
+import '../../content/place_names.dart';
 import '../../core/router.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
@@ -126,7 +127,7 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
       return null;
     }
     if (script != null) {
-      final String city = _cityLabel(script!.city);
+      final String city = localizedPlaceName(script!.city, context.language);
       return '$city · ${script!.sentences.length} '
           '${context.t('board.unit.items')}';
     }
@@ -1336,21 +1337,5 @@ class _PracticeLinkCard extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-/// 城市代码 → 中文名。内容契约里城市是固定枚举，UI 侧兜底显示原值。
-String _cityLabel(String city) {
-  switch (city) {
-    case 'kualalumpur':
-      return '吉隆坡';
-    case 'penang':
-      return '槟城';
-    case 'melaka':
-      return '马六甲';
-    case 'sabah':
-      return '亚庇';
-    default:
-      return city;
   }
 }

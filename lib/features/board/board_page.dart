@@ -4,6 +4,7 @@ import '../../core/app_scope.dart';
 import '../../core/level_guide.dart';
 
 import '../../content/content_models.dart';
+import '../../content/place_names.dart';
 import '../../content/content_purpose.dart';
 import '../../content/guide_photo.dart';
 import '../../content/content_schema.dart';
@@ -410,7 +411,8 @@ class _GuideRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<String> parts = <String>[
-      if (_placeLabel(script.city).isNotEmpty) _placeLabel(script.city),
+      if (localizedPlaceName(script.city, context.language).isNotEmpty)
+        localizedPlaceName(script.city, context.language),
       '${script.sentences.length} ${context.t('board.unit.items')}',
       if (script.level.isNotEmpty) script.level,
     ];
@@ -436,28 +438,6 @@ class _GuideRow extends StatelessWidget {
       ),
       onTap: () => Routes.openGuide(context, script),
     );
-  }
-}
-
-String _placeLabel(String city) {
-  switch (city.toLowerCase()) {
-    case 'kualalumpur':
-    case 'kuala lumpur':
-      return '吉隆坡';
-    case 'penang':
-      return '槟城';
-    case 'melaka':
-      return '马六甲';
-    case 'sabah':
-      return '沙巴';
-    case 'sarawak':
-      return '砂拉越';
-    case 'terengganu':
-      return '登嘉楼';
-    case 'kelantan':
-      return '吉兰丹';
-    default:
-      return city;
   }
 }
 
@@ -542,7 +522,8 @@ class _OralCard extends StatelessWidget {
     }
     if (!task.constraints.isEmpty) {
       parts.add(
-        '${task.constraints.days} 天 · ${task.constraints.pax} 人',
+        '${task.constraints.days} ${context.localized('天', 'days', 'hari')} · '
+        '${task.constraints.pax} ${context.localized('人', 'people', 'orang')}',
       );
     }
     return parts.join(' · ');

@@ -11,6 +11,7 @@ import '../../audio/scoring/oral_scorer.dart';
 import '../../core/app_scope.dart';
 
 import '../../content/content_models.dart';
+import '../../content/place_names.dart';
 import '../../content/content_purpose.dart';
 import '../../content/content_scope.dart';
 import '../../content/learning_relations.dart';
@@ -159,13 +160,20 @@ class _ConstraintsBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     final List<String> parts = <String>[
-      if (constraints.days > 0) '${constraints.days} 天',
-      if (constraints.pax > 0) '${constraints.pax} 人',
+      if (constraints.days > 0)
+        '${constraints.days} ${context.localized('天', 'days', 'hari')}',
+      if (constraints.pax > 0)
+        '${constraints.pax} ${context.localized('人', 'people', 'orang')}',
       if (constraints.startCity.isNotEmpty)
-        '从 ${_city(constraints.startCity)} 出发',
+        context.localized(
+          '从 ${localizedPlaceName(constraints.startCity, context.language)} 出发',
+          'From ${localizedPlaceName(constraints.startCity, context.language)}',
+          'Dari ${localizedPlaceName(constraints.startCity, context.language)}',
+        ),
       if (constraints.budget.isNotEmpty) constraints.budget,
       ...constraints.interests,
-      for (final String diet in constraints.diet) '忌 $diet',
+      for (final String diet in constraints.diet)
+        context.localized('忌 $diet', 'Avoid $diet', 'Elak $diet'),
     ];
 
     return AppCard(
@@ -192,19 +200,6 @@ class _ConstraintsBlock extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _city(String value) {
-    switch (value) {
-      case 'kualalumpur':
-        return '吉隆坡';
-      case 'penang':
-        return '槟城';
-      case 'melaka':
-        return '马六甲';
-      default:
-        return value;
-    }
   }
 }
 
@@ -254,9 +249,9 @@ class _RubricBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     final List<(String, String)> rows = <(String, String)>[
-      ('内容', rubric.content),
-      ('语言', rubric.language),
-      ('流利', rubric.fluency),
+      (context.t('practice.content'), rubric.content),
+      (context.t('practice.language'), rubric.language),
+      (context.t('practice.fluency'), rubric.fluency),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -614,7 +609,8 @@ class _PracticePanelState extends State<_PracticePanel> {
     }
     String? finalText;
     final RecognizerPort? recognizer = _recognizer;
-    final ClipRecognizer? clipAsr = recognizer is ClipRecognizer ? recognizer : null;
+    final ClipRecognizer? clipAsr =
+        recognizer is ClipRecognizer ? recognizer : null;
     final bool recognitionEnabled = context.settings.recognitionEnabled;
     if (clipAsr == null) {
       try {
@@ -1108,7 +1104,8 @@ class _PracticePanelState extends State<_PracticePanel> {
                       padding: const EdgeInsets.only(bottom: 4, left: 2),
                       child: Text(
                         ' / ${rubric.maxScore}',
-                        style: context.tt.bodySmall?.copyWith(color: p.inkMuted),
+                        style:
+                            context.tt.bodySmall?.copyWith(color: p.inkMuted),
                       ),
                     ),
                     const Spacer(),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../content/content_models.dart';
+import '../../content/place_names.dart';
 import '../../content/content_scope.dart';
 import '../../content/guide_photo.dart';
 import '../../core/app_language.dart';
@@ -21,19 +22,22 @@ import '../shell/app_shell_navigation.dart';
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
-  static const List<String> _weekdays = <String>[
-    '周一',
-    '周二',
-    '周三',
-    '周四',
-    '周五',
-    '周六',
-    '周日',
-  ];
-
   String _greeting(BuildContext context) {
     final String? name = context.account.account?.name.trim();
     return name == null || name.isEmpty ? '你好' : '你好，$name';
+  }
+
+  static String _weekdayZh(int weekday) {
+    const List<String> names = <String>[
+      '周一',
+      '周二',
+      '周三',
+      '周四',
+      '周五',
+      '周六',
+      '周日',
+    ];
+    return names[(weekday - 1).clamp(0, 6)];
   }
 
   _TodayLine? _pickTodayLine(
@@ -125,8 +129,9 @@ class HomePage extends StatelessWidget {
             : context.settings.onboardingRoleId;
     final _TodayLine? todayLine = _pickTodayLine(content, learning, roleId);
     final DateTime now = DateTime.now();
+    // 日期与问候保持中文；只把课程元信息（句数、城市）按界面语言显示。
     final String dateLine =
-        '${_weekdays[now.weekday - 1]} · ${now.month} 月 ${now.day} 日';
+        '${_weekdayZh(now.weekday)} · ${now.month} 月 ${now.day} 日';
     final int contentCount = content.expressions.itemCount +
         content.guide.scripts.length +
         content.dialogue.scenes.length +
@@ -909,7 +914,14 @@ class _ResumeCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          '${script.sentences.length} 句 · ${script.city}',
+                          context.localized(
+                            '${script.sentences.length} 句 · '
+                                '${localizedPlaceName(script.city, context.language)}',
+                            '${script.sentences.length} sentences · '
+                                '${localizedPlaceName(script.city, context.language)}',
+                            '${script.sentences.length} ayat · '
+                                '${localizedPlaceName(script.city, context.language)}',
+                          ),
                           style: context.tt.bodySmall?.copyWith(
                             color: Colors.white70,
                           ),

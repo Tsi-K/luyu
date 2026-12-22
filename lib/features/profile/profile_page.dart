@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/account.dart';
 import 'account_sheet.dart';
 import 'update_dialog.dart';
+import 'whats_new_dialog.dart';
 import '../../core/app_meta.dart';
 import '../../core/level_guide.dart';
 import '../../data/mock_data.dart';
@@ -293,7 +294,23 @@ class ProfilePage extends StatelessWidget {
                             Icons.chevron_right_rounded,
                             size: 20,
                           ),
+                          showDivider: true,
                           onTap: () => _openUpdateDialog(context),
+                        ),
+                        AppListTile(
+                          key: const Key('profile.whatsNewTile'),
+                          leading: AppTileGlyph(
+                            icon: Icons.auto_stories_outlined,
+                            size: 36,
+                          ),
+                          title: context.t('update.whatsNew'),
+                          subtitle:
+                              'v${AppMeta.version} · ${context.t('update.whatsNewBuiltInShort')}',
+                          trailing: const Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                          ),
+                          onTap: () => _openWhatsNewDialog(context),
                         ),
                       ],
                     ),
@@ -973,6 +990,13 @@ class ProfilePage extends StatelessWidget {
     return showDialog<void>(
       context: context,
       builder: (BuildContext ctx) => const UpdateDialog(),
+    );
+  }
+
+  Future<void> _openWhatsNewDialog(BuildContext context) {
+    return showDialog<void>(
+      context: context,
+      builder: (BuildContext ctx) => const WhatsNewDialog(),
     );
   }
 }

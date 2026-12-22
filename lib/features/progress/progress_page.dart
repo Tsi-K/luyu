@@ -76,9 +76,7 @@ class ProgressPage extends StatelessWidget {
     final DateTime today = DateTime.now();
     final List<String> weekLabels = <String>[
       for (int i = 6; i >= 0; i--)
-        _weekdayLabel(
-          DateTime(today.year, today.month, today.day - i).weekday,
-        ),
+        _weekdayLabel(DateTime(today.year, today.month, today.day - i).weekday),
     ];
 
     final bool isEmpty = learning.doneItems.isEmpty &&
@@ -471,6 +469,6 @@ IconData _topicIcon(String topic) {
 }
 
 String _weekdayLabel(int weekday) {
-  const List<String> labels = <String>['一', '二', '三', '四', '五', '六', '日'];
-  return labels[(weekday - 1).clamp(0, 6)];
+  final int index = (weekday - 1).clamp(0, 6);
+  return const <String>['一', '二', '三', '四', '五', '六', '日'][index];
 }

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/section_header.dart';
 import 'academy_catalog.dart';
 import 'academy_controller.dart';
+import 'academy_l10n.dart';
 import 'academy_models.dart';
 import 'academy_widgets.dart';
 import 'ayou_companion.dart';
@@ -65,13 +67,13 @@ class AcademyBadgeSection extends StatelessWidget {
                       color: earned.contains(b.id) ? p.primary : p.inkMuted,
                     ),
                     const SizedBox(height: AppSpace.xs),
-                    Text(b.title,
+                    Text(academyBadgeTitle(b, context.language),
                         style: context.tt.labelMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: earned.contains(b.id) ? p.ink : p.inkMuted,
                         )),
                     const SizedBox(height: 2),
-                    Text(b.description,
+                    Text(academyBadgeDescription(b, context.language),
                         style: context.tt.labelSmall?.copyWith(
                           color: p.inkMuted,
                           height: 1.45,
@@ -141,7 +143,7 @@ class AyouLearningReportCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpace.md),
-          Text(report.suggestion,
+          Text(report.suggestionFor(context.language),
               style: context.tt.bodySmall
                   ?.copyWith(height: 1.6, color: p.inkSecondary)),
         ],

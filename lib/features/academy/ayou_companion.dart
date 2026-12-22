@@ -187,6 +187,8 @@ class AyouReport {
     required this.reviewSessions,
     required this.weakestNodeTitle,
     required this.suggestion,
+    required this.suggestionEn,
+    required this.suggestionMs,
   });
 
   final int clearedStages;
@@ -196,6 +198,19 @@ class AyouReport {
   final int reviewSessions;
   final String weakestNodeTitle;
   final String suggestion;
+  final String suggestionEn;
+  final String suggestionMs;
+
+  String suggestionFor(AppLanguage language) {
+    switch (language) {
+      case AppLanguage.zh:
+        return suggestion;
+      case AppLanguage.en:
+        return suggestionEn;
+      case AppLanguage.ms:
+        return suggestionMs;
+    }
+  }
 }
 
 AyouReport ayouReport(AcademyController c) {
@@ -219,14 +234,32 @@ AyouReport ayouReport(AcademyController c) {
   final JourneyStage? next = c.nextStage;
   final JourneyNode? nextNode = next == null ? null : nodeOfStage(next.id);
   String suggestion;
+  String suggestionEn;
+  String suggestionMs;
   if (weak != null) {
     suggestion = '薄弱场景：${weak.title}。阿游建议先回炉错题，再去「${weak.title}」重拿三星。';
+    suggestionEn =
+        'Weak area: ${journeyNodeTitle(weak, AppLanguage.en)}. Ayou suggests clearing review mistakes first, then returning for three stars.';
+    suggestionMs =
+        'Kawasan lemah: ${journeyNodeTitle(weak, AppLanguage.ms)}. Ayou mencadangkan ulang kaji kesilapan dahulu, kemudian kembali untuk tiga bintang.';
   } else if (weakCat != null) {
     suggestion = '最近「${weakCat.label}」错得较多，先到错题回炉把这类题清掉。';
+    suggestionEn =
+        'Recent mistakes are mostly in ${reviewCategoryLabel(weakCat, AppLanguage.en)}. Clear that category in the review queue first.';
+    suggestionMs =
+        'Kesilapan terkini banyak dalam ${reviewCategoryLabel(weakCat, AppLanguage.ms)}. Selesaikan kategori itu dalam senarai ulang kaji dahulu.';
   } else if (clearedStages < totalStages && nextNode != null && next != null) {
     suggestion = '下一步推荐「${nextNode.title}」的${next.kind.label}，约 2 分钟。';
+    suggestionEn =
+        'Next up: ${journeyStageKindLabel(next.kind, AppLanguage.en)} in ${journeyNodeTitle(nextNode, AppLanguage.en)}, about 2 minutes.';
+    suggestionMs =
+        'Seterusnya: ${journeyStageKindLabel(next.kind, AppLanguage.ms)} di ${journeyNodeTitle(nextNode, AppLanguage.ms)}, kira-kira 2 minit.';
   } else {
     suggestion = '全部关卡都练过了，挑一站拿满三星，或者去「游客来了」稳一次现场。';
+    suggestionEn =
+        'Every stage has been practised. Pick a stop for three stars, or revisit Visitors are here to sharpen your floor skills.';
+    suggestionMs =
+        'Semua peringkat telah dilatih. Pilih satu perhentian untuk tiga bintang, atau kunjungi semula Tetamu tiba untuk mengasah kemahiran di medan.';
   }
   return AyouReport(
     clearedStages: clearedStages,
@@ -236,5 +269,7 @@ AyouReport ayouReport(AcademyController c) {
     reviewSessions: c.reviewSessions,
     weakestNodeTitle: weak?.title ?? '暂无',
     suggestion: suggestion,
+    suggestionEn: suggestionEn,
+    suggestionMs: suggestionMs,
   );
 }

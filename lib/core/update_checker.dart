@@ -185,7 +185,15 @@ class UpdateChecker {
       if (response.statusCode != 200) {
         return null;
       }
-      final Object? decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      final String? contentType = response.headers['content-type'];
+      final RegExpMatch? charsetMatch = contentType == null
+          ? null
+          : RegExp(r'charset=([\w-]+)').firstMatch(contentType);
+      final String body = decodeReleaseBody(
+        response.bodyBytes,
+        contentCharset: charsetMatch?.group(1),
+      );
+      final Object? decoded = jsonDecode(body);
       if (decoded is! Map<String, Object?>) {
         return null;
       }
@@ -203,4 +211,27 @@ class UpdateChecker {
     }
     return compareVersions(info.version, currentVersion) > 0 ? info : null;
   }
+}
+
+/// 发布说明的字符安全整理：不把正文交给检查器或平台默认编码去做有损转换。
+///
+/// 更新器按 UTF-8 解析 GitHub API；如响应非 UTF-8 且响应头声明了另一种
+/// 字符集，按声明的字符集显式解码，避免把多字节中文错误显示成乱码。
+String decodeReleaseBody(List<int> bytes, {String? contentCharset}) {
+  final String? charset = contentCharset?.trim().toLowerCase();
+  if (charset != null &&
+      charset.isNotEmpty &&
+      charset != 'utf-8' &&
+      charset != 'utf8') {
+    try {
+      return utf8.decode(bytes, allowMalformed: false);
+    } on FormatException {
+      try {
+        return const Latin1Decoder(allowInvalid: true).convert(bytes);
+      } on Object {
+        return const Latin1Decoder(allowInvalid: true).convert(bytes);
+      }
+    }
+  }
+  return utf8.decode(bytes, allowMalformed: false);
 }

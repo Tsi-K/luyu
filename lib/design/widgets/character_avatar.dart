@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/app_scope.dart';
+
 /// 情景对话里的两方角色。所有笔画都由 Canvas 绘制，不依赖网络或额外图片资源。
 enum DialogueAvatarRole { guest, guide }
 
@@ -24,9 +26,20 @@ class CharacterAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPaletteTokens tokens = _paletteFor(role, context);
+    final String avatarLabel = role == DialogueAvatarRole.guide
+        ? context.localized(
+            '阿游 · 讲解方',
+            'Guide · explains',
+            'Pemandu · menerangkan',
+          )
+        : context.localized(
+            '游客 · 提问方',
+            'Visitor · asks',
+            'Tetamu · bertanya',
+          );
     return Semantics(
       image: true,
-      label: role == DialogueAvatarRole.guide ? '阿游 · 讲解方' : '游客 · 提问方',
+      label: avatarLabel,
       child: SizedBox(
         width: size,
         height: size,
@@ -105,7 +118,8 @@ class _CharacterPainter extends CustomPainter {
     // 圆形底与留白描边，保证在浅色气泡与深色气泡上都不贴边。
     canvas.drawCircle(c, r, Paint()..color = tokens.background);
     canvas.save();
-    canvas.clipPath(Path()..addOval(Rect.fromCircle(center: c, radius: r - 0.5)));
+    canvas
+        .clipPath(Path()..addOval(Rect.fromCircle(center: c, radius: r - 0.5)));
 
     final Paint skin = Paint()..color = tokens.skin;
     final Paint hair = Paint()..color = tokens.hair;
@@ -118,7 +132,8 @@ class _CharacterPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     // 肩颈与领口。
-    final Rect shoulders = Rect.fromLTRB(s * 0.13, s * 0.73, s * 0.87, s * 1.04);
+    final Rect shoulders =
+        Rect.fromLTRB(s * 0.13, s * 0.73, s * 0.87, s * 1.04);
     canvas.drawOval(shoulders, cloth);
     if (role == DialogueAvatarRole.guide) {
       final Path collar = Path()
@@ -173,7 +188,8 @@ class _CharacterPainter extends CustomPainter {
     // 眼睛：弯弯的笑眼和小高光。
     final double eyeY = s * 0.48;
     for (final double x in <double>[0.42, 0.58]) {
-      canvas.drawCircle(Offset(s * x, eyeY), s * 0.027, ink..style = PaintingStyle.fill);
+      canvas.drawCircle(
+          Offset(s * x, eyeY), s * 0.027, ink..style = PaintingStyle.fill);
       canvas.drawCircle(
         Offset(s * (x - 0.009), eyeY - s * 0.012),
         s * 0.009,

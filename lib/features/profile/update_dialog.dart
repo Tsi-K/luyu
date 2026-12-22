@@ -9,6 +9,7 @@ import '../../core/app_update_controller.dart';
 import '../../core/update_checker.dart';
 import '../../design/tokens.dart';
 import 'release_notes_view.dart';
+import 'whats_new_dialog.dart';
 
 /// 「检查更新」弹窗。
 ///
@@ -322,6 +323,24 @@ class _UpdateDialogState extends State<UpdateDialog>
                   maxHeight: (MediaQuery.sizeOf(context).height * 0.4)
                       .clamp(180.0, 320.0)
                       .toDouble(),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    key: const ValueKey<String>('update.viewFullNotes'),
+                    onPressed: () {
+                      showDialog<void>(
+                        context: context,
+                        builder: (BuildContext ctx) => WhatsNewDialog(
+                          initialNotes: info.notes.trim(),
+                          displayVersion: info.version,
+                          openUrl: widget.openUrl,
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.open_in_full_rounded, size: 15),
+                    label: Text(context.t('update.whatsNewLink')),
+                  ),
                 ),
               ],
               if (newer && download == null) ...<Widget>[

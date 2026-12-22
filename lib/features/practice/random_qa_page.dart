@@ -123,7 +123,11 @@ class _RandomQaPageState extends State<RandomQaPage> {
               Expanded(
                 child: Center(
                   child: Text(
-                    '内容包里还没有随机问答题',
+                    context.localized(
+                      '内容包里还没有随机问答题',
+                      'No random Q&A prompts are available in the content pack yet.',
+                      'Belum ada soalan rawak dalam pek kandungan.',
+                    ),
                     style: context.tt.bodyMedium?.copyWith(color: p.inkMuted),
                   ),
                 ),
@@ -161,8 +165,12 @@ class _RandomQaPageState extends State<RandomQaPage> {
                       children: <Widget>[
                         Row(
                           children: <Widget>[
-                            const AppTag(
-                              label: '游客提问',
+                            AppTag(
+                              label: context.localized(
+                                '游客提问',
+                                'Visitor asks',
+                                'Tetamu bertanya',
+                              ),
                               tone: AppTagTone.primary,
                               dense: true,
                             ),
@@ -170,7 +178,8 @@ class _RandomQaPageState extends State<RandomQaPage> {
                             AppTag(label: task.level, dense: true),
                             const Spacer(),
                             SpeechPlaybackToggle(
-                              key: ValueKey<String>('randomQa.listen.${task.id}'),
+                              key: ValueKey<String>(
+                                  'randomQa.listen.${task.id}'),
                               player: context.speech,
                               onStart: _startPrompt,
                               builder: (
@@ -179,7 +188,8 @@ class _RandomQaPageState extends State<RandomQaPage> {
                                 VoidCallback toggle,
                               ) {
                                 return IconButton(
-                                  key: const ValueKey<String>('randomQa.listen'),
+                                  key:
+                                      const ValueKey<String>('randomQa.listen'),
                                   tooltip: speechPlaybackLabel(
                                     context,
                                     visual,

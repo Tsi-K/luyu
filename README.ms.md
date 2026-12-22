@@ -26,7 +26,7 @@ Dibina dengan Flutter, Luyu berjalan di Windows, Android dan Web. Pelajaran, aud
 
 - **Ungkapan harian**: 264 ayat kerap guna, daripada sapaan dan frasa perkhidmatan hingga ungkapan khusus peranan. Setiap kumpulan dilabel *Umum / Peranan saya / Peranan lain / Lain-lain* dan disusun **Umum → Peranan saya → Peranan lain → Lain-lain**, dengan penapisan mengikut peranan.
 - **Penerangan berpanduan**: 48 skrip dengan 258 ayat tentang tarikan pelancong, makanan, kraf dan perkhidmatan pengangkutan. Setiap skrip menyertakan gambar, pinyin, rujukan bahasa Inggeris dan Melayu, audio demo serta latihan pembentangan.
-- **Dialog situasi**: 24 situasi dunia sebenar dan 120 pertukaran. Banyak soalan menyediakan beberapa jawapan pilihan yang boleh ditukar. Topik termasuk simpanan bagasi, tiket, perubahan jadual, kemudahan hotel, dobi, penyelenggaraan, cadangan hidangan, alahan, tawar-menawar, bayaran balik, barang hilang dan cuaca. Dalam Kursus, keempat-empat laluan membuka halaman modul sendiri; langkah 3 membuka halaman **Dialog Situasi** khusus dengan carian, penapis topik / khalayak / tahap dan paparan **Semua senario / Ikut peranan**.
+- **Dialog situasi**: 24 situasi sebenar dan 120 pertukaran, sebahagiannya dengan pilihan jawapan boleh ditukar. Keempat-empat laluan Kursus membuka halaman modul sendiri; langkah 3 ialah **Dialog Situasi** khusus dengan carian, penapis topik / khalayak / tahap dan paparan **Semua senario / Ikut peranan**.
 - **Latihan bertutur**: 126 tugasan untuk soal jawab pantas, latihan pembentangan dan perancangan itinerari, dengan rakaman, main semula dan skor rujukan pada peranti berdasarkan isi utama dan rentak.
 - **Cabaran**: peta dua laluan dengan 8 stesen pekerjaan dan 5 stesen bandar. Setiap peringkat menambah *pendengaran lanjutan* dan *pertuturan pengukuhan* selepas langkah teras. Main peranan, Titian Budaya, ulang kaji berselang dan kem asas untuk pemula disertakan; antara muka di bawah *Lebih banyak cara berlatih* diterjemah ke Inggeris dan Melayu, manakala bahan sasaran Cina kekal Cina.
 
@@ -34,8 +34,8 @@ Dibina dengan Flutter, Luyu berjalan di Windows, Android dan Web. Pelajaran, aud
 
 - **1,239 klip audio demo** merangkumi ungkapan, dialog, penerangan, soalan bertutur dan peringkat akademi, dengan fungsi jeda, sambung dan main semula ayat demi ayat.
 - Latihan ikut bacaan, bertutur dan pembentangan menyokong rakaman, main semula dan skor rujukan pada peranti berdasarkan liputan teks yang dikenali serta rentak. Aktiviti suara diukur daripada tenaga PCM mentah, jadi pertuturan perlahan tetapi nyata masih dimarkahkan; jika teks dikesan tetapi isyarat terlalu lemah untuk analisis rentak, kad menjelaskan isu kelantangan dan bukan mendakwa tiada suara dikesan.
-- Model pengecaman luar talian pilihan dimuat turun atas permintaan: Paraformer-small yang ringan (kira-kira 82 MB) dan SenseVoice yang lebih tepat (kira-kira 240 MB). Model tidak disertakan dalam pemasang; selepas satu muat turun dan pengesahan checksum, ia berfungsi luar talian. Tanpa model, anda masih boleh mendengar, merakam, main semula dan menilai sendiri.
-- Audio demo ialah fail MP3 yang dijana lebih awal, bukan sintesis pertuturan semasa aplikasi berjalan. TTS sistem hanya digunakan sebagai sandaran jika klip terbina tidak tersedia.
+- Model pengecaman luar talian pilihan: Paraformer-small (kira-kira 82 MB) dan SenseVoice (kira-kira 240 MB). Muat turun sekali dan sahkan checksum untuk guna luar talian; tanpa model, anda masih boleh mendengar, merakam, main semula dan menilai diri.
+- Audio demo ialah fail MP3 sedia ada, bukan TTS semasa; TTS sistem hanya sandaran jika klip tiada.
 
 ### Disesuaikan dengan peranan dan tahap anda
 
@@ -52,7 +52,7 @@ Dibina dengan Flutter, Luyu berjalan di Windows, Android dan Web. Pelajaran, aud
 
 ### Antara muka tiga bahasa dan bacaan selesa
 
-- Bahasa antara muka: **简体中文 / English / Bahasa Melayu**, dengan kandungan pembelajaran Mandarin, pinyin serta rujukan terjemahan bahasa Inggeris dan Melayu. Label main peranan, Titian Budaya, Ulang kaji, Kem asas dan senario kerja mengikut bahasa antara muka.
+- Bahasa antara muka: **简体中文 / English / Bahasa Melayu** dengan kandungan Mandarin. Navigasi, butang, petunjuk dan label kebolehcapaian ikut bahasa antara muka; contoh, ayat sasaran, pinyin, serpihan dan skrip kekal Cina. Merangkumi Kem asas, main peranan, Titian Budaya, Ulang kaji, langkah lanjutan dan tetapan. Di **Saya → Kandungan kemas kini**, baca nota keluaran penuh terbina (UTF-8 ketat, boleh ditatal, luar talian).
 - Tema cerah, gelap dan mengikut sistem, beberapa palet aksen, pilihan saiz teks dan pilihan fon luar talian terbina.
 - Tukar bahasa antara muka pada bila-bila masa tanpa memulakan semula aplikasi.
 
@@ -118,7 +118,7 @@ flutter run -d android    # Peranti atau emulator Android
 
 - Binaan desktop Windows memerlukan Visual Studio 2022 dengan beban kerja **Pembangunan desktop menggunakan C++**.
 - Binaan Android memerlukan Android SDK; CI menggunakan Java 17.
-- Selepas mengubah kandungan, jalankan `python tools/content_build.py` untuk membina semula JSON, atau `--check` untuk pengesahan sahaja. Python 3 dengan `openpyxl` dan `pypinyin` diperlukan.
+- Selepas mengubah kandungan, jalankan `python tools/content_build.py` untuk bina semula JSON atau `--check` untuk sahkan sahaja (Python 3, `openpyxl`, `pypinyin`).
 - Lihat [panduan penerbitan](docs/PUBLISH.md) untuk proses keluaran.
 
 ## Seni bina
@@ -144,7 +144,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **556 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian merangkumi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
+Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **571 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian merangkumi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
 
 ## Struktur repositori
 

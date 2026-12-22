@@ -73,7 +73,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'nav.progress': <String>['进度', 'Progress', 'Kemajuan'],
   'nav.profile': <String>['我的', 'Me', 'Saya'],
   'nav.railLabel': <String>['学习空间', 'Workspace', 'Ruang belajar'],
-  'nav.railCollapse': <String>['收起侧栏', 'Collapse sidebar', 'Runtuhkan bar sisi'],
+  'nav.railCollapse': <String>[
+    '收起侧栏',
+    'Collapse sidebar',
+    'Runtuhkan bar sisi'
+  ],
   'nav.railExpand': <String>['展开侧栏', 'Expand sidebar', 'Kembangkan bar sisi'],
   'nav.railNote': <String>[
     '今天也练一句，现场更从容',
@@ -463,7 +467,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
 
   // 进度
   'progress.title': <String>['学习进度', 'Progress', 'Kemajuan'],
-  'progress.growth': <String>['闯关成长', 'Challenge growth', 'Perkembangan cabaran'],
+  'progress.growth': <String>[
+    '闯关成长',
+    'Challenge growth',
+    'Perkembangan cabaran'
+  ],
   'progress.growthHint': <String>[
     '双线通关的徽章与阿游学习报告',
     'Badges from the dual-track journey and Ayou’s report',
@@ -769,7 +777,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Pilih ikon yang mewakili anda. Ia dipaparkan di Utama dan Saya.',
   ],
   'profile.changeAvatar': <String>['更换头像', 'Change avatar', 'Tukar avatar'],
-  'profile.avatarSaved': <String>['头像已更新', 'Avatar updated', 'Avatar dikemas kini'],
+  'profile.avatarSaved': <String>[
+    '头像已更新',
+    'Avatar updated',
+    'Avatar dikemas kini'
+  ],
   'profile.bioEmpty': <String>[
     '写一句个性签名，让学习档案更像你。',
     'Add a one-line personal note to make this profile yours.',
@@ -785,7 +797,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Learning preferences',
     'Pilihan pembelajaran',
   ],
-  'profile.dailyGoal': <String>['每日学习目标', 'Daily study goal', 'Sasaran belajar harian'],
+  'profile.dailyGoal': <String>[
+    '每日学习目标',
+    'Daily study goal',
+    'Sasaran belajar harian'
+  ],
   'profile.dailyGoalValue': <String>[
     '每天 {n} 分钟',
     '{n} minutes a day',
@@ -807,10 +823,26 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Demo audio speed',
     'Kelajuan audio demo',
   ],
-  'profile.speechSlow': <String>['0.8× 慢速跟读', '0.8× slow shadowing', '0.8× ikut sebut perlahan'],
-  'profile.speechStandard': <String>['0.9× 标准语速', '0.9× standard pace', '0.9× rentak standard'],
-  'profile.speechNatural': <String>['1.0× 自然语速', '1.0× natural pace', '1.0× rentak semula jadi'],
-  'profile.ayouReminder': <String>['阿游主动提醒', 'Ayou proactive reminders', 'Peringatan aktif Ayou'],
+  'profile.speechSlow': <String>[
+    '0.8× 慢速跟读',
+    '0.8× slow shadowing',
+    '0.8× ikut sebut perlahan'
+  ],
+  'profile.speechStandard': <String>[
+    '0.9× 标准语速',
+    '0.9× standard pace',
+    '0.9× rentak standard'
+  ],
+  'profile.speechNatural': <String>[
+    '1.0× 自然语速',
+    '1.0× natural pace',
+    '1.0× rentak semula jadi'
+  ],
+  'profile.ayouReminder': <String>[
+    '阿游主动提醒',
+    'Ayou proactive reminders',
+    'Peringatan aktif Ayou'
+  ],
   'profile.ayouReminderOn': <String>[
     '会在首页、答错或进入关卡时主动提示；可随时静音。',
     'Shows tips on Home, after mistakes or on entering a stage; mute anytime.',
@@ -821,7 +853,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Proactive reminders are muted; tap Ayou to chat and interact manually.',
     'Peringatan aktif disenyapkan; ketik Ayou untuk berbual dan berinteraksi secara manual.',
   ],
-  'profile.joinedDays': <String>['已加入 {n} 天', 'Day {n} with Luyu', 'Hari ke-{n} bersama Luyu'],
+  'profile.joinedDays': <String>[
+    '已加入 {n} 天',
+    'Day {n} with Luyu',
+    'Hari ke-{n} bersama Luyu'
+  ],
   'profile.goalMinutes': <String>['{n} 分钟/天', '{n} min/day', '{n} min/hari'],
   'profile.about': <String>['关于旅语', 'About Luyu', 'Tentang Luyu'],
   'profile.aboutBody': <String>[
@@ -843,16 +879,20 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'account.name': <String>['怎么称呼你', 'Your name', 'Nama anda'],
   'account.city': <String>['所在城市', 'City', 'Bandar'],
   'account.avatar': <String>['选择头像', 'Choose avatar', 'Pilih avatar'],
-  'account.bio': <String>['个性签名（选填）', 'Personal note (optional)', 'Nota peribadi (pilihan)'],
-  'account.goal': <String>['每日学习目标', 'Daily study goal', 'Sasaran belajar harian'],
+  'account.bio': <String>[
+    '个性签名（选填）',
+    'Personal note (optional)',
+    'Nota peribadi (pilihan)'
+  ],
+  'account.goal': <String>[
+    '每日学习目标',
+    'Daily study goal',
+    'Sasaran belajar harian'
+  ],
   'account.goalMinutes': <String>['{n} 分钟/天', '{n} min/day', '{n} min/hari'],
   'account.level': <String>['当前中文水平', 'Chinese level', 'Tahap Cina'],
   'account.save': <String>['保存', 'Save', 'Simpan'],
-  'account.saved': <String>[
-    '档案已更新',
-    'Profile updated',
-    'Profil dikemas kini'
-  ],
+  'account.saved': <String>['档案已更新', 'Profile updated', 'Profil dikemas kini'],
   'account.missing': <String>[
     '还没有创建，点这里填写',
     'Not created yet — tap to fill in',
@@ -888,6 +928,42 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Muat semula halaman untuk versi terkini.'
   ],
   'update.notes': <String>['更新内容', 'What is new', 'Apa yang baharu'],
+  'update.whatsNew': <String>[
+    '更新内容',
+    'What’s new',
+    'Perubahan terkini',
+  ],
+  'update.whatsNewMini': <String>[
+    '完整更新内容',
+    'Full release notes',
+    'Nota keluaran penuh',
+  ],
+  'update.whatsNewBuiltInShort': <String>[
+    '完整更新内容 · 离线可读',
+    'Full release notes · available offline',
+    'Nota keluaran penuh · boleh dibaca luar talian',
+  ],
+  'update.whatsNewVersion': <String>[
+    '当前版本 v{version} · 完整发布说明',
+    'Current version v{version} · Full release notes',
+    'Versi semasa v{version} · Nota keluaran penuh',
+  ],
+  'update.whatsNewLink': <String>[
+    '查看完整更新内容',
+    'View full release notes',
+    'Lihat nota keluaran penuh',
+  ],
+  'update.whatsNewBuiltIn': <String>[
+    '随安装包内置，无需联网也能完整阅读',
+    'Built into the app — read it in full without a connection',
+    'Terbina dalam aplikasi — boleh dibaca penuh tanpa Internet',
+  ],
+  'update.whatsNewFailed': <String>[
+    '更新内容读取失败，请重试。',
+    'Could not load the release notes. Please try again.',
+    'Gagal memuatkan nota keluaran. Sila cuba lagi.',
+  ],
+  'update.whatsNewClose': <String>['关闭', 'Close', 'Tutup'],
   'update.downloadInstall': <String>[
     '下载并安装',
     'Download & install',
@@ -1106,12 +1182,12 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'High-frequency lines, from greetings to front-line service',
     'Ayat kerap guna, daripada sapaan hingga perkhidmatan barisan hadapan',
   ],
-  'board.guide.title': <String>[
-    '导览讲解',
-    'Guided Narration',
-    'Naratif Pemandu'
+  'board.guide.title': <String>['导览讲解', 'Guided Narration', 'Naratif Pemandu'],
+  'board.guide.kicker': <String>[
+    '循声入胜',
+    'Following the Story',
+    'Mengikut Cerita'
   ],
-  'board.guide.kicker': <String>['循声入胜', 'Following the Story', 'Mengikut Cerita'],
   'board.guide.lead': <String>[
     '成段讲解稿，从景点看点到美食与手艺',
     'Spoken presentations, from attraction highlights to food and crafts',
@@ -1122,11 +1198,7 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Situational Dialogues',
     'Dialog Situasi'
   ],
-  'board.dialogue.kicker': <String>[
-    '对答如流',
-    'Give and Take',
-    'Soal Jawab'
-  ],
+  'board.dialogue.kicker': <String>['对答如流', 'Give and Take', 'Soal Jawab'],
   'board.dialogue.lead': <String>[
     '真实服务场景，先听懂再选一句自然回应',
     'Real service settings: understand first, then choose a natural reply',
@@ -1217,11 +1289,7 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'detail.exchanges': <String>['对话', 'Dialogue', 'Dialog'],
   'detail.question': <String>['问', 'Ask', 'Tanya'],
   'detail.answer': <String>['答', 'Answer', 'Jawab'],
-  'detail.answerOptions': <String>[
-    '可替换答句',
-    'Switch reply',
-    'Tukar jawapan'
-  ],
+  'detail.answerOptions': <String>['可替换答句', 'Switch reply', 'Tukar jawapan'],
   'detail.answerOption': <String>['答法 {n}', 'Reply {n}', 'Balasan {n}'],
   'detail.listen': <String>['听一遍', 'Listen', 'Dengar'],
   'detail.playing': <String>['播放中', 'Playing', 'Sedang main'],
@@ -1396,10 +1464,26 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Text was recognised, but the recording is too quiet or has too little voiced audio to analyse pauses and pace reliably. Move closer to the microphone and record again at a normal volume.',
     'Teks dikesan, tetapi rakaman terlalu perlahan atau audio bersuara terlalu pendek untuk menganalisis jeda dan rentak dengan yakin. Dekatkan mikrofon dan rakam semula dengan kelantangan biasa.',
   ],
-  'score.kind.follow': <String>['跟读 · 本机参考分', 'Shadowing · On-device reference', 'Ikut sebut · Rujukan peranti'],
-  'score.kind.followUnscored': <String>['跟读 · 本次未出分', 'Shadowing · No score this time', 'Ikut sebut · Tiada markah kali ini'],
-  'score.follow.content': <String>['读音对齐', 'Word alignment', 'Penjajaran sebutan'],
-  'score.follow.fluency': <String>['流利节奏', 'Flow & pace', 'Kelancaran & rentak'],
+  'score.kind.follow': <String>[
+    '跟读 · 本机参考分',
+    'Shadowing · On-device reference',
+    'Ikut sebut · Rujukan peranti'
+  ],
+  'score.kind.followUnscored': <String>[
+    '跟读 · 本次未出分',
+    'Shadowing · No score this time',
+    'Ikut sebut · Tiada markah kali ini'
+  ],
+  'score.follow.content': <String>[
+    '读音对齐',
+    'Word alignment',
+    'Penjajaran sebutan'
+  ],
+  'score.follow.fluency': <String>[
+    '流利节奏',
+    'Flow & pace',
+    'Kelancaran & rentak'
+  ],
   'score.follow.contentMeaning': <String>[
     '端侧识别文字与目标句按不带声调的拼音对齐：同音字不算错，近音按部分命中，漏读、读错、多读分别计数；不比较音色、声调或声学相似度。',
     'Aligns the on-device transcript with the target by tone-free pinyin: homophones are not errors, near sounds earn partial credit, and missing, wrong and extra words are counted separately. Voice timbre, tone and acoustic similarity are not compared.',
@@ -1639,7 +1723,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'practice.fluency': <String>['流利', 'Fluency', 'Kefasihan'],
   'practice.start': <String>['开始说', 'Start', 'Mula'],
   'timer.running': <String>['进行中', 'In progress', 'Sedang berjalan'],
-  'timer.target': <String>['目标 {target}', 'Target {target}', 'Sasaran {target}'],
+  'timer.target': <String>[
+    '目标 {target}',
+    'Target {target}',
+    'Sasaran {target}'
+  ],
   'timer.semantics': <String>[
     '已用 {elapsed}，目标 {target}',
     'Elapsed {elapsed}, target {target}',
@@ -1869,8 +1957,16 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'A little slow and separated — link key points into short phrases first, then make them flow.',
     'Sedikit perlahan dan terpisah — sambungkan isi utama menjadi frasa pendek dahulu, kemudian jadikan lebih lancar.',
   ],
-  'oral.auto.content': <String>['内容对齐', 'Content alignment', 'Penjajaran kandungan'],
-  'oral.auto.keyPoints': <String>['要点覆盖', 'Key-point coverage', 'Liputan isi utama'],
+  'oral.auto.content': <String>[
+    '内容对齐',
+    'Content alignment',
+    'Penjajaran kandungan'
+  ],
+  'oral.auto.keyPoints': <String>[
+    '要点覆盖',
+    'Key-point coverage',
+    'Liputan isi utama'
+  ],
   'oral.auto.fluency': <String>['流利节奏', 'Flow & pace', 'Kelancaran & rentak'],
   'oral.auto.contentMeaning': <String>[
     '端侧识别文字与参考示例按不带声调的拼音对齐：同音字不算错，近音按部分命中，漏词、错词、多词分别计数；不比较音色、声调或声学相似度。',
@@ -1887,19 +1983,43 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Pauses and voiced ratio make up 65%; pace suitability makes up 35%. Normal breaths are not penalised, absolute and reference durations are not scored, and timbre or loudness is not judged.',
     'Jeda dan nisbah suara menyumbang 65%; kesesuaian rentak 35%. Bernafas secara normal tidak dihukum, tempoh mutlak dan rujukan tidak dinilai, dan warna suara atau kelantangan tidak diadili.',
   ],
-  'oral.auto.kind': <String>['口语闯关 · 本机参考分', 'Speaking drill · On-device reference', 'Latihan bertutur · Rujukan peranti'],
-  'oral.auto.kindNoScore': <String>['口语闯关 · 本次未出分', 'Speaking drill · No score this time', 'Latihan bertutur · Tiada markah kali ini'],
-  'oral.auto.kindGuide': <String>['讲解练习 · 本机参考分', 'Guide practice · On-device reference', 'Latihan panduan · Rujukan peranti'],
-  'oral.auto.kindGuideNoScore': <String>['讲解练习 · 本次未出分', 'Guide practice · No score this time', 'Latihan panduan · Tiada markah kali ini'],
+  'oral.auto.kind': <String>[
+    '口语闯关 · 本机参考分',
+    'Speaking drill · On-device reference',
+    'Latihan bertutur · Rujukan peranti'
+  ],
+  'oral.auto.kindNoScore': <String>[
+    '口语闯关 · 本次未出分',
+    'Speaking drill · No score this time',
+    'Latihan bertutur · Tiada markah kali ini'
+  ],
+  'oral.auto.kindGuide': <String>[
+    '讲解练习 · 本机参考分',
+    'Guide practice · On-device reference',
+    'Latihan panduan · Rujukan peranti'
+  ],
+  'oral.auto.kindGuideNoScore': <String>[
+    '讲解练习 · 本次未出分',
+    'Guide practice · No score this time',
+    'Latihan panduan · Tiada markah kali ini'
+  ],
   'oral.auto.notScoredSummary': <String>[
     '本次未出分，也不计入成绩。你的录音和示范仍然保留，可以回放对照；准备好后按下面的建议再练一遍。',
     'No score was given and no result was recorded. Your recording and the sample are still here to replay and compare; when ready, follow the suggestions below and try again.',
     'Tiada markah diberikan dan tiada keputusan direkodkan. Rakaman anda dan contoh masih tersedia untuk dimain semula dan dibandingkan; apabila bersedia, ikut cadangan di bawah dan cuba lagi.',
   ],
-  'oral.auto.bandHigh': <String>['说得很到位', 'Well delivered', 'Disampaikan dengan baik'],
+  'oral.auto.bandHigh': <String>[
+    '说得很到位',
+    'Well delivered',
+    'Disampaikan dengan baik'
+  ],
   'oral.auto.bandGood': <String>['不错', 'Good', 'Bagus'],
   'oral.auto.bandKeep': <String>['继续练', 'Keep practising', 'Teruskan latihan'],
-  'oral.auto.bandStart': <String>['先打基础', 'Build the basics', 'Bina asas dahulu'],
+  'oral.auto.bandStart': <String>[
+    '先打基础',
+    'Build the basics',
+    'Bina asas dahulu'
+  ],
   'oral.auto.confHigh': <String>[
     '识别文字与参考内容重合充分，内容和节奏都有足够证据，这个参考分较可信。',
     'The transcript overlaps well with the reference, giving enough evidence for both content and pace; this reference score is fairly reliable.',
@@ -1920,8 +2040,16 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Move closer to the microphone in a quiet place and finish in one go for a more reliable result.',
     'Dekatkan mikrofon di tempat tenang dan habiskan dalam satu cubaan untuk keputusan lebih dipercayai.',
   ],
-  'oral.auto.factSpoke': <String>['说了 {s} 秒', 'Spoke for {s}s', 'Bercakap {s} saat'],
-  'oral.auto.factRef': <String>['参考示例约 {s} 秒（不计分）', 'Sample is about {s}s (not scored)', 'Contoh kira-kira {s}s (tidak dinilai)'],
+  'oral.auto.factSpoke': <String>[
+    '说了 {s} 秒',
+    'Spoke for {s}s',
+    'Bercakap {s} saat'
+  ],
+  'oral.auto.factRef': <String>[
+    '参考示例约 {s} 秒（不计分）',
+    'Sample is about {s}s (not scored)',
+    'Contoh kira-kira {s}s (tidak dinilai)'
+  ],
   'oral.auto.evidenceContent': <String>[
     '完全命中 {exact}/{total} 个音节 · 近音 {near} · 漏 {missing} · 错 {wrong} · 多 {extra}',
     'Exact {exact}/{total} syllables · near {near} · missing {missing} · wrong {wrong} · extra {extra}',
@@ -2042,7 +2170,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'An on-device practice reference, not an exam score. It does not judge timbre, tone or acoustic similarity; content and key points compare tone-free pinyin from the on-device transcript, so recognition errors can affect the result.',
     'Rujukan latihan pada peranti, bukan skor peperiksaan. Ia tidak menilai warna suara, nada atau kesamaan akustik; kandungan dan isi utama membandingkan pinyin tanpa nada daripada transkripsi pada peranti, jadi ralat pengecaman boleh mempengaruhi keputusan.',
   ],
-  'oral.auto.mySelfScore': <String>['我的自评 {n} / {max}', 'My self-rating {n} / {max}', 'Penilaian kendiri saya {n} / {max}'],
+  'oral.auto.mySelfScore': <String>[
+    '我的自评 {n} / {max}',
+    'My self-rating {n} / {max}',
+    'Penilaian kendiri saya {n} / {max}'
+  ],
 
   // --- 分级与岗位（v0.6.1）---------------------------------------------------
   'level.guide.title': <String>[
@@ -2197,7 +2329,11 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
   'asr.model.inUse': <String>['当前使用', 'In use', 'Sedang digunakan'],
   'asr.model.installed': <String>['已下载', 'Downloaded', 'Telah dimuat turun'],
-  'asr.model.notInstalled': <String>['未下载', 'Not downloaded', 'Belum dimuat turun'],
+  'asr.model.notInstalled': <String>[
+    '未下载',
+    'Not downloaded',
+    'Belum dimuat turun'
+  ],
   'asr.model.recommended': <String>['推荐', 'Recommended', 'Disyorkan'],
   'asr.model.bundleNote': <String>[
     '模型不随安装包附带，下载源只有 hf-mirror 与 Hugging Face（可自建镜像）。选择只会记下你想用哪一个，下载并校验完成后才会真正参与识别。',

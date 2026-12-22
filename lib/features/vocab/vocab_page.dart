@@ -235,7 +235,8 @@ class _VocabPageState extends State<VocabPage>
                               ),
                             ),
                             FollowReadBar(
-                              key: ValueKey<String>('vocab-${cards[_index].id}'),
+                              key:
+                                  ValueKey<String>('vocab-${cards[_index].id}'),
                               target: cards[_index].zh,
                               mediaId: cards[_index].id,
                               sample: cards[_index].zh,

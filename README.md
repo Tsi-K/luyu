@@ -39,7 +39,7 @@ Built with Flutter, Luyu runs on Windows, Android and the Web. Lessons, demo aud
 
 ### Personalised for your role and level
 
-- The first-run guide asks for your name, city, role and current level (CEFR A1 / A2 / B1). In **Me**, learners can also pick from eight built-in avatars (shown on Home too), add a personal note, and tune the daily goal, pinyin display, demo audio speed and Ayou reminders with immediate effect. Update checks render the project's single-language (Chinese) release notes as scrollable Markdown. README stays trilingual; release notes do not.
+- The first-run guide asks for your name, city, role and current level (CEFR A1 / A2 / B1). In **Me**, learners can also pick from eight built-in avatars (shown on Home too), add a personal note, and tune the daily goal, pinyin display, demo audio speed and Ayou reminders with immediate effect. Update checks and **Me → What’s new** render the bundled Chinese release notes as scrollable Markdown. README stays trilingual; release notes do not.
 - The Home tab focuses on **today's speaking line**, **continue your last lesson**, and three primary tracks: **Courses / Challenges / Progress**. Each entry explains its purpose.
 - Course sections and lesson pages include short purpose notes so learners know what each part practises and when to use it.
 
@@ -52,7 +52,7 @@ Built with Flutter, Luyu runs on Windows, Android and the Web. Lessons, demo aud
 
 ### Trilingual interface and comfortable reading
 
-- Interface languages: **简体中文 / English / Bahasa Melayu**, with Mandarin learning content, pinyin, and English / Malay reference translations. Role-play, Culture Bridge, Review queue, Foundations camp and work-scenario labels follow the active interface language.
+- Interface languages: **简体中文 / English / Bahasa Melayu**, with Mandarin learning content, pinyin, and English / Malay reference translations. Navigation, buttons, tips, feedback and accessibility labels follow the active interface language; Chinese examples, target sentences, pinyin, chunks and scripts stay in Chinese for practice. That includes Foundations camp, role-play, Culture Bridge, Review queue, the extra listening/speaking steps and settings. Open **Me → What’s new** for the full bundled release notes (strict UTF-8, scrollable, no network needed).
 - Light, dark and system-following themes, multiple accent palettes, several text sizes and a choice of bundled offline fonts.
 - Switch interface language at any time without restarting the app.
 
@@ -144,7 +144,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-Current snapshot: static analysis reports no issues; the full test suite reports **556 passed / 1 skipped / 0 failed** (the skipped test requires an explicit online-model flag); content validation reports 0 errors and 2 legacy currency-wording warnings. Tests cover content and validation, courses and challenges, audio scoring, model states, updates, trilingual UI, responsive layouts and key interactions.
+Current snapshot: static analysis reports no issues; the full test suite reports **571 passed / 1 skipped / 0 failed** (the skipped test requires an explicit online-model flag); content validation reports 0 errors and 2 legacy currency-wording warnings. Tests cover content and validation, courses and challenges, audio scoring, model states, updates, trilingual UI, responsive layouts and key interactions.
 
 ## Repository layout
 

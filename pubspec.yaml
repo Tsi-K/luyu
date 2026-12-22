@@ -1,7 +1,7 @@
 name: luyu
 description: "旅语 Lǚyǔ — 面向马来西亚文旅从业者的职业中文学习 App（离线优先，含学习路线、内容练习与发布流水线）。"
 publish_to: "none"
-version: 0.9.6+42
+version: 0.9.7+43
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -46,6 +46,7 @@ flutter:
     - assets/images/guide/
     - assets/images/scene/
     - assets/audio/
+    - assets/release_notes/
     - assets/fonts/licenses/
 
   # 离线界面字体（SIL OFL 1.1，授权文本见 assets/fonts/licenses/）。

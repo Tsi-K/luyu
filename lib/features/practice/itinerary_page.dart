@@ -107,7 +107,11 @@ class _ItineraryPageState extends State<ItineraryPage> {
               Expanded(
                 child: Center(
                   child: Text(
-                    '内容包里还没有行程题',
+                    context.localized(
+                      '内容包里还没有行程题',
+                      'No itinerary tasks are available in the content pack yet.',
+                      'Belum ada tugasan itinerari dalam pek kandungan.',
+                    ),
                     style: context.tt.bodyMedium?.copyWith(color: p.inkMuted),
                   ),
                 ),
@@ -146,8 +150,12 @@ class _ItineraryPageState extends State<ItineraryPage> {
                       children: <Widget>[
                         Row(
                           children: <Widget>[
-                            const AppTag(
-                              label: '游客需求',
+                            AppTag(
+                              label: context.localized(
+                                '游客需求',
+                                'Visitor brief',
+                                'Keperluan tetamu',
+                              ),
                               tone: AppTagTone.primary,
                               dense: true,
                             ),
@@ -266,9 +274,17 @@ class _ItineraryPageState extends State<ItineraryPage> {
                     ),
                     const SizedBox(height: AppSpace.sm),
                     Text(
-                      '预算档位：${c.budget}。'
-                      '${c.pax > 0 ? '按 ${c.pax} 人给人均区间，' : ''}'
-                      '签约前再落到具体数字，不要凭印象报一个精确价。',
+                      context.localized(
+                        '预算档位：${c.budget}。'
+                            '${c.pax > 0 ? '按 ${c.pax} 人给人均区间，' : ''}'
+                            '签约前再落到具体数字，不要凭印象报一个精确价。',
+                        'Budget tier: ${c.budget}. '
+                            '${c.pax > 0 ? 'Quote a per-person range for ${c.pax} people, ' : ''}'
+                            'then confirm exact figures before signing—never guess a precise price.',
+                        'Lapisan bajet: ${c.budget}. '
+                            '${c.pax > 0 ? 'Beri julat setiap orang untuk ${c.pax} orang, ' : ''}'
+                            'kemudian tetapkan angka tepat sebelum menandatangani—jangan agak harga.',
+                      ),
                       style: context.tt.bodySmall?.copyWith(height: 1.7),
                     ),
                     const SizedBox(height: AppSpace.lg),

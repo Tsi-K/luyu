@@ -7,6 +7,7 @@ import '../../core/app_language.dart';
 import '../../core/json_store.dart';
 import '../../core/strings.dart';
 import '../academy/academy_controller.dart';
+import '../academy/academy_l10n.dart';
 import '../academy/ayou_companion.dart';
 import '../academy/academy_models.dart';
 import 'ayou_ai_service.dart';
@@ -603,10 +604,14 @@ class AyouAssistantController extends ChangeNotifier {
       if (node != null && stage != null) {
         zh +=
             ' 下一步推荐「${node.title}」· ${stage.kind.label}「${stage.title}」，约 2 分钟。';
+        final String enTitle = journeyNodeTitle(node, AppLanguage.en);
+        final String msTitle = journeyNodeTitle(node, AppLanguage.ms);
+        final String enStage = journeyStageKindLabel(stage.kind, AppLanguage.en);
+        final String msStage = journeyStageKindLabel(stage.kind, AppLanguage.ms);
         en +=
-            ' Next: ${stage.kind.label} “${stage.title}” in “${node.title}”, about 2 minutes.';
+            ' Next: $enStage ($enTitle), about 2 minutes.';
         ms +=
-            ' Seterusnya: ${stage.kind.label} “${stage.title}” dalam “${node.title}”, kira-kira 2 minit.';
+            ' Seterusnya: $msStage ($msTitle), kira-kira 2 minit.';
       } else {
         zh += ' 下一步去通关图挑一站吧。';
         en += ' Next, pick a stop on the journey map.';
@@ -1147,10 +1152,12 @@ class AyouAssistantController extends ChangeNotifier {
       dueReviews: _academy.dueReviewCount(),
       streakDays: _academy.streakDays,
       totalStars: _academy.totalStars,
-      nextNodeTitle: node?.title,
-      nextStageTitle: stage?.title,
-      nextStageKind: stage?.kind.label,
-      weakestNodeTitle: _academy.weakestNode?.title,
+      nextNodeTitle: node == null ? null : journeyNodeTitle(node, language),
+      nextStageTitle: stage == null ? null : journeyStageKindLabel(stage.kind, language),
+      nextStageKind: stage == null ? null : journeyStageKindLabel(stage.kind, language),
+      weakestNodeTitle: _academy.weakestNode == null
+          ? null
+          : journeyNodeTitle(_academy.weakestNode!, language),
       pageTitle: _questionPageId ?? _pageHintId ?? _topPageName,
       pageHint: _questionHint?.of(language) ?? _pageHint?.of(language),
       currentQuestion: _questionText,

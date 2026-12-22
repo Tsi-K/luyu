@@ -231,7 +231,7 @@ List<AyouQuickPlay> ayouQuickPlays(AppLanguage language) {
   switch (language) {
     case AppLanguage.zh:
       return const <AyouQuickPlay>[
-        AyouQuickPlay(
+  AyouQuickPlay(
           id: 'quiz',
           label: '考考我',
           prompt: '请和我玩“考考我”：结合我当前页面或推荐关卡，只出一道适合我难度的简短文旅中文题。'
@@ -252,9 +252,9 @@ List<AyouQuickPlay> ayouQuickPlays(AppLanguage language) {
         AyouQuickPlay(
           id: 'cheer',
           label: '给我打气',
-          prompt: '请“给我打气”：根据我的学习进度、连续学习天数和学习记录，用两三句真诚、简短的话鼓励我，'
-              '并告诉我接下来只做哪一小步。',
-        ),
+    prompt: '请“给我打气”：根据我的学习进度、连续学习天数和学习记录，用两三句真诚、简短的话鼓励我，'
+        '并告诉我接下来只做哪一小步。',
+  ),
       ];
     case AppLanguage.en:
       return const <AyouQuickPlay>[

@@ -453,6 +453,75 @@ String cultureCategoryLabel(String category, AppLanguage language) =>
 String cultureKindLabel(String kind, AppLanguage language) =>
     _fromTriple(_cultureKindLabels[kind], language, kind);
 
+const Map<String, (String, String)> _badgeTitleEnMs =
+    <String, (String, String)>{
+  'first_step': ('First departure', 'Perjalanan pertama'),
+  'pickup_pro': ('Airport pickup pro', 'Pakar jemputan lapangan terbang'),
+  'culture_envoy': ('Culture envoy', 'Duta budaya'),
+  'roleplay_star': ('Held the floor', 'Kawal situasi'),
+  'review_star': ('Review star', 'Bintang ulang kaji'),
+  'streak_three': ('Three-day streak', 'Rentetan tiga hari'),
+  'daily_all': ('All-rounder today', 'Serba lengkap hari ini'),
+  'job_line': ('Job-track champion', 'Juara laluan kerja'),
+  'place_line': ('Across the region', 'Jelajah Nusantara'),
+};
+
+const Map<String, (String, String)> _badgeDescriptionEnMs =
+    <String, (String, String)>{
+  'first_step': (
+    'Clear any job-track stop',
+    'Selesaikan mana-mana perhentian laluan kerja',
+  ),
+  'pickup_pro': (
+    'Earn 8 or more stars at Airport pickup',
+    'Dapatkan 8 bintang atau lebih di Jemputan lapangan terbang',
+  ),
+  'culture_envoy': (
+    'Answer 3 Culture Bridge questions correctly',
+    'Jawab 3 soalan Titian budaya dengan betul',
+  ),
+  'roleplay_star': (
+    'Finish one Visitors are here role-play',
+    'Selesaikan satu main peranan Tetamu tiba',
+  ),
+  'review_star': (
+    'Finish one Review queue session',
+    'Selesaikan satu sesi Ulang kaji',
+  ),
+  'streak_three': (
+    'Study for 3 days in a row',
+    'Belajar 3 hari berturut-turut',
+  ),
+  'daily_all': (
+    'Complete all three of Ayou’s daily check-ins in one day',
+    'Selesaikan ketiga-tiga daftar harian Ayou dalam sehari',
+  ),
+  'job_line': (
+    'Clear all 8 job-track stops',
+    'Selesaikan semua 8 perhentian laluan kerja',
+  ),
+  'place_line': (
+    'Clear all 5 destination stops',
+    'Selesaikan semua 5 perhentian destinasi',
+  ),
+};
+
+String academyBadgeTitle(AcademyBadge badge, AppLanguage language) {
+  final (String, String)? row = _badgeTitleEnMs[badge.id];
+  if (row == null) {
+    return badge.title;
+  }
+  return _pickLang(language, badge.title, row.$1, row.$2);
+}
+
+String academyBadgeDescription(AcademyBadge badge, AppLanguage language) {
+  final (String, String)? row = _badgeDescriptionEnMs[badge.id];
+  if (row == null) {
+    return badge.description;
+  }
+  return _pickLang(language, badge.description, row.$1, row.$2);
+}
+
 class _SpeechCopy {
   const _SpeechCopy({
     required this.promptEn,

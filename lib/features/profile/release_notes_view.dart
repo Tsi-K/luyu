@@ -51,12 +51,16 @@ class ReleaseNotesView extends StatefulWidget {
     required this.initialLanguage,
     required this.onOpenUrl,
     this.maxHeight = 320,
+    this.panelKey = const ValueKey<String>('update.notesPanel'),
+    this.scrollKey = const ValueKey<String>('update.notesScroll'),
   });
 
   final String notes;
   final AppLanguage initialLanguage;
   final ValueChanged<String> onOpenUrl;
   final double maxHeight;
+  final Key panelKey;
+  final Key scrollKey;
 
   @override
   State<ReleaseNotesView> createState() => _ReleaseNotesViewState();
@@ -100,7 +104,7 @@ class _ReleaseNotesViewState extends State<ReleaseNotesView> {
         : sections[selected] ?? sections[available.first] ?? '';
 
     return Container(
-      key: const ValueKey<String>('update.notesPanel'),
+      key: widget.panelKey,
       constraints: BoxConstraints(maxHeight: widget.maxHeight),
       decoration: BoxDecoration(
         color: p.surfaceMuted,
@@ -152,7 +156,7 @@ class _ReleaseNotesViewState extends State<ReleaseNotesView> {
               controller: _scroll,
               thumbVisibility: true,
               child: SingleChildScrollView(
-                key: const ValueKey<String>('update.notesScroll'),
+                key: widget.scrollKey,
                 controller: _scroll,
                 padding: const EdgeInsets.only(
                   right: AppSpace.sm + 2,

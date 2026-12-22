@@ -337,7 +337,11 @@ class _ContentLoadingPage extends StatelessWidget {
             ),
             const SizedBox(height: AppSpace.lg),
             Text(
-              '正在准备课程内容',
+              context.localized(
+                '正在准备课程内容',
+                'Preparing course content',
+                'Menyediakan kandungan kursus',
+              ),
               style: TextStyle(color: p.inkMuted, fontSize: 13),
             ),
           ],

@@ -115,6 +115,22 @@ void main() {
         contains('unverifiedSpeech'));
   });
 
+  test('v0.9.7 发布说明只维护中文单语，并同步到安装包内置更新内容', () {
+    final File zh = File('docs/release-notes-v0.9.7.md');
+    final File bundled = File('assets/release_notes/notes.md');
+    expect(zh.existsSync(), isTrue, reason: zh.path);
+    expect(bundled.existsSync(), isTrue, reason: bundled.path);
+    final List<int> source = zh.readAsBytesSync();
+    expect(bundled.readAsBytesSync(), source, reason: '内置说明应按原字节同步，不经过有损转码');
+    final String text = zh.readAsStringSync();
+    expect(text.length, greaterThan(2500), reason: 'v0.9.7 发布说明应覆盖完整版本更新');
+    expect(text, contains('0.9.7+43'));
+    expect(text, contains('更新内容'));
+    expect(text.contains('\uFFFD'), isFalse, reason: '发布说明不能含替换字符造成的乱码');
+    expect(File('docs/release-notes-v0.9.7.en.md').existsSync(), isFalse);
+    expect(File('docs/release-notes-v0.9.7.ms.md').existsSync(), isFalse);
+  });
+
   test('发布工作流直接读取单语中文说明；README 与下载页继续保留三语', () {
     final String workflow =
         File('.github/workflows/flutter.yml').readAsStringSync();
