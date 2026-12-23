@@ -28,7 +28,7 @@ Dibina dengan Flutter, Lvyu berjalan di Windows, Android dan Web. Pelajaran, aud
 - **Penerangan berpanduan**: 48 skrip dengan 258 ayat tentang tarikan pelancong, makanan, kraf dan perkhidmatan pengangkutan. Setiap skrip menyertakan gambar, pinyin, rujukan bahasa Inggeris dan Melayu, audio demo serta latihan pembentangan.
 - **Dialog situasi**: 24 situasi sebenar dan 120 pertukaran, sebahagiannya dengan pilihan jawapan boleh ditukar. Keempat-empat laluan Kursus membuka halaman modul sendiri; langkah 3 ialah **Dialog Situasi** khusus dengan carian, penapis topik / khalayak / tahap dan paparan **Semua senario / Ikut peranan**.
 - **Latihan bertutur**: 126 tugasan untuk soal jawab pantas, latihan pembentangan dan perancangan itinerari, dengan rakaman, main semula dan skor rujukan pada peranti berdasarkan isi utama dan rentak.
-- **Cabaran**: peta dua laluan dengan 8 stesen pekerjaan dan 5 stesen bandar. Setiap peringkat menambah *pendengaran lanjutan* dan *pertuturan pengukuhan* selepas langkah teras. Main peranan, Titian Budaya, ulang kaji berselang dan kem asas untuk pemula disertakan; antara muka di bawah *Lebih banyak cara berlatih* diterjemah ke Inggeris dan Melayu, manakala bahan sasaran Cina kekal Cina.
+- **Cabaran**: peta cabaran geografi dengan 8 stesen pekerjaan dan 5 stesen bandar. Setiap peringkat menambah *pendengaran lanjutan* dan *pertuturan pengukuhan* selepas langkah teras. Main peranan, Titian Budaya, ulang kaji berselang dan kem asas untuk pemula disertakan; antara muka di bawah *Lebih banyak cara berlatih* diterjemah ke Inggeris dan Melayu, manakala bahan sasaran Cina kekal Cina.
 
 ### Mendengar, merakam dan bertutur
 
@@ -45,7 +45,7 @@ Dibina dengan Flutter, Lvyu berjalan di Windows, Android dan Web. Pelajaran, aud
 
 ### Rakan Ayou dan AI pada peranti
 
-- **Ayou** ialah rakan terapung global untuk petunjuk halaman, tugas harian, ulang kaji kesilapan dan cabaran peringkat. Di desktop lebar (termasuk halaman ditolak) ia berlabuh di kiri bawah di atas nota kecil dan tagline; di skrin sempit ia di atas navigasi bawah. Seretan masih menyimpan kedudukan, dan ia bermula tanpa cahaya; halo sorotan perlu dihidupkan. Gelembung boleh diseret, ditutup atau disenyapkan, dan peringatan aktif boleh dihidupkan semula dalam Tetapan.
+- **Ayou** ialah rakan global untuk petunjuk halaman, tugas harian, ulang kaji dan cabaran. Di desktop lebar ia berlabuh di kiri bawah di atas nota kecil; di skrin sempit di atas navigasi bawah. Seretan menyimpan kedudukan; tanpa cahaya, halo pilihan. Gelembung boleh diseret, ditutup atau disenyapkan; peringatan dihidupkan semula dalam Tetapan. Panel Tanya Ayou: tinggi ≤440 telefon / ≤520 desktop; lebar ≤440; avatar 38, maskot 92.
 - Aktiviti termasuk *Uji saya*, *Latihan situasi*, *Ungkap dengan cara lain* dan *Beri semangat*. Bank soalan terbina dan jawapan peraturan berfungsi tanpa sebarang model.
 - Model bahasa kecil pilihan pada peranti (MNN-Pocket 0.3B, kira-kira 192 MB; Qwen2.5 0.5B, kira-kira 491 MB) menyokong soalan terbuka dan petunjuk pengajaran, dan hanya dimuat turun apabila diminta. Soalan kemajuan tepat menggunakan peraturan deterministik; output model hanyalah bantuan tambahan dan mungkin mengandungi kesilapan.
 - Tiada pemberat model pengecaman atau bahasa disertakan dalam pemasang—hanya runtime asli yang diperlukan untuk menjalankannya.
@@ -146,7 +146,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **721 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian meliputi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
+Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **725 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian meliputi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
 
 ## Struktur repositori
 

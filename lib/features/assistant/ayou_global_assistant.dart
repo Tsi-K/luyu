@@ -440,8 +440,14 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
         final double bottomNav = narrowShell ? 63 : 0;
         // 关卡结算页有固定底部操作栏（再练 / 完成）；浮标浮在整棵
         // Navigator 之上，必须把这一条登记为底部障碍，不能盖住主按钮。
+        final double deskDockReserve = c.topPageName == Routes.shiftDesk &&
+                screen.width < AppLayout.sidebarBreakpoint
+            ? c.dockBottomReserve
+            : 0;
         final double bottomAction =
-            c.topPageName?.startsWith('/academy/stage/') == true ? 76 : 0;
+            c.topPageName?.startsWith('/academy/stage/') == true
+                ? 76
+                : deskDockReserve;
         final double bottomReserve = math.max(
               mq.viewInsets.bottom,
               mq.viewPadding.bottom + bottomNav + bottomAction,
@@ -520,12 +526,14 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
           final double panelBottom = mq.viewInsets.bottom > 0
               ? mq.viewInsets.bottom + 8
               : mq.viewPadding.bottom + _edge + 4 + bottomNav;
+          // v0.10.0 紧凑对话：宽度最多 440，手机高度最多 440；
+          // 正文在内部滚动，不再用接近全屏的大面板罩住学习页面。
           final double maxPanelWidth =
-              math.min(520, screen.width - 2 * _edge - 8);
+              math.max(260, math.min(440, screen.width - 2 * _edge - 24));
           final double availableHeight =
               math.max(240, screen.height - topReserve - panelBottom - 8);
           final double panelHeight = math.min(
-            screen.width >= AppLayout.sidebarBreakpoint ? 600 : 560,
+            screen.width >= AppLayout.sidebarBreakpoint ? 520 : 440,
             availableHeight,
           );
           final double panelLeft = (screen.width - maxPanelWidth) / 2;

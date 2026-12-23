@@ -626,4 +626,67 @@ void main() {
     expect(ring, findsNothing, reason: '方向键仍能移动浮标，但内部不再画白色或蓝色描边');
     await _disposeApp(tester);
   });
+  testWidgets('v0.10.0 紧凑对话：手机与桌面面板尺寸、角色体量和 44px 热区', (
+    WidgetTester tester,
+  ) async {
+    for (final Size size in <Size>[
+      const Size(390, 844),
+      const Size(1280, 800),
+    ]) {
+      final _FakeAiService fake = _FakeAiService();
+      addTearDown(fake.dispose);
+      await _pumpApp(tester, fake, size: size);
+      await tester.pump(const Duration(milliseconds: 800));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey<String>('ayou.bubble.chat')));
+      await tester.pumpAndSettle();
+      final Finder panel = find.byKey(const ValueKey<String>('ayou.panel'));
+      expect(panel, findsOneWidget, reason: '$size');
+      final Rect rect = tester.getRect(panel);
+      final bool desktop = size.width >= 1280;
+      expect(rect.height, lessThanOrEqualTo(desktop ? 520 : 440));
+      expect(rect.height, lessThan(desktop ? 600 : 560),
+          reason: '低于旧版 600 桌面 / 560 手机上界，不再是接近全屏的大对话层');
+      expect(rect.width, lessThanOrEqualTo(440));
+      if (!desktop) {
+        expect(rect.width, lessThanOrEqualTo(size.width - 32),
+            reason: '手机两侧留出页边');
+        expect(rect.height, lessThanOrEqualTo(size.height * 0.55));
+        expect(rect.height, lessThan(size.height * 0.60));
+      }
+      final Size avatar = tester.getSize(
+        find.byKey(const ValueKey<String>('ayou.panel.character')),
+      );
+      expect(avatar.height, 38);
+      expect(avatar.width, lessThanOrEqualTo(38));
+      final Size welcome = tester.getSize(
+        find.byKey(const ValueKey<String>('ayou.welcome.character')),
+      );
+      expect(welcome.height, 92);
+      expect(welcome.width, lessThanOrEqualTo(92));
+      expect(welcome.height, lessThan(156), reason: '欢迎角色比旧版 156 更小');
+      expect(
+        tester.getSize(find.byKey(const ValueKey<String>('ayou.send'))),
+        const Size(44, 44),
+      );
+      for (int i = 0; i < 4; i++) {
+        final Size quick = tester.getSize(
+          find.byKey(ValueKey<String>('ayou.quick.$i')),
+        );
+        expect(quick.height, greaterThanOrEqualTo(44), reason: '快捷练法 $i');
+      }
+      final Size suggestion = tester.getSize(
+        find.byKey(const ValueKey<String>('ayou.suggestion.0')),
+      );
+      expect(suggestion.height, greaterThanOrEqualTo(44));
+      expect(find.byKey(const ValueKey<String>('ayou.input')), findsOneWidget);
+      expect(
+        ((tester.widget<Text>(find.byKey(const ValueKey<String>('ayou.model.status'))).data) ?? ''),
+        isNotEmpty,
+      );
+      expect(tester.takeException(), isNull, reason: '$size 面板内无溢出');
+      await _disposeApp(tester);
+    }
+  });
+
 }

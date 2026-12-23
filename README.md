@@ -28,7 +28,7 @@ Built with Flutter, Lvyu runs on Windows, Android and the Web. Lessons, demo aud
 - **Guided presentations**: 48 scripts with 258 sentences covering attractions, food, crafts and transport services. Each script includes photos, sentence-level pinyin, English and Malay references, demo audio and a presentation practice task.
 - **Scenario dialogues**: 24 real-world settings and 120 exchanges. Many questions offer alternative replies to switch between. Topics include luggage storage, ticketing, itinerary changes, hotel facilities, laundry, maintenance, dish recommendations, allergies, bargaining, refunds, lost property and weather. In Courses, all four tracks open their own module page; step 3 opens the dedicated **Situational Dialogues** page with search, topic / audience / level filters and **All scenes / By role** views.
 - **Speaking practice**: 126 tasks for quick Q&A, presentation practice and itinerary planning, with recording, playback and an on-device reference score based on key points and rhythm.
-- **Challenges**: a dual-track route map with 8 job stations and 5 city stations. Each stage adds *advanced listening* and *consolidation speaking* practice beyond its core steps. Role-play, Culture Bridge, spaced review and a zero-beginner foundation camp are included; their interfaces under *More ways to practise* are localised in English and Malay while Chinese target material stays Chinese.
+- **Challenges**: a geographic journey map with 8 job stations and 5 city stations. Each stage adds *advanced listening* and *consolidation speaking* practice beyond its core steps. Role-play, Culture Bridge, spaced review and a zero-beginner foundation camp are included; their interfaces under *More ways to practise* are localised in English and Malay while Chinese target material stays Chinese.
 
 ### Listening, recording and speaking
 
@@ -45,7 +45,7 @@ Built with Flutter, Lvyu runs on Windows, Android and the Web. Lessons, demo aud
 
 ### Ayou companion and on-device AI
 
-- **Ayou** is a global floating companion for page hints, daily tasks, mistake reviews and stage challenges. On wide desktops (including pushed pages) it docks above the small-print sidebar note and tagline at the lower left; on narrow screens it sits above the bottom navigation. Dragging still saves its position, and it starts without a glow; the highlight halo is opt-in. The bubble can be dragged, dismissed or muted, and reminders re-enabled in Settings.
+- **Ayou** is a global floating companion for page hints, daily tasks, mistake reviews and stage challenges. On wide desktops (including pushed pages) it docks above the small-print sidebar note and tagline at the lower left; on narrow screens it sits above the bottom navigation. Dragging still saves its position, and it starts without a glow; the highlight halo is opt-in. The bubble can be dragged, dismissed or muted, and reminders re-enabled in Settings.The Ask Ayou panel caps at 440 px on phones and 520 on desktop.
 - Activities include *Quiz me*, *Scenario practice*, *Say it another way* and *Cheer me on*. Built-in question banks and rule-based fallbacks work without any model.
 - Optional on-device small language models (MNN-Pocket 0.3B, about 192 MB; Qwen2.5 0.5B, about 491 MB) support open-ended questions and teaching hints and download only when requested. Exact progress questions use deterministic rules; model output is supplementary and may contain mistakes.
 - Neither recognition nor language-model weights are bundled with the installer—only the native runtimes needed to execute them.
@@ -146,7 +146,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-Current snapshot: static analysis reports no issues; the full test suite reports **721 passed / 1 skipped / 0 failed** (the skipped test requires an explicit online-model flag); content validation reports 0 errors and 2 legacy currency-wording warnings. Tests cover content and validation, courses and challenges, audio scoring, model states, updates, trilingual UI, responsive layouts and key interactions.
+Current snapshot: static analysis reports no issues; the full test suite reports **725 passed / 1 skipped / 0 failed** (the skipped test requires an explicit online-model flag); content validation reports 0 errors and 2 legacy currency-wording warnings. Tests cover content and validation, courses and challenges, audio scoring, model states, updates, trilingual UI, responsive layouts and key interactions.
 
 ## Repository layout
 

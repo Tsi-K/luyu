@@ -61,9 +61,9 @@ class AcademyHomePage extends StatelessWidget {
         const SizedBox(height: AppSpace.sm),
         PurposeNote(academyText(
           context,
-          '这一页负责安排闯关：从「继续闯关」接着练，完成阿游的每日任务，或在双线通关图里选下一站；下面的其他练法用于角色扮演、文化礼仪、错题回炉和零基础启蒙。',
-          en: 'This page organises your challenges: continue where you stopped, finish Ayou’s daily tasks or choose a stop on the dual-track map. The extra practice below covers role play, culture, review and beginner foundations.',
-          ms: 'Halaman ini mengatur cabaran anda: teruskan latihan, selesaikan tugas harian Ayou atau pilih perhentian pada peta dua laluan. Latihan di bawah merangkumi main peranan, budaya, ulang kaji dan asas pemula.',
+          '这一页负责安排闯关：从「继续闯关」接着练，完成阿游的每日任务，或在地理闯关地图里选下一站；下面的其他练法用于角色扮演、文化礼仪、错题回炉和零基础启蒙。',
+          en: 'This page organises your challenges: continue where you stopped, finish Ayou’s daily tasks or choose a stop on the geographic journey map. The extra practice below covers role play, culture, review and beginner foundations.',
+          ms: 'Halaman ini mengatur cabaran anda: teruskan latihan, selesaikan tugas harian Ayou atau pilih perhentian pada peta cabaran geografi. Latihan di bawah merangkumi main peranan, budaya, ulang kaji dan asas pemula.',
         )),
         SizedBox(height: density.compact ? AppSpace.md : AppSpace.xl),
         _DailyCard(controller: c),
@@ -628,8 +628,8 @@ class _DailyRow extends StatelessWidget {
   }
 }
 
-/// 双线通关图的摘要入口：只显示两条线的进度与下一站，具体选站、看提示
-/// 和进入关卡统一在 [ShiftDeskPage]（双线通关图）完成，不再重复铺 13 张节点卡。
+/// 地理闯关地图的摘要入口：只显示两条线的进度与下一站，具体选站、看提示
+/// 和进入关卡统一在 [ShiftDeskPage]（地理闯关地图）完成，不再重复铺 13 张节点卡。
 class _MapOverviewCard extends StatelessWidget {
   const _MapOverviewCard({required this.controller});
 
@@ -674,9 +674,9 @@ class _MapOverviewCard extends StatelessWidget {
                     Text(
                       academyText(
                         context,
-                        '双线通关图',
-                        en: 'Dual-track route map',
-                        ms: 'Peta laluan dua landasan',
+                        '地理闯关地图',
+                        en: 'Geographic journey map',
+                        ms: 'Peta cabaran geografi',
                       ),
                       style: context.tt.titleSmall
                           ?.copyWith(fontWeight: FontWeight.w700),
@@ -685,9 +685,9 @@ class _MapOverviewCard extends StatelessWidget {
                     Text(
                       academyText(
                         context,
-                        '两条路线、十三站：先选一站，再按该站步骤闯关。',
-                        en: 'Two lines, 13 stops: pick one stop, then clear its stages.',
-                        ms: 'Dua laluan, 13 perhentian: pilih satu, kemudian selesaikan peringkatnya.',
+                        '两条路线、十三站各有其地：先选一站，再按该站步骤闯关。',
+                        en: 'Two learning lines, 13 stops in real places: pick a stop, then clear its stages.',
+                        ms: 'Dua laluan pembelajaran, 13 perhentian di tempat sebenar: pilih satu, kemudian selesaikan peringkatnya.',
                       ),
                       style: context.tt.labelSmall?.copyWith(
                         color: p.inkMuted,
@@ -752,9 +752,9 @@ class _MapOverviewCard extends StatelessWidget {
             key: const ValueKey<String>('academy.mapLink'),
             label: academyText(
               context,
-              '打开双线通关图',
-              en: 'Open dual-track map',
-              ms: 'Buka peta dua laluan',
+              '打开闯关地图',
+              en: 'Open journey map',
+              ms: 'Buka peta cabaran',
             ),
             icon: Icons.map_outlined,
             trailingIcon: Icons.arrow_forward_rounded,

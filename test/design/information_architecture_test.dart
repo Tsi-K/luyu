@@ -113,11 +113,11 @@ void main() {
       scrollable: academyScroll,
     );
     await tester.pumpAndSettle();
-    expect(find.text('双线通关图'), findsWidgets);
+    expect(find.text('地理闯关地图'), findsWidgets);
     await tester.tap(mapLink);
     await tester.pumpAndSettle();
     expect(find.byType(ShiftDeskPage), findsOneWidget);
-    expect(find.text('双线通关图'), findsWidgets);
+    expect(find.text('闯关地图'), findsWidgets);
     expect(
       find.byKey(const ValueKey<String>('desk.station.job.pickup')),
       findsOneWidget,

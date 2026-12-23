@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>旅语 · 地理闯关地图设计示意</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="layout-portrait">
+    <aside class="rail" aria-label="桌面侧栏示意">
+      <div class="rail-brand">
+        <div class="brand-mark" aria-hidden="true">旅</div>
+        <div>
+          <div class="brand-name">旅语</div>
+          <div class="brand-sub">Lvyu · 南洋手帖</div>
+        </div>
+      </div>
+      <nav class="rail-nav" aria-label="一级导航示意">
+        <a class="rail-item" href="#" onclick="return false"><span class="nav-ico" data-icon="home"></span><span>首页</span></a>
+        <a class="rail-item" href="#" onclick="return false"><span class="nav-ico" data-icon="book"></span><span>课程</span></a>
+        <a class="rail-item active" href="#" onclick="return false"><span class="nav-ico" data-icon="map"></span><span>闯关</span></a>
+        <a class="rail-item" href="#" onclick="return false"><span class="nav-ico" data-icon="chart"></span><span>进度</span></a>
+        <a class="rail-item" href="#" onclick="return false"><span class="nav-ico" data-icon="person"></span><span>我的</span></a>
+      </nav>
+      <div class="rail-foot">
+        <div class="rail-note">开口，就是风景。</div>
+        <div class="rail-tag">离线可用 · 进度只存本机</div>
+      </div>
+    </aside>
+
+    <main class="page">
+      <header class="topbar">
+        <button class="back-btn" type="button" aria-label="返回">
+          <span class="ico" data-icon="back"></span>
+        </button>
+        <div class="titles">
+          <div class="eyebrow"><span>闯关地图 · ROUTE MAP</span><span class="preview-tag" id="previewBadge">设计示意 · 样例进度</span></div>
+          <h1>闯关地图</h1>
+          <p class="subtitle">从西马到东马，按真实方位找下一站。</p>
+        </div>
+        <div class="top-stats" id="topStats" aria-live="polite"></div>
+      </header>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="filter-group" role="group" aria-label="筛选课程线">
+            <button class="filter-btn active" data-filter="all" type="button"><span class="filter-mark all"></span>全部</button>
+            <button class="filter-btn" data-filter="job" type="button"><span class="filter-mark job"></span>岗位线</button>
+            <button class="filter-btn" data-filter="place" type="button"><span class="filter-mark place"></span>地点线</button>
+          </div>
+          <span class="toolbar-hint" id="toolbarHint">地图按北向上摆放 · 城市级锚点示意</span>
+        </div>
+        <button class="legend-btn" id="legendBtn" type="button" aria-expanded="false">
+          <span class="ico" data-icon="layers"></span><span>图例</span>
+        </button>
+      </div>
+
+      <div class="workspace" id="workspace">
+        <section class="map-card" id="mapCard" aria-label="马来西亚地理闯关地图示意">
+          <svg id="basemapSvg" aria-hidden="true"></svg>
+          <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+          <div class="overlay-layer" id="overlayLayer" role="group" aria-label="地图站点"></div>
+          <div class="region-tabs" id="regionTabs" role="group" aria-label="地图视野">
+            <button type="button" data-preset="full" class="active">全马</button>
+            <button type="button" data-preset="west">西马</button>
+            <button type="button" data-preset="east">东马</button>
+          </div>
+          <div class="minimap" id="minimap" aria-hidden="true"></div>
+          <div class="north-indicator" aria-label="地图北向上">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l5 16-5-3.8L7 19z" fill="currentColor"/></svg>
+            <span>北</span>
+          </div>
+          <div class="map-controls" id="mapControls" role="group" aria-label="地图缩放与定位">
+            <button type="button" id="zoomIn" aria-label="放大地图" title="放大"><span class="ico" data-icon="plus"></span></button>
+            <button type="button" id="zoomOut" aria-label="缩小地图" title="缩小"><span class="ico" data-icon="minus"></span></button>
+            <button type="button" id="locateBtn" aria-label="定位当前站点" title="定位当前站点"><span class="ico" data-icon="locate"></span></button>
+          </div>
+          <div class="legend-panel" id="legendPanel" hidden></div>
+        </section>
+
+        <aside class="inspector" id="inspector" aria-label="当前站点信息">
+          <button class="sheet-grab" id="sheetGrab" type="button" aria-label="展开或收起站点详情">
+            <span class="grab-bar"></span><span class="grab-text" id="grabText">上滑展开详情</span>
+          </button>
+          <div class="inspector-scroll" id="inspectorScroll"></div>
+          <div class="inspector-foot" id="inspectorFoot"></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

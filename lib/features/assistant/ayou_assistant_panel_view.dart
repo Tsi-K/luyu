@@ -165,8 +165,6 @@ class _AyouAssistantPanelViewState extends State<AyouAssistantPanelView> {
         dotColor = p.success;
         break;
       case AyouAiModelState.loading:
-        dotColor = p.warning;
-        break;
       case AyouAiModelState.notDownloaded:
         dotColor = p.warning;
         break;
@@ -188,24 +186,14 @@ class _AyouAssistantPanelViewState extends State<AyouAssistantPanelView> {
         break;
     }
     final String muteTooltip = state.muted
-        ? _panelText(
-            context,
-            '恢复气泡提醒',
-            'Turn bubble reminders back on',
-            'Hidupkan semula peringatan gelembung',
-          )
-        : _panelText(
-            context,
-            '先静音气泡提醒',
-            'Mute bubble reminders',
-            'Senyapkan peringatan gelembung',
-          );
+        ? _panelText(context, '恢复气泡提醒', 'Turn bubble reminders back on', 'Hidupkan semula peringatan gelembung')
+        : _panelText(context, '先静音气泡提醒', 'Mute bubble reminders', 'Senyapkan peringatan gelembung');
     final Widget avatar = state.character == null
-        ? AyouMascot(size: 46, mood: mood)
+        ? AyouMascot(size: 34, mood: mood)
         : AyouCharacter(
             key: const ValueKey<String>('ayou.panel.character'),
             state: state.character!,
-            size: 56,
+            size: 38,
           );
     return Container(
       decoration: BoxDecoration(
@@ -214,41 +202,62 @@ class _AyouAssistantPanelViewState extends State<AyouAssistantPanelView> {
           bottom: BorderSide(color: p.lineSoft, width: AppStroke.hair),
         ),
       ),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpace.xl,
-        AppSpace.md,
-        AppSpace.sm,
-        AppSpace.md,
-      ),
+      padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
             children: <Widget>[
               avatar,
-              const SizedBox(width: AppSpace.md),
+              const SizedBox(width: 8),
               Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
                       _panelText(context, '问阿游', 'Ask Ayou', 'Tanya Ayou'),
-                      style: context.tt.titleLarge?.copyWith(
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.tt.titleMedium?.copyWith(
                         color: p.ink,
-                        fontWeight: FontWeight.w600,
-                        height: 1.3,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
                       ),
                     ),
-                  ),
+                    const SizedBox(height: 2),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            state.modelStatusText,
+                            key: const ValueKey<String>('ayou.model.status'),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.tt.labelSmall?.copyWith(
+                              color: p.inkSecondary,
+                              fontSize: 11.5,
+                              height: 1.28,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
               _PanelIconButton(
                 key: const ValueKey<String>('ayou.panel.mute'),
-                icon: state.muted
-                    ? Icons.notifications_off_rounded
-                    : Icons.notifications_active_outlined,
+                icon: state.muted ? Icons.notifications_off : Icons.notifications_active_outlined,
                 tooltip: muteTooltip,
                 selected: state.muted,
                 onTap: widget.onToggleMute,
@@ -256,90 +265,29 @@ class _AyouAssistantPanelViewState extends State<AyouAssistantPanelView> {
               _PanelIconButton(
                 key: const ValueKey<String>('ayou.panel.clear'),
                 icon: Icons.delete_sweep_outlined,
-                tooltip: _panelText(
-                  context,
-                  '清空对话',
-                  'Clear conversation',
-                  'Kosongkan perbualan',
-                ),
+                tooltip: _panelText(context, '清空对话', 'Clear conversation', 'Kosongkan perbualan'),
                 mutedIcon: state.messages.isEmpty,
                 onTap: widget.onClear,
               ),
               _PanelIconButton(
                 key: const ValueKey<String>('ayou.panel.close'),
                 icon: Icons.close_rounded,
-                tooltip: _panelText(
-                  context,
-                  '收起阿游',
-                  'Close Ayou',
-                  'Tutup Ayou',
-                ),
+                tooltip: _panelText(context, '收起阿游', 'Close Ayou', 'Tutup Ayou'),
                 onTap: widget.onClose,
               ),
             ],
           ),
-          const SizedBox(height: AppSpace.sm),
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpace.sm),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.only(top: 5),
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: dotColor,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpace.sm),
-                Expanded(
-                  child: Text(
-                    state.modelStatusText,
-                    key: const ValueKey<String>('ayou.model.status'),
-                    style: context.tt.bodySmall?.copyWith(
-                      color: p.inkSecondary,
-                      height: 1.45,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
           if (state.muted)
             Padding(
-              padding: const EdgeInsets.only(
-                top: AppSpace.sm,
-                right: AppSpace.sm,
-              ),
+              padding: const EdgeInsets.only(top: 4, right: 8),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Icon(
-                      Icons.notifications_off_outlined,
-                      size: 15,
-                      color: p.primary,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpace.sm),
+                  Icon(Icons.notifications_off_outlined, size: 13, color: p.primary),
+                  const SizedBox(width: 5),
                   Expanded(
                     child: Text(
-                      _panelText(
-                        context,
-                        '气泡提醒已静音，点上面的铃铛可以恢复。',
-                        'Bubble reminders are muted. Tap the bell above to turn them back on.',
-                        'Peringatan gelembung disenyapkan. Ketik loceng di atas untuk menghidupkannya semula.',
-                      ),
-                      style: context.tt.bodySmall?.copyWith(
-                        color: p.inkSecondary,
-                        height: 1.5,
-                      ),
+                      _panelText(context, '气泡提醒已静音，点上面的铃铛可以恢复。', 'Bubble reminders are muted. Tap the bell above to turn them back on.', 'Peringatan gelembung disenyapkan. Ketik loceng di atas untuk menghidupkannya semula.'),
+                      style: context.tt.labelSmall?.copyWith(color: p.inkSecondary, fontSize: 11, height: 1.35),
                     ),
                   ),
                 ],
@@ -373,12 +321,7 @@ class _AyouAssistantPanelViewState extends State<AyouAssistantPanelView> {
     return ListView.builder(
       key: const ValueKey<String>('ayou.messages'),
       controller: _scroll,
-      padding: const EdgeInsets.fromLTRB(
-        AppSpace.lg,
-        AppSpace.md,
-        AppSpace.lg,
-        AppSpace.md,
-      ),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       itemCount: itemCount,
       itemBuilder: (BuildContext context, int index) {
         if (showNotice && index == 0) {
@@ -403,7 +346,7 @@ class _AyouAssistantPanelViewState extends State<AyouAssistantPanelView> {
               previous.isPractice == message.isPractice &&
               previous.isError == message.isError;
           return Padding(
-            padding: const EdgeInsets.only(bottom: AppSpace.md),
+            padding: const EdgeInsets.only(bottom: 8),
             child: _AyouMessageTile(
               message: message,
               showAvatar: !grouped,
@@ -475,12 +418,12 @@ class _AyouAssistantPanelViewState extends State<AyouAssistantPanelView> {
 
   Widget _buildSuggestions(BuildContext context, List<String> suggestions) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpace.sm),
+      padding: const EdgeInsets.only(bottom: 4),
       child: SizedBox(
         height: 44,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.xl),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           itemCount: suggestions.length,
           separatorBuilder: (BuildContext context, int index) =>
               const SizedBox(width: AppSpace.sm),
@@ -502,12 +445,12 @@ class _AyouAssistantPanelViewState extends State<AyouAssistantPanelView> {
   Widget _buildQuickPlays(BuildContext context) {
     final List<AyouQuickPlay> plays = ayouQuickPlays(context.language);
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpace.xs),
+      padding: const EdgeInsets.only(bottom: 2),
       child: SizedBox(
         height: 44,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.xl),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           itemCount: plays.length,
           separatorBuilder: (BuildContext context, int index) =>
               const SizedBox(width: AppSpace.sm),
@@ -530,20 +473,15 @@ class _AyouAssistantPanelViewState extends State<AyouAssistantPanelView> {
     final AppPalette p = context.palette;
     final BorderRadius radius = BorderRadius.circular(AppRadius.lg);
     const EdgeInsets contentPadding = EdgeInsets.symmetric(
-      horizontal: AppSpace.lg,
-      vertical: AppSpace.md,
+      horizontal: 12,
+      vertical: 9,
     );
     OutlineInputBorder outline(Color color, double width) => OutlineInputBorder(
           borderRadius: radius,
           borderSide: BorderSide(color: color, width: width),
         );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpace.lg,
-        0,
-        AppSpace.lg,
-        AppSpace.lg,
-      ),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: <Widget>[
@@ -854,17 +792,12 @@ class _WelcomeView extends StatelessWidget {
           );
     return SingleChildScrollView(
       key: const ValueKey<String>('ayou.welcome'),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpace.xl,
-        AppSpace.xl,
-        AppSpace.xl,
-        AppSpace.lg,
-      ),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
       child: Column(
         children: <Widget>[
           if (errorBanner != null) ...<Widget>[
             errorBanner!,
-            const SizedBox(height: AppSpace.xl),
+            const SizedBox(height: 8),
           ],
           if (!ready) ...<Widget>[
             _ModelNoticeCard(
@@ -872,49 +805,56 @@ class _WelcomeView extends StatelessWidget {
               onModelDownload: onModelDownload,
               onRetry: onRetry,
             ),
-            const SizedBox(height: AppSpace.xl),
+            const SizedBox(height: 8),
           ],
           if (state.character != null)
             AyouCharacter(
               key: const ValueKey<String>('ayou.welcome.character'),
               state: state.character!,
-              size: 156,
+              size: 92,
             )
           else
-            AyouMascot(size: 108, mood: mood),
+            AyouMascot(size: 68, mood: mood),
           if (state.character != null) ...<Widget>[
-            const SizedBox(height: AppSpace.md),
-            AyouTimeReminderPill(state: state.character!, maxWidth: 360),
+            const SizedBox(height: 6),
+            AyouTimeReminderPill(
+              state: state.character!,
+              compact: true,
+              maxWidth: 300,
+            ),
           ],
-          const SizedBox(height: AppSpace.lg),
+          const SizedBox(height: 8),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: context.tt.headlineSmall?.copyWith(
+            style: context.tt.titleMedium?.copyWith(
               color: p.ink,
-              fontWeight: FontWeight.w600,
-              height: 1.4,
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              height: 1.3,
             ),
           ),
-          const SizedBox(height: AppSpace.sm),
+          const SizedBox(height: 4),
           ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 380),
+            constraints: const BoxConstraints(maxWidth: 320),
             child: Text(
               body,
               textAlign: TextAlign.center,
-              style: context.tt.bodyMedium?.copyWith(
+              style: context.tt.bodySmall?.copyWith(
                 color: p.inkSecondary,
-                height: 1.65,
+                fontSize: 12.5,
+                height: 1.48,
               ),
             ),
           ),
-          const SizedBox(height: AppSpace.sm),
+          const SizedBox(height: 4),
           Text(
             hint,
             textAlign: TextAlign.center,
-            style: context.tt.bodySmall?.copyWith(
+            style: context.tt.labelSmall?.copyWith(
               color: p.inkMuted,
-              height: 1.55,
+              fontSize: 11.5,
+              height: 1.38,
             ),
           ),
         ],
@@ -1588,7 +1528,7 @@ class _SuggestionChip extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[

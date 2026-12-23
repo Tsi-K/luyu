@@ -16,7 +16,7 @@ const JourneyNode _kualaLumpur = JourneyNode(
   track: JourneyTrack.place,
   title: '吉隆坡',
   subtitle: 'A2 基础 · 多元都会与茨厂街烟火气',
-  place: '雪兰莪 · 联邦直辖区',
+  place: '吉隆坡联邦直辖区',
   role: '城市向导',
   iconKey: 'city',
   accentIndex: 0,

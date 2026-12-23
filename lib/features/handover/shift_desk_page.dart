@@ -10,15 +10,17 @@ import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
-import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_tag.dart';
 import '../academy/academy_catalog.dart';
 import '../academy/academy_controller.dart';
 import '../academy/academy_models.dart';
 import '../academy/ayou_companion.dart' as academy_ayou;
+import '../assistant/ayou_assistant_controller.dart';
 import '../assistant/ayou_assistant_scope.dart';
 import 'ayou_companion.dart';
 import 'culture_bridge_catalog.dart';
+import 'journey_geo_catalog.dart';
+import 'journey_map_view.dart';
 import 'shift_catalog.dart';
 import 'shift_models.dart';
 
@@ -33,12 +35,12 @@ String _text(BuildContext context, String zh, String en, String ms) {
   }
 }
 
-/// 双线通关图（路由仍沿用 desk 名称）：八岗一条线，五城一条线，每次只接一站。
+/// v0.10.0 地理闯关地图（路由仍沿用 desk 名称）。
 ///
-/// 本页只负责「选站 → 看当前站 → 进入闯关」和随行的阿游／文化桥／回炉入口。
-/// 十三站的真实目录、六阶段（地点线五阶段）内容、星级、解锁、错题排期都在
-/// `lib/features/academy/`，由 [AcademyController]（`context.academy`）持有；
-/// 旧交班台的三轮对话与交班条仍保留在各自入口和 `lvyu.shifts.v1`。
+/// 以真实马来西亚州界与六处地理锚点作为底图，十三站仍来自现有 academy
+/// 目录和 AcademyController。地图只把「站点在哪里、属哪条线」画出来：
+/// 课程顺序不画成路线，解锁、星级、到期复习和旧存档全部保持原规则。
+/// 手机竖屏为地图 + 底部站卡，横屏/桌面为地图 + 右侧站卡，并提供等价站表。
 class ShiftDeskPage extends StatefulWidget {
   const ShiftDeskPage({
     super.key,
@@ -46,7 +48,6 @@ class ShiftDeskPage extends StatefulWidget {
     this.onOpenReview,
   });
 
-  /// 可注入的到期题数覆盖（用于预览／测试）。为空时读取 `AcademyController`。
   final int? dueReviewCount;
   final VoidCallback? onOpenReview;
 
@@ -56,14 +57,84 @@ class ShiftDeskPage extends StatefulWidget {
 
 class _ShiftDeskPageState extends State<ShiftDeskPage> {
   String? _selectedNodeId;
+  JourneyGeoCatalog? _catalog;
+  bool _loadFailed = false;
+  int _filter = 0; // 0 全部，1 岗位线，2 地点线
+  bool _showTable = false;
+  bool _inspectorExpanded = false;
+  AyouAssistantController? _assistant;
+  Size _screenSize = Size.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCatalog();
+  }
+
+  Future<void> _loadCatalog() async {
+    try {
+      final JourneyGeoCatalog catalog = await JourneyGeoCatalog.load();
+      if (!mounted) return;
+      setState(() {
+        _catalog = catalog;
+        _loadFailed = false;
+      });
+      _reportDockReserve();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loadFailed = true);
+    }
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_selectedNodeId != null) return;
-    final JourneyNode? recommended = context.academy.recommendedNode;
-    _selectedNodeId =
-        recommended?.id ?? (kJobNodes.isEmpty ? null : kJobNodes.first.id);
+    // 窗口旋转/尺寸改变也会回调这里：始终把最新逻辑尺寸交给浮标避让计算。
+    _screenSize = MediaQuery.sizeOf(context);
+    final AyouAssistantController? next = AyouAssistantScope.read(context);
+    if (!identical(next, _assistant)) {
+      _assistant?.setDockBottomReserve(0);
+      _assistant = next;
+    }
+    if (_selectedNodeId == null) {
+      final JourneyNode? recommended = context.academy.recommendedNode;
+      _selectedNodeId =
+          recommended?.id ?? (kJobNodes.isEmpty ? null : kJobNodes.first.id);
+    }
+    _reportDockReserve();
+  }
+
+  @override
+  void dispose() {
+    _assistant?.setDockBottomReserve(0);
+    super.dispose();
+  }
+
+  /// 手机竖屏的全局阿游浮标停留在底部站卡上方（折叠避让；展开时随卡片上移）。
+  /// 组件同时保留本地 AyouDockLayer 回退，二者使用同一底部安全距离。
+  void _reportDockReserve() {
+    final AyouAssistantController? assistant = _assistant;
+    if (assistant == null) return;
+    final Size screen = _screenSize;
+    final bool narrow = screen.width > 0 && screen.width < 600;
+    double reserve = 0;
+    if (narrow && !_showTable && _catalog != null) {
+      reserve = _inspectorExpanded
+          ? math.min(screen.height * 0.52, 470.0) + 8
+          : math.min(238.0, screen.height * 0.32) + 8;
+    }
+    assistant.setDockBottomReserve(reserve);
+  }
+
+  List<JourneyNode> get _allNodes => <JourneyNode>[
+        ...kJobNodes,
+        ...kPlaceNodes,
+      ];
+
+  List<JourneyNode> _visibleFor(int filter) {
+    if (filter == 1) return kJobNodes;
+    if (filter == 2) return kPlaceNodes;
+    return _allNodes;
   }
 
   JourneyNode get _currentNode {
@@ -75,6 +146,29 @@ class _ShiftDeskPageState extends State<ShiftDeskPage> {
   void _selectNode(JourneyNode node) {
     if (node.id == _selectedNodeId) return;
     setState(() => _selectedNodeId = node.id);
+  }
+
+  void _setFilter(int filter) {
+    if (_filter == filter) return;
+    final List<JourneyNode> visible = _visibleFor(filter);
+    setState(() {
+      _filter = filter;
+      if (!visible.any((JourneyNode n) => n.id == _selectedNodeId)) {
+        final JourneyNode? rec = context.academy.recommendedNode;
+        JourneyNode pick = visible.first;
+        if (rec != null && visible.any((JourneyNode n) => n.id == rec.id)) {
+          pick = rec;
+        } else {
+          for (final JourneyNode n in visible) {
+            if (context.academy.isNodeUnlocked(n)) {
+              pick = n;
+              break;
+            }
+          }
+        }
+        _selectedNodeId = pick.id;
+      }
+    });
   }
 
   L10nText _ayouHint(JourneyNode node, AcademyController academy) {
@@ -100,7 +194,7 @@ class _ShiftDeskPageState extends State<ShiftDeskPage> {
             : 'You have cleared this stop. To earn more stars, notice the step where you lost one last time — compare only with your earlier self.',
         ms: full
             ? 'Anda sudah menamatkan perhentian ini dengan bintang penuh. Cuba laluan satu lagi atau kukuhkan soalan yang tersilap di Stesen Ulangkaji.'
-            : 'Anda sudah menamatkan perhentian ini. Untuk menambah bintang, perhatikan langkah yang menggugurkan bintang sebelum ini — bandingkan dengan diri anda yang dahulu sahaja.',
+            : 'Anda sudah menamatkan perhentian ini. Untuk menambah bintang, perhatikan langkah yang menggugurkan bintang sebelum ini — bandingkan dengan diri anda dahulu sahaja.',
       );
     }
     JourneyStage? next;
@@ -114,7 +208,7 @@ class _ShiftDeskPageState extends State<ShiftDeskPage> {
     return L10nText(
       zh: '这一站下一关是「$stageName」。先看清它问什么，再动手；拿不准时，回到题目里的关键词。',
       en: 'Your next stage here is “$stageName”. Read what it is asking before choosing; when unsure, return to the key words in the prompt.',
-      ms: 'Peringkat seterusnya di sini ialah “$stageName”. Baca soalan dengan teliti sebelum memilih; jika ragu, kembali kepada kata kunci dalam soalan.',
+      ms: 'Peringkat seterusnya di sini ialah “$stageName”. Baca apa yang ditanya dahulu, kemudian pilih; jika ragu, kembali kepada kata kunci.',
     );
   }
 
@@ -123,22 +217,19 @@ class _ShiftDeskPageState extends State<ShiftDeskPage> {
     final AppPalette p = context.palette;
     final AppLanguage lang = context.language;
     final AcademyController academy = context.academy;
-    final Listenable updates =
-        Listenable.merge(<Listenable>[academy, context.shifts]);
-
     return Scaffold(
       backgroundColor: p.canvas,
       body: SafeArea(
         bottom: false,
         child: ListenableBuilder(
-          listenable: updates,
+          listenable: Listenable.merge(<Listenable>[academy, context.shifts]),
           builder: (BuildContext context, Widget? child) {
+            final JourneyGeoCatalog? catalog = _catalog;
             final JourneyNode node = _currentNode;
             final String placeId = bridgePlaceForNode(node);
             final JourneyNode placeNode = bridgePlaceNode(placeId);
-            final List<CultureBridgeCard> bridges =
-                cultureBridgesForPlace(placeId);
-            final CultureBridgeCard bridge = bridges.first;
+            final CultureBridgeCard bridge =
+                cultureBridgesForPlace(placeId).first;
             final int due = widget.dueReviewCount ?? academy.dueReviewCount();
             final academy_ayou.AyouAdvice advice =
                 academy_ayou.ayouAdvice(academy);
@@ -148,160 +239,205 @@ class _ShiftDeskPageState extends State<ShiftDeskPage> {
               en: '${advice.en}\n\n${nodeHint.en}',
               ms: '${advice.ms}\n\n${nodeHint.ms}',
             );
-            // 全局阿游在时，把现场提示交给它（点开浮标即可看到同一段话）；
-            // 没有全局浮层的独立页面仍保留旧的页面内阿游，避免功能回退。
             final assistant = AyouAssistantScope.read(context);
             assistant?.reportPageHint(pageId: 'desk:${node.id}', hint: hint);
 
-            return Stack(
-              children: <Widget>[
-                Column(
+            final List<JourneyNode> visibleNodes = _visibleFor(_filter);
+            final JourneyGeoStation? nodeStation =
+                _catalog?.stationForNode(node.id);
+            final String? geoPlace = _catalog != null && nodeStation != null
+                ? _catalog!.stationPlace(nodeStation, lang)
+                : null;
+            Widget mapPanel() => Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
+                  child: catalog == null
+                      ? Center(
+                          child: Text(
+                            _loadFailed
+                                ? _text(context, '地图资料读取失败', 'Map data could not be loaded', 'Data peta tidak dapat dimuatkan')
+                                : _text(context, '正在展开地图…', 'Unfolding the map…', 'Membuka peta…'),
+                            style: context.tt.bodyMedium?.copyWith(color: p.inkSecondary),
+                          ),
+                        )
+                      : JourneyGeoMap(
+                          key: const ValueKey<String>('desk.geo.map'),
+                          catalog: catalog,
+                          visibleNodes: visibleNodes,
+                          selectedNode: node,
+                          academy: academy,
+                          onSelectNode: _selectNode,
+                        ),
+                );
+            Widget inspector() => _JourneyInspector(
+                  node: node,
+                  academy: academy,
+                  language: lang,
+                  bridge: bridge,
+                  placeNode: placeNode,
+                  due: due,
+                  onCulture: () => _openCultureSheet(context, placeId),
+                  onStart: () => Routes.openJourneyNode(context, node),
+                  onReview: widget.onOpenReview ?? () => Routes.openReview(context),
+                  archiveTotal: context.shifts.totalCompleted,
+                  geoPlace: geoPlace,
+                );
+            Widget tablePanel() => _StationTable(
+                  nodes: visibleNodes,
+                  selectedNode: node,
+                  academy: academy,
+                  dueByNode: _dueByNode(academy),
+                  onSelect: _selectNode,
+                  catalog: catalog,
+                  language: lang,
+                );
+
+            final Widget body = LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) {
+                final double wp = constraints.maxWidth;
+                final double hp = constraints.maxHeight;
+                final bool sideBySide = wp >= 600;
+                final bool wide = wp >= 860;
+                final bool landscape = wp >= 600 && hp < 560;
+                final double inspectorWidth = wide ? 328 : (landscape ? 306 : 300);
+                final double peek = math.min(238.0, hp * 0.32);
+                final double expandedHeight = math.min(hp * 0.52, 470.0);
+                return Column(
                   children: <Widget>[
                     AppTopBar(
-                      eyebrow: _text(context, '南洋通关 · ROUTE MAP',
-                          'NANYANG PASS · ROUTE MAP', 'LALUAN NANYANG · PETA'),
-                      title: _text(context, '双线通关图', 'Dual-track map',
-                          'Peta dua laluan'),
+                      eyebrow: _text(context, '南洋通关 · 地理地图', 'NANYANG PASS · GEOGRAPHIC MAP', 'PETA GEOGRAFI LALUAN'),
+                      title: _text(context, '闯关地图', 'Journey map', 'Peta cabaran'),
                       subtitle: _text(
                         context,
-                        '岗位线八站 × 地点线五城，选一站再逐关练',
-                        '8 job stops × 5 city stops — pick one, then clear its stages',
-                        '8 perhentian kerja × 5 bandar — pilih satu, kemudian selesaikan peringkatnya',
+                        '真实州界与六处锚点 · 十三站各有其地',
+                        'Real state borders and six anchors · thirteen stops in their actual places',
+                        'Sempadan negeri sebenar dan enam sauh · tiga belas perhentian di tempatnya',
                       ),
                       back: true,
                       border: false,
                     ),
+                    _MapToolbar(
+                      filter: _filter,
+                      showTable: _showTable,
+                      onFilter: _setFilter,
+                      onToggleView: () {
+                        setState(() => _showTable = !_showTable);
+                        _reportDockReserve();
+                      },
+                      onLegend: () => _showGeoLegend(context),
+                    ),
                     Expanded(
-                      child: AppScrollView(
-                        maxWidth: 820,
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpace.page,
-                          AppSpace.sm,
-                          AppSpace.page,
-                          108,
-                        ),
-                        children: <Widget>[
-                          _DeskHeading(
-                            onCulture: () =>
-                                _openCultureSheet(context, placeId),
-                          ),
-                          const SizedBox(height: AppSpace.lg),
-                          AppCard(
-                            padding: const EdgeInsets.all(AppSpace.lg),
-                            radius: AppRadius.xl,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: <Widget>[
-                                _LineLabel(
-                                  index: '01',
-                                  title: _text(context, '岗位线', 'Role line',
-                                      'Laluan peranan'),
-                                  hint: _text(
-                                    context,
-                                    '先选一岗，逐关前进',
-                                    'Pick a role and move stop by stop',
-                                    'Pilih peranan, maju stesen demi stesen',
-                                  ),
-                                ),
-                                const SizedBox(height: AppSpace.md),
-                                Wrap(
-                                  spacing: AppSpace.sm,
-                                  runSpacing: AppSpace.sm,
+                      child: _showTable
+                          ? Padding(padding: const EdgeInsets.fromLTRB(12, 2, 12, 8), child: tablePanel())
+                          : sideBySide
+                              ? Row(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: <Widget>[
-                                    for (final JourneyNode item in kJobNodes)
-                                      _JobNodeChip(
-                                        key: ValueKey<String>(
-                                          'desk.job.${item.id.split('.').last}',
-                                        ),
-                                        node: item,
-                                        selected: item.id == node.id,
-                                        unlocked: academy.isNodeUnlocked(item),
-                                        cleared: academy.isNodeCleared(item),
-                                        language: lang,
-                                        onTap: () => _selectNode(item),
+                                    Expanded(child: mapPanel()),
+                                    SizedBox(
+                                      width: inspectorWidth,
+                                      child: _SideInspector(
+                                        key: const ValueKey<String>('desk.inspector.side'),
+                                        child: inspector(),
                                       ),
+                                    ),
+                                    const SizedBox(width: 4),
                                   ],
-                                ),
-                                const SizedBox(height: AppSpace.x2l),
-                                _LineLabel(
-                                  index: '02',
-                                  title: _text(context, '地点线', 'Route line',
-                                      'Laluan lokasi'),
-                                  hint: _text(
-                                    context,
-                                    '也可以从一座城开始',
-                                    'Or start from a city',
-                                    'Atau mula dari sebuah bandar',
-                                  ),
-                                ),
-                                const SizedBox(height: AppSpace.md),
-                                _PlaceRouteRail(
-                                  academy: academy,
-                                  selectedPlaceId:
-                                      node.track == JourneyTrack.place
-                                          ? node.id
-                                          : null,
-                                  language: lang,
-                                  onPick: _selectNode,
-                                ),
-                                const SizedBox(height: AppSpace.lg),
-                                AnimatedSwitcher(
-                                  duration:
-                                      MediaQuery.disableAnimationsOf(context)
+                                )
+                              : Column(
+                                  children: <Widget>[
+                                    Expanded(child: mapPanel()),
+                                    AnimatedContainer(
+                                      key: const ValueKey<String>('desk.inspector.phone'),
+                                      duration: MediaQuery.disableAnimationsOf(context)
                                           ? Duration.zero
                                           : AppMotion.base,
-                                  switchInCurve: AppMotion.enter,
-                                  switchOutCurve: AppMotion.exit,
-                                  child: _JourneyNodeCard(
-                                    key: ValueKey<String>(
-                                        'desk.station.${node.id}'),
-                                    node: node,
-                                    academy: academy,
-                                    language: lang,
-                                    onStart: () =>
-                                        Routes.openJourneyNode(context, node),
-                                  ),
+                                      curve: AppMotion.enter,
+                                      height: _inspectorExpanded ? expandedHeight : peek,
+                                      decoration: BoxDecoration(
+                                        color: p.surface,
+                                        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+                                        border: Border(top: BorderSide(color: p.line, width: AppStroke.hair)),
+                                        boxShadow: AppShadow.of(context, level: 1),
+                                      ),
+                                      child: Column(
+                                        children: <Widget>[
+                                          GestureDetector(
+                                            onVerticalDragEnd: (DragEndDetails d) {
+                                              final double velocity = d.primaryVelocity ?? 0;
+                                              if (velocity < -80) {
+                                                setState(() => _inspectorExpanded = true);
+                                                _reportDockReserve();
+                                              } else if (velocity > 80) {
+                                                setState(() => _inspectorExpanded = false);
+                                                _reportDockReserve();
+                                              }
+                                            },
+                                            child: InkWell(
+                                            key: const ValueKey<String>('desk.inspector.toggle'),
+                                            onTap: () {
+                                              setState(() => _inspectorExpanded = !_inspectorExpanded);
+                                              _reportDockReserve();
+                                            },
+                                            child: SizedBox(
+                                              height: 36,
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: <Widget>[
+                                                  Container(width: 34, height: 4, decoration: BoxDecoration(color: p.line, borderRadius: BorderRadius.circular(4))),
+                                                  const SizedBox(width: 8),
+                                                  Text(
+                                                    _inspectorExpanded
+                                                        ? _text(context, '收起站点详情', 'Collapse stop details', 'Tutup butiran perhentian')
+                                                        : _text(context, '展开站点详情', 'Expand stop details', 'Kembangkan butiran perhentian'),
+                                                    style: context.tt.labelSmall?.copyWith(color: p.inkSecondary, fontWeight: FontWeight.w600),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                          ),
+                                          Expanded(child: inspector()),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: AppSpace.md),
-                                _BridgeHintBar(
-                                  bridge: bridge,
-                                  place: placeNode,
-                                  language: lang,
-                                  onTap: () =>
-                                      _openCultureSheet(context, placeId),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (due > 0) ...<Widget>[
-                            const SizedBox(height: AppSpace.lg),
-                            _ReviewGateCard(
-                              count: due,
-                              onTap: widget.onOpenReview ??
-                                  () => Routes.openReview(context),
-                            ),
-                          ],
-                          const SizedBox(height: AppSpace.lg),
-                          _AcademyProgressLine(academy: academy),
-                          if (context.shifts.totalCompleted > 0) ...<Widget>[
-                            const SizedBox(height: AppSpace.sm),
-                            _ArchiveLine(total: context.shifts.totalCompleted),
-                          ],
-                          const SizedBox(height: AppSpace.xl),
-                          const _HowToLine(),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                              ),
+                    ],
+                  );
+                },
+              );
+            final double screenHeight = MediaQuery.sizeOf(context).height;
+            final bool narrowPortrait = MediaQuery.sizeOf(context).width < 600;
+            final double dockInset = _showTable
+                ? 56
+                : narrowPortrait
+                    ? (_inspectorExpanded
+                            ? math.min(screenHeight * 0.52, 470.0) + 8
+                            : math.min(238.0, screenHeight * 0.32) + 8)
+                    : 8;
+            return Stack(
+              children: <Widget>[
+                body,
                 if (assistant == null)
-                  Positioned.fill(child: AyouDockLayer(hint: hint)),
+                  Positioned.fill(
+                    child: AyouDockLayer(hint: hint, bottomInset: dockInset),
+                  ),
               ],
             );
           },
         ),
       ),
     );
+  }
+
+  Map<String, int> _dueByNode(AcademyController academy) {
+    final Map<String, int> result = <String, int>{};
+    for (final ReviewItem item in academy.dueReviews()) {
+      final String? id = item.sourceNodeId;
+      if (id != null) result[id] = (result[id] ?? 0) + 1;
+    }
+    return result;
   }
 }
 
@@ -317,229 +453,126 @@ Future<void> _openCultureSheet(BuildContext context, String placeId) {
   );
 }
 
-class _DeskHeading extends StatelessWidget {
-  const _DeskHeading({required this.onCulture});
-
-  final VoidCallback onCulture;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                _text(
-                  context,
-                  '南洋中文通关图',
-                  'Nanyang Chinese Pass Map',
-                  'Peta Laluan Bahasa Cina Nanyang',
-                ),
-                style: context.tt.headlineSmall?.copyWith(
-                  color: p.ink,
-                  fontWeight: FontWeight.w600,
-                  height: 1.35,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                _text(
-                  context,
-                  '八岗 · 五城 · 每次专注一站',
-                  '8 roles · 5 cities · one stop at a time',
-                  '8 peranan · 5 bandar · satu perhentian setiap kali',
-                ),
-                style: context.tt.bodySmall?.copyWith(color: p.inkSecondary),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: AppSpace.sm),
-        Semantics(
-          button: true,
-          label: _text(
-              context, '打开文化桥', 'Open Culture Bridge', 'Buka Jambatan Budaya'),
-          child: Material(
-            color: p.accentSoft,
-            shape: const StadiumBorder(),
-            child: InkWell(
-              key: const ValueKey<String>('desk.cultureButton'),
-              customBorder: const StadiumBorder(),
-              onTap: onCulture,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 44),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      // accentSoft 是浅底语义：前景走 ink，暗色主题下
-                      // onAccent（深色字）会与深色 accentSoft 糊在一起。
-                      Icon(Icons.handshake_outlined, size: 17, color: p.ink),
-                      const SizedBox(width: 6),
-                      Text(
-                        _text(context, '文化桥', 'Culture', 'Budaya'),
-                        style: context.tt.labelLarge?.copyWith(
-                          color: p.ink,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+Future<void> _showGeoLegend(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: context.palette.surface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+    ),
+    builder: (BuildContext ctx) => const _GeoLegendSheet(),
+  );
 }
 
-class _LineLabel extends StatelessWidget {
-  const _LineLabel(
-      {required this.index, required this.title, required this.hint});
-
-  final String index;
-  final String title;
-  final String hint;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    return Row(
-      children: <Widget>[
-        Container(
-          width: 26,
-          height: 26,
-          alignment: Alignment.center,
-          decoration:
-              BoxDecoration(color: p.primarySoft, shape: BoxShape.circle),
-          child: Text(
-            index,
-            style: context.tt.labelSmall?.copyWith(
-              color: p.primary,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.3,
-            ),
-          ),
-        ),
-        const SizedBox(width: AppSpace.sm),
-        Text(
-          title,
-          style: context.tt.titleSmall?.copyWith(
-            color: p.ink,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(width: AppSpace.sm),
-        Expanded(
-          child: Text(
-            hint,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.tt.bodySmall?.copyWith(color: p.inkMuted),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _JobNodeChip extends StatelessWidget {
-  const _JobNodeChip({
-    super.key,
-    required this.node,
-    required this.selected,
-    required this.unlocked,
-    required this.cleared,
-    required this.language,
-    required this.onTap,
+class _MapToolbar extends StatelessWidget {
+  const _MapToolbar({
+    required this.filter,
+    required this.showTable,
+    required this.onFilter,
+    required this.onToggleView,
+    required this.onLegend,
   });
 
-  final JourneyNode node;
+  final int filter;
+  final bool showTable;
+  final void Function(int) onFilter;
+  final VoidCallback onToggleView;
+  final VoidCallback onLegend;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 52,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(8, 3, 8, 5),
+        children: <Widget>[
+          _ToolPill(
+            key: const ValueKey<String>('desk.filter.all'),
+            label: _text(context, '全部', 'All', 'Semua'),
+            icon: Icons.layers_outlined,
+            selected: filter == 0,
+            onTap: () => onFilter(0),
+          ),
+          const SizedBox(width: 4),
+          _ToolPill(
+            key: const ValueKey<String>('desk.filter.job'),
+            label: _text(context, '岗位线', 'Role line', 'Laluan peranan'),
+            icon: Icons.badge_outlined,
+            selected: filter == 1,
+            onTap: () => onFilter(1),
+          ),
+          const SizedBox(width: 4),
+          _ToolPill(
+            key: const ValueKey<String>('desk.filter.place'),
+            label: _text(context, '地点线', 'Place line', 'Laluan lokasi'),
+            icon: Icons.place_outlined,
+            selected: filter == 2,
+            onTap: () => onFilter(2),
+          ),
+          const SizedBox(width: 6),
+          _ToolPill(
+            key: const ValueKey<String>('desk.view.toggle'),
+            label: showTable
+                ? _text(context, '地图', 'Map', 'Peta')
+                : _text(context, '站表', 'Stop list', 'Senarai perhentian'),
+            icon: showTable ? Icons.map_outlined : Icons.format_list_bulleted_rounded,
+            selected: false,
+            onTap: onToggleView,
+          ),
+          const SizedBox(width: 4),
+          _ToolPill(
+            key: const ValueKey<String>('desk.legend.open'),
+            label: _text(context, '图例', 'Legend', 'Petunjuk'),
+            icon: Icons.info_outline_rounded,
+            selected: false,
+            onTap: onLegend,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ToolPill extends StatelessWidget {
+  const _ToolPill({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+  final String label;
+  final IconData icon;
   final bool selected;
-  final bool unlocked;
-  final bool cleared;
-  final AppLanguage language;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    final Color fg =
-        selected ? p.onPrimary : (unlocked ? p.inkSecondary : p.inkMuted);
-    Widget? marker;
-    if (cleared) {
-      marker = Icon(
-        Icons.check_circle_rounded,
-        size: 14,
-        color: selected ? p.onPrimary : p.success,
-      );
-    } else if (!unlocked) {
-      marker = Icon(
-        Icons.lock_outline_rounded,
-        size: 13,
-        color: selected ? p.onPrimary : p.inkMuted,
-      );
-    } else {
-      marker = Container(
-        width: 6,
-        height: 6,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: selected ? p.onPrimary : p.success,
-        ),
-      );
-    }
     return Semantics(
       button: true,
       selected: selected,
-      label: node.title,
+      label: label,
       child: Material(
-        color: selected ? p.primary : p.surface,
+        color: selected ? p.primarySoft : p.surface,
         shape: StadiumBorder(
-          side: BorderSide(
-            color: selected ? p.primary : p.line,
-            width: AppStroke.hair,
-          ),
+          side: BorderSide(color: selected ? p.primary : p.line, width: AppStroke.hair),
         ),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
+            constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpace.md, vertical: AppSpace.sm),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Icon(
-                    _roleIcon(node.iconKey),
-                    size: 17,
-                    color: selected
-                        ? p.onPrimary
-                        : (unlocked ? p.inkSecondary : p.inkMuted),
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      node.title,
-                      style: context.tt.labelLarge?.copyWith(
-                        color: fg,
-                        fontWeight:
-                            selected ? FontWeight.w600 : FontWeight.w500,
-                        height: 1.25,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  marker,
+                  Icon(icon, size: 15, color: selected ? p.primary : p.inkSecondary),
+                  const SizedBox(width: 4),
+                  Text(label, style: context.tt.labelMedium?.copyWith(color: p.ink, fontWeight: selected ? FontWeight.w700 : FontWeight.w600, fontSize: 12)),
                 ],
               ),
             ),
@@ -550,244 +583,291 @@ class _JobNodeChip extends StatelessWidget {
   }
 }
 
-class _PlaceRouteRail extends StatelessWidget {
-  const _PlaceRouteRail({
-    required this.academy,
-    required this.selectedPlaceId,
-    required this.language,
-    required this.onPick,
-  });
-
-  final AcademyController academy;
-  final String? selectedPlaceId;
-  final AppLanguage language;
-  final ValueChanged<JourneyNode> onPick;
+class _SideInspector extends StatelessWidget {
+  const _SideInspector({super.key, required this.child});
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    final int selectedIndex = kPlaceNodes
-        .indexWhere((JourneyNode place) => place.id == selectedPlaceId);
-    return SizedBox(
-      height: 88,
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) {
-          const double nodeSize = 36;
-          final double step = constraints.maxWidth / kPlaceNodes.length;
-          final List<Offset> points = <Offset>[
-            for (int i = 0; i < kPlaceNodes.length; i++)
-              Offset(step * (i + 0.5), nodeSize / 2),
-          ];
-          return Stack(
+    return Container(
+      margin: const EdgeInsets.only(right: 8, bottom: 8, top: 2),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: p.lineSoft, width: AppStroke.hair),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    );
+  }
+}
+
+class _JourneyInspector extends StatelessWidget {
+  const _JourneyInspector({
+    required this.node,
+    required this.academy,
+    required this.language,
+    required this.bridge,
+    required this.placeNode,
+    required this.due,
+    required this.onCulture,
+    required this.onStart,
+    required this.onReview,
+    required this.archiveTotal,
+    this.geoPlace,
+  });
+
+  final JourneyNode node;
+  final AcademyController academy;
+  final AppLanguage language;
+  final CultureBridgeCard bridge;
+  final JourneyNode placeNode;
+  final int due;
+  final VoidCallback onCulture;
+  final VoidCallback onStart;
+  final VoidCallback onReview;
+  final int archiveTotal;
+  final String? geoPlace;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return SingleChildScrollView(
+      key: const ValueKey<String>('desk.inspector.scroll'),
+      padding: const EdgeInsets.fromLTRB(12, 2, 12, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
             children: <Widget>[
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                height: nodeSize,
-                child: CustomPaint(
-                  painter: _RouteLinePainter(
-                    points: points,
-                    selectedIndex: selectedIndex,
-                    base: p.line,
-                    active: p.primary,
-                  ),
+              Expanded(
+                child: Text(
+                  _text(context, '站点详情', 'Stop details', 'Butiran perhentian'),
+                  style: context.tt.titleMedium?.copyWith(color: p.ink, fontWeight: FontWeight.w700),
                 ),
               ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  for (int i = 0; i < kPlaceNodes.length; i++)
-                    Expanded(
-                      child: _PlaceStop(
-                        place: kPlaceNodes[i],
-                        index: i,
-                        selected: i == selectedIndex,
-                        unlocked: academy.isNodeUnlocked(kPlaceNodes[i]),
-                        cleared: academy.isNodeCleared(kPlaceNodes[i]),
-                        onTap: () => onPick(kPlaceNodes[i]),
+              Semantics(
+                button: true,
+                label: _text(context, '打开文化桥', 'Open Culture Bridge', 'Buka Jambatan Budaya'),
+                child: Material(
+                  color: p.accentSoft,
+                  shape: const StadiumBorder(),
+                  child: InkWell(
+                    key: const ValueKey<String>('desk.cultureButton'),
+                    customBorder: const StadiumBorder(),
+                    onTap: onCulture,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Icon(Icons.handshake_outlined, size: 17, color: p.ink),
+                            const SizedBox(width: 5),
+                            Text(_text(context, '文化桥', 'Culture', 'Budaya'), style: context.tt.labelMedium?.copyWith(color: p.ink, fontWeight: FontWeight.w700)),
+                          ],
+                        ),
                       ),
                     ),
-                ],
+                  ),
+                ),
               ),
             ],
-          );
-        },
+          ),
+          const SizedBox(height: 8),
+          _JourneyNodeCard(
+            key: ValueKey<String>('desk.station.${node.id}'),
+            node: node,
+            academy: academy,
+            language: language,
+            onStart: onStart,
+            geoPlace: geoPlace,
+          ),
+          const SizedBox(height: 10),
+          _AcademyProgressLine(academy: academy),
+          const SizedBox(height: 6),
+          _ArchiveLine(total: archiveTotal),
+          if (due > 0) ...<Widget>[
+            const SizedBox(height: AppSpace.md),
+            _ReviewGateCard(count: due, onTap: onReview),
+          ],
+          const SizedBox(height: AppSpace.md),
+          _BridgeHintBar(
+            bridge: bridge,
+            place: placeNode,
+            language: language,
+            onTap: onCulture,
+          ),
+          const SizedBox(height: AppSpace.sm),
+          Text(
+            _text(
+              context,
+              '地图只展示真实方位与学习站归属；课程顺序不是行程，不提供里程或车程。重排地图不清空关卡进度，记录只保存在本机。',
+              'The map shows real bearings and where each learning stop belongs; course order is not a route, and no distance or travel time is implied. Progress stays on this device.',
+              'Peta menunjukkan arah sebenar dan tempat setiap perhentian; urutan kursus bukan laluan dan tiada jarak atau masa perjalanan. Kemajuan kekal pada peranti ini.',
+            ),
+            style: context.tt.bodySmall?.copyWith(color: p.inkSecondary, height: 1.5),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _PlaceStop extends StatelessWidget {
-  const _PlaceStop({
-    required this.place,
-    required this.index,
-    required this.selected,
-    required this.unlocked,
-    required this.cleared,
-    required this.onTap,
+class _StationTable extends StatelessWidget {
+  const _StationTable({
+    required this.nodes,
+    required this.selectedNode,
+    required this.academy,
+    required this.dueByNode,
+    required this.onSelect,
+    required this.catalog,
+    required this.language,
   });
-
-  final JourneyNode place;
-  final int index;
-  final bool selected;
-  final bool unlocked;
-  final bool cleared;
-  final VoidCallback onTap;
+  final List<JourneyNode> nodes;
+  final JourneyNode selectedNode;
+  final AcademyController academy;
+  final Map<String, int> dueByNode;
+  final void Function(JourneyNode) onSelect;
+  final JourneyGeoCatalog? catalog;
+  final AppLanguage language;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    Color fill;
-    Color border;
-    Color foreground;
-    if (selected) {
-      fill = p.primary;
-      border = p.primary;
-      foreground = p.onPrimary;
-    } else if (cleared) {
-      fill = p.surface;
-      border = p.success;
-      foreground = p.success;
-    } else if (unlocked) {
-      fill = p.surface;
-      border = p.primary;
-      foreground = p.primary;
-    } else {
-      fill = p.surfaceMuted;
-      border = p.line;
-      foreground = p.inkMuted;
-    }
-    final Widget glyph;
-    if (!unlocked && !selected) {
-      glyph = Icon(Icons.lock_outline_rounded, size: 14, color: foreground);
-    } else if (cleared && !selected) {
-      glyph = Icon(Icons.check_rounded, size: 19, color: foreground);
-    } else {
-      glyph = Text(
-        '${index + 1}',
-        style: context.tt.labelLarge?.copyWith(
-          color: foreground,
-          fontWeight: FontWeight.w700,
-          height: 1.0,
-        ),
-      );
-    }
-    final Color labelColor = selected
-        ? p.primary
-        : cleared
-            ? p.ink
-            : unlocked
-                ? p.inkSecondary
-                : p.inkMuted;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: place.title,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          key: ValueKey<String>('desk.place.${place.id.split('.').last}'),
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 0, bottom: AppSpace.sm),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                AnimatedContainer(
-                  duration: AppMotion.fast,
-                  curve: AppMotion.enter,
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: fill,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: border,
-                      width: selected || (unlocked && !cleared)
-                          ? AppStroke.thick
-                          : AppStroke.hair,
-                    ),
-                    boxShadow:
-                        selected ? AppShadow.of(context, level: 1) : null,
-                  ),
-                  child: glyph,
-                ),
-                const SizedBox(height: 6),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: Text(
-                    place.title,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.tt.labelMedium?.copyWith(
-                      color: labelColor,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      height: 1.3,
-                    ),
-                  ),
-                ),
-              ],
+    return SingleChildScrollView(
+      key: const ValueKey<String>('desk.stationTable'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (final JourneyTrack track in JourneyTrack.values) ...<Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 10, 4, 5),
+              child: Text(
+                track == JourneyTrack.job
+                    ? _text(context, '岗位线 · 八站', 'Role line · 8 stops', 'Laluan peranan · 8 perhentian')
+                    : _text(context, '地点线 · 五站', 'Place line · 5 stops', 'Laluan lokasi · 5 perhentian'),
+                style: context.tt.titleSmall?.copyWith(color: p.ink, fontWeight: FontWeight.w700),
+              ),
             ),
-          ),
-        ),
+            for (final JourneyNode node in nodes.where((JourneyNode n) => n.track == track))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Material(
+                  color: node.id == selectedNode.id ? p.primarySoft : p.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  child: InkWell(
+                    key: ValueKey<String>('desk.table.${node.id}'),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    onTap: () => onSelect(node),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        child: Row(
+                          children: <Widget>[
+                            Icon(
+                              track == JourneyTrack.job ? Icons.style_outlined : Icons.place_outlined,
+                              size: 19,
+                              color: track == JourneyTrack.job ? p.primary : p.clay,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(node.title, style: context.tt.titleSmall?.copyWith(color: p.ink, fontWeight: FontWeight.w700)),
+                                  Text(
+                                    '${(catalog != null && catalog!.stationForNode(node.id) != null ? catalog!.stationPlace(catalog!.stationForNode(node.id)!, language) : node.place)} · ${node.role}',
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: context.tt.bodySmall?.copyWith(color: p.inkSecondary),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if ((dueByNode[node.id] ?? 0) > 0)
+                              AppTag(
+                                label: '${dueByNode[node.id]} ${_text(context, '题到期', 'due', 'tertunggak')}',
+                                tone: AppTagTone.clay,
+                                icon: Icons.schedule_rounded,
+                                dense: true,
+                              ),
+                            const SizedBox(width: 6),
+                            Icon(
+                              academy.isNodeCleared(node)
+                                  ? Icons.check_circle_outline_rounded
+                                  : !academy.isNodeUnlocked(node)
+                                      ? Icons.lock_outline_rounded
+                                      : Icons.play_circle_outline_rounded,
+                              size: 21,
+                              color: academy.isNodeCleared(node)
+                                  ? p.success
+                                  : academy.isNodeUnlocked(node)
+                                      ? p.primary
+                                      : p.inkMuted,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ],
       ),
     );
   }
 }
 
-class _RouteLinePainter extends CustomPainter {
-  const _RouteLinePainter({
-    required this.points,
-    required this.selectedIndex,
-    required this.base,
-    required this.active,
-  });
-
-  final List<Offset> points;
-  final int selectedIndex;
-  final Color base;
-  final Color active;
+class _GeoLegendSheet extends StatelessWidget {
+  const _GeoLegendSheet();
 
   @override
-  void paint(Canvas canvas, Size size) {
-    if (points.length < 2) return;
-    final double y = points.first.dy;
-    final Paint basePaint = Paint()
-      ..color = base
-      ..strokeWidth = AppStroke.thick
-      ..strokeCap = StrokeCap.round;
-    const double dash = 4;
-    const double gap = 6;
-    double x = points.first.dx;
-    final double end = points.last.dx;
-    while (x < end) {
-      canvas.drawLine(
-          Offset(x, y), Offset(math.min(x + dash, end), y), basePaint);
-      x += dash + gap;
-    }
-    if (selectedIndex > 0) {
-      final double activeEnd = points[selectedIndex].dx;
-      canvas.drawLine(
-        Offset(points.first.dx, y),
-        Offset(activeEnd, y),
-        Paint()
-          ..color = active
-          ..strokeWidth = AppStroke.thick
-          ..strokeCap = StrokeCap.round,
-      );
-    }
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    Widget row(IconData icon, String text) => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(
+            children: <Widget>[
+              Icon(icon, size: 18, color: p.primary),
+              const SizedBox(width: 8),
+              Expanded(child: Text(text, style: context.tt.bodySmall?.copyWith(color: p.ink, height: 1.5))),
+            ],
+          ),
+        );
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(18, 14, 18, 22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(_text(context, '地图图例与数据说明', 'Map legend and data notes', 'Petunjuk peta dan nota data'), style: context.tt.titleMedium?.copyWith(color: p.ink, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            row(Icons.lock_outline_rounded, _text(context, '待解锁：可点看要求与先修站；不会锁住预览', 'Locked: tap to preview goals and prerequisites', 'Belum dibuka: ketik untuk pratonton syarat')),
+            row(Icons.play_arrow_rounded, _text(context, '可开始：已解锁、尚未获得星；方票券为岗位线、圆章为地点线', 'Ready: unlocked with no stars yet; rounded tickets are role stops, circles are place stops', 'Sedia dimulakan: sudah dibuka, belum ada bintang')),
+            row(Icons.hourglass_bottom_rounded, _text(context, '进行中：已获得部分阶段星，仍未清完核心阶段', 'In progress: some stage stars earned, core stages not all cleared yet', 'Sedang berjalan: sebahagian bintang sudah diperoleh')),
+            row(Icons.check_rounded, _text(context, '已通关：所有核心阶段至少一星；加练不挡解锁', 'Cleared: every core stage has at least one star; extras never gate unlocking', 'Selesai: setiap peringkat teras mendapat sekurang-kurangnya satu bintang')),
+            row(Icons.schedule_rounded, _text(context, '到期复习：独立叠加徽标，不替换基础状态', 'Due reviews: an overlay badge that never replaces the base status', 'Ulang kaji tertunggak: lencana tambahan berasingan')),
+            const Divider(height: 22),
+            Text(
+              _text(
+                context,
+                '位置来自离线地理参考：Natural Earth 1:10m（公有领域）的马来西亚一级行政边界、城市点与 KLIA 机场点。底图北向上，同城多站围绕真实锚点展开只表示归属，不是具体地址。课程顺序不是路线，不提供里程、车程或航班时间。已校正：吉隆坡联邦直辖区不属雪兰莪；KLIA 位于雪兰莪州雪邦。',
+                'Positions use an offline geographic reference derived from Natural Earth 1:10m public-domain data: Malaysia admin-1 boundaries, populated places and the KLIA airport point. North is up. Same-city stops fan out around the true anchor to show membership only, not exact addresses. Course order is not a travel route; no distance, driving time or flight duration is implied. Corrections: Kuala Lumpur is its own Federal Territory, not part of Selangor; KLIA sits in Sepang, Selangor.',
+                'Kedudukan menggunakan rujukan geografi luar talian daripada data domain awam Natural Earth 1:10m: sempadan pentadbiran Malaysia, tempat berpenduduk dan titik lapangan terbang KLIA. Utara di atas. Perhentian sebawang dipaparkan keliling sauh sebenar untuk menunjukkan keahlian sahaja, bukan alamat tepat. Urutan kursus bukan laluan perjalanan; tiada jarak, masa memandu atau penerbangan dimaksudkan. Pembetulan: Kuala Lumpur ialah Wilayah Persekutuan tersendiri; KLIA di Sepang, Selangor.',
+              ),
+              style: context.tt.bodySmall?.copyWith(color: p.inkSecondary, height: 1.55),
+            ),
+          ],
+        ),
+      ),
+    );
   }
-
-  @override
-  bool shouldRepaint(covariant _RouteLinePainter old) =>
-      old.selectedIndex != selectedIndex ||
-      old.base != base ||
-      old.active != active ||
-      old.points != points;
 }
 
 class _JourneyNodeCard extends StatelessWidget {
@@ -797,12 +877,14 @@ class _JourneyNodeCard extends StatelessWidget {
     required this.academy,
     required this.language,
     required this.onStart,
+    this.geoPlace,
   });
 
   final JourneyNode node;
   final AcademyController academy;
   final AppLanguage language;
   final VoidCallback onStart;
+  final String? geoPlace;
 
   @override
   Widget build(BuildContext context) {
@@ -930,7 +1012,7 @@ class _JourneyNodeCard extends StatelessWidget {
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
-                  '${node.place} · ${node.role}',
+                  '${geoPlace ?? node.place} · ${node.role}',
                   style: context.tt.bodySmall
                       ?.copyWith(color: p.inkSecondary, height: 1.5),
                 ),
@@ -1307,39 +1389,6 @@ class _ArchiveLine extends StatelessWidget {
   }
 }
 
-class _HowToLine extends StatelessWidget {
-  const _HowToLine();
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Icon(Icons.touch_app_outlined, size: 16, color: p.inkMuted),
-        ),
-        const SizedBox(width: AppSpace.sm),
-        Flexible(
-          child: Text(
-            _text(
-              context,
-              '卡住了？点开阿游，随时问一句。',
-              'Stuck? Tap Ayou for a hint.',
-              'Terhenti? Ketik Ayou untuk petunjuk.',
-            ),
-            textAlign: TextAlign.center,
-            style: context.tt.bodySmall
-                ?.copyWith(color: p.inkSecondary, height: 1.5),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class _CultureBridgeSheet extends StatelessWidget {
   const _CultureBridgeSheet({required this.placeId});
 
@@ -1543,29 +1592,6 @@ class _CultureBridgeSheet extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-IconData _roleIcon(String key) {
-  switch (key) {
-    case 'flight':
-      return Icons.flight_land_rounded;
-    case 'hotel':
-      return Icons.hotel_outlined;
-    case 'dining':
-      return Icons.ramen_dining_outlined;
-    case 'guide':
-      return Icons.tour_outlined;
-    case 'shopping':
-      return Icons.shopping_bag_outlined;
-    case 'transport':
-      return Icons.directions_transit_outlined;
-    case 'complaint':
-      return Icons.support_agent_outlined;
-    case 'emergency':
-      return Icons.health_and_safety_outlined;
-    default:
-      return Icons.badge_outlined;
   }
 }
 

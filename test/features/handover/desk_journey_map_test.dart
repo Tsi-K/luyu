@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,10 +71,10 @@ Future<void> _openDesk(
   expect(find.byType(ShiftDeskPage), findsOneWidget);
 }
 
-Finder _deskScroll() => find
-    .descendant(
-        of: find.byType(ShiftDeskPage), matching: find.byType(Scrollable))
-    .first;
+Finder _deskScroll() => find.descendant(
+    of: find.byKey(const ValueKey<String>('desk.inspector.scroll')),
+    matching: find.byType(Scrollable),
+  ).first;
 
 Future<void> _reveal(WidgetTester tester, Finder target,
     {bool up = false}) async {
@@ -135,25 +136,50 @@ void main() {
     });
   });
 
-  testWidgets('双线地图：岗位线八站与地点线五城同图，锁定站可看目标但不能开跑', (
+  testWidgets('地理闯关地图：真实锚点可下钻，十三站仍保留原解锁与预览规则', (
     WidgetTester tester,
   ) async {
-    await _openDesk(tester);
+    await _openDesk(tester, size: const Size(390, 844));
 
-    // 首访默认推荐岗位线第一站「机场接机」，唯一主按钮开启闯关。
+    // 西马区域视图只显示真实锚点；雪隆两处紧邻锚点先合并为入口，不是虚构地点。
+    expect(find.byKey(const ValueKey<String>('desk.geo.map')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('desk.anchor.cluster.klang')),
+        findsOneWidget);
+    // 全局阿游浮标停在底部站卡上方，不遮挡站名与状态。
+    final Rect inspectorRect =
+        tester.getRect(find.byKey(const ValueKey<String>('desk.inspector.phone')));
+    final Rect dockRect = tester.getRect(find.byKey(const ValueKey<String>('ayou.dock')));
+    expect(dockRect.bottom, lessThanOrEqualTo(inspectorRect.top - 4));
     final Finder first = find.byKey(
       const ValueKey<String>('desk.station.job.pickup'),
     );
     expect(first, findsOneWidget);
     expect(find.text('机场接机'), findsWidgets);
+    await _reveal(tester, find.byKey(const ValueKey<String>('shift.deskStart')));
     expect(
         find.byKey(const ValueKey<String>('shift.deskStart')), findsOneWidget);
     expect(find.text('可开始'), findsOneWidget);
 
-    // 同线的第二站处于未解锁态：可以选中读目标和先修条件，但不出现开跑按钮。
+    // 点雪隆入口拆为 KLIA 与吉隆坡两个真实锚点，再下钻到机场站。
+    await tester.tap(find.byKey(const ValueKey<String>('desk.anchor.cluster.klang')), kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('desk.anchor.anchor.klia')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('desk.anchor.anchor.kl')),
+        findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('desk.anchor.anchor.klia')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('desk.job.pickup')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // 回到西马区域，点乔治市/槟城锚点，同城展开三个真实归属站。
+    await tester.tap(find.byKey(const ValueKey<String>('desk.region.west')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('desk.anchor.anchor.penang')));
+    await tester.pumpAndSettle();
     final Finder second =
         find.byKey(const ValueKey<String>('desk.job.checkin'));
-    await _reveal(tester, second, up: true);
+    expect(second, findsOneWidget);
     await tester.tap(second);
     await tester.pumpAndSettle();
     expect(
@@ -164,9 +190,15 @@ void main() {
     expect(find.textContaining('先通过「机场接机」'), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('shift.deskStart')), findsNothing);
 
-    // 地点线是独立的一条线：吉隆坡首站可开始。
+    // 地点线与岗位线平行：吉隆坡首站可开始，可回到区域后下钻。
+    await tester.tap(find.byKey(const ValueKey<String>('desk.region.west')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('desk.anchor.cluster.klang')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('desk.anchor.anchor.kl')));
+    await tester.pumpAndSettle();
     final Finder kl = find.byKey(const ValueKey<String>('desk.place.kl'));
-    await _reveal(tester, kl, up: true);
+    expect(kl, findsOneWidget);
     await tester.tap(kl);
     await tester.pumpAndSettle();
     expect(
@@ -174,10 +206,15 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('吉隆坡'), findsWidgets);
+    await _reveal(tester, find.byKey(const ValueKey<String>('shift.deskStart')));
     expect(
         find.byKey(const ValueKey<String>('shift.deskStart')), findsOneWidget);
 
-    // 切换到槟城：能看 B1/A2 目标与阶段预告，但先要过吉隆坡。
+    // 回到西马区域，下钻槟城锚点；地点站与岗位站同属乔治市，未解锁仍可看先修。
+    await tester.tap(find.byKey(const ValueKey<String>('desk.region.west')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('desk.anchor.anchor.penang')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('desk.place.penang')));
     await tester.pumpAndSettle();
     expect(
@@ -188,7 +225,6 @@ void main() {
     expect(find.byKey(const ValueKey<String>('shift.deskStart')), findsNothing);
     expect(tester.takeException(), isNull);
   });
-
   testWidgets('主按钮把当前站点交给 JourneyNodePage 的六阶段路线', (
     WidgetTester tester,
   ) async {
@@ -204,13 +240,12 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('存档里的星级、解锁与到期错题会直接改变值班图状态', (
+  testWidgets('存档星级、解锁与到期错题实时改变地理地图与站卡状态', (
     WidgetTester tester,
   ) async {
     final JourneyNode pickup = kJobNodes.first;
     final List<int> starPattern = <int>[3, 2, 2, 1, 1, 1];
     final Map<String, int> stageStars = <String, int>{
-      // 存档只点亮六个核心步；0.9.3 的两步加练不参与清关闸门。
       for (int i = 0; i < starPattern.length; i++)
         pickup.stages[i].id: starPattern[i],
     };
@@ -244,8 +279,6 @@ void main() {
       tester,
       more: <String, Object>{'lvyu.academy.v1': academy},
     );
-
-    // 上一关通关后推荐下一站「酒店入住」，默认卡随之更新。
     expect(
       find.byKey(const ValueKey<String>('desk.station.job.checkin')),
       findsOneWidget,
@@ -256,16 +289,20 @@ void main() {
     expect(progress, findsOneWidget);
     expect(find.textContaining('累计 10 星'), findsOneWidget);
 
-    // 回看已通关的机场接机：核心六步 18 星加两步加练共 24 星；10/24 星。
+    // 机场接机已通关；其真实锚点 KLIA 同城展开后出现独立站徽章，可回看星级。
+    await tester.tap(find.byKey(const ValueKey<String>('desk.anchor.cluster.klang')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('desk.anchor.anchor.klia')));
+    await tester.pumpAndSettle();
     final Finder pickupChip =
         find.byKey(const ValueKey<String>('desk.job.pickup'));
-    await _reveal(tester, pickupChip, up: true);
+    expect(pickupChip, findsOneWidget);
     await tester.tap(pickupChip);
     await tester.pumpAndSettle();
     expect(find.textContaining('已通关 · 10/24 星'), findsOneWidget);
     expect(find.text('再练一次，刷新星级'), findsOneWidget);
 
-    // 到期的错题出现为一张独立回炉入口，点进去是统一的 ReviewPage。
+    // 到期错题是独立叠加：站卡仍可复习，地图徽章显示到期数。
     final Finder reviewCard =
         find.byKey(const ValueKey<String>('desk.reviewCard'));
     await _reveal(tester, reviewCard);
@@ -303,7 +340,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey<String>('culture.sheet')), findsNothing);
 
-    // 选中槟城（未解锁也可预览）：过桥一句换成当地最相关的餐桌忌口。
+    // 回到西马区域，下钻槟城并选中地点站（未解锁也可预览）：过桥一句换成当地最相关的餐桌忌口。
+    await tester.tap(find.byKey(const ValueKey<String>('desk.region.west')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('desk.anchor.anchor.penang')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('desk.place.penang')));
     await tester.pumpAndSettle();
     expect(find.textContaining('过桥一句 · 清真、素食与忌口'), findsOneWidget);

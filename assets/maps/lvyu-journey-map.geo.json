@@ -1,0 +1,762 @@
+{
+  "schemaVersion": 1,
+  "id": "lvyu.geographic-journey-map",
+  "checkedAt": "2026-12-24",
+  "title": "旅语地理闯关地图 · 离线地理参考",
+  "scope": "唯一事实来源仍是 lib/features/academy 的 13 个 JourneyNode 与 lvyu.academy.v1 学习进度；本文件只提供地图层的地理锚点、显示标签与制图约束，不保存或重写学习进度。",
+  "schematicLevel": "城市/机场/首府锚点级示意。全国与同城展开层均不表达街道、建筑、景点内部位置、旅行耗时或距离；同城多站以真实锚点做环形展开，环形偏移不是地理坐标。",
+  "coordinateReference": "WGS84 经纬度（Natural Earth 提供的十进制度）；来源为 Natural Earth，不是 GPS 实时定位或官方地籍测量。",
+  "projection": {
+    "type": "equirectangular",
+    "standardParallel": 4.0,
+    "lonMin": 99.0,
+    "lonMax": 119.8,
+    "latMin": 0.5,
+    "latMax": 7.7
+  },
+  "world": {
+    "width": 1200.0,
+    "height": 416.3989
+  },
+  "sources": [
+    {
+      "id": "ne_admin1",
+      "name": "Natural Earth 1:10m Admin 1 – States, Provinces",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_1_states_provinces.geojson",
+      "license": "Public domain",
+      "licenseUrl": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/LICENSE.md",
+      "retrieved": "2026-12-24",
+      "usedFor": "16 个一级行政区边界与类型（13 州 + 3 联邦直辖区）",
+      "commit": "117488dc884bad03366ff727eca013e434615127"
+    },
+    {
+      "id": "ne_places",
+      "name": "Natural Earth 1:10m Populated Places (simple)",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_populated_places_simple.geojson",
+      "license": "Public domain",
+      "licenseUrl": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/LICENSE.md",
+      "retrieved": "2026-12-24",
+      "usedFor": "吉隆坡、乔治市、马六甲市、亚庇、古晋的城市标注点经纬度",
+      "commit": "789c9904087846cc3361302857aa2e76b0ae71ff"
+    },
+    {
+      "id": "ne_airports",
+      "name": "Natural Earth 1:10m Airports",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_airports.geojson",
+      "license": "Public domain",
+      "licenseUrl": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/LICENSE.md",
+      "retrieved": "2026-12-24",
+      "usedFor": "吉隆坡国际机场（KUL / WMKK）航站楼中点参考坐标",
+      "commit": "ace5fed0eaf3c6c03c951e75b439ba8fffbc218e"
+    },
+    {
+      "id": "ma-airports",
+      "name": "Malaysia Airports – Contact Us (KLIA, Sepang, Selangor)",
+      "url": "https://corporate.malaysiaairports.com.my/en/contact-us/corporate",
+      "accessed": "2026-12-24",
+      "usedFor": "核对 KLIA 位于雪兰莪州雪邦"
+    },
+    {
+      "id": "mypenang",
+      "name": "Penang State Government – Penang Map / Overview of Penang",
+      "url": "https://mypenang.gov.my/abt_png.php?id=OXJZRVB6WFVOWWZiS2NlK3BWdERmUT09",
+      "accessed": "2026-12-24",
+      "usedFor": "核对槟城州由槟岛与威省组成、乔治市为首府"
+    }
+  ],
+  "facts": [
+    {
+      "id": "fact.administrative",
+      "zh": "马来西亚有 13 个州和 3 个联邦直辖区（吉隆坡、布城、纳闽）。地图按真实行政界线填色，不把联邦直辖区画成州的一部分。"
+    },
+    {
+      "id": "fact.west_east",
+      "zh": "西马在马来半岛，东马（沙巴、砂拉越、纳闽）在婆罗洲；两大部分隔南中国海相望，没有陆路相连。"
+    },
+    {
+      "id": "fact.borneo",
+      "zh": "沙巴与砂拉越同在婆罗洲北部，两州陆上相邻；砂拉越也与文莱、印度尼西亚的加里曼丹接壤。"
+    },
+    {
+      "id": "fact.klia",
+      "zh": "吉隆坡国际机场位于雪兰莪州雪邦，不在吉隆坡联邦直辖区；「吉隆坡」出现在机场名称中不等于行政归属。"
+    },
+    {
+      "id": "fact.kl",
+      "zh": "吉隆坡是联邦直辖区和马来西亚首都，被雪兰莪州包围，行政上不隶属雪兰莪。"
+    }
+  ],
+  "geographicContext": {
+    "landNeighboursOfMalaysia": [
+      "Thailand",
+      "Indonesia",
+      "Brunei"
+    ],
+    "waterLabels": [
+      {
+        "id": "label.malacca_strait",
+        "zh": "马六甲海峡",
+        "en": "Strait of Malacca",
+        "ms": "Selat Melaka",
+        "labelLon": 99.7,
+        "labelLat": 3.25,
+        "labelWorld": [
+          40.38,
+          257.36
+        ],
+        "rotationDeg": 58,
+        "placementNote": "在马来半岛西侧海域；旋转沿海峡西北—东南走向。"
+      },
+      {
+        "id": "label.south_china_sea",
+        "zh": "南中国海",
+        "en": "South China Sea",
+        "ms": "Laut China Selatan",
+        "labelLon": 107.6,
+        "labelLat": 4.55,
+        "labelWorld": [
+          496.15,
+          182.17
+        ],
+        "rotationDeg": 0,
+        "placementNote": "在马来半岛与婆罗洲之间的海域留白中心，不压住沙巴或砂拉越轮廓。"
+      }
+    ],
+    "groupLabels": [
+      {
+        "id": "label.west_malaysia",
+        "zh": "西马 · 马来半岛",
+        "en": "Peninsular Malaysia (West Malaysia)",
+        "ms": "Semenanjung Malaysia (Malaysia Barat)",
+        "labelLon": 101.0,
+        "labelLat": 7.38,
+        "labelWorld": [
+          115.38,
+          18.51
+        ],
+        "note": "西马区域标题；下辖 11 州 + 吉隆坡、布城 2 个联邦直辖区，不含纳闽。"
+      },
+      {
+        "id": "label.east_malaysia",
+        "zh": "东马 · 婆罗洲",
+        "en": "East Malaysia (Borneo)",
+        "ms": "Malaysia Timur (Borneo)",
+        "labelLon": 111.8,
+        "labelLat": 6.68,
+        "labelWorld": [
+          738.46,
+          58.99
+        ],
+        "note": "东马区域标题；包含沙巴、砂拉越与纳闽联邦直辖区。"
+      }
+    ],
+    "note": "水体/区域标题的位置是版式落字点，不是地理要素的精确坐标。第一版底图只绘马来西亚一级行政区；邻国轮廓可作为后续可选上下文层，不能改变马来西亚轮廓或暗示距离。"
+  },
+  "regions": [
+    {
+      "code": "MY-12",
+      "nameZh": "沙巴",
+      "nameEn": "Sabah",
+      "nameMs": "Sabah",
+      "group": "east",
+      "category": "State",
+      "labelLat": 5.31115,
+      "labelLon": 117.095,
+      "labelWorld": [
+        1043.94,
+        138.15
+      ]
+    },
+    {
+      "code": "MY-09",
+      "nameZh": "玻璃市",
+      "nameEn": "Perlis",
+      "nameMs": "Perlis",
+      "group": "west",
+      "category": "State",
+      "labelLat": 6.52169,
+      "labelLon": 100.253,
+      "labelWorld": [
+        72.29,
+        68.15
+      ]
+    },
+    {
+      "code": "MY-02",
+      "nameZh": "吉打",
+      "nameEn": "Kedah",
+      "nameMs": "Kedah",
+      "group": "west",
+      "category": "State",
+      "labelLat": 5.80958,
+      "labelLon": 100.647,
+      "labelWorld": [
+        95.02,
+        109.33
+      ]
+    },
+    {
+      "code": "MY-03",
+      "nameZh": "吉兰丹",
+      "nameEn": "Kelantan",
+      "nameMs": "Kelantan",
+      "group": "west",
+      "category": "State",
+      "labelLat": 5.40349,
+      "labelLon": 102.005,
+      "labelWorld": [
+        173.37,
+        132.81
+      ]
+    },
+    {
+      "code": "MY-08",
+      "nameZh": "霹雳",
+      "nameEn": "Perak",
+      "nameMs": "Perak",
+      "group": "west",
+      "category": "State",
+      "labelLat": 4.74737,
+      "labelLon": 101.059,
+      "labelWorld": [
+        118.79,
+        170.76
+      ]
+    },
+    {
+      "code": "MY-13",
+      "nameZh": "砂拉越",
+      "nameEn": "Sarawak",
+      "nameMs": "Sarawak",
+      "group": "east",
+      "category": "State",
+      "labelLat": 2.44952,
+      "labelLon": 113.344,
+      "labelWorld": [
+        827.54,
+        303.65
+      ]
+    },
+    {
+      "code": "MY-07",
+      "nameZh": "槟城",
+      "nameEn": "Penang",
+      "nameMs": "Pulau Pinang",
+      "group": "west",
+      "category": "State",
+      "labelLat": 5.36839,
+      "labelLon": 100.261,
+      "labelWorld": [
+        72.75,
+        134.84
+      ]
+    },
+    {
+      "code": "MY-10",
+      "nameZh": "雪兰莪",
+      "nameEn": "Selangor",
+      "nameMs": "Selangor",
+      "group": "west",
+      "category": "State",
+      "labelLat": 3.3078,
+      "labelLon": 101.428,
+      "labelWorld": [
+        140.08,
+        254.01
+      ]
+    },
+    {
+      "code": "MY-05",
+      "nameZh": "森美兰",
+      "nameEn": "Negeri Sembilan",
+      "nameMs": "Negeri Sembilan",
+      "group": "west",
+      "category": "State",
+      "labelLat": 2.70857,
+      "labelLon": 102.149,
+      "labelWorld": [
+        181.67,
+        288.67
+      ]
+    },
+    {
+      "code": "MY-04",
+      "nameZh": "马六甲",
+      "nameEn": "Melaka",
+      "nameMs": "Melaka",
+      "group": "west",
+      "category": "State",
+      "labelLat": 2.32162,
+      "labelLon": 102.293,
+      "labelWorld": [
+        189.98,
+        311.05
+      ]
+    },
+    {
+      "code": "MY-01",
+      "nameZh": "柔佛",
+      "nameEn": "Johor",
+      "nameMs": "Johor",
+      "group": "west",
+      "category": "State",
+      "labelLat": 2.00649,
+      "labelLon": 103.412,
+      "labelWorld": [
+        254.54,
+        329.27
+      ]
+    },
+    {
+      "code": "MY-06",
+      "nameZh": "彭亨",
+      "nameEn": "Pahang",
+      "nameMs": "Pahang",
+      "group": "west",
+      "category": "State",
+      "labelLat": 3.84557,
+      "labelLon": 102.491,
+      "labelWorld": [
+        201.4,
+        222.91
+      ]
+    },
+    {
+      "code": "MY-11",
+      "nameZh": "登嘉楼",
+      "nameEn": "Terengganu",
+      "nameMs": "Terengganu",
+      "group": "west",
+      "category": "State",
+      "labelLat": 4.94214,
+      "labelLon": 103.013,
+      "labelWorld": [
+        231.52,
+        159.5
+      ]
+    },
+    {
+      "code": "MY-15",
+      "nameZh": "纳闽",
+      "nameEn": "Labuan",
+      "nameMs": "Labuan",
+      "group": "east",
+      "category": "Federal Territory",
+      "labelLat": 5.32524,
+      "labelLon": 115.222,
+      "labelWorld": [
+        935.88,
+        137.34
+      ]
+    },
+    {
+      "code": "MY-14",
+      "nameZh": "吉隆坡",
+      "nameEn": "Kuala Lumpur",
+      "nameMs": "Kuala Lumpur",
+      "group": "west",
+      "category": "Federal Territory",
+      "labelLat": 3.13836,
+      "labelLon": 101.698,
+      "labelWorld": [
+        155.65,
+        263.81
+      ]
+    },
+    {
+      "code": "MY-16",
+      "nameZh": "布城",
+      "nameEn": "Putrajaya",
+      "nameMs": "Putrajaya",
+      "group": "west",
+      "category": "Federal Territory",
+      "labelLat": 2.93814,
+      "labelLon": 101.706,
+      "labelWorld": [
+        156.12,
+        275.39
+      ]
+    }
+  ],
+  "anchors": [
+    {
+      "id": "anchor.klia",
+      "nameZh": "吉隆坡国际机场",
+      "nameEn": "Kuala Lumpur International Airport (KLIA)",
+      "nameMs": "Lapangan Terbang Antarabangsa Kuala Lumpur (KLIA)",
+      "kind": "airport",
+      "regionCode": "MY-10",
+      "lat": 2.747513,
+      "lon": 101.713886,
+      "world": [
+        156.57,
+        286.42
+      ],
+      "precision": "airport_terminal_midpoint",
+      "precisionZh": "机场航站楼中点参考点",
+      "source": {
+        "dataset": "ne_10m_airports",
+        "ne_id": 1159126985,
+        "name": "Kuala Lumpur Int'l",
+        "iata": "KUL",
+        "gps": "WMKK",
+        "featurecla": "terminal mid"
+      },
+      "noteZh": "机场位于雪兰莪州雪邦，不在吉隆坡联邦直辖区内。岗位站「机场接机」使用此锚点。"
+    },
+    {
+      "id": "anchor.kl",
+      "nameZh": "吉隆坡",
+      "nameEn": "Kuala Lumpur",
+      "nameMs": "Kuala Lumpur",
+      "kind": "city",
+      "regionCode": "MY-14",
+      "lat": 3.168612,
+      "lon": 101.698037,
+      "world": [
+        155.66,
+        262.06
+      ],
+      "precision": "city_label_point",
+      "precisionZh": "城市标注点（非具体街区或门牌）",
+      "source": {
+        "dataset": "ne_10m_populated_places_simple",
+        "ne_id": 1159151317,
+        "name": "Kuala Lumpur",
+        "featurecla": "Admin-0 capital"
+      },
+      "noteZh": "吉隆坡是联邦直辖区，也是马来西亚首都；地理上被雪兰莪州包围。它是城市级锚点；课程未给出具体门店、餐厅或街道，不能把同城岗位读成某座真实建筑。"
+    },
+    {
+      "id": "anchor.penang",
+      "nameZh": "乔治市",
+      "nameEn": "George Town",
+      "nameMs": "George Town",
+      "kind": "city",
+      "regionCode": "MY-07",
+      "lat": 5.413613,
+      "lon": 100.329368,
+      "world": [
+        76.69,
+        132.23
+      ],
+      "precision": "city_label_point",
+      "precisionZh": "城市标注点（非具体酒店或路线）",
+      "source": {
+        "dataset": "ne_10m_populated_places_simple",
+        "ne_id": 1159149765,
+        "name": "George Town",
+        "featurecla": "Admin-1 capital"
+      },
+      "noteZh": "乔治市是槟城州首府，位于槟岛东北部；槟城州还包括马来半岛一侧的威省。课程只把「酒店入住」「交通指引」定到槟城/乔治市城市层级。"
+    },
+    {
+      "id": "anchor.melaka",
+      "nameZh": "马六甲市",
+      "nameEn": "Melaka City",
+      "nameMs": "Bandar Melaka",
+      "kind": "city",
+      "regionCode": "MY-04",
+      "lat": 2.206414,
+      "lon": 102.246462,
+      "world": [
+        187.3,
+        317.71
+      ],
+      "precision": "city_label_point",
+      "precisionZh": "城市标注点（非具体景点）",
+      "source": {
+        "dataset": "ne_10m_populated_places_simple",
+        "ne_id": 1159148319,
+        "name": "Malacca",
+        "featurecla": "Admin-1 capital"
+      },
+      "noteZh": "马六甲市是马六甲州首府，临马六甲海峡。课程「景点讲解」和地点站「马六甲」共用城市级锚点，不指向红屋或鸡场街等具体景点。"
+    },
+    {
+      "id": "anchor.kotakinabalu",
+      "nameZh": "亚庇",
+      "nameEn": "Kota Kinabalu",
+      "nameMs": "Kota Kinabalu",
+      "kind": "city",
+      "regionCode": "MY-12",
+      "lat": 5.979983,
+      "lon": 116.110008,
+      "world": [
+        987.12,
+        99.47
+      ],
+      "precision": "city_label_point",
+      "precisionZh": "城市标注点（非具体酒店或集合点）",
+      "source": {
+        "dataset": "ne_10m_populated_places_simple",
+        "ne_id": 1159148335,
+        "name": "Kota Kinabalu",
+        "featurecla": "Admin-1 capital"
+      },
+      "noteZh": "亚庇是沙巴州首府，位于婆罗洲西北部海岸。课程「应急求助」和地点站「沙巴」共用此城市锚点，不指向具体酒店、机场或集合点。"
+    },
+    {
+      "id": "anchor.kuching",
+      "nameZh": "古晋",
+      "nameEn": "Kuching",
+      "nameMs": "Kuching",
+      "kind": "city",
+      "regionCode": "MY-13",
+      "lat": 1.52997,
+      "lon": 110.329999,
+      "world": [
+        653.65,
+        356.83
+      ],
+      "precision": "city_label_point",
+      "precisionZh": "城市标注点（非具体长屋或村落）",
+      "source": {
+        "dataset": "ne_10m_populated_places_simple",
+        "ne_id": 1159149803,
+        "name": "Kuching",
+        "featurecla": "Admin-1 capital"
+      },
+      "noteZh": "古晋是砂拉越州首府，位于婆罗洲西部。只有地点站「砂拉越」使用此锚点；长屋与雨林体验不落在古晋市区某一点。"
+    }
+  ],
+  "clusters": [
+    {
+      "id": "cluster.klang_valley",
+      "labelZh": "雪隆一带",
+      "labelEn": "Klang Valley area",
+      "labelMs": "Lembah Klang",
+      "anchorIds": [
+        "anchor.klia",
+        "anchor.kl"
+      ],
+      "kind": "metro_group",
+      "noteZh": "只为减少全国尺度上的重叠而分组。雪兰莪—吉隆坡都市圈是真实的相邻地理关系；成员机场与城市锚点仍按各自经纬度绘制，不合并成一个虚构坐标。"
+    },
+    {
+      "id": "cluster.penang",
+      "labelZh": "槟城 · 乔治市",
+      "labelEn": "Penang · George Town",
+      "labelMs": "Pulau Pinang · George Town",
+      "anchorIds": [
+        "anchor.penang"
+      ],
+      "kind": "anchor"
+    },
+    {
+      "id": "cluster.melaka",
+      "labelZh": "马六甲市",
+      "labelEn": "Melaka City",
+      "labelMs": "Bandar Melaka",
+      "anchorIds": [
+        "anchor.melaka"
+      ],
+      "kind": "anchor"
+    },
+    {
+      "id": "cluster.kotakinabalu",
+      "labelZh": "亚庇",
+      "labelEn": "Kota Kinabalu",
+      "labelMs": "Kota Kinabalu",
+      "anchorIds": [
+        "anchor.kotakinabalu"
+      ],
+      "kind": "anchor"
+    },
+    {
+      "id": "cluster.kuching",
+      "labelZh": "古晋",
+      "labelEn": "Kuching",
+      "labelMs": "Kuching",
+      "anchorIds": [
+        "anchor.kuching"
+      ],
+      "kind": "anchor"
+    }
+  ],
+  "stations": [
+    {
+      "nodeId": "job.pickup",
+      "track": "job",
+      "anchorId": "anchor.klia",
+      "precision": "airport",
+      "sourcePlaceLabel": "吉隆坡国际机场",
+      "mapPlaceLabelZh": "吉隆坡国际机场（雪兰莪州雪邦）",
+      "mapPlaceLabelEn": "KLIA, Sepang, Selangor",
+      "mapPlaceLabelMs": "KLIA, Sepang, Selangor",
+      "noteZh": "真实锚点为机场参考点；不要按名称把机场画进吉隆坡联邦直辖区。"
+    },
+    {
+      "nodeId": "job.checkin",
+      "track": "job",
+      "anchorId": "anchor.penang",
+      "precision": "city_destination",
+      "sourcePlaceLabel": "槟城乔治市",
+      "mapPlaceLabelZh": "槟城州 · 乔治市",
+      "mapPlaceLabelEn": "George Town, Penang",
+      "mapPlaceLabelMs": "George Town, Pulau Pinang",
+      "noteZh": "课程指定到乔治市；锚点为城市标注点。"
+    },
+    {
+      "nodeId": "job.dining",
+      "track": "job",
+      "anchorId": "anchor.kl",
+      "precision": "city_unspecified_site",
+      "sourcePlaceLabel": "吉隆坡",
+      "mapPlaceLabelZh": "吉隆坡（城市锚点，未指定具体地点）",
+      "mapPlaceLabelEn": "Kuala Lumpur (city anchor; no specific venue)",
+      "mapPlaceLabelMs": "Kuala Lumpur (titik bandar; lokasi khusus tidak dinyatakan)",
+      "noteZh": "课程未给出餐厅位置，不可自行落到双峰塔、茨厂街等景点。"
+    },
+    {
+      "nodeId": "job.guide",
+      "track": "job",
+      "anchorId": "anchor.melaka",
+      "precision": "city_unspecified_site",
+      "sourcePlaceLabel": "马六甲",
+      "mapPlaceLabelZh": "马六甲市（城市锚点，未指定具体景点）",
+      "mapPlaceLabelEn": "Melaka City (city anchor; no specific site)",
+      "mapPlaceLabelMs": "Bandar Melaka (titik bandar; tapak khusus tidak dinyatakan)",
+      "noteZh": "课程未给出讲解点，不可自行落到红屋、鸡场街等景点。"
+    },
+    {
+      "nodeId": "job.shopping",
+      "track": "job",
+      "anchorId": "anchor.kl",
+      "precision": "city_unspecified_site",
+      "sourcePlaceLabel": "吉隆坡",
+      "mapPlaceLabelZh": "吉隆坡（城市锚点，未指定具体地点）",
+      "mapPlaceLabelEn": "Kuala Lumpur (city anchor; no specific venue)",
+      "mapPlaceLabelMs": "Kuala Lumpur (titik bandar; lokasi khusus tidak dinyatakan)",
+      "noteZh": "课程未给出免税店或商场位置。"
+    },
+    {
+      "nodeId": "job.transport",
+      "track": "job",
+      "anchorId": "anchor.penang",
+      "precision": "state_unspecified_site",
+      "sourcePlaceLabel": "槟城",
+      "mapPlaceLabelZh": "槟城州（城市锚点，未指定具体路线）",
+      "mapPlaceLabelEn": "Penang (city anchor; no specific route)",
+      "mapPlaceLabelMs": "Pulau Pinang (titik bandar; laluan khusus tidak dinyatakan)",
+      "noteZh": "课程只说「槟城」，未限定槟岛或威省的具体路线；以乔治市城市锚点作示意，不表示实际行车起终点。"
+    },
+    {
+      "nodeId": "job.complaint",
+      "track": "job",
+      "anchorId": "anchor.kl",
+      "precision": "city_unspecified_site",
+      "sourcePlaceLabel": "吉隆坡",
+      "mapPlaceLabelZh": "吉隆坡（城市锚点，未指定具体地点）",
+      "mapPlaceLabelEn": "Kuala Lumpur (city anchor; no specific venue)",
+      "mapPlaceLabelMs": "Kuala Lumpur (titik bandar; lokasi khusus tidak dinyatakan)",
+      "noteZh": "课程未给出酒店或客服中心位置。"
+    },
+    {
+      "nodeId": "job.emergency",
+      "track": "job",
+      "anchorId": "anchor.kotakinabalu",
+      "precision": "city_unspecified_site",
+      "sourcePlaceLabel": "沙巴亚庇",
+      "mapPlaceLabelZh": "沙巴州 · 亚庇（城市锚点，未指定具体地点）",
+      "mapPlaceLabelEn": "Kota Kinabalu, Sabah (city anchor; no specific site)",
+      "mapPlaceLabelMs": "Kota Kinabalu, Sabah (titik bandar; lokasi khusus tidak dinyatakan)",
+      "noteZh": "课程未给出集合点、医院或景点位置。"
+    },
+    {
+      "nodeId": "place.kl",
+      "track": "place",
+      "anchorId": "anchor.kl",
+      "precision": "city_destination",
+      "sourcePlaceLabel": "吉隆坡联邦直辖区",
+      "mapPlaceLabelZh": "吉隆坡联邦直辖区",
+      "mapPlaceLabelEn": "Federal Territory of Kuala Lumpur",
+      "mapPlaceLabelMs": "Wilayah Persekutuan Kuala Lumpur",
+      "noteZh": "源标签把吉隆坡与雪兰莪并写，易误读为同属一个行政区。吉隆坡是联邦直辖区，地理上被雪兰莪包围但不隶属雪兰莪；地图与站前卡应使用更正后的标签。"
+    },
+    {
+      "nodeId": "place.penang",
+      "track": "place",
+      "anchorId": "anchor.penang",
+      "precision": "state_destination_at_capital",
+      "sourcePlaceLabel": "槟城 · 乔治市",
+      "mapPlaceLabelZh": "槟城州 · 乔治市（首府锚点）",
+      "mapPlaceLabelEn": "Penang State · George Town (capital anchor)",
+      "mapPlaceLabelMs": "Pulau Pinang · George Town (titik ibu negeri)",
+      "noteZh": "节点主题是槟城州，落点是首府乔治市，不代表全州范围只有这一座城市。"
+    },
+    {
+      "nodeId": "place.melaka",
+      "track": "place",
+      "anchorId": "anchor.melaka",
+      "precision": "state_destination_at_capital",
+      "sourcePlaceLabel": "马六甲州",
+      "mapPlaceLabelZh": "马六甲州 · 马六甲市（首府锚点）",
+      "mapPlaceLabelEn": "Melaka State · Melaka City (capital anchor)",
+      "mapPlaceLabelMs": "Melaka · Bandar Melaka (titik ibu negeri)",
+      "noteZh": "节点主题是马六甲州，落点是首府马六甲市。"
+    },
+    {
+      "nodeId": "place.sabah",
+      "track": "place",
+      "anchorId": "anchor.kotakinabalu",
+      "precision": "state_destination_at_capital",
+      "sourcePlaceLabel": "沙巴州 · 亚庇",
+      "mapPlaceLabelZh": "沙巴州 · 亚庇（首府锚点）",
+      "mapPlaceLabelEn": "Sabah State · Kota Kinabalu (capital anchor)",
+      "mapPlaceLabelMs": "Sabah · Kota Kinabalu (titik ibu negeri)",
+      "noteZh": "节点主题是沙巴州，落点是首府亚庇；不把全州景点、岛屿或雨林画在亚庇一点。"
+    },
+    {
+      "nodeId": "place.sarawak",
+      "track": "place",
+      "anchorId": "anchor.kuching",
+      "precision": "state_destination_at_capital",
+      "sourcePlaceLabel": "砂拉越州 · 古晋",
+      "mapPlaceLabelZh": "砂拉越州 · 古晋（首府锚点）",
+      "mapPlaceLabelEn": "Sarawak State · Kuching (capital anchor)",
+      "mapPlaceLabelMs": "Sarawak · Kuching (titik ibu negeri)",
+      "noteZh": "节点主题是砂拉越州，落点是首府古晋；不把长屋、姆鲁山洞等具体地点画在古晋一点。"
+    }
+  ],
+  "curriculum": {
+    "jobOrder": [
+      "job.pickup",
+      "job.checkin",
+      "job.dining",
+      "job.guide",
+      "job.shopping",
+      "job.transport",
+      "job.complaint",
+      "job.emergency"
+    ],
+    "placeOrder": [
+      "place.kl",
+      "place.penang",
+      "place.melaka",
+      "place.sabah",
+      "place.sarawak"
+    ],
+    "renderingPolicy": "课程先后顺序只用于解锁与站前卡阶段/顺序展示；不得作为折线、弧线或航线画在底图上。地图上的连线仅限底图海岸/州界，以及同城展开时真实锚点到站点徽章的归属引线。"
+  },
+  "reviewAttribution": {
+    "rule": "站点到期数 = controller.dueReviews() 中 sourceNodeId == node.id 的条目数；sourceNodeId 为空的文化桥/角色扮演等错题只计入页面级“回炉站”总数，不计入任何地图节点。",
+    "display": "到期状态是叠加徽标，不覆盖已通关/进行中/可开始/待解锁等基础状态；节点详情底部可直达统一 ReviewPage。当前 ReviewPage 未提供按节点过滤，地图不得只展示该节点子集却声称“只练这 N 题”。"
+  },
+  "dataQuality": {
+    "knownDiscrepancies": [
+      {
+        "where": "lib/features/academy/academy_places.dart:19",
+        "current": "雪兰莪 · 联邦直辖区",
+        "proposed": "吉隆坡联邦直辖区",
+        "reason": "吉隆坡是联邦直辖区，地理上被雪兰莪包围而不隶属雪兰莪；位置来源见 facts.fact.kl。"
+      },
+      {
+        "where": "Natural Earth ne_10m_populated_places_simple 的 adm1name 字段",
+        "observed": "Kuala Lumpur / Putrajaya 在该图层被标成 Selangor",
+        "resolution": "行政归属以 ne_10m_admin_1_states_provinces 与 ISO 3166-2 为准（MY-14、MY-16、MY-10）。"
+      }
+    ],
+    "coordinateUsage": "坐标仅用于离线绘制与相对方位；不得据此生成公里数、车程、航班或“最短路线”等课程未给出的信息。Natural Earth 数据为公有领域，建议保留 “Made with Natural Earth.” 出处。"
+  }
+}

@@ -1,5 +1,14 @@
 # 更新日志
 
+## v0.10.0 — 地理闯关地图与紧凑问阿游（2026-12-24）
+
+- **离线地理底图**：新增 `lib/features/handover/journey_geo_catalog.dart`，递归解析随包的 `assets/maps/lvyu-journey-map.geo.json` 与 `malaysia-adm1-basemap.json`（与 `design/maps/` 原字节一致）；Natural Earth 1:10m 公有领域马来西亚一级行政区简化底图有16个州与联邦直辖区、约1003顶点，等距圆柱投影标准纬线4°、世界画布1200×416.3989。六处真实锚点为 KLIA、吉隆坡、乔治市、马六甲市、亚庇、古晋，十三站通过 `anchorId` 对各条线路一一归属；完全离线纯 Flutter，不增加地图插件、不在线请求瓦片、不以公里/车程/航班暗示课程顺序。
+- **地理闯关互动**：`lib/features/handover/journey_map_view.dart` 以 `CustomPainter` 绘真实州界、海岸、行政区名与水体名，可拖动、滚轮/双指缩放、加减键×/÷1.42、定位当前站；西马、东马区域与宽屏全马视图，地图宽≥640才出现全马。区域只显示有可见站点的真实锚点，点按进同城展开（比例4.0/4.3，站徽章按屏幕像素围绕真实锚点，只是归属不是门牌）。雪隆在区域/全国尺度先显示“雪隆一带”导航入口并保留两个真实投影点，点开后分成吉隆坡与KLIA两个独立锚点，不合并坐标。手机默认区域视图+迷你地图；`_StationTable` 为等价站表，`全部/岗位线/地点线` 过滤后自动改选合适当前站。
+- **标签校正**：`academy_places.dart` 的 `place.kl.place` 由“雪兰莪 · 联邦直辖区”校正为“吉隆坡联邦直辖区”；站卡与站表新增地理行，`job.pickup` 显示“吉隆坡国际机场（雪兰莪州雪邦）”。节点标题、副标题、hook、阶段、文化桥、课程地点故事名不改；地图样式用岗位圆角票券/地点圆章、状态色彩+图标+描边+读屏标签。
+- **进度规则只读**：`ShiftDeskPage` 仍消费现有 `AcademyController` 与 `lvyu.academy.v1/isNodeUnlocked/starsInNode/isNodeCleared/dueReviews`，没有新存档、迁移或新的星级算法。待解锁/可开始/进行中/已通关由原进度派生；到期复习是独立角标与站卡统一回炉入口；加练不挡解锁、满星与清关分开；锁定先修预览、`Routes.openJourneyNode`、旧交班条历史与阿游现场提示保留。窄竖屏为地图+底部可展开/上下拖的站点卡（peek≈min(238,高度×0.32)、展开≈min(高度×0.52,470)），宽屏为地图+右侧站卡；`AyouDockLayer.bottomInset` 让闯关地图中的浮标停在底部站卡上方不遮字。
+- **紧凑问阿游**：`ayou_assistant_panel_view.dart` 标题栏合并标题与模型状态，头像56→38，欢迎角色156→92（无角色68），时间提醒用紧凑样式，欢迎区、标题、正文与输入提示的字阶/间距收紧，消息与输入区留白变窄；快捷练法、建议问句、输入框与发送键仍保留并维持≥44px热区。`ayou_global_assistant.dart` 手机面板高度上限560→440、桌面600→520，宽上限520→440且手机多留页边。三语、语音/文本消息、发送中/错误重试/清空/静音、规则回退、模型状态与下载、键盘避让、四条快捷练法不变；阿游尺度、姿势、设置与所有其他旧功能保持v0.9.16行为。
+- **版本与发布**：`0.10.0+54`、`AppMeta.version=0.10.0`；`about.whatsNew.subtitle`、`upgrade.title/lead/viewNotes` 与四张首开卡改键为 `geo/anchor/panel/status`，问候与首页摘要改用“地理闯关地图”；`docs/release-notes-v0.10.0.md` 与内置 `assets/release_notes/notes.md` 原字节同步，下载页介绍三语同步，README/DESIGN/INFORMATION_ARCHITECTURE/PROJECT_STRUCTURE/截图目录更新到当前版。地图资料 `design/maps/` 及设计规范 `docs/plans/2026-12-24-lvyu-geographic-journey-map-design.md` 随项目保留。新增地图资产/投影/标签校验与紧凑面板尺寸回归，旧存档、课程关卡、三语、夜间主题等既有用例继续覆盖；三语 README 测试快照更新为 **725 passed / 1 skipped / 0 failed**，内容校验0错误、2条货币口径提醒，静态分析与设计/地图校验通过。
+
 ## v0.9.16 — 统一阿游尺度口径：100% 标准体量整体放大 20%（2026-12-23）
 
 - **尺度口径**：v0.9.15 使用 `floatScale` 默认1.2、范围1.02–1.50 的刻度；v0.9.16 采用 `defaultScale=1.0`、`minScale=0.85`、`maxScale=1.25`，显示默认 **100%**、范围 **85%–125%**；新增 `standardVisualScale=1.2`，把100%的实际基准浮标从旧版64×74整体放大为 **76.8×88.8**（等于v0.9.15显示的120%物理尺寸）。`AyouFloatBadge` 对人物、柔光、名称牌、内边距、字号与阴影统一乘基准；`AyouGlobalAssistant` `_dockWidth/Height` 基于 `AyouFloatStyleLimits.baseWidth/baseHeight`，静音角标与未读圆点按 `visualScale` 放大。85%→65.28×75.48（旧显示102%）、125%→96×111（旧显示150%）；`assistantDockClearance=139` 与预览盒104×116仍满足最大档；实测默认真实尺寸与v0.9.15相同，但滑杆显示100%。

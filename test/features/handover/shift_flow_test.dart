@@ -80,12 +80,10 @@ Finder _taskScroll() => find
     )
     .first;
 
-Finder _deskScroll() => find
-    .descendant(
-      of: find.byType(ShiftDeskPage),
-      matching: find.byType(Scrollable),
-    )
-    .first;
+Finder _deskScroll() => find.descendant(
+    of: find.byKey(const ValueKey<String>('desk.inspector.scroll')),
+    matching: find.byType(Scrollable),
+  ).first;
 
 Future<void> _reveal(
   WidgetTester tester,
@@ -262,19 +260,26 @@ void main() {
     await tester.tap(deskLink);
     await tester.pumpAndSettle();
     expect(find.byType(ShiftDeskPage), findsOneWidget);
-    // 双线地图：岗位线八个站点与地点线五座城都在同一张图里。
+    // 地理地图与等价站表都在同一页：站表可核对十三站与原目录一一对应。
+    expect(find.byKey(const ValueKey<String>('desk.geo.map')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('desk.view.toggle')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('desk.stationTable')), findsOneWidget);
     for (final JourneyNode node in kJobNodes) {
-      final Finder chip = find.byKey(
-        ValueKey<String>('desk.job.${node.id.split('.').last}'),
-      );
-      await _reveal(tester, chip, _deskScroll());
-      expect(chip, findsOneWidget);
+      expect(find.byKey(ValueKey<String>('desk.table.${node.id}')), findsOneWidget);
     }
-    // 首访只有各自路线的第一站解锁；其余站可以点开看目标与解锁条件。
-    expect(
-        find.byKey(const ValueKey<String>('shift.deskStart')), findsOneWidget);
+    for (final JourneyNode node in kPlaceNodes) {
+      expect(find.byKey(ValueKey<String>('desk.table.${node.id}')), findsOneWidget);
+    }
+    await tester.tap(find.byKey(const ValueKey<String>('desk.view.toggle')));
+    await tester.pumpAndSettle();
+    // 宽屏下切回地图：雪隆入口拆为两个真实锚点，下钻吉隆坡可预览餐厅岗。
+    await tester.tap(find.byKey(const ValueKey<String>('desk.anchor.cluster.klang')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('desk.anchor.anchor.kl')));
+    await tester.pumpAndSettle();
     final Finder dining = find.byKey(const ValueKey<String>('desk.job.dining'));
-    await _reveal(tester, dining, _deskScroll(), up: true);
+    expect(dining, findsOneWidget);
     await tester.tap(dining);
     await tester.pumpAndSettle();
     expect(
@@ -282,9 +287,13 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('先通过「酒店入住」'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('desk.region.west')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('desk.anchor.anchor.penang')));
+    await tester.pumpAndSettle();
     final Finder penang =
         find.byKey(const ValueKey<String>('desk.place.penang'));
-    await _reveal(tester, penang, _deskScroll(), up: true);
+    expect(penang, findsOneWidget);
     await tester.tap(penang);
     await tester.pumpAndSettle();
     expect(
