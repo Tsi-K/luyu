@@ -116,3 +116,5 @@ class AppCompactScope extends StatelessWidget {
     );
   }
 }
+
+// v0.9.15: mobile density tokens; desktop values remain unchanged.
