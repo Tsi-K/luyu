@@ -31,7 +31,7 @@ void _seed([Map<String, Object> extra = const <String, Object>{}]) {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _accountJson,
     'lvyu.onboarded.v1': true,
-    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.12',
+    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.13',
     ...extra,
   });
 }
@@ -520,6 +520,101 @@ void main() {
       },
     );
   }
+
+  testWidgets('过渡：点下一步后的首帧不把新卡片画在无目标固定坐标，卡片/高亮/箭头在测量完成后一起出现', (
+    WidgetTester tester,
+  ) async {
+    const Size viewport = Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = viewport;
+    addTearDown(tester.view.reset);
+    _seed();
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+    final BuildContext homeContext = tester.element(find.byType(HomePage));
+    final ShellNavigationController navigation =
+        ShellNavigationScope.maybeOf(homeContext)!;
+    final Future<void> tour = showGuidedTour(
+      homeContext,
+      onSelectTab: navigation.select,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 650));
+    await tester.pumpAndSettle();
+    expect(find.text(_titlesAt(0)), findsOneWidget);
+    final Rect step1Card =
+        tester.getRect(find.byKey(const ValueKey<String>('guide.tour.card')));
+    expect(step1Card.overlaps(const Rect.fromLTWH(0, 0, 1280, 800)), isTrue);
+
+    // 无目标时旧实现会把整卡放在屏幕底部居中的固定坐标。
+    const Rect noTargetCard = Rect.fromLTWH(445, 464, 390, 320);
+    final Finder frame = find.byKey(const ValueKey<String>('guide.tour.frame'));
+    final Finder scrim = find.byKey(const ValueKey<String>('guide.tour.scrim'));
+    final Finder arrow = find.byKey(const ValueKey<String>('guide.tour.arrow'));
+    final Finder card = find.byKey(const ValueKey<String>('guide.tour.card'));
+
+    await tester.tap(find.byKey(const ValueKey<String>('guide.tour.next')));
+    await tester.pump();
+
+    // 切步首帧：新步骤卡片绝不出现；旧帧目标透明度已切到 0（开始淡出）。
+    expect(find.text(_titlesAt(1)), findsNothing, reason: '切步首帧不能先渲染新步骤卡片');
+    expect(frame, findsOneWidget);
+    expect(tester.widget<AnimatedOpacity>(frame).opacity, 0,
+        reason: '切步后旧帧开始淡出，新帧等待目标测量');
+    final dynamic firstScrim = tester.widget<CustomPaint>(scrim).painter;
+    expect(firstScrim.hole, isNull, reason: '等待新目标时遮罩不应提前开出高亮孔');
+    expect(tester.getRect(card), isNot(_rectClose(noTargetCard, 1)),
+        reason: '仍在淡出的只是上一步旧卡，不是新卡停在无目标固定位置');
+
+    // 逐帧观察整个过渡：新卡片第一次出现时，必须已经贴着最终目标布局，
+    // 并且同一帧已经有配套的高亮孔与箭头。
+    bool appeared = false;
+    Rect? firstNewCardRect;
+    for (int frameNo = 0; frameNo < 120; frameNo++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      final Finder newTitle = find.text(_titlesAt(1));
+      final dynamic paintedScrim = tester.widget<CustomPaint>(scrim).painter;
+      if (newTitle.evaluate().isEmpty) {
+        expect(paintedScrim.hole, isNull,
+            reason: '新步骤尚未量准前，不应提前显示它的高亮孔（第 $frameNo 帧）');
+        expect(tester.getRect(card), isNot(_rectClose(noTargetCard, 1)),
+            reason: '过渡中途不能出现无目标固定位置的卡片（第 $frameNo 帧）');
+        continue;
+      }
+      appeared = true;
+      firstNewCardRect = tester.getRect(card);
+      expect(firstNewCardRect, isNot(_rectClose(noTargetCard, 1)),
+          reason: '新卡片首次出现就必须在目标旁边，而不是无目标固定坐标');
+      expect(paintedScrim.hole, isNotNull, reason: '新卡片出现的同一帧应已有高亮孔');
+      expect(arrow, findsOneWidget, reason: '新卡片出现的同一帧应已有箭头');
+      final dynamic paintedArrow = tester.widget<CustomPaint>(arrow).painter;
+      expect(paintedArrow.target, _rectClose(paintedScrim.hole as Rect, 0.6),
+          reason: '同一帧里箭头目标与高亮孔必须一致');
+      expect(paintedArrow.card, _rectClose(firstNewCardRect, 0.6),
+          reason: '同一帧里箭头起点必须贴着新卡片');
+      break;
+    }
+    expect(appeared, isTrue, reason: '目标测量完成后应出现第 2 站的新卡片');
+    await tester.pumpAndSettle();
+    expect(tester.widget<AnimatedOpacity>(frame).opacity, 1);
+    expect(find.text(_titlesAt(1)), findsOneWidget);
+    final Rect settled =
+        tester.getRect(find.byKey(const ValueKey<String>('guide.tour.card')));
+    expect(settled, _rectClose(firstNewCardRect!, 1),
+        reason: '新卡片首次出现即最终位置，不再从固定位置滑动/跳到目标旁');
+
+    // 后续站点保持同样行为：切到「课程」仍先隐藏，再在最终位置一起出现。
+    await tester.tap(find.byKey(const ValueKey<String>('guide.tour.next')));
+    await tester.pump();
+    expect(find.text(_titlesAt(2)), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.text(_titlesAt(2)), findsOneWidget);
+    expect(arrow, findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('guide.tour.skip')));
+    await tester.pumpAndSettle();
+    await tour;
+    expect(tester.takeException(), isNull);
+  });
 }
 
 Future<void> _openMainTab(WidgetTester tester, String label) async {

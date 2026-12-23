@@ -128,8 +128,10 @@ void main() {
   ) async {
     await _pumpApp(tester, const Size(360, 600));
     await _openProfile(tester);
-    final Finder appearance = find.text('外观');
-    await _scrollTo(tester, appearance, page: ProfilePage);
+    // v0.9.13：页内不再重复「外观」列表行，统一走「我的」顶栏快捷入口。
+    final Finder appearance =
+        find.byKey(const ValueKey<String>('profile.quick.appearance'));
+    expect(appearance, findsOneWidget);
     await tester.tap(appearance);
     await tester.pumpAndSettle();
 

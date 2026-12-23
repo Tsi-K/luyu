@@ -91,7 +91,7 @@ class _UpgradeAnnouncementGateState extends State<UpgradeAnnouncementGate> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// 升级后首次打开时展示本版（v0.9.12）更新亮点。返回是否实际展示了弹窗。
+/// 升级后首次打开时展示本版（v0.9.13）更新亮点。返回是否实际展示了弹窗。
 Future<bool> maybeShowUpgradeAnnouncement(
   BuildContext context, {
   UpgradeAnnouncementStore store = const UpgradeAnnouncementStore(),
@@ -120,7 +120,7 @@ Future<bool> maybeShowUpgradeAnnouncement(
   return true;
 }
 
-/// 升级后首开的 v0.9.12 更新亮点弹窗：个人快捷工具条、导览高光修复、Android 下载代理与重定向、更新状态精准。
+/// 升级后首开的 v0.9.13 更新亮点弹窗：我的页精简、学习目标即点即改、导览切步无停顿、少字更清爽。
 class UpgradeAnnouncementDialog extends StatelessWidget {
   const UpgradeAnnouncementDialog({super.key, this.onViewNotes});
 
@@ -133,27 +133,27 @@ class UpgradeAnnouncementDialog extends StatelessWidget {
     final List<(IconData, String, String, Color)> cards =
         <(IconData, String, String, Color)>[
       (
-        Icons.widgets_outlined,
-        context.t('upgrade.card.quickbar.title'),
-        context.t('upgrade.card.quickbar.body'),
+        Icons.compress_rounded,
+        context.t('upgrade.card.profile.title'),
+        context.t('upgrade.card.profile.body'),
         p.clay,
       ),
       (
-        Icons.center_focus_strong_outlined,
-        context.t('upgrade.card.guide.title'),
-        context.t('upgrade.card.guide.body'),
+        Icons.flag_outlined,
+        context.t('upgrade.card.goal.title'),
+        context.t('upgrade.card.goal.body'),
         p.primary,
       ),
       (
-        Icons.cloud_download_outlined,
-        context.t('upgrade.card.download.title'),
-        context.t('upgrade.card.download.body'),
+        Icons.slideshow_rounded,
+        context.t('upgrade.card.transition.title'),
+        context.t('upgrade.card.transition.body'),
         p.accent,
       ),
       (
-        Icons.verified_outlined,
-        context.t('upgrade.card.precision.title'),
-        context.t('upgrade.card.precision.body'),
+        Icons.text_snippet_outlined,
+        context.t('upgrade.card.cleanup.title'),
+        context.t('upgrade.card.cleanup.body'),
         p.success,
       ),
     ];

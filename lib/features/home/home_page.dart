@@ -1018,23 +1018,31 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
                                 ),
                               ),
                               const SizedBox(width: AppSpace.sm),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: fade(fg, 0.12),
-                                  borderRadius:
-                                      BorderRadius.circular(AppRadius.pill),
-                                  border: Border.all(color: fade(fg, 0.16)),
-                                ),
-                                child: Text(
-                                  groupTitle,
-                                  style: context.tt.labelSmall?.copyWith(
-                                    color: fg,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: 0.2,
+                              // 窄屏 + 大字号时分组胶囊可能比剩余空间更宽：
+                              // 限制最大宽度并单行省略，避免整行右侧溢出。
+                              ConstrainedBox(
+                                constraints:
+                                    const BoxConstraints(maxWidth: 140),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: fade(fg, 0.12),
+                                    borderRadius:
+                                        BorderRadius.circular(AppRadius.pill),
+                                    border: Border.all(color: fade(fg, 0.16)),
+                                  ),
+                                  child: Text(
+                                    groupTitle,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: context.tt.labelSmall?.copyWith(
+                                      color: fg,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 0.2,
+                                    ),
                                   ),
                                 ),
                               ),

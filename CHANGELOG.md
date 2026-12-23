@@ -1,5 +1,12 @@
 # 更新日志
 
+## v0.9.13 — 更精简的「我的」页与不再先停一下的导览切步（2026-12-23）
+
+- **「我的」页去重**：顶栏工具条已成为外观、语言、学习目标与更新状态的统一入口，移除页内重复的每日学习目标行、检查更新行、界面语言与外观列表行；取消独立「偏好设置」分区，字号与字体并入「学习偏好」卡。顶栏「学习目标」不再滚动页内卡片，而是直接打开原有每日目标选择面板并即时保存；窄屏／学习档案编辑面板仍可修改，功能不丢。`ProfilePage` 保留身份卡、岗位短句、学习档案、学习概览、学习偏好（拼音／语速／阿游提醒／字号字体）、生词本、关于、初用指引与界面导览。
+- **少字更清爽**：删除学习偏好下方整段 PurposeNote 长说明、关于卡第二段重复产品说明 `profile.aboutBody`（设置页仍保留完整说明）与拼音整句副标题；阿游提醒说明收紧为单行 `已开启 / 已静音`（三语同步）；空生词本由大幅插画＋长说明＋按钮压成一行 `AppListTile`（`profile.emptyVocabTile`），初用指引／界面导览提示收紧为单行；320×640 特大字号下首页今日卡分组胶囊限制宽度并单行省略，修掉 16px 横向溢出。精简后最大滚动范围：320×640 约 1456px、390×844 约 1158px、1280×800 约 1317px（320 特大字号约 2004px）；320 首屏可见学习概览，390 首屏可见学习偏好标题与首项。
+- **导览切步过渡**：根因是旧逻辑切步立即清空 `_targetRect` 并切换 `_index`，新 `_TourCard` 先按无目标兜底固定坐标渲染，之后量到目标才移动。新增 `_displayedIndex` / `_frameVisible` 展示状态：点击下一步后旧帧保留上一步真实位置并在 150ms 内淡出（减弱动态效果时立即），停止点击、遮罩保持整屏暗、不提前开新孔；后台完成切页／深滚动找回／逐帧追踪至连续 8 帧稳定后，在同一 `setState` 一次性提交新步骤、目标矩形与可见状态，新卡片、高亮孔、箭头首帧即在最终位置。全部 11 站、第 8 站深滚动与 Android 自适应保持；`guided_tour_test.dart` 增至 15 个用例（新增逐帧过渡回归：首帧不出现新标题、旧帧淡出、孔为空；新帧首次出现即不在无目标固定坐标且孔／箭头／卡片已对齐，首次位置等于稳定位置）。
+- **测试与版本**：`profile_quick_tools_test.dart` 增至 18 个用例（新增 320/390/桌面精简布局与 320 特大字号全流程；学习目标改为直接打开选择面板）；`profile_personalization_test.dart`、`theme_preset_settings_entry_test.dart`、`scenario_page_test.dart`、`v020_features_test.dart` 同步新入口与文案。`0.9.13+49` / `AppMeta.version=0.9.13`；关于摘要、升级公告四张亮点卡（我的页去重、学习目标即点即改、导览切步、少字清爽）、内置 `assets/release_notes/notes.md` 同步 `docs/release-notes-v0.9.13.md`；三语 README 测试数更新 677。`flutter analyze --no-pub --no-fatal-infos` 无问题；`flutter test --no-pub` **677 passed / 1 skipped / 0 failed**；`flutter build web --release --no-pub`、设计校验与 456 项 fizz 对比度检查通过。真实截图更新为 `docs/screenshots/v0913-*.png`。完整说明见 [v0.9.13 发布说明](docs/release-notes-v0.9.13.md)。
+
 ## v0.9.12 — 个人快捷工具条、第 8 站高光修复与 Android 更新下载（2026-12-23）
 
 - **「我的」顶栏个人快捷工具条**：新增 `ProfileQuickBar`（`lib/features/profile/profile_quick_tools.dart`），桌面 ≥900 显示外观与主题、语言、学习目标、更新状态四枚 46×46 热区小邮票 + 分隔线 + 设置齿轮；360/390 常规手机保留外观、语言、更新 + 齿轮；<360 或大字号降级为外观 + 更多 + 齿轮，更多面板收纳语言/学习目标/更新。fizz 主题用 `wash/onWash/pop` 四色小邮票、手帖经典用克制语义色，齿轮实心 `primary` 锚点。外观面板含亮/暗/跟随系统 + 8 套色点即时预览 + 字体字号入口；语言用现有三语面板；学习目标滚到学习偏好卡并短高亮 1800ms；更新图标接 `UpdateAvailabilityController` 预检结果（有小版本圆点、读屏告知版本），后台任务中显示进度环并只调用 `UpdateOverlayController.restore()` 恢复浮窗；全套 Tooltip/Semantics/键盘焦点/按压态。新增三语 `profile.quick.*` 19 键与 `lib/core/update_availability.dart`；顺带修大字号英文底部导航 3px 溢出（`AppBottomNav` 单行缩放）。

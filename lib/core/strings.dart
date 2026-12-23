@@ -741,9 +741,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'profile.quick.language': <String>['语言', 'Language', 'Bahasa'],
   'profile.quick.goal': <String>['学习目标', 'Study goal', 'Sasaran belajar'],
   'profile.quick.goalHint': <String>[
-    '跳到学习偏好并突出显示',
-    'Jump to your learning preferences and highlight them',
-    'Lompat ke pilihan pembelajaran dan serlahkannya',
+    '打开每日学习目标选择',
+    'Choose your daily study goal',
+    'Pilih sasaran belajar harian',
   ],
   'profile.quick.update': <String>[
     '检查更新',
@@ -867,9 +867,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Belum ada perkataan disimpan'
   ],
   'profile.emptyMessage': <String>[
-    '在「生词本」里点「收录词语」把想背的词加进来；跟读、复习时点「认识了」也会自动收录。',
-    'Open Wordbook and tap “Add words” to save words to review. Marking a word as known also saves it.',
-    'Buka Senarai perkataan dan tekan “Tambah perkataan” untuk menyimpan perkataan ulang kaji.'
+    '去生词本收录想背的词',
+    'Open Wordbook to save words',
+    'Buka Senarai perkataan untuk simpan perkataan',
   ],
   'profile.emptyAction': <String>[
     '去生词本',
@@ -989,14 +989,14 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Peringatan aktif Ayou'
   ],
   'profile.ayouReminderOn': <String>[
-    '会在首页、答错或进入关卡时主动提示；可随时静音。',
-    'Shows tips on Home, after mistakes or on entering a stage; mute anytime.',
-    'Memaparkan petua di Utama, selepas kesilapan atau semasa memasuki peringkat; senyapkan bila-bila masa.',
+    '已开启',
+    'On',
+    'Didayakan',
   ],
   'profile.ayouReminderOff': <String>[
-    '主动提醒已静音；手动点开阿游仍可聊天与互动。',
-    'Proactive reminders are muted; tap Ayou to chat and interact manually.',
-    'Peringatan aktif disenyapkan; ketik Ayou untuk berbual dan berinteraksi secara manual.',
+    '已静音',
+    'Muted',
+    'Disenyapkan',
   ],
   'profile.joinedDays': <String>[
     '已加入 {n} 天',
@@ -2702,9 +2702,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Panduan permulaan'
   ],
   'home.guide.reopenHint': <String>[
-    '以四张图和四步说明，回看首页各区域用途',
-    'Revisit what each home area is for through four illustrated stops',
-    'Tinjau semula kegunaan setiap kawasan Utama melalui empat perhentian berilustrasi',
+    '四步图文，认识首页',
+    'Four illustrated steps through Home',
+    'Empat langkah bergambar di Utama',
   ],
 
   // v0.9.9 · 高亮 + 箭头 + 卡片的新手界面导览（每个一级模块都有站点）
@@ -2851,9 +2851,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Lawatan antara muka'
   ],
   'guide.tour.reopenHint': <String>[
-    '跟着高亮和箭头，逐个看首页、课程、闯关、进度、我的与阿游',
-    'Follow highlights and arrows through Home, Courses, Challenges, Progress, Me and Ayou',
-    'Ikut sorotan dan anak panah melalui Utama, Kursus, Cabaran, Kemajuan, Saya dan Ayou',
+    '高亮 11 站，跟着箭头看全界面',
+    '11 highlighted stops across the app',
+    '11 perhentian disorot di seluruh aplikasi',
   ],
 
   // 当前版本更新说明放在「关于」；升级后首开弹出本版亮点
@@ -2863,9 +2863,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Apa yang baharu',
   ],
   'about.whatsNew.subtitle': <String>[
-    'v0.9.12 · 个人快捷工具条、导览第 8 站高光修复与 Android 更新下载',
-    'v0.9.12 · Personal quick bar, guide Stop 8 highlight fix and Android update download',
-    'v0.9.12 · Bar alat peribadi, pembaikan sorotan perhentian 8 dan muat turun kemas kini Android',
+    'v0.9.13 · 我的页更精简、学习目标即点即改与导览切步更顺',
+    'v0.9.13 · Leaner Me page, one-tap study goal and smoother tour transitions',
+    'v0.9.13 · Halaman Saya lebih ringkas, sasaran belajar sekali ketik dan peralihan lawatan lebih lancar',
   ],
   'about.whatsNew.open': <String>[
     '查看本版完整更新说明',
@@ -2883,60 +2883,60 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Dari menara kembar Kuala Lumpur ke kuih Nyonya Pulau Pinang, dari bangunan merah Melaka ke Gunung Kinabalu — Lvyu menjadikan jalan, makanan dan layanan Malaysia sebagai ayat Cina yang berani anda ucapkan setiap hari.',
   ],
   'upgrade.title': <String>[
-    '欢迎升级到旅语 Lvyu v0.9.12',
-    'Welcome to Lvyu v0.9.12',
-    'Selamat datang ke Lvyu v0.9.12',
+    '欢迎升级到旅语 Lvyu v0.9.13',
+    'Welcome to Lvyu v0.9.13',
+    'Selamat datang ke Lvyu v0.9.13',
   ],
   'upgrade.lead': <String>[
-    '这一版把「我的」顶栏变成一排彩色个人快捷工具，修好了从页面底部重看指引时第 8 站高光缺失，也让 Android 更新下载正确走系统代理与 GitHub 重定向。',
-    'This release turns the Me top bar into a row of colourful personal shortcuts, fixes the missing Stop 8 highlight when replaying the tour from the bottom of a page, and makes Android updates follow the system HTTP proxy and GitHub redirects correctly.',
-    'Keluaran ini menukar bar atas Saya kepada barisan pintasan peribadi berwarna-warni, membaiki sorotan Perhentian 8 yang hilang apabila lawatan dimainkan semula dari bahagian bawah halaman, dan menjadikan kemas kini Android mengikut proksi HTTP sistem serta pengalihan GitHub dengan betul.',
+    '这一版把「我的」页里重复的入口和占篇幅的小字收干净，让学习目标从顶栏点一下就能改；新手指引切步时，卡片、高亮和箭头也会一起落到最终位置。',
+    'This release clears duplicate entries and long captions from Me, lets you change your study goal in one tap from the top bar, and makes the tour card, highlight and arrow arrive together at their final positions on every step.',
+    'Keluaran ini mengemaskan entri berulang dan kapsyen panjang di halaman Saya, membolehkan sasaran belajar ditukar sekali ketik dari bar atas, dan menjadikan kad lawatan, sorotan serta anak panah tiba bersama di kedudukan akhir.',
   ],
   'upgrade.cta': <String>['开始体验', 'Start exploring', 'Mula terokai'],
   'upgrade.viewNotes': <String>[
-    '查看 v0.9.12 完整更新说明',
-    'Read the full v0.9.12 release notes',
-    'Baca nota penuh v0.9.12',
+    '查看 v0.9.13 完整更新说明',
+    'Read the full v0.9.13 release notes',
+    'Baca nota penuh v0.9.13',
   ],
-  'upgrade.card.quickbar.title': <String>[
-    '「我的」顶栏，变成一排个人快捷工具',
-    'The Me top bar becomes your personal quick bar',
-    'Bar atas Saya kini bar alat peribadi anda',
+  'upgrade.card.profile.title': <String>[
+    '「我的」页更短，重复入口让给顶栏',
+    'A shorter Me page, with duplicates moved to the top bar',
+    'Halaman Saya lebih pendek, entri berulang di bar atas',
   ],
-  'upgrade.card.quickbar.body': <String>[
-    '桌面一排四枚彩色小邮票：外观、语言、学习目标、更新状态，再以分隔线接回设置齿轮；手机保留外观、语言、更新与齿轮，极窄或大字号时收进「更多」。点外观即可快捷换肤与切换明暗，更新或下载中一眼可见。',
-    'On desktop, four colourful stamps — appearance, language, study goal and update status — sit beside the settings gear. On phones, appearance, language and update stay visible with the gear; narrow or large-text layouts fold extras into More. Tap appearance to switch theme and light/dark quickly, and see updates or active downloads at a glance.',
-    'Di desktop, empat setem berwarna — penampilan, bahasa, sasaran belajar dan status kemas kini — bersebelahan gear tetapan. Di telefon, penampilan, bahasa dan kemas kini kekal kelihatan bersama gear; susun atur sempit atau teks besar memindahkan yang lain ke Lain-lain. Ketik penampilan untuk menukar tema serta cerah/gelap dengan cepat, dan lihat kemas kini atau muat turun aktif sepintas lalu.',
+  'upgrade.card.profile.body': <String>[
+    '顶栏已提供外观、语言、学习目标与更新，下方重复的列表行全部移除；字号字体并入学习偏好，阿游提醒只留「已开启／已静音」短状态，空生词本压成一行入口，第一屏更早看到学习概览与偏好。',
+    'Appearance, language, study goal and updates now live in the top bar, so the duplicate rows below are gone. Text size joins learning preferences, the Ayou reminder shows a short On/Muted state, and an empty wordbook is one compact row. You reach your overview and preferences sooner.',
+    'Penampilan, bahasa, sasaran belajar dan kemas kini kini di bar atas, jadi baris berganda di bawah telah dibuang. Saiz teks disatukan dengan pilihan pembelajaran, peringatan Ayou hanya menunjukkan keadaan ringkas Didayakan/Disenyapkan, dan senarai perkataan kosong menjadi satu baris. Anda sampai ke ringkasan dan pilihan lebih awal.',
   ],
-  'upgrade.card.guide.title': <String>[
-    '从任何位置重看指引，第 8 站也有高光',
-    'Stop 8 keeps its highlight when the tour starts anywhere',
-    'Perhentian 8 kekal bersinar walau lawatan bermula di mana-mana',
+  'upgrade.card.goal.title': <String>[
+    '学习目标，点一下直接改',
+    'Change your study goal in one tap',
+    'Tukar sasaran belajar sekali ketik',
   ],
-  'upgrade.card.guide.body': <String>[
-    '修复了在「我的」页滚到底部后重开指引时，顶部身份卡已被长列表回收、找不到可滚动区域的问题。现在五个一级页把滚动位置登记给导览，目标未构建时先回顶再逐屏找回，并逐帧追踪到真实矩形稳定；高亮孔、箭头与目标重新对齐。',
-    'Fixed the case where replaying the tour from the bottom of Me found the top identity card already recycled by the lazy list, leaving no scrollable anchor. All five tabs now register their scroll controllers with the tour; missing targets are brought back by scanning from the top, then tracked frame by frame until their rectangles settle. The highlight hole, arrow and target realign.',
-    'Membaiki kes apabila lawatan dimainkan semula dari bahagian bawah Saya, kad identiti atas telah dikitar semula oleh senarai malas dan tiada sauh boleh tatal. Kelima-lima tab kini mendaftarkan pengawal tatal dengan lawatan; sasaran yang hilang dibawa kembali dengan mengimbas dari atas, kemudian dijejak bingkai demi bingkai sehingga segi empat tepatnya stabil. Lubang sorotan, anak panah dan sasaran kembali sejajar.',
+  'upgrade.card.goal.body': <String>[
+    '顶栏的「学习目标」不再先带你滚到卡片再找入口，而是直接打开原有每日目标选择面板，点选即时生效；窄屏或学习档案编辑面板里仍可修改，不丢功能。',
+    'The top-bar Study goal shortcut no longer scrolls you to a card first: it opens the existing daily-goal picker directly and applies your choice immediately. Narrow screens can still change it inside the learning-profile editor, so no feature is lost.',
+    'Pintasan Sasaran belajar di bar atas tidak lagi menatal ke kad dahulu: ia membuka pemilih sasaran harian sedia ada dan terus menggunakan pilihan anda. Skrin sempit masih boleh menukarnya dalam penyunting profil pembelajaran, jadi tiada fungsi hilang.',
   ],
-  'upgrade.card.download.title': <String>[
-    'Android 更新下载，不再被代理与重定向卡住',
-    'Android update downloads get past proxies and redirects',
-    'Muat turun kemas kini Android melepasi proksi dan pengalihan',
+  'upgrade.card.transition.title': <String>[
+    '导览切步，不再先停在固定位置',
+    'Tour steps no longer pause at a fixed position',
+    'Langkah lawatan tidak lagi berhenti di kedudukan tetap',
   ],
-  'upgrade.card.download.body': <String>[
-    '排查确认 Release 资产与地址正常；问题最可能出在应用内 HTTP 默认直连、不读 Android 系统代理，以及跨域 302 到 release-assets 时可能丢失续传头。现在更新请求会读取系统 host:port 代理，显式逐跳跟随 HTTPS 重定向，每一跳都保留 Range 与正确请求头。',
-    'We confirmed the release asset and URL are healthy; the likely gap was that in-app HTTP went direct instead of reading the Android system proxy, while the cross-host 302 to release-assets could lose resume headers. Update requests now read the system host:port proxy, follow HTTPS redirects hop by hop, and keep Range plus the right headers on every hop.',
-    'Kami mengesahkan aset dan URL keluaran sihat; jurang yang mungkin ialah HTTP dalam aplikasi terus menyambung tanpa membaca proksi sistem Android, manakala 302 rentas hos ke release-assets boleh menggugurkan pengepala sambungan semula. Permintaan kemas kini kini membaca proksi host:port sistem, mengikut pengalihan HTTPS langkah demi langkah dan mengekalkan Range serta pengepala yang betul pada setiap langkah.',
+  'upgrade.card.transition.body': <String>[
+    '点下一步后旧帧在 150ms 内淡出并停止接收点击；新步骤在后台完成切页、滚动找回与目标稳定测量，再把卡片、高亮孔和箭头在同一帧以最终位置一起呈现，不再先出现一张无目标卡片再滑过去。减弱动态效果时立即切换。',
+    'After tapping Next, the old frame fades out in 150ms and stops taking taps. The next step switches tab, recovers scroll and measures a stable target in the background, then shows its card, highlight hole and arrow together at their final positions in one frame — no card parked at a fixed spot first. Reduced motion switches immediately.',
+    'Selepas mengetik Seterusnya, bingkai lama malap dalam 150ms dan berhenti menerima ketikan. Langkah baharu menukar tab, memulihkan tatal dan mengukur sasaran stabil di latar belakang, kemudian memaparkan kad, lubang sorotan dan anak panah bersama di kedudukan akhir dalam satu bingkai — tiada kad berhenti di tempat tetap dahulu. Mod kurang gerakan bertukar serta-merta.',
   ],
-  'upgrade.card.precision.title': <String>[
-    '更新选包更准，状态就在顶栏',
-    'More precise updates, with status in the top bar',
-    'Kemas kini lebih tepat, status di bar atas',
+  'upgrade.card.cleanup.title': <String>[
+    '少一点解释小字，多一点空间给内容',
+    'Less explanatory small print, more room for content',
+    'Kurang teks penerangan kecil, lebih ruang untuk kandungan',
   ],
-  'upgrade.card.precision.body': <String>[
-    'Android 只优先匹配当前版本的 lvyu-android-<version>.apk，不再拿 API 返回顺序中的任意 APK，并拒绝非 HTTPS 资产地址。顶栏更新图标有新版本时亮小圆点，后台下载或浮窗隐藏时变成进度环，点一下恢复浮窗；暂停、续传、校验与安装保持原样。',
-    'Android now prefers the exact lvyu-android-<version>.apk asset instead of any APK in API order, and rejects non-HTTPS asset URLs. The top-bar update icon shows a dot when a release is available, becomes a progress ring during background downloads or while the panel is hidden, and restores the panel on tap. Pause, resume, checksum verification and installation stay intact.',
-    'Android kini mengutamakan aset lvyu-android-<version>.apk yang tepat dan bukan mana-mana APK mengikut susunan API, serta menolak URL aset bukan HTTPS. Ikon kemas kini bar atas memaparkan titik apabila keluaran tersedia, bertukar menjadi cincin kemajuan semasa muat turun latar belakang atau panel tersembunyi, dan memulihkan panel apabila diketuk. Jeda, sambung, sahkan checksum dan pemasangan kekal utuh.',
+  'upgrade.card.cleanup.body': <String>[
+    '删除学习偏好下方整段长说明、关于卡的第二段重复介绍与拼音整句副标题；初用指引和界面导览提示收紧为单行，空生词本不再用大幅插画与长说明。三语同步精简，320/390 手机和桌面都能更快找到真正要用的内容。',
+    'Removed the long paragraph under learning preferences, the second repeated introduction in About and the full-sentence pinyin subtitle. Guide and tour hints are one line, and the empty wordbook no longer uses a large illustration and long copy. All three languages were tightened so 320/390 phones and desktops reach useful content sooner.',
+    'Perenggan panjang di bawah pilihan pembelajaran, pengenalan berulang kedua dalam Tentang dan subtajuk ayat penuh untuk pinyin telah dibuang. Petunjuk panduan dan lawatan menjadi satu baris, dan senarai perkataan kosong tidak lagi menggunakan ilustrasi besar serta teks panjang. Ketiga-tiga bahasa dirapikan supaya telefon 320/390 dan desktop sampai ke kandungan berguna lebih cepat.',
   ],
   'update.bg.title': <String>[
     '更新下载',

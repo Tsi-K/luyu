@@ -162,7 +162,8 @@ void main() {
     expect(scope.settings.dailyGoalMinutes, 20);
     expect(find.text('每天开口，服务更从容'), findsOneWidget);
     expect(find.text('20 分钟/天'), findsWidgets);
-    expect(find.text('每天 20 分钟'), findsOneWidget);
+    expect(find.byKey(const Key('profile.dailyGoalTile')), findsNothing,
+        reason: '每日目标只保留顶栏快捷入口与学习档案，不在页内重复列表行');
     expect(
       tester
           .widget<ProfileAvatar>(find.byKey(const Key('profile.avatar')))
@@ -183,25 +184,28 @@ void main() {
   testWidgets('学习偏好即时生效并写入本机：每日目标、拼音、示范音语速与阿游提醒', (
     WidgetTester tester,
   ) async {
-    await _pumpApp(tester);
+    await _pumpApp(tester, size: const Size(1280, 800));
     await _openMe(tester);
     final BuildContext profile = tester.element(find.byType(ProfilePage));
     final AppScope scope = AppScope.of(profile);
-    final Finder goalTile = find.byKey(const Key('profile.dailyGoalTile'));
-    await _scrollProfileTo(tester, goalTile);
 
-    // 每日目标。
-    await tester.tap(goalTile);
+    // 每日目标：顶栏「学习目标」是唯一快捷入口，直接复用现有目标选择面板。
+    expect(find.byKey(const Key('profile.dailyGoalTile')), findsNothing,
+        reason: '页内不再重复每日目标列表行');
+    await tester.tap(find.byKey(const ValueKey<String>('profile.quick.goal')));
     await tester.pumpAndSettle();
+    expect(find.text('每日学习目标'), findsOneWidget);
     await tester.tap(
       find.byKey(const ValueKey<String>('profile.goalOption.30')),
     );
     await tester.pumpAndSettle();
     expect(scope.settings.dailyGoalMinutes, 30);
-    expect(find.text('每天 30 分钟'), findsOneWidget);
+    expect(find.text('30 分钟/天'), findsWidgets);
+    expect(find.textContaining('每日目标已设为 30 分钟'), findsOneWidget);
 
     // 拼音显示：点开关或整行都可切换。
     final Finder pinyinSwitch = find.byKey(const Key('profile.pinyinSwitch'));
+    await _scrollProfileTo(tester, pinyinSwitch);
     expect(tester.widget<Switch>(pinyinSwitch).value, isTrue);
     await tester.tap(pinyinSwitch);
     await tester.pumpAndSettle();
@@ -210,6 +214,7 @@ void main() {
 
     // 示范音语速。
     final Finder rateTile = find.byKey(const Key('profile.speechRateTile'));
+    await _scrollProfileTo(tester, rateTile);
     await tester.tap(rateTile);
     await tester.pumpAndSettle();
     await tester.tap(
@@ -231,7 +236,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(controller.muted, isTrue);
     expect(tester.widget<Switch>(reminderSwitch).value, isFalse);
-    expect(find.textContaining('主动提醒已静音'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('profile.ayouReminderTile')),
+        matching: find.text('已静音'),
+      ),
+      findsOneWidget,
+      reason: '阿游提醒状态收紧为短标签，不再占两行解释',
+    );
 
     // 重新挂载：设置与非敏感偏好保持。
     await tester.pumpWidget(const SizedBox.shrink());
@@ -259,21 +271,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byTooltip('Edit profile'), findsOneWidget);
     expect(find.textContaining('Add a one-line personal note'), findsOneWidget);
-    await _scrollProfileTo(
-      tester,
-      find.byKey(const Key('profile.dailyGoalTile')),
-    );
-    expect(find.text('Daily study goal'), findsOneWidget);
+    await _scrollProfileTo(tester, find.text('Learning preferences'));
     expect(find.text('Show pinyin'), findsOneWidget);
     expect(find.text('Demo audio speed'), findsOneWidget);
     expect(find.text('Ayou proactive reminders'), findsOneWidget);
+    expect(find.text('Text size & font'), findsOneWidget);
+    expect(find.text('Daily study goal'), findsNothing,
+        reason: '页内不再重复每日学习目标入口');
+    expect(
+        find.textContaining('Me manages your learner identity'), findsNothing,
+        reason: '删去整段说明性小字');
 
     settings.setLanguage(AppLanguage.ms);
     await tester.pumpAndSettle();
-    expect(find.text('Sasaran belajar harian'), findsOneWidget);
+    expect(find.text('Pilihan pembelajaran'), findsOneWidget);
     expect(find.text('Tunjukkan pinyin'), findsOneWidget);
     expect(find.text('Kelajuan audio demo'), findsOneWidget);
     expect(find.text('Peringatan aktif Ayou'), findsOneWidget);
+    expect(find.text('Saiz teks & fon'), findsOneWidget);
     tester
         .state<ScrollableState>(
           find

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -23,12 +22,10 @@ import '../../core/tab_scroll_registry.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
-import '../../design/widgets/app_empty_state.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/fizz_decor.dart';
-import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/placeholders.dart';
 import '../../design/widgets/section_header.dart';
 import '../../design/widgets/font_picker.dart';
@@ -61,11 +58,6 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   final ScrollController _scrollController = ScrollController();
-  final GlobalKey _learningPrefsCardKey =
-      GlobalKey(debugLabel: 'profile.learningPreferences.card');
-  Timer? _goalHighlightTimer;
-  bool _goalHighlighted = false;
-  bool _goalNavigationInFlight = false;
 
   bool get embedded => widget.embedded;
 
@@ -91,78 +83,11 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   void dispose() {
-    _goalHighlightTimer?.cancel();
     if (embedded) {
       TabScrollRegistry.unregister(4, _scrollController);
     }
     _scrollController.dispose();
     super.dispose();
-  }
-
-  /// 工具条「学习目标」：滚到页内学习偏好卡并短暂高亮，不另造设置面板。
-  Future<void> _revealLearningGoal() async {
-    if (_goalNavigationInFlight) {
-      return;
-    }
-    _goalNavigationInFlight = true;
-    try {
-      if (!_scrollController.hasClients) {
-        return;
-      }
-      // 学习偏好卡在长列表里可能尚未构建：先回到顶部，再逐屏向下找到它。
-      if (_learningPrefsCardKey.currentContext == null) {
-        final ScrollPosition position = _scrollController.position;
-        position.jumpTo(position.minScrollExtent);
-        WidgetsBinding.instance.scheduleFrame();
-        await WidgetsBinding.instance.endOfFrame;
-      }
-      int guard = 0;
-      while (mounted &&
-          _learningPrefsCardKey.currentContext == null &&
-          guard++ < 24) {
-        if (!_scrollController.hasClients) {
-          return;
-        }
-        final ScrollPosition position = _scrollController.position;
-        if (!position.hasContentDimensions ||
-            position.pixels >= position.maxScrollExtent - 0.5) {
-          break;
-        }
-        final double delta = math.max(150.0, position.viewportDimension * 0.58);
-        position.jumpTo(
-          math.min(position.maxScrollExtent, position.pixels + delta),
-        );
-        WidgetsBinding.instance.scheduleFrame();
-        await WidgetsBinding.instance.endOfFrame;
-      }
-      if (!mounted) {
-        return;
-      }
-      final BuildContext? targetContext = _learningPrefsCardKey.currentContext;
-      if (targetContext == null) {
-        return;
-      }
-      final Duration motion =
-          AppMotion.resolve(context, const Duration(milliseconds: 280));
-      await Scrollable.ensureVisible(
-        targetContext,
-        alignment: 0.06,
-        duration: motion,
-        curve: Curves.easeOutCubic,
-      );
-      if (!mounted) {
-        return;
-      }
-      _goalHighlightTimer?.cancel();
-      setState(() => _goalHighlighted = true);
-      _goalHighlightTimer = Timer(const Duration(milliseconds: 1800), () {
-        if (mounted) {
-          setState(() => _goalHighlighted = false);
-        }
-      });
-    } finally {
-      _goalNavigationInFlight = false;
-    }
   }
 
   @override
@@ -213,7 +138,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   ProfileQuickBar(
                     onSettings: () => Routes.openSettings(context),
                     onStudyGoal: () {
-                      unawaited(_revealLearningGoal());
+                      unawaited(_pickDailyGoal(context));
                     },
                     onCheckUpdate: () {
                       unawaited(_openUpdateDialog(context));
@@ -389,6 +314,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     child: Column(
                       children: <Widget>[
                         AppListTile(
+                          key: const Key('profile.rolePhrasesTile'),
                           leading: AppTileGlyph(
                             icon: Icons.record_voice_over_outlined,
                             size: 36,
@@ -409,6 +335,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           ),
                         ),
                         AppListTile(
+                          key: const Key('profile.accountTile'),
                           leading: AppTileGlyph(
                             icon: Icons.person_outline_rounded,
                             size: 36,
@@ -422,22 +349,8 @@ class _ProfilePageState extends State<ProfilePage> {
                             Icons.chevron_right_rounded,
                             size: 20,
                           ),
-                          showDivider: true,
+                          showDivider: false,
                           onTap: () => _openAccountSheet(context),
-                        ),
-                        AppListTile(
-                          leading: AppTileGlyph(
-                            icon: Icons.system_update_alt_rounded,
-                            size: 36,
-                          ),
-                          title: context.t('update.title'),
-                          subtitle:
-                              '${context.t('update.current')} v${AppMeta.version}',
-                          trailing: const Icon(
-                            Icons.chevron_right_rounded,
-                            size: 20,
-                          ),
-                          onTap: () => _openUpdateDialog(context),
                         ),
                       ],
                     ),
@@ -446,6 +359,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   // --- 概览 ---------------------------------------------
                   const SizedBox(height: AppSpace.md),
                   AppCard(
+                    key: const Key('profile.overviewCard'),
                     child: Row(
                       children: <Widget>[
                         Expanded(
@@ -482,159 +396,117 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                   ),
 
-                  // --- 学习偏好（直接生效，无需进设置页）----------------
+                  // --- 学习偏好（页内高价值设置：拼音 / 语速 / 阿游提醒 / 字号字体）
                   const SizedBox(height: AppSpace.xl),
                   SectionHeader(title: context.t('profile.learningPrefs')),
-                  KeyedSubtree(
-                    key: _learningPrefsCardKey,
-                    child: Stack(
-                      clipBehavior: Clip.none,
+                  AppCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.lg,
+                    ),
+                    child: Column(
                       children: <Widget>[
-                        AppCard(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpace.lg,
+                        AppListTile(
+                          key: const Key('profile.pinyinTile'),
+                          leading: AppTileGlyph(
+                            icon: Icons.translate_rounded,
+                            size: 36,
                           ),
-                          child: Column(
-                            children: <Widget>[
-                              AppListTile(
-                                key: const Key('profile.dailyGoalTile'),
-                                leading: AppTileGlyph(
-                                  icon: Icons.track_changes_rounded,
-                                  size: 36,
-                                ),
-                                title: context.t('profile.dailyGoal'),
-                                subtitle: context.tn(
-                                  'profile.dailyGoalValue',
-                                  <String, String>{
-                                    'n': '${settings.dailyGoalMinutes}',
-                                  },
-                                ),
-                                trailing: const Icon(
-                                  Icons.chevron_right_rounded,
-                                  size: 20,
-                                ),
-                                showDivider: true,
-                                onTap: () => _pickDailyGoal(context),
-                              ),
-                              AppListTile(
-                                key: const Key('profile.pinyinTile'),
-                                leading: AppTileGlyph(
-                                  icon: Icons.translate_rounded,
-                                  size: 36,
-                                ),
-                                title: context.t('profile.showPinyin'),
-                                subtitle: context.t('profile.showPinyinHint'),
-                                trailing: Switch(
-                                  key: const Key('profile.pinyinSwitch'),
-                                  value: settings.showPinyin,
-                                  onChanged: settings.setShowPinyin,
-                                ),
-                                showDivider: true,
-                                onTap: () => settings
-                                    .setShowPinyin(!settings.showPinyin),
-                              ),
-                              AppListTile(
-                                key: const Key('profile.speechRateTile'),
-                                leading: AppTileGlyph(
-                                  icon: Icons.record_voice_over_outlined,
-                                  size: 36,
-                                ),
-                                title: context.t('profile.speechRate'),
-                                subtitle: _speechRateLabel(
-                                    context, settings.speechRate),
-                                trailing: const Icon(
-                                  Icons.chevron_right_rounded,
-                                  size: 20,
-                                ),
-                                showDivider: true,
-                                onTap: () => _pickSpeechRate(context),
-                              ),
-                              AppListTile(
-                                key: const Key('profile.ayouReminderTile'),
-                                leading: AppTileGlyph(
-                                  icon: Icons.notifications_active_outlined,
-                                  size: 36,
-                                ),
-                                title: context.t('profile.ayouReminder'),
-                                subtitle: context.t(
-                                  ayouMuted
-                                      ? 'profile.ayouReminderOff'
-                                      : 'profile.ayouReminderOn',
-                                ),
-                                trailing: Switch(
-                                  key: const Key('profile.ayouReminderSwitch'),
-                                  value: !ayouMuted,
-                                  onChanged: ayou == null
-                                      ? null
-                                      : (bool on) => ayou.setMuted(!on),
-                                ),
-                                showDivider: false,
-                                onTap: ayou == null ? null : ayou.toggleMuted,
-                              ),
-                            ],
+                          title: context.t('profile.showPinyin'),
+                          trailing: Switch(
+                            key: const Key('profile.pinyinSwitch'),
+                            value: settings.showPinyin,
+                            onChanged: settings.setShowPinyin,
                           ),
+                          showDivider: true,
+                          onTap: () =>
+                              settings.setShowPinyin(!settings.showPinyin),
                         ),
-                        // 短高亮描边叠在卡片上方：不影响布局，也不拦截点击。
-                        Positioned.fill(
-                          child: IgnorePointer(
-                            child: AnimatedOpacity(
-                              key: const ValueKey<String>(
-                                'profile.learningPrefs.highlight',
-                              ),
-                              opacity: _goalHighlighted ? 1 : 0,
-                              duration: AppMotion.resolve(
-                                context,
-                                AppMotion.base,
-                              ),
-                              curve: Curves.easeOut,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  borderRadius:
-                                      BorderRadius.circular(AppRadius.lg),
-                                  border: Border.all(
-                                    color: p.primary,
-                                    width: 2.5,
-                                  ),
-                                  boxShadow: <BoxShadow>[
-                                    BoxShadow(
-                                      color: fade(
-                                        p.primary,
-                                        p.isDark ? 0.45 : 0.30,
-                                      ),
-                                      blurRadius: 18,
-                                      spreadRadius: 1,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
+                        AppListTile(
+                          key: const Key('profile.speechRateTile'),
+                          leading: AppTileGlyph(
+                            icon: Icons.record_voice_over_outlined,
+                            size: 36,
                           ),
+                          title: context.t('profile.speechRate'),
+                          subtitle:
+                              _speechRateLabel(context, settings.speechRate),
+                          trailing: const Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                          ),
+                          showDivider: true,
+                          onTap: () => _pickSpeechRate(context),
+                        ),
+                        AppListTile(
+                          key: const Key('profile.ayouReminderTile'),
+                          leading: AppTileGlyph(
+                            icon: Icons.notifications_active_outlined,
+                            size: 36,
+                          ),
+                          title: context.t('profile.ayouReminder'),
+                          subtitle: context.t(
+                            ayouMuted
+                                ? 'profile.ayouReminderOff'
+                                : 'profile.ayouReminderOn',
+                          ),
+                          trailing: Switch(
+                            key: const Key('profile.ayouReminderSwitch'),
+                            value: !ayouMuted,
+                            onChanged: ayou == null
+                                ? null
+                                : (bool on) => ayou.setMuted(!on),
+                          ),
+                          showDivider: true,
+                          onTap: ayou == null ? null : ayou.toggleMuted,
+                        ),
+                        AppListTile(
+                          key: const Key('profile.textSizeTile'),
+                          leading: const TypographyGlyph(),
+                          title: context.t('profile.typography'),
+                          subtitle: typographySummary,
+                          trailing: const Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                          ),
+                          showDivider: false,
+                          onTap: () => showTypographySettingsSheet(context),
                         ),
                       ],
                     ),
                   ),
 
-                  // --- 收藏的生词 ----------------------------------------
-                  PurposeNote(_profileText(
-                    context,
-                    '「我的」用来管理你的学习身份与偏好：换头像、写签名、核对岗位和等级，设定每日目标、拼音、示范音语速与阿游提醒，收藏生词，调整字号、语言和主题；更新、账号与识别模型仍可从条目或右上角齿轮进入。',
-                    'Me manages your learner identity and preferences: avatar, personal note, role and level, daily goal, pinyin, demo audio speed and Ayou reminders, saved words, text size, language and theme. Updates, account and speech models remain available from the list or the top-right gear.',
-                    'Saya mengurus identiti dan pilihan pembelajaran anda: avatar, nota peribadi, peranan dan tahap, sasaran harian, pinyin, kelajuan audio demo dan peringatan Ayou, perkataan disimpan, saiz teks, bahasa dan tema. Kemas kini, akaun dan model pertuturan kekal tersedia daripada senarai atau ikon gear di kanan atas.',
-                  )),
-                  const SizedBox(height: AppSpace.md),
+                  // --- 我的生词本（空态压缩为一行入口，不再用大幅插画与说明段）
+                  const SizedBox(height: AppSpace.xl),
                   SectionHeader(
                     title: context.t('profile.savedWords'),
                     subtitle: '${saved.length} ${context.t('common.words')}',
-                    actionLabel: context.t('common.viewAll'),
-                    onAction: () => Routes.openVocab(context),
+                    actionLabel:
+                        saved.isEmpty ? null : context.t('common.viewAll'),
+                    onAction:
+                        saved.isEmpty ? null : () => Routes.openVocab(context),
                   ),
                   if (saved.isEmpty)
-                    AppEmptyState(
-                      title: context.t('profile.emptyTitle'),
-                      message: context.t('profile.emptyMessage'),
-                      actionLabel: context.t('profile.emptyAction'),
-                      onAction: () => Routes.openVocab(context),
-                      illustrationHeight: 104,
+                    AppCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpace.lg,
+                      ),
+                      child: AppListTile(
+                        key: const Key('profile.emptyVocabTile'),
+                        leading: AppTileGlyph(
+                          icon: Icons.style_outlined,
+                          size: 36,
+                        ),
+                        title: context.t('profile.emptyTitle'),
+                        subtitle: context.t('profile.emptyMessage'),
+                        trailing: const Icon(
+                          Icons.chevron_right_rounded,
+                          size: 20,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpace.md,
+                        ),
+                        onTap: () => Routes.openVocab(context),
+                      ),
                     )
                   else
                     AppCard(
@@ -667,60 +539,6 @@ class _ProfilePageState extends State<ProfilePage> {
                         ],
                       ),
                     ),
-
-                  // --- 偏好设置（轻量控件直达，设置页由右上角齿轮进入）---
-                  SectionHeader(title: context.t('profile.preferences')),
-                  AppCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.lg,
-                    ),
-                    child: Column(
-                      children: <Widget>[
-                        AppListTile(
-                          key: const Key('profile.textSizeTile'),
-                          leading: const TypographyGlyph(),
-                          title: context.t('profile.typography'),
-                          subtitle: typographySummary,
-                          trailing: const Icon(
-                            Icons.chevron_right_rounded,
-                            size: 20,
-                          ),
-                          showDivider: true,
-                          onTap: () => showTypographySettingsSheet(context),
-                        ),
-                        AppListTile(
-                          leading: AppTileGlyph(
-                            icon: Icons.language_rounded,
-                            size: 36,
-                          ),
-                          title: context.t('profile.language'),
-                          subtitle: context.language.nativeLabel,
-                          trailing: const Icon(
-                            Icons.chevron_right_rounded,
-                            size: 20,
-                          ),
-                          showDivider: true,
-                          onTap: () => showLanguageSheet(context),
-                        ),
-                        AppListTile(
-                          leading: AppTileGlyph(
-                            icon: Icons.brightness_6_outlined,
-                            size: 36,
-                          ),
-                          title: context.t('profile.theme'),
-                          subtitle:
-                              '${context.t('theme.preset.${context.settings.themePreset}')} · '
-                              '${context.settings.themeMode == ThemeMode.dark ? context.t('profile.themeDark') : context.settings.themeMode == ThemeMode.light ? context.t('profile.themeLight') : context.t('profile.themeSystem')}',
-                          trailing: const Icon(
-                            Icons.chevron_right_rounded,
-                            size: 20,
-                          ),
-                          showDivider: false,
-                          onTap: () => showAppearanceSheet(context),
-                        ),
-                      ],
-                    ),
-                  ),
 
                   // --- 关于 ---------------------------------------------
                   SectionHeader(title: context.t('profile.about')),
@@ -785,14 +603,6 @@ class _ProfilePageState extends State<ProfilePage> {
                           style: context.tt.bodyMedium?.copyWith(
                             color: p.ink,
                             height: 1.75,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpace.sm),
-                        Text(
-                          context.t('profile.aboutBody'),
-                          style: context.tt.bodySmall?.copyWith(
-                            color: p.inkSecondary,
-                            height: 1.7,
                           ),
                         ),
                         const SizedBox(height: AppSpace.lg),
@@ -1251,17 +1061,6 @@ class _Dash extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(width: AppStroke.hair, height: 36, color: color);
-  }
-}
-
-String _profileText(BuildContext context, String zh, String en, String ms) {
-  switch (context.language) {
-    case AppLanguage.zh:
-      return zh;
-    case AppLanguage.en:
-      return en;
-    case AppLanguage.ms:
-      return ms;
   }
 }
 

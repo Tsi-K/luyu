@@ -165,7 +165,9 @@ class GuidedTourOverlay extends StatefulWidget {
 
 class _GuidedTourOverlayState extends State<GuidedTourOverlay> {
   int _index = 0;
+  int? _displayedIndex;
   Rect? _targetRect;
+  bool _frameVisible = false;
   int _generation = 0;
   bool _detailsOpen = false;
 
@@ -183,8 +185,10 @@ class _GuidedTourOverlayState extends State<GuidedTourOverlay> {
     final _TourStep step = _tourSteps[next];
     setState(() {
       _index = next;
-      _targetRect = null;
       _detailsOpen = false;
+      // 不立刻按无目标状态渲染新步骤：先淡出仍在场的旧帧（保留旧矩形），
+      // 等新步骤的目标量准后再一次性替换卡片、高亮与箭头。
+      _frameVisible = false;
     });
     widget.onSelectTab?.call(step.tab);
     if (step.revealAssistant) {
@@ -239,13 +243,13 @@ class _GuidedTourOverlayState extends State<GuidedTourOverlay> {
         }
       }
     }
-    // 等下一帧布局（滚动 jumpTo 之后）完成再量取，并持续跟踪到矩形稳定：
-    // 切换一级栏目时页面有一段很短的淡入/横移动效，导览遮罩在动效之外，
-    // 只听一帧会把高亮孔和箭头画在旧位置上（与真实控件错开几像素）。
-    _startTargetTracking(generation);
+    // 等下一帧布局（滚动 jumpTo 之后）完成再量取，并持续跟踪到矩形稳定。
+    // 跟踪期间只更新局部测量，不展示新帧，避免新卡片先落在无目标固定坐标。
+    _startTargetTracking(generation, next, step);
   }
 
-  /// 逐帧量取目标矩形，直到连续 8 帧不再变化（或达到安全上限）再停下。
+  /// 逐帧量取目标矩形但不提前展示，直到连续 8 帧不再变化（或达到安全上限）
+  /// 才一次性提交 [_displayedIndex] / [_targetRect] / [_frameVisible]。
   ///
   /// 一级标签切换的位移、阿游浮标入场等动效都会让真实目标逐帧移动；
   /// 高亮孔与箭头必须跟着它落到最终位置，不能停留在动效中途的一帧。
@@ -254,7 +258,7 @@ class _GuidedTourOverlayState extends State<GuidedTourOverlay> {
   /// maxScrollExtent 会随后续布局变化；只等两帧稳定会在回弹开始前过早停表，
   /// 留下偏移的高亮孔。这里要求连续 8 帧（约 130ms）稳定，给滚动回弹与
   /// 切页动效足够时间开始并结束，再停止跟踪。
-  void _startTargetTracking(int generation) {
+  void _startTargetTracking(int generation, int targetIndex, _TourStep step) {
     Rect? previous;
     int stableFrames = 0;
     int frames = 0;
@@ -263,16 +267,28 @@ class _GuidedTourOverlayState extends State<GuidedTourOverlay> {
       if (!mounted || generation != _generation) {
         return;
       }
-      _measureTarget();
-      final Rect? current = _targetRect;
-      if (current == previous) {
+      final Size size = context.size ?? MediaQuery.sizeOf(context);
+      final Rect? global = TourTargets.globalRect(step.target);
+      final Rect? current = global == null || global.isEmpty
+          ? null
+          : _paddedVisible(global, size);
+      if (current != null && current == previous) {
         stableFrames++;
       } else {
         stableFrames = 0;
       }
       previous = current;
       frames++;
-      if (stableFrames >= 8 || frames >= 60) {
+      if ((current != null && stableFrames >= 8) || frames >= 60) {
+        if (!mounted || generation != _generation) {
+          return;
+        }
+        // 新步骤的卡片、遮罩高亮孔与箭头在同一帧就位；首帧即最终位置。
+        setState(() {
+          _displayedIndex = targetIndex;
+          _targetRect = current;
+          _frameVisible = true;
+        });
         return;
       }
       // 显式 scheduleFrame：动画结束后可能没有别的待绘制帧，只挂
@@ -476,14 +492,6 @@ class _GuidedTourOverlayState extends State<GuidedTourOverlay> {
     return visible.inflate(6).intersect(Offset.zero & size);
   }
 
-  void _measureTarget() {
-    final Size size = context.size ?? MediaQuery.sizeOf(context);
-    final Rect? global = TourTargets.globalRect(_tourSteps[_index].target);
-    final Rect? padded =
-        global == null || global.isEmpty ? null : _paddedVisible(global, size);
-    setState(() => _targetRect = padded);
-  }
-
   void _showStepDetails() {
     setState(() => _detailsOpen = true);
   }
@@ -621,21 +629,27 @@ class _GuidedTourOverlayState extends State<GuidedTourOverlay> {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    final _TourStep step = _tourSteps[_index];
+    final bool reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final Duration frameFade =
+        reduceMotion ? Duration.zero : const Duration(milliseconds: 150);
     return Material(
       key: const ValueKey<String>('guide.tour.overlay'),
       type: MaterialType.transparency,
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           final Size screen = Size(constraints.maxWidth, constraints.maxHeight);
-          final Rect? target = _targetRect;
           final EdgeInsets safe =
               MediaQuery.maybeOf(context)?.padding ?? EdgeInsets.zero;
-          final _TourLayout layout = _layoutFor(target, screen, safe);
-          final Rect cardRect = layout.card;
-          final double cardW = cardRect.width;
-          final double cardH = cardRect.height;
-          final bool last = _index == _tourSteps.length - 1;
+          final int? shownIndex = _displayedIndex;
+          final _TourStep? shownStep =
+              shownIndex == null ? null : _tourSteps[shownIndex];
+          final bool showingCurrent =
+              shownIndex != null && shownIndex == _index && _frameVisible;
+          final Rect? shownTarget = shownIndex == null ? null : _targetRect;
+          final _TourLayout? layout =
+              shownStep == null ? null : _layoutFor(shownTarget, screen, safe);
+          final Rect? cardRect = layout?.card;
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () {},
@@ -644,62 +658,73 @@ class _GuidedTourOverlayState extends State<GuidedTourOverlay> {
                 Positioned.fill(
                   child: CustomPaint(
                     key: const ValueKey<String>('guide.tour.scrim'),
-                    painter: _TourScrimPainter(hole: target),
+                    painter: _TourScrimPainter(
+                      hole: showingCurrent ? shownTarget : null,
+                    ),
                   ),
                 ),
-                if (target != null)
+                if (shownStep != null &&
+                    layout != null &&
+                    shownIndex != null &&
+                    cardRect != null)
                   Positioned.fill(
                     child: IgnorePointer(
-                      child: CustomPaint(
-                        key: const ValueKey<String>('guide.tour.arrow'),
-                        painter: _TourArrowPainter(
-                          target: target,
-                          card: cardRect,
+                      ignoring: !showingCurrent,
+                      child: KeyedSubtree(
+                        // 每站独立 key：新帧以最终位置整体入场；旧帧在切步
+                        // 期间只负责 150ms 淡出，不移动也不接收点击。
+                        key: ValueKey<int>(shownIndex),
+                        child: AnimatedOpacity(
+                          key: const ValueKey<String>('guide.tour.frame'),
+                          opacity: showingCurrent ? 1 : 0,
+                          duration: frameFade,
+                          curve: Curves.easeOut,
+                          child: Stack(
+                            children: <Widget>[
+                              if (shownTarget != null)
+                                Positioned.fill(
+                                  child: IgnorePointer(
+                                    child: CustomPaint(
+                                      key: const ValueKey<String>(
+                                          'guide.tour.arrow'),
+                                      painter: _TourArrowPainter(
+                                        target: shownTarget,
+                                        card: cardRect,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              Positioned(
+                                left: cardRect.left,
+                                top: cardRect.top,
+                                width: cardRect.width,
+                                height: cardRect.height,
+                                child: KeyedSubtree(
+                                  key:
+                                      const ValueKey<String>('guide.tour.card'),
+                                  child: _TourCard(
+                                    key: ValueKey<int>(shownIndex),
+                                    index: shownIndex,
+                                    total: _tourSteps.length,
+                                    last: shownIndex == _tourSteps.length - 1,
+                                    mode: layout.mode,
+                                    targetAvailable: shownTarget != null,
+                                    revealAssistant: shownStep.revealAssistant,
+                                    palette: p,
+                                    onNext: _next,
+                                    onPrev: _prev,
+                                    onSkip: _finish,
+                                    onClose: _finish,
+                                    onShowDetails: _showStepDetails,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                Positioned(
-                  left: cardRect.left,
-                  top: cardRect.top,
-                  width: cardW,
-                  height: cardH,
-                  child: KeyedSubtree(
-                    key: const ValueKey<String>('guide.tour.card'),
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 180),
-                      switchInCurve: Curves.easeOut,
-                      switchOutCurve: Curves.easeIn,
-                      transitionBuilder:
-                          (Widget child, Animation<double> animation) =>
-                              FadeTransition(
-                        opacity: animation,
-                        child: SlideTransition(
-                          position: Tween<Offset>(
-                            begin: const Offset(0, 0.025),
-                            end: Offset.zero,
-                          ).animate(animation),
-                          child: child,
-                        ),
-                      ),
-                      child: _TourCard(
-                        key: ValueKey<int>(_index),
-                        index: _index,
-                        total: _tourSteps.length,
-                        last: last,
-                        mode: layout.mode,
-                        targetAvailable: target != null,
-                        revealAssistant: step.revealAssistant,
-                        palette: p,
-                        onNext: _next,
-                        onPrev: _prev,
-                        onSkip: _finish,
-                        onClose: _finish,
-                        onShowDetails: _showStepDetails,
-                      ),
-                    ),
-                  ),
-                ),
                 if (_detailsOpen)
                   Positioned.fill(
                     child: _buildStepDetails(context, screen),

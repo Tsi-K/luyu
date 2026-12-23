@@ -14,6 +14,8 @@ import 'package:lvyu/core/update_checker.dart';
 import 'package:lvyu/design/app_theme.dart';
 import 'package:lvyu/design/tokens.dart';
 import 'package:lvyu/design/widgets/app_chrome.dart';
+import 'package:lvyu/design/widgets/app_empty_state.dart';
+import 'package:lvyu/design/widgets/purpose_note.dart';
 import 'package:lvyu/design/widgets/app_side_rail.dart';
 import 'package:lvyu/design/widgets/keyboard_focus_region.dart';
 import 'package:lvyu/design/widgets/typography_settings_panel.dart';
@@ -40,8 +42,6 @@ final ValueKey<String> _kProgress =
     const ValueKey<String>('profile.quick.update.progress');
 final ValueKey<String> _kBadge =
     const ValueKey<String>('profile.quick.update.badge');
-final ValueKey<String> _kHighlight =
-    const ValueKey<String>('profile.learningPrefs.highlight');
 const Key _kGear = Key('profile.settingsAction');
 
 /// 可控的版本检查替身：记录调用次数并返回固定 Release。
@@ -121,7 +121,7 @@ void _seed(Map<String, Object> extra) {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _accountJson,
     'lvyu.onboarded.v1': true,
-    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.12',
+    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.13',
     'lvyu.guide.coachmark.v1.seen': true,
     'lvyu.guide.home.v1.seen': true,
     ...extra,
@@ -373,20 +373,22 @@ void main() {
     expect(AppScope.of(profileContext).settings.language, AppLanguage.en);
     expect(find.byTooltip('Appearance & theme'), findsOneWidget);
 
-    // 更多 → 学习目标：滚到并短高亮页内学习偏好卡。
+    // 更多 → 学习目标：直接打开现有每日目标选择面板（不再滚动高亮页面卡片）。
     await tester.tap(find.byKey(_kMore));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile.quick.more.goal')));
-    await tester.pump();
     await tester.pumpAndSettle();
-    expect(find.byKey(_kHighlight), findsOneWidget);
-    expect(
-      tester.widget<AnimatedOpacity>(find.byKey(_kHighlight)).opacity,
-      1,
-      reason: '从更多面板点学习目标也应触发页内短高亮',
-    );
-    expect(_profileScroll(tester).position.pixels, greaterThan(0));
+    expect(find.text('Daily study goal'), findsOneWidget,
+        reason: '更多面板的学习目标也复用现有目标选择面板');
+    final Finder goal15 =
+        find.byKey(const ValueKey<String>('profile.goalOption.15'));
+    await tester.ensureVisible(goal15);
+    await tester.pumpAndSettle();
+    await tester.tap(goal15);
+    await tester.pumpAndSettle();
+    expect(AppScope.of(profileContext).settings.dailyGoalMinutes, 15);
     expect(find.byType(BottomSheet), findsNothing);
+    expect(find.text('15 min/day'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
@@ -538,46 +540,181 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('学习目标：滚到并短高亮页内学习偏好卡，不重复造面板；从深滚动也能找回', (
+  testWidgets('学习目标：顶栏入口直接复用现有每日目标选择并即时生效，页内不再重复入口', (
     WidgetTester tester,
   ) async {
     await _pumpProfile(tester, size: const Size(1280, 800));
+    expect(find.byKey(const Key('profile.dailyGoalTile')), findsNothing,
+        reason: '每日目标列表行已从页内移除，顶栏快捷入口是唯一快速入口');
+    expect(find.text('每日学习目标'), findsNothing);
+    final BuildContext profileContext =
+        tester.element(find.byType(ProfilePage));
+    final SettingsController settings = AppScope.of(profileContext).settings;
+    expect(settings.dailyGoalMinutes, 10);
+
     await tester.tap(find.byKey(_kGoal));
-    await tester.pump();
     await tester.pumpAndSettle();
-    expect(find.byKey(_kHighlight), findsOneWidget);
-    expect(tester.widget<AnimatedOpacity>(find.byKey(_kHighlight)).opacity, 1);
-    expect(_profileScroll(tester).position.pixels, greaterThan(0),
-        reason: '点学习目标应把页内学习偏好卡滚进视口');
-    final Rect card = tester.getRect(find.byKey(_kHighlight));
-    expect(card.top, greaterThanOrEqualTo(0));
-    expect(card.bottom, lessThanOrEqualTo(800));
-    expect(find.byKey(const Key('profile.dailyGoalTile')), findsOneWidget,
-        reason: '复用的是页内现有学习偏好卡');
-    expect(find.byType(BottomSheet), findsNothing, reason: '不重复造学习目标面板');
-    expect(find.byType(Dialog), findsNothing);
-
-    // 短高亮：约 1.8 秒后自动褪去。
-    await tester.pump(const Duration(milliseconds: 1900));
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('每日学习目标'), findsOneWidget, reason: '复用现有每日目标选择面板，不另造新面板');
+    expect(find.byKey(const ValueKey<String>('profile.goalOption.30')),
+        findsOneWidget);
+    final Finder goal30 =
+        find.byKey(const ValueKey<String>('profile.goalOption.30'));
+    await tester.ensureVisible(goal30);
     await tester.pumpAndSettle();
-    expect(tester.widget<AnimatedOpacity>(find.byKey(_kHighlight)).opacity, 0);
+    await tester.tap(goal30);
+    await tester.pumpAndSettle();
+    expect(settings.dailyGoalMinutes, 30);
+    expect(find.text('30 分钟/天'), findsWidgets, reason: '身份卡目标标签即时更新');
+    expect(find.textContaining('每日目标已设为 30 分钟'), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byKey(const Key('profile.dailyGoalTile')), findsNothing);
 
-    // 先把「我的」滚到底（学习偏好卡被懒加载回收），再从顶栏点学习目标。
+    // 页面向下滚到底后，固定顶栏的学习目标入口仍可再次打开同一面板。
     await _jumpProfileToBottom(tester);
-    expect(find.byKey(_kHighlight), findsNothing,
-        reason: '复现前提：停在底部时学习偏好卡尚未构建');
-    final double bottomPixels = _profileScroll(tester).position.pixels;
     await tester.tap(find.byKey(_kGoal));
-    await tester.pump();
     await tester.pumpAndSettle();
-    expect(find.byKey(_kHighlight), findsOneWidget);
-    expect(tester.widget<AnimatedOpacity>(find.byKey(_kHighlight)).opacity, 1);
-    expect(_profileScroll(tester).position.pixels, lessThan(bottomPixels));
-    final Rect cardAgain = tester.getRect(find.byKey(_kHighlight));
-    expect(cardAgain.top, greaterThanOrEqualTo(0));
-    expect(cardAgain.bottom, lessThanOrEqualTo(800));
+    expect(find.text('每日学习目标'), findsOneWidget);
+    final Finder goal15 =
+        find.byKey(const ValueKey<String>('profile.goalOption.15'));
+    await tester.ensureVisible(goal15);
+    await tester.pumpAndSettle();
+    await tester.tap(goal15);
+    await tester.pumpAndSettle();
+    expect(settings.dailyGoalMinutes, 15);
+    _profileScroll(tester).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(find.text('15 分钟/天'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('320×640 特大字号：精简后的「我的」页无溢出，顶栏降级且页内设置仍可达', (
+    WidgetTester tester,
+  ) async {
+    const Size size = Size(320, 640);
+    await _pumpProfile(
+      tester,
+      size: size,
+      extraSeed: const <String, Object>{
+        'lvyu.settings.v1': '{"textScale":1.25}',
+      },
+    );
+    for (final Key key in <Key>[_kAppearance, _kMore, _kGear]) {
+      expect(find.byKey(key), findsOneWidget);
+      _expectHeatArea(tester, key);
+    }
+    expect(find.byKey(_kGoal), findsNothing);
+    expect(find.byKey(const Key('profile.dailyGoalTile')), findsNothing);
+    expect(find.byType(PurposeNote), findsNothing);
+    expect(find.byType(AppEmptyState), findsNothing);
+    final Finder scrollable = find
+        .descendant(
+          of: find.byType(ProfilePage),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    for (final Key key in const <Key>[
+      Key('profile.pinyinTile'),
+      Key('profile.speechRateTile'),
+      Key('profile.ayouReminderTile'),
+      Key('profile.textSizeTile'),
+      Key('profile.emptyVocabTile'),
+      Key('profile.about.reopenSpotlight'),
+    ]) {
+      await tester.scrollUntilVisible(find.byKey(key), 220,
+          scrollable: scrollable, maxScrolls: 60);
+      await tester.pumpAndSettle();
+      expect(find.byKey(key), findsOneWidget, reason: '320 特大字号下 $key 仍可达');
+      expect(tester.takeException(), isNull, reason: '$key 处不应溢出');
+    }
+    await _jumpProfileToBottom(tester);
+    expect(_profileScroll(tester).position.maxScrollExtent,
+        lessThanOrEqualTo(2100));
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final (String label, Size size, double maxContentScroll)
+      in <(String, Size, double)>[
+    ('320×640 极窄', const Size(320, 640), 1550),
+    ('390×844 手机', const Size(390, 844), 1250),
+    ('1280×800 桌面', const Size(1280, 800), 1420),
+  ]) {
+    testWidgets('我的页精简（$label）：去重顶栏入口与冗长小字，保留页内高价值设置', (
+      WidgetTester tester,
+    ) async {
+      await _pumpProfile(tester, size: size);
+      final Finder page = find.byType(ProfilePage);
+
+      // 1) 顶栏已有快捷入口，页内不再出现第二套入口。
+      expect(find.byKey(const Key('profile.dailyGoalTile')), findsNothing);
+      expect(find.text('每日学习目标'), findsNothing);
+      expect(find.text('界面与译文语言'), findsNothing);
+      expect(find.text('外观'), findsNothing);
+      expect(find.text('检查更新'), findsNothing);
+      expect(find.text('偏好设置'), findsNothing, reason: '字号与字体并入学习偏好，不再单列偏好设置区');
+
+      // 2) 整段说明性小字与大幅空态插画已删除。
+      expect(find.byType(PurposeNote), findsNothing);
+      expect(find.byType(AppEmptyState), findsNothing);
+      expect(find.textContaining('「我的」用来管理你的学习身份与偏好'), findsNothing);
+      expect(find.textContaining('旅语是一个职业中文学习工具'), findsNothing);
+
+      // 3) 身份、岗位短句/学习档案与概览仍保留。
+      expect(find.byKey(const Key('profile.identityCard')), findsOneWidget);
+      expect(find.byKey(const Key('profile.rolePhrasesTile')), findsOneWidget);
+      expect(find.byKey(const Key('profile.accountTile')), findsOneWidget);
+      expect(find.byKey(const Key('profile.overviewCard')), findsOneWidget);
+      final double visibleBottom = size.width >= AppLayout.sidebarBreakpoint
+          ? size.height
+          : size.height - 62;
+      expect(
+        tester.getRect(find.byKey(const Key('profile.overviewCard'))).top,
+        lessThan(visibleBottom),
+        reason: '$label：精简后第一屏就应露出学习概览卡',
+      );
+
+      // 4) 页内高价值设置全部保留，并按阅读顺序可达。
+      final Finder scrollable =
+          find.descendant(of: page, matching: find.byType(Scrollable)).first;
+      Future<void> reveal(Finder target) async {
+        await tester.scrollUntilVisible(target, 220,
+            scrollable: scrollable, maxScrolls: 60);
+        await tester.pumpAndSettle();
+        expect(target, findsOneWidget);
+      }
+
+      await reveal(find.byKey(const Key('profile.pinyinTile')));
+      expect(find.byKey(const Key('profile.pinyinSwitch')), findsOneWidget);
+      expect(find.text('在讲解、对话与表达中显示拼音辅助；关闭后仍可听示范。'), findsNothing,
+          reason: '拼音开关不再附带整句解释');
+      await reveal(find.byKey(const Key('profile.speechRateTile')));
+      expect(find.text('0.9× 标准语速'), findsOneWidget);
+      await reveal(find.byKey(const Key('profile.ayouReminderTile')));
+      expect(
+          find.byKey(const Key('profile.ayouReminderSwitch')), findsOneWidget);
+      expect(
+          find.descendant(
+            of: find.byKey(const Key('profile.ayouReminderTile')),
+            matching: find.text('已开启'),
+          ),
+          findsOneWidget);
+      await reveal(find.byKey(const Key('profile.textSizeTile')));
+      expect(find.byKey(const Key('profile.textSizeTile')), findsOneWidget);
+      await reveal(find.byKey(const Key('profile.emptyVocabTile')));
+      expect(find.text('还没有收录生词'), findsOneWidget);
+      await reveal(find.byKey(const Key('profile.about.whatsNew')));
+      expect(find.byKey(const Key('profile.aboutOrigin')), findsOneWidget);
+      await reveal(find.byKey(const Key('profile.about.reopenGuide')));
+      await reveal(find.byKey(const Key('profile.about.reopenSpotlight')));
+
+      // 5) 页面确实更短：一直滚到底后的最大滚动范围收敛在预期内。
+      await _jumpProfileToBottom(tester);
+      final ScrollPosition position = _profileScroll(tester).position;
+      expect(position.maxScrollExtent, lessThanOrEqualTo(maxContentScroll),
+          reason: '$label：精简后页面内容高度应明显收敛');
+      expect(tester.takeException(), isNull, reason: '$label：不应溢出');
+    });
+  }
 
   testWidgets('更新：后台下载 / 浮窗隐藏时图标显示进度环，点击恢复浮窗且不打断下载', (
     WidgetTester tester,
@@ -687,7 +824,7 @@ void main() {
         SettingsController(language: AppLanguage.zh);
     final LearningController learning = LearningController();
     final _FakeUpdateManager manager = _FakeUpdateManager();
-    final _FakeChecker checker = _FakeChecker(release: _release('0.9.12'));
+    final _FakeChecker checker = _FakeChecker(release: _release('0.9.13'));
     final UpdateAvailabilityController availability =
         UpdateAvailabilityController(checker: checker);
     addTearDown(() {
@@ -733,7 +870,7 @@ void main() {
     final _FakeUpdateManager manager = _FakeUpdateManager();
     final UpdateAvailabilityController availability =
         UpdateAvailabilityController(
-      checker: _FakeChecker(release: _release('0.9.12')),
+      checker: _FakeChecker(release: _release('0.9.13')),
     );
     addTearDown(() {
       settings.dispose();
@@ -764,7 +901,8 @@ void main() {
         isTrue);
     expect(appearanceNode.getSemanticsData().hasFlag(SemanticsFlag.isButton),
         isTrue);
-    expect(tester.getSemantics(find.byKey(_kGoal)).hint, contains('跳到学习偏好'));
+    expect(
+        tester.getSemantics(find.byKey(_kGoal)).hint, contains('打开每日学习目标选择'));
     expect(find.byTooltip('外观与主题'), findsOneWidget);
     expect(find.byTooltip('语言'), findsOneWidget);
     expect(find.byTooltip('学习目标'), findsOneWidget);

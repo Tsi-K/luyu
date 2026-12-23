@@ -138,8 +138,8 @@ void main() {
         contains('unverifiedSpeech'));
   });
 
-  test('v0.9.12 的「关于 / 升级公告」内置本版中文单语说明，原字节同步无乱码', () {
-    final File zh = File('docs/release-notes-v0.9.12.md');
+  test('v0.9.13 的「关于 / 升级公告」内置本版中文单语说明，原字节同步无乱码', () {
+    final File zh = File('docs/release-notes-v0.9.13.md');
     final File bundled = File('assets/release_notes/notes.md');
     expect(zh.existsSync(), isTrue, reason: zh.path);
     expect(bundled.existsSync(), isTrue, reason: bundled.path);
@@ -147,13 +147,13 @@ void main() {
     expect(bundled.readAsBytesSync(), source, reason: '内置说明应按原字节同步，不经过有损转码');
     final String text = zh.readAsStringSync();
     expect(text.length, greaterThan(3500),
-        reason: 'v0.9.12 发布说明应完整覆盖个人快捷工具条、第 8 站高光修复与 Android 下载排查');
-    expect(text.startsWith('# 旅语 Lvyu v0.9.12'), isTrue);
-    expect(text, contains('0.9.12+48'));
+        reason: 'v0.9.13 发布说明应完整覆盖我的页精简去重与导览切步过渡修复');
+    expect(text.startsWith('# 旅语 Lvyu v0.9.13'), isTrue);
+    expect(text, contains('0.9.13+49'));
     expect(text, contains('浮窗'));
-    expect(text, contains('个人快捷工具条'));
+    expect(text, contains('重复入口'));
     expect(text, contains('高亮'));
-    expect(text, contains('代理'));
+    expect(text, contains('导览切步'));
     expect(text.contains('\uFFFD'), isFalse, reason: '发布说明不能含替换字符造成的乱码');
     expect(File('docs/release-notes-v0.9.8.en.md').existsSync(), isFalse);
     expect(File('docs/release-notes-v0.9.8.ms.md').existsSync(), isFalse);

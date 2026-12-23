@@ -67,7 +67,7 @@ void main() {
     await tester.tap(find.text('我的'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('查看全部'),
+      find.byKey(const Key('profile.emptyVocabTile')),
       220,
       scrollable: find
           .descendant(
@@ -77,7 +77,8 @@ void main() {
           .first,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('查看全部'));
+    // v0.9.13：空生词本压缩为一行入口，整行都可进入生词本。
+    await tester.tap(find.byKey(const Key('profile.emptyVocabTile')));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('收录词语'));
