@@ -395,6 +395,9 @@ class _RailItems extends StatelessWidget {
     final double height = items.isEmpty
         ? 0
         : items.length * _itemHeight + (items.length - 1) * _gap;
+    final AppFizzTheme? fizz = p.fizz;
+    final Color accent = fizz?.pop(safeIndex) ?? p.primary;
+    final Color background = fizz?.wash(safeIndex) ?? p.primarySoft;
     return SizedBox(
       height: height,
       child: Stack(
@@ -410,15 +413,25 @@ class _RailItems extends StatelessWidget {
             child: DecoratedBox(
               key: const ValueKey<String>('sideRail.highlight'),
               decoration: BoxDecoration(
-                color: p.primarySoft,
+                color: background,
                 borderRadius: BorderRadius.circular(AppRadius.md),
                 border: Border.all(
-                  color: fade(p.primary, p.isDark ? 0.32 : 0.14),
+                  color: fade(
+                    accent,
+                    fizz == null
+                        ? (p.isDark ? 0.32 : 0.14)
+                        : (p.isDark ? 0.72 : 0.46),
+                  ),
                   width: AppStroke.hair,
                 ),
                 boxShadow: <BoxShadow>[
                   BoxShadow(
-                    color: fade(p.primary, p.isDark ? 0.18 : 0.07),
+                    color: fade(
+                      accent,
+                      fizz == null
+                          ? (p.isDark ? 0.18 : 0.07)
+                          : (p.isDark ? 0.30 : 0.16),
+                    ),
                     blurRadius: 10,
                     offset: const Offset(0, 2),
                   ),
@@ -476,6 +489,9 @@ class _SideRailItemState extends State<_SideRailItem> {
     final bool collapsed = widget.collapsed;
     final bool emphasize = active || _hovered;
     final Duration motion = AppMotion.resolve(context, AppMotion.fast);
+    final AppFizzTheme? fizz = p.fizz;
+    final Color accent = fizz?.pop(widget.index) ?? p.primary;
+    final Color strong = fizz?.onWash(widget.index) ?? p.primary;
     final Widget icon = AnimatedSwitcher(
       duration: motion,
       switchInCurve: AppMotion.enter,
@@ -494,7 +510,9 @@ class _SideRailItemState extends State<_SideRailItem> {
           'sideRail.icon.${widget.index}.${active ? 'on' : 'off'}',
         ),
         size: collapsed ? 22 : 20,
-        color: emphasize ? p.primary : p.inkMuted,
+        color: active
+            ? strong
+            : (fizz != null ? accent : (emphasize ? p.primary : p.inkMuted)),
       ),
     );
     final Widget content = collapsed
@@ -508,9 +526,8 @@ class _SideRailItemState extends State<_SideRailItem> {
                   duration: motion,
                   curve: AppMotion.enter,
                   style: (context.tt.labelLarge ?? const TextStyle()).copyWith(
-                    color: active
-                        ? p.primary
-                        : (_hovered ? p.ink : p.inkSecondary),
+                    color:
+                        active ? strong : (_hovered ? p.ink : p.inkSecondary),
                     fontWeight: emphasize ? FontWeight.w700 : FontWeight.w500,
                   ),
                   child: Text(widget.item.label),
@@ -524,7 +541,7 @@ class _SideRailItemState extends State<_SideRailItem> {
                   width: 5,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: p.primary,
+                    color: strong,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -554,8 +571,8 @@ class _SideRailItemState extends State<_SideRailItem> {
               onHighlightChanged: (bool value) =>
                   setState(() => _pressed = value),
               borderRadius: BorderRadius.circular(AppRadius.md),
-              splashColor: fade(p.primary, 0.07),
-              highlightColor: fade(p.primary, 0.04),
+              splashColor: fade(accent, 0.07),
+              highlightColor: fade(accent, 0.04),
               focusColor: Colors.transparent,
               hoverColor: Colors.transparent,
               child: AnimatedContainer(
@@ -569,7 +586,7 @@ class _SideRailItemState extends State<_SideRailItem> {
                   color: active
                       ? Colors.transparent
                       : _hovered
-                          ? fade(p.primary, p.isDark ? 0.11 : 0.06)
+                          ? fade(accent, p.isDark ? 0.11 : 0.06)
                           : Colors.transparent,
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_scope.dart';
 import '../tokens.dart';
 import 'app_button.dart';
+import 'fizz_decor.dart';
 
 /// 顶部栏。不用 AppBar，是为了完全掌控高度、字距与分隔线——
 /// 顶部栏是「专业感」最先被看见的地方。
@@ -53,69 +54,80 @@ class AppTopBar extends StatelessWidget {
                 bottom: BorderSide(color: p.lineSoft, width: AppStroke.hair))
             : null,
       ),
-      child: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
-            child: Padding(
-              // 左右内边距与正文完全一致：没有返回键时，标题左边界 == 正文左边界。
-              padding: const EdgeInsets.fromLTRB(
-                AppLayout.pagePadding,
-                AppSpace.sm,
-                AppLayout.pagePadding,
-                AppSpace.sm,
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  if (lead != null) lead,
-                  if (lead != null) const SizedBox(width: AppSpace.xs),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        if (eyebrow != null)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 2),
-                            child: Text(
-                              eyebrow!.toUpperCase(),
-                              style: AppType.eyebrow(p),
-                            ),
-                          ),
-                        if (title != null)
-                          Text(
-                            title!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: subtitle == null
-                                ? context.tt.headlineSmall
-                                : context.tt.titleLarge,
-                          ),
-                        if (subtitle != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 1),
-                            child: Text(
-                              subtitle!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.tt.bodySmall,
-                            ),
-                          ),
-                      ],
-                    ),
+      child: Stack(
+        children: <Widget>[
+          SafeArea(
+            bottom: false,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxWidth),
+                child: Padding(
+                  // 左右内边距与正文完全一致：没有返回键时，标题左边界 == 正文左边界。
+                  padding: const EdgeInsets.fromLTRB(
+                    AppLayout.pagePadding,
+                    AppSpace.sm,
+                    AppLayout.pagePadding,
+                    AppSpace.sm,
                   ),
-                  if (actions != null)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: actions!,
-                    ),
-                ],
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: <Widget>[
+                      if (lead != null) lead,
+                      if (lead != null) const SizedBox(width: AppSpace.xs),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            if (eyebrow != null)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 2),
+                                child: Text(
+                                  eyebrow!.toUpperCase(),
+                                  style: AppType.eyebrow(p),
+                                ),
+                              ),
+                            if (title != null)
+                              Text(
+                                title!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: subtitle == null
+                                    ? context.tt.headlineSmall
+                                    : context.tt.titleLarge,
+                              ),
+                            if (subtitle != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 1),
+                                child: Text(
+                                  subtitle!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: context.tt.bodySmall,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      if (actions != null)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: actions!,
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
-        ),
+          if (p.isFizz && border)
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: FizzGradientBar(),
+            ),
+        ],
       ),
     );
   }
@@ -167,13 +179,14 @@ class AppBottomNav extends StatelessWidget {
           height: 62,
           child: LayoutBuilder(
             builder: (BuildContext context, BoxConstraints constraints) {
-              final double slot = items.isEmpty
-                  ? 0
-                  : constraints.maxWidth / items.length;
+              final double slot =
+                  items.isEmpty ? 0 : constraints.maxWidth / items.length;
               final int safeIndex =
                   currentIndex.clamp(0, items.isEmpty ? 0 : items.length - 1);
-              final double pillLeft =
-                  safeIndex * slot + (slot - pillWidth) / 2;
+              final double pillLeft = safeIndex * slot + (slot - pillWidth) / 2;
+              final AppFizzTheme? fizz = p.fizz;
+              final Color accent = fizz?.pop(safeIndex) ?? p.primary;
+              final Color pillBg = fizz?.wash(safeIndex) ?? p.primarySoft;
               return Stack(
                 children: <Widget>[
                   AnimatedPositioned(
@@ -186,18 +199,25 @@ class AppBottomNav extends StatelessWidget {
                     child: DecoratedBox(
                       key: const ValueKey<String>('bottomNav.highlight'),
                       decoration: BoxDecoration(
-                        color: p.primarySoft,
+                        color: pillBg,
                         borderRadius: BorderRadius.circular(AppRadius.pill),
                         border: Border.all(
                           color: fade(
-                            p.primary,
-                            p.isDark ? 0.34 : 0.16,
+                            fizz == null ? p.primary : accent,
+                            fizz == null
+                                ? (p.isDark ? 0.34 : 0.16)
+                                : (p.isDark ? 0.72 : 0.46),
                           ),
                           width: AppStroke.hair,
                         ),
                         boxShadow: <BoxShadow>[
                           BoxShadow(
-                            color: fade(p.primary, p.isDark ? 0.18 : 0.09),
+                            color: fade(
+                              accent,
+                              fizz == null
+                                  ? (p.isDark ? 0.18 : 0.09)
+                                  : (p.isDark ? 0.32 : 0.20),
+                            ),
                             blurRadius: 9,
                             offset: const Offset(0, 2),
                           ),
@@ -254,6 +274,12 @@ class _BottomNavItemState extends State<_BottomNavItem> {
     final bool active = widget.active;
     final bool highlightText = active || _hovered;
     final Duration motion = AppMotion.resolve(context, AppMotion.fast);
+    final AppFizzTheme? fizz = p.fizz;
+    final Color accent = fizz?.pop(widget.index) ?? p.primary;
+    final Color iconColor = active
+        ? (fizz?.onWash(widget.index) ?? p.primary)
+        : (fizz != null ? accent : (highlightText ? p.primary : p.inkMuted));
+    final Color labelColor = active ? accent : (_hovered ? p.ink : p.inkMuted);
     return Semantics(
       button: true,
       selected: active,
@@ -293,7 +319,7 @@ class _BottomNavItemState extends State<_BottomNavItem> {
                       color: active
                           ? Colors.transparent
                           : _hovered
-                              ? fade(p.primary, p.isDark ? 0.12 : 0.07)
+                              ? fade(accent, p.isDark ? 0.12 : 0.07)
                               : Colors.transparent,
                       borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
@@ -304,7 +330,8 @@ class _BottomNavItemState extends State<_BottomNavItem> {
                         return FadeTransition(
                           opacity: a,
                           child: ScaleTransition(
-                            scale: Tween<double>(begin: 0.88, end: 1).animate(a),
+                            scale:
+                                Tween<double>(begin: 0.88, end: 1).animate(a),
                             child: child,
                           ),
                         );
@@ -315,7 +342,7 @@ class _BottomNavItemState extends State<_BottomNavItem> {
                           'bottomNav.icon.${widget.index}.${active ? 'on' : 'off'}',
                         ),
                         size: 20,
-                        color: highlightText ? p.primary : p.inkMuted,
+                        color: iconColor,
                       ),
                     ),
                   ),
@@ -329,9 +356,7 @@ class _BottomNavItemState extends State<_BottomNavItem> {
                       letterSpacing: 0.4,
                       fontWeight:
                           highlightText ? FontWeight.w600 : FontWeight.w500,
-                      color: active
-                          ? p.primary
-                          : (_hovered ? p.ink : p.inkMuted),
+                      color: labelColor,
                     ),
                     child: Text(widget.item.label),
                   ),

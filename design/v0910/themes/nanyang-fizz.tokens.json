@@ -1,12 +1,22 @@
 {
-  "version": "0.9.10",
+  "version": "0.9.11",
   "status": "verified-against-implementation",
-  "tokenSource": "lib/design/theme_presets.dart（agent-25 的最终实现色；8 套 × 22 个令牌 = 176 个值已逐一对照，全部一致）",
+  "tokenSource": "lib/design/theme_presets.dart（AppPalette 22 个基础角色 + AppFizzTheme 多色扩展；8 套色板与实现逐值一致）",
   "series": {
     "id": "nanyang-fizz",
-    "name": {"zh": "南洋汽水", "en": "Nanyang fizz", "ms": "Soda Nanyang"},
+    "name": {
+      "zh": "南洋汽水",
+      "en": "Nanyang fizz",
+      "ms": "Soda Nanyang"
+    },
     "idea": "把马来西亚街边冰室的四杯颜色装进界面：高压的色块、冰凉的留白、会上浮的小气泡，以及喝到最后一口还在冒泡的年轻劲儿。",
-    "personality": ["明亮", "好奇", "松弛", "有精神", "像下班后的第一口冰饮"],
+    "personality": [
+      "明亮",
+      "好奇",
+      "松弛",
+      "有精神",
+      "像下班后的第一口冰饮"
+    ],
     "implementationNote": "创意初稿曾建议「亮色也用亮黄/亮薄荷/亮粉作实心 primary」。UI 设计师指出全应用约 311 处把 p.primary 同时用作实心按钮色与浅底小字色，因此最终实现采用兼容策略：亮色模式 = 深而饱和的 primary 负责按钮/着色文字，高饱和汽水色由 canvas、surfaceMuted、primarySoft 等彩色纸面承担；暗色模式 = 深彩底 + 霓虹 primary，配深色 onPrimary。本文件的色值以最终实现为准。",
     "usageRules": [
       "本文件只列现有 AppPalette 真正存在的 22 个颜色角色，不新增运行时字段，不改 lib/。",
@@ -22,107 +32,553 @@
       "气泡：大小不一的半透明圆点只出现在 hero、空状态、徽章等情绪节点，通常 3–5 个，避免铺满阅读区。",
       "果籽/星芒：可作小面积庆祝与进度完成的图形，静态优先；动效最多一次 180–240ms，遵循系统减弱动效。",
       "彩色纸面：每个主题的 canvas / surface / surfaceMuted 形成三层色阶，正文仍在 surface 上以 ink 阅读。"
-    ]
+    ],
+    "designRevision": "v0.9.11",
+    "multicolorUpgrade": {
+      "summary": "v0.9.11 将四款汽水主题从「同色系换皮」升级为同屏多色：主色 + 对比色块 + 多色渐变 + 四枚汽水色导航/图标/徽章。",
+      "component": "AppFizzTheme（lib/design/tokens.dart），由 AppThemePresets 的 8 套汽水色板携带；手帖经典四套与默认 santai 的 fizz 为 null，保持原视觉。",
+      "usageRules": [
+        "gradient/onGradient：首页今日一句焦点卡、闯关主卡与页头渐变饰条；渐变各色阶与前景 ≥4.5:1。",
+        "pops/onPops：实心汽水色块、图标徽章、首页三张主线卡图标、底部/侧栏导航选中与未选中图标、进度指标数字；文字/图标直接用 pops 放在 surface/surfaceRaised 上也 ≥4.5:1。",
+        "washes/onWashes：首页三张对比色块卡、导航选中药丸底、分区色块；onWashes 为对应色块上的正文/标题色。",
+        "FizzBackdrop 只做氛围装饰（IgnorePointer），FizzRibbon/FizzGradientBar 只做分隔与页头饰条，不承载语义或文字。",
+        "同一套主题内 4 枚 pops、washes 与渐变组合互不相同；4 款主题 × 亮暗共 8 套配色全部唯一。"
+      ],
+      "validation": {
+        "baselineChecks": 304,
+        "addedMulticolorChecks": 152,
+        "totalChecks": 456,
+        "palettes": 8
+      }
+    }
   },
   "themes": {
     "telang": {
       "id": "telang",
-      "names": {"zh": "蝶豆紫蓝", "en": "Blue pea violet", "ms": "Ungu bunga telang"},
+      "names": {
+        "zh": "蝶豆紫蓝",
+        "en": "Blue pea violet",
+        "ms": "Ungu bunga telang"
+      },
       "tagline": "挤一滴青柠，黄昏就从蓝变成了紫。",
-      "emotion": ["微醺的暮色", "好奇心", "聪明的俏皮", "夜间学习的专注"],
+      "emotion": [
+        "微醺的暮色",
+        "好奇心",
+        "聪明的俏皮",
+        "夜间学习的专注"
+      ],
       "visual": [
         "亮色：薰衣草牛奶纸面 #EDE8FF 铺底，深蝶豆紫蓝 #4C2BD6 压住主按钮；柠檬黄 #FFC83D 与莓紫 #AB1474 像青柠皮和花青素，小面积点睛。",
         "暗色：深靛紫夜色 #130D40 与 #1D1560 卡片，霓虹柠檬黄 #FFE04D 反而成为主操作色，薄荷青 #66F2D2 和亮粉 #FF86D0 是汽水里的闪光。",
         "图形：圆泡、液面与轻微紫→蓝渐变只用于 hero/空状态；进度条可像液面缓升，完成时一次性 200ms 轻回弹。不画人物或外部品牌角色。"
       ],
       "light": {
-        "canvas": "#EDE8FF", "surface": "#FCFBFF", "surfaceMuted": "#DED5FF", "surfaceRaised": "#FFFFFF",
-        "line": "#C1B3FA", "lineSoft": "#D8CEFF", "ink": "#1B124D", "inkSecondary": "#443780", "inkMuted": "#574A95", "inkInverse": "#F8F5FF",
-        "primary": "#4C2BD6", "primaryPressed": "#3A1EB0", "primarySoft": "#DED4FF", "onPrimary": "#FFFFFF",
-        "accent": "#FFC83D", "accentSoft": "#FFF0BF", "onAccent": "#2A1B00",
-        "clay": "#AB1474", "success": "#076B54", "warning": "#7A4F00", "danger": "#AA2144", "shadow": "#25135F"
+        "canvas": "#EDE8FF",
+        "surface": "#FCFBFF",
+        "surfaceMuted": "#DED5FF",
+        "surfaceRaised": "#FFFFFF",
+        "line": "#C1B3FA",
+        "lineSoft": "#D8CEFF",
+        "ink": "#1B124D",
+        "inkSecondary": "#443780",
+        "inkMuted": "#574A95",
+        "inkInverse": "#F8F5FF",
+        "primary": "#4C2BD6",
+        "primaryPressed": "#3A1EB0",
+        "primarySoft": "#DED4FF",
+        "onPrimary": "#FFFFFF",
+        "accent": "#FFC83D",
+        "accentSoft": "#FFF0BF",
+        "onAccent": "#2A1B00",
+        "clay": "#AB1474",
+        "success": "#076B54",
+        "warning": "#7A4F00",
+        "danger": "#AA2144",
+        "shadow": "#25135F",
+        "multicolor": {
+          "gradient": [
+            "#4C2BD6",
+            "#7B2FBE",
+            "#B4246F"
+          ],
+          "onGradient": "#FFFFFF",
+          "pops": [
+            "#4C2BD6",
+            "#B01878",
+            "#00707F",
+            "#8A5A00"
+          ],
+          "onPops": [
+            "#FFFFFF",
+            "#FFF7FC",
+            "#FFFFFF",
+            "#FFF9E0"
+          ],
+          "washes": [
+            "#DDD3FF",
+            "#FFE98A",
+            "#B8F1F1",
+            "#FFD1E8"
+          ],
+          "onWashes": [
+            "#1B124D",
+            "#2A1B00",
+            "#08343A",
+            "#3E0F2C"
+          ]
+        }
       },
       "dark": {
-        "canvas": "#130D40", "surface": "#1D1560", "surfaceMuted": "#281E78", "surfaceRaised": "#2D2285",
-        "line": "#493CB0", "lineSoft": "#342886", "ink": "#F8F4FF", "inkSecondary": "#D9D0FF", "inkMuted": "#B1A6F2", "inkInverse": "#1B124D",
-        "primary": "#FFE04D", "primaryPressed": "#FFF08A", "primarySoft": "#3A2A96", "onPrimary": "#1E134D",
-        "accent": "#66F2D2", "accentSoft": "#124A46", "onAccent": "#05332D",
-        "clay": "#FF86D0", "success": "#7BF0B0", "warning": "#FFD166", "danger": "#FF92A8", "shadow": "#06021C"
+        "canvas": "#130D40",
+        "surface": "#1D1560",
+        "surfaceMuted": "#281E78",
+        "surfaceRaised": "#2D2285",
+        "line": "#493CB0",
+        "lineSoft": "#342886",
+        "ink": "#F8F4FF",
+        "inkSecondary": "#D9D0FF",
+        "inkMuted": "#B1A6F2",
+        "inkInverse": "#1B124D",
+        "primary": "#FFE04D",
+        "primaryPressed": "#FFF08A",
+        "primarySoft": "#3A2A96",
+        "onPrimary": "#1E134D",
+        "accent": "#66F2D2",
+        "accentSoft": "#124A46",
+        "onAccent": "#05332D",
+        "clay": "#FF86D0",
+        "success": "#7BF0B0",
+        "warning": "#FFD166",
+        "danger": "#FF92A8",
+        "shadow": "#06021C",
+        "multicolor": {
+          "gradient": [
+            "#22137A",
+            "#4A2BC2",
+            "#8C2A8F"
+          ],
+          "onGradient": "#F8F5FF",
+          "pops": [
+            "#FFE04D",
+            "#66F2D2",
+            "#FF86D0",
+            "#9AD7FF"
+          ],
+          "onPops": [
+            "#1E134D",
+            "#05332D",
+            "#3D0B2F",
+            "#06203F"
+          ],
+          "washes": [
+            "#33287F",
+            "#5C4A12",
+            "#124A52",
+            "#57205C"
+          ],
+          "onWashes": [
+            "#F3EDFF",
+            "#FFF3C4",
+            "#D6FBFF",
+            "#FFE3F6"
+          ]
+        }
       }
     },
     "mango": {
       "id": "mango",
-      "names": {"zh": "芒果汽水", "en": "Mango fizz", "ms": "Soda mangga"},
+      "names": {
+        "zh": "芒果汽水",
+        "en": "Mango fizz",
+        "ms": "Soda mangga"
+      },
       "tagline": "把今天的好天气，开瓶装进杯子。",
-      "emotion": ["晴朗", "元气", "直球式开心", "上午第一节课的轻盈"],
+      "emotion": [
+        "晴朗",
+        "元气",
+        "直球式开心",
+        "上午第一节课的轻盈"
+      ],
       "visual": [
         "亮色：整页是熟芒果黄纸面 #FFF1B8、#FFE99B，像一杯加冰的芒果汁；皇家紫 #5B21B6 是南辕北辙却意外很搭的冷色回弹，珊瑚 #F2644A 与深松青 #066A60 细笔点题。",
         "暗色：紫茄夜色 #26123D 与茄紫卡片上，霓虹芒果黄 #FFD43B 成为主操作色；蜜桃珊瑚 #FF9678 与汽水青 #5CE6C2 像晚风里的两粒跳跳糖。",
         "图形：药丸按钮、柠檬放射圆、向上冒的小气泡；不照搬参考图中的卡通角色。动效可让一枚小星从完成按钮边缘弹起 6px 后落回，不循环、不挡正文。"
       ],
       "light": {
-        "canvas": "#FFF1B8", "surface": "#FFFCF0", "surfaceMuted": "#FFE99B", "surfaceRaised": "#FFFFFA",
-        "line": "#EBCB6D", "lineSoft": "#F7E0A0", "ink": "#2B1B57", "inkSecondary": "#573C82", "inkMuted": "#6B4C8F", "inkInverse": "#FFF9E6",
-        "primary": "#5B21B6", "primaryPressed": "#44178F", "primarySoft": "#FFE79B", "onPrimary": "#FFFFFF",
-        "accent": "#F2644A", "accentSoft": "#FFE6DB", "onAccent": "#3A110A",
-        "clay": "#066A60", "success": "#0A6A4E", "warning": "#865400", "danger": "#B12838", "shadow": "#3B1E7A"
+        "canvas": "#FFF1B8",
+        "surface": "#FFFCF0",
+        "surfaceMuted": "#FFE99B",
+        "surfaceRaised": "#FFFFFA",
+        "line": "#EBCB6D",
+        "lineSoft": "#F7E0A0",
+        "ink": "#2B1B57",
+        "inkSecondary": "#573C82",
+        "inkMuted": "#6B4C8F",
+        "inkInverse": "#FFF9E6",
+        "primary": "#5B21B6",
+        "primaryPressed": "#44178F",
+        "primarySoft": "#FFE79B",
+        "onPrimary": "#FFFFFF",
+        "accent": "#F2644A",
+        "accentSoft": "#FFE6DB",
+        "onAccent": "#3A110A",
+        "clay": "#066A60",
+        "success": "#0A6A4E",
+        "warning": "#865400",
+        "danger": "#B12838",
+        "shadow": "#3B1E7A",
+        "multicolor": {
+          "gradient": [
+            "#5B21B6",
+            "#8E2396",
+            "#B83A2B"
+          ],
+          "onGradient": "#FFF8E7",
+          "pops": [
+            "#5B21B6",
+            "#C2412B",
+            "#066A60",
+            "#A21B68"
+          ],
+          "onPops": [
+            "#FFFFFF",
+            "#FFF8EF",
+            "#FFFFFF",
+            "#FFF7FC"
+          ],
+          "washes": [
+            "#FFE27A",
+            "#FFD0BD",
+            "#BDF2E2",
+            "#E4D4FF"
+          ],
+          "onWashes": [
+            "#2B1B57",
+            "#3A110A",
+            "#062E26",
+            "#24104F"
+          ]
+        }
       },
       "dark": {
-        "canvas": "#26123D", "surface": "#351B52", "surfaceMuted": "#422263", "surfaceRaised": "#48276C",
-        "line": "#704B99", "lineSoft": "#57367A", "ink": "#FFF8E7", "inkSecondary": "#F0DDFB", "inkMuted": "#D2B9E6", "inkInverse": "#2B1245",
-        "primary": "#FFD43B", "primaryPressed": "#FFE578", "primarySoft": "#4E2B70", "onPrimary": "#2B1800",
-        "accent": "#FF9678", "accentSoft": "#5C2B3A", "onAccent": "#3B0D05",
-        "clay": "#5CE6C2", "success": "#7DEBAB", "warning": "#FFD166", "danger": "#FF99A7", "shadow": "#080217"
+        "canvas": "#26123D",
+        "surface": "#351B52",
+        "surfaceMuted": "#422263",
+        "surfaceRaised": "#48276C",
+        "line": "#704B99",
+        "lineSoft": "#57367A",
+        "ink": "#FFF8E7",
+        "inkSecondary": "#F0DDFB",
+        "inkMuted": "#D2B9E6",
+        "inkInverse": "#2B1245",
+        "primary": "#FFD43B",
+        "primaryPressed": "#FFE578",
+        "primarySoft": "#4E2B70",
+        "onPrimary": "#2B1800",
+        "accent": "#FF9678",
+        "accentSoft": "#5C2B3A",
+        "onAccent": "#3B0D05",
+        "clay": "#5CE6C2",
+        "success": "#7DEBAB",
+        "warning": "#FFD166",
+        "danger": "#FF99A7",
+        "shadow": "#080217",
+        "multicolor": {
+          "gradient": [
+            "#4A1D96",
+            "#8E1F78",
+            "#B63A4A"
+          ],
+          "onGradient": "#FFF8E7",
+          "pops": [
+            "#FFD43B",
+            "#FF9678",
+            "#5CE6C2",
+            "#FF8FD0"
+          ],
+          "onPops": [
+            "#2B1800",
+            "#3B0D05",
+            "#032B22",
+            "#3A0B2A"
+          ],
+          "washes": [
+            "#5A3A12",
+            "#5C2B3A",
+            "#124A46",
+            "#53205A"
+          ],
+          "onWashes": [
+            "#FFF3D6",
+            "#FFE7DD",
+            "#D9FFF5",
+            "#FFE3F5"
+          ]
+        }
       }
     },
     "pandan": {
       "id": "pandan",
-      "names": {"zh": "斑兰薄荷", "en": "Pandan mint", "ms": "Pudina pandan"},
+      "names": {
+        "zh": "斑兰薄荷",
+        "en": "Pandan mint",
+        "ms": "Pudina pandan"
+      },
       "tagline": "一口凉风，把紧绷的句子慢慢念顺。",
-      "emotion": ["清爽", "松弛", "刚洗完脸的清醒", "温柔但不软塌"],
+      "emotion": [
+        "清爽",
+        "松弛",
+        "刚洗完脸的清醒",
+        "温柔但不软塌"
+      ],
       "visual": [
         "亮色：薄荷冰沙纸面 #DAFAEA、#C2F3DD 与 #B4F1D2 叠成三层凉意；深松绿 #056C5A 像斑兰叶汁，负责主按钮与选中文字；柠檬黄 #FFD43B、莓粉 #B31960 是杯沿的糖粒与果酱。",
         "暗色：雨后深松林 #062A25、#0D3A32 托起霓虹薄荷 #5CF2C6，配柠檬黄 #FFE066 与亮莓粉 #FF92BE；暗色也保持清爽，而不是变成黑金。",
         "图形：大圆角加一条柔和波浪切口、液面进度、跟读波形；适合呼吸引导与连续学习日历。气泡只做 8–12px 的轻轻上浮，220ms 收住，不无限摇晃。"
       ],
       "light": {
-        "canvas": "#DAFAEA", "surface": "#F7FFFB", "surfaceMuted": "#C2F3DD", "surfaceRaised": "#FDFFFE",
-        "line": "#91DDBF", "lineSoft": "#B5ECCF", "ink": "#072E28", "inkSecondary": "#1F5249", "inkMuted": "#2F6C5D", "inkInverse": "#F0FFF8",
-        "primary": "#056C5A", "primaryPressed": "#045244", "primarySoft": "#B4F1D2", "onPrimary": "#FFFFFF",
-        "accent": "#FFD43B", "accentSoft": "#FFF2BD", "onAccent": "#332200",
-        "clay": "#B31960", "success": "#086E50", "warning": "#855600", "danger": "#AE2537", "shadow": "#063B32"
+        "canvas": "#DAFAEA",
+        "surface": "#F7FFFB",
+        "surfaceMuted": "#C2F3DD",
+        "surfaceRaised": "#FDFFFE",
+        "line": "#91DDBF",
+        "lineSoft": "#B5ECCF",
+        "ink": "#072E28",
+        "inkSecondary": "#1F5249",
+        "inkMuted": "#2F6C5D",
+        "inkInverse": "#F0FFF8",
+        "primary": "#056C5A",
+        "primaryPressed": "#045244",
+        "primarySoft": "#B4F1D2",
+        "onPrimary": "#FFFFFF",
+        "accent": "#FFD43B",
+        "accentSoft": "#FFF2BD",
+        "onAccent": "#332200",
+        "clay": "#B31960",
+        "success": "#086E50",
+        "warning": "#855600",
+        "danger": "#AE2537",
+        "shadow": "#063B32",
+        "multicolor": {
+          "gradient": [
+            "#056C5A",
+            "#0B6F7C",
+            "#B01E6A"
+          ],
+          "onGradient": "#FFFFFF",
+          "pops": [
+            "#056C5A",
+            "#B31960",
+            "#006C8C",
+            "#8A5A00"
+          ],
+          "onPops": [
+            "#FFFFFF",
+            "#FFF7FB",
+            "#FFFFFF",
+            "#FFF9E0"
+          ],
+          "washes": [
+            "#B4F1D2",
+            "#FFF0B8",
+            "#FFD0DB",
+            "#C7EEFF"
+          ],
+          "onWashes": [
+            "#052E24",
+            "#332400",
+            "#470D22",
+            "#042F44"
+          ]
+        }
       },
       "dark": {
-        "canvas": "#062A25", "surface": "#0D3A32", "surfaceMuted": "#124A3F", "surfaceRaised": "#175448",
-        "line": "#2A7263", "lineSoft": "#1C564B", "ink": "#F2FFF9", "inkSecondary": "#C4F1DF", "inkMuted": "#9ADCC6", "inkInverse": "#052A23",
-        "primary": "#5CF2C6", "primaryPressed": "#86FFD9", "primarySoft": "#145245", "onPrimary": "#032B20",
-        "accent": "#FFE066", "accentSoft": "#3D4A22", "onAccent": "#332400",
-        "clay": "#FFC2DA", "success": "#86F0A8", "warning": "#FFD166", "danger": "#FFC4CC", "shadow": "#021713"
+        "canvas": "#062A25",
+        "surface": "#0D3A32",
+        "surfaceMuted": "#124A3F",
+        "surfaceRaised": "#175448",
+        "line": "#2A7263",
+        "lineSoft": "#1C564B",
+        "ink": "#F2FFF9",
+        "inkSecondary": "#C4F1DF",
+        "inkMuted": "#9ADCC6",
+        "inkInverse": "#052A23",
+        "primary": "#5CF2C6",
+        "primaryPressed": "#86FFD9",
+        "primarySoft": "#145245",
+        "onPrimary": "#032B20",
+        "accent": "#FFE066",
+        "accentSoft": "#3D4A22",
+        "onAccent": "#332400",
+        "clay": "#FFC2DA",
+        "success": "#86F0A8",
+        "warning": "#FFD166",
+        "danger": "#FFC4CC",
+        "shadow": "#021713",
+        "multicolor": {
+          "gradient": [
+            "#063B36",
+            "#0B6E64",
+            "#7A1F58"
+          ],
+          "onGradient": "#F2FFF9",
+          "pops": [
+            "#5CF2C6",
+            "#FFE066",
+            "#FFB0CE",
+            "#7CCBFF"
+          ],
+          "onPops": [
+            "#032B20",
+            "#332400",
+            "#3D0A1F",
+            "#062A44"
+          ],
+          "washes": [
+            "#0F4F44",
+            "#4D4216",
+            "#54263A",
+            "#123F59"
+          ],
+          "onWashes": [
+            "#E3FFF5",
+            "#FFF3C4",
+            "#FFE3EC",
+            "#D9F3FF"
+          ]
+        }
       }
     },
     "naga": {
       "id": "naga",
-      "names": {"zh": "火龙粉紫", "en": "Dragonfruit punch", "ms": "Soda buah naga"},
+      "names": {
+        "zh": "火龙粉紫",
+        "en": "Dragonfruit punch",
+        "ms": "Soda buah naga"
+      },
       "tagline": "晚霞也要冒个泡，今天的小进步值得被看见。",
-      "emotion": ["外放", "浪漫", "敢于开口", "庆祝每一个小胜利"],
+      "emotion": [
+        "外放",
+        "浪漫",
+        "敢于开口",
+        "庆祝每一个小胜利"
+      ],
       "visual": [
         "亮色：火龙果奶昔粉纸面 #FFE4F1、#FFD0E8 与 #FFC2E0 铺开，深玫紫 #A81B79 稳住主按钮与标题强调；明黄 #FFD447 和靛紫 #5B2ED6 是果汁里的果籽星光，甜而不腻。",
         "暗色：深茄紫 #241033、#341848 上点亮霓虹玫粉 #FF7AD9，配柠檬黄 #FFE066 与薰衣草紫 #BDA8FF；适合成就卡、连续打卡里程碑与口语高光句。",
         "图形：贴纸式徽章、大圆角、星芒与火龙果籽般的细小亮点；可有一次 240ms 的 6–8 粒星芒散开，不遮内容、不自动循环。庆祝之外仍保持正文清晰克制。"
       ],
       "light": {
-        "canvas": "#FFE4F1", "surface": "#FFF9FC", "surfaceMuted": "#FFD0E8", "surfaceRaised": "#FFFCFE",
-        "line": "#F2A0CC", "lineSoft": "#FBC4DE", "ink": "#34113D", "inkSecondary": "#65305F", "inkMuted": "#7C3F73", "inkInverse": "#FFF5FB",
-        "primary": "#A81B79", "primaryPressed": "#871060", "primarySoft": "#FFC2E0", "onPrimary": "#FFFFFF",
-        "accent": "#FFD447", "accentSoft": "#FFF2BE", "onAccent": "#3A2400",
-        "clay": "#5B2ED6", "success": "#076B52", "warning": "#804F00", "danger": "#B0223A", "shadow": "#4A103A"
+        "canvas": "#FFE4F1",
+        "surface": "#FFF9FC",
+        "surfaceMuted": "#FFD0E8",
+        "surfaceRaised": "#FFFCFE",
+        "line": "#F2A0CC",
+        "lineSoft": "#FBC4DE",
+        "ink": "#34113D",
+        "inkSecondary": "#65305F",
+        "inkMuted": "#7C3F73",
+        "inkInverse": "#FFF5FB",
+        "primary": "#A81B79",
+        "primaryPressed": "#871060",
+        "primarySoft": "#FFC2E0",
+        "onPrimary": "#FFFFFF",
+        "accent": "#FFD447",
+        "accentSoft": "#FFF2BE",
+        "onAccent": "#3A2400",
+        "clay": "#5B2ED6",
+        "success": "#076B52",
+        "warning": "#804F00",
+        "danger": "#B0223A",
+        "shadow": "#4A103A",
+        "multicolor": {
+          "gradient": [
+            "#A81B79",
+            "#7B2FD6",
+            "#C4394E"
+          ],
+          "onGradient": "#FFF5FB",
+          "pops": [
+            "#A81B79",
+            "#5B2ED6",
+            "#8A5A00",
+            "#00717F"
+          ],
+          "onPops": [
+            "#FFFFFF",
+            "#FFFFFF",
+            "#FFF9E0",
+            "#FFFFFF"
+          ],
+          "washes": [
+            "#FFC2E0",
+            "#FFE98A",
+            "#DED4FF",
+            "#BFF3F2"
+          ],
+          "onWashes": [
+            "#3A0D2B",
+            "#3A2400",
+            "#21104F",
+            "#07343A"
+          ]
+        }
       },
       "dark": {
-        "canvas": "#241033", "surface": "#341848", "surfaceMuted": "#421F5E", "surfaceRaised": "#49246A",
-        "line": "#6E3C95", "lineSoft": "#563178", "ink": "#FFF2FC", "inkSecondary": "#F1CDEA", "inkMuted": "#D4A9D5", "inkInverse": "#2D0D3C",
-        "primary": "#FF7AD9", "primaryPressed": "#FFA0E3", "primarySoft": "#5A2068", "onPrimary": "#380027",
-        "accent": "#FFE066", "accentSoft": "#4D2B3A", "onAccent": "#332400",
-        "clay": "#BDA8FF", "success": "#7BF0B0", "warning": "#FFD166", "danger": "#FF92A8", "shadow": "#080214"
+        "canvas": "#241033",
+        "surface": "#341848",
+        "surfaceMuted": "#421F5E",
+        "surfaceRaised": "#49246A",
+        "line": "#6E3C95",
+        "lineSoft": "#563178",
+        "ink": "#FFF2FC",
+        "inkSecondary": "#F1CDEA",
+        "inkMuted": "#D4A9D5",
+        "inkInverse": "#2D0D3C",
+        "primary": "#FF7AD9",
+        "primaryPressed": "#FFA0E3",
+        "primarySoft": "#5A2068",
+        "onPrimary": "#380027",
+        "accent": "#FFE066",
+        "accentSoft": "#4D2B3A",
+        "onAccent": "#332400",
+        "clay": "#BDA8FF",
+        "success": "#7BF0B0",
+        "warning": "#FFD166",
+        "danger": "#FF92A8",
+        "shadow": "#080214",
+        "multicolor": {
+          "gradient": [
+            "#4A155F",
+            "#84208A",
+            "#B02C62"
+          ],
+          "onGradient": "#FFF2FC",
+          "pops": [
+            "#FF7AD9",
+            "#FFE066",
+            "#7DE8FF",
+            "#BDA8FF"
+          ],
+          "onPops": [
+            "#380027",
+            "#332400",
+            "#062C3A",
+            "#26105C"
+          ],
+          "washes": [
+            "#59205A",
+            "#514015",
+            "#173F5C",
+            "#3C2A7A"
+          ],
+          "onWashes": [
+            "#FFE3F7",
+            "#FFF3C4",
+            "#D9F4FF",
+            "#EDE6FF"
+          ]
+        }
       }
     }
   }

@@ -91,7 +91,7 @@ class _UpgradeAnnouncementGateState extends State<UpgradeAnnouncementGate> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// 升级后首次打开时展示本版（v0.9.10）更新亮点。返回是否实际展示了弹窗。
+/// 升级后首次打开时展示本版（v0.9.11）更新亮点。返回是否实际展示了弹窗。
 Future<bool> maybeShowUpgradeAnnouncement(
   BuildContext context, {
   UpgradeAnnouncementStore store = const UpgradeAnnouncementStore(),
@@ -120,7 +120,7 @@ Future<bool> maybeShowUpgradeAnnouncement(
   return true;
 }
 
-/// 升级后首开的 v0.9.10 更新亮点弹窗：新第四站插画、四款汽水主题、亮暗色板与可读性。
+/// 升级后首开的 v0.9.11 更新亮点弹窗：可收起的更新浮窗、小屏导览、多彩汽水与设计目录清理。
 class UpgradeAnnouncementDialog extends StatelessWidget {
   const UpgradeAnnouncementDialog({super.key, this.onViewNotes});
 
@@ -133,27 +133,27 @@ class UpgradeAnnouncementDialog extends StatelessWidget {
     final List<(IconData, String, String, Color)> cards =
         <(IconData, String, String, Color)>[
       (
-        Icons.auto_awesome_outlined,
-        context.t('upgrade.card.icon.title'),
-        context.t('upgrade.card.icon.body'),
+        Icons.downloading_rounded,
+        context.t('upgrade.card.pill.title'),
+        context.t('upgrade.card.pill.body'),
         p.clay,
       ),
       (
-        Icons.local_drink_outlined,
-        context.t('upgrade.card.fizz.title'),
-        context.t('upgrade.card.fizz.body'),
+        Icons.center_focus_strong_outlined,
+        context.t('upgrade.card.tour.title'),
+        context.t('upgrade.card.tour.body'),
         p.primary,
       ),
       (
-        Icons.brightness_4_outlined,
-        context.t('upgrade.card.daynight.title'),
-        context.t('upgrade.card.daynight.body'),
+        Icons.palette_outlined,
+        context.t('upgrade.card.fizz.title'),
+        context.t('upgrade.card.fizz.body'),
         p.accent,
       ),
       (
-        Icons.text_fields_rounded,
-        context.t('upgrade.card.contrast.title'),
-        context.t('upgrade.card.contrast.body'),
+        Icons.cleaning_services_outlined,
+        context.t('upgrade.card.clean.title'),
+        context.t('upgrade.card.clean.body'),
         p.success,
       ),
     ];

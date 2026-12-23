@@ -1,12 +1,12 @@
-Nanyang Fizz · final AppPalette colours · WCAG 2.1
-  telang light  38 pairs  min  4.65:1 (success/surfaceMuted)  primary/onPrimary  8.00:1  primary/canvas  6.70:1
-  telang dark   38 pairs  min  4.59:1 (inkMuted/accentSoft)  primary/onPrimary 12.76:1  primary/canvas 13.82:1
-  mango  light  38 pairs  min  5.30:1 (warning/surfaceMuted)  primary/onPrimary  8.98:1  primary/canvas  7.92:1
-  mango  dark   38 pairs  min  6.32:1 (danger/surfaceMuted)  primary/onPrimary 11.94:1  primary/canvas 11.92:1
-  pandan light  38 pairs  min  4.99:1 (primary/primarySoft)  primary/onPrimary  6.37:1  primary/canvas  5.71:1
-  pandan dark   38 pairs  min  5.60:1 (inkMuted/surfaceRaised)  primary/onPrimary 10.93:1  primary/canvas 10.96:1
-  naga   light  38 pairs  min  4.53:1 (primary/primarySoft)  primary/onPrimary  6.78:1  primary/canvas  5.69:1
-  naga   dark   38 pairs  min  4.91:1 (primary/primarySoft)  primary/onPrimary  7.55:1  primary/canvas  7.55:1
+Nanyang Fizz · AppPalette + AppFizzTheme multicolor · WCAG 2.1 (v0.9.11)
+  telang light  38 base + 19 multicolor = 57 pairs  base min  4.65:1 (success/surfaceMuted)  multicolor min  5.61:1 (multicolor.onPops.3/multicolor.pops.3)  all min  4.65:1
+  telang dark   38 base + 19 multicolor = 57 pairs  base min  4.59:1 (inkMuted/accentSoft)  multicolor min  5.70:1 (multicolor.pops.2/surfaceRaised)  all min  4.59:1
+  mango  light  38 base + 19 multicolor = 57 pairs  base min  5.30:1 (warning/surfaceMuted)  multicolor min  4.88:1 (multicolor.onPops.1/multicolor.pops.1)  all min  4.88:1
+  mango  dark   38 base + 19 multicolor = 57 pairs  base min  6.32:1 (danger/surfaceMuted)  multicolor min  5.37:1 (multicolor.onGradient/multicolor.gradient.2)  all min  5.37:1
+  pandan light  38 base + 19 multicolor = 57 pairs  base min  4.99:1 (primary/primarySoft)  multicolor min  5.61:1 (multicolor.onPops.3/multicolor.pops.3)  all min  4.99:1
+  pandan dark   38 base + 19 multicolor = 57 pairs  base min  5.60:1 (inkMuted/surfaceRaised)  multicolor min  4.94:1 (multicolor.pops.3/surfaceRaised)  all min  4.94:1
+  naga   light  38 base + 19 multicolor = 57 pairs  base min  4.53:1 (primary/primarySoft)  multicolor min  4.87:1 (multicolor.onGradient/multicolor.gradient.2)  all min  4.53:1
+  naga   dark   38 base + 19 multicolor = 57 pairs  base min  4.91:1 (primary/primarySoft)  multicolor min  5.18:1 (multicolor.pops.0/surfaceRaised)  all min  4.91:1
 
-All 304 checks passed across 8 palettes.
+All 456 checks passed across 8 palettes (304 baseline + 152 multicolor).
 Not a substitute for the Flutter suite; the UI designer's code and tests remain authoritative.

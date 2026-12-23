@@ -118,6 +118,21 @@ class AppTileGlyph extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppFizzTheme? fizz = p.fizz;
+    if (color == null && fizz != null) {
+      // 汽水主题：每个功能图标按图标语义固定分配一枚汽水色实心徽章，
+      // 前景使用配套高对比色，浏览多行设置时自然看到多色图标。
+      final int tone = icon.codePoint % fizz.pops.length;
+      return Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: fizz.pop(tone),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+        ),
+        child: Icon(icon, size: size * 0.48, color: fizz.onPop(tone)),
+      );
+    }
     final Color c = color ?? p.primary;
     return Container(
       width: size,

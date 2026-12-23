@@ -19,6 +19,40 @@ import 'package:flutter/material.dart';
 Color fade(Color color, double opacity) =>
     color.withAlpha((opacity * 255).round().clamp(0, 255).toInt());
 
+/// 「南洋汽水」主题的多色扩展色板。
+///
+/// 与只替换主色的经典色板不同，汽水主题在同一套界面里同时使用：
+/// - [gradient] / [onGradient]：焦点卡、头图的多色渐变与高对比前景；
+/// - [pops] / [onPops]：四种饱和「汽水色」，可作实心色块、图标底、徽章与
+///   导航强调色，同时也能直接当文字 / 图标色放在 [AppPalette.surface] 上；
+/// - [washes] / [onWashes]：四种浅色 / 夜光色块底与配套的正文色。
+///
+/// 所有配对都由 `test/design/fizz_theme_test.dart` 与
+/// `design/tools/validate_fizz_tokens.py` 按 WCAG 2.1 AA 实测。
+@immutable
+class AppFizzTheme {
+  const AppFizzTheme({
+    required this.gradient,
+    required this.onGradient,
+    required this.pops,
+    required this.onPops,
+    required this.washes,
+    required this.onWashes,
+  });
+
+  final List<Color> gradient;
+  final Color onGradient;
+  final List<Color> pops;
+  final List<Color> onPops;
+  final List<Color> washes;
+  final List<Color> onWashes;
+
+  Color pop(int index) => pops[index % pops.length];
+  Color onPop(int index) => onPops[index % onPops.length];
+  Color wash(int index) => washes[index % washes.length];
+  Color onWash(int index) => onWashes[index % onWashes.length];
+}
+
 // ---------------------------------------------------------------------------
 // 1. 色板
 // ---------------------------------------------------------------------------
@@ -51,6 +85,7 @@ class AppPalette {
     required this.warning,
     required this.danger,
     required this.shadow,
+    this.fizz,
   });
 
   final String name;
@@ -106,6 +141,11 @@ class AppPalette {
 
   /// 阴影基色
   final Color shadow;
+
+  /// 汽水主题的多色扩展；手帖经典 / 默认 santai 为 null（保持原视觉不变）。
+  final AppFizzTheme? fizz;
+
+  bool get isFizz => fizz != null;
 
   static const AppPalette light = AppPalette(
     name: 'jalan-jalan-light',

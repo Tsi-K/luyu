@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""Validate the Lvyu v0.9.8 design tokens and tri-lingual copy deck.
+"""Validate the base Lvyu design tokens and bundled design source assets.
 
 Usage (from lvyu-dev):  python design/tools/validate_design.py
-Only uses the Python standard library. Does not modify any files.
+
+Only uses the Python standard library and does not modify any files. The
+multicolor Nanyang Fizz palettes (v0.9.10 base + v0.9.11 multicolor extension)
+are validated separately by ``design/tools/validate_fizz_tokens.py``.
 """
 from __future__ import annotations
 
 import json
-import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TOKENS = ROOT / "tokens" / "lvyu_v098.tokens.json"
-COPY = ROOT / "copy" / "strings_v098.kStrings.json"
 
 
 def luminance(hex_color: str) -> float:
@@ -53,33 +54,7 @@ REQUIRED_PAIRS = [
     ("dark", "danger", "canvas", 4.5),
 ]
 
-REQUIRED_COPY_KEYS = [
-    "app.name",
-    "app.subtitle",
-    "brand.promise",
-    "guide.kicker",
-    "guide.s1.title",
-    "guide.s2.body",
-    "guide.s3.hint",
-    "guide.s4.title",
-    "guide.reopen",
-    "about.heroTitle",
-    "about.missionBody",
-    "about.versionNotes",
-    "about.localNote",
-    "v098.title",
-    "v098.h1.title",
-    "v098.h2.title",
-    "v098.h3.title",
-    "v098.cta",
-    "update.downloadInBackground",
-    "update.dock.downloading",
-    "update.dock.paused",
-    "update.dock.ready",
-    "update.dock.failed",
-    "update.dock.cancelled",
-]
-
+# SVG sources + raster exports kept for runtime assets and for re-exporting.
 REQUIRED_ASSETS = [
     "assets/logo/lvyu-mark.svg",
     "assets/logo/png/lvyu-app-icon-1024.png",
@@ -98,52 +73,38 @@ def main() -> int:
     errors: list[str] = []
     tokens = json.loads(TOKENS.read_text(encoding="utf-8"))
 
-    print("Contrast checks (WCAG 2.1)")
+    print("Base journal palette · Contrast checks (WCAG 2.1)")
     for theme, fg, bg, minimum in REQUIRED_PAIRS:
         semantic = tokens["themes"][theme]["semantic"]
         ratio = contrast(semantic[fg], semantic[bg])
         passed = ratio >= minimum
-        print(f"  {'OK ' if passed else 'FAIL'} {theme:5s} {fg:12s} / {bg:10s} {ratio:5.2f} (min {minimum})")
+        print(
+            f"  {'OK ' if passed else 'FAIL'} {theme:5s} {fg:12s} / {bg:10s} "
+            f"{ratio:5.2f} (min {minimum})"
+        )
         if not passed:
             errors.append(f"contrast {theme} {fg}/{bg} = {ratio:.2f} < {minimum}")
 
     for pair in tokens["contrastChecks"]["pairs"]:
         semantic = tokens["themes"][pair["theme"]]["semantic"]
-        actual = round(contrast(semantic[pair["foreground"]], semantic[pair["background"]]), 2)
+        actual = round(
+            contrast(semantic[pair["foreground"]], semantic[pair["background"]]), 2
+        )
         if abs(actual - pair["ratio"]) > 0.02:
             errors.append(f"stored contrast {pair} != actual {actual}")
-
-    copy = json.loads(COPY.read_text(encoding="utf-8"))
-    placeholder = re.compile(r"\{([a-z]+)\}")
-    for key, values in copy.items():
-        if not (isinstance(values, list) and len(values) == 3 and all(isinstance(v, str) and v.strip() for v in values)):
-            errors.append(f"copy {key}: expected 3 non-empty strings")
-            continue
-        sets = [set(placeholder.findall(v)) for v in values]
-        if not (sets[0] == sets[1] == sets[2]):
-            errors.append(f"copy {key}: placeholder mismatch {sets}")
-    for key in REQUIRED_COPY_KEYS:
-        if key not in copy:
-            errors.append(f"missing required copy key: {key}")
 
     for asset in REQUIRED_ASSETS:
         if not (ROOT / asset).is_file():
             errors.append(f"missing asset: {asset}")
 
-    html = (ROOT / "preview" / "index.html").read_text(encoding="utf-8")
-    if "Luyu" in re.sub(r"<script>.*?</script>", "", html, flags=re.S):
-        # Only the filename/path references may contain old identifiers; flag user-facing leftovers for review.
-        # (This is a heuristic warning, not an error.)
-        print("  WARN: preview contains 'Luyu' outside scripts — verify it is not a brand-name typo.")
-
-    print(f"Copy keys: {len(copy)} (expected >= {len(REQUIRED_COPY_KEYS)} core keys present)")
     print(f"Assets checked: {len(REQUIRED_ASSETS)}")
     if errors:
         print("\nFAILED:")
         for error in errors:
             print(" -", error)
         return 1
-    print("All design token, contrast, copy and asset checks passed.")
+    print("All base design token, contrast and asset checks passed.")
+    print("Run `python design/tools/validate_fizz_tokens.py` for the 8 Fizz palettes.")
     return 0
 
 

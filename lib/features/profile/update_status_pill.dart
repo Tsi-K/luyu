@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/app_update_controller.dart';
@@ -149,9 +152,14 @@ IconData _phaseIcon(BackgroundUpdatePhase phase) {
   }
 }
 
-/// 全应用浮层：底部导航上方（窄屏）/ 底部居中（宽屏）的后台更新胶囊。
-/// 不改动主框架布局，不遮挡底部阿游浮标与侧栏小字，并且只在有活动任务时出现。
-class UpdateStatusOverlay extends StatelessWidget {
+/// 全应用浮层：后台更新浮窗。
+///
+/// - 默认停在底部导航上方（窄屏让出阿游位置）/ 底部居中（宽屏）；
+/// - 可拖动到安全区内任意位置，归一化坐标写入本机偏好；
+/// - 闲置后自动收成带进度环的小状态，点击 / 悬停 / 阶段变化时重新展开；
+/// - 「关闭」只隐藏浮窗，下载任务仍由 [BackgroundUpdateManager] 继续，
+///   并在右下角保留带进度的恢复入口。
+class UpdateStatusOverlay extends StatefulWidget {
   const UpdateStatusOverlay({
     super.key,
     required this.manager,
@@ -166,42 +174,373 @@ class UpdateStatusOverlay extends StatelessWidget {
   final GlobalKey<NavigatorState> navigatorKey;
   final Widget child;
 
+  /// 闲置多久后自动收起。
+  static const Duration idleDelay = Duration(milliseconds: 4500);
+
+  /// 浮窗归一化位置（0~1）的持久化键；值形如 `{"fx":0.5,"fy":0.9}`。
+  static const String positionKey = 'lvyu.update.overlay.v1';
+
+  @override
+  State<UpdateStatusOverlay> createState() => _UpdateStatusOverlayState();
+}
+
+class _UpdateStatusOverlayState extends State<UpdateStatusOverlay> {
+  bool _hidden = false;
+  bool _expanded = true;
+  bool _hovering = false;
+  bool _dragging = false;
+  Timer? _idleTimer;
+  BackgroundUpdatePhase? _lastPhase;
+  bool _wasActive = false;
+  double? _fx;
+  double? _fy;
+  Offset _dragStartPx = Offset.zero;
+  final GlobalKey _boxKey = GlobalKey();
+  final GlobalKey _cardKey = GlobalKey();
+
+  BackgroundUpdateManager get manager => widget.manager;
+
+  @override
+  void initState() {
+    super.initState();
+    final BackgroundUpdateState state = manager.state;
+    _lastPhase = state.phase;
+    _wasActive = state.isActive;
+    manager.addListener(_onManagerChanged);
+    unawaited(_loadPosition());
+    _scheduleIdle();
+  }
+
+  @override
+  void didUpdateWidget(covariant UpdateStatusOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.manager, widget.manager)) {
+      oldWidget.manager.removeListener(_onManagerChanged);
+      widget.manager.addListener(_onManagerChanged);
+      _lastPhase = widget.manager.state.phase;
+      _wasActive = widget.manager.state.isActive;
+      _hidden = false;
+      _expanded = true;
+      _scheduleIdle();
+    }
+  }
+
+  @override
+  void dispose() {
+    _idleTimer?.cancel();
+    manager.removeListener(_onManagerChanged);
+    super.dispose();
+  }
+
+  Future<void> _loadPosition() async {
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String? raw = prefs.getString(UpdateStatusOverlay.positionKey);
+      if (raw == null || raw.isEmpty) {
+        return;
+      }
+      final Object? decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) {
+        return;
+      }
+      final double? fx = (decoded['fx'] as num?)?.toDouble();
+      final double? fy = (decoded['fy'] as num?)?.toDouble();
+      if (!mounted || fx == null || fy == null) {
+        return;
+      }
+      setState(() {
+        _fx = fx.clamp(0.0, 1.0).toDouble();
+        _fy = fy.clamp(0.0, 1.0).toDouble();
+      });
+    } catch (_) {
+      // 存档损坏时回到默认停靠位置，不影响更新任务。
+    }
+  }
+
+  Future<void> _savePosition() async {
+    final double? fx = _fx;
+    final double? fy = _fy;
+    if (fx == null || fy == null) {
+      return;
+    }
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        UpdateStatusOverlay.positionKey,
+        jsonEncode(<String, double>{'fx': fx, 'fy': fy}),
+      );
+    } catch (_) {
+      // 位置只是体验偏好，写失败不打断下载。
+    }
+  }
+
+  void _onManagerChanged() {
+    if (!mounted) {
+      return;
+    }
+    final BackgroundUpdateState state = manager.state;
+    final bool active = state.isActive;
+    bool dirty = false;
+    if (active && (!_wasActive || _lastPhase != state.phase)) {
+      _wasActive = true;
+      _lastPhase = state.phase;
+      // 阶段变化（开始 / 暂停 / 需要授权 / 就绪 / 失败等）按需展开；
+      // 用户点关闭后只更新恢复入口上的进度，不强行弹回。
+      if (!_hidden && !_expanded) {
+        _expanded = true;
+        dirty = true;
+      }
+    } else if (!active && _wasActive) {
+      _wasActive = false;
+      _lastPhase = state.phase;
+      _hidden = false;
+      _expanded = true;
+      dirty = true;
+    } else {
+      _lastPhase = state.phase;
+    }
+    if (!active) {
+      _idleTimer?.cancel();
+    } else if (!_hidden) {
+      _scheduleIdle();
+    }
+    if (dirty) {
+      setState(() {});
+    }
+  }
+
+  void _scheduleIdle() {
+    _idleTimer?.cancel();
+    if (_hidden ||
+        !_expanded ||
+        _hovering ||
+        _dragging ||
+        !manager.state.isActive) {
+      return;
+    }
+    _idleTimer = Timer(UpdateStatusOverlay.idleDelay, () {
+      if (!mounted || _hidden || !_expanded || _hovering || _dragging) {
+        return;
+      }
+      setState(() => _expanded = false);
+    });
+  }
+
+  void _expand() {
+    _idleTimer?.cancel();
+    setState(() {
+      _hidden = false;
+      _expanded = true;
+    });
+    _scheduleIdle();
+  }
+
+  void _collapse() {
+    _idleTimer?.cancel();
+    setState(() => _expanded = false);
+  }
+
+  void _hide() {
+    _idleTimer?.cancel();
+    setState(() => _hidden = true);
+  }
+
+  void _restore() {
+    _idleTimer?.cancel();
+    setState(() {
+      _hidden = false;
+      _expanded = true;
+    });
+    _scheduleIdle();
+  }
+
+  void _onHoverChanged(bool hovering) {
+    if (_hovering == hovering) {
+      return;
+    }
+    _hovering = hovering;
+    if (hovering) {
+      _idleTimer?.cancel();
+      if (!_hidden && !_expanded) {
+        setState(() => _expanded = true);
+      }
+    } else {
+      _scheduleIdle();
+    }
+  }
+
+  void _onPanStart(DragStartDetails details) {
+    if (_hidden) {
+      return;
+    }
+    final RenderBox? box =
+        _boxKey.currentContext?.findRenderObject() as RenderBox?;
+    final RenderBox? card =
+        _cardKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || card == null || !box.hasSize || !card.hasSize) {
+      return;
+    }
+    final Offset local = box.globalToLocal(card.localToGlobal(Offset.zero));
+    final double freeX = box.size.width - card.size.width;
+    final double freeY = box.size.height - card.size.height;
+    _fx = freeX > 0 ? (local.dx / freeX).clamp(0.0, 1.0).toDouble() : 0.5;
+    _fy = freeY > 0 ? (local.dy / freeY).clamp(0.0, 1.0).toDouble() : 0.5;
+    _dragStartPx =
+        Offset(_fx! * (freeX > 0 ? freeX : 0), _fy! * (freeY > 0 ? freeY : 0));
+    _dragging = true;
+    _idleTimer?.cancel();
+    setState(() {});
+  }
+
+  void _onPanUpdate(DragUpdateDetails details) {
+    if (_hidden || !_dragging) {
+      return;
+    }
+    final RenderBox? box =
+        _boxKey.currentContext?.findRenderObject() as RenderBox?;
+    final RenderBox? card =
+        _cardKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || card == null || !box.hasSize || !card.hasSize) {
+      return;
+    }
+    final double freeX =
+        (box.size.width - card.size.width).clamp(0.0, double.infinity);
+    final double freeY =
+        (box.size.height - card.size.height).clamp(0.0, double.infinity);
+    _dragStartPx += details.delta;
+    setState(() {
+      _fx = freeX > 0
+          ? (_dragStartPx.dx / freeX).clamp(0.0, 1.0).toDouble()
+          : 0.5;
+      _fy = freeY > 0
+          ? (_dragStartPx.dy / freeY).clamp(0.0, 1.0).toDouble()
+          : 0.5;
+    });
+  }
+
+  void _onPanEnd(DragEndDetails details) {
+    if (!_dragging) {
+      return;
+    }
+    _dragging = false;
+    unawaited(_savePosition());
+    _scheduleIdle();
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final bool wide =
-        MediaQuery.sizeOf(context).width >= AppLayout.sidebarBreakpoint;
-    return Stack(
-      children: <Widget>[
-        Positioned.fill(child: child),
-        Positioned(
-          left: AppSpace.lg,
-          // 窄屏右侧为阿游浮标留出 76px，避免更新胶囊遮住它。
-          right: wide ? AppSpace.lg : 92,
-          bottom: wide ? AppSpace.lg + 4 : 82,
-          child: IgnorePointer(
-            ignoring: false,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 540),
-                child: AnimatedBuilder(
-                  animation: manager,
-                  builder: (BuildContext context, Widget? _) {
-                    final BackgroundUpdateState state = manager.state;
-                    if (!state.isActive) {
-                      return const SizedBox.shrink();
-                    }
-                    return _UpdateStatusPill(
-                      manager: manager,
-                      navigatorKey: navigatorKey,
-                      state: state,
-                    );
-                  },
+    return AnimatedBuilder(
+      animation: manager,
+      builder: (BuildContext context, Widget? _) {
+        final BackgroundUpdateState state = manager.state;
+        final bool wide =
+            MediaQuery.sizeOf(context).width >= AppLayout.sidebarBreakpoint;
+        return Stack(
+          children: <Widget>[
+            Positioned.fill(child: widget.child),
+            if (state.isActive)
+              Positioned.fill(
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpace.lg),
+                    child: SizedBox.expand(
+                      key: _boxKey,
+                      child: LayoutBuilder(
+                        builder: (
+                          BuildContext context,
+                          BoxConstraints constraints,
+                        ) {
+                          final bool custom = _fx != null && _fy != null;
+                          Widget floating;
+                          if (_hidden) {
+                            floating = _UpdateRestoreChip(
+                              state: state,
+                              onRestore: _restore,
+                            );
+                          } else if (_expanded) {
+                            floating = _UpdateStatusPill(
+                              manager: manager,
+                              navigatorKey: widget.navigatorKey,
+                              state: state,
+                              onHide: _hide,
+                              onCollapse: _collapse,
+                            );
+                          } else {
+                            floating = _UpdateMiniPill(
+                              state: state,
+                              onExpand: _expand,
+                            );
+                          }
+                          final double maxCardW = wide
+                              ? 540
+                              : math.max(180.0,
+                                  math.min(540.0, constraints.maxWidth - 76));
+                          final Widget bounded = ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: maxCardW),
+                            child: KeyedSubtree(
+                              key: _cardKey,
+                              child: floating,
+                            ),
+                          );
+                          // 手势与悬停只覆盖浮窗自身，不能铺满全屏挡住下层弹窗。
+                          final Widget interactive = MouseRegion(
+                            onEnter: (_) => _onHoverChanged(true),
+                            onExit: (_) => _onHoverChanged(false),
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.translucent,
+                              onPanStart: _hidden ? null : _onPanStart,
+                              onPanUpdate: _hidden ? null : _onPanUpdate,
+                              onPanEnd: _hidden ? null : _onPanEnd,
+                              child: bounded,
+                            ),
+                          );
+                          final Widget positioned;
+                          if (_hidden || (!custom && !_expanded)) {
+                            // 收起后的迷你状态与恢复入口固定在右下角，不挡内容。
+                            positioned = Padding(
+                              padding: EdgeInsets.only(
+                                bottom: wide ? 4 : 66,
+                              ),
+                              child: Align(
+                                alignment: Alignment.bottomRight,
+                                child: interactive,
+                              ),
+                            );
+                          } else if (!custom) {
+                            // 初始展开位置保持旧版布局：宽屏底部居中，
+                            // 窄屏让出右侧阿游与底部导航。
+                            positioned = Padding(
+                              padding: EdgeInsets.only(
+                                right: wide ? 0 : 76,
+                                bottom: wide ? 4 : 66,
+                              ),
+                              child: Align(
+                                alignment: Alignment.bottomCenter,
+                                child: interactive,
+                              ),
+                            );
+                          } else {
+                            positioned = Align(
+                              alignment: Alignment(
+                                _fx! * 2 - 1,
+                                _fy! * 2 - 1,
+                              ),
+                              child: interactive,
+                            );
+                          }
+                          return positioned;
+                        },
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 }
@@ -211,11 +550,15 @@ class _UpdateStatusPill extends StatelessWidget {
     required this.manager,
     required this.navigatorKey,
     required this.state,
+    required this.onHide,
+    required this.onCollapse,
   });
 
   final BackgroundUpdateManager manager;
   final GlobalKey<NavigatorState> navigatorKey;
   final BackgroundUpdateState state;
+  final VoidCallback onHide;
+  final VoidCallback onCollapse;
 
   void _openDetails() {
     final NavigatorState? navigator = navigatorKey.currentState;
@@ -235,73 +578,251 @@ class _UpdateStatusPill extends StatelessWidget {
     final AppPalette p = context.palette;
     final Color status = _phaseColor(context, state.phase);
     final String summary = backgroundUpdateSummary(context, state);
-    return Semantics(
-      container: true,
-      label: context.t('update.bg.title'),
-      child: Material(
-        key: const ValueKey<String>('update.bg.pill'),
-        color: p.surfaceRaised,
-        elevation: 8,
-        shadowColor: fade(p.shadow, 0.30),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: _openDetails,
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-              border: Border.all(color: p.line),
-            ),
-            child: Row(
-              children: <Widget>[
-                Container(
-                  width: 5,
-                  height: 68,
-                  color: status,
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final bool compact = constraints.maxWidth < 300;
+        return Semantics(
+          container: true,
+          label: context.t('update.bg.title'),
+          child: Material(
+            key: const ValueKey<String>('update.bg.pill'),
+            color: p.surfaceRaised,
+            elevation: 8,
+            shadowColor: fade(p.shadow, 0.30),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: _openDetails,
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  border: Border.all(color: p.line),
                 ),
-                const SizedBox(width: AppSpace.md),
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: fade(status, 0.14),
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                  ),
-                  child: Icon(_phaseIcon(state.phase), size: 20, color: status),
-                ),
-                const SizedBox(width: AppSpace.md),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(9, 8, 2, 8),
+                  child: Row(
                     children: <Widget>[
-                      Semantics(
-                        liveRegion:
-                            state.phase != BackgroundUpdatePhase.downloading ||
-                                state.percent % 10 == 0,
-                        child: Text(
-                          summary,
-                          key: const ValueKey<String>('update.bg.summary'),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.tt.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: p.ink,
-                            height: 1.4,
-                          ),
+                      Container(
+                        width: 4,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          color: status,
+                          borderRadius: BorderRadius.circular(99),
                         ),
                       ),
-                      const SizedBox(height: 5),
-                      if (state.phase == BackgroundUpdatePhase.downloading ||
-                          state.phase == BackgroundUpdatePhase.paused ||
-                          state.phase == BackgroundUpdatePhase.verifying)
-                        _MiniProgress(state: state, color: status),
+                      const SizedBox(width: 8),
+                      if (!compact) ...<Widget>[
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: fade(status, 0.14),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                          ),
+                          child: Icon(_phaseIcon(state.phase),
+                              size: 19, color: status),
+                        ),
+                        const SizedBox(width: AppSpace.sm),
+                      ],
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            Semantics(
+                              liveRegion: state.phase !=
+                                      BackgroundUpdatePhase.downloading ||
+                                  state.percent % 10 == 0,
+                              child: Text(
+                                summary,
+                                key:
+                                    const ValueKey<String>('update.bg.summary'),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.tt.bodySmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: p.ink,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            if (state.phase ==
+                                    BackgroundUpdatePhase.downloading ||
+                                state.phase == BackgroundUpdatePhase.paused ||
+                                state.phase == BackgroundUpdatePhase.verifying)
+                              _MiniProgress(state: state, color: status),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      _PillAction(
+                          manager: manager, state: state, status: status),
+                      IconButton(
+                        key: const ValueKey<String>('update.bg.hide'),
+                        onPressed: onHide,
+                        icon: const Icon(Icons.close_rounded, size: 17),
+                        color: p.inkMuted,
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 32,
+                          minHeight: 36,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// 自动收起后的迷你状态：只保留阶段图标、进度环与百分比，不遮挡正文。
+class _UpdateMiniPill extends StatelessWidget {
+  const _UpdateMiniPill({required this.state, required this.onExpand});
+
+  final BackgroundUpdateState state;
+  final VoidCallback onExpand;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final Color status = _phaseColor(context, state.phase);
+    final double? progress = state.progress;
+    final String label = backgroundUpdateSummary(context, state);
+    return Semantics(
+      button: true,
+      container: true,
+      label: '${context.t('update.bg.title')} · $label',
+      hint: context.t('update.bg.expandHint'),
+      child: Material(
+        key: const ValueKey<String>('update.bg.mini'),
+        color: p.surfaceRaised,
+        elevation: 6,
+        shadowColor: fade(p.shadow, 0.28),
+        shape: StadiumBorder(
+          side: BorderSide(color: p.line),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onExpand,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 6, 10, 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                SizedBox(
+                  width: 32,
+                  height: 32,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: <Widget>[
+                      Positioned.fill(
+                        child: CircularProgressIndicator(
+                          value: progress,
+                          strokeWidth: 3,
+                          backgroundColor: fade(status, 0.18),
+                          valueColor: AlwaysStoppedAnimation<Color>(status),
+                        ),
+                      ),
+                      Icon(_phaseIcon(state.phase), size: 15, color: status),
                     ],
                   ),
                 ),
                 const SizedBox(width: AppSpace.sm),
-                _PillAction(manager: manager, state: state, status: status),
+                Text(
+                  progress != null
+                      ? '${state.percent}%'
+                      : context.t('update.bg.open'),
+                  key: const ValueKey<String>('update.bg.miniProgress'),
+                  style: context.tt.labelMedium?.copyWith(
+                    color: p.ink,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(Icons.keyboard_arrow_up_rounded,
+                    size: 17, color: p.inkMuted),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 关闭浮窗后保留在右下角的恢复入口：持续展示阶段图标、进度环与百分比。
+class _UpdateRestoreChip extends StatelessWidget {
+  const _UpdateRestoreChip({required this.state, required this.onRestore});
+
+  final BackgroundUpdateState state;
+  final VoidCallback onRestore;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final Color status = _phaseColor(context, state.phase);
+    final double? progress = state.progress;
+    final String summary = backgroundUpdateSummary(context, state);
+    return Semantics(
+      button: true,
+      container: true,
+      label: '${context.t('update.bg.title')} · $summary',
+      hint: context.t('update.bg.restoreHint'),
+      child: Material(
+        key: const ValueKey<String>('update.bg.restore'),
+        color: p.surfaceRaised,
+        elevation: 6,
+        shadowColor: fade(p.shadow, 0.28),
+        shape: StadiumBorder(
+          side: BorderSide(color: p.line),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onRestore,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 6, 10, 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                SizedBox(
+                  width: 30,
+                  height: 30,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: <Widget>[
+                      Positioned.fill(
+                        child: CircularProgressIndicator(
+                          value: progress,
+                          strokeWidth: 3,
+                          backgroundColor: fade(status, 0.18),
+                          valueColor: AlwaysStoppedAnimation<Color>(status),
+                        ),
+                      ),
+                      Icon(_phaseIcon(state.phase), size: 14, color: status),
+                    ],
+                  ),
+                ),
                 const SizedBox(width: AppSpace.sm),
+                Text(
+                  progress != null
+                      ? '${state.percent}%'
+                      : context.t('update.bg.open'),
+                  key: const ValueKey<String>('update.bg.restoreProgress'),
+                  style: context.tt.labelMedium?.copyWith(
+                    color: p.ink,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(Icons.open_in_full_rounded, size: 13, color: p.inkMuted),
               ],
             ),
           ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_scope.dart';
 import '../theme_presets.dart';
 import '../tokens.dart';
+import 'fizz_decor.dart';
 
 /// 配色预设选择器：按系列分组展示全部可用主题。
 ///
@@ -82,13 +83,23 @@ class _GroupHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     final bool fizz = collection == AppThemeCollection.fizz;
+    final List<Color> fizzDots = p.fizz?.pops ??
+        AppThemePresets.inCollection(AppThemeCollection.fizz)
+            .first
+            .light
+            .fizz
+            ?.pops ??
+        const <Color>[];
     return Row(
       children: <Widget>[
-        Icon(
-          fizz ? Icons.auto_awesome_rounded : Icons.auto_stories_outlined,
-          size: 14,
-          color: fizz ? p.clay : p.inkMuted,
-        ),
+        if (fizz)
+          FizzDotRow(colors: fizzDots, size: 9, overlap: 2)
+        else
+          Icon(
+            Icons.auto_stories_outlined,
+            size: 14,
+            color: p.inkMuted,
+          ),
         const SizedBox(width: AppSpace.xs + 2),
         Expanded(
           child: Text(
@@ -183,20 +194,38 @@ class _PresetTileState extends State<_PresetTile> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                SizedBox(
-                  width: 44,
-                  height: 22,
-                  child: Stack(
-                    children: <Widget>[
-                      for (int i = 2; i >= 0; i--)
-                        Positioned(
-                          left: i * 11,
-                          child:
-                              _Dot(color: preset.swatches[i], ring: p.surface),
-                        ),
-                    ],
+                if (preset.light.fizz case final AppFizzTheme swatch)
+                  SizedBox(
+                    width: 51,
+                    height: 22,
+                    child: Stack(
+                      children: <Widget>[
+                        for (int i = 3; i >= 0; i--)
+                          Positioned(
+                            left: i * 9.3,
+                            child: _Dot(
+                              color: swatch.pop(i),
+                              ring: p.surface,
+                            ),
+                          ),
+                      ],
+                    ),
+                  )
+                else
+                  SizedBox(
+                    width: 44,
+                    height: 22,
+                    child: Stack(
+                      children: <Widget>[
+                        for (int i = 2; i >= 0; i--)
+                          Positioned(
+                            left: i * 11,
+                            child: _Dot(
+                                color: preset.swatches[i], ring: p.surface),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
                 const SizedBox(height: AppSpace.xs),
                 Text(
                   widget.label,

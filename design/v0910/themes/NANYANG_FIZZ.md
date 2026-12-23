@@ -1,11 +1,9 @@
-# 南洋汽水 / Nanyang Fizz · v0.9.10 主题创意方向
+# 南洋汽水 / Nanyang Fizz · v0.9.10 创意方向与 v0.9.11 多彩升级
 
 > **创意命题**：把马来西亚街边冰室的四杯颜色，装进旅语的界面。
 > 南洋手帖是老师傅的纸感笔记——温暖、稳、耐读；南洋汽水是下课/下班后和同事去 mamak 档喝的那杯冰饮——明亮、冒泡、有点想笑。两者不打架：一个管日常的安心，一个管「今天也敢开口」的好心情。
 
-![南洋汽水四款主题亮暗预览](../preview/nanyang-fizz-board.png)
-
-> 上图是可离线打开的 [`preview/nanyang-fizz.html`](../preview/nanyang-fizz.html) 的概念预览，界面为说明配色用途的**模拟稿，不是上线截图**。最终运行时实现由 UI 设计师 agent-25 完成于 `lib/design/theme_presets.dart`、主题选择器与测试；本文档与 tokens 已逐一对照最终代码，**代码是唯一运行时事实来源**。
+> **阅读说明**：v0.9.10 的概念板、离线 HTML、尺寸证明图与旧版归档属于过程展示稿，已在 v0.9.11 设计目录清理中移除；真实上线截图只保留在 [`docs/screenshots/`](../../../docs/screenshots/README.md)，最新的多色实现以 `lib/design/theme_presets.dart`、`lib/design/tokens.dart`、`lib/design/widgets/fizz_decor.dart` 与本目录 tokens 为准。**代码是唯一运行时事实来源。**
 
 ---
 
@@ -75,7 +73,7 @@
 
 - 这是四款里最反直觉也最出彩的撞色：**整页芒果黄纸面配皇家紫按钮**，再用珊瑚橙与深松青压成三色复古汽水标。黄不是零星点缀，而是第一眼就充满屏幕的晴天气氛。
 - 暗色把紫茄底与霓虹芒果黄对撞，保留夏日冰饮的甜，但把「亮光」交给按钮、选中态、标签与小数字，像夜市灯牌。
-- 形状与点子：药丸按钮、柠檬放射圆、向上冒的小气泡；可选用小星芒/果粒做完成庆祝（一次 180–240ms 轻弹，不循环、不遮正文）。本版只实现配色与选择器，不把这些装饰强加进正文界面。
+- 形状与点子：药丸按钮、柠檬放射圆、向上冒的小气泡；可选用小星芒/果粒做完成庆祝（一次 180–240ms 轻弹，不循环、不遮正文）。v0.9.10 只落地了配色与选择器；v0.9.11 起这些思路由 `AppFizzTheme` 与 `FizzBackdrop` / `FizzRibbon` / `FizzGradientBar` 正式接入，见下方「v0.9.11 多彩升级」。
 
 ### 03 · 斑兰薄荷 `pandan` · Pandan mint
 
@@ -111,7 +109,7 @@
 
 - 亮色不是单粉，而是奶昔粉纸面托深玫紫，再加明黄的小太阳与靛紫的冷电，甜而不腻；深玫紫用于主按钮与强调文字，白字清晰。
 - 暗色把霓虹玫粉点亮在茄紫夜幕，明黄与薰衣草/长春花紫像果籽星芒。`accentSoft #4D2B3A` 特意选偏紫的暗玫瑰底色，比偏棕的暗黄更衬茄紫，也保证薄底上的墨字对比。
-- 形状与点子：贴纸式成就徽章、较粗的圆角、星芒/果籽小亮点；适合成就卡、连续打卡里程碑、口语高光句。庆祝可考虑 6–8 粒星芒一次散开 240ms，不循环、不遮内容；仍属后续可选动效建议。
+- 形状与点子：贴纸式成就徽章、较粗的圆角、星芒/果籽小亮点；适合成就卡、连续打卡里程碑、口语高光句。v0.9.11 用四色渐变焦点卡、四枚汽水色徽章与多色导航把这份庆祝感铺进一级页面，不增加循环动效。
 
 ---
 
@@ -125,30 +123,54 @@
    - **亮色模式 = 深而饱和的 primary + 彩色纸面**。按钮/选中文字安全，明黄、薄荷、奶昔粉由 `canvas`、`surfaceMuted`、`primarySoft` 等大面积底色承担。比如芒果亮的明黄来自 `#FFF1B8/#FFE99B`，主行动交给皇家紫 `#5B21B6`。
    - **暗色模式 = 深饱和彩色底 + 霓虹 primary**。亮主色只配深色 `onPrimary`，既有组件无需知道自己正在用哪套主题。
    - 四套全部写为显式 `AppPalette`（不套用经典套的 `_derive`），所以 22 个角色可分别手调；`clay` 在暗色可以转成亮粉/薄荷/薰衣草等汽水质感的点睛色。
-4. **本目录只做设计源与验证，不重复改业务代码**：`design/v0910/themes/nanyang-fizz.tokens.json` 沿用的是真正存在的 22 个 `AppPalette` 字段；176 个值已对照最终 `lib/design/theme_presets.dart` 全部一致。`preview/nanyang-fizz.html` 的亮/暗色变亦同步最终值（含 5 个最后微调：芒果亮 success `#0A6A4E`、芒果暗 danger `#FF99A7`、蝶豆亮 danger `#AA2144`、斑兰暗 clay `#FFC2DA`、斑兰暗 danger `#FFC4CC`；火龙暗 accentSoft `#4D2B3A`）。
+4. **设计源与验证同行**：`design/v0910/themes/nanyang-fizz.tokens.json` 沿用真正存在的 22 个 `AppPalette` 字段，并在 v0.9.11 增加每套色板的 `multicolor`（`gradient` / `onGradient` / `pops` / `onPops` / `washes` / `onWashes`）。概念板与离线 HTML 是过程稿，已随 v0.9.11 清理移除；运行时实现和本目录 tokens 逐值一致。
+
+### v0.9.11 多彩升级：AppFizzTheme（真正多色，而不是同色换皮）
+
+v0.9.10 的四款汽水虽然换了纸面与主色，但组件仍只读 `primary / accent / clay`，用户感知「大部分界面还是一个颜色」。v0.9.11 在 `AppPalette` 上增加可空的 `AppFizzTheme fizz`：手帖经典四套与默认 `santai` 保持 `null` 完全不变；四款汽水 × 亮暗 8 套色板各自携带以下多色角色：
+
+| 角色 | 数量 | 用途（已接入的界面） |
+| --- | --- | --- |
+| `gradient` / `onGradient` | 3 色 + 1 前景 | 首页今日一句焦点卡、闯关主卡、顶栏底部的多色渐变饰条；前景统一奶白 / 近白，各渐变阶 ≥4.5:1 |
+| `pops` / `onPops` | 4 色 + 4 前景 | 实心汽水色图标徽章（设置/我的/进度等处的 `AppTileGlyph` 按图标稳定分色）、首页三张主线卡的图标底、进度指标数字、闯关更多练法、底部导航未选中图标、侧栏未选中图标；`pops` 直接当文字/图标放在 `surface` 与 `surfaceRaised` 上也 ≥4.5:1 |
+| `washes` / `onWashes` | 4 色 + 4 前景 | 首页三张主线卡的对比色块底（芒果黄 / 珊瑚 / 薄荷 / 丁香等按主题不同）、底部与侧栏选中药丸底、进度近七日柱状图、主题分组的四色点 |
+| 装饰组件 | — | `FizzBackdrop`：每张 `AppScrollView` 及课程/闯关列表背后的多色薄雾、四色色团与几何彩纸屑；`FizzRibbon`：我的身份卡与弹窗顶部的四段汽水色带（`NyonyaTileBand` 在汽水主题下也改用四枚汽水色）；`FizzGradientBar`：`AppTopBar` / `AppBarLite` 底部渐变条；`FizzDotRow`：分组标题与主题缩略色点 |
+| 说明卡 / 导航 | — | 设置页与「我的」的主题选择器为每款汽水画 4 枚重叠汽水色点；底部五项导航与桌面侧栏五项各有自己的 `pop(i)` 图标色、`wash(i)` 选中底与 `onWash(i)` 选中图标前景，同一屏至少可见三种以上颜色 |
+
+四款主题的组合差异（完整精确值见 tokens 的 `multicolor` 字段）：
+
+| 主题 | 亮色渐变 | 亮色 4 枚汽水色 `pops` | 亮色 4 块浅底 `washes` | 暗色渐变 | 暗色 4 枚霓虹汽水色 |
+| --- | --- | --- | --- | --- | --- |
+| 芒果汽水 `mango` | 皇家紫 → 紫红 → 珊瑚锈 | 紫 / 珊瑚 / 松青 / 莓红 | 芒果黄 / 蜜桃 / 薄荷 / 丁香紫 | 深紫 → 紫红 → 珊瑚红 | 霓虹芒果黄 / 蜜桃珊瑚 / 汽水青 / 霓虹粉 |
+| 蝶豆紫蓝 `telang` | 电光靛紫 → 紫罗兰 → 莓紫 | 靛紫 / 莓红 / 蓝绿 / 琥珀金 | 薰衣草 / 柠檬黄 / 水青 / 腮红粉 | 午夜靛蓝 → 紫蓝 → 兰紫 | 霓虹柠檬黄 / 薄荷青 / 亮粉 / 天蓝 |
+| 斑兰薄荷 `pandan` | 深松绿 → 蓝绿 → 莓紫红 | 深松绿 / 莓粉 / 湖蓝 / 琥珀金 | 薄荷 / 椰子奶黄 / 西瓜粉 / 天空蓝 | 深松绿 → 翡翠 → 梅子紫 | 荧光薄荷 / 柠檬黄 / 西瓜粉 / 天蓝 |
+| 火龙粉紫 `naga` | 深玫紫 → 电光紫 → 珊瑚红 | 玫紫 / 电光靛紫 / 琥珀金 / 孔雀蓝 | 火龙果粉 / 柠檬黄 / 淡紫 / 水蓝 | 茄紫 → 紫红 → 玫红 | 霓虹玫粉 / 明黄 / 冰蓝 / 长春花紫 |
+
+**无障碍与边界**：亮色汽水色是深饱和色（可同时当实心块底配奶白字、当文字/图标放浅表面），深色靠 `washes` 承担色块、霓虹 `pops` 承担图标与强调；暗色 `washes` 为深色块配浅字。每套 4 枚 `pops`、`washes` 与渐变组合互不相同，色相测试要求同一套内至少 2 枚 `pops` 与主色相差 ≥35°，整体最大色相差 ≥80°。装饰层为 `IgnorePointer` / `RepaintBoundary`，不进语义树、不参与命中测试，也不改变正文与控件的既有对比。
 
 ### 对比度验证
 
-运行：
+运行（v0.9.11 起脚本统一放在 `design/tools/`）：
 
 ```bash
-python design/v0910/tools/validate_fizz_tokens.py
+python design/tools/validate_fizz_tokens.py
+python design/tools/validate_design.py
 ```
 
-对每套亮/暗色检查 38 对：正文/次级/辅助文字在 canvas、surface、surfaceMuted、surfaceRaised；primary/primaryPressed 着于 canvas/surface/surfaceMuted/primarySoft；onPrimary 压在 primary 与 primaryPressed；legacy inkInverse 压在 primary；onAccent 压在 accent；ink 与 inkMuted 压在 accentSoft；clay/success/warning/danger 在 canvas/surface/surfaceMuted。8 套 × 38 = **304 项全部通过**，结果见 [`CONTRAST_REPORT.txt`](CONTRAST_REPORT.txt)。
+`validate_fizz_tokens.py` 对每套亮/暗色检查 **38 对基础 AppPalette 组合（v0.9.10 基准，8 套 × 38 = 304 项）**，并扩展 **19 对多色组合**：`onGradient` × 3 个渐变阶、4 组 `onPops/pops`、4 组 `onWashes/washes`、4 个 `pops` 分别放在 `surface` 与 `surfaceRaised` 上。8 套 × 57 = **456 项全部通过**（304 基准 + 152 多色扩展），最低项仍 ≥4.5:1，完整结果见 [`CONTRAST_REPORT.txt`](CONTRAST_REPORT.txt)；Flutter 侧对应 `test/design/fizz_theme_test.dart`（含色相多样性断言）与 `test/design/fizz_theme_screen_test.dart`（四主题 × 亮暗 × 372/390/414/桌面 × 五个一级页 + 设置页真实渲染与同屏多色断言）。
 
-| 预设 | primary / onPrimary | primary / canvas | 全套最低一项（仍 ≥4.5） |
-| --- | --- | --- | --- |
-| 蝶豆紫蓝 · 亮 | 8.00:1 | 6.70:1 | 4.65:1（success / surfaceMuted） |
-| 蝶豆紫蓝 · 暗 | 12.76:1 | 13.82:1 | 4.59:1（inkMuted / accentSoft） |
-| 芒果汽水 · 亮 | 8.98:1 | 7.92:1 | 5.30:1（warning / surfaceMuted） |
-| 芒果汽水 · 暗 | 11.94:1 | 11.92:1 | 6.32:1（danger / surfaceMuted） |
-| 斑兰薄荷 · 亮 | 6.37:1 | 5.71:1 | 4.99:1（primary / primarySoft） |
-| 斑兰薄荷 · 暗 | 10.93:1 | 10.96:1 | 5.60:1（inkMuted / surfaceRaised） |
-| 火龙粉紫 · 亮 | 6.78:1 | 5.69:1 | 4.53:1（primary / primarySoft） |
-| 火龙粉紫 · 暗 | 7.55:1 | 7.55:1 | 4.91:1（primary / primarySoft） |
+| 预设 | primary / onPrimary | primary / canvas | 基础最低项 | 多色最低项 |
+| --- | --- | --- | --- | --- |
+| 蝶豆紫蓝 · 亮 | 8.00:1 | 6.70:1 | 4.65:1（success / surfaceMuted） | 5.61:1（onPops.3 / pops.3） |
+| 蝶豆紫蓝 · 暗 | 12.76:1 | 13.82:1 | 4.59:1（inkMuted / accentSoft） | 5.70:1（pops.2 / surfaceRaised） |
+| 芒果汽水 · 亮 | 8.98:1 | 7.92:1 | 5.30:1（warning / surfaceMuted） | 4.88:1（onPops.1 / pops.1） |
+| 芒果汽水 · 暗 | 11.94:1 | 11.92:1 | 6.32:1（danger / surfaceMuted） | 5.37:1（onGradient / gradient.2） |
+| 斑兰薄荷 · 亮 | 6.37:1 | 5.71:1 | 4.99:1（primary / primarySoft） | 5.61:1（onPops.3 / pops.3） |
+| 斑兰薄荷 · 暗 | 10.93:1 | 10.96:1 | 5.60:1（inkMuted / surfaceRaised） | 4.94:1（pops.3 / surfaceRaised） |
+| 火龙粉紫 · 亮 | 6.78:1 | 5.69:1 | 4.53:1（primary / primarySoft） | 4.87:1（onGradient / gradient.2） |
+| 火龙粉紫 · 暗 | 7.55:1 | 7.55:1 | 4.91:1（primary / primarySoft） | 5.18:1（pops.0 / surfaceRaised） |
 
-> 该脚本是设计包的独立复核，不等于 Flutter 测试。实际实现、组件修复与 `flutter test` 由 agent-25 负责，最终以 `lib/design/theme_presets.dart`、`test/core/theme_presets_test.dart`、`test/design/fizz_theme_test.dart` 及 lead 的整合结果为准。
+> 该脚本是设计包的独立复核，不等于 Flutter 测试；最终以 `lib/design/theme_presets.dart`、`lib/design/tokens.dart`、`test/design/fizz_theme_test.dart`、`test/design/fizz_theme_screen_test.dart` 与 lead 的整合结果为准。
 
 ### 实现版附带的通用可读性修复（agent-25，非本设计目录改动）
 
@@ -176,18 +198,22 @@ python design/v0910/tools/validate_fizz_tokens.py
 ## 6. 本主题包文件与复现
 
 ```text
-design/v0910/
-├─ themes/
-│  ├─ NANYANG_FIZZ.md               ← 本文：创意方向、命名、情绪、视觉、落地差异
-│  ├─ nanyang-fizz.tokens.json      ← 4 主题 × 亮暗 × 22 角色的最终实现值（176 值已对代码）
-│  └─ CONTRAST_REPORT.txt           ← 304 项对比检验摘要
-├─ preview/
-│  ├─ nanyang-fizz-board.png        ← 1440×2790 完整概念板（本文顶部）
-│  └─ nanyang-fizz.html             ← 离线概念板源文件；使用项目内置 Noto/Inter 字体
-└─ tools/
-   └─ validate_fizz_tokens.py       ← 标准库校验脚本；只读
+design/
+├─ README.md                          ← 当前设计资料索引与 v0.9.11 清理记录
+├─ assets/                            ← 运行时/设计源 SVG + PNG（logo、花砖、四张插画、封面、公告头图）
+├─ tokens/                            ← 手帖基础 token（JSON + CSS）
+├─ tools/
+│  ├─ validate_design.py              ← 基础 token 对比度 + 关键资产校验（只读）
+│  └─ validate_fizz_tokens.py         ← 汽水基础 304 项 + 多色扩展 152 项 = 456 项校验（只读）
+└─ v0910/
+   ├─ README.md                       ← v0.9.10 插画与主题变更说明（已按清理结果更新）
+   ├─ guide-04-ayou-redesign.md       ← 第四站草帽气泡插画规范（已更新素材路径）
+   └─ themes/
+      ├─ NANYANG_FIZZ.md              ← 本文：创意方向、主题规范、v0.9.11 多彩升级
+      ├─ nanyang-fizz.tokens.json     ← 4 主题 × 亮暗 × (22 基础角色 + multicolor 多色扩展)
+      └─ CONTRAST_REPORT.txt          ← 456 项对比检验输出
 ```
 
-重新生成概念板：用 Chrome/Edge 无头模式打开 HTML，视口 `1440×2790`、`device-scale-factor=1`，等待本地字体加载即可截图。该板是设计沟通材料，不加入 Flutter 资源，也不增加包体。
+v0.9.11 清理时移除了概念板 PNG、离线 HTML、尺寸证明图、旧版归档、重复的 480/960 插画副本、v0.9.8 蓝图/文案/接入过程文档以及重复截图副本；需要视觉佐证时只保留 `docs/screenshots/` 的当前版本真实构建截图。
 
 *颜色属于界面，轻盈属于心情；愿每一套汽水都让开口这件事更像一件值得期待的小事。*

@@ -50,7 +50,7 @@ class AcademyHomePage extends StatelessWidget {
         tourAnchorIf(
           embedded,
           TourTargets.academyDaily,
-        _HeroCard(controller: c, advice: advice),
+          _HeroCard(controller: c, advice: advice),
         ),
         const SizedBox(height: AppSpace.md),
         PurposeNote(academyText(
@@ -65,7 +65,7 @@ class AcademyHomePage extends StatelessWidget {
         tourAnchorIf(
           embedded,
           TourTargets.academyMap,
-        _MapOverviewCard(controller: c),
+          _MapOverviewCard(controller: c),
         ),
         const SizedBox(height: AppSpace.x2l),
         SectionHeader(
@@ -89,7 +89,7 @@ class AcademyHomePage extends StatelessWidget {
               _FeatureCard(
                 keyValue: 'academy.roleplayCard',
                 icon: Icons.theater_comedy_rounded,
-                color: p.clay,
+                color: p.fizz?.pop(0) ?? p.clay,
                 title: academyText(context, '游客来了 · 情景角色扮演',
                     en: 'Visitors are here · Role play',
                     ms: 'Tetamu tiba · Main peranan'),
@@ -106,7 +106,7 @@ class AcademyHomePage extends StatelessWidget {
               _FeatureCard(
                 keyValue: 'academy.cultureCard',
                 icon: Icons.balance_rounded,
-                color: p.primary,
+                color: p.fizz?.pop(1) ?? p.primary,
                 title: academyText(context, '文化桥 · 跨文化沟通',
                     en: 'Culture bridge · Cross-cultural communication',
                     ms: 'Titian budaya · Komunikasi rentas budaya'),
@@ -123,7 +123,7 @@ class AcademyHomePage extends StatelessWidget {
               _FeatureCard(
                 keyValue: 'academy.reviewCard',
                 icon: Icons.replay_circle_filled_rounded,
-                color: p.warning,
+                color: p.fizz?.pop(2) ?? p.warning,
                 title: academyText(context, '错题回炉 · 间隔复习',
                     en: 'Review queue · Spaced review',
                     ms: 'Ulang kaji · Ulang kaji berselang'),
@@ -146,7 +146,7 @@ class AcademyHomePage extends StatelessWidget {
               _FeatureCard(
                 keyValue: 'academy.foundationCard',
                 icon: Icons.school_rounded,
-                color: p.success,
+                color: p.fizz?.pop(3) ?? p.success,
                 title: academyText(context, '零基础启蒙营 · A1 入门',
                     en: 'Foundations camp · A1 starter',
                     ms: 'Kem asas · Permulaan A1'),
@@ -190,12 +190,14 @@ class _HeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppFizzTheme? fizz = p.fizz;
     final bool light = !p.isDark;
-    final Color fg = light ? p.inkInverse : p.ink;
-    final Color bg1 = light ? p.ink : p.surfaceRaised;
-    final Color bg2 = light
-        ? Color.lerp(p.ink, p.primaryPressed, 0.6)!
-        : Color.lerp(p.surfaceRaised, p.primary, 0.2)!;
+    final Color fg = fizz?.onGradient ?? (light ? p.inkInverse : p.ink);
+    final Color bg1 = fizz?.gradient.first ?? (light ? p.ink : p.surfaceRaised);
+    final Color bg2 = fizz?.gradient.last ??
+        (light
+            ? Color.lerp(p.ink, p.primaryPressed, 0.6)!
+            : Color.lerp(p.surfaceRaised, p.primary, 0.2)!);
     final JourneyNode? nextNode = controller.recommendedNode;
     final JourneyStage? nextStage = controller.nextStage;
     return Container(
@@ -206,12 +208,56 @@ class _HeroCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: <Color>[bg1, bg2],
+          colors: fizz?.gradient ?? <Color>[bg1, bg2],
         ),
         boxShadow: AppShadow.of(context, level: 2),
       ),
       child: Stack(
         children: <Widget>[
+          if (fizz != null) ...<Widget>[
+            Positioned(
+              right: -30,
+              bottom: -46,
+              child: IgnorePointer(
+                child: Container(
+                  width: 170,
+                  height: 170,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: fade(fizz.pop(0), 0.42),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: -24,
+              top: -34,
+              child: IgnorePointer(
+                child: Container(
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: fade(fizz.pop(1), 0.36),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: 86,
+              top: 84,
+              child: IgnorePointer(
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: fade(fizz.pop(2), 0.45),
+                  ),
+                ),
+              ),
+            ),
+          ],
           Positioned(
             right: -40,
             top: -50,

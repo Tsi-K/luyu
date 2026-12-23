@@ -207,8 +207,8 @@ class HomePage extends StatelessWidget {
         : TourAnchor(
             target: TourTargets.homeToday,
             child: _TodayHeroCard(
-            item: todayLine.item,
-            groupTitle: todayLine.groupTitle,
+              item: todayLine.item,
+              groupTitle: todayLine.groupTitle,
             ),
           );
     final Widget resume = _ResumeCard(script: resumeScript);
@@ -217,23 +217,25 @@ class HomePage extends StatelessWidget {
       TourAnchor(
         target: TourTargets.homeCourses,
         child: _HomeModuleCard(
-        key: const ValueKey<String>('home.module.courses'),
-        icon: Icons.menu_book_rounded,
-        color: p.primary,
-        title: context.t('home.module.courses.title'),
-        subtitle: context.t('home.module.courses.subtitle'),
-        meta: context.tn(
-          'home.module.courses.meta',
-          <String, String>{'n': '$contentCount'},
+          key: const ValueKey<String>('home.module.courses'),
+          icon: Icons.menu_book_rounded,
+          color: p.primary,
+          toneIndex: 0,
+          title: context.t('home.module.courses.title'),
+          subtitle: context.t('home.module.courses.subtitle'),
+          meta: context.tn(
+            'home.module.courses.meta',
+            <String, String>{'n': '$contentCount'},
+          ),
+          onTap: () => _openModule(context, 1),
         ),
-        onTap: () => _openModule(context, 1),
-      ),
       ),
       const SizedBox(height: AppSpace.sm),
       _HomeModuleCard(
         key: const ValueKey<String>('home.module.academy'),
         icon: Icons.explore_rounded,
         color: p.accent,
+        toneIndex: 1,
         title: context.t('home.module.academy.title'),
         subtitle: context.t('home.module.academy.subtitle'),
         meta: context.tn(
@@ -250,6 +252,7 @@ class HomePage extends StatelessWidget {
         key: const ValueKey<String>('home.module.progress'),
         icon: Icons.insights_rounded,
         color: p.success,
+        toneIndex: 2,
         title: context.t('home.module.progress.title'),
         subtitle: context.t('home.module.progress.subtitle'),
         meta: context.tn(
@@ -365,6 +368,7 @@ class _HomeModuleCard extends StatelessWidget {
     super.key,
     required this.icon,
     required this.color,
+    this.toneIndex,
     required this.title,
     required this.subtitle,
     required this.meta,
@@ -373,6 +377,7 @@ class _HomeModuleCard extends StatelessWidget {
 
   final IconData icon;
   final Color color;
+  final int? toneIndex;
   final String title;
   final String subtitle;
   final String meta;
@@ -381,6 +386,91 @@ class _HomeModuleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppFizzTheme? fizz = p.fizz;
+    final int? tone = toneIndex;
+    if (fizz != null && tone != null) {
+      final Color wash = fizz.wash(tone);
+      final Color onWash = fizz.onWash(tone);
+      final Color pop = fizz.pop(tone);
+      final Color onPop = fizz.onPop(tone);
+      return AppCard(
+        padding: const EdgeInsets.all(AppSpace.lg),
+        onTap: onTap,
+        backgroundColor: wash,
+        borderColor: fade(onWash, 0.12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: pop,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: fade(pop, 0.28),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Icon(icon, size: 22, color: onPop),
+            ),
+            const SizedBox(width: AppSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    title,
+                    style: context.tt.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      height: 1.4,
+                      color: onWash,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: context.tt.bodySmall?.copyWith(
+                      color: onWash,
+                      height: 1.55,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.sm),
+                  Text(
+                    meta,
+                    style: context.tt.labelSmall?.copyWith(
+                      color: onWash,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpace.sm),
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: fade(onWash, 0.14),
+                ),
+                child: Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 16,
+                  color: onWash,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return AppCard(
       padding: const EdgeInsets.all(AppSpace.lg),
       onTap: onTap,
@@ -465,6 +555,7 @@ class _GreetingBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppFizzTheme? fizz = p.fizz;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: <Widget>[
@@ -498,9 +589,11 @@ class _GreetingBlock extends StatelessWidget {
           padding:
               const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: 7),
           decoration: BoxDecoration(
-            color: p.surface,
+            color: fizz?.pop(3) ?? p.surface,
             borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(color: p.lineSoft),
+            border: Border.all(
+              color: fizz == null ? p.lineSoft : Colors.transparent,
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -508,13 +601,14 @@ class _GreetingBlock extends StatelessWidget {
               Icon(
                 Icons.local_fire_department_outlined,
                 size: 15,
-                color: p.clay,
+                color: fizz?.onPop(3) ?? p.clay,
               ),
               const SizedBox(width: AppSpace.xs),
               Text(
                 '${context.t('home.streak')} $streakDays ${context.t('home.days')}',
                 style: context.tt.labelSmall?.copyWith(
-                  color: p.inkSecondary,
+                  color: fizz?.onPop(3) ?? p.inkSecondary,
+                  fontWeight: fizz == null ? null : FontWeight.w700,
                   letterSpacing: 0.2,
                 ),
               ),
@@ -546,9 +640,13 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
     final ContentItem item = widget.item;
     final String groupTitle = widget.groupTitle;
     final AppPalette p = context.palette;
-    final Color fg = p.isDark ? p.ink : p.onPrimary;
-    final Color top = p.isDark ? p.primarySoft : p.primary;
-    final Color bottom = p.isDark ? p.surfaceMuted : p.primaryPressed;
+    final AppFizzTheme? fizz = p.fizz;
+    final Color fg = fizz?.onGradient ?? (p.isDark ? p.ink : p.onPrimary);
+    final Color gold = fizz?.onGradient ?? const Color(0xFFF6D58C);
+    final Color top =
+        fizz?.gradient.first ?? (p.isDark ? p.primarySoft : p.primary);
+    final Color bottom =
+        fizz?.gradient.last ?? (p.isDark ? p.surfaceMuted : p.primaryPressed);
     // 宽屏时把授权实拍裁成一张双子塔小照片，放到今日一句卡右上角：
     // 复制大楼与连接桥在这个竖裁里都完整可见，用户一眼就能认出马来西亚地标。
     // 窄屏/大字号下不占用正文宽度，只保留暗纹与地点行。
@@ -586,7 +684,7 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: <Color>[top, bottom],
+                colors: fizz?.gradient ?? <Color>[top, bottom],
               ),
             ),
             child: Material(
@@ -625,26 +723,74 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
                         ),
                       ),
                     ),
+                    if (fizz != null) ...<Widget>[
+                      // 汽水主题的多色气泡：放在右侧、压在渐变遮罩下方，
+                      // 既让同一张焦点卡出现紫 / 珊瑚 / 薄荷等颜色，也不抢正文。
+                      Positioned(
+                        right: -34,
+                        top: 10,
+                        child: IgnorePointer(
+                          child: Container(
+                            width: 168,
+                            height: 168,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: fade(fizz.pop(0), 0.62),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        right: showPostcard ? 118 : -22,
+                        bottom: -42,
+                        child: IgnorePointer(
+                          child: Container(
+                            width: 138,
+                            height: 138,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: fade(fizz.pop(1), 0.58),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        right: showPostcard ? 34 : 30,
+                        top: 146,
+                        child: IgnorePointer(
+                          child: Container(
+                            width: 46,
+                            height: 46,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: fade(fizz.pop(2), 0.52),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                     Positioned.fill(
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.centerLeft,
                             end: Alignment.centerRight,
-                            stops: const <double>[0, 0.52, 1],
+                            stops: fizz == null
+                                ? const <double>[0, 0.52, 1]
+                                : const <double>[0, 0.60, 1],
                             colors: <Color>[
                               top,
-                              fade(top, 0.88),
-                              fade(bottom, 0.48),
+                              fade(top, fizz == null ? 0.88 : 0.94),
+                              fade(bottom, fizz == null ? 0.48 : 0.76),
                             ],
                           ),
                         ),
                       ),
                     ),
-                    const Positioned.fill(
+                    Positioned.fill(
                       child: SongketMotif(
-                        color: Color(0xFFF6D58C),
-                        opacity: 0.16,
+                        color: gold,
+                        opacity: fizz == null ? 0.16 : 0.12,
                         cell: 30,
                       ),
                     ),
@@ -766,7 +912,7 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
                                     Icon(
                                       Icons.place_rounded,
                                       size: 14,
-                                      color: Color(0xFFF6D58C),
+                                      color: gold,
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
@@ -832,10 +978,10 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
                           const SizedBox(height: AppSpace.sm),
                           Row(
                             children: <Widget>[
-                              const Icon(
+                              Icon(
                                 Icons.travel_explore_rounded,
                                 size: 14,
-                                color: Color(0xFFF6D58C),
+                                color: gold,
                               ),
                               const SizedBox(width: 5),
                               Flexible(
@@ -844,7 +990,7 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
                                   key:
                                       const ValueKey<String>('home.hero.place'),
                                   style: context.tt.labelSmall?.copyWith(
-                                    color: const Color(0xFFF6D58C),
+                                    color: gold,
                                     fontWeight: FontWeight.w600,
                                     letterSpacing: 0.5,
                                   ),

@@ -26,7 +26,7 @@ void _seed([Map<String, Object> extra = const <String, Object>{}]) {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _accountJson,
     'lvyu.onboarded.v1': true,
-    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.10',
+    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.11',
     ...extra,
   });
 }
@@ -164,6 +164,128 @@ void main() {
             .getBool(PrefsGuidedTourStore.key),
         isTrue);
   });
+
+  for (final Size viewport in const <Size>[
+    Size(360, 640),
+    Size(390, 844),
+    Size(412, 915),
+    Size(414, 896),
+  ]) {
+    testWidgets(
+      'Android ${viewport.width.toInt()}×${viewport.height.toInt()}：11 站目标与自适应说明卡不重叠且都在视口内',
+      (WidgetTester tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = viewport;
+        addTearDown(tester.view.reset);
+        _seed();
+        await tester.pumpWidget(_app());
+        await tester.pumpAndSettle();
+        final BuildContext homeContext = tester.element(find.byType(HomePage));
+        final ShellNavigationController navigation =
+            ShellNavigationScope.maybeOf(homeContext)!;
+        final Future<void> tour = showGuidedTour(
+          homeContext,
+          onSelectTab: navigation.select,
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 650));
+        await tester.pumpAndSettle();
+        final List<GlobalKey> targets = <GlobalKey>[
+          TourTargets.homeToday,
+          TourTargets.homeCourses,
+          TourTargets.coursesRoutes,
+          TourTargets.coursesRecommend,
+          TourTargets.academyDaily,
+          TourTargets.academyMap,
+          TourTargets.progressMetrics,
+          TourTargets.profileIdentity,
+          TourTargets.profileSettings,
+          TourTargets.profileAboutNotes,
+          TourTargets.ayouDock,
+        ];
+        final Rect viewportRect = Offset.zero & viewport;
+        const double tolerance = 0.5;
+        for (int i = 0; i < 11; i++) {
+          final String step =
+              '${viewport.width.toInt()}×${viewport.height.toInt()} 第 ${i + 1} 站';
+          expect(find.byKey(const ValueKey<String>('guide.tour.overlay')),
+              findsOneWidget,
+              reason: step);
+          expect(find.byKey(const ValueKey<String>('guide.tour.arrow')),
+              findsOneWidget,
+              reason: '$step：箭头必须在');
+          expect(find.byKey(const ValueKey<String>('guide.tour.card')),
+              findsOneWidget,
+              reason: step);
+          expect(find.text(_titlesAt(i)), findsOneWidget, reason: '$step 标题');
+          expect(find.text('第 ${i + 1} / 11 站'), findsOneWidget,
+              reason: '$step 步骤号');
+          expect(find.byKey(const ValueKey<String>('guide.tour.next')),
+              findsOneWidget,
+              reason: '$step 下一步按钮');
+
+          final Rect? target = TourTargets.globalRect(targets[i]);
+          expect(target, isNotNull, reason: '$step 目标锚点应已挂载');
+          final Rect card = tester
+              .getRect(find.byKey(const ValueKey<String>('guide.tour.card')));
+          expect(
+              target!.left, greaterThanOrEqualTo(viewportRect.left - tolerance),
+              reason: '$step 目标左侧应在视口内：$target');
+          expect(target.top, greaterThanOrEqualTo(viewportRect.top - tolerance),
+              reason: '$step 目标顶部应在视口内：$target');
+          expect(
+              target.right, lessThanOrEqualTo(viewportRect.right + tolerance),
+              reason: '$step 目标右侧应在视口内：$target');
+          expect(
+              target.bottom, lessThanOrEqualTo(viewportRect.bottom + tolerance),
+              reason: '$step 目标底部应在视口内：$target');
+          expect(target.width, greaterThan(2), reason: step);
+          expect(target.height, greaterThan(2), reason: step);
+          expect(card.left, greaterThanOrEqualTo(viewportRect.left - tolerance),
+              reason: '$step 卡片左侧越界：$card');
+          expect(card.top, greaterThanOrEqualTo(viewportRect.top - tolerance),
+              reason: '$step 卡片顶部越界：$card');
+          expect(card.right, lessThanOrEqualTo(viewportRect.right + tolerance),
+              reason: '$step 卡片右侧越界：$card');
+          expect(
+              card.bottom, lessThanOrEqualTo(viewportRect.bottom + tolerance),
+              reason: '$step 卡片底部越界：$card');
+          expect(card.overlaps(target), isFalse,
+              reason: '$step 说明卡 $card 不得遮住目标 $target');
+          expect(tester.takeException(), isNull, reason: '$step 不应溢出或报错');
+
+          // 短屏上大目标会退到迷你说明条；它仍能打开完整文字说明。
+          if (viewport.width == 360 && i == 4) {
+            expect(card.height, lessThanOrEqualTo(90),
+                reason: '360×640 的第 5 站大目标应使用迷你说明条');
+            expect(
+                find.byKey(const ValueKey<String>('guide.tour.detailsButton')),
+                findsOneWidget);
+            await tester.tap(
+                find.byKey(const ValueKey<String>('guide.tour.detailsButton')));
+            await tester.pumpAndSettle();
+            expect(find.byKey(const ValueKey<String>('guide.tour.details')),
+                findsOneWidget);
+            expect(find.text('第 5 / 11 站'), findsWidgets);
+            await tester.tap(
+                find.byKey(const ValueKey<String>('guide.tour.detailsClose')));
+            await tester.pumpAndSettle();
+          }
+
+          await tester
+              .tap(find.byKey(const ValueKey<String>('guide.tour.next')));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 700));
+          await tester.pumpAndSettle();
+        }
+        await tour;
+        expect(find.byKey(const ValueKey<String>('guide.tour.overlay')),
+            findsNothing,
+            reason: '11 站走完后导览关闭');
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 
   testWidgets('自动首开：档案存在且无上层弹窗时启动一次；已看不再弹；X 可关闭并记录', (
     WidgetTester tester,

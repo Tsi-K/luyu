@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'tokens.dart';
+
 /// 娘惹花砖 / 宋吉（songket）菱格纹样，用代码绘制，不增加安装包体积。
 ///
 /// 仅作装饰（`IgnorePointer` + `CustomPaint`），不参与交互，也不改变文字对比。
@@ -107,6 +109,8 @@ class NyonyaTileBand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final AppFizzTheme? fizz = p.fizz;
     final bool dark = Theme.of(context).brightness == Brightness.dark;
     return ClipRRect(
       borderRadius: BorderRadius.circular(height / 2),
@@ -115,19 +119,26 @@ class NyonyaTileBand extends StatelessWidget {
         width: double.infinity,
         child: CustomPaint(
           painter: _TileBandPainter(
-            colors: dark
-                ? const <Color>[
-                    Color(0xFF5AC9B9),
-                    Color(0xFFE6B86D),
-                    Color(0xFFF08A8C),
-                    Color(0xFFC99B78),
+            colors: fizz != null
+                ? <Color>[
+                    fizz.pop(0),
+                    fizz.pop(1),
+                    fizz.pop(2),
+                    fizz.pop(3),
                   ]
-                : const <Color>[
-                    Color(0xFF0C6B64),
-                    Color(0xFFD99A2B),
-                    Color(0xFFC1494B),
-                    Color(0xFF6F4A32),
-                  ],
+                : dark
+                    ? const <Color>[
+                        Color(0xFF5AC9B9),
+                        Color(0xFFE6B86D),
+                        Color(0xFFF08A8C),
+                        Color(0xFFC99B78),
+                      ]
+                    : const <Color>[
+                        Color(0xFF0C6B64),
+                        Color(0xFFD99A2B),
+                        Color(0xFFC1494B),
+                        Color(0xFF6F4A32),
+                      ],
           ),
         ),
       ),

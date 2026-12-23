@@ -2760,6 +2760,13 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'guide.tour.skip': <String>['跳过导览', 'Skip tour', 'Langkau lawatan'],
   'guide.tour.done': <String>['开始体验', 'Start exploring', 'Mula meneroka'],
   'guide.tour.close': <String>['关闭导览', 'Close tour', 'Tutup lawatan'],
+  'guide.tour.details': <String>['本步说明', 'Step details', 'Butiran langkah'],
+  'guide.tour.detailsClose': <String>['知道了', 'Got it', 'Faham'],
+  'guide.tour.expand': <String>[
+    '查看完整说明',
+    'View full details',
+    'Lihat butiran penuh',
+  ],
   'guide.tour.reopen': <String>[
     '界面导览',
     'Interface tour',
@@ -2778,9 +2785,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Apa yang baharu',
   ],
   'about.whatsNew.subtitle': <String>[
-    'v0.9.10 · 南洋汽水四款新主题、阿游新图标与可读性修复',
-    'v0.9.10 · Four Nanyang Fizz themes, a new Ayou icon and readability fixes',
-    'v0.9.10 · Empat tema Nanyang Fizz, ikon Ayou baharu dan pembaikan kebolehbacaan',
+    'v0.9.11 · 更新浮窗收纳、移动端导览、真多彩汽水与设计清理',
+    'v0.9.11 · Tuckable update panel, mobile tour, truly multicolour Fizz and design cleanup',
+    'v0.9.11 · Panel kemas kini boleh disorok, lawatan mudah alih, Soda Nanyang lebih berwarna dan pembersihan reka bentuk',
   ],
   'about.whatsNew.open': <String>[
     '查看本版完整更新说明',
@@ -2798,60 +2805,60 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Dari menara kembar Kuala Lumpur ke kuih Nyonya Pulau Pinang, dari bangunan merah Melaka ke Gunung Kinabalu — Lvyu menjadikan jalan, makanan dan layanan Malaysia sebagai ayat Cina yang berani anda ucapkan setiap hari.',
   ],
   'upgrade.title': <String>[
-    '欢迎升级到旅语 Lvyu v0.9.10',
-    'Welcome to Lvyu v0.9.10',
-    'Selamat datang ke Lvyu v0.9.10',
+    '欢迎升级到旅语 Lvyu v0.9.11',
+    'Welcome to Lvyu v0.9.11',
+    'Selamat datang ke Lvyu v0.9.11',
   ],
   'upgrade.lead': <String>[
-    '这一版给日常练习换上四杯南洋汽水般的颜色，也把第四站图标重新画成会回话的草帽气泡。花半分钟看看四处变化。',
-    'This release pours four Nanyang-soda colours into your daily practice and redraws the fourth guide icon as a talking straw-hat bubble. Take a moment for four changes.',
-    'Keluaran ini membawa empat warna soda Nanyang ke latihan harian anda dan melukis semula ikon panduan keempat sebagai gelembung topi jerami yang bersuara. Luangkan seketika untuk empat perubahan.',
+    '这一版让手机上的练习更清爽：后台更新浮窗会自动收起、可拖可关，仍继续下载；新手指引在小屏不挡高亮；南洋汽水四款主题重新做成了同屏多色。',
+    'This release makes practice on your phone clearer: the background update panel folds away, drags and closes while the download continues, the tour keeps highlights visible on small screens, and the four Nanyang Fizz themes now bring multiple colours to every screen.',
+    'Keluaran ini menjadikan latihan di telefon lebih lapang: panel kemas kini latar belakang boleh dikecilkan, diseret dan ditutup tanpa menghentikan muat turun, lawatan mengekalkan sorotan kelihatan pada skrin kecil, dan empat tema Soda Nanyang kini menghadirkan pelbagai warna pada setiap skrin.',
   ],
   'upgrade.cta': <String>['开始体验', 'Start exploring', 'Mula terokai'],
   'upgrade.viewNotes': <String>[
-    '查看 v0.9.10 完整更新说明',
-    'Read the full v0.9.10 release notes',
-    'Baca nota penuh v0.9.10',
+    '查看 v0.9.11 完整更新说明',
+    'Read the full v0.9.11 release notes',
+    'Baca nota penuh v0.9.11',
   ],
-  'upgrade.card.icon.title': <String>[
-    '第四站，换成一枚会说话的草帽气泡',
-    'Stop 4 is now a talking straw-hat bubble',
-    'Perhentian keempat kini gelembung topi jerami yang bersuara',
+  'upgrade.card.pill.title': <String>[
+    '后台更新浮窗，会自己让路',
+    'The background update panel gets out of the way',
+    'Panel kemas kini latar belakang kini memberi ruang',
   ],
-  'upgrade.card.icon.body': <String>[
-    '阿游的金色草帽戴上深玉对话气泡，三个奶白圆点正在回话；它与前三站共用暖砂、深玉、姜黄与珊瑚色，不再把写实五官挤进 58px。',
-    'Ayou’s golden straw hat now rides a deep-jade speech bubble with three cream reply dots. It shares the warm sand, jade, turmeric and coral palette of the first three stops instead of squeezing a detailed face into 58px.',
-    'Topi jerami emas Ayou kini memakai gelembung dialog hijau jed dengan tiga titik balas berwarna krim. Ia berkongsi palet pasir hangat, jed, kunyit dan koral dengan tiga perhentian pertama, bukan wajah terperinci yang dipaksa ke dalam 58px.',
+  'upgrade.card.pill.body': <String>[
+    '闲置 4.5 秒自动收成带进度环的小胶囊，点一下或悬停即展开；整卡可拖到顺手的位置，也能先关掉——下载照常继续，右下角的小进度入口随时点回来暂停、继续、重试或安装。',
+    'After 4.5 seconds idle it folds into a small progress capsule; tap or hover to expand. Drag the whole card wherever suits you or hide it — the download keeps going, and a small progress button at the lower right brings it back to pause, resume, retry or install.',
+    'Selepas 4.5 saat melahu ia mengecil menjadi kapsul kemajuan kecil; ketik atau tuding untuk mengembangkannya. Seret kad ke tempat sesuai atau sembunyikannya — muat turun terus berjalan, dan butang kemajuan kecil di kanan bawah mengembalikannya untuk jeda, teruskan, cuba lagi atau pasang.',
+  ],
+  'upgrade.card.tour.title': <String>[
+    '小屏导览，也能看清高亮在哪里',
+    'The small-screen tour keeps every highlight visible',
+    'Lawatan skrin kecil mengekalkan setiap sorotan kelihatan',
+  ],
+  'upgrade.card.tour.body': <String>[
+    '11 站高亮与箭头全保留；说明卡按剩余空间自动变成完整卡、紧凑卡或迷你说明条，迷你条可打开完整说明层。卡片自动避开目标，必要时滚动页面或换到另一侧，Android 小屏不再挡住高亮。',
+    'All 11 highlights and arrows stay. The card adapts to the space left as a full card, compact card or slim note bar with a full-details sheet. It avoids the target and scrolls or switches sides when needed, so small Android screens no longer hide what is highlighted.',
+    'Kesemua 11 sorotan dan anak panah dikekalkan. Kad panduan menyesuaikan ruang sebagai kad penuh, kad padat atau bar nota nipis dengan helaian butiran penuh. Ia mengelak sasaran dan menatal atau bertukar sisi bila perlu, jadi skrin Android kecil tidak lagi menghalang sorotan.',
   ],
   'upgrade.card.fizz.title': <String>[
-    '四杯南洋汽水，四种练习心情',
-    'Four Nanyang fizz colours for practice',
-    'Empat soda Nanyang untuk empat suasana latihan',
+    '南洋汽水，这次真的五彩冒泡',
+    'Nanyang Fizz now bubbles in multiple colours',
+    'Soda Nanyang kini berbuih dalam pelbagai warna',
   ],
   'upgrade.card.fizz.body': <String>[
-    '芒果汽水、蝶豆紫蓝、斑兰薄荷、火龙粉紫：亮色像彩色汽水纸，暗色像霓虹夜摊。设置页和「我的」都能切换，8 套主题按「手帖经典 / 南洋汽水」分组。',
-    'Mango fizz, Blue pea violet, Pandan mint and Dragonfruit punch: bright soda-paper by day, neon night stalls after dark. Switch in Settings or Me, with eight themes grouped as Journal classics and Nanyang Fizz.',
-    'Soda mangga, Ungu bunga telang, Pudina pandan dan Soda buah naga: kertas soda warna-warni pada siang, gerai malam neon pada gelap. Tukar di Tetapan atau Saya, dengan lapan tema dikumpulkan sebagai Klasik jurnal dan Soda Nanyang.',
+    '芒果、蝶豆、斑兰、火龙重新设计成同屏多色：今日卡三色渐变，三张主线卡与五个导航图标各用不同汽水色，进度条、图表、徽章和背景彩纸也一起换装；亮暗各一套，8 套主题分组、名称和持久化不变。',
+    'Mango, Blue pea, Pandan and Dragonfruit are redesigned to put several colours on one screen: a multicolour gradient on Today’s card, different soda colours for the three tracks and five navigation icons, plus coordinated progress bars, charts, badges and confetti. Each keeps light and dark palettes; the eight themes keep their names, groups and saved settings.',
+    'Soda mangga, Ungu bunga telang, Pudina pandan dan Soda buah naga direka semula untuk memaparkan beberapa warna pada satu skrin: gradien berbilang warna pada kad Hari ini, warna soda berbeza untuk tiga laluan dan lima ikon navigasi, serta bar kemajuan, carta, lencana dan konfeti yang sepadan. Setiap tema mengekalkan palet cerah dan gelap; lapan tema mengekalkan nama, kumpulan dan tetapan tersimpan.',
   ],
-  'upgrade.card.daynight.title': <String>[
-    '亮色是彩纸，暗色是夜汽水',
-    'Bright by day, neon by night',
-    'Cerah pada siang, neon pada malam',
+  'upgrade.card.clean.title': <String>[
+    '设计资料只留最终事实源',
+    'Only final design sources stay in the repo',
+    'Hanya sumber reka bentuk muktamad kekal dalam repo',
   ],
-  'upgrade.card.daynight.body': <String>[
-    '四款新主题都各有一亮一暗两套色板：白天明快，夜里换成深彩底与霓虹主色；正文、按钮、小字和标签都按对比度重新校准。',
-    'Each new theme ships light and dark palettes: vivid paper by day, deep coloured surfaces with neon primaries at night. Body text, buttons, captions and tags are recalibrated for contrast.',
-    'Setiap tema baharu ada palet cerah dan gelap: kertas terang pada siang, permukaan berwarna dalam dengan warna utama neon pada malam. Teks badan, butang, kapsyen dan tag dikalibrasi semula untuk kontras.',
-  ],
-  'upgrade.card.contrast.title': <String>[
-    '小字和标签更清楚',
-    'Clearer captions and tags',
-    'Kapsyen dan tag lebih jelas',
-  ],
-  'upgrade.card.contrast.body': <String>[
-    '暗色主题下部分标签改为稳定不透明薄底，交接台页面的强调文字也修正了对比度；设置页和「我的」的 8 套主题分组选择支持窄屏滚动，亮暗两套都保持可读。',
-    'Some dark-theme tags now use stable opaque tints, and accent text on the handover pages has been corrected. The grouped eight-theme picker scrolls safely on narrow screens and stays readable in both appearances.',
-    'Sesetengah tag tema gelap kini menggunakan warna asas legap yang stabil, dan teks aksen halaman penyerahan telah dibetulkan. Pemilih lapan tema berkumpulan menatal dengan selamat pada skrin sempit dan kekal boleh dibaca dalam kedua-dua penampilan.',
+  'upgrade.card.clean.body': <String>[
+    '过程概念板、重复截图、旧版蓝图 HTML、一次性制板脚本与旧归档已移除，只保留运行时 SVG/PNG、最终主题规范、对比报告和当前真实截图；视觉回归与 456 项对比度检查仍可本地复现。',
+    'Process boards, duplicate screenshots, legacy blueprint HTML, one-off proof scripts and old archives are gone. Only runtime SVG/PNG sources, final theme specs, contrast reports and current real screenshots remain; visual regressions and 456 contrast checks stay reproducible locally.',
+    'Papan proses, tangkapan skrin berganda, HTML cetak biru lama, skrip bukti sekali guna dan arkib lama telah dibuang. Hanya sumber SVG/PNG masa jalan, spesifikasi tema akhir, laporan kontras dan tangkapan skrin sebenar semasa dikekalkan; regresi visual dan 456 semakan kontras masih boleh dihasilkan semula.',
   ],
   'update.bg.title': <String>[
     '更新下载',
@@ -2927,6 +2934,17 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Tutup · terus muat turun',
   ],
   'update.bg.open': <String>['查看更新', 'View update', 'Lihat kemas kini'],
+  'update.bg.hide': <String>['关闭浮窗', 'Hide panel', 'Sembunyikan panel'],
+  'update.bg.expandHint': <String>[
+    '点按展开更新浮窗',
+    'Tap to expand the update panel',
+    'Ketik untuk mengembangkan panel kemas kini',
+  ],
+  'update.bg.restoreHint': <String>[
+    '点按重新显示更新浮窗，下载仍在后台继续',
+    'Tap to show the update panel again; the download keeps running in the background',
+    'Ketik untuk memaparkan semula panel kemas kini; muat turun diteruskan di latar belakang',
+  ],
   'update.bg.progressRules': <String>[
     '支持断点续传；无法续传时会重新下载完整安装包，当前版本不受影响。',
     'Resumable downloads are supported. If resuming is not possible, the full package is downloaded again; your current version is unaffected.',

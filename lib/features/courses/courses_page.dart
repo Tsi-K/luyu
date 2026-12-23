@@ -12,6 +12,7 @@ import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/content_audience_tag.dart';
+import '../../design/widgets/fizz_decor.dart';
 import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/section_header.dart';
 import '../guide/tour_targets.dart';
@@ -49,64 +50,73 @@ class CoursesPage extends StatelessWidget {
             Expanded(
               child: ContentFrame(
                 padding: EdgeInsets.zero,
-                child: ListView(
-                  key: const ValueKey<String>('courses.scroll'),
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpace.page,
-                    AppSpace.xs,
-                    AppSpace.page,
-                    AppLayout.assistantDockClearance,
-                  ),
-                  physics: const BouncingScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics(),
-                  ),
+                child: Stack(
+                  fit: StackFit.expand,
                   children: <Widget>[
-                    SectionHeader(
-                      kicker: context.t('home.route.kicker'),
-                      title: context.t('home.route.title'),
-                      subtitle: context.t('home.route.lead'),
-                    ),
-                    const SizedBox(height: AppSpace.xs),
-                    PurposeNote(_coursesText(
-                      context,
-                      '四个板块各有一页完整目录，点开任一板块继续学习；情景对话页可按主题、人群、等级或岗位找场景。',
-                      'Each of the four tracks has its own full page. Open any track to continue; the Situational Dialogues page filters scenes by topic, audience, level or role.',
-                      'Setiap satu daripada empat laluan mempunyai halaman penuh sendiri. Buka mana-mana laluan untuk meneruskan; halaman Dialog Situasi boleh ditapis mengikut topik, khalayak, tahap atau peranan.',
-                    )),
-                    const SizedBox(height: AppSpace.xs),
-                    LearningRoute(attachTourAnchor: embedded),
-                    const SizedBox(height: AppSpace.x2l),
-                    SectionHeader(
-                      kicker: context.t('course.recommendKicker'),
-                      title: context.t('course.recommendTitle'),
-                    ),
-                    const SizedBox(height: AppSpace.xs),
-                    PurposeNote(_coursesText(
-                      context,
-                      '推荐按你的档案岗位和常练话题排序；点击卡片直接进入该情景对话。',
-                      'Recommendations follow your profile role and familiar topics. Tap a card to open that dialogue directly.',
-                      'Cadangan mengikut peranan profil dan topik yang biasa anda latih. Ketik kad untuk terus membuka dialog itu.',
-                    )),
-                    const SizedBox(height: AppSpace.sm),
-                    tourAnchorIf(
-                      embedded,
-                      TourTargets.coursesRecommend,
-                    SizedBox(
-                      // 基础高度容纳中英文两行标题；字号放大时按比例增高，
-                      // 上下各 4px 是悬停放大时的视口内缓冲。
-                      height: recommendHeight,
-                      child: ListView.separated(
-                        key: const ValueKey<String>('courses.recommendList'),
-                        scrollDirection: Axis.horizontal,
-                        clipBehavior: Clip.hardEdge,
-                        padding: const EdgeInsets.all(AppSpace.xs),
-                        itemCount: recommended.length,
-                        separatorBuilder: (BuildContext context, int index) =>
-                            const SizedBox(width: AppSpace.md),
-                        itemBuilder: (BuildContext context, int index) =>
-                            _RecommendedSceneCard(scene: recommended[index]),
+                    if (context.palette.isFizz) const FizzBackdrop(),
+                    ListView(
+                      key: const ValueKey<String>('courses.scroll'),
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpace.page,
+                        AppSpace.xs,
+                        AppSpace.page,
+                        AppLayout.assistantDockClearance,
                       ),
-                    ),
+                      physics: const BouncingScrollPhysics(
+                        parent: AlwaysScrollableScrollPhysics(),
+                      ),
+                      children: <Widget>[
+                        SectionHeader(
+                          kicker: context.t('home.route.kicker'),
+                          title: context.t('home.route.title'),
+                          subtitle: context.t('home.route.lead'),
+                        ),
+                        const SizedBox(height: AppSpace.xs),
+                        PurposeNote(_coursesText(
+                          context,
+                          '四个板块各有一页完整目录，点开任一板块继续学习；情景对话页可按主题、人群、等级或岗位找场景。',
+                          'Each of the four tracks has its own full page. Open any track to continue; the Situational Dialogues page filters scenes by topic, audience, level or role.',
+                          'Setiap satu daripada empat laluan mempunyai halaman penuh sendiri. Buka mana-mana laluan untuk meneruskan; halaman Dialog Situasi boleh ditapis mengikut topik, khalayak, tahap atau peranan.',
+                        )),
+                        const SizedBox(height: AppSpace.xs),
+                        LearningRoute(attachTourAnchor: embedded),
+                        const SizedBox(height: AppSpace.x2l),
+                        SectionHeader(
+                          kicker: context.t('course.recommendKicker'),
+                          title: context.t('course.recommendTitle'),
+                        ),
+                        const SizedBox(height: AppSpace.xs),
+                        PurposeNote(_coursesText(
+                          context,
+                          '推荐按你的档案岗位和常练话题排序；点击卡片直接进入该情景对话。',
+                          'Recommendations follow your profile role and familiar topics. Tap a card to open that dialogue directly.',
+                          'Cadangan mengikut peranan profil dan topik yang biasa anda latih. Ketik kad untuk terus membuka dialog itu.',
+                        )),
+                        const SizedBox(height: AppSpace.sm),
+                        tourAnchorIf(
+                          embedded,
+                          TourTargets.coursesRecommend,
+                          SizedBox(
+                            // 基础高度容纳中英文两行标题；字号放大时按比例增高，
+                            // 上下各 4px 是悬停放大时的视口内缓冲。
+                            height: recommendHeight,
+                            child: ListView.separated(
+                              key: const ValueKey<String>(
+                                  'courses.recommendList'),
+                              scrollDirection: Axis.horizontal,
+                              clipBehavior: Clip.hardEdge,
+                              padding: const EdgeInsets.all(AppSpace.xs),
+                              itemCount: recommended.length,
+                              separatorBuilder:
+                                  (BuildContext context, int index) =>
+                                      const SizedBox(width: AppSpace.md),
+                              itemBuilder: (BuildContext context, int index) =>
+                                  _RecommendedSceneCard(
+                                      scene: recommended[index]),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

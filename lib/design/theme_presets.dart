@@ -242,6 +242,241 @@ class AppThemePresets {
   // 次级 / 弱文本、主色按钮、强调色标签在亮暗两种模式下都达到 WCAG AA。
   // -------------------------------------------------------------------------
 
+  // 四款汽水主题的多色扩展色板（主色 + 对比色块 + 渐变 + 4 枚汽水色）。
+  // 亮色用深饱和汽水色（可当文字/图标也可做实心块配奶白字），
+  // 暗色用霓虹汽水色配深色字；washes 是浅彩纸 / 夜光色块底。
+  static const AppFizzTheme _mangoFizzLight = AppFizzTheme(
+    gradient: <Color>[Color(0xFF5B21B6), Color(0xFF8E2396), Color(0xFFB83A2B)],
+    onGradient: Color(0xFFFFF8E7),
+    pops: <Color>[
+      Color(0xFF5B21B6),
+      Color(0xFFC2412B),
+      Color(0xFF066A60),
+      Color(0xFFA21B68),
+    ],
+    onPops: <Color>[
+      Color(0xFFFFFFFF),
+      Color(0xFFFFF8EF),
+      Color(0xFFFFFFFF),
+      Color(0xFFFFF7FC),
+    ],
+    washes: <Color>[
+      Color(0xFFFFE27A),
+      Color(0xFFFFD0BD),
+      Color(0xFFBDF2E2),
+      Color(0xFFE4D4FF),
+    ],
+    onWashes: <Color>[
+      Color(0xFF2B1B57),
+      Color(0xFF3A110A),
+      Color(0xFF062E26),
+      Color(0xFF24104F),
+    ],
+  );
+
+  static const AppFizzTheme _mangoFizzDark = AppFizzTheme(
+    gradient: <Color>[Color(0xFF4A1D96), Color(0xFF8E1F78), Color(0xFFB63A4A)],
+    onGradient: Color(0xFFFFF8E7),
+    pops: <Color>[
+      Color(0xFFFFD43B),
+      Color(0xFFFF9678),
+      Color(0xFF5CE6C2),
+      Color(0xFFFF8FD0),
+    ],
+    onPops: <Color>[
+      Color(0xFF2B1800),
+      Color(0xFF3B0D05),
+      Color(0xFF032B22),
+      Color(0xFF3A0B2A),
+    ],
+    washes: <Color>[
+      Color(0xFF5A3A12),
+      Color(0xFF5C2B3A),
+      Color(0xFF124A46),
+      Color(0xFF53205A),
+    ],
+    onWashes: <Color>[
+      Color(0xFFFFF3D6),
+      Color(0xFFFFE7DD),
+      Color(0xFFD9FFF5),
+      Color(0xFFFFE3F5),
+    ],
+  );
+
+  static const AppFizzTheme _telangFizzLight = AppFizzTheme(
+    gradient: <Color>[Color(0xFF4C2BD6), Color(0xFF7B2FBE), Color(0xFFB4246F)],
+    onGradient: Color(0xFFFFFFFF),
+    pops: <Color>[
+      Color(0xFF4C2BD6),
+      Color(0xFFB01878),
+      Color(0xFF00707F),
+      Color(0xFF8A5A00),
+    ],
+    onPops: <Color>[
+      Color(0xFFFFFFFF),
+      Color(0xFFFFF7FC),
+      Color(0xFFFFFFFF),
+      Color(0xFFFFF9E0),
+    ],
+    washes: <Color>[
+      Color(0xFFDDD3FF),
+      Color(0xFFFFE98A),
+      Color(0xFFB8F1F1),
+      Color(0xFFFFD1E8),
+    ],
+    onWashes: <Color>[
+      Color(0xFF1B124D),
+      Color(0xFF2A1B00),
+      Color(0xFF08343A),
+      Color(0xFF3E0F2C),
+    ],
+  );
+
+  static const AppFizzTheme _telangFizzDark = AppFizzTheme(
+    gradient: <Color>[Color(0xFF22137A), Color(0xFF4A2BC2), Color(0xFF8C2A8F)],
+    onGradient: Color(0xFFF8F5FF),
+    pops: <Color>[
+      Color(0xFFFFE04D),
+      Color(0xFF66F2D2),
+      Color(0xFFFF86D0),
+      Color(0xFF9AD7FF),
+    ],
+    onPops: <Color>[
+      Color(0xFF1E134D),
+      Color(0xFF05332D),
+      Color(0xFF3D0B2F),
+      Color(0xFF06203F),
+    ],
+    washes: <Color>[
+      Color(0xFF33287F),
+      Color(0xFF5C4A12),
+      Color(0xFF124A52),
+      Color(0xFF57205C),
+    ],
+    onWashes: <Color>[
+      Color(0xFFF3EDFF),
+      Color(0xFFFFF3C4),
+      Color(0xFFD6FBFF),
+      Color(0xFFFFE3F6),
+    ],
+  );
+
+  static const AppFizzTheme _pandanFizzLight = AppFizzTheme(
+    gradient: <Color>[Color(0xFF056C5A), Color(0xFF0B6F7C), Color(0xFFB01E6A)],
+    onGradient: Color(0xFFFFFFFF),
+    pops: <Color>[
+      Color(0xFF056C5A),
+      Color(0xFFB31960),
+      Color(0xFF006C8C),
+      Color(0xFF8A5A00),
+    ],
+    onPops: <Color>[
+      Color(0xFFFFFFFF),
+      Color(0xFFFFF7FB),
+      Color(0xFFFFFFFF),
+      Color(0xFFFFF9E0),
+    ],
+    washes: <Color>[
+      Color(0xFFB4F1D2),
+      Color(0xFFFFF0B8),
+      Color(0xFFFFD0DB),
+      Color(0xFFC7EEFF),
+    ],
+    onWashes: <Color>[
+      Color(0xFF052E24),
+      Color(0xFF332400),
+      Color(0xFF470D22),
+      Color(0xFF042F44),
+    ],
+  );
+
+  static const AppFizzTheme _pandanFizzDark = AppFizzTheme(
+    gradient: <Color>[Color(0xFF063B36), Color(0xFF0B6E64), Color(0xFF7A1F58)],
+    onGradient: Color(0xFFF2FFF9),
+    pops: <Color>[
+      Color(0xFF5CF2C6),
+      Color(0xFFFFE066),
+      Color(0xFFFFB0CE),
+      Color(0xFF7CCBFF),
+    ],
+    onPops: <Color>[
+      Color(0xFF032B20),
+      Color(0xFF332400),
+      Color(0xFF3D0A1F),
+      Color(0xFF062A44),
+    ],
+    washes: <Color>[
+      Color(0xFF0F4F44),
+      Color(0xFF4D4216),
+      Color(0xFF54263A),
+      Color(0xFF123F59),
+    ],
+    onWashes: <Color>[
+      Color(0xFFE3FFF5),
+      Color(0xFFFFF3C4),
+      Color(0xFFFFE3EC),
+      Color(0xFFD9F3FF),
+    ],
+  );
+
+  static const AppFizzTheme _nagaFizzLight = AppFizzTheme(
+    gradient: <Color>[Color(0xFFA81B79), Color(0xFF7B2FD6), Color(0xFFC4394E)],
+    onGradient: Color(0xFFFFF5FB),
+    pops: <Color>[
+      Color(0xFFA81B79),
+      Color(0xFF5B2ED6),
+      Color(0xFF8A5A00),
+      Color(0xFF00717F),
+    ],
+    onPops: <Color>[
+      Color(0xFFFFFFFF),
+      Color(0xFFFFFFFF),
+      Color(0xFFFFF9E0),
+      Color(0xFFFFFFFF),
+    ],
+    washes: <Color>[
+      Color(0xFFFFC2E0),
+      Color(0xFFFFE98A),
+      Color(0xFFDED4FF),
+      Color(0xFFBFF3F2),
+    ],
+    onWashes: <Color>[
+      Color(0xFF3A0D2B),
+      Color(0xFF3A2400),
+      Color(0xFF21104F),
+      Color(0xFF07343A),
+    ],
+  );
+
+  static const AppFizzTheme _nagaFizzDark = AppFizzTheme(
+    gradient: <Color>[Color(0xFF4A155F), Color(0xFF84208A), Color(0xFFB02C62)],
+    onGradient: Color(0xFFFFF2FC),
+    pops: <Color>[
+      Color(0xFFFF7AD9),
+      Color(0xFFFFE066),
+      Color(0xFF7DE8FF),
+      Color(0xFFBDA8FF),
+    ],
+    onPops: <Color>[
+      Color(0xFF380027),
+      Color(0xFF332400),
+      Color(0xFF062C3A),
+      Color(0xFF26105C),
+    ],
+    washes: <Color>[
+      Color(0xFF59205A),
+      Color(0xFF514015),
+      Color(0xFF173F5C),
+      Color(0xFF3C2A7A),
+    ],
+    onWashes: <Color>[
+      Color(0xFFFFE3F7),
+      Color(0xFFFFF3C4),
+      Color(0xFFD9F4FF),
+      Color(0xFFEDE6FF),
+    ],
+  );
+
   /// 芒果汽水 · 亮：明黄纸底 + 皇家紫主行动 + 珊瑚汽水橙。
   static const AppPalette _mangoLight = AppPalette(
     name: 'mango-fizz-light',
@@ -268,6 +503,7 @@ class AppThemePresets {
     warning: Color(0xFF865400),
     danger: Color(0xFFB12838),
     shadow: Color(0xFF3B1E7A),
+    fizz: _mangoFizzLight,
   );
 
   /// 芒果汽水 · 暗：茄紫夜色 + 霓虹芒果黄 + 蜜桃珊瑚。
@@ -296,6 +532,7 @@ class AppThemePresets {
     warning: Color(0xFFFFD166),
     danger: Color(0xFFFF99A7),
     shadow: Color(0xFF080217),
+    fizz: _mangoFizzDark,
   );
 
   /// 蝶豆紫蓝 · 亮：蝶豆花淡紫色底 + 电光靛紫 + 柠檬黄。
@@ -324,6 +561,7 @@ class AppThemePresets {
     warning: Color(0xFF7A4F00),
     danger: Color(0xFFAA2144),
     shadow: Color(0xFF25135F),
+    fizz: _telangFizzLight,
   );
 
   /// 蝶豆紫蓝 · 暗：午夜靛蓝底 + 柠檬黄霓虹 + 薄荷青。
@@ -352,6 +590,7 @@ class AppThemePresets {
     warning: Color(0xFFFFD166),
     danger: Color(0xFFFF92A8),
     shadow: Color(0xFF06021C),
+    fizz: _telangFizzDark,
   );
 
   /// 斑兰薄荷 · 亮：薄荷奶绿色底 + 深松绿 + 柠檬黄与莓粉。
@@ -380,6 +619,7 @@ class AppThemePresets {
     warning: Color(0xFF855600),
     danger: Color(0xFFAE2537),
     shadow: Color(0xFF063B32),
+    fizz: _pandanFizzLight,
   );
 
   /// 斑兰薄荷 · 暗：深林翡翠底 + 霓虹薄荷 + 柠檬黄与西瓜粉。
@@ -408,6 +648,7 @@ class AppThemePresets {
     warning: Color(0xFFFFD166),
     danger: Color(0xFFFFC4CC),
     shadow: Color(0xFF021713),
+    fizz: _pandanFizzDark,
   );
 
   /// 火龙粉紫 · 亮：火龙果粉底 + 玫紫主行动 + 明黄与电光紫。
@@ -436,6 +677,7 @@ class AppThemePresets {
     warning: Color(0xFF804F00),
     danger: Color(0xFFB0223A),
     shadow: Color(0xFF4A103A),
+    fizz: _nagaFizzLight,
   );
 
   /// 火龙粉紫 · 暗：茄紫酒夜色底 + 霓虹玫粉 + 明黄与长春花紫。
@@ -464,5 +706,6 @@ class AppThemePresets {
     warning: Color(0xFFFFD166),
     danger: Color(0xFFFF92A8),
     shadow: Color(0xFF080214),
+    fizz: _nagaFizzDark,
   );
 }

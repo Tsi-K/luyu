@@ -32,6 +32,8 @@ class AppCard extends StatelessWidget {
     this.radius = AppRadius.lg,
     this.margin,
     this.clip = false,
+    this.backgroundColor,
+    this.borderColor,
   });
 
   final Widget? child;
@@ -42,6 +44,10 @@ class AppCard extends StatelessWidget {
   final double radius;
   final EdgeInsetsGeometry? margin;
   final bool clip;
+
+  /// 仅在需要多色色块（例如汽水主题）时覆盖卡片底色；null 走 [tone]。
+  final Color? backgroundColor;
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +76,12 @@ class AppCard extends StatelessWidget {
         bg = Colors.transparent;
         border = p.line;
         break;
+    }
+    if (backgroundColor != null) {
+      bg = backgroundColor!;
+    }
+    if (borderColor != null) {
+      border = borderColor!;
     }
 
     final Widget body = Padding(padding: padding, child: child);

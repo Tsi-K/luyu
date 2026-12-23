@@ -81,10 +81,10 @@ void main() {
     }
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(pubspec, contains('- assets/images/travel/'));
-    expect(pubspec, contains('version: 0.9.10+46'));
+    expect(pubspec, contains('version: 0.9.11+47'));
   });
 
-  test('v0.9.10 主题、导览、头像、关于更新说明与首开公告文案三语齐全', () {
+  test('v0.9.11 主题、导览、浮窗、关于更新说明与首开公告文案三语齐全', () {
     final List<MapEntry<String, List<String>>> added = kStrings.entries
         .where((MapEntry<String, List<String>> entry) =>
             entry.key.startsWith('home.guide.') ||

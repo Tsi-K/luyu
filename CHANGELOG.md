@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.9.11 — 让路的窗口、不挡视线的导览与真多彩汽水（2026-12-23）
+
+- **后台更新浮窗会自己让路**：`UpdateStatusOverlay` 闲置 4.5 秒自动收成带进度环／百分比的迷你胶囊，点击、悬停或任务阶段变化按需展开；整卡可拖动并按安全区、底栏与阿游避让区域夹取，归一化位置存 `lvyu.update.overlay.v1` 后重新挂载还原。新增关闭按钮只隐藏 UI、不取消下载，右下角保留持续更新的进度恢复入口，恢复后暂停／继续、重试、待授权／安装照常；新增 `update_status_overlay_test.dart` 覆盖收起、拖拽持久化与关闭后继续／恢复。
+- **新手指引自适应 Android 小屏**：保留 11 站高亮、金色描边与曲线箭头，桌面仍用完整 320 高卡；短屏按剩余空间选用完整卡 320／紧凑卡 176（可滚动正文＋操作）／迷你说明条 68（单行标题＋操作＋自身 Stack 内的完整说明弹层）。先让懒加载目标挂载，再按说明卡占用的上／下侧把目标滚到视口边缘，必要时换另一侧；按实测全局矩形重画遮罩与箭头，不遮目标不错位。新增 360×640、390×844、412×915、414×896 全 11 站组件测试与迷你条详情层测试。
+- **南洋汽水四款主题真多彩重设计**：`AppPalette` 新增可空 `AppFizzTheme fizz`（`gradient/onGradient`、四枚 `pops/onPops`、四枚 `washes/onWashes`）；`mango` 芒果汽水、`telang` 蝶豆紫蓝、`pandan` 斑兰薄荷、`naga` 火龙粉紫重建为同屏多组协调色，保留原 id、三语名称、分组、默认值、持久化与亮暗基础色板，手帖经典四套及默认 `santai`（`fizz == null`）视觉不变。新增 `fizz_decor.dart`：首页今日卡三色渐变与多色气泡、三张主线卡不同浅彩底＋实心图标徽章、底部与侧栏导航每项独立 `pop/wash/onWash`、进度条／图表／学习路线／闯关特色卡多色、全局多色薄雾与彩纸屑背景、顶栏渐变条、四色 `SectionHeader`／`AppTileGlyph`／`NyonyaTileBand`／我的 `FizzRibbon`。8 套色板亮暗共 **456 项对比检查通过（304 基线 + 152 多色）**，最低 4.53:1；新增色相多样性与 8 组组合唯一测试，`fizz_theme_screen_test.dart` 覆盖四主题 × 亮暗 × 四种视口 × 五个一级页与设置页真实渲染无溢出。
+- **设计目录清理（共移除 99 个旧文件）**：删除 `design/v0910/{preview,archive,assets,tools}` 过程板／旧归档／重复 PNG／一次性脚本、`design/preview/` 重复画廊与旧蓝图、`design/snippets`、`design/{brand,copy,integration}`、`design/FINAL_DESIGN_NOTES_V098.md` 与 `docs/screenshots/v099-*.png`（设计目录部分 85 个）；再用 18 张 v0.9.11 真实截图替换 13 张 `v0910-*.png`，移除过期 `web/product-guide04.png` 并更新官网三张产品图。保留运行时／设计源 `design/assets/**`、基础 tokens、更新后的 v0.9.10/v0.9.11 规范、最终 fizz tokens／报告、`design/tools/{validate_design.py,validate_fizz_tokens.py}` 与当前真实截图。重写 `validate_design.py` 去除对已删 HTML／JSON 的依赖，文档链接同步。
+- **版本与文档**：`0.9.11+47` / `AppMeta.version=0.9.11`；关于摘要、升级公告标题／导语／四张亮点卡（更新浮窗、小屏导览、多彩汽水、设计清理）、内置 `assets/release_notes/notes.md` 同步 `docs/release-notes-v0.9.11.md`；README 三语测试数同步为 640。`flutter analyze --no-pub --no-fatal-infos` 无问题；`flutter test --no-pub` **640 passed / 1 skipped / 0 failed**；`flutter build web --release --no-pub`、`validate_design.py`、`validate_fizz_tokens.py`（456 项）与真实 Web 界面验收全部通过。完整说明见 [v0.9.11 发布说明](docs/release-notes-v0.9.11.md)。
+
 ## v0.9.10 — 南洋汽水主题与阿游新图标（2026-12-23）
 
 - **第四站插画焕新**：`assets/images/travel/guide-04-ayou.png` 由低细节写实人像改为「会回话的草帽气泡」——阿游的金色草帽戴在深玉色对话气泡上，三个奶白回话点，帽带添娘惹玫红与第一站的大红花；底色回到前三站共用的暖砂 `#F1E3C9`，与深玉、姜黄、珊瑚、玫红同属一套手帖家族色。480×360 RGBA，透明圆角，首页／「我的 → 关于 → 初用指引」仍按 58×46 圆角显示；矢量源 `design/assets/illustrations/guide-04-ayou.svg` 与设计副本同步，旧版归档于 `design/v0910/archive/`。

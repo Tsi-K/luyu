@@ -25,6 +25,7 @@ import '../../design/widgets/app_empty_state.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/fizz_decor.dart';
 import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/placeholders.dart';
 import '../../design/widgets/section_header.dart';
@@ -126,6 +127,10 @@ class ProfilePage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
+                        if (p.isFizz) ...<Widget>[
+                          const FizzRibbon(height: 6),
+                          const SizedBox(height: AppSpace.md),
+                        ],
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[

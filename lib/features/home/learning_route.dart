@@ -90,13 +90,13 @@ class LearningRoute extends StatelessWidget {
                 ),
               )
             else
-            _RouteRow(
-              key: ValueKey<String>(
-                'home.route.${steps[i].board.wireName}',
+              _RouteRow(
+                key: ValueKey<String>(
+                  'home.route.${steps[i].board.wireName}',
+                ),
+                index: i + 1,
+                step: steps[i],
               ),
-              index: i + 1,
-              step: steps[i],
-            ),
           ],
         ],
       ),
@@ -133,6 +133,11 @@ class _RouteRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppFizzTheme? fizz = p.fizz;
+    final int tone = (index - 1) % 4;
+    final Color accent = fizz?.pop(tone) ?? p.primary;
+    final Color badgeBg = fizz?.pop(tone) ?? p.primarySoft;
+    final Color badgeFg = fizz?.onPop(tone) ?? p.primary;
     final String doneText = context
         .t('home.route.done')
         .replaceAll('{done}', '${step.done}')
@@ -152,9 +157,9 @@ class _RouteRow extends StatelessWidget {
           onTap: () => Routes.openBoard(context, step.board),
           borderRadius: BorderRadius.circular(AppRadius.md),
           focusColor: Colors.transparent,
-          hoverColor: fade(p.primary, 0.035),
-          splashColor: fade(p.primary, 0.08),
-          highlightColor: fade(p.primary, 0.05),
+          hoverColor: fade(accent, 0.055),
+          splashColor: fade(accent, 0.10),
+          highlightColor: fade(accent, 0.06),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpace.md,
@@ -167,13 +172,13 @@ class _RouteRow extends StatelessWidget {
                   height: 44,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: p.primarySoft,
+                    color: badgeBg,
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Text(
                     '$index'.padLeft(2, '0'),
                     style: context.tt.titleSmall?.copyWith(
-                      color: p.primary,
+                      color: badgeFg,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.6,
                     ),
@@ -214,7 +219,7 @@ class _RouteRow extends StatelessWidget {
                           Text(
                             doneText,
                             style: context.tt.labelSmall?.copyWith(
-                              color: p.primary,
+                              color: accent,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -230,7 +235,7 @@ class _RouteRow extends StatelessWidget {
                               Container(color: p.lineSoft),
                               FractionallySizedBox(
                                 widthFactor: ratio,
-                                child: Container(color: p.primary),
+                                child: Container(color: accent),
                               ),
                             ],
                           ),

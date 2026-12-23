@@ -110,49 +110,49 @@ class ProgressPage extends StatelessWidget {
                   tourAnchorIf(
                     embedded,
                     TourTargets.progressMetrics,
-                  AppCard(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpace.lg,
-                      horizontal: AppSpace.sm,
+                    AppCard(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpace.lg,
+                        horizontal: AppSpace.sm,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: <Widget>[
+                          Expanded(
+                            child: Center(
+                              child: MetricBlock(
+                                value: '${learning.totalMinutes}',
+                                unit: context.t('common.minutes'),
+                                label: context.t('progress.totalTime'),
+                                color: p.fizz?.pop(0) ?? p.primary,
+                              ),
+                            ),
+                          ),
+                          const _VDivider(),
+                          Expanded(
+                            child: Center(
+                              child: MetricBlock(
+                                value: '$doneScenes',
+                                unit: '/ ${scenes.length}',
+                                label: context.t('progress.scenesDone'),
+                                color: p.fizz?.pop(1) ?? p.clay,
+                              ),
+                            ),
+                          ),
+                          const _VDivider(),
+                          Expanded(
+                            child: Center(
+                              child: MetricBlock(
+                                value: '${learning.masteredVocabCount}',
+                                unit: context.t('common.words'),
+                                label: context.t('progress.wordsLearned'),
+                                color: p.fizz?.pop(2) ?? p.success,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: <Widget>[
-                        Expanded(
-                          child: Center(
-                            child: MetricBlock(
-                              value: '${learning.totalMinutes}',
-                              unit: context.t('common.minutes'),
-                              label: context.t('progress.totalTime'),
-                              color: p.primary,
-                            ),
-                          ),
-                        ),
-                        const _VDivider(),
-                        Expanded(
-                          child: Center(
-                            child: MetricBlock(
-                              value: '$doneScenes',
-                              unit: '/ ${scenes.length}',
-                              label: context.t('progress.scenesDone'),
-                              color: p.clay,
-                            ),
-                          ),
-                        ),
-                        const _VDivider(),
-                        Expanded(
-                          child: Center(
-                            child: MetricBlock(
-                              value: '${learning.masteredVocabCount}',
-                              unit: context.t('common.words'),
-                              label: context.t('progress.wordsLearned'),
-                              color: p.success,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                   ),
                   const SizedBox(height: AppSpace.md),
                   PurposeNote(_progressText(
@@ -180,7 +180,7 @@ class ProgressPage extends StatelessWidget {
                                 Icon(
                                   boards[i].icon,
                                   size: 16,
-                                  color: p.inkMuted,
+                                  color: p.fizz?.pop(i) ?? p.inkMuted,
                                 ),
                                 const SizedBox(width: AppSpace.sm),
                                 Expanded(
@@ -198,7 +198,8 @@ class ProgressPage extends StatelessWidget {
                                         'total': '${boards[i].total}',
                                       },
                                     ),
-                                    color: i.isEven ? p.primary : p.success,
+                                    color: p.fizz?.pop(i) ??
+                                        (i.isEven ? p.primary : p.success),
                                   ),
                                 ),
                               ],
@@ -383,6 +384,7 @@ class _WeekBars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppFizzTheme? fizz = p.fizz;
     int maxValue = 1;
     for (final int v in values) {
       if (v > maxValue) {
@@ -390,6 +392,7 @@ class _WeekBars extends StatelessWidget {
       }
     }
     final int todayIndex = values.length - 1;
+    final Color todayAccent = fizz?.pop(todayIndex % 4) ?? p.primary;
 
     return SizedBox(
       height: 132,
@@ -406,7 +409,7 @@ class _WeekBars extends StatelessWidget {
                     Text(
                       '${values[i]}',
                       style: context.tt.labelSmall?.copyWith(
-                        color: i == todayIndex ? p.primary : p.inkMuted,
+                        color: i == todayIndex ? todayAccent : p.inkMuted,
                         fontWeight:
                             i == todayIndex ? FontWeight.w600 : FontWeight.w400,
                       ),
@@ -417,7 +420,9 @@ class _WeekBars extends StatelessWidget {
                       curve: AppMotion.emphasized,
                       height: 6 + (values[i] / maxValue) * 74,
                       decoration: BoxDecoration(
-                        color: i == todayIndex ? p.primary : p.primarySoft,
+                        color: i == todayIndex
+                            ? todayAccent
+                            : (fizz?.wash(i % 4) ?? p.primarySoft),
                         borderRadius: BorderRadius.circular(AppRadius.xs),
                       ),
                     ),

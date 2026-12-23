@@ -54,7 +54,7 @@ Built with Flutter, Lvyu runs on Windows, Android and the Web. Lessons, demo aud
 
 - Interface languages: **简体中文 / English / Bahasa Melayu**, with Mandarin learning content, pinyin, and English / Malay reference translations. Navigation, buttons, tips, feedback and accessibility labels follow the active interface language; Chinese examples, target sentences, pinyin, chunks and scripts stay in Chinese for practice. This covers Foundations camp, role-play, Culture Bridge, Review queue, booster steps and settings; release notes remain single-language Chinese.
 - The default **Jalan-Jalan** theme evokes Malaysia's travel trade: warm paper, jade and Songket motifs, original shophouse art and a licensed Petronas Towers postcard on Home.
-- Light, dark and system-following themes, multiple accent palettes, several text sizes and a choice of bundled offline fonts.
+- Light, dark and system themes; eight palettes including four multicolour Nanyang Fizz themes, several text sizes and bundled offline fonts.
 - Switch interface language at any time without restarting the app.
 
 ### Local-first and private
@@ -146,7 +146,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-Current snapshot: static analysis reports no issues; the full test suite reports **622 passed / 1 skipped / 0 failed** (the skipped test requires an explicit online-model flag); content validation reports 0 errors and 2 legacy currency-wording warnings. Tests cover content and validation, courses and challenges, audio scoring, model states, updates, trilingual UI, responsive layouts and key interactions.
+Current snapshot: static analysis reports no issues; the full test suite reports **640 passed / 1 skipped / 0 failed** (the skipped test requires an explicit online-model flag); content validation reports 0 errors and 2 legacy currency-wording warnings. Tests cover content and validation, courses and challenges, audio scoring, model states, updates, trilingual UI, responsive layouts and key interactions.
 
 ## Repository layout
 

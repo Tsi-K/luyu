@@ -26,13 +26,13 @@ void main() {
     expect(int.parse(match.group(2)!), greaterThan(0));
   });
 
-  test('v0.9.10 南洋汽水主题与阿游新图标版本的版本号为 0.9.10+46', () {
+  test('v0.9.11 浮窗导览优化与多彩汽水版本的版本号为 0.9.11+47', () {
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(
-      RegExp(r'^version:\s*0\.9\.10\+46\s*$', multiLine: true).hasMatch(pubspec),
+      RegExp(r'^version:\s*0\.9\.11\+47\s*$', multiLine: true).hasMatch(pubspec),
       isTrue,
     );
-    expect(AppMeta.version, '0.9.10');
+    expect(AppMeta.version, '0.9.11');
     expect(pubspec, contains('name: lvyu'));
     expect(pubspec, isNot(contains('name: luyu')));
   });

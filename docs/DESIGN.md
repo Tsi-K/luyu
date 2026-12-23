@@ -440,14 +440,28 @@ v0.7.0 的旧三轮对话与交班条保留为兼容历史的「交班模式」�
 - **阿游位置**：宽屏默认左上移 110px（无论 shell 或仍见侧栏的 push 页），窄屏保持底栏上方左侧，不遮挡 `sideRail.note` / `sideRail.tagline`；保存位置仍优先。
 - **更新说明与公告**：v0.9.9 公告四张要点卡更新为身份对齐、聚光灯导览、自定义头像、阿游位置；内置中文正文见 `assets/release_notes/notes.md`，与 `docs/release-notes-v0.9.9.md` 字节同步。关于保留四步图文回顾并新增聚光灯重开。
 - **身份与迁移边界**：Windows 仅版本化安装器，Android `applicationId=my.lvyu.lvyu`，旧 Android 沙箱无法自动迁入；Windows 首次启动自动迁移旧 `%APPDATA%\Luyu\Luyu` 数据到 `%APPDATA%\Lvyu\Lvyu`，细节见 v0.9.9 发布说明。
-- **视觉证据**：`docs/screenshots/` 与 `design/preview/shots/` 仅保留 24 张 v0.9.9 最终 Web 构建实拍；离线画廊 `design/preview/v099.html`。`design/preview/index.html` 是 v0.9.8 历史蓝图，顶部已明确标注。
+- **视觉证据（v0.9.11 清理后）**：`docs/screenshots/` 只保留 18 张 v0.9.11 最终 Web 构建实拍（`v0911-*.png`，含桌面四主题、390/360 小屏导览与亮暗实际界面）；重复的 `design/preview/shots/` 副本、v0.9.9/v0.9.10 旧截图、v0.9.8 蓝图 HTML 均已移除。当前规范与色板见 `design/v0910/themes/`、`design/tools/`。
 
 ---
 
 ## 19. v0.9.10：南洋汽水四款主题与第四站「会回话的草帽气泡」
 
-- **第四站图标**：原 `guide-04-ayou.png` 是带完整五官/腮红/发丝的小人像，在 58×46 下细节发糊且冷浅绿底与前三张暖砂静物不一致。新图案用一个金色草帽 + 深玉对话气泡 + 三个奶白回话点构成两个大轮廓，帽带加入玫红与第一站大红花彩蛋，底色回到 `#F1E3C9` 暖砂；去掉写实脸部与碎点，让 58×46 仍清楚。运行时仍是 480×360 RGBA 原路径资源，SVG 源与设计副本同步；设计证据在 `design/v0910/`。
+- **第四站图标**：原 `guide-04-ayou.png` 是带完整五官/腮红/发丝的小人像，在 58×46 下细节发糊且冷浅绿底与前三张暖砂静物不一致。新图案用一个金色草帽 + 深玉对话气泡 + 三个奶白回话点构成两个大轮廓，帽带加入玫红与第一站大红花彩蛋，底色回到 `#F1E3C9` 暖砂；去掉写实脸部与碎点，让 58×46 仍清楚。运行时仍是 480×360 RGBA 原路径资源，SVG 源与设计副本同步；插画规范见 `design/v0910/guide-04-ayou-redesign.md`。
 - **主题体系分为两组**：`AppThemeCollection.heritage`（`santai` 南洋手帖、`terracotta` 暖砂陶土、`indigo` 槟城靛蓝、`rose` 扶桑玫红，id/色值/派生规则不变）与 `fizz`（`mango` 芒果汽水、`telang` 蝶豆紫蓝、`pandan` 斑兰薄荷、`naga` 火龙粉紫）。`AppThemePreset` 增加 `collection`；`AppThemePresets.all` 保持经典在前、汽水在后，`inCollection` 供分组展示，`byId` 校验并回退默认。
-- **汽水色板规则**：亮色为高饱和浅彩纸面 + 深饱和主色按钮/文字 + 少量撞色点睛；暗色为深彩色表面 + 霓虹主色 + 奶白正文。`primary` 同时承担实心按钮底色与文字/图标色，所以每一套的 `onPrimary` 均按 `primary` 对比度选定；正文、次级、弱文字、主色、按压态、强调标签、薄底标签等 38 组亮暗组合全部实测 ≥4.5:1，最低 4.53:1。tokens 与报告在 `design/v0910/themes/`。
+- **汽水色板规则**：亮色为高饱和浅彩纸面 + 深饱和主色按钮/文字 + 少量撞色点睛；暗色为深彩色表面 + 霓虹主色 + 奶白正文。`primary` 同时承担实心按钮底色与文字/图标色，所以每一套的 `onPrimary` 均按 `primary` 对比度选定；正文、次级、弱文字、主色、按压态、强调标签、薄底标签等 38 组基础组合全部实测 ≥4.5:1（最低 4.53:1）；v0.9.11 再扩展 19 组多色组合（每套 57 对、8 套共 456 项）。tokens 与报告在 `design/v0910/themes/`，校验脚本在 `design/tools/`。
 - **选择与持久化**：主题 id 仍存 `lvyu.settings.v1.themePreset`，不新增键；设置页和「我的 → 外观」都使用分组 `ThemePresetPicker`（左列经典/汽水，四列宽屏、两列窄屏、三语名称、≥44 触控区与语义选中）。「我的」主题面板改可滚动，矮屏大字号不会截掉第二组；切换即时生效，8 套全部可持久化往返。
 - **通用可读性修复**：`AppTag` 的 clay/success/danger 薄底先与 `p.surface` 做 `Color.alphaBlend`，避免半透明叠色随父表面变化；handover 的 accentSoft 徽标/图标由 `onAccent` 改 `ink`，亮暗两套都清楚。v0.9.10 不改变默认主题，也不强制已有用户换肤。
+
+---
+
+## 20. v0.9.11：多彩汽水主题、自适应新手导览与后台下载浮窗
+
+- **多彩汽水主题（mango / telang / pandan / naga）**：`AppPalette` 新增可空 `AppFizzTheme fizz`（`gradient/onGradient`、4 枚 `pops/onPops`、4 枚 `washes/onWashes`）；手帖经典四套与默认 `santai` 的 `fizz == null`，色值与视觉不变。四款汽水保留原 id、三语名称、分组与 `lvyu.settings.v1.themePreset` 持久化，从「同色系换皮」升级为同屏多色：
+  - **焦点渐变卡**：首页「今日一句」与闯关主卡改用 `fizz.gradient` 三色渐变 + 右侧多色气泡；`AppTopBar` / `AppBarLite` 底部加 `FizzGradientBar`。
+  - **对比色块卡**：首页三张主线卡分别用 `washes[0..2]` 作卡片底色、`onWashes` 作正文色，图标用 `pops` 实心徽章 + `onPops`；资料/设置/进度等处的 `AppTileGlyph` 按图标稳定分配四色实心徽章。
+  - **多色导航与数据强调**：底部五项导航与桌面侧栏各有 `pop(i)` 图标色、`wash(i)` 选中底与 `onWash(i)` 选中图标；进度指标、四板块进度条、近七日柱状图、学习路线四行、闯关特色卡、首页连续学习徽章与主题选择器缩略色点分别使用多枚汽水色。
+  - **氛围与纹样**：`FizzBackdrop`（`IgnorePointer` + `RepaintBoundary`）铺在 `AppScrollView`、课程与闯关列表背后，画多色薄雾、色团与几何彩纸屑；`NyonyaTileBand` 在汽水主题改用四枚汽水色，我的身份卡加 `FizzRibbon`。
+  - **可读性**：每套 57 对（38 基础 + 19 多色）实测 WCAG AA，8 套共 456 项全部通过；色相测试保证同一套至少 2 枚 `pops` 与主色相差 ≥35°、整体最大色相差 ≥80°，8 套 `pops/gradient/washes` 组合唯一。`test/design/fizz_theme_test.dart`、`test/design/fizz_theme_screen_test.dart` 覆盖四主题 × 亮暗 × 372/390/414/桌面 × 五个一级页 + 设置页。
+- **后台下载浮窗**：`UpdateStatusOverlay` 从固定底部胶囊升级为可交互浮窗：闲置 4.5s 自动收成只占小面积的迷你进度胶囊；点击迷你态、鼠标悬停或任务阶段变化（开始 / 暂停 / 待授权 / 就绪 / 失败等）按需展开，普通进度轮询不反复弹开；可拖动并夹在安全区（含窄屏 / 底部导航 / 阿游避让），归一化坐标写入 `lvyu.update.overlay.v1` 并按新尺寸还原；「关闭浮窗」只隐藏 UI，不调用取消/清除任务，右下角保留带进度环与百分比的恢复入口；重新打开后暂停 / 继续 / 重试 / 安装照常。明细弹窗与 `BackgroundUpdateManager` 状态机、断点续传不变。
+- **自适应新手导览（11 站）**：保留高亮 + 箭头 + 说明卡；手机短屏按剩余空间自动选择完整卡（320）、紧凑卡（176，标题 + 可滚动正文 + 操作）或迷你说明条（68，标题单行 + 详情弹窗入口 + 操作），布局只选能完整放在目标上方或下方且不重叠的档位。每站先确保懒加载锚点已挂载（课程推荐、闯关地图、关于词条），再按卡片将要占用的上/下侧把目标滚到滚动视口边缘，失败时尝试另一侧；目标、卡片都在视口内，高亮与箭头继续用实测全局矩形。桌面仍用原有完整卡与避让规则。测试覆盖 360×640、390×844、412×915、414×896 全 11 站的目标 / 卡片在视口内且不相交，以及 360×640 第 5 站迷你条的完整说明弹窗。
+- **设计目录清理**：移除 `design/v0910/{preview,archive,assets,tools}` 过程稿与重复副本、`design/preview/`（旧蓝图、画廊、重复截图）、`design/snippets`、`design/{brand,copy,integration}`、`FINAL_DESIGN_NOTES_V098.md` 以及 `docs/screenshots/v099-*.png`；再用 18 张 v0.9.11 真实截图替换 13 张 `v0910-*.png`，移除旧官网图 `web/product-guide04.png`（共移除 99 个旧文件）。保留 `design/assets/**` SVG/PNG、`design/tokens/**`、v0.9.10 插画与主题规范、最终 fizz tokens/报告与 `design/tools/{validate_design,validate_fizz_tokens}.py`，并同步更新 `design/README.md`、`design/v0910/README.md`、`docs/screenshots/README.md` 与本节。

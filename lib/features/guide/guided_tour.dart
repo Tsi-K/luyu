@@ -40,7 +40,14 @@ final List<_TourStep> _tourSteps = <_TourStep>[
   _TourStep(target: TourTargets.homeToday, tab: 0),
   _TourStep(target: TourTargets.homeCourses, tab: 0),
   _TourStep(target: TourTargets.coursesRoutes, tab: 1),
-  _TourStep(target: TourTargets.coursesRecommend, tab: 1, ensureVisible: true),
+  _TourStep(
+    target: TourTargets.coursesRecommend,
+    tab: 1,
+    ensureVisible: true,
+    // 短屏上推荐卡在懒加载列表更下方：用已挂载的路线头部找到同一 Scrollable，
+    // 逐步滚到能构建出目标，再按卡片位置精确对齐。
+    scrollFallback: TourTargets.coursesRoutes,
+  ),
   _TourStep(target: TourTargets.academyDaily, tab: 2),
   _TourStep(target: TourTargets.academyMap, tab: 2, ensureVisible: true),
   _TourStep(target: TourTargets.progressMetrics, tab: 3),
@@ -58,6 +65,20 @@ final List<_TourStep> _tourSteps = <_TourStep>[
     revealAssistant: true,
   ),
 ];
+
+/// 说明卡的三种密度：桌面 / 大屏用完整卡；短屏按剩余空间依次退到紧凑卡与迷你卡。
+enum _TourCardMode { full, compact, mini }
+
+class _TourLayout {
+  const _TourLayout({required this.card, required this.mode});
+
+  final Rect card;
+  final _TourCardMode mode;
+}
+
+const double _tourFullCardHeight = 320;
+const double _tourCompactCardHeight = 176;
+const double _tourMiniCardHeight = 68;
 
 /// 打开「会走路的新手导览」：磨砂遮罩 + 真实控件高亮 + 指向箭头 + 说明卡。
 ///
@@ -145,6 +166,7 @@ class _GuidedTourOverlayState extends State<GuidedTourOverlay> {
   int _index = 0;
   Rect? _targetRect;
   int _generation = 0;
+  bool _detailsOpen = false;
 
   @override
   void initState() {
@@ -161,6 +183,7 @@ class _GuidedTourOverlayState extends State<GuidedTourOverlay> {
     setState(() {
       _index = next;
       _targetRect = null;
+      _detailsOpen = false;
     });
     widget.onSelectTab?.call(step.tab);
     if (step.revealAssistant) {
@@ -175,50 +198,49 @@ class _GuidedTourOverlayState extends State<GuidedTourOverlay> {
     if (!mounted || generation != _generation) {
       return;
     }
-    if (step.ensureVisible) {
-      final BuildContext? targetContext = step.target.currentContext;
-      if (targetContext != null) {
-        await Scrollable.ensureVisible(
-          targetContext,
-          alignment: 0.16,
-          // 立即滚到目标再量高亮框，避免滚动动画完整结束后尚未进入
-          // 下一帧时箭头短暂/持续缺失。
-          duration: Duration.zero,
+    // 懒加载长页的目标可能尚未构建：先借助已挂载的锚点滚动直到目标出现。
+    await _ensureTargetMounted(step, generation);
+    if (!mounted || generation != _generation) {
+      return;
+    }
+    final Size? screen = context.size;
+    if (screen != null) {
+      final EdgeInsets safe =
+          MediaQuery.maybeOf(context)?.padding ?? EdgeInsets.zero;
+      final Rect? before = TourTargets.globalRect(step.target);
+      final bool preferBelow =
+          before == null || before.center.dy <= screen.height / 2;
+      // 按说明卡将要占用的那一侧，把目标滚到滚动视口的上 / 下边缘，
+      // 让目标与卡片都有足够空间；固定定位目标（顶栏齿轮、阿游浮标）不动。
+      await _alignTargetForCard(
+        step,
+        generation,
+        screen,
+        safe,
+        preferBelow: preferBelow,
+      );
+      if (!mounted || generation != _generation) {
+        return;
+      }
+      final Rect? raw = TourTargets.globalRect(step.target);
+      final Rect? padded = raw == null ? null : _paddedVisible(raw, screen);
+      if (padded != null && !_hasFittingPlacement(padded, screen, safe)) {
+        // 首选的上下侧被滚动边界挡住时，改把目标贴到另一侧再试一次。
+        await _alignTargetForCard(
+          step,
+          generation,
+          screen,
+          safe,
+          preferBelow: !preferBelow,
         );
         if (!mounted || generation != _generation) {
           return;
         }
-      } else if (step.scrollFallback != null) {
-        // 长页的词条由 Sliver 懒构建：尚未滚动到「关于」时目标不在树上。
-        // 从已挂载的顶部身份卡找到该页 Scrollable，滚到末尾让目标出现；
-        // Sliver 估算高度会随下方内容构建更新，因此需要迭代跳到最新末尾。
-        final BuildContext? anchor = step.scrollFallback!.currentContext;
-        final ScrollableState? scrollable =
-            anchor == null ? null : Scrollable.maybeOf(anchor);
-        for (int attempt = 0;
-            attempt < 8 &&
-                scrollable != null &&
-                scrollable.position.hasContentDimensions;
-            attempt++) {
-          final Rect? current = TourTargets.globalRect(step.target);
-          final double viewportHeight = context.size?.height ?? 0;
-          if (current != null &&
-              current.top < viewportHeight - 24 &&
-              current.bottom > 24) {
-            break;
-          }
-          scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
-          WidgetsBinding.instance.scheduleFrame();
-          await WidgetsBinding.instance.endOfFrame;
-          if (!mounted || generation != _generation) {
-            return;
-          }
-        }
       }
     }
-    // 等下一帧布局（尤其是 ensureVisible 的 jumpTo 之后）完成再量取。
-    // 显式 scheduleFrame：动画结束后可能没有别的待绘制帧，只挂
-    // addPostFrameCallback 会一直等不到执行，箭头就消失了。
+    // 等下一帧布局（滚动 jumpTo 之后）完成再量取。显式 scheduleFrame：
+    // 动画结束后可能没有别的待绘制帧，只挂 addPostFrameCallback 会一直
+    // 等不到执行，箭头就消失了。
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && generation == _generation) {
         _measureTarget();
@@ -227,28 +249,291 @@ class _GuidedTourOverlayState extends State<GuidedTourOverlay> {
     WidgetsBinding.instance.scheduleFrame();
   }
 
+  Future<void> _ensureTargetMounted(_TourStep step, int generation) async {
+    final GlobalKey tabAnchor;
+    switch (step.tab) {
+      case 1:
+        tabAnchor = TourTargets.coursesRoutes;
+      case 2:
+        tabAnchor = TourTargets.academyDaily;
+      case 3:
+        tabAnchor = TourTargets.progressMetrics;
+      case 4:
+        tabAnchor = TourTargets.profileIdentity;
+      default:
+        tabAnchor = TourTargets.homeToday;
+    }
+    final List<GlobalKey?> anchors = <GlobalKey?>[
+      step.scrollFallback,
+      tabAnchor,
+    ];
+    // 一旦找到目标所在页的 Scrollable 就抓住它：滚动后顶部锚点可能被
+    // Sliver 回收，不能每轮重新从 currentContext 查找。
+    ScrollableState? scrollable;
+    bool resetToTop = false;
+    for (int attempt = 0; attempt < 32; attempt++) {
+      if (!mounted || generation != _generation) {
+        return;
+      }
+      if (step.target.currentContext != null) {
+        return;
+      }
+      if (scrollable == null) {
+        for (final GlobalKey? anchor in anchors) {
+          final BuildContext? anchorContext = anchor?.currentContext;
+          if (anchorContext == null) {
+            continue;
+          }
+          final ScrollableState? candidate = Scrollable.maybeOf(anchorContext);
+          if (candidate != null &&
+              candidate.position.hasContentDimensions &&
+              candidate.position.axis == Axis.vertical &&
+              candidate.position.maxScrollExtent >
+                  candidate.position.minScrollExtent) {
+            scrollable = candidate;
+            break;
+          }
+        }
+      }
+      if (scrollable != null) {
+        final ScrollPosition position = scrollable.position;
+        if (!resetToTop &&
+            position.pixels >= position.maxScrollExtent - 0.5 &&
+            attempt == 0) {
+          // 之前停在了列表底部：从顶部逐屏向下扫，避免懒加载子项被回收。
+          resetToTop = true;
+          position.jumpTo(position.minScrollExtent);
+        } else if (position.pixels < position.maxScrollExtent - 0.5) {
+          final double delta =
+              math.max(140.0, position.viewportDimension * 0.62);
+          position.jumpTo(
+            math.min(position.maxScrollExtent, position.pixels + delta),
+          );
+        }
+      }
+      WidgetsBinding.instance.scheduleFrame();
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || generation != _generation) {
+        return;
+      }
+    }
+  }
+
+  Future<void> _alignTargetForCard(
+    _TourStep step,
+    int generation,
+    Size screen,
+    EdgeInsets safe, {
+    required bool preferBelow,
+  }) async {
+    final BuildContext? targetContext = step.target.currentContext;
+    if (targetContext == null) {
+      return;
+    }
+    ScrollableState? scrollable;
+    try {
+      scrollable = Scrollable.maybeOf(targetContext);
+    } catch (_) {
+      scrollable = null;
+    }
+    if (scrollable == null ||
+        !scrollable.position.hasContentDimensions ||
+        scrollable.position.axis != Axis.vertical ||
+        scrollable.position.maxScrollExtent <=
+            scrollable.position.minScrollExtent) {
+      return;
+    }
+    final ScrollPosition position = scrollable.position;
+    for (int pass = 0; pass < 2; pass++) {
+      if (!mounted || generation != _generation) {
+        return;
+      }
+      final Rect? raw = TourTargets.globalRect(step.target);
+      final RenderObject? viewportObject =
+          scrollable.context.findRenderObject();
+      if (raw == null ||
+          viewportObject is! RenderBox ||
+          !viewportObject.attached ||
+          !viewportObject.hasSize) {
+        return;
+      }
+      final Offset viewportOrigin = viewportObject.localToGlobal(Offset.zero);
+      final double topLimit = math.max(viewportOrigin.dy, safe.top + 12);
+      final double bottomLimit = math.min(
+        viewportOrigin.dy + viewportObject.size.height,
+        screen.height - safe.bottom - 12,
+      );
+      final double delta =
+          preferBelow ? raw.top - topLimit : raw.bottom - bottomLimit;
+      final double nextPixels = (position.pixels + delta)
+          .clamp(position.minScrollExtent, position.maxScrollExtent)
+          .toDouble();
+      if ((nextPixels - position.pixels).abs() < 0.5) {
+        break;
+      }
+      position.jumpTo(nextPixels);
+      WidgetsBinding.instance.scheduleFrame();
+      await WidgetsBinding.instance.endOfFrame;
+    }
+  }
+
+  bool _hasFittingPlacement(Rect padded, Size screen, EdgeInsets safe) {
+    if (_isDesktopTour(screen)) {
+      return true;
+    }
+    final double topMargin = 12 + safe.top;
+    final double bottomMargin = 12 + safe.bottom;
+    const double gap = 14;
+    final double roomBelow = screen.height - bottomMargin - padded.bottom - gap;
+    final double roomAbove = padded.top - topMargin - gap;
+    for (final double h in const <double>[
+      _tourFullCardHeight,
+      _tourCompactCardHeight,
+      _tourMiniCardHeight,
+    ]) {
+      if (h > screen.height - topMargin - bottomMargin) {
+        continue;
+      }
+      final bool belowFits = roomBelow >= h;
+      final bool aboveFits = roomAbove >= h;
+      if (belowFits || aboveFits) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  Rect? _paddedVisible(Rect raw, Size size) {
+    final Rect visible = Rect.fromLTRB(
+      raw.left.clamp(0.0, size.width).toDouble(),
+      raw.top.clamp(0.0, size.height).toDouble(),
+      raw.right.clamp(0.0, size.width).toDouble(),
+      raw.bottom.clamp(0.0, size.height).toDouble(),
+    );
+    if (visible.width < 2 || visible.height < 2) {
+      return null;
+    }
+    // 高亮框向外留 6px 呼吸边，但不超过屏幕边缘。
+    return visible.inflate(6).intersect(Offset.zero & size);
+  }
+
   void _measureTarget() {
     final Size size = context.size ?? MediaQuery.sizeOf(context);
     final Rect? global = TourTargets.globalRect(_tourSteps[_index].target);
-    if (global == null || global.isEmpty) {
-      setState(() => _targetRect = null);
-      return;
-    }
-    final Rect visible = Rect.fromLTRB(
-      global.left.clamp(0.0, size.width).toDouble(),
-      global.top.clamp(0.0, size.height).toDouble(),
-      global.right.clamp(0.0, size.width).toDouble(),
-      global.bottom.clamp(0.0, size.height).toDouble(),
-    );
-    if (visible.width < 2 || visible.height < 2) {
-      setState(() => _targetRect = null);
-      return;
-    }
-    // 高亮框向外留 6px 呼吸边，但不超过屏幕边缘。
-    final Rect padded = visible.inflate(6).intersect(
-          Offset.zero & size,
-        );
+    final Rect? padded =
+        global == null || global.isEmpty ? null : _paddedVisible(global, size);
     setState(() => _targetRect = padded);
+  }
+
+  void _showStepDetails() {
+    setState(() => _detailsOpen = true);
+  }
+
+  void _closeStepDetails() {
+    if (_detailsOpen) {
+      setState(() => _detailsOpen = false);
+    }
+  }
+
+  /// 迷你说明条 / 详细说明共用的全屏阅读层。
+  ///
+  /// 导览挂在最外层 Overlay（Navigator 之外，用来盖住桌面侧栏与阿游），
+  /// 因此说明层画在自己的 Stack 里，而不是经 Navigator 开路由。
+  Widget _buildStepDetails(BuildContext context, Size screen) {
+    final int number = _index + 1;
+    final AppPalette p = context.palette;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _closeStepDetails,
+      child: ColoredBox(
+        color: const Color(0xB3071615),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: GestureDetector(
+              onTap: () {},
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: 420,
+                  maxHeight: math.max(160, screen.height - 96),
+                ),
+                child: Material(
+                  key: const ValueKey<String>('guide.tour.details'),
+                  color: p.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
+                  clipBehavior: Clip.antiAlias,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 12, 10, 18),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                context.tn(
+                                    'guide.tour.stepLabel', <String, String>{
+                                  'current': '$number',
+                                  'total': '${_tourSteps.length}',
+                                }),
+                                style: context.tt.labelLarge
+                                    ?.copyWith(color: p.primary),
+                              ),
+                            ),
+                            IconButton(
+                              key: const ValueKey<String>(
+                                  'guide.tour.detailsClose'),
+                              onPressed: _closeStepDetails,
+                              icon: const Icon(Icons.close_rounded, size: 20),
+                              color: p.inkMuted,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Flexible(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.only(right: 12),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  context.t('guide.tour.step.$number.title'),
+                                  style: context.tt.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.3,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpace.sm),
+                                Text(
+                                  context.t('guide.tour.step.$number.body'),
+                                  style: context.tt.bodyMedium?.copyWith(
+                                    color: p.inkSecondary,
+                                    height: 1.6,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpace.md),
+                        FilledButton(
+                          key: const ValueKey<String>(
+                              'guide.tour.detailsCloseButton'),
+                          onPressed: _closeStepDetails,
+                          child: Text(context.t('guide.tour.detailsClose')),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   void _next() {
@@ -285,11 +570,12 @@ class _GuidedTourOverlayState extends State<GuidedTourOverlay> {
         builder: (BuildContext context, BoxConstraints constraints) {
           final Size screen = Size(constraints.maxWidth, constraints.maxHeight);
           final Rect? target = _targetRect;
-          final double cardW =
-              math.min(390.0, math.max(0.0, screen.width - 24.0));
-          final double cardH =
-              math.min(320.0, math.max(0.0, screen.height - 24.0));
-          final Rect cardRect = _placeCard(target, screen, cardW, cardH);
+          final EdgeInsets safe =
+              MediaQuery.maybeOf(context)?.padding ?? EdgeInsets.zero;
+          final _TourLayout layout = _layoutFor(target, screen, safe);
+          final Rect cardRect = layout.card;
+          final double cardW = cardRect.width;
+          final double cardH = cardRect.height;
           final bool last = _index == _tourSteps.length - 1;
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -319,42 +605,130 @@ class _GuidedTourOverlayState extends State<GuidedTourOverlay> {
                   top: cardRect.top,
                   width: cardW,
                   height: cardH,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 180),
-                    switchInCurve: Curves.easeOut,
-                    switchOutCurve: Curves.easeIn,
-                    transitionBuilder:
-                        (Widget child, Animation<double> animation) =>
-                            FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0, 0.025),
-                          end: Offset.zero,
-                        ).animate(animation),
-                        child: child,
+                  child: KeyedSubtree(
+                    key: const ValueKey<String>('guide.tour.card'),
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 180),
+                      switchInCurve: Curves.easeOut,
+                      switchOutCurve: Curves.easeIn,
+                      transitionBuilder:
+                          (Widget child, Animation<double> animation) =>
+                              FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, 0.025),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
                       ),
-                    ),
-                    child: _TourCard(
-                      key: ValueKey<int>(_index),
-                      index: _index,
-                      total: _tourSteps.length,
-                      last: last,
-                      targetAvailable: target != null,
-                      revealAssistant: step.revealAssistant,
-                      palette: p,
-                      onNext: _next,
-                      onPrev: _prev,
-                      onSkip: _finish,
-                      onClose: _finish,
+                      child: _TourCard(
+                        key: ValueKey<int>(_index),
+                        index: _index,
+                        total: _tourSteps.length,
+                        last: last,
+                        mode: layout.mode,
+                        targetAvailable: target != null,
+                        revealAssistant: step.revealAssistant,
+                        palette: p,
+                        onNext: _next,
+                        onPrev: _prev,
+                        onSkip: _finish,
+                        onClose: _finish,
+                        onShowDetails: _showStepDetails,
+                      ),
                     ),
                   ),
                 ),
+                if (_detailsOpen)
+                  Positioned.fill(
+                    child: _buildStepDetails(context, screen),
+                  ),
               ],
             ),
           );
         },
       ),
+    );
+  }
+
+  bool _isDesktopTour(Size screen) =>
+      screen.width >= AppLayout.sidebarBreakpoint && screen.height >= 640;
+
+  /// 自适应的说明卡布局。
+  ///
+  /// - 桌面保持原有完整卡（320 高）与避让规则；
+  /// - 手机 / 短屏从完整卡 → 紧凑卡（196）→ 迷你卡（116）逐级尝试，
+  ///   只选能放在目标下方或上方、且两者都完整在视口内的档位；
+  /// - 卡片始终限制在安全区边距内，不遮住高亮目标。
+  _TourLayout _layoutFor(Rect? target, Size screen, EdgeInsets safe) {
+    final double width = math.min(390.0, math.max(0.0, screen.width - 24.0));
+    if (target == null || target.isEmpty) {
+      final double h =
+          math.min(_tourFullCardHeight, math.max(0.0, screen.height - 24.0));
+      return _TourLayout(
+        card: _placeCard(null, screen, width, h),
+        mode: _TourCardMode.full,
+      );
+    }
+    if (_isDesktopTour(screen)) {
+      final double h =
+          math.min(_tourFullCardHeight, math.max(0.0, screen.height - 24.0));
+      return _TourLayout(
+        card: _placeCard(target, screen, width, h),
+        mode: _TourCardMode.full,
+      );
+    }
+    const double margin = 12;
+    const double gap = 14;
+    final double topMargin = margin + safe.top;
+    final double bottomMargin = margin + safe.bottom;
+    final double maxLeft = math.max(margin, screen.width - width - margin);
+    final double left =
+        (target.center.dx - width / 2).clamp(margin, maxLeft).toDouble();
+    final double roomBelow = screen.height - bottomMargin - target.bottom - gap;
+    final double roomAbove = target.top - topMargin - gap;
+    for (final (_TourCardMode mode, double h)
+        in const <(_TourCardMode, double)>[
+      (_TourCardMode.full, _tourFullCardHeight),
+      (_TourCardMode.compact, _tourCompactCardHeight),
+      (_TourCardMode.mini, _tourMiniCardHeight),
+    ]) {
+      if (h > screen.height - topMargin - bottomMargin) {
+        continue;
+      }
+      final bool belowFits = roomBelow >= h;
+      final bool aboveFits = roomAbove >= h;
+      if (!belowFits && !aboveFits) {
+        continue;
+      }
+      final bool useBelow = belowFits && aboveFits
+          ? target.center.dy <= screen.height / 2
+          : belowFits;
+      final double rawTop =
+          useBelow ? target.bottom + gap : target.top - gap - h;
+      final double maxTop =
+          math.max(topMargin, screen.height - bottomMargin - h);
+      final double top = rawTop.clamp(topMargin, maxTop).toDouble();
+      return _TourLayout(
+        card: Rect.fromLTWH(left, top, width, h),
+        mode: mode,
+      );
+    }
+    // 理论上目标与迷你卡仍放不下时（极端字号/极小视口）：把迷你卡停靠在
+    // 剩余空间较大的一侧，并保持完整在安全区内。
+    final double h = math.min(
+      _tourMiniCardHeight,
+      math.max(0.0, screen.height - topMargin - bottomMargin),
+    );
+    final bool useBelow = roomBelow >= roomAbove;
+    final double top = useBelow
+        ? math.max(topMargin, screen.height - bottomMargin - h)
+        : topMargin;
+    return _TourLayout(
+      card: Rect.fromLTWH(left, top, width, h),
+      mode: _TourCardMode.mini,
     );
   }
 
@@ -407,6 +781,7 @@ class _TourCard extends StatelessWidget {
     required this.index,
     required this.total,
     required this.last,
+    required this.mode,
     required this.targetAvailable,
     required this.revealAssistant,
     required this.palette,
@@ -414,11 +789,13 @@ class _TourCard extends StatelessWidget {
     required this.onPrev,
     required this.onSkip,
     required this.onClose,
+    required this.onShowDetails,
   });
 
   final int index;
   final int total;
   final bool last;
+  final _TourCardMode mode;
   final bool targetAvailable;
   final bool revealAssistant;
   final AppPalette palette;
@@ -426,9 +803,16 @@ class _TourCard extends StatelessWidget {
   final VoidCallback onPrev;
   final VoidCallback onSkip;
   final VoidCallback onClose;
+  final VoidCallback onShowDetails;
 
   @override
   Widget build(BuildContext context) {
+    if (mode == _TourCardMode.mini) {
+      return _buildMini(context);
+    }
+    if (mode == _TourCardMode.compact) {
+      return _buildCompact(context);
+    }
     final AppPalette p = palette;
     final int number = index + 1;
     return Material(
@@ -620,6 +1004,289 @@ class _TourCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// 手机短屏的紧凑说明卡：标题、正文与操作始终在卡内，正文可滚动。
+  Widget _buildCompact(BuildContext context) {
+    final AppPalette p = palette;
+    final int number = index + 1;
+    return Material(
+      color: Colors.transparent,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: p.surface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: fade(p.primary, 0.34)),
+          boxShadow: const <BoxShadow>[
+            BoxShadow(
+              color: Color(0x66000000),
+              blurRadius: 22,
+              offset: Offset(0, 8),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 7, 4, 7),
+            child: Column(
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Icon(Icons.explore_rounded, size: 17, color: p.primary),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        context.tn('guide.tour.stepLabel', <String, String>{
+                          'current': '$number',
+                          'total': '$total',
+                        }),
+                        key: const ValueKey<String>('guide.tour.stepLabel'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.tt.labelMedium?.copyWith(
+                          color: p.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    Semantics(
+                      button: true,
+                      label: context.t('guide.tour.expand'),
+                      child: IconButton(
+                        key: const ValueKey<String>('guide.tour.detailsButton'),
+                        onPressed: onShowDetails,
+                        icon: const Icon(Icons.notes_rounded, size: 17),
+                        color: p.inkMuted,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                            width: 32, height: 30),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                    IconButton(
+                      key: const ValueKey<String>('guide.tour.close'),
+                      onPressed: onClose,
+                      icon: const Icon(Icons.close_rounded, size: 18),
+                      color: p.inkMuted,
+                      padding: EdgeInsets.zero,
+                      constraints:
+                          const BoxConstraints.tightFor(width: 32, height: 30),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ],
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 10),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            context.t('guide.tour.step.$number.title'),
+                            key: const ValueKey<String>('guide.tour.title'),
+                            style: context.tt.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              height: 1.25,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            context.t('guide.tour.step.$number.body'),
+                            key: const ValueKey<String>('guide.tour.body'),
+                            style: context.tt.bodySmall?.copyWith(
+                              color: p.inkSecondary,
+                              height: 1.45,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                _buildCompactActions(context),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCompactActions(BuildContext context) {
+    return SizedBox(
+      height: 36,
+      child: Row(
+        children: <Widget>[
+          TextButton(
+            key: const ValueKey<String>('guide.tour.skip'),
+            onPressed: onSkip,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(44, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              visualDensity: VisualDensity.compact,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(context.t('guide.tour.skip')),
+          ),
+          const Spacer(),
+          if (index > 0)
+            TextButton(
+              key: const ValueKey<String>('guide.tour.prev'),
+              onPressed: onPrev,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(44, 36),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(context.t('guide.tour.prev')),
+            ),
+          const SizedBox(width: 4),
+          FilledButton(
+            key: const ValueKey<String>('guide.tour.next'),
+            onPressed: onNext,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(92, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              visualDensity: VisualDensity.compact,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(
+              context.t(last ? 'guide.tour.done' : 'guide.tour.next'),
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+    );
+  }
+
+  /// 迷你说明条（68 高）：大目标占满短屏时退到这一档，保证目标、说明与
+  /// 下一步按钮同时可见；标题单行省略，完整文字由「查看完整说明」弹窗展示。
+  Widget _buildMini(BuildContext context) {
+    final AppPalette p = palette;
+    final int number = index + 1;
+    return Material(
+      color: Colors.transparent,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: p.surface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: fade(p.primary, 0.34)),
+          boxShadow: const <BoxShadow>[
+            BoxShadow(
+              color: Color(0x66000000),
+              blurRadius: 20,
+              offset: Offset(0, 8),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+            child: Row(
+              children: <Widget>[
+                Icon(Icons.explore_rounded, size: 17, color: p.primary),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        context.tn('guide.tour.stepLabel', <String, String>{
+                          'current': '$number',
+                          'total': '$total',
+                        }),
+                        key: const ValueKey<String>('guide.tour.stepLabel'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.tt.labelSmall?.copyWith(
+                          color: p.primary,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        context.t('guide.tour.step.$number.title'),
+                        key: const ValueKey<String>('guide.tour.title'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.tt.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (index > 0)
+                  _buildMiniButton(
+                    key: const ValueKey<String>('guide.tour.prev'),
+                    icon: Icons.arrow_back_rounded,
+                    label: context.t('guide.tour.prev'),
+                    onPressed: onPrev,
+                  ),
+                _buildMiniButton(
+                  key: const ValueKey<String>('guide.tour.detailsButton'),
+                  icon: Icons.notes_rounded,
+                  label: context.t('guide.tour.expand'),
+                  onPressed: onShowDetails,
+                ),
+                _buildMiniButton(
+                  key: const ValueKey<String>('guide.tour.close'),
+                  icon: Icons.close_rounded,
+                  label: context.t('guide.tour.close'),
+                  onPressed: onClose,
+                ),
+                const SizedBox(width: 4),
+                FilledButton(
+                  key: const ValueKey<String>('guide.tour.next'),
+                  onPressed: onNext,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(68, 34),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    textStyle: context.tt.labelMedium,
+                  ),
+                  child: Text(
+                    context.t(last ? 'guide.tour.done' : 'guide.tour.next'),
+                    maxLines: 1,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMiniButton({
+    required Key key,
+    required IconData icon,
+    required String label,
+    required VoidCallback onPressed,
+  }) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: IconButton(
+        key: key,
+        onPressed: onPressed,
+        icon: Icon(icon, size: 17),
+        color: palette.inkMuted,
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints.tightFor(width: 30, height: 32),
+        visualDensity: VisualDensity.compact,
       ),
     );
   }

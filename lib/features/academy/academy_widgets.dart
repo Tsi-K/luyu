@@ -6,6 +6,7 @@ import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_hover_scale.dart';
 import '../../design/widgets/app_tag.dart';
+import '../../design/widgets/fizz_decor.dart';
 import 'academy_models.dart';
 
 /// 新模块的轻量三语选择：学习内容保持中文，界面提示可按语言切换。
@@ -420,22 +421,28 @@ class AcademyPageScaffold extends StatelessWidget {
               showBack: !embedded,
             ),
             Expanded(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: maxWidth),
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpace.page,
-                      AppSpace.md,
-                      AppSpace.page,
-                      AppLayout.assistantDockClearance,
+              child: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  if (p.isFizz) const FizzBackdrop(),
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: maxWidth),
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpace.page,
+                          AppSpace.md,
+                          AppSpace.page,
+                          AppLayout.assistantDockClearance,
+                        ),
+                        physics: const BouncingScrollPhysics(
+                          parent: AlwaysScrollableScrollPhysics(),
+                        ),
+                        children: children,
+                      ),
                     ),
-                    physics: const BouncingScrollPhysics(
-                      parent: AlwaysScrollableScrollPhysics(),
-                    ),
-                    children: children,
                   ),
-                ),
+                ],
               ),
             ),
           ],
@@ -469,62 +476,73 @@ class AppBarLite extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: p.canvas,
-        border: Border(bottom: BorderSide(color: p.lineSoft)),
+        border: p.isFizz ? null : Border(bottom: BorderSide(color: p.lineSoft)),
       ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              showBack ? AppSpace.sm : AppSpace.page,
-              AppSpace.sm,
-              AppSpace.page,
-              AppSpace.sm,
-            ),
-            child: Row(
-              children: <Widget>[
-                if (showBack) ...<Widget>[
-                  IconButton(
-                    tooltip: context.t('common.backButton'),
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: Icon(Icons.arrow_back_rounded, color: p.ink),
-                  ),
-                  const SizedBox(width: 2),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      if (eyebrow != null)
-                        Text(
-                          eyebrow!.toUpperCase(),
-                          style: AppType.eyebrow(p),
-                        ),
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.tt.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      if (subtitle != null)
-                        Text(
-                          subtitle!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              context.tt.bodySmall?.copyWith(color: p.inkMuted),
-                        ),
-                    ],
-                  ),
+      child: Stack(
+        children: <Widget>[
+          Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxWidth),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  showBack ? AppSpace.sm : AppSpace.page,
+                  AppSpace.sm,
+                  AppSpace.page,
+                  AppSpace.sm,
                 ),
-                ...actions,
-              ],
+                child: Row(
+                  children: <Widget>[
+                    if (showBack) ...<Widget>[
+                      IconButton(
+                        tooltip: context.t('common.backButton'),
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        icon: Icon(Icons.arrow_back_rounded, color: p.ink),
+                      ),
+                      const SizedBox(width: 2),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          if (eyebrow != null)
+                            Text(
+                              eyebrow!.toUpperCase(),
+                              style: AppType.eyebrow(p),
+                            ),
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.tt.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          if (subtitle != null)
+                            Text(
+                              subtitle!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.tt.bodySmall
+                                  ?.copyWith(color: p.inkMuted),
+                            ),
+                        ],
+                      ),
+                    ),
+                    ...actions,
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
+          if (p.isFizz)
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: FizzGradientBar(),
+            ),
+        ],
       ),
     );
   }

@@ -1,32 +1,17 @@
-# 旅语 Lvyu v0.9.10 · 当前真实界面截图
+# 旅语 Lvyu v0.9.11 · 当前真实界面截图
 
-本目录的 **v0910-\*.png（13 张）** 全部来自 **v0.9.10+46 最终 Web 构建**在 Chromium 1280×800 的实时画面，拍摄于 2026-12-23；`design/preview/shots/` 保留同字节副本。它们不是设计稿或模拟图。`v099-*.png`（24 张）保留为 v0.9.9 历史界面证据，不再代表当前版本；其中可见的 v0.9.9 公告与设置截图不代表 v0.9.10。
+本目录的 **18 张 `v0911-*.png`** 全部来自 **v0.9.11+47 最终 Web 构建**（Chromium，2026-12-23）。桌面为 1280×800，小屏导览用 390×844 与 360×640 的实际响应式布局；不是设计稿、模拟图或旧版本留存。重复的 `design/preview/shots/` 副本、v0.9.9 历史图与 v0.9.10 演示稿已按「只留当前事实源」清理。
 
-可离线浏览历史画廊：[`design/preview/v099.html`](../../design/preview/v099.html)。v0.9.10 设计板与说明在 [`design/v0910/`](../../design/v0910/README.md)。
-
-## v0.9.10 新增真实截图
-
-| 主题 | 文件 |
+| 看什么 | 当前截图 |
 | --- | --- |
-| 四款南洋汽水主题实际首页（亮色） | [`v0910-home-fizz-mango.png`](v0910-home-fizz-mango.png)（芒果汽水）、[`v0910-home-fizz-telang.png`](v0910-home-fizz-telang.png)（蝶豆紫蓝）、[`v0910-home-fizz-pandan.png`](v0910-home-fizz-pandan.png)（斑兰薄荷）、[`v0910-home-fizz-naga.png`](v0910-home-fizz-naga.png)（火龙粉紫） |
-| 暗色霓虹色板实际首页 | [`v0910-home-fizz-telang-dark.png`](v0910-home-fizz-telang-dark.png)（蝶豆紫蓝 · 深色） |
-| 设置页 8 套主题分组选择 | [`v0910-settings-themes.png`](v0910-settings-themes.png)（浅色 · 经典选中）、[`v0910-settings-themes-dark.png`](v0910-settings-themes-dark.png)（深色 · 经典选中）、[`v0910-settings-mango.png`](v0910-settings-mango.png)（浅色 · 芒果汽水选中） |
-| 第四站新图标在真实运行界面 | [`v0910-guide-04-runtime.png`](v0910-guide-04-runtime.png)（「我的 → 关于 → 初用指引」第 4/4 步，阿游草帽对话气泡以 58×46 显示） |
-| 关于与内置更新说明 | [`v0910-about.png`](v0910-about.png)（关于卡显示 v0.9.10 摘要与初用指引入口）、[`v0910-whats-new.png`](v0910-whats-new.png)（更新说明弹窗，内置中文发布说明） |
-| 旧版用户首开升级公告 | [`v0910-upgrade-dialog.png`](v0910-upgrade-dialog.png)（头图、标题与导语、四张亮点卡）、[`v0910-upgrade-dialog-bottom.png`](v0910-upgrade-dialog-bottom.png)（四张亮点卡与「开始体验」「查看 v0.9.10 完整更新说明」） |
+| 四款南洋汽水真实首页（亮色） | [`v0911-home-fizz-mango.png`](v0911-home-fizz-mango.png)（芒果汽水：三色渐变＋紫/黄/珊瑚/青四色）、[`v0911-home-fizz-telang.png`](v0911-home-fizz-telang.png)（蝶豆紫蓝）、[`v0911-home-fizz-pandan.png`](v0911-home-fizz-pandan.png)（斑兰薄荷）、[`v0911-home-fizz-naga.png`](v0911-home-fizz-naga.png)（火龙粉紫） |
+| 暗色霓虹色板 | [`v0911-home-fizz-telang-dark.png`](v0911-home-fizz-telang-dark.png)（蝶豆紫蓝 · 深色：橙/青/粉三张主线卡） |
+| 同屏多色不只首页：芒果汽水五个一级页面 | [`v0911-mango-courses.png`](v0911-mango-courses.png)、[`v0911-mango-academy.png`](v0911-mango-academy.png)、[`v0911-mango-progress.png`](v0911-mango-progress.png)、[`v0911-mango-profile.png`](v0911-mango-profile.png) |
+| 设置页 8 套主题分组选择 | [`v0911-settings-mango.png`](v0911-settings-mango.png)（芒果汽水浅色，四色缩略点与背景薄雾展示）、[`v0911-settings-themes-dark.png`](v0911-settings-themes-dark.png)（深色传统主题选中） |
+| 新手指引自适应小屏 | [`v0911-guide-mobile-390.png`](v0911-guide-mobile-390.png)（390×844 第 1/11 站：高亮目标完整可见，说明卡在其下方不遮挡）、[`v0911-guide-mobile-360.png`](v0911-guide-mobile-360.png)（360×640 第 1/11 站同一原则）、[`v0911-guide-desktop.png`](v0911-guide-desktop.png)（桌面完整说明卡，位置与箭头随目标实际矩形重新布局） |
+| 关于与内置更新说明 | [`v0911-about.png`](v0911-about.png)（关于卡显示 v0.9.11 摘要）、[`v0911-whats-new.png`](v0911-whats-new.png)（v0.9.11 内置中文说明） |
+| 旧版用户首开升级公告 | [`v0911-upgrade-dialog.png`](v0911-upgrade-dialog.png)（头图、标题、导语与前三张亮点）、[`v0911-upgrade-dialog-bottom.png`](v0911-upgrade-dialog-bottom.png)（四张亮点卡完整、查看完整说明与「开始体验」） |
 
-## v0.9.9 历史截图（保留追溯，不是当前版本）
+补充：后台下载浮窗的收起／展开、拖动、关闭继续下载与恢复按钮属于任务状态交互，Web 静态预览没有待下载更新可供触发，因此没有伪造截图；它由 `test/features/update_status_overlay_test.dart` 覆盖，并在 Android 真机/CI 的更新流程中生效。小屏导览的全部 11 站与 4 种视口由 `test/features/guided_tour_test.dart` 逐一断言，本目录保留第 1 站的 390 与 360 实拍作为真实渲染证据。
 
-| 主题 | 文件 |
-| --- | --- |
-| 首次打开、语言与岗位 | `v099-onboarding-welcome.png`、`v099-onboarding-role.png` |
-| 11 站高亮 + 箭头 + 卡片导览 | `v099-tour-home.png`、`v099-tour-lines.png`、`v099-tour-courses.png`、`v099-tour-courses-recommend.png`、`v099-tour-academy.png`、`v099-tour-academy-map.png`、`v099-tour-progress.png`、`v099-tour-profile.png`、`v099-tour-settings.png`、`v099-tour-about.png`、`v099-tour-ayou.png` |
-| 首页与课程主线 | `v099-home.png`、`v099-courses.png` |
-| 情景对话列表与实战对话 | `v099-dialogue-board.png`、`v099-dialogue.png` |
-| 闯关与进度 | `v099-academy.png`、`v099-progress.png` |
-| 我的、自定义头像与编辑徽标 | `v099-profile-custom-avatar.png`、`v099-avatar-picker.png` |
-| 关于、更新说明与设置（v0.9.9 文案，已被 v0910 截图取代） | `v099-about.png`、`v099-whats-new.png`、`v099-settings.png` |
-
-截图为中文界面、初始学习状态，仅用于展示真实界面与交互状态；不包含任何真实用户学习记录。昵称「阿明」为全新预览档案；未使用真实照片。四款新主题通过设置页真实切换并写盘；升级公告通过把浏览器本地已读版本临时设为 `0.9.9` 后刷新触发，点击「开始体验」后确认写回 `0.9.10`。
-
-预览构建未配置真实的在线 AI 模型、录音设备或后台更新任务，因此这里不包含模型下载、麦克风录音、Windows 安装器向导等外部流程截图；相关行为见发布说明与自动化测试，以实际平台构建为准。
+截图为中文界面、初始学习状态，不含真实用户学习记录；昵称「阿明」为全新预览档案。升级公告通过把浏览器本地已读版本临时设为 `0.9.10` 后刷新触发，点击「开始体验」后确认写回 `0.9.11`。当前规范见 [`design/v0910/themes/NANYANG_FIZZ.md`](../../design/v0910/themes/NANYANG_FIZZ.md) 与 [`docs/DESIGN.md`](../DESIGN.md) §20。

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens.dart';
+import 'fizz_decor.dart';
 
 /// 正文容器：统一左右内边距，并把内容宽度收敛在 [AppLayout.contentMaxWidth]。
 ///
@@ -51,7 +52,7 @@ class AppScrollView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget list = Center(
+    Widget list = Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
         child: ListView(
@@ -63,6 +64,16 @@ class AppScrollView extends StatelessWidget {
         ),
       ),
     );
+
+    // 汽水主题：每张滚动页都在正文后面铺一层多色氛围背景；经典主题无变化。
+    if (context.palette.isFizz) {
+      list = Stack(
+        children: <Widget>[
+          const Positioned.fill(child: FizzBackdrop()),
+          Positioned.fill(child: list),
+        ],
+      );
+    }
 
     if (onRefresh == null) {
       return list;

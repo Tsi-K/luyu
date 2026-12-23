@@ -54,7 +54,7 @@ Dibina dengan Flutter, Lvyu berjalan di Windows, Android dan Web. Pelajaran, aud
 
 - Bahasa antara muka: **简体中文 / English / Bahasa Melayu** dengan kandungan Mandarin. Navigasi, butang, petunjuk dan label kebolehcapaian ikut bahasa antara muka; contoh, ayat sasaran, pinyin, serpihan dan skrip kekal Cina. Merangkumi Kem asas, main peranan, Titian Budaya, Ulang kaji, langkah lanjutan dan tetapan; nota keluaran kekal satu bahasa Cina.
 - Tema lalai **Jalan-Jalan** menghidupkan suasana pelancongan Malaysia: kertas hangat, hijau jed, motif Songket, lukisan rumah kedai asli dan poskad Menara Petronas berlesen di Utama.
-- Tema cerah, gelap dan mengikut sistem, beberapa palet aksen, pilihan saiz teks dan pilihan fon luar talian terbina.
+- Tema cerah/gelap/sistem; lapan palet termasuk empat Soda Nanyang berbilang warna, saiz teks & fon luar talian terbina.
 - Tukar bahasa antara muka pada bila-bila masa tanpa memulakan semula aplikasi.
 
 ### Tempatan dahulu dan peribadi
@@ -146,7 +146,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **622 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian meliputi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
+Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **640 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian meliputi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
 
 ## Struktur repositori
 

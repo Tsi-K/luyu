@@ -3,9 +3,9 @@
 > **一句话方案：会回话的草帽气泡。**
 > 不再画一张缩到 58 px 就糊掉的人像，而是把阿游最有辨识度的两样东西——**金色草帽**与**「他在回你」的三个点**——合成一枚有性格的符号。气泡是阿游，草帽是阿游，三点是阿游的回应。
 
-![新版第四站插画：戴着草帽的深玉色对话气泡](../assets/illustrations/png/guide-04-ayou.png)
+![新版第四站插画：戴着草帽的深玉色对话气泡](../../assets/images/travel/guide-04-ayou.png)
 
-完整设计板：[`preview/guide-04-ayou-board.png`](preview/guide-04-ayou-board.png) · 真实尺寸证据：[`preview/guide-04-ayou-size-proof.png`](preview/guide-04-ayou-size-proof.png) · 可离线浏览的 HTML：[`preview/guide-04-ayou.html`](preview/guide-04-ayou.html)
+> v0.9.10 交付时附带的完整设计板、尺寸证明图与离线 HTML 属于过程展示稿，已在 v0.9.11 设计目录清理中移除；最终矢量源与导出见下方「尺寸与导出规格」，运行时当前画面与亮暗主题见 `docs/screenshots/README.md`；插画源与运行时导出仍可在仓内复核。
 
 ---
 
@@ -14,7 +14,7 @@
 | 项目 | 结论 |
 | --- | --- |
 | 运行时文件 | `assets/images/travel/guide-04-ayou.png`（旧 480×360 RGBA，18,725 bytes；新 480×360 RGBA，67,663 bytes） |
-| 设计源 | `design/assets/illustrations/guide-04-ayou.svg`；同步导出 `design/assets/illustrations/png/guide-04-ayou.png` |
+| 设计源 | `design/assets/illustrations/guide-04-ayou.svg`；导出的运行时 PNG 为 `assets/images/travel/guide-04-ayou.png` |
 | 唯一代码引用 | `lib/features/home/home_guide_card.dart` 的 `_stepArt[3]`（第 8–13 行） |
 | 显示方式 | 同文件第 274–281 行：`ClipRRect(borderRadius: AppRadius.sm)` → `Image.asset(_stepArt[step], width: 58, height: 46, fit: BoxFit.cover, excludeFromSemantics: true)`。`AppRadius.sm = 10`。 |
 | 出现场景 | 首页「初到旅语 · 四步会客」首用卡的图标位，以及从「我的」重开四步图文回顾的底部弹层（`showHomeGuideTour` → 同一个 `_stepArt`）。它是四步图文会客的第 4 站，不是 v0.9.9 新增的 11 站全屏聚光灯导览图标。 |
@@ -46,7 +46,7 @@
 
 ### 造型解剖
 
-SVG 画布为 `240×180`，最终 480×360 PNG 即 2×，另导出 960×720 供大幅预览。
+SVG 画布为 `240×180`，运行时 480×360 PNG 即 2×；重复的 960×720 预览副本已随过程稿清理移除。
 
 | 部位 | 造型与色值 | 用意 |
 | --- | --- | --- |
@@ -80,17 +80,14 @@ SVG 画布为 `240×180`，最终 480×360 PNG 即 2×，另导出 960×720 供�
 
 | 资源 | 规格 | 用途/校验 |
 | --- | --- | --- |
-| [`design/assets/illustrations/guide-04-ayou.svg`](../assets/illustrations/guide-04-ayou.svg) | `viewBox="0 0 240 180"`，纯矢量、无外部字体/图片/脚本；带 `<title>/<desc>` | 长期可编辑设计源；同步于 `design/v0910/assets/guide-04-ayou/guide-04-ayou.svg`。 |
-| `assets/images/travel/guide-04-ayou.png` | **480×360 RGBA**，67,663 bytes，圆角外全透明，`sha256 4e2e5deeddaa6510…` | Flutter 实际读取的运行时资源；与 `design/assets/illustrations/png/guide-04-ayou.png` 字节一致。 |
-| `design/v0910/assets/guide-04-ayou/guide-04-ayou-480.png` | 480×360 RGBA | 导出留档，同运行时文件。 |
-| `design/v0910/assets/guide-04-ayou/guide-04-ayou-960.png` | 960×720 RGBA | 高分辨率设计板、宣传或缩放母版；运行时不需要也不引用它。 |
+| [`design/assets/illustrations/guide-04-ayou.svg`](../assets/illustrations/guide-04-ayou.svg) | `viewBox="0 0 240 180"`，纯矢量、无外部字体/图片/脚本；带 `<title>/<desc>` | 长期可编辑设计源与高分辨率导出母版。 |
+| `assets/images/travel/guide-04-ayou.png` | **480×360 RGBA**，67,663 bytes，圆角外全透明 | Flutter 实际读取的运行时资源，也是唯一保留的 PNG 导出；重复设计副本已清理。 |
 
 **裁切与清晰度验证**
 
 - 480×360 是 58×46 逻辑尺寸的 8.3× / 7.8×；即使 2×/3× 屏（物理 116×92、174×138）也有充足像素余量。圆角外 alpha=0，内部暖砂 alpha=255。
 - 新图最左的有效点约在 `x=16`、最右暖阳到 `x=225`、最上暖阳 `y=17`、最下波浪约 `y=174`，全在 `BoxFit.cover` 可见的 `x≈6.5…233.5` 安全窗口内，也在 Flutter 圆角裁剪内，不会被切掉帽檐、星芒、波浪或回话点。
-- [`preview/guide-04-ayou-size-proof.png`](preview/guide-04-ayou-size-proof.png)（1280×872）：四张原插画并排；按 `58×46 + 圆角 10` 做 1× 屏的近似 BoxFit.cover 降采样，再按最近邻 400% 检查像素。新图在真实 1:1 行仍清楚分出金帽、深玉气泡、三白点；400% 放大时边缘没有毛边或杂色，与前三张清晰度同一档。
-- [`preview/guide-04-ayou-board.png`](preview/guide-04-ayou-board.png)（1440×2500）另外展示了 77×59 的附件参考尺度，以及放回深玉引导卡、使用现有真实文案的 1:1 模拟。板上文字为对照用模拟，不是应用截图。
+- v0.9.10 交付时曾附设计板与 1:1 / 400% 尺寸证明图用于过程复核；按 v0.9.11 设计目录清理约定，这些过程稿与旧版归档已移除，运行时 PNG 原地保留（58×46 显示），当前版本的实际界面见 `docs/screenshots/README.md`。
 
 ---
 
@@ -99,29 +96,26 @@ SVG 画布为 `240×180`，最终 480×360 PNG 即 2×，另导出 960×720 供�
 ### 本次实际改动
 
 ```text
-M assets/images/travel/guide-04-ayou.png          ← 实际运行时新图（原地替换）
-M design/assets/illustrations/guide-04-ayou.svg   ← 更新设计源
-M design/assets/illustrations/png/guide-04-ayou.png ← 更新设计包 PNG
-A design/v0910/**                                  ← 本报告、主题概念/色板/预览/工具、旧版归档
+M assets/images/travel/guide-04-ayou.png            ← 实际运行时新图（原地替换）
+M design/assets/illustrations/guide-04-ayou.svg     ← 更新设计源
+A design/v0910/guide-04-ayou-redesign.md            ← 本插画规范
 ```
 
-**没有修改** `lib/`、`test/`、`pubspec.yaml` 或任何平台工程文件；本插画工作无需新依赖。旧版源与旧 PNG 留在 `design/v0910/archive/`（不参与打包），方便回溯。
+**没有修改** `lib/`、`test/`、`pubspec.yaml` 或任何平台工程文件；本插画工作无需新依赖。旧版归档、概念板 HTML / PNG、尺寸证明图与一次性光栅化脚本属于过程稿，已在 v0.9.11 清理移除；长期保留 SVG 源、480×360 导出与运行时 PNG，任意矢量工具或标准 SVG→PNG 流程都可从 SVG 重新导出。
 
-### 复现方式（在 `lvyu-dev` 根目录）
+### 校验方式（在 `lvyu-dev` 根目录）
 
 ```bash
-python design/v0910/tools/render_illustration.py   # SVG → 960/480 RGBA；写回运行时与设计包 PNG
-python design/v0910/tools/make_proof_sheet.py      # 重生成小尺寸证据图
-python design/tools/validate_design.py            # 原有 v0.9.8 设计包校验仍应通过
+python design/tools/validate_design.py        # 基础 token 对比度 + 关键设计资产存在性
+python design/tools/validate_fizz_tokens.py   # 八套汽水色板基础 304 项 + 多色扩展 152 项
+flutter test --no-pub test/design/travel_theme_test.dart
 ```
-
-`render_illustration.py` 用本机已安装的 Chrome/Edge 无头模式在 1440×1080 透明底光栅化矢量，再用 Pillow 以预乘 alpha 的 LANCZOS 下采样，避免透明圆角出现暗边。实际运行环境只需要仓库内的 PNG，渲染工具不在应用运行时依赖内。两张 HTML 设计板可用 Chrome 无头截图打开；默认画布宽 1440，图标板高 2500、主题板高 2790。
 
 ### 验收记录
 
-- **可加载**：运行时路径不变，目录原本已在 `pubspec.yaml` 的 assets 中；文件 67,663 bytes，高于既有资源测试的 5,000 bytes 门槛，PNG 解码为 480×360 RGBA；设计包 PNG 与运行时 PNG SHA-256 相同。
+- **可加载**：运行时路径不变，目录原本已在 `pubspec.yaml` 的 assets 中；文件 67,663 bytes，高于既有资源测试的 5,000 bytes 门槛，PNG 解码为 480×360 RGBA；设计源为 `design/assets/illustrations/guide-04-ayou.svg`，重复 PNG 副本已清理。
 - **无障碍**：图标是辅助装饰，`home_guide_card.dart` 已传 `excludeFromSemantics: true`；第四步的标题、正文和「叫阿游」由真实文本承担，读屏不依赖图。颜色不是唯一提示。SVG 源另带中文 `<title>/<desc>` 给未来 Web/设计工具使用。
 - **无动态风险**：未新增动画、闪烁或自动播放；本版不改变主题切换对引导卡的影响。
-- **与前三张并排复核**：见 `guide-04-ayou-size-proof.png`；新图不再冷底脱队，在 1:1 行与放大检查中均保持完整轮廓。
+- **与前三张并排复核**：v0.9.10 交付时已在 1:1 与 400% 放大中核对；新图不再冷底脱队，保持完整轮廓。过程证明图已随中间稿清理移除，当前实际运行截图索引见 `docs/screenshots/README.md`。
 
 *本报告只对第四张引导插画和 `design/v0910/` 负责。Flutter 全量测试与真实应用截图由 lead / 其他 agent 统一跑最终构建后确认。*

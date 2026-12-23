@@ -160,4 +160,127 @@ void main() {
       );
     });
   });
+
+  test('手帖经典与默认 santai 不带多色扩展；四款汽水都有完整的多色扩展色板', () {
+    for (final String id in <String>[
+      'santai',
+      'terracotta',
+      'indigo',
+      'rose'
+    ]) {
+      final AppThemePreset preset = AppThemePresets.byId(id);
+      expect(preset.light.fizz, isNull, reason: '$id light 应保持单色系统');
+      expect(preset.dark.fizz, isNull, reason: '$id dark 应保持单色系统');
+      expect(preset.light.isFizz, isFalse);
+    }
+    _forEachPalette((AppThemePreset preset, AppPalette p) {
+      final AppFizzTheme? fizz = p.fizz;
+      expect(fizz, isNotNull, reason: '${preset.id}/${_mode(p)}');
+      expect(p.isFizz, isTrue);
+      expect(fizz!.gradient.length, greaterThanOrEqualTo(3));
+      expect(fizz.pops, hasLength(4));
+      expect(fizz.onPops, hasLength(4));
+      expect(fizz.washes, hasLength(4));
+      expect(fizz.onWashes, hasLength(4));
+    });
+  });
+
+  test('多色扩展对比度：渐变、实心汽水色块、浅色块底与导航强调全部 WCAG AA', () {
+    _forEachPalette((AppThemePreset preset, AppPalette p) {
+      final AppFizzTheme fizz = p.fizz!;
+      final String tag = '${preset.id}/${_mode(p)}';
+      for (int i = 0; i < fizz.gradient.length; i++) {
+        final double ratio = _contrast(fizz.onGradient, fizz.gradient[i]);
+        expect(ratio, greaterThanOrEqualTo(4.5),
+            reason: '$tag onGradient/gradient[$i] = '
+                '${ratio.toStringAsFixed(2)}:1');
+      }
+      for (int i = 0; i < 4; i++) {
+        final double onPop = _contrast(fizz.onPop(i), fizz.pop(i));
+        expect(onPop, greaterThanOrEqualTo(4.5),
+            reason: '$tag onPop[$i]/pop[$i] = ${onPop.toStringAsFixed(2)}:1');
+        final double onWash = _contrast(fizz.onWash(i), fizz.wash(i));
+        expect(onWash, greaterThanOrEqualTo(4.5),
+            reason: '$tag onWash[$i]/wash[$i] = '
+                '${onWash.toStringAsFixed(2)}:1');
+        // 汽水色可直接做导航 / 进度数字 / 标签的文字与图标色。
+        for (final MapEntry<String, Color> bg in <String, Color>{
+          'surface': p.surface,
+          'surfaceRaised': p.surfaceRaised,
+        }.entries) {
+          final double ratio = _contrast(fizz.pop(i), bg.value);
+          expect(ratio, greaterThanOrEqualTo(4.5),
+              reason: '$tag pop[$i]/${bg.key} = '
+                  '${ratio.toStringAsFixed(2)}:1');
+        }
+      }
+    });
+  });
+
+  test('真正多彩：同一套主题至少有 3 个相隔较远的色相，四套主题配色组合互不相同', () {
+    double hueDistance(double a, double b) {
+      final double d = (a - b).abs() % 360;
+      return d > 180 ? 360 - d : d;
+    }
+
+    final Map<String, String> signatures = <String, String>{};
+    _forEachPalette((AppThemePreset preset, AppPalette p) {
+      final AppFizzTheme fizz = p.fizz!;
+      final String tag = '${preset.id}/${_mode(p)}';
+      final List<Color> multi = <Color>[
+        ...fizz.gradient,
+        ...fizz.pops,
+        ...fizz.washes,
+      ];
+      final List<HSVColor> hsv =
+          multi.map(HSVColor.fromColor).toList(growable: false);
+      // 主色 + 两个以上明显不同色相（相距 ≥ 35°）的对比色。
+      final double primaryHue = HSVColor.fromColor(p.primary).hue;
+      double bestA = 0;
+      double bestB = 0;
+      for (int i = 0; i < hsv.length; i++) {
+        for (int j = i + 1; j < hsv.length; j++) {
+          if (hsv[i].saturation < 0.35 || hsv[i].value < 0.25) {
+            continue;
+          }
+          if (hsv[j].saturation < 0.35 || hsv[j].value < 0.25) {
+            continue;
+          }
+          final double d = hueDistance(hsv[i].hue, hsv[j].hue);
+          if (d > bestA) {
+            bestA = d;
+          }
+          if (hueDistance(hsv[i].hue, primaryHue) > 35 &&
+              hueDistance(hsv[j].hue, primaryHue) > 35) {
+            if (d > bestB) {
+              bestB = d;
+            }
+          }
+        }
+      }
+      final int distinctFromPrimary = fizz.pops
+          .where((Color c) =>
+              hueDistance(HSVColor.fromColor(c).hue, primaryHue) >= 35)
+          .length;
+      expect(bestA, greaterThanOrEqualTo(80),
+          reason: '$tag 色相范围过窄（最大色相差 $bestA°），像同色系换皮');
+      expect(distinctFromPrimary, greaterThanOrEqualTo(2),
+          reason: '$tag 的 4 枚汽水色里至少 2 枚应与主色明显不同色相');
+      expect(bestB, greaterThanOrEqualTo(60), reason: '$tag 非主色之间也应形成对比色组合');
+      signatures['$tag/pops'] =
+          fizz.pops.map((Color c) => c.toARGB32()).join(',');
+      signatures['$tag/gradient'] =
+          fizz.gradient.map((Color c) => c.toARGB32()).join(',');
+      signatures['$tag/washes'] =
+          fizz.washes.map((Color c) => c.toARGB32()).join(',');
+    });
+    // 8 套色板的汽水色组合、渐变、浅色块底全部唯一，不是只换主色。
+    for (final String part in <String>['pops', 'gradient', 'washes']) {
+      final Set<String> values = signatures.entries
+          .where((MapEntry<String, String> e) => e.key.endsWith('/$part'))
+          .map((MapEntry<String, String> e) => e.value)
+          .toSet();
+      expect(values.length, 8, reason: '$part 在 8 套亮暗色板中应互不相同');
+    }
+  });
 }

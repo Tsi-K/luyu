@@ -39,7 +39,35 @@ class SectionHeader extends StatelessWidget {
                     child:
                         Text(kicker!.toUpperCase(), style: AppType.eyebrow(p)),
                   ),
-                Text(title, style: context.tt.headlineMedium),
+                if (p.fizz case final AppFizzTheme fizz)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: <Widget>[
+                      Container(
+                        width: 4,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(99),
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: <Color>[
+                              fizz.pop(0),
+                              fizz.pop(1),
+                              fizz.pop(2),
+                              fizz.pop(3),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpace.sm + 2),
+                      Expanded(
+                        child: Text(title, style: context.tt.headlineMedium),
+                      ),
+                    ],
+                  )
+                else
+                  Text(title, style: context.tt.headlineMedium),
                 if (subtitle != null) ...<Widget>[
                   const SizedBox(height: 2),
                   Text(subtitle!, style: context.tt.bodySmall),
