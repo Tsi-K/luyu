@@ -10,6 +10,7 @@ import 'package:lvyu/design/theme_presets.dart';
 import 'package:lvyu/design/tokens.dart';
 import 'package:lvyu/design/widgets/app_chrome.dart';
 import 'package:lvyu/features/profile/profile_page.dart';
+import 'package:lvyu/features/settings/settings_learning_page.dart';
 import 'package:lvyu/features/settings/settings_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -71,9 +72,13 @@ void main() {
     await tester.tap(find.byKey(const Key('profile.settingsAction')));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
+    // v0.9.15：外观与配色在「设置 → 学习与外观」子页里。
+    await tester.tap(find.byKey(const Key('settings.entry.learning')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsLearningPage), findsOneWidget);
 
     final Finder themeField = find.byKey(const Key('theme.preset.select'));
-    await _scrollTo(tester, themeField, page: SettingsPage);
+    await _scrollTo(tester, themeField, page: SettingsLearningPage);
     expect(find.text('配色主题'), findsOneWidget);
     // 8 套主题收在同一个下拉菜单里：收起时只显示当前主题，不把色卡铺成网格。
     expect(tester.widget<DropdownButton<String>>(themeField).value, 'santai');
@@ -114,10 +119,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final SettingsController settings =
-        AppScope.of(tester.element(find.byType(SettingsPage))).settings;
+        AppScope.of(tester.element(find.byType(SettingsLearningPage))).settings;
     expect(settings.themePreset, AppThemePresets.defaultId);
     expect(
-      Theme.of(tester.element(find.byType(SettingsPage)))
+      Theme.of(tester.element(find.byType(SettingsLearningPage)))
           .extension<AppPaletteTheme>()!
           .palette
           .canvas,
@@ -134,12 +139,13 @@ void main() {
     expect(find.text('火龙粉紫'), findsOneWidget, reason: '字段回显新主题');
     // 整个 MaterialApp 的主题跟随新预设：设置页自身立即换上火龙粉紫的粉底。
     final AppPalette themed =
-        Theme.of(tester.element(find.byType(SettingsPage)))
+        Theme.of(tester.element(find.byType(SettingsLearningPage)))
             .extension<AppPaletteTheme>()!
             .palette;
     expect(themed.primary, AppThemePresets.byId('naga').light.primary);
     expect(themed.canvas, AppThemePresets.byId('naga').light.canvas);
-    expect(find.byType(SettingsPage), findsOneWidget, reason: '切换主题不跳页');
+    expect(find.byType(SettingsLearningPage), findsOneWidget,
+        reason: '切换主题不跳页');
     expect(tester.takeException(), isNull);
 
     // 写盘仍落回原有的 lvyu.settings.v1，不新增键、不影响旧偏好。

@@ -230,8 +230,7 @@ void main() {
     await tester.tap(rateTile);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('speechRate.select')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('speechRate.select')));
-    await tester.pumpAndSettle();
+    // v0.9.15：语速三档直接平铺为分段控件，一点 0.8× 即选中并关闭面板。
     await tester.tap(
       find.byKey(const ValueKey<String>('speechRate.option.0.8')),
     );

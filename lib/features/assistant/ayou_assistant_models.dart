@@ -275,18 +275,31 @@ AyouFloatPalette ayouFloatPaletteById(String? id) {
 class AyouFloatStyleLimits {
   const AyouFloatStyleLimits._();
 
-  static const double minScale = 0.85;
-  static const double maxScale = 1.25;
+  /// v0.9.15 起默认放大到旧默认的 120%：默认 1.20，范围按旧范围
+  /// （0.85–1.25）整体等比放大 1.2 倍为 1.02–1.50，旧滑块的每一档
+  /// 都恰好对应新滑块的一档，默认值不顶到上限，最小值仍是可用的人形。
+  static const double minScale = 1.02;
+  static const double maxScale = 1.5;
   static const double minOpacity = 0.55;
   static const double maxOpacity = 1.0;
-  static const double defaultScale = 1.0;
+  static const double defaultScale = 1.2;
   static const double defaultOpacity = 1.0;
+
+  /// 旧版（存档 v1 / v2）的默认大小与等比放大系数。
+  static const double legacyDefaultScale = 1.0;
+  static const double legacyScaleFactor = 1.2;
 
   /// 默认保持安静清晰：保留强调色描边、中性外轮廓与名称牌，不画光环/光晕；
   /// 想要更醒目时由用户在设置里主动开启。
   static const bool defaultHighlight = false;
 
-  /// 助手存档当前版本：v2 起默认高亮关闭；旧版自动写入的 true 在升级时
-  /// 一次性迁移为 false，此后用户的显式开启仍会保存为 true。
-  static const int currentStoreVersion = 2;
+  /// 助手存档当前版本。
+  ///
+  /// - v2：默认高亮关闭；旧版自动写入的 true 在升级时一次性迁移为
+  ///   false，此后用户的显式开启仍会保存为 true（与当前版本号解耦）。
+  /// - v3：浮窗大小默认 1.2；v1 / v2 存档里的旧刻度值先乘以 1.2 再归一化
+  ///   到新范围，旧默认 1.0 → 1.2、旧最小 0.85 → 1.02、旧最大 1.25 → 1.50。
+  static const int currentStoreVersion = 3;
+  static const int highlightStoreVersion = 2;
+  static const int scaleStoreVersion = 3;
 }

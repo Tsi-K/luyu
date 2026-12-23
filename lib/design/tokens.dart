@@ -362,9 +362,10 @@ class AppLayout {
   /// 页面左右内边距——页头、列表、底栏、弹层统一用它。
   static const double pagePadding = AppSpace.page;
 
-  /// 阿游浮标最大缩放 1.25× 时，为窄屏页面底部保留的可滚动净空：
-  /// 92.5 + 底部间距 12 + 呼吸间隔 16，确保滚到末尾时页脚/末项不被盖住。
-  static const double assistantDockClearance = 121;
+  /// 阿游浮标最大缩放 1.5× 时，为窄屏页面底部保留的可滚动净空：
+  /// 74 × 1.5 = 111 + 底部间距 12 + 呼吸间隔 16，确保滚到末尾时
+  /// 页脚/末项不被放大的浮标盖住（v0.9.15 起默认 1.2× 时也足够）。
+  static const double assistantDockClearance = 139;
 }
 
 class AppRadius {
@@ -512,105 +513,110 @@ class AppType {
   }
 
   /// 完整字阶。字号比常见中文 App 大一档，正文行高 1.75。
-  static TextTheme textTheme(AppPalette p) {
+  ///
+  /// [compact] 为 true 时用于手机端（宽度 < 600）：把展示 / 标题 / 正文
+  /// 各收小约 8–12%、行高略收紧，解决「字大框大内容少」的不平衡；
+  /// 桌面宽屏保持原字阶不变。用户选择的字号倍率仍会在其上叠加。
+  static TextTheme textTheme(AppPalette p, {bool compact = false}) {
+    double s(double regular, double mobile) => compact ? mobile : regular;
     return TextTheme(
       displayLarge: _style(
-        size: 34,
+        size: s(34, 30),
         weight: FontWeight.w600,
         color: p.ink,
-        height: 1.24,
+        height: compact ? 1.2 : 1.24,
         letterSpacing: 0.4,
         fontFamily: displayFamily,
       ),
       displayMedium: _style(
-        size: 28,
+        size: s(28, 25),
         weight: FontWeight.w600,
         color: p.ink,
-        height: 1.28,
+        height: compact ? 1.24 : 1.28,
         letterSpacing: 0.4,
         fontFamily: displayFamily,
       ),
       displaySmall: _style(
-        size: 24,
+        size: s(24, 22),
         weight: FontWeight.w600,
         color: p.ink,
-        height: 1.32,
+        height: compact ? 1.28 : 1.32,
         letterSpacing: 0.3,
         fontFamily: displayFamily,
       ),
       headlineLarge: _style(
-        size: 22,
+        size: s(22, 20),
         weight: FontWeight.w600,
         color: p.ink,
-        height: 1.36,
+        height: compact ? 1.3 : 1.36,
       ),
       headlineMedium: _style(
-        size: 20,
+        size: s(20, 18),
         weight: FontWeight.w600,
         color: p.ink,
-        height: 1.4,
+        height: compact ? 1.32 : 1.4,
       ),
       headlineSmall: _style(
-        size: 18,
+        size: s(18, 16.5),
         weight: FontWeight.w600,
         color: p.ink,
-        height: 1.44,
+        height: compact ? 1.38 : 1.44,
       ),
       titleLarge: _style(
-        size: 17,
+        size: s(17, 16),
         weight: FontWeight.w600,
         color: p.ink,
-        height: 1.5,
+        height: compact ? 1.4 : 1.5,
       ),
       titleMedium: _style(
-        size: 16,
+        size: s(16, 15),
         weight: FontWeight.w600,
         color: p.ink,
-        height: 1.5,
+        height: compact ? 1.4 : 1.5,
       ),
       titleSmall: _style(
-        size: 14.5,
+        size: s(14.5, 14),
         weight: FontWeight.w600,
         color: p.ink,
-        height: 1.5,
+        height: compact ? 1.42 : 1.5,
       ),
       bodyLarge: _style(
-        size: 17,
+        size: s(17, 15.5),
         weight: FontWeight.w400,
         color: p.ink,
-        height: 1.78,
+        height: compact ? 1.62 : 1.78,
         letterSpacing: 0.3,
       ),
       bodyMedium: _style(
-        size: 15.5,
+        size: s(15.5, 14.5),
         weight: FontWeight.w400,
         color: p.inkSecondary,
-        height: 1.75,
+        height: compact ? 1.62 : 1.75,
         letterSpacing: 0.3,
       ),
       bodySmall: _style(
-        size: 13.5,
+        size: s(13.5, 12.5),
         weight: FontWeight.w400,
         color: p.inkMuted,
-        height: 1.66,
+        height: compact ? 1.56 : 1.66,
         letterSpacing: 0.25,
       ),
       labelLarge: _style(
-        size: 15,
+        size: s(15, 14),
         weight: FontWeight.w600,
         color: p.ink,
         height: 1.4,
         letterSpacing: 0.4,
       ),
       labelMedium: _style(
-        size: 13,
+        size: s(13, 12.5),
         weight: FontWeight.w500,
         color: p.inkSecondary,
         height: 1.4,
         letterSpacing: 0.6,
       ),
       labelSmall: _style(
-        size: 11.5,
+        size: s(11.5, 11),
         weight: FontWeight.w500,
         color: p.inkMuted,
         height: 1.4,

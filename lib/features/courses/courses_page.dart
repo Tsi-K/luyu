@@ -8,6 +8,7 @@ import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
 import '../../core/router.dart';
 import '../../core/tab_scroll_registry.dart';
+import '../../design/app_density.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
@@ -72,9 +73,12 @@ class _CoursesPageState extends State<CoursesPage> {
   Widget build(BuildContext context) {
     final ContentBundle bundle = ContentScope.of(context).bundle;
     final List<DialogueScene> recommended = _recommended(context, bundle);
+    final AppDensity density = AppDensity.of(context);
     final double textScale = MediaQuery.textScalerOf(context).scale(1);
-    final double recommendHeight = 224 + (textScale - 1).clamp(0.0, 1.0) * 128;
-    return Scaffold(
+    final double recommendHeight =
+        (density.compact ? 204 : 224) + (textScale - 1).clamp(0.0, 1.0) * 128;
+    return AppCompactScope(
+      child: Scaffold(
       backgroundColor: context.palette.canvas,
       body: SafeArea(
         bottom: false,
@@ -96,10 +100,10 @@ class _CoursesPageState extends State<CoursesPage> {
                     ListView(
                       key: const ValueKey<String>('courses.scroll'),
                       controller: _scrollController,
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpace.page,
+                      padding: EdgeInsets.fromLTRB(
+                        density.pagePadding,
                         AppSpace.xs,
-                        AppSpace.page,
+                        density.pagePadding,
                         AppLayout.assistantDockClearance,
                       ),
                       physics: const BouncingScrollPhysics(
@@ -120,7 +124,9 @@ class _CoursesPageState extends State<CoursesPage> {
                         )),
                         const SizedBox(height: AppSpace.xs),
                         LearningRoute(attachTourAnchor: embedded),
-                        const SizedBox(height: AppSpace.x2l),
+                        SizedBox(
+                          height: density.compact ? AppSpace.lg : AppSpace.x2l,
+                        ),
                         SectionHeader(
                           kicker: context.t('course.recommendKicker'),
                           title: context.t('course.recommendTitle'),
@@ -164,6 +170,7 @@ class _CoursesPageState extends State<CoursesPage> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

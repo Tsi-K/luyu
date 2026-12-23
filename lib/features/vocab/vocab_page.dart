@@ -7,6 +7,7 @@ import '../../core/app_scope.dart';
 import '../../content/content_models.dart';
 import '../../content/content_scope.dart';
 import '../../data/models.dart';
+import '../../design/app_density.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_card.dart';
@@ -303,7 +304,8 @@ class _VocabPageState extends State<VocabPage>
       );
     }
 
-    return Scaffold(
+    return AppCompactScope(
+      child: Scaffold(
       backgroundColor: p.canvas,
       body: SafeArea(
         child: Column(
@@ -348,6 +350,7 @@ class _VocabPageState extends State<VocabPage>
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -586,7 +589,7 @@ class _StudyBanner extends StatelessWidget {
               );
     return AppCard(
       key: const ValueKey<String>('vocab.studyBanner'),
-      padding: const EdgeInsets.all(AppSpace.lg),
+      padding: EdgeInsets.all(AppDensity.of(context).cardPaddingTight),
       tone: AppCardTone.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -607,7 +610,11 @@ class _StudyBanner extends StatelessWidget {
                   color: p.onPrimary,
                 ),
               ),
-              const SizedBox(width: AppSpace.md),
+              SizedBox(
+                width: AppDensity.of(context).compact
+                    ? AppSpace.sm
+                    : AppSpace.md,
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -648,7 +655,9 @@ class _StudyBanner extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpace.md),
+          SizedBox(
+            height: AppDensity.of(context).compact ? AppSpace.sm : AppSpace.md,
+          ),
           AppButton(
             key: ValueKey<String>(
               isEmpty ? 'vocab.emptyCollect' : 'vocab.studyStart',
@@ -903,32 +912,33 @@ class _VocabEmptyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final bool compact = AppDensity.isCompact(context);
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpace.page),
+        padding: EdgeInsets.all(compact ? AppSpace.lg : AppSpace.page),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Container(
-              width: 82,
-              height: 82,
+              width: compact ? 58 : 82,
+              height: compact ? 58 : 82,
               decoration: BoxDecoration(
                 color: p.primarySoft,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.style_rounded,
-                size: 38,
+                size: compact ? 28 : 38,
                 color: p.primary,
               ),
             ),
-            const SizedBox(height: AppSpace.xl),
+            SizedBox(height: compact ? AppSpace.md : AppSpace.xl),
             Text(
               title,
               textAlign: TextAlign.center,
               style: context.tt.headlineSmall,
             ),
-            const SizedBox(height: AppSpace.sm),
+            SizedBox(height: compact ? AppSpace.xs : AppSpace.sm),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 320),
               child: Text(
@@ -940,7 +950,7 @@ class _VocabEmptyView extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: AppSpace.xl),
+            SizedBox(height: compact ? AppSpace.md : AppSpace.xl),
             AppButton(
               key: actionKey,
               label: actionLabel,
@@ -1069,10 +1079,11 @@ class _FrontFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final bool compact = AppDensity.isCompact(context);
     return AppCard(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpace.xl,
-        vertical: AppSpace.x5l,
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? AppSpace.lg : AppSpace.xl,
+        vertical: compact ? 28 : AppSpace.x5l,
       ),
       elevated: true,
       child: SizedBox(
@@ -1084,17 +1095,17 @@ class _FrontFace extends StatelessWidget {
               dense: true,
               icon: Icons.translate_rounded,
             ),
-            const SizedBox(height: AppSpace.xl),
+            SizedBox(height: compact ? AppSpace.md : AppSpace.xl),
             Text(
               vocab.zh,
               textAlign: TextAlign.center,
               style: context.tt.displaySmall?.copyWith(
-                fontSize: 46,
+                fontSize: compact ? 36 : 46,
                 height: 1.35,
                 letterSpacing: 2,
               ),
             ),
-            const SizedBox(height: AppSpace.sm),
+            SizedBox(height: compact ? 4 : AppSpace.sm),
             Text(
               vocab.pinyin,
               textAlign: TextAlign.center,
@@ -1119,13 +1130,14 @@ class _BackFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final bool compact = AppDensity.isCompact(context);
     final AppLanguage lang = context.language;
     final bool hasExample = vocab.exampleZh.trim().isNotEmpty;
     final String exampleTranslation = vocab.example(lang);
     final bool showTranslation =
         hasExample && exampleTranslation != vocab.exampleZh;
     return AppCard(
-      padding: const EdgeInsets.all(AppSpace.xl),
+      padding: EdgeInsets.all(compact ? AppSpace.lg : AppSpace.xl),
       elevated: true,
       tone: AppCardTone.muted,
       child: SizedBox(
@@ -1152,14 +1164,14 @@ class _BackFace extends StatelessWidget {
                   Icon(Icons.bookmark_rounded, size: 18, color: p.primary),
               ],
             ),
-            const SizedBox(height: AppSpace.md),
+            SizedBox(height: compact ? AppSpace.sm : AppSpace.md),
             Text(
               vocab.meaning(lang),
               style: context.tt.titleMedium?.copyWith(height: 1.6),
             ),
-            const SizedBox(height: AppSpace.lg),
+            SizedBox(height: compact ? AppSpace.md : AppSpace.lg),
             Container(height: AppStroke.hair, color: p.line),
-            const SizedBox(height: AppSpace.lg),
+            SizedBox(height: compact ? AppSpace.md : AppSpace.lg),
             Text(
               context.t('vocab.example').toUpperCase(),
               style: context.tt.labelSmall?.copyWith(
@@ -1167,12 +1179,14 @@ class _BackFace extends StatelessWidget {
                 letterSpacing: 1.2,
               ),
             ),
-            const SizedBox(height: AppSpace.sm),
+            SizedBox(height: compact ? 6 : AppSpace.sm),
             if (hasExample) ...<Widget>[
               Text(
                 vocab.exampleZh,
-                style:
-                    context.tt.bodyLarge?.copyWith(height: 1.8, fontSize: 17),
+                style: context.tt.bodyLarge?.copyWith(
+                  height: compact ? 1.62 : 1.8,
+                  fontSize: compact ? 15.5 : 17,
+                ),
               ),
               if (showTranslation) ...<Widget>[
                 const SizedBox(height: 6),
@@ -1348,7 +1362,8 @@ class _VocabPickerSheetState extends State<_VocabPickerSheet> {
     final LearningController learning = context.learning;
     final List<Vocab> list = _filtered(context);
 
-    return Padding(
+    return AppCompactScope(
+      child: Padding(
       padding:
           EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Material(
@@ -1535,6 +1550,7 @@ class _VocabPickerSheetState extends State<_VocabPickerSheet> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

@@ -1,23 +1,24 @@
-# 旅语 Lvyu v0.9.14 · 当前真实界面截图
+# 旅语 Lvyu v0.9.15 · 当前移动端真实界面截图
 
-本目录的 **18 张 `v0914-*.png`** 对应 **v0.9.14+50**。其中 11 张是最终 Web 构建在 Chromium 的实拍（桌面 1280×800、手机 390×844 与 360×640）；头像裁切 3 张来自 Flutter 组件测试渲染器（390 宽真实组件，取消／缩放／确认保存全流程），阿游 4 张是由运行时同一个 `CustomPainter`／浮标组件直接渲染的画册与预览。不是设计稿或旧版本截图；v0.9.13 及更早截图已移除。
+本目录的 **18 张 `v0915-*.png`** 全部是 **v0.9.15+51 最终 Web 构建**在 **真实 Chrome headless 手机视口、DPR 2** 下的实拍：390×844（780×1688 px）、360×640（720×1280 px）、320×640（640×1280 px）。不是设计稿、旧版本或模拟合成。v0.9.14 旧截图已移除。它们验证布局、密度、换行与溢出，**不能替代 Android 真机**的系统字体、软键盘、触控手感与不同 DPI；本机没有 Android 模拟器/真机的实时渲染。
 
 | 看什么 | 当前截图 |
 | --- | --- |
-| 自适应顶栏 · 桌面与 Android | [`v0914-profile-mango-desktop.png`](v0914-profile-mango-desktop.png)（芒果汽水浅色，四枚小邮票＋分隔线＋齿轮全部显示，左下角为新人形阿游）、[`v0914-profile-classic-desktop.png`](v0914-profile-classic-desktop.png)（手帖经典深色）、[`v0914-profile-mango-mobile390.png`](v0914-profile-mango-mobile390.png)（390×844：外观／语言／学习目标／更新＋齿轮全部放下，没有提前收进更多）、[`v0914-profile-mobile360.png`](v0914-profile-mobile360.png)（360×640 同样全显示） |
-| 首页 · 阿游提醒与「开始学词」入口 | [`v0914-home-mango-ayou.png`](v0914-home-mango-ayou.png)（芒果汽水：左下全身人形阿游＋今日任务气泡，右下新增「生词学习 · 开始学词」主色入口）、[`v0914-home-classic-dark-ayou.png`](v0914-home-classic-dark-ayou.png)（手帖经典深色，同布局） |
-| 下拉式选择器 · 实际 Web | [`v0914-appearance-sheet.png`](v0914-appearance-sheet.png)（外观面板收起：明暗模式与主题配色各只显示当前值，不再铺三枚 chip 与八张色卡）、[`v0914-appearance-theme-dropdown.png`](v0914-appearance-theme-dropdown.png)（展开八套主题菜单）、[`v0914-settings-dropdowns.png`](v0914-settings-dropdowns.png)（设置页语言／明暗／主题／字号均为下拉字段） |
-| 阿游的衣橱 · 实际 Web | [`v0914-wardrobe.png`](v0914-wardrobe.png)（设置页「阿游的衣橱」：海岛向导、蜡染诗人、茶室伙伴、雨林探索者四张立绘卡，当前海岛向导）、[`v0914-wardrobe-switched.png`](v0914-wardrobe-switched.png)（点选蜡染诗人后：卡片选中、当前造型文案更新，左下全局浮标同步变成靛蓝衬衫与圆眼镜） |
-| 头像裁切 · 真实组件渲染 | [`v0914-avatar-crop-dialog.png`](v0914-avatar-crop-dialog.png)（选图后先进入裁切：拖拽工作区、圆形取景与压暗遮罩、右上缩略预览、1×–4× 滑杆、重置／取消／确认）、[`v0914-avatar-crop-zoomed.png`](v0914-avatar-crop-zoomed.png)（放大并拖动后预览随之更新）、[`v0914-profile-custom-avatar.png`](v0914-profile-custom-avatar.png)（确认后才裁成 256px JPEG 并显示新头像） |
-| 阿游人形角色 · 四套造型 | [`v0914-ayou-looks.png`](v0914-ayou-looks.png)（海岛向导、蜡染诗人、茶室伙伴、雨林探索者全身立绘；无圆形底框） |
-| 阿游 · 八种动作表情 | [`v0914-ayou-poses.png`](v0914-ayou-poses.png)（待机、问候、讲解、开心、倾听、思考、提醒、困倦；手势、头身与表情不同） |
-| 阿游 · 时段与久学提醒 | [`v0914-ayou-time-reminders.png`](v0914-ayou-time-reminders.png)（早晨、午间、午后、傍晚、夜间、连续学习 45 分钟；人物挂饰与三语文案同步）、[`v0914-ayou-badge-preview.png`](v0914-ayou-badge-preview.png)（真实浮标 2× 预览：透明底全身角色＋脚边名称牌） |
+| 手机紧凑密度 · 五个一级页（390×844） | [`v0915-home-390.png`](v0915-home-390.png)（首页：完整今日卡、主线标题与首张主线卡已进入首屏；阿游默认 120%）、[`v0915-courses-390.png`](v0915-courses-390.png)（完整四步路线＋推荐情景课首排封面）、[`v0915-academy-390.png`](v0915-academy-390.png)（三条每日任务＋状态条＋图卡开头）、[`v0915-progress-390.png`](v0915-progress-390.png)（口语五行与近七日标题进入首屏）、[`v0915-profile-390.png`](v0915-profile-390.png)（身份卡更紧凑，四条学习偏好首屏可见） |
+| 生词学习空态（390） | [`v0915-vocab-study-390.png`](v0915-vocab-study-390.png)（空态插画 132→84、留白收紧，页面不再被大框占满） |
+| 我的顶部快捷 · 自适应分段/下拉（390） | [`v0915-appearance-sheet-390.png`](v0915-appearance-sheet-390.png)（外观面板：明暗 3 项平铺分段，8 套主题仍为下拉，字号与字体保持轻量入口；面板跟随当前主题实时重绘） |
+| 设置首页 · 四个紧凑分组（390） | [`v0915-settings-home-390.png`](v0915-settings-home-390.png)（一张卡四行：学习与外观、阿游、语音与模型、数据与关于；各带当前摘要，首屏完整可见。模型列表、滑杆、衣橱、重置等重型面板不再堆在此处） |
+| 学习与外观子页（390） | [`v0915-settings-learning-390.png`](v0915-settings-learning-390.png)（语言 3 项／明暗 3 项为紧凑自适应分段，不截断；8 套主题保留下拉） |
+| 阿游子页 · 默认 120%（390） | [`v0915-settings-ayou-390.png`](v0915-settings-ayou-390.png)（预览显示 120%・100%・高亮关；大小滑杆 102%–150%，八档；5 个强调色一行色板，衣橱在下方两列） |
+| 语音与模型子页（390） | [`v0915-settings-voice-390.png`](v0915-settings-voice-390.png)（示范音语速为 3 档分段；语音识别/ASR 与阿游 AI 模型保留带体积与下载状态的卡片列表，不硬塞进下拉） |
+| 数据与关于子页（390） | [`v0915-settings-data-390.png`](v0915-settings-data-390.png)（录音、学习记录、版本许可与键盘提示集中在此；版本显示 0.9.15） |
+| 360×640 小屏验收 | [`v0915-home-360.png`](v0915-home-360.png)、[`v0915-profile-360.png`](v0915-profile-360.png)（四枚顶栏邮票＋齿轮仍全部显示，卡片更紧凑；无溢出） |
+| 320×640 极窄验收 | [`v0915-home-320.png`](v0915-home-320.png)、[`v0915-profile-320.png`](v0915-profile-320.png)、[`v0915-settings-home-320.png`](v0915-settings-home-320.png)（四行分组仍完整）、[`v0915-settings-ayou-320.png`](v0915-settings-ayou-320.png)（预览、滑杆与色板单列/换行不溢出） |
 
-补充证据范围：
+补充证据与边界：
 
-- **头像裁切**：`test/features/profile/avatar_crop_test.dart` 6 条覆盖归一化数学、红左蓝右像素裁切、拖拽／缩放／重置／取消／确认持久化、320 马来文特大字号。Web 浏览器自动选择本机文件不是静默可做的操作，因此这三张采用真实组件测试渲染；文件选择、EXIF 与编码逻辑均有单元／组件测试。
-- **生词本**：静态截图不含用户学习记录，故未伪造学习页、复习轮次或完成页画面；`test/features/vocab/vocab_flow_test.dart` 11 条＋`vocab_state_machine_test.dart` 6 条覆盖未收藏「认识了」不收录、显式收藏、待学／到期／已掌握队列、旧存档迁移、首页／我的／生词页入口、空库先收词、自评、翻面与再学一轮。首页右下真实可见新入口。
-- **更新下载回退**：没有界面改版截图；`android_update_config`、`app_update_controller`、`background_update_manager`、`update_checker` 等恢复 v0.9.11 基线，回归见发布说明。
-- **顶栏与下拉**：`profile_top_bar_adaptive_test.dart` 4 条覆盖 900/320/360/390、姓名 2/6/8/12 字、标准／特大字号、不遮姓名；`app_select_test.dart` 2 条覆盖键盘、读屏、减弱动效；字体／字号／主题／语言／每日目标／岗位回归已适配展开再选。
-- **阿游**：`ayou_character_v0914_test.dart` 18 条覆盖时段边界、久学 45 分钟、外部提醒注入、状态优先级、四造型持久化与旧存档回退、有限动作与减弱动效、浮标无圆框、衣橱选择实时生效、面板头像／欢迎区便笺与三语窄屏。四张画册由 `AyouCharacter`／`AyouFloatBadge` 同一 painter 渲染。
-- 当前真实 Web 实拍均为中文界面、全新预览档案「阿明」；四造型切换在真实 Mango 构建中确认左下浮标即时变为蜡染诗人。
+- **阿游默认 120%**：`ayou_dock_layout_test`、`ayou_float_appearance_test`、`ayou_global_assistant_test` 验证默认 scale=1.2、最小1.02/最大1.50、旧 v1/v2 存档×1.2、v3 幂等、150% 预览不裁切、底部安全留空 139 与气泡锚点。390 截图中左下浮标已明显大于 v0.9.14（原始 before/after 全图在 `build/shots/`，不随源码归档）；作为全局可拖动浮标，它仍可能暂时盖住滚动内容局部，但不会压底部导航。
+- **控件分工**：`test/design/app_select_test.dart` 用当前语言/字体/字号实测一行是否放得下，验证能放就分段、放不下自动换行、不截断、不隐藏、键盘与语义；`theme_preset_picker_test`、`text_scale_picker_test`、`font_picker_test` 分别验证“少的平铺”与“主题多所以下拉”；设置子页里的模型卡片保留原状态/下载按钮。
+- **设置分组**：`test/features/settings_ia_test.dart` 3 条验证四入口与 `settings.page.*`、中文/英文/马来文入口、逐级返回，以及 320×640＋马来文＋1.25 倍字号逐页滚动无溢出；导航、主题入口、快捷工具、字号字体、个性化等既有测试已适配新 IA。
+- **移动端紧凑密度**：`app_density.dart` 只在宽度 <600 生效；`layout_test` 1280/1920 的桌面边界断言保持通过；390/360/320 组件截图验证所有页面无 RenderFlex 溢出。`build/shots/before/` 是同一 Chrome 方法采集的 v0.9.14 基线，`after/` 是本版；因截图展示的是源码验收过程，`build/` 不进发行归档。
+- 截图为中文界面、全新预览档案「阿明」，不含真实学习记录；用户选择的字号倍率（0.9 / 1.0 / 1.12 / 1.25）继续叠加在紧凑字阶之上。

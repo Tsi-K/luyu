@@ -1,24 +1,33 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lvyu/app.dart';
 import 'package:lvyu/content/content_repository.dart';
 import 'package:lvyu/core/app_scope.dart';
 import 'package:lvyu/design/widgets/app_chrome.dart';
 import 'package:lvyu/design/widgets/app_side_rail.dart';
+import 'package:lvyu/design/widgets/app_segmented_select.dart';
 import 'package:lvyu/design/widgets/font_picker.dart';
+import 'package:lvyu/design/widgets/language_select.dart';
 import 'package:lvyu/design/widgets/text_scale_picker.dart';
 import 'package:lvyu/features/profile/profile_page.dart';
+import 'package:lvyu/features/settings/ayou_appearance_panel.dart';
+import 'package:lvyu/features/settings/ayou_model_panel.dart';
+import 'package:lvyu/features/settings/settings_data_page.dart';
+import 'package:lvyu/features/settings/settings_learning_page.dart';
 import 'package:lvyu/features/settings/settings_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// 设置导航与字号/字体偏好（v0.6.4 起，v0.8.2 合并字号与字体）：
+/// 设置导航与字号/字体偏好（v0.6.4 起；v0.9.15 信息架构重整）：
 ///   - 「我的」偏好设置卡片不再重复「设置」入口，改为「字号与字体」快捷面板；
-///     右上角齿轮仍是进入设置页的入口。
-///   - 字号与字体面板与设置页共用同一套控件和持久化偏好，点选即时生效；
-///   - 设置页只保留左上角返回，底部不再有「返回“我的”」。
-///   - 手机与桌面宽屏走同一组交互，且不出现布局异常。
+///     右上角齿轮进入设置首页。
+///   - 设置首页只保留四个紧凑分组入口与摘要（学习与外观 / 阿游 / 语音与模型 /
+///     数据与关于），重型面板全部移到各自专属子页。
+///   - 每个子页左上角返回设置首页，设置首页返回「我的」；底部不再有「返回“我的”」。
+///   - 字号 / 字体共用分段控件，面板点选即时生效，并与设置子页同步；
+///     手机与桌面宽屏走同一组交互，且不出现布局异常。
 const String _accountJson = '{"name":"阿明","city":"吉隆坡","level":"A1",'
     '"createdAt":"2026-01-01T00:00:00.000"}';
 
@@ -56,10 +65,11 @@ Future<void> _scrollTo(
   WidgetTester tester,
   Finder target, {
   required Type page,
+  double delta = 220,
 }) async {
   await tester.scrollUntilVisible(
     target,
-    260,
+    delta,
     scrollable: find
         .descendant(of: find.byType(page), matching: find.byType(Scrollable))
         .first,
@@ -71,28 +81,24 @@ SettingsController _settingsOf(WidgetTester tester) {
   return AppScope.of(tester.element(find.byType(ProfilePage))).settings;
 }
 
-/// 取某个节点实际继承到的文字缩放倍率（由全局 MediaQuery 的 textScaler 决定）。
 double _effectiveScale(WidgetTester tester, Key key) {
   final TextScaler scaler =
       MediaQuery.textScalerOf(tester.element(find.byKey(key)));
   return scaler.scale(100) / 100;
 }
 
-DropdownButton<double> _textScaleField(WidgetTester tester) {
-  return tester.widget<DropdownButton<double>>(
-    find.byKey(const Key('textScale.select')),
-  );
+double _scaleValue(WidgetTester tester) {
+  return tester
+      .widget<AppSegmentedSelect<double>>(
+        find.byKey(const Key('textScale.select')),
+      )
+      .value;
 }
 
-/// 打开字号下拉并选中某一档（下拉收起时选项不在树里）。
 Future<void> _pickTextScale(WidgetTester tester, String name) async {
-  final Finder field = find.byKey(const Key('textScale.select'));
-  await tester.ensureVisible(field);
-  await tester.pumpAndSettle();
-  await tester.tap(field);
-  await tester.pumpAndSettle();
   final Finder option = find.byKey(Key('textScale.option.$name'));
-  expect(option, findsOneWidget);
+  await tester.ensureVisible(option);
+  await tester.pumpAndSettle();
   await tester.tap(option);
   await tester.pumpAndSettle();
 }
@@ -102,7 +108,7 @@ Finder _inTile(Key tile, String text) {
 }
 
 void main() {
-  testWidgets('手机端：偏好卡片不再有设置入口，齿轮进入设置后仅顶栏可返回', (
+  testWidgets('手机端：齿轮进入紧凑的设置首页（只留分组摘要），重型面板在专属子页，逐级返回', (
     WidgetTester tester,
   ) async {
     await _pumpApp(tester, const Size(414, 896));
@@ -111,17 +117,14 @@ void main() {
     final Finder gear = find.byKey(const Key('profile.settingsAction'));
     final Finder textSizeTile = find.byKey(const Key('profile.textSizeTile'));
     expect(gear, findsOneWidget);
-    // 关于卡里早已不是唯一的「重置」入口，这里也不应出现那条旧文案。
     expect(find.textContaining('重置学习记录 →'), findsNothing);
 
-    await _scrollTo(tester, textSizeTile, page: ProfilePage);
+    await _scrollTo(tester, textSizeTile, page: ProfilePage, delta: 240);
     expect(textSizeTile, findsOneWidget);
     expect(_inTile(const Key('profile.textSizeTile'), '字号与字体'), findsOneWidget);
     expect(_inTile(const Key('profile.textSizeTile'), '标准 · 系统默认'),
         findsOneWidget);
-    // 原「设置」入口已从偏好设置卡片移除；进入设置只走右上角齿轮。
     expect(find.byKey(const Key('profile.settingsTile')), findsNothing);
-    expect(find.text('语言、外观、字号、语音与学习数据'), findsNothing);
 
     await tester.tap(gear);
     await tester.pumpAndSettle();
@@ -135,19 +138,40 @@ void main() {
       reason: '设置页顶栏应明确显示「设置」，而不是只显示「我的」',
     );
 
-    // 滚到页面最底：重置按钮仍在，旧的底部「返回“我的”」按钮已经移除。
+    // 设置首页：四个紧凑分组入口都在，且全部能在首屏（不滚动）看到。
+    for (final String entry in <String>['learning', 'ayou', 'voice', 'data']) {
+      final Finder row = find.byKey(Key('settings.entry.$entry'));
+      expect(row, findsOneWidget, reason: '设置首页缺少分组入口 $entry');
+      expect(tester.getRect(row).bottom, lessThanOrEqualTo(896),
+          reason: '$entry 入口应在设置首页首屏可见');
+    }
+    // 重型面板不再堆在首页。
+    expect(find.byType(AyouAppearanceSettingsPanel), findsNothing);
+    expect(find.byType(AyouModelSettingsPanel), findsNothing);
+    expect(find.byType(LanguageSelect), findsNothing);
+    expect(find.byType(TextScalePicker), findsNothing);
+    expect(find.byType(FontPicker), findsNothing);
+    expect(find.byKey(const Key('settings.resetAction')), findsNothing,
+        reason: '重置学习记录已移到「数据与关于」子页');
+
+    // 进入「数据与关于」：重置按钮在子页底部，仍只有顶栏返回箭头。
+    await tester.tap(find.byKey(const Key('settings.entry.data')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsDataPage), findsOneWidget);
+    expect(find.byKey(const Key('settings.page.data')), findsOneWidget);
     final Finder reset = find.byKey(const Key('settings.resetAction'));
-    await _scrollTo(tester, reset, page: SettingsPage);
+    await _scrollTo(tester, reset, page: SettingsDataPage, delta: 200);
     expect(reset, findsOneWidget);
     expect(find.byKey(const Key('settings.backToProfile')), findsNothing);
     expect(find.text('返回“我的”'), findsNothing);
-    expect(
-      find.byIcon(Icons.arrow_back_rounded),
-      findsOneWidget,
-      reason: '设置页只保留左上角一个返回图标',
-    );
+    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget,
+        reason: '当前子页只保留左上角一个返回图标');
 
-    // 顶栏不随列表滚动，从底部也能直接点左上角回到「我的」。
+    // 子页返回 → 设置首页；再返回 → 我的。
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsDataPage), findsNothing);
+    expect(find.byType(SettingsPage), findsOneWidget);
     await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsNothing);
@@ -156,73 +180,65 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('手机端：字号与字体合并面板即时生效、完成回显，并与设置页同步', (
+  testWidgets('手机端：字号与字体分段面板一点即改、完成回显，并与「设置 → 学习与外观」子页同步', (
     WidgetTester tester,
   ) async {
     await _pumpApp(tester, const Size(414, 896));
     await _openProfile(tester, wide: false);
     final SettingsController settings = _settingsOf(tester);
     final Finder textSizeTile = find.byKey(const Key('profile.textSizeTile'));
-    await _scrollTo(tester, textSizeTile, page: ProfilePage);
+    await _scrollTo(tester, textSizeTile, page: ProfilePage, delta: 240);
     expect(settings.textScale, AppTextScales.standard);
 
     await tester.tap(textSizeTile);
     await tester.pumpAndSettle();
     expect(find.byType(TextScalePicker), findsOneWidget);
     expect(find.byType(FontPicker), findsOneWidget);
-    expect(find.text('字号与字体'), findsWidgets, reason: '列表项与面板标题均可出现');
-    expect(find.text('正文字号'), findsOneWidget, reason: '面板内的字号分组标题');
-    expect(find.byType(ChoiceChip), findsNothing,
-        reason: '字号与字体都不再铺成 ChoiceChip');
-    final Finder scaleField = find.byKey(const Key('textScale.select'));
-    final Finder fontField = find.byKey(const Key('font.select.zh'));
-    expect(scaleField, findsOneWidget);
-    expect(fontField, findsOneWidget);
-    expect(
-      find.descendant(of: scaleField, matching: find.text('标准')),
-      findsOneWidget,
-      reason: '下拉收起时字段只回显当前档位',
-    );
-    expect(
-      find.descendant(of: fontField, matching: find.text('系统默认')),
-      findsOneWidget,
-    );
+    expect(find.text('字号与字体'), findsWidgets);
+    expect(find.text('正文字号'), findsOneWidget);
+    expect(find.byType(ChoiceChip), findsNothing);
+    final Finder scaleGroup = find.byKey(const Key('textScale.select'));
+    final Finder fontGroup = find.byKey(const Key('font.select.zh'));
+    expect(scaleGroup, findsOneWidget);
+    expect(fontGroup, findsOneWidget);
+    // 四档字号与中文三款字体都直接可见，不再藏进下拉。
     for (final String name in <String>[
       'small',
       'standard',
       'large',
       'xlarge'
     ]) {
-      expect(find.byKey(Key('textScale.option.$name')), findsNothing,
-          reason: '字号选项 $name 收在下拉菜单里');
+      expect(find.byKey(Key('textScale.option.$name')), findsOneWidget,
+          reason: '字号选项 $name 直接可见');
     }
-    expect(find.byKey(const Key('font.option.zh.noto-serif-sc')), findsNothing,
-        reason: '字体选项收在下拉菜单里');
-    expect(_textScaleField(tester).value, AppTextScales.standard);
-    expect(
-      tester.widget<DropdownButton<String>>(fontField).value,
-      'system',
-    );
+    expect(find.byKey(const Key('font.option.zh.noto-serif-sc')), findsOneWidget,
+        reason: '字体选项直接可见');
+    expect(_scaleValue(tester), AppTextScales.standard);
+    bool optionSelected(Key key) => tester
+        .getSemantics(find.byKey(key))
+        .getSemanticsData()
+        .hasFlag(SemanticsFlag.isSelected);
+    expect(optionSelected(const Key('textScale.option.standard')), isTrue);
     expect(
       _effectiveScale(tester, const Key('textScale.previewBox')),
       closeTo(AppTextScales.standard, 0.001),
     );
 
-    // 第一档：大。展开下拉选中即写入偏好，示意文字随全局字号一起放大。
+    // 一点「大」：即写入偏好，示意文字随全局字号一起放大。
     await _pickTextScale(tester, 'large');
     expect(settings.textScale, AppTextScales.large);
-    expect(_textScaleField(tester).value, AppTextScales.large);
-    expect(find.byKey(const Key('textScale.option.large')), findsNothing,
-        reason: '选中后菜单收起');
+    expect(_scaleValue(tester), AppTextScales.large);
+    expect(optionSelected(const Key('textScale.option.large')), isTrue);
+    expect(optionSelected(const Key('textScale.option.standard')), isFalse);
     expect(
       _effectiveScale(tester, const Key('textScale.previewBox')),
       closeTo(AppTextScales.large, 0.001),
     );
 
-    // 第二档：特大。仍在同一个面板里，可继续切换。
+    // 再一点「特大」：仍在同一个面板里，可继续切换。
     await _pickTextScale(tester, 'xlarge');
     expect(settings.textScale, AppTextScales.xlarge);
-    expect(_textScaleField(tester).value, AppTextScales.xlarge);
+    expect(_scaleValue(tester), AppTextScales.xlarge);
     expect(
       _effectiveScale(tester, const Key('textScale.previewBox')),
       closeTo(AppTextScales.xlarge, 0.001),
@@ -236,27 +252,29 @@ void main() {
     expect(find.byType(SettingsPage), findsNothing);
     expect(_inTile(const Key('profile.textSizeTile'), '特大 · 系统默认'),
         findsOneWidget);
-    expect(
-        _inTile(const Key('profile.textSizeTile'), '标准 · 系统默认'), findsNothing);
+    expect(_inTile(const Key('profile.textSizeTile'), '标准 · 系统默认'),
+        findsNothing);
     expect(find.byKey(const Key('profile.settingsAction')), findsOneWidget);
 
-    // 齿轮进入设置页：阅读区的同一个控件已选中「特大」。
+    // 齿轮 → 设置首页 → 「学习与外观」子页：同一个分段控件已选中「特大」。
     await tester.tap(find.byKey(const Key('profile.settingsAction')));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
-    final Finder settingsScaleField = find.byKey(const Key('textScale.select'));
-    await _scrollTo(tester, settingsScaleField, page: SettingsPage);
+    await tester.tap(find.byKey(const Key('settings.entry.learning')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsLearningPage), findsOneWidget);
+    expect(find.byKey(const Key('settings.page.learning')), findsOneWidget);
+    final Finder settingsScale = find.byKey(const Key('textScale.select'));
+    await _scrollTo(tester, settingsScale,
+        page: SettingsLearningPage, delta: 180);
     expect(find.byType(TextScalePicker), findsOneWidget);
-    expect(_textScaleField(tester).value, AppTextScales.xlarge);
-    expect(
-      find.descendant(of: settingsScaleField, matching: find.text('特大')),
-      findsOneWidget,
-    );
+    expect(_scaleValue(tester), AppTextScales.xlarge);
+    expect(_inTile(const Key('textScale.option.xlarge'), '特大'), findsOneWidget);
     expect(settings.textScale, AppTextScales.xlarge);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('桌面端宽屏：偏好卡片改字号与字体快捷设置，设置页仅左上角返回', (
+  testWidgets('桌面端宽屏：偏好卡片改字号与字体快捷设置，设置首页与子页逐级返回', (
     WidgetTester tester,
   ) async {
     await _pumpApp(tester, const Size(1280, 800));
@@ -266,7 +284,7 @@ void main() {
     final Finder textSizeTile = find.byKey(const Key('profile.textSizeTile'));
     expect(gear, findsOneWidget);
 
-    await _scrollTo(tester, textSizeTile, page: ProfilePage);
+    await _scrollTo(tester, textSizeTile, page: ProfilePage, delta: 260);
     expect(textSizeTile, findsOneWidget);
     expect(_inTile(const Key('profile.textSizeTile'), '字号与字体'), findsOneWidget);
     expect(_inTile(const Key('profile.textSizeTile'), '标准 · 系统默认'),
@@ -296,17 +314,32 @@ void main() {
     await tester.tap(gear);
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
-    final Finder settingsScaleField = find.byKey(const Key('textScale.select'));
-    await _scrollTo(tester, settingsScaleField, page: SettingsPage);
-    expect(_textScaleField(tester).value, AppTextScales.large);
+    await tester.tap(find.byKey(const Key('settings.entry.learning')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsLearningPage), findsOneWidget);
+    final Finder settingsScale = find.byKey(const Key('textScale.select'));
+    await _scrollTo(tester, settingsScale,
+        page: SettingsLearningPage, delta: 200);
+    expect(_scaleValue(tester), AppTextScales.large);
 
+    // 返回设置首页，再进「数据与关于」检查重置入口与返回链。
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsOneWidget);
+    await tester.tap(find.byKey(const Key('settings.entry.data')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsDataPage), findsOneWidget);
     final Finder reset = find.byKey(const Key('settings.resetAction'));
-    await _scrollTo(tester, reset, page: SettingsPage);
+    await _scrollTo(tester, reset, page: SettingsDataPage, delta: 220);
     expect(reset, findsOneWidget);
     expect(find.byKey(const Key('settings.backToProfile')), findsNothing);
     expect(find.text('返回“我的”'), findsNothing);
     expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
 
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsDataPage), findsNothing);
+    expect(find.byType(SettingsPage), findsOneWidget);
     await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsNothing);

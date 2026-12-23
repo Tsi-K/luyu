@@ -10,6 +10,7 @@ import 'package:lvyu/design/tokens.dart';
 import 'package:lvyu/design/widgets/app_side_rail.dart';
 import 'package:lvyu/design/widgets/keyboard_focus_region.dart';
 import 'package:lvyu/features/profile/profile_page.dart';
+import 'package:lvyu/features/settings/settings_data_page.dart';
 import 'package:lvyu/features/settings/settings_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -130,13 +131,17 @@ void main() {
     await tester.tap(find.byKey(const Key('profile.settingsAction')));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
+    // v0.9.15：键盘提示移到「数据与关于」子页底部，不在设置首页堆叠。
+    await tester.tap(find.byKey(const Key('settings.entry.data')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsDataPage), findsOneWidget);
     final Finder hint = find.byKey(const Key('settings.keyboardHint'));
     await tester.scrollUntilVisible(
       hint,
       300,
       scrollable: find
           .descendant(
-            of: find.byType(SettingsPage),
+            of: find.byType(SettingsDataPage),
             matching: find.byType(Scrollable),
           )
           .first,

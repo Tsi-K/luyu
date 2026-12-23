@@ -72,7 +72,7 @@ pwsh -File tools/verify_windows_bundle.ps1
 ### Android 签名与版本校验（0.8.1 起）
 
 - `build-android` 在 `flutter build apk --release` 后运行 `tools/verify_android_signing.sh`，用 `apksigner` 校验唯一的发布证书指纹为 `8be4ff52e377a5c65c490b729b0e87648b3d9b284706c03d3400b9cc96b1ba7f`；误用 debug 证书或别的证书会直接阻断发布。证书可读 subject 仍保留历史名称 `CN=Luyu App, O=Luyu`，指纹校验和新的 `my.lvyu.lvyu` 安装身份不受该显示名称影响。
-- 应用内更新器只接受更高 `versionCode`、相同包名 `my.lvyu.lvyu`、相同签名证书，以及 `versionName` 与 Release 版本逐字相等的 APK；因此每次发版必须递增 `pubspec.yaml` 的构建号（v0.9.14 为 `0.9.14+50`），并保持 `android/app/lvyu-release.p12` 不变。v0.9.9 更换 applicationId 后旧包不能在应用内覆盖安装，旧沙箱数据也不会自动迁入；保留旧应用与人工迁移边界见发布说明。
+- 应用内更新器只接受更高 `versionCode`、相同包名 `my.lvyu.lvyu`、相同签名证书，以及 `versionName` 与 Release 版本逐字相等的 APK；因此每次发版必须递增 `pubspec.yaml` 的构建号（v0.9.15 为 `0.9.15+51`），并保持 `android/app/lvyu-release.p12` 不变。v0.9.9 更换 applicationId 后旧包不能在应用内覆盖安装，旧沙箱数据也不会自动迁入；保留旧应用与人工迁移边界见发布说明。
 - **版本号只用三段式**：`pubspec.yaml`（如 `0.8.6+32`）同时生成 Android `versionCode` 与 `versionName`（`0.8.6`）；`AppMeta.version` 与 Release 标签（`v0.8.6`）必须逐字一致。不要使用四段热修号或另外维护 `lvyu.versionName` 覆盖：Flutter 从三段 pubspec 生成的 `versionName` 会与四段标签不一致，被原生安装器判为 `version_name_mismatch`（0.8.5.1 曾踩此问题；0.8.6 已移除覆盖并统一三段版本，`android_update_config_test.dart` 与 `app_version_test.dart` 锁定来源）。
 - 发布前由 CI 完成编译与签名校验；安装授权返回与系统安装器兼容性仍需在真机验收。实现说明见 [Android 应用内更新](ANDROID_UPDATE.md)。
 

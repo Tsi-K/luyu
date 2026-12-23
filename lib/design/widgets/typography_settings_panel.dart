@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_scope.dart';
+import '../app_density.dart';
 import '../tokens.dart';
 import 'app_button.dart';
 import 'app_list_tile.dart';
@@ -61,6 +62,8 @@ class TypographySettingsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
+    final double groupGap = density.compact ? AppSpace.md : AppSpace.lg;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,18 +88,18 @@ class TypographySettingsPanel extends StatelessWidget {
             height: 1.6,
           ),
         ),
-        const SizedBox(height: AppSpace.lg),
+        SizedBox(height: groupGap),
         Text(
           context.t('profile.textSize'),
           style: context.tt.titleSmall,
         ),
         const SizedBox(height: AppSpace.sm),
         const TextScalePicker(showPreview: true),
-        const SizedBox(height: AppSpace.lg),
+        SizedBox(height: groupGap),
         Container(height: AppStroke.hair, color: p.line),
-        const SizedBox(height: AppSpace.lg),
+        SizedBox(height: groupGap),
         const FontPicker(currentLanguageOnly: true),
-        const SizedBox(height: AppSpace.lg),
+        SizedBox(height: groupGap),
         AppButton(
           key: const Key('profile.textSizeDone'),
           label: context.t('common.done'),

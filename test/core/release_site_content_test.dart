@@ -138,8 +138,8 @@ void main() {
         contains('unverifiedSpeech'));
   });
 
-  test('v0.9.14 的「关于 / 升级公告」内置本版中文单语说明，原字节同步无乱码', () {
-    final File zh = File('docs/release-notes-v0.9.14.md');
+  test('v0.9.15 的「关于 / 升级公告」内置本版中文单语说明，原字节同步无乱码', () {
+    final File zh = File('docs/release-notes-v0.9.15.md');
     final File bundled = File('assets/release_notes/notes.md');
     expect(zh.existsSync(), isTrue, reason: zh.path);
     expect(bundled.existsSync(), isTrue, reason: bundled.path);
@@ -147,13 +147,14 @@ void main() {
     expect(bundled.readAsBytesSync(), source, reason: '内置说明应按原字节同步，不经过有损转码');
     final String text = zh.readAsStringSync();
     expect(text.length, greaterThan(3500),
-        reason: 'v0.9.14 发布说明应完整覆盖头像裁切、生词学习、阿游新形象、更新回退与顶栏下拉');
-    expect(text.startsWith('# 旅语 Lvyu v0.9.14'), isTrue);
-    expect(text, contains('0.9.14+50'));
-    expect(text, contains('裁切'));
-    expect(text, contains('生词'));
+        reason: 'v0.9.15 发布说明应完整覆盖阿游120%、按需控件、手机紧凑密度、设置分组与顶栏分工');
+    expect(text.startsWith('# 旅语 Lvyu v0.9.15'), isTrue);
+    expect(text, contains('0.9.15+51'));
+    expect(text, contains('120%'));
+    expect(text, contains('分段'));
+    expect(text, contains('紧凑'));
     expect(text, contains('阿游'));
-    expect(text, contains('回退'));
+    expect(text, contains('设置'));
     expect(text, contains('下拉'));
     expect(text.contains('\uFFFD'), isFalse, reason: '发布说明不能含替换字符造成的乱码');
     expect(File('docs/release-notes-v0.9.8.en.md').existsSync(), isFalse);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
+import '../../design/app_density.dart';
 import '../../design/tokens.dart';
 import 'ayou_assistant_controller.dart';
 import 'ayou_assistant_scope.dart';
@@ -97,11 +98,13 @@ class AyouWardrobePanel extends StatelessWidget {
         LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
             final double width = constraints.maxWidth;
+            // 手机紧凑密度：常见 360 / 390 宽的两列即可放下四套造型；
+            // 320 宽或更窄仍回退单列，避免角色与说明被挤扁。桌面不变。
             final int columns = width >= 620
                 ? 4
-                : width >= 340
-                    ? 2
-                    : 1;
+                : AppDensity.isCompact(context)
+                    ? (width >= 296 ? 2 : 1)
+                    : (width >= 340 ? 2 : 1);
             final double gap = AppSpace.sm + 2;
             final double cardWidth = (width - gap * (columns - 1)) / columns;
             return Wrap(
@@ -175,6 +178,7 @@ class _AyouLookCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
     final AppLanguage language = context.language;
     final BorderRadius radius = BorderRadius.circular(AppRadius.md);
     return Semantics(
@@ -198,7 +202,9 @@ class _AyouLookCard extends StatelessWidget {
           key: ValueKey<String>('ayou.wardrobe.look.${info.id}'),
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 228),
+            constraints: BoxConstraints(
+              minHeight: density.compact ? 204 : 228,
+            ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpace.sm,

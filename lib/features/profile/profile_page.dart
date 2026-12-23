@@ -19,6 +19,7 @@ import '../../content/content_repository.dart';
 import '../../content/content_scope.dart';
 import '../../core/router.dart';
 import '../../core/tab_scroll_registry.dart';
+import '../../design/app_density.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_card.dart';
@@ -99,6 +100,8 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
+    final bool compact = density.compact;
     final LocalAccount? account = context.account.account;
     final ContentLoadResult content = ContentScope.of(context);
     final String roleId = account != null && account.roleId.isNotEmpty
@@ -126,7 +129,8 @@ class _ProfilePageState extends State<ProfilePage> {
         '${textScaleLabel(context, settings.textScale)} · '
         '${fontLabel(context, language, settings.fontIdFor(language))}';
 
-    return Scaffold(
+    return AppCompactScope(
+      child: Scaffold(
       backgroundColor: p.canvas,
       body: SafeArea(
         bottom: !embedded,
@@ -173,7 +177,9 @@ class _ProfilePageState extends State<ProfilePage> {
                     TourTargets.profileIdentity,
                     AppCard(
                       key: const Key('profile.identityCard'),
-                      padding: const EdgeInsets.all(AppSpace.lg),
+                      padding: EdgeInsets.all(
+                        compact ? AppSpace.md : AppSpace.lg,
+                      ),
                       elevated: true,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,12 +198,14 @@ class _ProfilePageState extends State<ProfilePage> {
                                     avatarId == LocalAccount.customAvatarId
                                         ? account?.customAvatarBytes
                                         : null,
-                                size: 64,
+                                size: compact ? 56 : 64,
                                 showEditBadge: account != null,
                                 tooltip: context.t('profile.changeAvatar'),
                                 onTap: () => _pickAvatar(context),
                               ),
-                              const SizedBox(width: AppSpace.lg),
+                              SizedBox(
+                                width: compact ? AppSpace.md : AppSpace.lg,
+                              ),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -218,9 +226,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                           key: const Key('profile.editProfile'),
                                           tooltip: context.t('account.edit'),
                                           padding: EdgeInsets.zero,
-                                          constraints: const BoxConstraints(
-                                            minWidth: 40,
-                                            minHeight: 40,
+                                          constraints: BoxConstraints(
+                                            minWidth: compact ? 44 : 40,
+                                            minHeight: compact ? 44 : 40,
                                           ),
                                           onPressed: () =>
                                               _openAccountSheet(context),
@@ -264,7 +272,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: AppSpace.sm),
+                          SizedBox(height: compact ? 6 : AppSpace.sm),
                           Wrap(
                             spacing: AppSpace.xs,
                             runSpacing: AppSpace.xs,
@@ -316,10 +324,11 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
 
                   // --- 账号与更新 ----------------------------------------
-                  const SizedBox(height: AppSpace.md),
+                  SizedBox(height: compact ? AppSpace.sm : AppSpace.md),
                   AppCard(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: compact ? AppSpace.sm : AppSpace.lg,
+                    ),
                     child: Column(
                       children: <Widget>[
                         AppListTile(
@@ -366,7 +375,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
 
                   // --- 概览 ---------------------------------------------
-                  const SizedBox(height: AppSpace.md),
+                  SizedBox(height: compact ? AppSpace.sm : AppSpace.md),
                   AppCard(
                     key: const Key('profile.overviewCard'),
                     child: Row(
@@ -406,11 +415,11 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
 
                   // --- 学习偏好（页内高价值设置：拼音 / 语速 / 阿游提醒 / 字号字体）
-                  const SizedBox(height: AppSpace.xl),
+                  SizedBox(height: density.blockGap),
                   SectionHeader(title: context.t('profile.learningPrefs')),
                   AppCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.lg,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: compact ? AppSpace.sm : AppSpace.lg,
                     ),
                     child: Column(
                       children: <Widget>[
@@ -485,7 +494,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
 
                   // --- 我的生词本（空态压缩为一行入口，不再用大幅插画与说明段）
-                  const SizedBox(height: AppSpace.xl),
+                  SizedBox(height: density.blockGap),
                   SectionHeader(
                     title: context.t('profile.savedWords'),
                     subtitle: '${saved.length} ${context.t('common.words')}',
@@ -496,8 +505,8 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   if (saved.isEmpty)
                     AppCard(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpace.lg,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: compact ? AppSpace.sm : AppSpace.lg,
                       ),
                       child: AppListTile(
                         key: const Key('profile.emptyVocabTile'),
@@ -511,16 +520,16 @@ class _ProfilePageState extends State<ProfilePage> {
                           Icons.chevron_right_rounded,
                           size: 20,
                         ),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpace.md,
+                        padding: EdgeInsets.symmetric(
+                          vertical: compact ? AppSpace.sm : AppSpace.md,
                         ),
                         onTap: () => Routes.openVocab(context),
                       ),
                     )
                   else
                     AppCard(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpace.lg,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: compact ? AppSpace.sm : AppSpace.lg,
                       ),
                       child: Column(
                         children: <Widget>[
@@ -540,8 +549,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                 size: 20,
                               ),
                               showDivider: i < saved.length - 1 && i < 3,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: AppSpace.md,
+                              padding: EdgeInsets.symmetric(
+                                vertical: compact ? AppSpace.sm : AppSpace.md,
                               ),
                               onTap: () => Routes.openVocab(context),
                             ),
@@ -564,17 +573,18 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
 
                   // --- 关于 ---------------------------------------------
+                  SizedBox(height: compact ? AppSpace.xs : 0),
                   SectionHeader(title: context.t('profile.about')),
                   AppCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         const NyonyaTileBand(height: 6),
-                        const SizedBox(height: AppSpace.lg),
+                        SizedBox(height: compact ? AppSpace.md : AppSpace.lg),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(AppRadius.md),
                           child: AspectRatio(
-                            aspectRatio: 720 / 420,
+                            aspectRatio: compact ? 720 / 300 : 720 / 420,
                             child: Image.asset(
                               'assets/images/travel/about-cover.png',
                               fit: BoxFit.cover,
@@ -584,7 +594,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: AppSpace.lg),
+                        SizedBox(height: compact ? AppSpace.md : AppSpace.lg),
                         Row(
                           children: <Widget>[
                             const BrandMark(size: 40),
@@ -628,7 +638,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             height: 1.75,
                           ),
                         ),
-                        const SizedBox(height: AppSpace.lg),
+                        SizedBox(height: compact ? AppSpace.md : AppSpace.lg),
                         tourAnchorIf(
                           embedded,
                           TourTargets.profileAboutNotes,
@@ -740,6 +750,7 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

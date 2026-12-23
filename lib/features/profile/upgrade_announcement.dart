@@ -91,7 +91,7 @@ class _UpgradeAnnouncementGateState extends State<UpgradeAnnouncementGate> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// 升级后首次打开时展示本版（v0.9.14）更新亮点。返回是否实际展示了弹窗。
+/// 升级后首次打开时展示本版（v0.9.15）更新亮点。返回是否实际展示了弹窗。
 Future<bool> maybeShowUpgradeAnnouncement(
   BuildContext context, {
   UpgradeAnnouncementStore store = const UpgradeAnnouncementStore(),
@@ -120,7 +120,7 @@ Future<bool> maybeShowUpgradeAnnouncement(
   return true;
 }
 
-/// 升级后首开的 v0.9.14 更新亮点弹窗：头像裁切、生词从头学、阿游人形与换装、更新下载回退、顶栏与下拉选择器。
+/// 升级后首开的 v0.9.15 更新亮点弹窗：阿游 120%、按性质选控件、手机紧凑密度、设置分组与顶栏分工。
 class UpgradeAnnouncementDialog extends StatelessWidget {
   const UpgradeAnnouncementDialog({super.key, this.onViewNotes});
 
@@ -133,34 +133,28 @@ class UpgradeAnnouncementDialog extends StatelessWidget {
     final List<(IconData, String, String, Color)> cards =
         <(IconData, String, String, Color)>[
       (
-        Icons.crop_rounded,
-        context.t('upgrade.card.avatar.title'),
-        context.t('upgrade.card.avatar.body'),
+        Icons.zoom_in_rounded,
+        context.t('upgrade.card.scale.title'),
+        context.t('upgrade.card.scale.body'),
         p.clay,
       ),
       (
-        Icons.menu_book_rounded,
-        context.t('upgrade.card.words.title'),
-        context.t('upgrade.card.words.body'),
+        Icons.tune_rounded,
+        context.t('upgrade.card.controls.title'),
+        context.t('upgrade.card.controls.body'),
         p.primary,
       ),
       (
-        Icons.auto_awesome_rounded,
-        context.t('upgrade.card.ayou.title'),
-        context.t('upgrade.card.ayou.body'),
+        Icons.phone_iphone_rounded,
+        context.t('upgrade.card.density.title'),
+        context.t('upgrade.card.density.body'),
         p.accent,
       ),
       (
-        Icons.restore_rounded,
-        context.t('upgrade.card.rollback.title'),
-        context.t('upgrade.card.rollback.body'),
+        Icons.account_tree_outlined,
+        context.t('upgrade.card.settings.title'),
+        context.t('upgrade.card.settings.body'),
         p.success,
-      ),
-      (
-        Icons.space_dashboard_outlined,
-        context.t('upgrade.card.adaptive.title'),
-        context.t('upgrade.card.adaptive.body'),
-        p.warning,
       ),
     ];
     return Dialog(

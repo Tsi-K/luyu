@@ -14,6 +14,7 @@ import 'package:lvyu/core/update_checker.dart';
 import 'package:lvyu/design/app_theme.dart';
 import 'package:lvyu/design/tokens.dart';
 import 'package:lvyu/design/widgets/app_chrome.dart';
+import 'package:lvyu/design/widgets/app_segmented_select.dart';
 import 'package:lvyu/design/widgets/app_empty_state.dart';
 import 'package:lvyu/design/widgets/purpose_note.dart';
 import 'package:lvyu/design/widgets/app_side_rail.dart';
@@ -121,7 +122,7 @@ void _seed(Map<String, Object> extra) {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _accountJson,
     'lvyu.onboarded.v1': true,
-    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.14',
+    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.15',
     'lvyu.guide.coachmark.v1.seen': true,
     'lvyu.guide.home.v1.seen': true,
     ...extra,
@@ -316,30 +317,31 @@ void main() {
     );
   }
 
-  testWidgets('320 标准字号短姓名：放得下外观 + 语言 + 更多 + 齿轮；目标与更新收进更多', (
+  testWidgets('320 标准字号短姓名：紧凑密度下四枚快捷 + 分隔线 + 齿轮恰好放下，不出现更多', (
     WidgetTester tester,
   ) async {
     const Size size = Size(320, 640);
     await _pumpProfile(tester, size: size);
-    for (final Key key in <Key>[_kAppearance, _kLanguage, _kMore, _kGear]) {
+    for (final Key key in <Key>[
+      _kAppearance,
+      _kLanguage,
+      _kGoal,
+      _kUpdate,
+      _kGear,
+    ]) {
       expect(find.byKey(key), findsOneWidget, reason: '320：$key 能放下就显示');
       _expectHeatArea(tester, key);
     }
-    expect(find.byKey(_kGoal), findsNothing, reason: '空间不足时学习目标先收进更多');
-    expect(find.byKey(_kUpdate), findsNothing, reason: '更新收进更多，不遮挡姓名');
+    expect(find.byKey(_kMore), findsNothing,
+        reason: '边距 20→16、姓名 17→16 后 320 宽也能放下全部四枚');
     expect(find.byKey(_kDivider), findsOneWidget);
     final Rect bar = tester.getRect(find.byKey(_kBar));
     expect(bar.right, lessThanOrEqualTo(size.width));
-    expect(bar.width, closeTo(199, 0.6));
-    expect(
-      tester.getSemantics(find.byKey(_kMore)).hint,
-      contains('学习目标、检查更新'),
-      reason: '「更多」的读屏提示说明实际被收起的入口',
-    );
+    expect(bar.width, closeTo(245, 0.6));
     expect(tester.takeException(), isNull, reason: '320 顶栏和工具条不溢出');
   });
 
-  testWidgets('更多面板（长姓名 + 特大字号）：四枚入口全部收进更多，外观/语言/学习目标仍可用', (
+  testWidgets('更多面板（长姓名 + 特大字号）：外观直接露出，语言/目标/更新收进更多且仍可用', (
     WidgetTester tester,
   ) async {
     const Size size = Size(360, 640);
@@ -354,28 +356,27 @@ void main() {
         'lvyu.settings.v1': '{"textScale":1.25}',
       },
     );
-    // 长姓名占掉大部分顶栏：连外观/语言也不硬塞，只留「更多」与齿轮锚点。
-    expect(find.byKey(_kAppearance), findsNothing);
+    // 长姓名 + 特大字号占掉大部分顶栏：只留外观 + 更多 + 齿轮。
+    expect(find.byKey(_kAppearance), findsOneWidget);
     expect(find.byKey(_kLanguage), findsNothing);
     expect(find.byKey(_kGoal), findsNothing);
     expect(find.byKey(_kUpdate), findsNothing);
-    for (final Key key in <Key>[_kMore, _kGear]) {
+    for (final Key key in <Key>[_kAppearance, _kMore, _kGear]) {
       expect(find.byKey(key), findsOneWidget, reason: '长姓名时只保留 $key');
       _expectHeatArea(tester, key);
     }
     final Rect bar = tester.getRect(find.byKey(_kBar));
     expect(bar.right, lessThanOrEqualTo(size.width));
-    expect(bar.width, closeTo(107, 0.6));
+    expect(bar.width, closeTo(153, 0.6));
     expect(
       tester.getSemantics(find.byKey(_kMore)).hint,
-      contains('外观与主题、语言、学习目标、检查更新'),
+      contains('语言、学习目标、检查更新'),
     );
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byKey(_kMore));
     await tester.pumpAndSettle();
     for (final String slot in <String>[
-      'appearance',
       'language',
       'goal',
       'update'
@@ -383,25 +384,28 @@ void main() {
       expect(find.byKey(Key('profile.quick.more.$slot')), findsOneWidget,
           reason: '更多面板收纳 $slot');
     }
+    expect(find.byKey(const Key('profile.quick.more.appearance')), findsNothing,
+        reason: '外观已直接露出，不再重复收进更多');
 
-    // 更多 → 外观：打开现有外观面板（其中明暗/主题已改为下拉）。
-    await tester.tap(find.byKey(const Key('profile.quick.more.appearance')));
+    // 点遮罩收起更多面板；直接点露出的外观入口打开外观面板。
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('profile.quick.moreScroll')), findsNothing);
+    await tester.tap(find.byKey(_kAppearance));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('profile.appearanceScroll')), findsOneWidget);
     await tester.tap(find.byKey(const Key('profile.appearance.done')));
     await tester.pumpAndSettle();
 
-    // 更多 → 语言：面板只放一个语言下拉；收起时不再把三语铺成列表。
+    // 更多 → 语言：面板里三种母语名称直接分段平铺，一点即切换并关闭面板。
     await tester.tap(find.byKey(_kMore));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile.quick.more.language')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('profile.languageScroll')), findsOneWidget);
     expect(find.byKey(const Key('profile.language.select')), findsOneWidget);
-    expect(find.byKey(const Key('profile.language.option.en')), findsNothing,
-        reason: '下拉收起时只显示当前语言，不铺开全部选项');
-    await tester.tap(find.byKey(const Key('profile.language.select')));
-    await tester.pumpAndSettle();
+    expect(find.byType(DropdownButton<AppLanguage>), findsNothing,
+        reason: '只有 3 个母语名称，不再藏进下拉');
     expect(find.byKey(const Key('profile.language.option.zh')), findsOneWidget);
     expect(find.byKey(const Key('profile.language.option.en')), findsOneWidget);
     expect(find.byKey(const Key('profile.language.option.ms')), findsOneWidget);
@@ -439,7 +443,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('外观面板：明暗模式与 8 套主题都用统一下拉，选中即时换肤，可去字号与字体', (
+  testWidgets('外观面板：明暗三档直接分段、8 套主题仍用下拉，选中即时换肤，可去字号与字体', (
     WidgetTester tester,
   ) async {
     const Size size = Size(390, 844);
@@ -451,19 +455,30 @@ void main() {
     final BuildContext profileContext =
         tester.element(find.byType(ProfilePage));
     final SettingsController settings = AppScope.of(profileContext).settings;
-    DropdownButton<ThemeMode> modeField() =>
-        tester.widget<DropdownButton<ThemeMode>>(
-          find.byKey(const Key('profile.appearance.modeSelect')),
-        );
     DropdownButton<String> themeField() =>
         tester.widget<DropdownButton<String>>(
           find.byKey(const Key('theme.preset.select')),
         );
+    ThemeMode modeValue() => tester
+        .widget<AppSegmentedSelect<ThemeMode>>(
+          find.byKey(const Key('profile.appearance.modeSelect')),
+        )
+        .value;
 
-    // 面板里不再有铺成一排的 ChoiceChip，也没有一屏八张的主题卡片。
+    // 明暗：3 个短选项直接分段，全部可见；主题：8 套仍收在下拉里。
     expect(find.byType(ChoiceChip), findsNothing);
-    expect(modeField().value, ThemeMode.system);
+    expect(find.byType(DropdownButton<ThemeMode>), findsNothing,
+        reason: '明暗只有 3 项，不再用下拉');
+    expect(find.byType(AppSegmentedSelect<ThemeMode>), findsOneWidget);
+    expect(modeValue(), ThemeMode.system);
     expect(themeField().value, 'santai');
+    for (final String mode in <String>['system', 'light', 'dark']) {
+      expect(
+        find.byKey(ValueKey<String>('profile.appearance.mode.$mode')),
+        findsOneWidget,
+        reason: '明暗选项 $mode 直接可见、一点即选',
+      );
+    }
     for (final String id in <String>[
       'santai',
       'terracotta',
@@ -477,8 +492,6 @@ void main() {
       expect(find.byKey(ValueKey<String>('theme.preset.$id')), findsNothing,
           reason: '主题选项只在展开的下拉菜单里出现（$id）');
     }
-    expect(find.byKey(const Key('profile.appearance.mode.dark')), findsNothing,
-        reason: '明暗选项只在展开的下拉菜单里出现');
 
     final AppPalette classic = contextPalette(tester);
     final (BoxDecoration classicStamp, Color? classicIcon) =
@@ -487,38 +500,24 @@ void main() {
     expect(classicIcon, classic.warning, reason: '手帖经典下外观用克制的暖金语义色');
     expect(classicStamp.color, isNot(equals(classic.surface)));
 
-    // 明暗模式：展开下拉菜单，三档都在；选中立即切换，面板保持打开。
-    await tester.tap(find.byKey(const Key('profile.appearance.modeSelect')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('profile.appearance.mode.system')),
-        findsOneWidget);
-    expect(
-        find.byKey(const Key('profile.appearance.mode.light')), findsOneWidget);
-    expect(
-        find.byKey(const Key('profile.appearance.mode.dark')), findsOneWidget);
+    // 明暗模式：点按分段项立即切换，面板保持打开，无需展开 / 收起菜单。
     await tester.tap(find.byKey(const Key('profile.appearance.mode.dark')));
     await tester.pumpAndSettle();
     expect(settings.themeMode, ThemeMode.dark);
     expect(Theme.of(profileContext).brightness, Brightness.dark);
     expect(find.byKey(const Key('profile.appearanceScroll')), findsOneWidget);
-    expect(modeField().value, ThemeMode.dark);
-    expect(find.byKey(const Key('profile.appearance.mode.dark')), findsNothing,
-        reason: '选中后菜单收起，仅字段回显当前值');
+    expect(modeValue(), ThemeMode.dark);
 
-    await tester.tap(find.byKey(const Key('profile.appearance.modeSelect')));
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile.appearance.mode.light')));
     await tester.pumpAndSettle();
     expect(settings.themeMode, ThemeMode.light);
     expect(Theme.of(profileContext).brightness, Brightness.light);
-    expect(modeField().value, ThemeMode.light);
+    expect(modeValue(), ThemeMode.light);
 
-    await tester.tap(find.byKey(const Key('profile.appearance.modeSelect')));
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile.appearance.mode.system')));
     await tester.pumpAndSettle();
     expect(settings.themeMode, ThemeMode.system);
-    expect(modeField().value, ThemeMode.system);
+    expect(modeValue(), ThemeMode.system);
     expect(find.byKey(const Key('profile.appearanceScroll')), findsOneWidget);
 
     // 主题配色：展开下拉菜单后八套（经典 4 + 汽水 4）全部可选且有系列说明。
@@ -557,8 +556,7 @@ void main() {
         reason: '汽水主题的快捷邮票底色取 AppFizzTheme.washes');
     expect(fizzIcon, fizz.onWash(0), reason: '汽水主题的快捷邮票图标取配套高对比 onWash');
     expect(find.byKey(const Key('profile.appearanceScroll')), findsOneWidget);
-    // 面板自身背景必须跟随新的 sheetContext.palette 重绘，不能停留在打开时
-    // 的深色/经典色；否则在面板内换肤会出现「旧底 + 新主题字」错配。
+    // 面板自身背景必须跟随新的 sheetContext.palette 重绘。
     final Finder sheetMaterials = find.ancestor(
       of: find.byKey(const Key('profile.appearanceScroll')),
       matching: find.byType(Material),
@@ -601,7 +599,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('语言：顶栏语言入口打开只含一个下拉菜单的面板，选中即时生效、关闭并更新工具条文案', (
+  testWidgets('语言：顶栏语言入口打开三段式语言面板，一点即生效、关闭并更新工具条文案', (
     WidgetTester tester,
   ) async {
     await _pumpProfile(tester, size: const Size(390, 844));
@@ -610,19 +608,20 @@ void main() {
     expect(find.byKey(const Key('profile.languageScroll')), findsOneWidget);
     final Finder field = find.byKey(const Key('profile.language.select'));
     expect(field, findsOneWidget);
-    expect(tester.widget<DropdownButton<AppLanguage>>(field).value,
-        AppLanguage.zh);
+    // 三种语言一字排开、全部可见；不是下拉，也不是会滚走的列表。
+    expect(find.byType(DropdownButton<AppLanguage>), findsNothing);
+    AppLanguage value() => tester
+        .widget<AppSegmentedSelect<AppLanguage>>(field)
+        .value;
+    expect(value(), AppLanguage.zh);
     for (final String code in <String>['zh', 'en', 'ms']) {
-      expect(find.byKey(ValueKey<String>('profile.language.option.$code')),
-          findsNothing,
-          reason: '下拉收起时选项 $code 不在树里，不再铺成列表');
+      final Finder option =
+          find.byKey(ValueKey<String>('profile.language.option.$code'));
+      expect(option, findsOneWidget, reason: '语言选项 $code 直接可见');
+      expect(tester.getSize(option).height, greaterThanOrEqualTo(44),
+          reason: '语言选项 $code 可点热区 ≥44px');
     }
 
-    await tester.tap(field);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('profile.language.option.zh')), findsOneWidget);
-    expect(find.byKey(const Key('profile.language.option.en')), findsOneWidget);
-    expect(find.byKey(const Key('profile.language.option.ms')), findsOneWidget);
     await tester.tap(find.byKey(const Key('profile.language.option.en')));
     await tester.pumpAndSettle();
     final BuildContext profileContext =
@@ -639,10 +638,7 @@ void main() {
 
     await tester.tap(find.byKey(_kLanguage));
     await tester.pumpAndSettle();
-    expect(tester.widget<DropdownButton<AppLanguage>>(field).value,
-        AppLanguage.en);
-    await tester.tap(field);
-    await tester.pumpAndSettle();
+    expect(value(), AppLanguage.en);
     await tester.tap(find.byKey(const Key('profile.language.option.ms')));
     await tester.pumpAndSettle();
     expect(AppScope.of(profileContext).settings.language, AppLanguage.ms);
@@ -961,7 +957,7 @@ void main() {
         SettingsController(language: AppLanguage.zh);
     final LearningController learning = LearningController();
     final _FakeUpdateManager manager = _FakeUpdateManager();
-    final _FakeChecker checker = _FakeChecker(release: _release('0.9.14'));
+    final _FakeChecker checker = _FakeChecker(release: _release('0.9.15'));
     final UpdateAvailabilityController availability =
         UpdateAvailabilityController(checker: checker);
     addTearDown(() {
@@ -1007,7 +1003,7 @@ void main() {
     final _FakeUpdateManager manager = _FakeUpdateManager();
     final UpdateAvailabilityController availability =
         UpdateAvailabilityController(
-      checker: _FakeChecker(release: _release('0.9.14')),
+      checker: _FakeChecker(release: _release('0.9.15')),
     );
     addTearDown(() {
       settings.dispose();

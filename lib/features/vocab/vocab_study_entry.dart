@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_scope.dart';
+import '../../design/app_density.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import 'vocab_l10n.dart';
@@ -30,6 +31,8 @@ class VocabStudyEntryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
+    final double iconBox = density.compact ? 38 : 44;
     final LearningController learning = context.learning;
     final int savedCount = learning.savedCount;
     final int learningCount = learning.learningVocabCount;
@@ -54,7 +57,7 @@ class VocabStudyEntryCard extends StatelessWidget {
       );
     }
     return AppCard(
-      padding: const EdgeInsets.all(AppSpace.lg),
+      padding: EdgeInsets.all(density.cardPaddingTight),
       onTap: () => openVocabStudy(context),
       backgroundColor: p.primarySoft,
       borderColor: fade(p.primary, 0.16),
@@ -62,19 +65,19 @@ class VocabStudyEntryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
           Container(
-            width: 44,
-            height: 44,
+            width: iconBox,
+            height: iconBox,
             decoration: BoxDecoration(
               color: p.primary,
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Icon(
               Icons.school_rounded,
-              size: 22,
+              size: density.compact ? 20 : 22,
               color: p.onPrimary,
             ),
           ),
-          const SizedBox(width: AppSpace.md),
+          SizedBox(width: density.compact ? AppSpace.sm : AppSpace.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,7 +90,7 @@ class VocabStudyEntryCard extends StatelessWidget {
                     letterSpacing: 1.1,
                   ),
                 ),
-                const SizedBox(height: 3),
+                SizedBox(height: density.compact ? 1 : 3),
                 Text(
                   vocabT(context, 'vocab.study.start'),
                   style: context.tt.titleSmall?.copyWith(
@@ -95,7 +98,7 @@ class VocabStudyEntryCard extends StatelessWidget {
                     height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 3),
+                SizedBox(height: density.compact ? 1 : 3),
                 Text(
                   summary,
                   style: context.tt.bodySmall?.copyWith(

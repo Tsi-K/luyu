@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
+import '../app_density.dart';
 import '../app_fonts.dart';
 import '../tokens.dart';
-import 'app_select.dart';
+import 'app_segmented_select.dart';
 
 /// 某语言当前所选字体的本地化名称；未知 id 与 [AppFonts.normalize] 一样回退到系统默认。
 String fontLabel(BuildContext context, AppLanguage language, String id) {
@@ -17,10 +18,12 @@ String fontLabel(BuildContext context, AppLanguage language, String id) {
   return context.t(option.labelKey);
 }
 
-/// 设置 → 界面字体：中文 / 英文 / 马来文各 3 种可选字体，各收在一个下拉菜单里。
+/// 设置 → 界面字体：中文 / 英文 / 马来文各 3 种可选字体，各用一组紧凑分段。
 ///
-/// 选中即写入设置并重建全局主题；每个选项下方用该语言的一句示例即时预览，
-/// 离线字体随包分发，不联网加载。
+/// 每种语言只有 3 款（系统默认 + 2 款随包字体），全部直接可见、一点即换，
+/// 选项本身用各自字体渲染；窄屏、长英文 / 马来文字体名或特大字号下一行放
+/// 不下时自动换成可换行的胶囊平铺。选中即写入设置并重建全局主题；下方用
+/// 该语言的一句示例即时预览，离线字体随包分发，不联网加载。
 class FontPicker extends StatelessWidget {
   const FontPicker({super.key, this.currentLanguageOnly = false});
 
@@ -135,19 +138,15 @@ class _FontGroup extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpace.sm),
-        AppSelect<String>(
-          fieldKey: Key('font.select.${language.code}'),
+        AppSegmentedSelect<String>(
+          key: Key('font.select.${language.code}'),
+          compact: AppDensity.isCompact(context),
           semanticLabel:
               '${context.t('font.title')} · ${context.t(_groupKey(language))}',
-          leading: Icon(
-            Icons.font_download_outlined,
-            size: 19,
-            color: p.inkSecondary,
-          ),
           value: selectedId,
-          options: <AppSelectOption<String>>[
+          options: <AppSegmentedOption<String>>[
             for (final AppFontOption option in options)
-              AppSelectOption<String>(
+              AppSegmentedOption<String>(
                 value: option.id,
                 label: context.t(option.labelKey),
                 labelStyle: TextStyle(

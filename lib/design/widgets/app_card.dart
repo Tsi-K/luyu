@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_density.dart';
 import '../tokens.dart';
 import 'app_hover_scale.dart';
 
@@ -52,6 +53,15 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
+    // 默认内边距 / 圆角随屏幕自适应：手机 14 / 16，桌面保持 20 / 20。
+    // 调用方显式传入的 padding / radius 不受影响。
+    final EdgeInsetsGeometry effectivePadding =
+        padding == const EdgeInsets.all(AppSpace.xl)
+            ? EdgeInsets.all(density.cardPadding)
+            : padding;
+    final double effectiveRadius =
+        radius == AppRadius.lg ? density.cardRadius : radius;
 
     Color bg;
     Color border;
@@ -84,12 +94,12 @@ class AppCard extends StatelessWidget {
       border = borderColor!;
     }
 
-    final Widget body = Padding(padding: padding, child: child);
+    final Widget body = Padding(padding: effectivePadding, child: child);
 
     final Widget surface = Container(
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: BorderRadius.circular(effectiveRadius),
         border: Border.all(color: border, width: AppStroke.hair),
         boxShadow: elevated ? AppShadow.of(context, level: 1) : null,
       ),
@@ -100,7 +110,7 @@ class AppCard extends StatelessWidget {
               type: MaterialType.transparency,
               child: InkWell(
                 onTap: onTap,
-                borderRadius: BorderRadius.circular(radius - 1),
+                borderRadius: BorderRadius.circular(effectiveRadius - 1),
                 focusColor: Colors.transparent,
                 hoverColor: fade(p.primary, 0.05),
                 splashColor: fade(p.primary, 0.11),

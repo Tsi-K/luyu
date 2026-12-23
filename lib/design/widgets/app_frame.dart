@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/tab_scroll_registry.dart';
+import '../app_density.dart';
 import '../tokens.dart';
 import 'fizz_decor.dart';
 
@@ -117,12 +118,29 @@ class _AppScrollViewState extends State<AppScrollView> {
 
   @override
   Widget build(BuildContext context) {
+    final AppDensity density = AppDensity.of(context);
+    EdgeInsetsGeometry effectivePadding = widget.padding;
+    if (density.compact) {
+      // 手机端统一收紧页面留白：左右 20→16、顶部 8→4、底部区块留白
+      // 32→24；阿游浮标净空（assistantDockClearance）保持不变。
+      final EdgeInsets e = widget.padding.resolve(Directionality.of(context));
+      double edge(double value, double threshold, double reduce) =>
+          value >= threshold ? value - reduce : value;
+      effectivePadding = EdgeInsets.fromLTRB(
+        edge(e.left, AppSpace.page, 4),
+        edge(e.top, AppSpace.sm, 4),
+        edge(e.right, AppSpace.page, 4),
+        e.bottom == AppLayout.assistantDockClearance
+            ? e.bottom
+            : edge(e.bottom, AppSpace.x3l, 8),
+      );
+    }
     Widget list = Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: widget.maxWidth),
         child: ListView(
           controller: _controller,
-          padding: widget.padding,
+          padding: effectivePadding,
           physics: const BouncingScrollPhysics(
             parent: AlwaysScrollableScrollPhysics(),
           ),

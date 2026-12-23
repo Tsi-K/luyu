@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
+import '../../design/app_density.dart';
 import '../../design/tokens.dart';
 import '../assistant/ayou_assistant_controller.dart';
 import '../assistant/ayou_assistant_models.dart';
@@ -61,9 +62,9 @@ class AyouAppearanceSettingsPanel extends StatelessWidget {
         Text(
           _appearanceText(
             context,
-            '外观只影响悬浮的人形阿游和提示气泡，设置保存在本机并立即生效。默认是透明底的全身角色与脚边名称牌，不画圆形头像框，也不发光；打开高亮柔光后，人物身后与气泡才会增加柔光。',
-            'These settings affect the floating human Ayou and tip bubble only, are saved locally and apply immediately. The default is a full-body figure on a transparent background with a name tag at the feet — no circular avatar frame and no glow. Turn on Highlight glow to add a soft glow behind the character and the bubble.',
-            'Tetapan ini hanya menjejaskan watak manusia Ayou yang terapung dan gelembung petua, disimpan secara setempat dan terpakai serta-merta. Lalai ialah watak badan penuh atas latar lutsinar dengan papan nama di kaki — tiada bingkai avatar bulat dan tiada cahaya. Hidupkan Cahaya sorotan untuk menambah cahaya lembut di belakang watak dan gelembung.',
+            '外观只影响悬浮的人形阿游和提示气泡，设置保存在本机并立即生效。默认是 120% 的透明底全身角色与脚边名称牌，不画圆形头像框，也不发光；大小可在 102%–150% 之间调节，打开高亮柔光后，人物身后与气泡才会增加柔光。',
+            'These settings affect the floating human Ayou and tip bubble only, are saved locally and apply immediately. The default is a 120% full-body figure on a transparent background with a name tag at the feet — no circular avatar frame and no glow. Size ranges from 102% to 150%; turn on Highlight glow to add a soft glow behind the character and the bubble.',
+            'Tetapan ini hanya menjejaskan watak manusia Ayou yang terapung dan gelembung petua, disimpan secara setempat dan terpakai serta-merta. Lalai ialah watak badan penuh 120% atas latar lutsinar dengan papan nama di kaki — tiada bingkai avatar bulat dan tiada cahaya. Saiz boleh dilaras antara 102%–150%; hidupkan Cahaya sorotan untuk menambah cahaya lembut di belakang watak dan gelembung.',
           ),
           style: context.tt.bodySmall?.copyWith(
             color: p.inkSecondary,
@@ -140,7 +141,8 @@ class AyouAppearanceSettingsPanel extends StatelessWidget {
             children: <Widget>[
               SizedBox(
                 width: 104,
-                height: 98,
+                // 最大 150% 时人形预览为 96×111，预览盒需完整容纳。
+                height: 116,
                 child: Center(
                   child: AyouFloatBadge(
                     key: const ValueKey<String>('settings.ayou.preview'),
@@ -317,25 +319,31 @@ class AyouAppearanceSettingsPanel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpace.sm),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(
-                _appearanceText(
-                  context,
-                  '深色 / 浅色主题共用所选强调色；默认以描边与中性外轮廓辨认阿游。恢复默认不会移动浮标位置。',
-                  'The accent works in dark and light themes; by default the outline and neutral contour keep Ayou recognisable. Resetting appearance never moves the dock.',
-                  'Aksen berfungsi dalam tema gelap dan cerah; secara lalai garis luar dan kontur neutral membezakan Ayou. Menetapkan semula rupa tidak menggerakkan dok.',
-                ),
-                style: context.tt.labelSmall?.copyWith(
-                  color: p.inkMuted,
-                  height: 1.5,
+        Builder(
+          builder: (BuildContext context) {
+            final bool compact = AppDensity.isCompact(context);
+            final Widget note = Text(
+              _appearanceText(
+                context,
+                '深色 / 浅色主题共用所选强调色；默认以描边与中性外轮廓辨认阿游。恢复默认不会移动浮标位置。',
+                'The accent works in dark and light themes; by default the outline and neutral contour keep Ayou recognisable. Resetting appearance never moves the dock.',
+                'Aksen berfungsi dalam tema gelap dan cerah; secara lalai garis luar dan kontur neutral membezakan Ayou. Menetapkan semula rupa tidak menggerakkan dok.',
+              ),
+              style: context.tt.labelSmall?.copyWith(
+                color: p.inkMuted,
+                height: 1.5,
+              ),
+            );
+            final Widget button = TextButton(
+              key: const ValueKey<String>('settings.ayou.reset'),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, 44),
+                tapTargetSize: MaterialTapTargetSize.padded,
+                padding: EdgeInsets.symmetric(
+                  horizontal: compact ? 10 : AppSpace.md,
+                  vertical: compact ? AppSpace.xs : 8,
                 ),
               ),
-            ),
-            const SizedBox(width: AppSpace.sm),
-            TextButton(
-              key: const ValueKey<String>('settings.ayou.reset'),
               onPressed: controller.resetFloatAppearance,
               child: Text(
                 _appearanceText(
@@ -344,9 +352,29 @@ class AyouAppearanceSettingsPanel extends StatelessWidget {
                   'Reset',
                   'Tetapkan semula',
                 ),
+                textAlign: TextAlign.center,
               ),
-            ),
-          ],
+            );
+            // 手机端 / 长译文：恢复按钮换到说明下方并限制在可用宽度内，
+            // 不再与左侧说明硬挤在同一行。
+            if (compact) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: <Widget>[
+                  note,
+                  const SizedBox(height: AppSpace.xs),
+                  button,
+                ],
+              );
+            }
+            return Row(
+              children: <Widget>[
+                Expanded(child: note),
+                const SizedBox(width: AppSpace.sm),
+                button,
+              ],
+            );
+          },
         ),
       ],
     );

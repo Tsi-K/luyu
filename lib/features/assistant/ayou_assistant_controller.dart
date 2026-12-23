@@ -135,7 +135,7 @@ class AyouAssistantController extends ChangeNotifier {
 
   bool get muted => _muted;
 
-  /// 悬浮头像与提示气泡的大小（0.85–1.25 倍）、透明度（0.55–1.0）、
+  /// 悬浮头像与提示气泡的大小（1.02–1.50 倍，默认 1.20）、透明度（0.55–1.0）、
   /// 强调色与高亮光环；对话面板保持正常尺寸与不透明，保证阅读。
   double get floatScale => _floatScale;
   double get floatOpacity => _floatOpacity;
@@ -286,8 +286,18 @@ class AyouAssistantController extends ChangeNotifier {
                 ? (decoded['version'] as num).toInt()
                 : 1;
             _muted = decoded['muted'] == true;
+            // v3 起默认大小从 1.0 改为 1.2：旧存档里的 floatScale 是旧刻度，
+            // 先等比放大 1.2 倍（旧默认 1.0 → 1.2，旧范围 0.85–1.25 →
+            // 1.02–1.50），再统一四舍五入与钳制。v3 存档直接按新刻度读取。
+            final Object? rawScale = decoded['floatScale'];
+            final double? migratedScale = rawScale is num && rawScale.isFinite
+                ? rawScale.toDouble() *
+                    (storeVersion < AyouFloatStyleLimits.scaleStoreVersion
+                        ? AyouFloatStyleLimits.legacyScaleFactor
+                        : 1.0)
+                : null;
             _floatScale = _normalizeFloatValue(
-              decoded['floatScale'],
+              migratedScale,
               fallback: AyouFloatStyleLimits.defaultScale,
               min: AyouFloatStyleLimits.minScale,
               max: AyouFloatStyleLimits.maxScale,
@@ -312,7 +322,7 @@ class AyouAssistantController extends ChangeNotifier {
             // 就会把当时默认的 true 一并落盘，无法区分默认与主动开启。
             // 升级到 v2 时统一收敛为新的默认关闭；v2 之后尊重用户显式选择。
             _floatHighlight =
-                storeVersion >= AyouFloatStyleLimits.currentStoreVersion &&
+                storeVersion >= AyouFloatStyleLimits.highlightStoreVersion &&
                         decoded['floatHighlight'] is bool
                     ? decoded['floatHighlight'] as bool
                     : AyouFloatStyleLimits.defaultHighlight;
@@ -1160,7 +1170,7 @@ class AyouAssistantController extends ChangeNotifier {
     return rounded.clamp(min, max).toDouble();
   }
 
-  /// 更新浮窗大小（0.85–1.25 倍）；点选设置后立即作用于悬浮头像与气泡。
+  /// 更新浮窗大小（1.02–1.50 倍，默认 1.20）；设置后立即作用于悬浮头像与气泡。
   void setFloatScale(double value) {
     final double next = _normalizeFloatValue(
       value,

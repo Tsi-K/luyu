@@ -85,11 +85,15 @@ void main() {
       await pumpDialogue(tester, scene: scene, player: player);
       expect(tester.takeException(), isNull);
 
-      // AppScrollView: Center > ConstrainedBox(maxWidth: 860) > ListView(padding 20)。
+      // AppScrollView: Center > ConstrainedBox(maxWidth: 860) > ListView。
+      // v0.9.15 手机紧凑密度：左右 16（<600）；桌面保持 20。
+      final double pagePadding = viewport.width < 600 ? 16 : 20;
       final double contentWidth = math.min(viewport.width, 860);
-      final double contentLeft = (viewport.width - contentWidth) / 2 + 20;
-      final double contentRight = contentLeft + contentWidth - 40;
-      final double available = contentWidth - 40;
+      final double contentLeft =
+          (viewport.width - contentWidth) / 2 + pagePadding;
+      final double contentRight =
+          contentLeft + contentWidth - pagePadding * 2;
+      final double available = contentWidth - pagePadding * 2;
       final double expectedMaxBubble =
           math.min(640, available - (available < 420 ? 16 : 32));
 
@@ -307,8 +311,8 @@ void main() {
         find.byKey(const ValueKey<String>('detail.bubble.dlg.dining.01.q')));
     final Rect a1 = tester.getRect(
         find.byKey(const ValueKey<String>('detail.bubble.dlg.dining.01.a1')));
-    expect(q.left, moreOrLessEquals(20, epsilon: 0.01));
-    expect(a1.right, moreOrLessEquals(370, epsilon: 0.01));
+    expect(q.left, moreOrLessEquals(16, epsilon: 0.01));
+    expect(a1.right, moreOrLessEquals(374, epsilon: 0.01));
     // 暗色下问句仍用 surface 底、正文用 ink；不引入硬编码颜色。
     final Container box = tester.widget<Container>(
         find.byKey(const ValueKey<String>('detail.bubble.dlg.dining.01.q')));
@@ -379,7 +383,7 @@ void main() {
     expect(a3, findsOneWidget);
     expect(
       tester.getRect(a3).right,
-      moreOrLessEquals(370, epsilon: 0.01),
+      moreOrLessEquals(374, epsilon: 0.01),
     );
     expect(
       tester.widget<Text>(find.text('也可以换成叁巴酱。')).textAlign,
@@ -388,7 +392,7 @@ void main() {
     expect(
       tester.getRect(a3).width,
       lessThanOrEqualTo(
-        math.min(640, 350 - (350 < 420 ? 16 : 32)) + 0.01,
+        math.min(640, 358 - (358 < 420 ? 16 : 32)) + 0.01,
       ),
     );
     await tester.tap(

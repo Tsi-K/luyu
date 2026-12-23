@@ -5,6 +5,7 @@ import '../../content/content_scope.dart';
 import '../../content/content_schema.dart';
 import '../../core/app_scope.dart';
 import '../../core/router.dart';
+import '../../design/app_density.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_hover_scale.dart';
@@ -23,6 +24,7 @@ class LearningRoute extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
     final ContentBundle bundle = ContentScope.of(context).bundle;
     final LearningController learning = context.learning;
 
@@ -74,7 +76,7 @@ class LearningRoute extends StatelessWidget {
           for (int i = 0; i < steps.length; i++) ...<Widget>[
             if (i > 0)
               Padding(
-                padding: const EdgeInsets.only(left: 66),
+                padding: EdgeInsets.only(left: density.compact ? 58 : 66),
                 child: Container(height: AppStroke.hair, color: p.lineSoft),
               ),
             if (i == 0)
@@ -133,6 +135,8 @@ class _RouteRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
+    final double badgeSize = density.compact ? 38 : 44;
     final AppFizzTheme? fizz = p.fizz;
     final int tone = (index - 1) % 4;
     final Color accent = fizz?.pop(tone) ?? p.primary;
@@ -161,15 +165,15 @@ class _RouteRow extends StatelessWidget {
           splashColor: fade(accent, 0.10),
           highlightColor: fade(accent, 0.06),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpace.md,
-              vertical: AppSpace.md + 2,
+            padding: EdgeInsets.symmetric(
+              horizontal: density.compact ? 10 : AppSpace.md,
+              vertical: density.compact ? 9 : AppSpace.md + 2,
             ),
             child: Row(
               children: <Widget>[
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: badgeSize,
+                  height: badgeSize,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: badgeBg,
@@ -184,7 +188,7 @@ class _RouteRow extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: AppSpace.md),
+                SizedBox(width: density.compact ? AppSpace.sm : AppSpace.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -225,7 +229,7 @@ class _RouteRow extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: AppSpace.sm),
+                      SizedBox(height: density.compact ? 6 : AppSpace.sm),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(AppRadius.pill),
                         child: SizedBox(

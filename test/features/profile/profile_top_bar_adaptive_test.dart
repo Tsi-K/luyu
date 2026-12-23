@@ -50,7 +50,7 @@ Future<UpdateAvailabilityController> _pumpProfile(
     'lvyu.account.v1': _accountJson(name),
     'lvyu.onboarded.v1': true,
     'lvyu.guide.home.v1.seen': true,
-    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.14',
+    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.15',
     ...extraSeed,
   });
   final UpdateAvailabilityController availability =
@@ -104,7 +104,8 @@ int _expectedVisibleCount({
   const double stamp = 46;
   const double divider = 11;
   const double gap = 8;
-  final double innerWidth = viewportWidth - 40;
+  // v0.9.15：手机紧凑密度下顶栏左右内边距 16（原 20），桌面保持 20。
+  final double innerWidth = viewportWidth - (viewportWidth < 600 ? 32 : 40);
   final double available = innerWidth - measuredTitleWidth.ceilToDouble() - gap;
   if (available >= leading + stamp * 4 + divider + stamp) {
     return 4;
@@ -202,7 +203,7 @@ void main() {
     (
       '320×640 极窄屏',
       const Size(320, 640),
-      <String>['appearance', 'language'],
+      _optionalSlots,
     ),
     ('360×640 手机', const Size(360, 640), _optionalSlots),
     ('390×844 手机', const Size(390, 844), _optionalSlots),
@@ -220,16 +221,16 @@ void main() {
       expect(hasMore, expectedVisible.length < 4);
       _expectFitsName(tester,
           size: size, expectedCount: expectedVisible.length);
-      if (size.width >= 360) {
+      if (expectedVisible.length == 4) {
         expect(find.byKey(const ValueKey<String>('profile.quick.goal')),
             findsOneWidget,
-            reason: '$label 标准字号短姓名放得下学习目标，不再按 900 断点预先收起');
+            reason: '$label 紧凑密度下短姓名放得下学习目标，不再按 900 断点预先收起');
         expect(find.byKey(const ValueKey<String>('profile.quick.update')),
             findsOneWidget);
       } else {
         expect(find.byKey(const ValueKey<String>('profile.quick.more')),
             findsOneWidget,
-            reason: '320 宽放不下全部四枚时由更多收纳学习目标与更新');
+            reason: '放不下全部四枚时由更多收纳学习目标与更新');
       }
       expect(tester.takeException(), isNull);
     });
@@ -237,8 +238,10 @@ void main() {
 
   for (final (String name, int expectedCount) in <(String, int)>[
     ('阿明', 4),
-    ('阿明阿明阿明', 2),
-    ('阿明阿明阿明阿明', 1),
+    // 紧凑密度：6 字姓名仍放得下全部四枚；8 字放得下外观 + 语言。
+    ('阿明阿明阿明', 4),
+    // v0.9.15 紧凑密度：顶栏边距 20→16、姓名 17→16，8 字姓名也能放下外观+语言两枚。
+    ('阿明阿明阿明阿明', 2),
     ('阿明阿明阿明阿明阿明阿明', 0),
   ]) {
     testWidgets(

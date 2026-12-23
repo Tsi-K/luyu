@@ -525,9 +525,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   ],
   'settings.title': <String>['设置', 'Settings', 'Tetapan'],
   'settings.subtitle': <String>[
-    '语言、外观、字号、语音与学习数据',
-    'Language, appearance, text size, speech and data',
-    'Bahasa, penampilan, saiz teks, suara dan data',
+    '学习与外观、阿游、语音模型、数据与关于',
+    'Learning & appearance, Ayou, voice & models, data & about',
+    'Pembelajaran & penampilan, Ayou, suara & model, data & tentang',
   ],
   'settings.audio': <String>['语音 · Audio', 'Audio', 'Audio'],
   'settings.pinyin': <String>['显示拼音', 'Show pinyin', 'Tunjuk pinyin'],
@@ -719,9 +719,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Penampilan & tema',
   ],
   'profile.quick.appearanceHint': <String>[
-    '明暗模式与 8 套配色主题都在这里，从下拉菜单选择即生效。',
-    'Light or dark mode and all 8 colour themes live here; choose from the drop-down menus to apply them instantly.',
-    'Mod cerah atau gelap dan kesemua 8 tema warna ada di sini; pilih daripada menu jatuh untuk menggunakannya serta-merta.',
+    '明暗模式点选分段即可切换，8 套配色主题从下拉菜单选择，选中即生效。',
+    'Tap the segmented control for light or dark, or pick one of the 8 colour themes from the drop-down. Both apply instantly.',
+    'Ketik kawalan bersegmen untuk cerah atau gelap, atau pilih satu daripada 8 tema warna dalam menu jatuh. Kedua-duanya serta-merta.',
   ],
   'profile.quick.appearanceMode': <String>[
     '明暗模式',
@@ -852,9 +852,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Saiz teks & fon',
   ],
   'profile.typographyHint': <String>[
-    '正文字号与当前界面语言的字体一起调整；从下拉菜单选择即生效，预览随之更新。',
-    'Adjust text size and the font for the current interface language together. Pick from the drop-down menus and changes apply instantly, with a live preview.',
-    'Laraskan saiz teks dan fon bahasa antara muka semasa bersama-sama. Pilih daripada menu jatuh dan perubahan serta-merta, dengan pratonton langsung.',
+    '正文字号四档与当前界面语言的三款字体直接平铺，一点即换，预览随之更新。',
+    'The four text sizes and three fonts for the current interface language are laid out directly — one tap to switch, with a live preview.',
+    'Empat saiz teks dan tiga fon bahasa antara muka semasa dipaparkan terus — sekali ketik untuk menukar, dengan pratonton langsung.',
   ],
   'profile.savedWords': <String>[
     '我的生词本',
@@ -2903,9 +2903,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Apa yang baharu',
   ],
   'about.whatsNew.subtitle': <String>[
-    'v0.9.14 · 头像可截取、生词从头学、阿游新形象与更新下载回退',
-    'v0.9.14 · Crop your avatar, learn words from scratch, a new Ayou and update-download rollback',
-    'v0.9.14 · Potong avatar, belajar perkataan dari awal, Ayou baharu dan pengulangan muat turun kemas kini',
+    'v0.9.15 · 阿游 120%、控件按需、手机更紧凑与设置分组重构',
+    'v0.9.15 · Ayou at 120%, the right control for each setting, a tighter phone UI and grouped settings',
+    'v0.9.15 · Ayou 120%, kawalan sesuai, telefon lebih padat dan tetapan berkumpulan',
   ],
   'about.whatsNew.open': <String>[
     '查看本版完整更新说明',
@@ -2923,70 +2923,60 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Dari menara kembar Kuala Lumpur ke kuih Nyonya Pulau Pinang, dari bangunan merah Melaka ke Gunung Kinabalu — Lvyu menjadikan jalan, makanan dan layanan Malaysia sebagai ayat Cina yang berani anda ucapkan setiap hari.',
   ],
   'upgrade.title': <String>[
-    '欢迎升级到旅语 Lvyu v0.9.14',
-    'Welcome to Lvyu v0.9.14',
-    'Selamat datang ke Lvyu v0.9.14',
+    '欢迎升级到旅语 Lvyu v0.9.15',
+    'Welcome to Lvyu v0.9.15',
+    'Selamat datang ke Lvyu v0.9.15',
   ],
   'upgrade.lead': <String>[
-    '这一版把头像选择变成可拖可缩的裁切，把生词本改成真正从头开始学的一轮，让阿游走出圆框成为可换装的人形伙伴；同时放宽手机顶栏的收起条件、把选择性设置改成下拉菜单，并把更新下载回退到原来的稳定实现。',
-    'This release turns avatar picking into a crop you can drag and zoom, makes the wordbook a real learn-from-scratch session, and brings Ayou out of the circle as a replaceable human character. The phone top bar now keeps shortcuts until the name really collides, selectable settings use dropdown menus, and update downloads return to the original stable implementation.',
-    'Keluaran ini menjadikan pemilihan avatar sebagai potongan yang boleh diseret dan dizum, menjadikan senarai perkataan sebagai pusingan belajar dari awal, dan membawa Ayou keluar daripada bulatan sebagai watak manusia yang boleh ditukar. Bar atas telefon kini mengekalkan pintasan sehingga nama benar-benar bertembung, tetapan pilihan menggunakan menu lungsur, dan muat turun kemas kini kembali kepada pelaksanaan asal yang stabil.',
+    '这一版把阿游默认放大到 120%，按选项多少重新选择平铺或下拉；手机端整体收紧密度但保住点击热区；设置页则拆成四个清楚的专属分组，顶栏只负责高频直达。',
+    'This release makes Ayou 120% by default, chooses segmented controls or dropdowns by how many options there are, tightens phone density while keeping touch targets, and splits Settings into four clear pages while the top bar stays a fast shortcut.',
+    'Keluaran ini menjadikan Ayou 120% secara lalai, memilih kawalan bersegmen atau menu lungsur mengikut bilangan pilihan, merapatkan kepadatan telefon sambil mengekalkan sasaran sentuh, dan memisahkan Tetapan kepada empat halaman jelas manakala bar atas kekal sebagai pintasan pantas.',
   ],
   'upgrade.cta': <String>['开始体验', 'Start exploring', 'Mula terokai'],
   'upgrade.viewNotes': <String>[
-    '查看 v0.9.14 完整更新说明',
-    'Read the full v0.9.14 release notes',
-    'Baca nota penuh v0.9.14',
+    '查看 v0.9.15 完整更新说明',
+    'Read the full v0.9.15 release notes',
+    'Baca nota penuh v0.9.15',
   ],
-  'upgrade.card.avatar.title': <String>[
-    '头像可截取：选好照片，自己定取景',
-    'Crop your avatar: choose the photo and the framing',
-    'Potong avatar: pilih foto dan bingkai sendiri',
+  'upgrade.card.scale.title': <String>[
+    '阿游默认 120%：更醒目，也仍可调到 102%–150%',
+    'Ayou is 120% by default — adjustable from 102% to 150%',
+    'Ayou 120% secara lalai — boleh dilaras 102%–150%',
   ],
-  'upgrade.card.avatar.body': <String>[
-    '选本地照片后先进入裁切：拖拽平移、双指或滑杆缩放、实时圆形取景与缩略预览，可重置或取消；只有点确认才裁成 256×256 并保存。原有八个预设头像、换一张和移除自定义都保留。',
-    'After picking a local photo, the crop dialog opens first: drag to pan, pinch or use the slider to zoom, check the live circular framing and thumbnail preview, then reset or cancel. Only Confirm crops to 256×256 and saves it. All eight preset avatars, Change photo and Remove custom remain.',
-    'Selepas memilih foto setempat, dialog potong dibuka dahulu: seret untuk menggeser, cubit atau guna slaid untuk zum, semak bingkai bulat dan pratonton langsung, kemudian tetapkan semula atau batal. Hanya Sahkan yang memotong kepada 256×256 dan menyimpannya. Lapan avatar pratetap, Tukar foto dan Buang tersuai dikekalkan.',
+  'upgrade.card.scale.body': <String>[
+    '默认浮标从 100% 放大到 120%，可调范围按比例扩为 102%–150%，滑杆仍有 8 档；旧的 85%–125% 存档会等比换算一次，旧默认 100% 自动变为 120%，用户原来调过的相对大小保留。设置页与「阿游」子页预览同步放大，底部安全留空随之更新，不压底部导航。',
+    'The default badge grows from 100% to 120%, and the range scales to 102%–150% over eight steps. Old 85%–125% saved values are converted once: the old default 100% becomes 120%, while each user’s relative choice is preserved. Previews follow the new size and bottom clearance grows so the badge never covers bottom navigation.',
+    'Lencana lalai membesar daripada 100% kepada 120%, dan julatnya dilaraskan kepada 102%–150% dalam lapan langkah. Nilai lama 85%–125% ditukar sekali: lalai lama 100% menjadi 120%, sementara pilihan relatif pengguna dikekalkan. Pratonton mengikut saiz baharu dan ruang bawah bertambah supaya lencana tidak menutup navigasi bawah.',
   ],
-  'upgrade.card.words.title': <String>[
-    '生词本只收想学的词，还能从头开一轮',
-    'The wordbook holds only words you choose, with a start-from-scratch round',
-    'Senarai perkataan hanya menyimpan perkataan pilihan, dengan pusingan dari awal',
+  'upgrade.card.controls.title': <String>[
+    '不是所有设置都下拉：少的平铺，多的才收起',
+    'Not every setting is a dropdown: few options sit inline, many collapse',
+    'Bukan semua tetapan guna menu lungsur: sedikit dipapar, banyak diringkaskan',
   ],
-  'upgrade.card.words.body': <String>[
-    '「认识了」不再自动把词塞进生词本：未收藏的词只翻到下一张；只有主动收藏或「还不熟，加入生词本」才进入待学。收藏后认识按 1／2／4 天复习，连续掌握四次转为已掌握并退出待学（仍可回看）。首页、我的生词本和生词页都有「开始学词」入口，空词库先引导收词；一轮可翻面看释义例句、听发音跟读并自评。',
-    '“Got it” no longer saves words into the wordbook automatically: an unsaved word just flips to the next card. Only an explicit Save or “Not yet — save and continue” adds it to learning. Saved words graduate through 1/2/4-day reviews, become Mastered after four successful checks and leave the learning queue while staying reviewable. Home, Me → wordbook and the wordbook page each have a Start learning words entry; an empty wordbook first guides you to save words. Each round lets you flip for meaning and examples, listen, shadow and self-check.',
-    '“Faham” tidak lagi menyimpan perkataan ke senarai secara automatik: perkataan belum disimpan hanya beralih ke kad seterusnya. Hanya Simpan atau “Belum hafal — simpan dan teruskan” yang memasukkannya ke pembelajaran. Perkataan disimpan melalui ulangan 1/2/4 hari, menjadi Dikuasai selepas empat semakan berjaya dan keluar daripada barisan belajar sambil masih boleh diulang. Utama, Saya → senarai perkataan dan halaman senarai perkataan masing-masing ada pintu Mula belajar perkataan; senarai kosong dahulu membimbing anda menyimpan perkataan. Setiap pusingan membolehkan anda flik untuk maksud dan contoh, dengar, tiru dan nilai diri.',
+  'upgrade.card.controls.body': <String>[
+    '明暗 3 项、语言 3 项、字号 4 项、各语言字体 3 项、示范音语速 3 档改为紧凑自适应分段：一行放得下就平铺并一眼可见，窄屏、长英文马来文或大字放不下时自动换行，不截断不隐藏。8 套主题、每日目标、岗位与水平、模型列表仍保留下拉或卡片选择。',
+    'Theme mode (3), language (3), text size (4), fonts per language (3) and demo speech rate (3) use a compact adaptive segmented control: they sit inline and visible when they fit, and wrap automatically on narrow screens, long English/Malay text or large type without truncation. The eight themes, daily goal, role and level, and model lists keep dropdowns or cards.',
+    'Mod tema (3), bahasa (3), saiz teks (4), fon setiap bahasa (3) dan kadar pertuturan contoh (3) menggunakan kawalan bersegmen padat yang menyesuaikan diri: dipapar sebaris apabila muat dan membalut secara automatik pada skrin sempit, teks Inggeris/Melayu panjang atau saiz besar tanpa pemotongan. Lapan tema, sasaran harian, peranan dan tahap serta senarai model kekal sebagai menu lungsur atau kad.',
   ],
-  'upgrade.card.ayou.title': <String>[
-    '阿游走出圆框：人形角色、八种动作与四套造型',
-    'Ayou steps out of the circle: human character, eight poses, four looks',
-    'Ayou keluar daripada bulatan: watak manusia, lapan gaya aksi, empat rupa',
+  'upgrade.card.density.title': <String>[
+    '手机端更紧凑：一样的字，不占那么大的框',
+    'A tighter phone UI: same words, less oversized chrome',
+    'UI telefon lebih padat: teks sama, bingkai tidak terlalu besar',
   ],
-  'upgrade.card.ayou.body': <String>[
-    '全局浮窗、气泡、聊天头像与欢迎区都改成透明底全身卡通人形：待机、挥手问候、讲解、开心、倾听、思考、提醒、困倦八种表情动作，按导览、答题、聊天与时间切换。早晨、午间、午后、傍晚、夜间和连续学习 45 分钟都有不同提醒；设置页新增「阿游的衣橱」，海岛向导、蜡染诗人、茶室伙伴、雨林探索者四套造型可随时更换并记住。',
-    'The floating badge, bubble, chat avatars and welcome area now show a full-body cartoon person on a transparent background: idle, waving greeting, explaining, happy, listening, thinking, reminding and sleepy poses switch with the tour, answers, chat and time. Morning, noon, afternoon, evening, night and 45 minutes of continuous study each have a different reminder. Settings adds Ayou’s wardrobe, where Island Guide, Batik Poet, Kopi Buddy and Forest Scout can be changed anytime and remembered.',
-    'Lencana terapung, gelembung, avatar sembang dan kawasan aluan kini memaparkan watak kartun manusia badan penuh atas latar lutsinar: gaya sedia, melambai, menerangkan, gembira, mendengar, berfikir, mengingatkan dan mengantuk bertukar mengikut lawatan, jawapan, sembang dan masa. Pagi, tengah hari, petang, senja, malam dan 45 minit belajar berterusan masing-masing mempunyai peringatan berbeza. Tetapan menambah almari Ayou, tempat Pemandu Pulau, Penyair Batik, Rakan Kopi dan Peninjau Rimba boleh ditukar bila-bila masa dan diingati.',
+  'upgrade.card.density.body': <String>[
+    '针对 390、360、320 手机重新校准密度：正文略收小，页面左右 20→16，卡片内边距 20→14、圆角 20→16，主按钮高 52→46、左右 24→18；列表行、区块间距、指标数字、空态插画、对话框同时收紧，点击热区仍≥44px。桌面保持原来的舒展比例；首页、课程、闯关、进度、我的、生词与底部面板都更早显示真实内容。',
+    'Density is retuned for 390, 360 and 320 phones: body text is slightly smaller, page gutters 20→16, card padding 20→14 with radius 20→16, primary buttons 52→46 high with horizontal padding 24→18. List rows, section gaps, metric numerals, empty states and dialogs tighten too, while touch targets stay at least 44px. Desktop keeps its spacious scale; Home, Courses, Challenge, Progress, Me, words and bottom sheets all reach real content sooner.',
+    'Kepadatan dilaras semula untuk telefon 390, 360 dan 320: teks badan sedikit lebih kecil, jidar halaman 20→16, pedalaman kad 20→14 dengan jejari 20→16, butang utama 52→46 tinggi dengan pedalaman mendatar 24→18. Baris senarai, jarak seksyen, angka metrik, keadaan kosong dan dialog turut dirapatkan, manakala sasaran sentuh kekal sekurang-kurangnya 44px. Desktop mengekalkan skala lapang; Utama, Kursus, Cabaran, Kemajuan, Saya, perkataan dan helaian bawah mencapai kandungan sebenar lebih awal.',
   ],
-  'upgrade.card.rollback.title': <String>[
-    '更新下载回退到原来的稳定实现',
-    'Update downloads return to the original stable implementation',
-    'Muat turun kemas kini kembali kepada pelaksanaan asal yang stabil',
+  'upgrade.card.settings.title': <String>[
+    '设置更清爽：四个专属子页，顶栏只做高频直达',
+    'Cleaner Settings: four dedicated pages, with the top bar for quick actions',
+    'Tetapan lebih kemas: empat halaman khusus, bar atas untuk tindakan pantas',
   ],
-  'upgrade.card.rollback.body': <String>[
-    'v0.9.12 为 Android 更新新增的系统代理读取、逐跳重写重定向与 Range 头部、APK 名称按版本精确匹配全部撤回，恢复为原来的 http.Client 直连、默认重定向与原资产选择；只保留顶栏更新状态、后台下载进度、可暂停与恢复浮窗等界面改进。',
-    'All v0.9.12 Android update additions are withdrawn: system-proxy reading, per-hop redirect and Range rewriting, and exact-version APK matching. The original http.Client direct requests, default redirects and asset selection return. Only the UI improvements stay: top-bar update status, background progress, pause and restore floating window.',
-    'Semua tambahan kemas kini Android v0.9.12 ditarik balik: pembacaan proksi sistem, penulisan semula ubah hala dan Range setiap hop, serta padanan APK versi tepat. Permintaan terus http.Client asal, ubah hala lalai dan pemilihan aset kembali. Hanya penambahbaikan UI dikekalkan: status kemas kini bar atas, kemajuan latar, jeda dan pemulihan tetingkap terapung.',
-  ],
-  'upgrade.card.adaptive.title': <String>[
-    '手机顶栏不必过早收起，设置项改用下拉',
-    'Keep phone top-bar shortcuts until needed, and use dropdowns for settings',
-    'Kekalkan pintasan bar atas telefon sehingga perlu, guna menu lungsur untuk tetapan',
-  ],
-  'upgrade.card.adaptive.body': <String>[
-    '顶栏按左侧姓名实际占用的宽度动态摆放快捷工具：390、360 标准字号能放下全部四枚小邮票与齿轮，只有真的会碰到姓名或大字号时才逐步收进「更多」。明暗模式、主题配色、语言、学习目标、字号字体、示范音语速，以及学习档案的岗位和水平，全部改为收起即只显示当前值的下拉菜单，点击展开选择、即时生效。',
-    'The top bar now places shortcuts using the width the name actually takes: on 390 and 360 at standard text size all four stamps and the gear fit; they move into More only when they would really collide with the name or large text. Theme mode, theme colours, language, daily goal, text size, fonts, demo speech rate, and the profile’s role and level all use dropdowns that show only the current value until opened, apply immediately and keep keyboard and screen-reader support.',
-    'Bar atas kini menyusun pintasan mengikut lebar sebenar nama: pada 390 dan 360 dengan saiz teks standard keempat-empat setem dan gear muat; ia masuk ke Lebih hanya apabila benar-benar bertembung dengan nama atau teks besar. Mod tema, warna tema, bahasa, sasaran harian, saiz teks, fon, kadar pertuturan contoh serta peranan dan tahap profil semuanya menggunakan menu lungsur yang hanya menunjukkan nilai semasa sehingga dibuka, terpakai serta-merta dan mengekalkan sokongan papan kekunci serta pembaca skrin.',
+  'upgrade.card.settings.body': <String>[
+    '设置首页不再堆满模型列表、浮窗滑杆和四套衣橱，而是一张卡四个紧凑分组：学习与外观、阿游、语音与模型、数据与关于，带当前摘要点击进入专属子页，返回路径清楚。我的顶栏保留高频直达：外观、语言、学习目标即点即改，更新显示进度，齿轮是唯一设置总入口；字号字体既可从外观面板进入，也可在我的页直接打开。',
+    'Settings no longer stacks model lists, window sliders and four wardrobes on one long page. One card offers four compact groups — Learning & appearance, Ayou, Voice & models, Data & about — each with a live summary and its own page with a clear back path. The Me top bar keeps high-frequency shortcuts: appearance, language and daily goal change in place, updates show progress, and the gear is the single Settings entry. Typography opens from either the appearance sheet or the Me page.',
+    'Tetapan tidak lagi menimbun senarai model, slaid tetingkap dan empat almari pada satu halaman panjang. Satu kad menawarkan empat kumpulan padat — Pembelajaran & rupa, Ayou, Suara & model, Data & tentang — masing-masing dengan ringkasan semasa dan halaman sendiri dengan laluan kembali yang jelas. Bar atas Saya mengekalkan pintasan kerap: penampilan, bahasa dan sasaran harian berubah serta-merta, kemas kini menunjukkan kemajuan, dan gear ialah satu-satunya pintu Tetapan. Tipografi boleh dibuka daripada helaian penampilan atau halaman Saya.',
   ],
   'update.bg.title': <String>[
     '更新下载',

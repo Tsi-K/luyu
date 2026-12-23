@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
 import '../../core/tab_scroll_registry.dart';
+import '../../design/app_density.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_hover_scale.dart';
@@ -179,10 +180,15 @@ class AcademyPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppDensity density = AppDensity.of(context);
+    final EdgeInsetsGeometry effectivePadding =
+        padding == const EdgeInsets.all(AppSpace.lg)
+            ? EdgeInsets.all(density.cardPaddingTight)
+            : padding;
     final Widget card = AppCard(
       onTap: onTap,
       tone: tone,
-      padding: padding,
+      padding: effectivePadding,
       margin: margin,
       child: child,
     );
@@ -460,7 +466,9 @@ class _AcademyPageScaffoldState extends State<AcademyPageScaffold> {
     final double maxWidth = widget.maxWidth;
     final Widget? bottomBar = widget.bottomBar;
     final bool embedded = widget.embedded;
-    return Scaffold(
+    final AppDensity density = AppDensity.of(context);
+    return AppCompactScope(
+      child: Scaffold(
       backgroundColor: p.canvas,
       bottomNavigationBar: bottomBar,
       body: SafeArea(
@@ -484,10 +492,10 @@ class _AcademyPageScaffoldState extends State<AcademyPageScaffold> {
                       constraints: BoxConstraints(maxWidth: maxWidth),
                       child: ListView(
                         controller: _scrollController,
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpace.page,
-                          AppSpace.md,
-                          AppSpace.page,
+                        padding: EdgeInsets.fromLTRB(
+                          density.pagePadding,
+                          density.compact ? AppSpace.sm : AppSpace.md,
+                          density.pagePadding,
                           AppLayout.assistantDockClearance,
                         ),
                         physics: const BouncingScrollPhysics(
@@ -502,6 +510,7 @@ class _AcademyPageScaffoldState extends State<AcademyPageScaffold> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -528,6 +537,7 @@ class AppBarLite extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
     return Container(
       decoration: BoxDecoration(
         color: p.canvas,
@@ -540,10 +550,10 @@ class AppBarLite extends StatelessWidget {
               constraints: BoxConstraints(maxWidth: maxWidth),
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
-                  showBack ? AppSpace.sm : AppSpace.page,
-                  AppSpace.sm,
-                  AppSpace.page,
-                  AppSpace.sm,
+                  showBack ? AppSpace.sm : density.pagePadding,
+                  density.compact ? AppSpace.xs : AppSpace.sm,
+                  density.pagePadding,
+                  density.compact ? AppSpace.xs : AppSpace.sm,
                 ),
                 child: Row(
                   children: <Widget>[

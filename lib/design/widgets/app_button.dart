@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_density.dart';
 import '../tokens.dart';
 
 /// 按钮层级：一个界面里同一屏最多出现一个 [primary]。
@@ -48,14 +49,21 @@ class AppButton extends StatelessWidget {
 
   bool get _enabled => onPressed != null && !loading;
 
-  double get _height => size == AppButtonSize.md ? 52 : 40;
-
   double get _radius => size == AppButtonSize.md ? AppRadius.md : AppRadius.sm;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     final bool on = _enabled;
+    final AppDensity density = AppDensity.of(context);
+    // 手机端紧凑密度：主按钮 52→46、次级 40→44，仍保证 ≥44px 可点热区；
+    // 左右内边距 24→18 / 16→14，短按钮不再「大框小字」。桌面保持原样。
+    final double height = size == AppButtonSize.md
+        ? density.buttonHeight
+        : density.smallButtonHeight;
+    final double horizontalPadding = size == AppButtonSize.md
+        ? density.buttonPadding
+        : density.smallButtonPadding;
 
     Color bg;
     Color fg;
@@ -89,7 +97,13 @@ class AppButton extends StatelessWidget {
         break;
     }
 
-    final double fontSize = size == AppButtonSize.md ? 16 : 14;
+    final double fontSize = size == AppButtonSize.md
+        ? density.buttonFontSize
+        : (density.compact ? 13.5 : 14);
+    final double iconSize = size == AppButtonSize.md
+        ? (density.compact ? 18 : 19)
+        : (density.compact ? 16 : 17);
+    final double iconGap = density.compact ? 6 : AppSpace.sm;
     final Widget content = loading
         ? SizedBox(
             width: 18,
@@ -101,8 +115,8 @@ class AppButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               if (icon != null) ...<Widget>[
-                Icon(icon, size: size == AppButtonSize.md ? 19 : 17, color: fg),
-                const SizedBox(width: AppSpace.sm),
+                Icon(icon, size: iconSize, color: fg),
+                SizedBox(width: iconGap),
               ],
               Flexible(
                 child: Text(
@@ -120,10 +134,10 @@ class AppButton extends StatelessWidget {
                 ),
               ),
               if (trailingIcon != null) ...<Widget>[
-                const SizedBox(width: AppSpace.sm),
+                SizedBox(width: iconGap),
                 Icon(
                   trailingIcon,
-                  size: size == AppButtonSize.md ? 19 : 17,
+                  size: iconSize,
                   color: fg,
                 ),
               ],
@@ -137,7 +151,7 @@ class AppButton extends StatelessWidget {
       child: AnimatedContainer(
         duration: AppMotion.fast,
         curve: AppMotion.enter,
-        height: _height,
+        height: height,
         width: expand ? double.infinity : null,
         decoration: BoxDecoration(
           color: bg,
@@ -155,8 +169,7 @@ class AppButton extends StatelessWidget {
             highlightColor: fade(fg, 0.04),
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal:
-                    size == AppButtonSize.md ? AppSpace.x2l : AppSpace.lg,
+                horizontal: horizontalPadding,
               ),
               child: Center(widthFactor: 1, child: content),
             ),

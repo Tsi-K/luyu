@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
 import '../../core/router.dart';
+import '../../design/app_density.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_card.dart';
@@ -35,6 +36,7 @@ class AcademyHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
     final AcademyController c = context.academy;
     final AyouAdvice advice = ayouAdvice(c);
     return AcademyPageScaffold(
@@ -56,22 +58,22 @@ class AcademyHomePage extends StatelessWidget {
           TourTargets.academyDaily,
           _HeroCard(controller: c, advice: advice),
         ),
-        const SizedBox(height: AppSpace.md),
+        const SizedBox(height: AppSpace.sm),
         PurposeNote(academyText(
           context,
           '这一页负责安排闯关：从「继续闯关」接着练，完成阿游的每日任务，或在双线通关图里选下一站；下面的其他练法用于角色扮演、文化礼仪、错题回炉和零基础启蒙。',
           en: 'This page organises your challenges: continue where you stopped, finish Ayou’s daily tasks or choose a stop on the dual-track map. The extra practice below covers role play, culture, review and beginner foundations.',
           ms: 'Halaman ini mengatur cabaran anda: teruskan latihan, selesaikan tugas harian Ayou atau pilih perhentian pada peta dua laluan. Latihan di bawah merangkumi main peranan, budaya, ulang kaji dan asas pemula.',
         )),
-        const SizedBox(height: AppSpace.xl),
+        SizedBox(height: density.compact ? AppSpace.md : AppSpace.xl),
         _DailyCard(controller: c),
-        const SizedBox(height: AppSpace.x2l),
+        SizedBox(height: density.compact ? AppSpace.lg : AppSpace.x2l),
         tourAnchorIf(
           embedded,
           TourTargets.academyMap,
           _MapOverviewCard(controller: c),
         ),
-        const SizedBox(height: AppSpace.x2l),
+        SizedBox(height: density.compact ? AppSpace.lg : AppSpace.x2l),
         SectionHeader(
           title: academyText(context, '更多练法',
               en: 'More ways to practise', ms: 'Lebih banyak cara berlatih'),
@@ -82,7 +84,7 @@ class AcademyHomePage extends StatelessWidget {
               en: 'Role play, culture bridge, review queue and beginner foundations',
               ms: 'Main peranan, titian budaya, ulang kaji dan asas untuk pemula'),
         ),
-        const SizedBox(height: AppSpace.md),
+        const SizedBox(height: AppSpace.sm),
         LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
             final bool wide = constraints.maxWidth >= 680;
@@ -177,8 +179,7 @@ class AcademyHomePage extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: AppSpace.x2l),
-        const SizedBox(height: AppSpace.xl),
+        SizedBox(height: density.compact ? AppSpace.lg : AppSpace.x2l),
         _LegacyHandoverLink(),
       ],
     );
@@ -194,6 +195,7 @@ class _HeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
     final AppFizzTheme? fizz = p.fizz;
     final bool light = !p.isDark;
     final Color fg = fizz?.onGradient ?? (light ? p.inkInverse : p.ink);
@@ -275,7 +277,9 @@ class _HeroCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(AppSpace.xl),
+            padding: EdgeInsets.all(
+              density.compact ? AppSpace.lg : AppSpace.xl,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -321,14 +325,14 @@ class _HeroCard extends StatelessWidget {
                                 );
                         return AyouCharacter(
                           state: state,
-                          size: 68,
+                          size: density.compact ? 54 : 68,
                           animate: false,
                         );
                       },
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpace.lg),
+                SizedBox(height: density.compact ? AppSpace.md : AppSpace.lg),
                 Text(
                   academyText(context, '把中文，练成现场的本事',
                       en: 'Turn Chinese into real on-the-job skills',
@@ -339,18 +343,18 @@ class _HeroCard extends StatelessWidget {
                     height: 1.25,
                   ),
                 ),
-                const SizedBox(height: AppSpace.sm),
+                const SizedBox(height: 6),
                 Text(
                   advice.messageFor(context.language),
                   style: context.tt.bodyLarge?.copyWith(
                     color: fade(fg, 0.9),
-                    height: 1.65,
+                    height: density.compact ? 1.5 : 1.65,
                   ),
                 ),
-                const SizedBox(height: AppSpace.lg),
+                SizedBox(height: density.compact ? AppSpace.md : AppSpace.lg),
                 Wrap(
-                  spacing: AppSpace.md,
-                  runSpacing: AppSpace.md,
+                  spacing: density.compact ? AppSpace.sm : AppSpace.md,
+                  runSpacing: density.compact ? AppSpace.sm : AppSpace.md,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: <Widget>[
                     if (nextNode != null && nextStage != null)
@@ -361,9 +365,12 @@ class _HeroCard extends StatelessWidget {
                         style: FilledButton.styleFrom(
                           backgroundColor: p.accent,
                           foregroundColor: p.onAccent,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpace.xl,
-                            vertical: 14,
+                          minimumSize: const Size(0, 46),
+                          tapTargetSize: MaterialTapTargetSize.padded,
+                          padding: EdgeInsets.symmetric(
+                            horizontal:
+                                density.compact ? AppSpace.lg : AppSpace.xl,
+                            vertical: density.compact ? 10 : 14,
                           ),
                         ),
                         icon: const Icon(Icons.play_arrow_rounded, size: 20),
@@ -382,19 +389,22 @@ class _HeroCard extends StatelessWidget {
                       style: OutlinedButton.styleFrom(
                         foregroundColor: fg,
                         side: BorderSide(color: fade(fg, 0.35)),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpace.lg,
-                          vertical: 14,
+                        minimumSize: const Size(0, 46),
+                        tapTargetSize: MaterialTapTargetSize.padded,
+                        padding: EdgeInsets.symmetric(
+                          horizontal:
+                              density.compact ? AppSpace.md : AppSpace.lg,
+                          vertical: density.compact ? 10 : 14,
                         ),
                       ),
                       child: Text(advice.actionLabelFor(context.language)),
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpace.lg),
+                SizedBox(height: density.compact ? AppSpace.md : AppSpace.lg),
                 Wrap(
-                  spacing: AppSpace.xl,
-                  runSpacing: AppSpace.sm,
+                  spacing: density.compact ? AppSpace.lg : AppSpace.xl,
+                  runSpacing: density.compact ? AppSpace.xs : AppSpace.sm,
                   children: <Widget>[
                     _Stat(
                         label: academyText(context, '星星',
@@ -485,6 +495,7 @@ class _DailyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
     final String languageCode = context.language.code;
     final List<AyouDailyItem> items = ayouDailyItems(controller);
     final List<AyouDailyItem> remaining =
@@ -546,7 +557,7 @@ class _DailyCard extends StatelessWidget {
             liveRegion: true,
             child: Container(
               key: const ValueKey<String>('academy.daily.status'),
-              padding: const EdgeInsets.all(AppSpace.md),
+              padding: EdgeInsets.all(density.compact ? 10 : AppSpace.md),
               decoration: BoxDecoration(
                 color: p.surfaceMuted,
                 borderRadius: BorderRadius.circular(AppRadius.md),
@@ -563,7 +574,9 @@ class _DailyCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       statusText,
-                      style: context.tt.bodySmall?.copyWith(height: 1.55),
+                      style: context.tt.bodySmall?.copyWith(
+                        height: density.compact ? 1.45 : 1.55,
+                      ),
                     ),
                   ),
                 ],
@@ -585,8 +598,9 @@ class _DailyRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: EdgeInsets.symmetric(vertical: density.compact ? 3 : 6),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -602,7 +616,7 @@ class _DailyRow extends StatelessWidget {
             child: Text(
               ayouDailyLabel(item, languageCode),
               style: context.tt.bodyMedium?.copyWith(
-                height: 1.55,
+                height: density.compact ? 1.42 : 1.55,
                 color: item.done ? p.inkMuted : p.ink,
                 decoration: item.done ? TextDecoration.lineThrough : null,
               ),
@@ -633,13 +647,14 @@ class _MapOverviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
     final int jobCleared = kJobNodes.where(controller.isNodeCleared).length;
     final int placeCleared = kPlaceNodes.where(controller.isNodeCleared).length;
     final JourneyNode? nextJob = _nextNode(kJobNodes);
     final JourneyNode? nextPlace = _nextNode(kPlaceNodes);
     return AppCard(
       key: const ValueKey<String>('academy.mapOverview'),
-      padding: const EdgeInsets.all(AppSpace.lg),
+      padding: EdgeInsets.all(density.cardPaddingTight),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

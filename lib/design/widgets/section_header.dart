@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_density.dart';
 import '../tokens.dart';
 
 /// 区块标题：小写眉标 + 主标题 + 右侧「查看全部」。
@@ -23,8 +24,11 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpace.md),
+      padding: EdgeInsets.only(
+        bottom: density.compact ? AppSpace.sm : AppSpace.md,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: <Widget>[
@@ -35,7 +39,9 @@ class SectionHeader extends StatelessWidget {
               children: <Widget>[
                 if (kicker != null)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpace.sm),
+                    padding: EdgeInsets.only(
+                      bottom: density.compact ? AppSpace.xs : AppSpace.sm,
+                    ),
                     child:
                         Text(kicker!.toUpperCase(), style: AppType.eyebrow(p)),
                   ),
@@ -45,7 +51,7 @@ class SectionHeader extends StatelessWidget {
                     children: <Widget>[
                       Container(
                         width: 4,
-                        height: 26,
+                        height: density.compact ? 22 : 26,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(99),
                           gradient: LinearGradient(
@@ -69,7 +75,7 @@ class SectionHeader extends StatelessWidget {
                 else
                   Text(title, style: context.tt.headlineMedium),
                 if (subtitle != null) ...<Widget>[
-                  const SizedBox(height: 2),
+                  SizedBox(height: density.compact ? 1 : 2),
                   Text(subtitle!, style: context.tt.bodySmall),
                 ],
               ],
@@ -92,7 +98,7 @@ class SectionHeader extends StatelessWidget {
                       Text(
                         actionLabel!,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: density.compact ? 12.5 : 13,
                           height: 1.3,
                           fontWeight: FontWeight.w500,
                           letterSpacing: 0.3,
@@ -134,6 +140,7 @@ class MetricBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -145,7 +152,7 @@ class MetricBlock extends StatelessWidget {
             Text(
               value,
               style: TextStyle(
-                fontSize: 26,
+                fontSize: density.compact ? 22 : 26,
                 height: 1.1,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.2,
@@ -155,7 +162,7 @@ class MetricBlock extends StatelessWidget {
             Text(
               unit,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: density.compact ? 11.5 : 12,
                 height: 1.4,
                 fontWeight: FontWeight.w500,
                 color: color ?? p.inkMuted,
@@ -163,7 +170,7 @@ class MetricBlock extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: density.compact ? 2 : 4),
         Text(label, style: context.tt.bodySmall),
       ],
     );

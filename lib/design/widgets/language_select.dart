@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
-import '../tokens.dart';
-import 'app_select.dart';
+import '../app_density.dart';
+import 'app_segmented_select.dart';
 
-/// 界面语言下拉：简体中文 / English / Bahasa Melayu。
+/// 界面语言分段选择：中文 / English / Bahasa Melayu。
 ///
-/// 选中立即写入 [SettingsController.setLanguage]，界面即时切换；设置页与
-/// 「我的」顶栏的语言面板共用同一个控件与同一组三语说明。
+/// 只有 3 个母语名称且一行通常放得下，直接平铺为紧凑分段控件；窄屏或
+/// 特大字号下一行放不下时自动换成可换行的胶囊平铺，长名称（Bahasa Melayu）
+/// 不截断、不溢出。选中立即写入 [SettingsController.setLanguage]，界面即时
+/// 切换；设置页与「我的」顶栏的语言面板共用同一个控件。
 class LanguageSelect extends StatelessWidget {
   const LanguageSelect({super.key, this.onChanged});
 
@@ -49,23 +51,17 @@ class LanguageSelect extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
     final SettingsController settings = context.settings;
-    return AppSelect<AppLanguage>(
-      fieldKey: const Key('profile.language.select'),
+    return AppSegmentedSelect<AppLanguage>(
+      key: const Key('profile.language.select'),
+      compact: AppDensity.isCompact(context),
       semanticLabel: context.t('profile.language'),
-      leading: Icon(
-        Icons.language_rounded,
-        size: 19,
-        color: p.inkSecondary,
-      ),
       value: settings.language,
-      options: <AppSelectOption<AppLanguage>>[
+      options: <AppSegmentedOption<AppLanguage>>[
         for (final AppLanguage lang in AppLanguage.values)
-          AppSelectOption<AppLanguage>(
+          AppSegmentedOption<AppLanguage>(
             value: lang,
             label: lang.nativeLabel,
-            caption: caption(context, lang),
             optionKey: ValueKey<String>('profile.language.option.${lang.code}'),
           ),
       ],

@@ -8,6 +8,7 @@ import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
 import '../../core/account.dart';
 import '../../core/router.dart';
+import '../../design/app_density.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_frame.dart';
@@ -122,6 +123,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
     final LearningController learning = context.learning;
     final ContentBundle content = ContentScope.of(context).bundle;
     final AcademyController academy = context.academy;
@@ -286,7 +288,9 @@ class HomePage extends StatelessWidget {
       ],
     );
 
-    return Scaffold(
+    final double sectionGap = density.sectionGap;
+    return AppCompactScope(
+      child: Scaffold(
       backgroundColor: p.canvas,
       body: SafeArea(
         bottom: false,
@@ -295,7 +299,7 @@ class HomePage extends StatelessWidget {
           tourTab: 0,
           children: <Widget>[
             header,
-            const SizedBox(height: AppSpace.xl),
+            SizedBox(height: density.compact ? AppSpace.md : AppSpace.xl),
             LayoutBuilder(
               builder: (BuildContext context, BoxConstraints constraints) {
                 if (constraints.maxWidth < 900) {
@@ -303,24 +307,28 @@ class HomePage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       greetingBlock,
-                      const SizedBox(height: AppSpace.sm),
+                      const SizedBox(height: AppSpace.xs),
                       PurposeNote(_homeText(
                         context,
                         '这里是你每天的第一步：先练今日一句，再继续上次的讲解；想自己找内容，就从下面的三条主线进入。',
                         'Start here each day: say today’s line, continue your last guide, or choose a track below to explore.',
                         'Mulakan di sini setiap hari: sebut ayat hari ini, teruskan panduan terakhir, atau pilih laluan di bawah.',
                       )),
-                      const SizedBox(height: AppSpace.lg),
+                      SizedBox(
+                        height: density.compact ? AppSpace.md : AppSpace.lg,
+                      ),
                       if (todayBlock != null) ...<Widget>[
                         todayBlock,
-                        const SizedBox(height: AppSpace.section),
+                        SizedBox(height: sectionGap),
                       ],
                       modulesSection,
-                      const SizedBox(height: AppSpace.md),
+                      SizedBox(
+                        height: density.compact ? AppSpace.sm : AppSpace.md,
+                      ),
                       const VocabStudyEntryCard(
                         key: ValueKey<String>('home.vocabStudy'),
                       ),
-                      const SizedBox(height: AppSpace.section),
+                      SizedBox(height: sectionGap),
                       resume,
                     ],
                   );
@@ -368,10 +376,11 @@ class HomePage extends StatelessWidget {
                 );
               },
             ),
-            const SizedBox(height: AppSpace.x2l),
+            SizedBox(height: density.compact ? AppSpace.lg : AppSpace.x2l),
             const _HomeFooter(),
           ],
         ),
+      ),
       ),
     );
   }
@@ -401,6 +410,11 @@ class _HomeModuleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
+    final EdgeInsets cardPadding = EdgeInsets.all(density.cardPaddingTight);
+    final double iconBox = density.compact ? 38 : 44;
+    final double iconSize = density.compact ? 20 : 22;
+    final double iconGap = density.compact ? AppSpace.sm : AppSpace.md;
     final AppFizzTheme? fizz = p.fizz;
     final int? tone = toneIndex;
     if (fizz != null && tone != null) {
@@ -409,7 +423,7 @@ class _HomeModuleCard extends StatelessWidget {
       final Color pop = fizz.pop(tone);
       final Color onPop = fizz.onPop(tone);
       return AppCard(
-        padding: const EdgeInsets.all(AppSpace.lg),
+        padding: cardPadding,
         onTap: onTap,
         backgroundColor: wash,
         borderColor: fade(onWash, 0.12),
@@ -417,8 +431,8 @@ class _HomeModuleCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Container(
-              width: 44,
-              height: 44,
+              width: iconBox,
+              height: iconBox,
               decoration: BoxDecoration(
                 color: pop,
                 borderRadius: BorderRadius.circular(AppRadius.md),
@@ -430,9 +444,9 @@ class _HomeModuleCard extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Icon(icon, size: 22, color: onPop),
+              child: Icon(icon, size: iconSize, color: onPop),
             ),
-            const SizedBox(width: AppSpace.md),
+            SizedBox(width: iconGap),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -487,21 +501,21 @@ class _HomeModuleCard extends StatelessWidget {
       );
     }
     return AppCard(
-      padding: const EdgeInsets.all(AppSpace.lg),
+      padding: cardPadding,
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Container(
-            width: 44,
-            height: 44,
+            width: iconBox,
+            height: iconBox,
             decoration: BoxDecoration(
               color: fade(color, p.isDark ? 0.22 : 0.12),
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: Icon(icon, size: 22, color: color),
+            child: Icon(icon, size: iconSize, color: color),
           ),
-          const SizedBox(width: AppSpace.md),
+          SizedBox(width: iconGap),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -571,36 +585,37 @@ class _GreetingBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     final AppFizzTheme? fizz = p.fizz;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    final String streakText =
+        '${context.t('home.streak')} $streakDays ${context.t('home.days')}';
+    final TextStyle? pillStyle = context.tt.labelSmall?.copyWith(
+      color: fizz?.onPop(3) ?? p.inkSecondary,
+      fontWeight: fizz == null ? null : FontWeight.w700,
+      letterSpacing: 0.2,
+    );
+    final Widget greetingColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                dateLine,
-                style: context.tt.labelSmall?.copyWith(
-                  color: p.inkMuted,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: AppSpace.xs),
-              Text(
-                greeting,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: context.tt.displayMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  height: 1.2,
-                  letterSpacing: 0.4,
-                ),
-              ),
-            ],
+        Text(
+          dateLine,
+          style: context.tt.labelSmall?.copyWith(
+            color: p.inkMuted,
+            letterSpacing: 1.2,
           ),
         ),
-        const SizedBox(width: AppSpace.md),
-        Container(
+        const SizedBox(height: AppSpace.xs),
+        Text(
+          greeting,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: context.tt.displayMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            height: 1.2,
+            letterSpacing: 0.4,
+          ),
+        ),
+      ],
+    );
+    final Widget streakPill = Container(
           padding:
               const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: 7),
           decoration: BoxDecoration(
@@ -619,18 +634,51 @@ class _GreetingBlock extends StatelessWidget {
                 color: fizz?.onPop(3) ?? p.clay,
               ),
               const SizedBox(width: AppSpace.xs),
-              Text(
-                '${context.t('home.streak')} $streakDays ${context.t('home.days')}',
-                style: context.tt.labelSmall?.copyWith(
-                  color: fizz?.onPop(3) ?? p.inkSecondary,
-                  fontWeight: fizz == null ? null : FontWeight.w700,
-                  letterSpacing: 0.2,
+              Flexible(
+                child: Text(
+                  streakText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: pillStyle,
                 ),
               ),
             ],
           ),
-        ),
-      ],
+        );
+    // 手机端 / 长英文、马来文 + 特大字号：连续学习胶囊可能比剩余宽度更宽，
+    // 用 TextPainter 实测；放不下时让胶囊换到问候语下方，而不是挤出屏幕。
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final TextPainter painter = TextPainter(
+          text: TextSpan(text: streakText, style: pillStyle),
+          maxLines: 1,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        // 图标 15 + 间距 4 + 内边距 24 + 描边 2。
+        final double pillWidth = painter.width.ceilToDouble() + 45;
+        painter.dispose();
+        final bool stackVertically =
+            constraints.maxWidth - pillWidth - AppSpace.md < 120;
+        if (stackVertically) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              greetingColumn,
+              const SizedBox(height: AppSpace.sm),
+              streakPill,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: <Widget>[
+            Expanded(child: greetingColumn),
+            const SizedBox(width: AppSpace.md),
+            streakPill,
+          ],
+        );
+      },
     );
   }
 }
@@ -655,6 +703,7 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
     final ContentItem item = widget.item;
     final String groupTitle = widget.groupTitle;
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
     final AppFizzTheme? fizz = p.fizz;
     final Color fg = fizz?.onGradient ?? (p.isDark ? p.ink : p.onPrimary);
     final Color gold = fizz?.onGradient ?? const Color(0xFFF6D58C);
@@ -901,17 +950,21 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
                       ),
                     Padding(
                       padding: EdgeInsets.fromLTRB(
-                        AppSpace.xl,
-                        AppSpace.xl,
-                        showPostcard ? 138 : AppSpace.xl,
-                        AppSpace.lg,
+                        density.compact ? AppSpace.lg : AppSpace.xl,
+                        density.compact ? AppSpace.lg : AppSpace.xl,
+                        showPostcard
+                            ? 138
+                            : (density.compact ? AppSpace.lg : AppSpace.xl),
+                        density.compact ? AppSpace.md : AppSpace.lg,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: <Widget>[
-                              Container(
+                              Flexible(
+                                child: Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
                                   vertical: 5,
@@ -930,18 +983,23 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
                                       color: gold,
                                     ),
                                     const SizedBox(width: 6),
-                                    Text(
-                                      context.t('home.todayLine'),
-                                      style: context.tt.labelSmall?.copyWith(
-                                        color: fg,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: 0.4,
+                                    Flexible(
+                                      child: Text(
+                                        context.t('home.todayLine'),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: context.tt.labelSmall?.copyWith(
+                                          color: fg,
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: 0.4,
+                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                              const Spacer(),
+                              ),
+                              const SizedBox(width: AppSpace.sm),
                               Container(
                                 width: 32,
                                 height: 32,
@@ -957,7 +1015,9 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: AppSpace.xl),
+                          SizedBox(
+                            height: density.compact ? AppSpace.md : AppSpace.xl,
+                          ),
                           Text(
                             item.text.zh,
                             style: context.tt.displaySmall?.copyWith(
@@ -1013,7 +1073,9 @@ class _TodayHeroCardState extends State<_TodayHeroCard> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: AppSpace.xl),
+                          SizedBox(
+                            height: density.compact ? AppSpace.md : AppSpace.xl,
+                          ),
                           Row(
                             children: <Widget>[
                               Icon(
@@ -1129,6 +1191,8 @@ class _ResumeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
+    final double cardHeight = density.compact ? 176 : 216;
     final bool hasImage = guideImagePath(script.id) != null;
     return AppCard(
       padding: EdgeInsets.zero,
@@ -1136,12 +1200,12 @@ class _ResumeCard extends StatelessWidget {
       elevated: true,
       onTap: () => Routes.openGuide(context, script),
       child: SizedBox(
-        height: 216,
+        height: cardHeight,
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
             if (hasImage)
-              GuidePhoto(id: script.id, height: 216, borderRadius: 0)
+              GuidePhoto(id: script.id, height: cardHeight, borderRadius: 0)
             else
               ColoredBox(color: p.primary),
             const DecoratedBox(
@@ -1181,7 +1245,9 @@ class _ResumeCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(AppSpace.xl),
+              padding: EdgeInsets.all(
+                density.compact ? AppSpace.md : AppSpace.xl,
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[

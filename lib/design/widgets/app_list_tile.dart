@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_density.dart';
 import '../tokens.dart';
 import 'app_hover_scale.dart';
 
@@ -19,6 +20,12 @@ class AppListTile extends StatelessWidget {
     this.showDivider = false,
   });
 
+  /// 默认内边距的哨兵值：手机端自动替换为紧凑值，显式传入的不变。
+  static const EdgeInsets _defaultPadding = EdgeInsets.symmetric(
+    horizontal: AppSpace.lg,
+    vertical: AppSpace.md,
+  );
+
   final String title;
   final String? subtitle;
   final Widget? leading;
@@ -30,8 +37,15 @@ class AppListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
+    final EdgeInsetsGeometry effectivePadding = padding == _defaultPadding
+        ? EdgeInsets.symmetric(
+            horizontal: density.listRowHorizontal,
+            vertical: density.listRowVertical,
+          )
+        : padding;
 
-    final Widget row = Row(
+    Widget row = Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
         if (leading != null) ...<Widget>[
@@ -60,9 +74,16 @@ class AppListTile extends StatelessWidget {
         ],
       ],
     );
+    // 紧凑密度下保证可点列表行有 ≥44px 的热区高度。
+    if (density.compact && onTap != null) {
+      row = ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Align(alignment: Alignment.centerLeft, child: row),
+      );
+    }
 
     final Widget content = onTap == null
-        ? Padding(padding: padding, child: row)
+        ? Padding(padding: effectivePadding, child: row)
         : AppHoverScale(
             hoverScale: 1.008,
             pressedScale: 0.992,
@@ -81,7 +102,7 @@ class AppListTile extends StatelessWidget {
                 hoverColor: Colors.transparent,
                 splashColor: fade(p.primary, 0.09),
                 highlightColor: fade(p.primary, 0.04),
-                child: Padding(padding: padding, child: row),
+                child: Padding(padding: effectivePadding, child: row),
               ),
             ),
           );

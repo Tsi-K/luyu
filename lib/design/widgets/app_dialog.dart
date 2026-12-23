@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_scope.dart';
+import '../app_density.dart';
 import '../tokens.dart';
 
 enum AppDialogTone { neutral, primary, danger }
@@ -78,6 +79,7 @@ class AppDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
     final String resolvedConfirm =
         confirmLabel ?? context.localized('好的', 'OK', 'OK');
 
@@ -94,15 +96,18 @@ class AppDialog extends StatelessWidget {
         break;
     }
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.x3l),
+    return AppCompactScope(
+      child: Center(
+        child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: density.compact ? 20 : AppSpace.x3l,
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
           child: Material(
             color: Colors.transparent,
             child: Container(
-              padding: const EdgeInsets.all(AppSpace.x2l),
+              padding: EdgeInsets.all(density.compact ? 18 : AppSpace.x2l),
               decoration: BoxDecoration(
                 color: p.surface,
                 borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -147,7 +152,7 @@ class AppDialog extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpace.xl),
+                  SizedBox(height: density.compact ? AppSpace.md : AppSpace.xl),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: <Widget>[
@@ -156,14 +161,20 @@ class AppDialog extends StatelessWidget {
                           onPressed: () => Navigator.of(context).pop(false),
                           style: TextButton.styleFrom(
                             foregroundColor: p.inkSecondary,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpace.lg,
-                              vertical: AppSpace.md,
+                            minimumSize: const Size(0, 44),
+                            tapTargetSize: MaterialTapTargetSize.padded,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: density.compact
+                                  ? AppSpace.md
+                                  : AppSpace.lg,
+                              vertical: density.compact
+                                  ? AppSpace.sm
+                                  : AppSpace.md,
                             ),
                           ),
                           child: Text(cancelLabel!),
                         ),
-                        const SizedBox(width: AppSpace.sm),
+                        SizedBox(width: density.compact ? AppSpace.xs : AppSpace.sm),
                       ],
                       TextButton(
                         onPressed: () => Navigator.of(context).pop(true),
@@ -171,9 +182,15 @@ class AppDialog extends StatelessWidget {
                           foregroundColor: tone == AppDialogTone.danger
                               ? p.danger
                               : p.primary,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpace.lg,
-                            vertical: AppSpace.md,
+                          minimumSize: const Size(0, 44),
+                          tapTargetSize: MaterialTapTargetSize.padded,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: density.compact
+                                ? AppSpace.md
+                                : AppSpace.lg,
+                            vertical: density.compact
+                                ? AppSpace.sm
+                                : AppSpace.md,
                           ),
                           textStyle: const TextStyle(
                             fontWeight: FontWeight.w600,
@@ -189,6 +206,7 @@ class AppDialog extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

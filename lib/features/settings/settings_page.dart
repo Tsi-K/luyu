@@ -1,711 +1,235 @@
-import 'dart:async';
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../audio/asr/clip_recognizer.dart';
-import '../../audio/audio_port.dart';
-import '../../audio/audio_scope.dart';
-import '../../audio/recognizer_port.dart';
-import 'asr_model_panel.dart';
-import 'ayou_appearance_panel.dart';
-import 'ayou_model_panel.dart';
-import '../assistant/ayou_character_wardrobe.dart';
-import '../../content/content_scope.dart';
+import '../../core/app_language.dart';
 import '../../core/app_meta.dart';
 import '../../core/app_scope.dart';
+import '../../design/app_density.dart';
 import '../../design/tokens.dart';
-import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_card.dart';
-import '../../design/widgets/app_chrome.dart';
-import '../../design/widgets/app_dialog.dart';
-import '../../design/widgets/app_frame.dart';
-import '../../design/widgets/font_picker.dart';
-import '../../design/widgets/language_select.dart';
-import '../../design/widgets/speech_rate_select.dart';
-
-import '../../design/widgets/section_header.dart';
+import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/text_scale_picker.dart';
-import '../../design/widgets/theme_mode_picker.dart';
-import '../../design/widgets/theme_preset_picker.dart';
+import '../assistant/ayou_assistant_controller.dart';
+import '../assistant/ayou_assistant_scope.dart';
+import 'settings_ayou_page.dart';
+import 'settings_blocks.dart';
+import 'settings_data_page.dart';
+import 'settings_learning_page.dart';
+import 'settings_voice_page.dart';
 
-/// 设置：语言、外观、字号、语音识别与关于。
+/// 设置首页（v0.9.15 信息架构重整）。
 ///
-/// 三语文案全部走 [Strings]，切换语言即时重建 —— 没有重启应用这一步。
+/// 旧版把语言、外观、字号、字体、语音识别、麦克风、阿游模型、浮窗外观、
+/// 衣橱与关于全部堆在一条长页里。现在首页只保留四个紧凑分组入口与当前
+/// 偏好的摘要，点进各自专属子页：
+///
+/// - 学习与外观：语言、明暗、8 套配色、字号、分语言字体、拼音；
+/// - 阿游：浮窗大小 / 透明度 / 强调色 / 高亮 / 主动提醒、衣橱造型；
+/// - 语音与模型：示范音语速、语音识别与端侧模型、麦克风、阿游 AI 模型；
+/// - 数据与关于：清空跟读录音、重置学习记录、版本与许可。
+///
+/// 与「我的」顶栏快捷的分工：顶栏的外观、语言、学习目标仍是即点即改的
+/// 轻量底部面板（外观面板内可直达「字号与字体」），更新仍是更新弹窗 /
+/// 浮窗，齿轮进入本页；本页不重复这些快捷面板，只做分组导航与摘要。
+/// 三语文案走 `context.localized` / `context.t`，切换语言即时重建。
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
-  Future<void> _confirmReset(BuildContext context) async {
-    final bool ok = await AppDialog.show(
-      context,
-      title: context.t('profile.reset'),
-      message: context.t('profile.resetBody'),
-      confirmLabel: context.t('common.confirm'),
-      cancelLabel: context.t('common.cancel'),
-      icon: Icons.restart_alt_rounded,
-      tone: AppDialogTone.danger,
+  void _open(BuildContext context, Widget page) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (BuildContext _) => page),
     );
-    if (!ok || !context.mounted) {
-      return;
-    }
-    context.learning.resetAll();
-    showAppToast(context, context.t('profile.resetDone'));
   }
 
-  Future<void> _confirmClearRecordings(BuildContext context) async {
-    final bool ok = await AppDialog.show(
-      context,
-      title: context.t('settings.clearRecordings'),
-      message: context.t('settings.clearRecordingsHint'),
-      confirmLabel: context.t('common.confirm'),
-      cancelLabel: context.t('common.cancel'),
-      icon: Icons.mic_off_rounded,
-      tone: AppDialogTone.danger,
-    );
-    if (!ok || !context.mounted) {
-      return;
+  String _themeModeLabel(BuildContext context, ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.system:
+        return context.t('profile.themeSystem');
+      case ThemeMode.light:
+        return context.t('profile.themeLight');
+      case ThemeMode.dark:
+        return context.t('profile.themeDark');
     }
-    context.learning.clearRecordings();
-    showAppToast(context, context.t('settings.clearRecordingsDone'));
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    final AppScopeSettings settings = context.settings;
+  String _learningSummary(BuildContext context, SettingsController settings) {
+    final String lang = settings.language.nativeLabel;
+    final String mode = _themeModeLabel(context, settings.themeMode);
+    final String preset = context.t('theme.preset.${settings.themePreset}');
+    final String size = textScaleLabel(context, settings.textScale);
+    return '$lang · $mode · $preset · $size';
+  }
 
-    return Scaffold(
-      backgroundColor: p.canvas,
-      body: SafeArea(
-        child: Column(
-          children: <Widget>[
-            AppTopBar(
-              eyebrow: context.t('profile.title'),
-              title: context.t('settings.title'),
-              subtitle: context.t('settings.subtitle'),
-              back: true,
-              border: false,
-              onBack: () => Navigator.of(context).maybePop(),
-            ),
-            Expanded(
-              child: AppScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.page,
-                  AppSpace.xs,
-                  AppSpace.page,
-                  AppSpace.x3l,
-                ),
-                children: <Widget>[
-                  // --- 语言 -------------------------------------------------
-                  SectionHeader(
-                    title: context.t('profile.language'),
-                    subtitle: context.t('profile.languageHint'),
-                  ),
-                  AppCard(
-                    padding: const EdgeInsets.all(AppSpace.lg),
-                    child: const LanguageSelect(),
-                  ),
+  String _ayouSummary(
+    BuildContext context,
+    AyouAssistantController? controller,
+  ) {
+    final AppLanguage language = context.language;
+    if (controller == null) {
+      return context.localized(
+        '浮窗外观、主动提醒与衣橱造型',
+        'Floating appearance, tips and wardrobe looks',
+        'Rupa terapung, peringatan dan gaya almari',
+      );
+    }
+    final int percent = (controller.floatScale * 100).round();
+    final String look = controller.floatLook.name(language);
+    final String tips = controller.muted
+        ? context.localized('提醒关', 'tips off', 'peringatan tutup')
+        : context.localized('提醒开', 'tips on', 'peringatan buka');
+    return context.localized(
+      '浮窗 $percent% · $look · $tips',
+      'Floating $percent% · $look · $tips',
+      'Terapung $percent% · $look · $tips',
+    );
+  }
 
-                  // --- 外观 -------------------------------------------------
-                  SectionHeader(
-                    title: context.localized(
-                      '外观 · Appearance',
-                      'Appearance',
-                      'Penampilan',
-                    ),
-                  ),
-                  AppCard(
-                    padding: const EdgeInsets.all(AppSpace.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          context.t('profile.quick.appearanceMode'),
-                          style: context.tt.titleSmall,
-                        ),
-                        const SizedBox(height: AppSpace.sm),
-                        const ThemeModePicker(),
-                        const SizedBox(height: AppSpace.lg),
-                        Container(height: AppStroke.hair, color: p.lineSoft),
-                        const SizedBox(height: AppSpace.lg),
-                        Text(
-                          context.t('theme.presetTitle'),
-                          style: context.tt.titleSmall,
-                        ),
-                        const SizedBox(height: AppSpace.xs),
-                        Text(
-                          context.t('profile.quick.appearancePresetHint'),
-                          style: context.tt.bodySmall?.copyWith(
-                            color: p.inkSecondary,
-                            height: 1.55,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpace.sm),
-                        const ThemePresetPicker(),
-                      ],
-                    ),
-                  ),
+  String _voiceSummary(BuildContext context, SettingsController settings) {
+    final String rate = '${settings.speechRate.toStringAsFixed(1)}×';
+    final String recognition = settings.recognitionEnabled
+        ? context.localized('语音识别开', 'recognition on', 'pengecaman buka')
+        : context.localized('语音识别关', 'recognition off', 'pengecaman tutup');
+    return context.localized(
+      '语速 $rate · $recognition · 识别与阿游模型',
+      'Speed $rate · $recognition · ASR & Ayou models',
+      'Kelajuan $rate · $recognition · ASR & model Ayou',
+    );
+  }
 
-                  // --- 字号 -------------------------------------------------
-                  SectionHeader(
-                    title: context.t('settings.reading'),
-                    subtitle: context.t('settings.textSizeHint'),
-                  ),
-                  AppCard(
-                    padding: const EdgeInsets.all(AppSpace.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          context.t('profile.textSize'),
-                          style: context.tt.titleSmall,
-                        ),
-                        const SizedBox(height: AppSpace.sm),
-                        const TextScalePicker(showPreview: true),
-                      ],
-                    ),
-                  ),
+  String _dataSummary(BuildContext context) {
+    return context.localized(
+      '版本 ${AppMeta.version} · 录音、学习记录与许可',
+      'Version ${AppMeta.version} · recordings, progress and licences',
+      'Versi ${AppMeta.version} · rakaman, kemajuan dan lesen',
+    );
+  }
 
-                  // --- 字体 -------------------------------------------------
-                  SectionHeader(
-                    title: context.t('font.title'),
-                    subtitle: context.t('font.subtitle'),
-                  ),
-                  AppCard(
-                    padding: const EdgeInsets.all(AppSpace.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          context.t('font.hint'),
-                          style: context.tt.bodySmall?.copyWith(
-                            color: p.inkSecondary,
-                            height: 1.6,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpace.md),
-                        const FontPicker(),
-                      ],
-                    ),
-                  ),
-
-                  // --- 语音 -------------------------------------------------
-                  SectionHeader(
-                    title: context.t('settings.audio'),
-                    subtitle: context.localized(
-                      '朗读、识别与录音练习',
-                      'Reading aloud, recognition and recording practice',
-                      'Bacaan kuat, pengecaman dan latihan rakaman',
-                    ),
-                  ),
-                  AppCard(
-                    padding: const EdgeInsets.all(AppSpace.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        _SwitchRow(
-                          label: context.t('settings.pinyin'),
-                          caption: context.t('settings.pinyinHint'),
-                          value: settings.showPinyin,
-                          onChanged: settings.setShowPinyin,
-                        ),
-                        const SizedBox(height: AppSpace.md),
-                        Container(height: AppStroke.hair, color: p.line),
-                        const SizedBox(height: AppSpace.md),
-                        Text(
-                          context.t('settings.speechRate'),
-                          style: context.tt.titleSmall,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          context.t('settings.speechRateHint'),
-                          style: context.tt.bodySmall?.copyWith(
-                            color: p.inkSecondary,
-                            height: 1.6,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpace.sm),
-                        SpeechRateSelect(
-                          value: settings.speechRate,
-                          onChanged: settings.setSpeechRate,
-                        ),
-                        const SizedBox(height: AppSpace.md),
-                        Container(height: AppStroke.hair, color: p.line),
-                        const SizedBox(height: AppSpace.md),
-                        const _RecognitionBlock(),
-                        const SizedBox(height: AppSpace.md),
-                        Container(height: AppStroke.hair, color: p.line),
-                        const SizedBox(height: AppSpace.md),
-                        const _MicBlock(),
-                        const SizedBox(height: AppSpace.md),
-                        Container(height: AppStroke.hair, color: p.line),
-                        const SizedBox(height: AppSpace.md),
-                        Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Text(
-                                    context.t('settings.clearRecordings'),
-                                    style: context.tt.titleSmall,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    context.t('settings.clearRecordingsHint'),
-                                    style: context.tt.bodySmall?.copyWith(
-                                      color: p.inkSecondary,
-                                      height: 1.6,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: AppSpace.md),
-                            AppButton(
-                              label: context.t('settings.clearShort'),
-                              icon: Icons.mic_off_rounded,
-                              variant: AppButtonVariant.outline,
-                              onPressed: () => _confirmClearRecordings(context),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // --- 阿游的 AI 模型 ---------------------------------------
-                  SectionHeader(
-                    title: context.localized(
-                      '阿游的 AI 模型',
-                      'Ayou AI models',
-                      'Model AI Ayou',
-                    ),
-                  ),
-                  AppCard(
-                    padding: const EdgeInsets.all(AppSpace.lg),
-                    child: const AyouModelSettingsPanel(),
-                  ),
-
-                  // --- 阿游的浮窗外观 ---------------------------------------
-                  SectionHeader(
-                    title: context.localized(
-                      '阿游的浮窗外观',
-                      'Ayou floating appearance',
-                      'Rupa terapung Ayou',
-                    ),
-                  ),
-                  AppCard(
-                    padding: const EdgeInsets.all(AppSpace.lg),
-                    child: const AyouAppearanceSettingsPanel(),
-                  ),
-
-                  // --- 阿游的衣橱（可更换人形造型） -------------------------
-                  SectionHeader(
-                    title: context.localized(
-                      '阿游的衣橱',
-                      "Ayou's wardrobe",
-                      'Almari Ayou',
-                    ),
-                  ),
-                  AppCard(
-                    padding: const EdgeInsets.all(AppSpace.lg),
-                    child: const AyouWardrobePanel(showHeader: false),
-                  ),
-
-                  // --- 关于 -------------------------------------------------
-                  SectionHeader(title: context.t('settings.aboutSection')),
-                  AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          '${context.t('app.name')} · ${context.t('app.tagline')}',
-                          style: context.tt.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpace.sm),
-                        Text(
-                          context.t('profile.aboutBody'),
-                          style: context.tt.bodySmall?.copyWith(
-                            color: p.inkSecondary,
-                            height: 1.8,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpace.md),
-                        Container(height: AppStroke.hair, color: p.line),
-                        const SizedBox(height: AppSpace.md),
-                        _MetaRow(
-                          label: context.t('profile.version'),
-                          value: AppMeta.version,
-                        ),
-                        const SizedBox(height: 6),
-                        _MetaRow(label: 'License', value: 'MIT'),
-                        const SizedBox(height: 6),
-                        _MetaRow(
-                          label: context.t('settings.contentVersion'),
-                          value:
-                              'schema ${ContentScope.maybeOf(context)?.bundle.version ?? '—'} · 2026.12.11',
-                        ),
-                        const SizedBox(height: 6),
-                        _MetaRow(
-                          label: context.t('settings.assets'),
-                          value: context.t('settings.assetsValue'),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: AppSpace.xl),
-                  AppButton(
-                    key: const Key('settings.resetAction'),
-                    label: context.t('profile.reset'),
-                    icon: Icons.restart_alt_rounded,
-                    variant: AppButtonVariant.danger,
-                    expand: true,
-                    onPressed: () => _confirmReset(context),
-                  ),
-                  const SizedBox(height: AppSpace.sm),
-                  Center(
-                    child: Text(
-                      context.t('settings.persistHint'),
-                      style: context.tt.labelSmall?.copyWith(
-                        color: p.inkMuted,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpace.md),
-                  Center(
-                    child: Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 6,
-                      runSpacing: 2,
-                      children: <Widget>[
-                        Icon(
-                          Icons.keyboard_outlined,
-                          size: 13,
-                          color: fade(p.inkMuted, 0.72),
-                        ),
-                        Text(
-                          context.t('settings.keyboardHint'),
-                          key: const Key('settings.keyboardHint'),
-                          textAlign: TextAlign.center,
-                          style: context.tt.labelSmall?.copyWith(
-                            color: fade(p.inkMuted, 0.82),
-                            fontSize: 11,
-                            height: 1.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+  Widget _entry({
+    required BuildContext context,
+    required Key key,
+    required IconData icon,
+    required String title,
+    required String summary,
+    required VoidCallback onTap,
+    required bool divider,
+  }) {
+    final AppDensity density = AppDensity.of(context);
+    return AppListTile(
+      key: key,
+      leading: AppTileGlyph(icon: icon, size: 36),
+      title: title,
+      subtitle: summary,
+      trailing: const Icon(Icons.chevron_right_rounded, size: 20),
+      showDivider: divider,
+      padding: EdgeInsets.symmetric(
+        horizontal: density.listRowHorizontal,
+        vertical: density.listRowVertical + 1,
       ),
+      onTap: onTap,
     );
   }
-}
-
-/// `context.settings` 的类型别名，避免与 Flutter 的 Settings 概念混淆。
-typedef AppScopeSettings = SettingsController;
-
-class _MetaRow extends StatelessWidget {
-  const _MetaRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final AppDensity density = AppDensity.of(context);
+    final SettingsController settings = context.settings;
+    final AyouAssistantController? ayou = AyouAssistantScope.maybeOf(context);
+    return SettingsSubpageScaffold(
+      pageKey: const ValueKey<String>('settings.home'),
+      title: context.t('settings.title'),
+      subtitle: context.t('settings.subtitle'),
       children: <Widget>[
-        SizedBox(
-          width: 96,
-          child: Text(
-            label,
-            style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-          ),
+        SettingsGroupLabel(
+          context.localized('设置分组', 'Settings groups', 'Kumpulan tetapan'),
         ),
-        Expanded(
-          child: Text(
-            value,
-            style: context.tt.bodySmall?.copyWith(color: p.inkSecondary),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// 开关行（拼音显示等）：左侧标题+说明，右侧系统 Switch。
-class _SwitchRow extends StatelessWidget {
-  const _SwitchRow({
-    required this.label,
-    required this.caption,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String label;
-  final String caption;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    return Row(
-      children: <Widget>[
-        Expanded(
+        AppCard(
+          padding: EdgeInsets.zero,
+          clip: true,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(label, style: context.tt.titleSmall),
-              const SizedBox(height: 4),
-              Text(
-                caption,
-                style: context.tt.bodySmall?.copyWith(
-                  color: p.inkSecondary,
-                  height: 1.6,
+              _entry(
+                context: context,
+                key: const Key('settings.entry.learning'),
+                icon: Icons.palette_outlined,
+                title: context.localized(
+                  '学习与外观',
+                  'Learning & appearance',
+                  'Pembelajaran & penampilan',
                 ),
+                summary: _learningSummary(context, settings),
+                divider: true,
+                onTap: () => _open(context, const SettingsLearningPage()),
+              ),
+              _entry(
+                context: context,
+                key: const Key('settings.entry.ayou'),
+                icon: Icons.auto_awesome_outlined,
+                title: context.localized('阿游', 'Ayou', 'Ayou'),
+                summary: _ayouSummary(context, ayou),
+                divider: true,
+                onTap: () => _open(context, const SettingsAyouPage()),
+              ),
+              _entry(
+                context: context,
+                key: const Key('settings.entry.voice'),
+                icon: Icons.record_voice_over_outlined,
+                title: context.localized(
+                  '语音与模型',
+                  'Voice & models',
+                  'Suara & model',
+                ),
+                summary: _voiceSummary(context, settings),
+                divider: true,
+                onTap: () => _open(context, const SettingsVoicePage()),
+              ),
+              _entry(
+                context: context,
+                key: const Key('settings.entry.data'),
+                icon: Icons.inventory_2_outlined,
+                title: context.localized(
+                  '数据与关于',
+                  'Data & about',
+                  'Data & tentang',
+                ),
+                summary: _dataSummary(context),
+                divider: false,
+                onTap: () => _open(context, const SettingsDataPage()),
               ),
             ],
           ),
         ),
-        const SizedBox(width: AppSpace.md),
-        Switch(
-          value: value,
-          activeThumbColor: p.primary,
-          onChanged: onChanged,
-        ),
-      ],
-    );
-  }
-}
-
-/// 语音识别文字：开关 + 平台说明 + 本机检测。
-class _RecognitionBlock extends StatefulWidget {
-  const _RecognitionBlock();
-
-  @override
-  State<_RecognitionBlock> createState() => _RecognitionBlockState();
-}
-
-class _RecognitionBlockState extends State<_RecognitionBlock> {
-  bool _probing = false;
-  bool? _available;
-
-  static String _platformKey() {
-    if (kIsWeb) {
-      return 'settings.asrGuideWeb';
-    }
-    switch (defaultTargetPlatform) {
-      case TargetPlatform.android:
-        return 'settings.asrGuideAndroid';
-      case TargetPlatform.iOS:
-      case TargetPlatform.macOS:
-        return 'settings.asrGuideApple';
-      case TargetPlatform.fuchsia:
-      case TargetPlatform.linux:
-      case TargetPlatform.windows:
-        return 'settings.asrGuideDesktop';
-    }
-  }
-
-  Future<void> _probe() async {
-    final RecognizerPort? recognizer = AudioScope.maybeOf(context)?.recognizer;
-    if (recognizer == null) {
-      setState(() => _available = false);
-      return;
-    }
-    setState(() {
-      _probing = true;
-      _available = null;
-    });
-    final bool ok = await recognizer.probe();
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _probing = false;
-      _available = ok;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    final SettingsController settings = context.settings;
-    final RecognizerPort? recognizer = AudioScope.maybeOf(context)?.recognizer;
-    final ClipRecognizer? clipRecognizer =
-        recognizer is ClipRecognizer ? recognizer : null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        _SwitchRow(
-          label: context.t('settings.recognition'),
-          caption: context.t('settings.recognitionHint'),
-          value: settings.recognitionEnabled,
-          onChanged: settings.setRecognitionEnabled,
-        ),
-        const SizedBox(height: AppSpace.sm),
-        Text(
-          context.t(_platformKey()),
-          style: context.tt.bodySmall?.copyWith(
-            color: p.inkSecondary,
-            height: 1.6,
-          ),
-        ),
-        const SizedBox(height: AppSpace.sm),
-        if (clipRecognizer != null) ...<Widget>[
-          // 端侧离线识别：模型下载 / 切换 / 进度 / 错误都在这一块里。
-          OnDeviceAsrModelPanel(recognizer: clipRecognizer),
-        ] else ...<Widget>[
-          // 旧系统识别实现（Fake / 兼容路径）：保留原来的本机检测按钮。
-          Column(
+        const SizedBox(height: AppSpace.md),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              AppButton(
-                label: context.t(
-                  _probing ? 'settings.asrProbing' : 'settings.asrProbe',
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(
+                  Icons.info_outline_rounded,
+                  size: 15,
+                  color: p.inkMuted,
                 ),
-                icon: Icons.hearing_rounded,
-                variant: AppButtonVariant.outline,
-                onPressed: _probing ? null : _probe,
               ),
-              if (_available != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpace.sm),
-                  child: Row(
-                    children: <Widget>[
-                      Icon(
-                        _available!
-                            ? Icons.check_circle_rounded
-                            : Icons.error_outline_rounded,
-                        size: 18,
-                        color: _available! ? p.success : p.inkMuted,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          context.t(
-                            _available!
-                                ? 'settings.asrAvailable'
-                                : 'settings.asrUnavailable',
-                          ),
-                          style: context.tt.labelSmall?.copyWith(
-                            color: _available! ? p.inkSecondary : p.inkMuted,
-                          ),
-                        ),
-                      ),
-                    ],
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  context.localized(
+                    '「我的」顶栏的外观、语言与学习目标快捷仍可即点即改；这里按主题进入更完整的设置。所有更改即时生效并保存在本机。',
+                    'The appearance, language and study-goal shortcuts on My stay one-tap; use the groups here for fuller settings. Every change applies instantly and is saved on this device.',
+                    'Pintasan penampilan, bahasa dan sasaran belajar di Saya kekal sekali ketik; guna kumpulan di sini untuk tetapan lebih lengkap. Semua perubahan serta-merta dan disimpan pada peranti ini.',
+                  ),
+                  style: context.tt.bodySmall?.copyWith(
+                    color: p.inkSecondary,
+                    height: 1.55,
                   ),
                 ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// 麦克风状态：显示当前权限/录音状态，被拒时给出「重新授权」。
-class _MicBlock extends StatefulWidget {
-  const _MicBlock();
-
-  @override
-  State<_MicBlock> createState() => _MicBlockState();
-}
-
-class _MicBlockState extends State<_MicBlock> {
-  RecorderPort? _recorder;
-  StreamSubscription<RecorderState>? _sub;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_recorder != null) {
-      return;
-    }
-    final AudioScope? scope = AudioScope.maybeOf(context);
-    _recorder = scope?.recorder;
-    _sub = _recorder?.state.listen((RecorderState _) {
-      if (mounted) {
-        setState(() {});
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _sub?.cancel();
-    super.dispose();
-  }
-
-  Future<void> _retry() async {
-    await _recorder?.ensurePermission();
-    if (mounted) {
-      setState(() {});
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    final RecorderState state = _recorder?.current ?? RecorderState.denied;
-    final bool blocked =
-        state == RecorderState.denied || state == RecorderState.error;
-    final String caption = switch (state) {
-      RecorderState.requestingPermission => context.localized(
-          '正在请求麦克风…',
-          'Requesting microphone access…',
-          'Meminta akses mikrofon…',
-        ),
-      RecorderState.recording => context.localized(
-          '正在录音',
-          'Recording',
-          'Merakam',
-        ),
-      RecorderState.denied ||
-      RecorderState.error =>
-        context.t('settings.micDenied'),
-      _ => context.t('settings.micHint'),
-    };
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(context.t('settings.mic'), style: context.tt.titleSmall),
-              const SizedBox(height: 4),
-              Text(
-                caption,
-                style: context.tt.bodySmall?.copyWith(
-                  color: p.inkSecondary,
-                  height: 1.6,
-                ),
               ),
             ],
           ),
         ),
-        const SizedBox(width: AppSpace.md),
-        if (blocked)
-          AppButton(
-            label: context.t('settings.micRetry'),
-            icon: Icons.mic_rounded,
-            variant: AppButtonVariant.outline,
-            onPressed: _retry,
-          )
-        else
-          Icon(Icons.check_circle_rounded, size: 20, color: p.success),
+        SizedBox(height: density.blockGap),
       ],
     );
   }

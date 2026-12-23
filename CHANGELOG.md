@@ -1,5 +1,15 @@
 # 更新日志
 
+## v0.9.15 — 阿游 120%、按需控件、手机紧凑密度与设置分组重构（2026-12-23）
+
+- **阿游默认 120%**：`defaultScale` 1.0→1.2，范围 0.85–1.25→**1.02–1.50**（八档 102/108/…/150%）；阿游外观存档升 v3，v1/v2 的 `floatScale` 等比×1.2、四舍五入/钳制迁移一次，v3 幂等；高亮迁移独立 `highlightStoreVersion=2` 保留 v2 显式开启值；最大浮标 96×111，底部安全净空 `assistantDockClearance` 121→139；预览盒 104×98→104×116 支持 150% 不裁切；导语/滑杆读数为 120%、102%–150% 三语同步。
+- **控件按性质分工**：新增 `lib/design/widgets/app_segmented_select.dart`，用 `TextPainter` 按当前语言/字体/字号实测宽度，一行放得下时平铺融合分段，放不下自动换成可换行胶囊、不截断不隐藏；带 button/selected/group 语义、Tab/空格/回车与≥44px 热区。明暗 3 项、语言 3 项、字号 4 项、每语言字体 3 项、示范音语速 3 档采用自适应分段；8 套主题、每日目标、岗位/水平与模型列表保留下拉或带状态的卡片；阿游造型仍为可视化衣橱卡、5 强调色一行 44px 色板。`app_select_test`、`text_scale_picker_test`、`font_picker_test`、`profile_typography_test`、`theme_preset_picker_test` 等已适配。
+- **手机紧凑密度**：新增 `lib/design/app_density.dart` / `AppCompactScope`，仅宽度<600 生效，桌面不变。手机字阶收紧（body 15.5→14.5、headlineMedium 20→18、displayMedium 28→25、行高 1.62 等）；页面边距 20→16、区块/中等间距 28/20→18/14、AppCard 内边距20→14圆角20→16、主按钮高52→46/左右24→18/字15、小按钮高40→44、AppListTile 垂直12→9水平16→14、SectionHeader 下距12→8色条26→22标题20→18、MetricBlock 数值26→22、空态插画132→84/留白32→20、对话框内边距24→18且按钮最小高44、顶栏返回热区44。页面级：首页今日卡内边距/行距/主线图标44→38/封面216→176；课程路线行垂直14→9/序号44→38/推荐卡224→204；闯关英雄卡内边距20→16/阿游68→54/任务行垂直6→3；进度指标垂直16→10/板块行距12→8/七日图132→106；我的身份卡内边距16→12/头像64→56/关于封面720/420→720/300；生词入口图标44→38/空态圆标82→58/翻转卡留白56→28汉字46→36/背面内边距20→16。所有可点热区保留≥44px；底部面板/弹窗也套紧凑字阶。真实 Chrome headless DPR2 390/360/320 before/after 截图存 `build/shots`（不进归档），发布摘要见 `docs/screenshots/v0915-*`。
+- **设置信息架构**：`settings_page.dart` 重写为设置首页——顶栏 + 一张卡四行紧凑入口（`settings.entry.learning/ayou/voice/data`，含实时摘要）＋一行顶栏分工说明，390 首屏可见；重型面板全部迁入 `SettingsLearningPage`（语言/明暗/8主题/字号/分语言字体/拼音）、`SettingsAyouPage`（主动提醒/实时预览/120%大小/透明度/5色/高亮/四造型衣橱）、`SettingsVoicePage`（语速/语音识别与端侧ASR/麦克风/阿游AI模型）、`SettingsDataPage`（清录音/重置/关于版本许可/持久化与键盘提示）；`SettingsSubpageScaffold` 唯一返回箭头并逐级返回（子页→设置首页→我的），稳定键 `settings.page.*`，旧键保留于对应子页。新增 `test/features/settings_ia_test.dart` 3 条（四分组、稳定键、逐级返回、三语入口、320×640＋马来文＋1.25倍字号无溢出）；既有导航/快捷/个性化/主题入口测试适配。
+- **顶栏与设置页分工**：我的顶栏保持高频直达——外观底部面板（明暗三分段+8主题下拉+字号字体入口，背景/文字改为按当前设置实时解析，修掉换肤时仍用打开瞬间旧主题）、语言底部三语分段、学习目标下拉、更新沿用后台恢复浮窗/检查更新弹窗；齿轮是唯一设置总入口；我的页「字号与字体」行继续直接打开底部面板。设置子页不再重复每日目标控件。
+- **版本与发布**：`0.9.15+51`、`AppMeta.version=0.9.15`；旧版首开公告四项（阿游默认120%、按需控件、手机紧凑、设置分组与顶栏分工），已读写回0.9.15，全新安装不弹；关于摘要与内置 `assets/release_notes/notes.md` 同步 `docs/release-notes-v0.9.15.md`；三语 README 测试数 721。全量 `flutter analyze --no-pub --no-fatal-infos` 无问题、`flutter test --no-pub` **721 passed / 1 skipped / 0 failed**、Web release 构建/设计校验/456 fizz 对比度通过。完整说明见 [v0.9.15 发布说明](docs/release-notes-v0.9.15.md)。
+
+
 ## v0.9.14 — 头像可截取、生词从头学、阿游新形象、更新下载回退与下拉式选择（2026-12-23）
 
 - **头像裁切**：本机照片先校验／EXIF 摆正／长边限 1600，再进入 `showAvatarCropDialog`：`InteractiveViewer` 拖拽平移、双指／触控板缩放、放大缩小按钮与 1×–4× 滑杆、重置／取消；方形工作区叠圆形取景框、压暗遮罩与实时 56px 小圆预览。仅确认时从变换反算归一化方框，用既有 `image` 包裁出 256×256 质量 82 JPEG 写入 `customAvatar`；取消保持原头像字节。八个预设、换一张、移除自定义保留；个人页与学习档案共用。新增 `profile_avatar_cropper.dart`、`avatar_crop_test.dart` 与 8 个三语 key。

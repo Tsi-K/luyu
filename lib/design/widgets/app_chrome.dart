@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/app_scope.dart';
+import '../app_density.dart';
 import '../tokens.dart';
 import 'app_button.dart';
 import 'fizz_decor.dart';
@@ -107,8 +108,11 @@ class AppTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
     final bool isIOS = Theme.of(context).platform == TargetPlatform.iOS;
 
+    // 手机端返回键热区 40→44，仍保持顶栏紧凑；桌面保持 40。
+    final double leadSize = density.compact ? 44 : 40;
     final Widget? lead = back
         ? AppIconButton(
             icon: isIOS
@@ -116,6 +120,7 @@ class AppTopBar extends StatelessWidget {
                 : Icons.arrow_back_rounded,
             onPressed: onBack ?? () => Navigator.of(context).maybePop(),
             tooltip: context.t('common.backButton'),
+            size: leadSize,
           )
         : null;
 
@@ -136,11 +141,11 @@ class AppTopBar extends StatelessWidget {
                 constraints: BoxConstraints(maxWidth: maxWidth),
                 child: Padding(
                   // 左右内边距与正文完全一致：没有返回键时，标题左边界 == 正文左边界。
-                  padding: const EdgeInsets.fromLTRB(
-                    AppLayout.pagePadding,
-                    AppSpace.sm,
-                    AppLayout.pagePadding,
-                    AppSpace.sm,
+                  padding: EdgeInsets.fromLTRB(
+                    density.pagePadding,
+                    density.topBarVertical,
+                    density.pagePadding,
+                    density.topBarVertical,
                   ),
                   child: LayoutBuilder(
                     builder:
@@ -154,7 +159,7 @@ class AppTopBar extends StatelessWidget {
                       } else if (actionsBuilder != null) {
                         // 返回键宽 40 + 间距 4；标题自然宽度按真实文本测量。
                         final double leadWidth =
-                            lead == null ? 0 : 40 + AppSpace.xs;
+                            lead == null ? 0 : leadSize + AppSpace.xs;
                         final double maxActionsWidth = math.max(
                           0,
                           constraints.maxWidth -

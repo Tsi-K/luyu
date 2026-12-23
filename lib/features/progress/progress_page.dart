@@ -6,6 +6,7 @@ import '../../content/content_scope.dart';
 import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
 import '../../core/router.dart';
+import '../../design/app_density.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
@@ -27,6 +28,8 @@ class ProgressPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
+    final bool compact = density.compact;
     final LearningController learning = context.learning;
     final ContentBundle bundle = ContentScope.of(context).bundle;
     final int oralTotal = bundle.oral.byType('randomQa').length +
@@ -85,7 +88,8 @@ class ProgressPage extends StatelessWidget {
         learning.savedCount == 0 &&
         learning.totalMinutes == 0;
 
-    return Scaffold(
+    return AppCompactScope(
+      child: Scaffold(
       backgroundColor: p.canvas,
       body: SafeArea(
         bottom: false,
@@ -112,9 +116,9 @@ class ProgressPage extends StatelessWidget {
                     embedded,
                     TourTargets.progressMetrics,
                     AppCard(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpace.lg,
-                        horizontal: AppSpace.sm,
+                      padding: EdgeInsets.symmetric(
+                        vertical: compact ? 10 : AppSpace.lg,
+                        horizontal: compact ? AppSpace.xs : AppSpace.sm,
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -155,7 +159,7 @@ class ProgressPage extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpace.md),
+                  SizedBox(height: compact ? AppSpace.sm : AppSpace.md),
                   PurposeNote(_progressText(
                     context,
                     '这一页只负责回答「我学到哪儿了」：看累计时长、四大板块完成度、口语统计和最近七天的节奏；不在这里开始新课。',
@@ -174,7 +178,9 @@ class ProgressPage extends StatelessWidget {
                         for (int i = 0; i < boards.length; i++)
                           Padding(
                             padding: EdgeInsets.only(
-                              bottom: i == boards.length - 1 ? 0 : AppSpace.md,
+                              bottom: i == boards.length - 1
+                                  ? 0
+                                  : (compact ? 8 : AppSpace.md),
                             ),
                             child: Row(
                               children: <Widget>[
@@ -190,7 +196,7 @@ class ProgressPage extends StatelessWidget {
                                         ? 0
                                         : (boards[i].done / boards[i].total)
                                             .clamp(0.0, 1.0),
-                                    height: 6,
+                                    height: compact ? 5 : 6,
                                     label: boards[i].label,
                                     trailing: context.tn(
                                       'progress.boardDone',
@@ -217,9 +223,9 @@ class ProgressPage extends StatelessWidget {
                         '${learning.practisedCount} ${context.t('progress.oralPractised')}',
                   ),
                   AppCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.lg,
-                      vertical: AppSpace.sm,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: compact ? AppSpace.sm : AppSpace.lg,
+                      vertical: compact ? 2 : AppSpace.sm,
                     ),
                     child: Column(
                       children: <Widget>[
@@ -264,11 +270,11 @@ class ProgressPage extends StatelessWidget {
                         '${learning.weeklyMinutes} ${context.t('common.minutes')}',
                   ),
                   AppCard(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpace.lg,
-                      AppSpace.lg,
-                      AppSpace.lg,
-                      AppSpace.md,
+                    padding: EdgeInsets.fromLTRB(
+                      compact ? AppSpace.md : AppSpace.lg,
+                      compact ? AppSpace.md : AppSpace.lg,
+                      compact ? AppSpace.md : AppSpace.lg,
+                      compact ? AppSpace.sm : AppSpace.md,
                     ),
                     child: _WeekBars(values: weekMinutes, labels: weekLabels),
                   ),
@@ -281,11 +287,11 @@ class ProgressPage extends StatelessWidget {
                         '$doneScenes/${scenes.length}',
                   ),
                   AppCard(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpace.lg,
-                      AppSpace.md,
-                      AppSpace.lg,
-                      AppSpace.md,
+                    padding: EdgeInsets.fromLTRB(
+                      compact ? 10 : AppSpace.lg,
+                      compact ? AppSpace.sm : AppSpace.md,
+                      compact ? 10 : AppSpace.lg,
+                      compact ? AppSpace.sm : AppSpace.md,
                     ),
                     child: Column(
                       children: <Widget>[
@@ -295,13 +301,13 @@ class ProgressPage extends StatelessWidget {
                             subtitle: '${scenes[i].exchanges.length} '
                                 '${context.t('board.unit.exchanges')} · '
                                 '${scenes[i].level}',
-                            padding: const EdgeInsets.symmetric(
-                              vertical: AppSpace.sm + 2,
+                            padding: EdgeInsets.symmetric(
+                              vertical: compact ? 7 : AppSpace.sm + 2,
                             ),
                             showDivider: i < scenes.length - 1,
                             leading: AppTileGlyph(
                               icon: _topicIcon(scenes[i].topic),
-                              size: 40,
+                              size: 36,
                             ),
                             trailing: _SceneState(
                               done: learning.isItemDone(scenes[i].id),
@@ -319,7 +325,7 @@ class ProgressPage extends StatelessWidget {
                     subtitle: context.t('progress.growthHint'),
                   ),
                   AcademyBadgeSection(controller: context.academy),
-                  const SizedBox(height: AppSpace.lg),
+                  SizedBox(height: compact ? AppSpace.md : AppSpace.lg),
                   AyouLearningReportCard(
                     report: ayouReport(context.academy),
                   ),
@@ -328,6 +334,7 @@ class ProgressPage extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -385,6 +392,7 @@ class _WeekBars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
     final AppFizzTheme? fizz = p.fizz;
     int maxValue = 1;
     for (final int v in values) {
@@ -396,7 +404,7 @@ class _WeekBars extends StatelessWidget {
     final Color todayAccent = fizz?.pop(todayIndex % 4) ?? p.primary;
 
     return SizedBox(
-      height: 132,
+      height: density.compact ? 106 : 132,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: <Widget>[
@@ -419,7 +427,8 @@ class _WeekBars extends StatelessWidget {
                     AnimatedContainer(
                       duration: AppMotion.slow + Duration(milliseconds: i * 40),
                       curve: AppMotion.emphasized,
-                      height: 6 + (values[i] / maxValue) * 74,
+                      height: 5 +
+                          (values[i] / maxValue) * (density.compact ? 56 : 74),
                       decoration: BoxDecoration(
                         color: i == todayIndex
                             ? todayAccent

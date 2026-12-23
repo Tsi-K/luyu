@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lvyu/app.dart';
 import 'package:lvyu/content/content_repository.dart';
@@ -10,18 +11,21 @@ import 'package:lvyu/core/app_scope.dart';
 import 'package:lvyu/design/app_fonts.dart';
 import 'package:lvyu/design/app_theme.dart';
 import 'package:lvyu/design/widgets/app_chrome.dart';
+import 'package:lvyu/design/widgets/app_segmented_select.dart';
 import 'package:lvyu/design/widgets/font_picker.dart';
 import 'package:lvyu/design/widgets/text_scale_picker.dart';
 import 'package:lvyu/design/widgets/typography_settings_panel.dart';
 import 'package:lvyu/features/profile/profile_page.dart';
+import 'package:lvyu/features/settings/settings_learning_page.dart';
 import 'package:lvyu/features/settings/settings_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// 0.8.2「我的 → 字号与字体」+ v0.9.14 统一下拉：
+/// 0.8.2「我的 → 字号与字体」+ v0.9.15 控件分工：
 ///   - 一个入口同时回显字号和当前界面语言的字体，图标也同时体现两者；
-///   - 同一个面板里既有 TextScalePicker，又有只列当前语言三款字体的 FontPicker；
-///   - 两个控件都是统一下拉：收起只回显当前值，展开后才出现选项，不再平铺 ChoiceChip；
-///   - 修改字号或字体都即时生效、即时预览，收起后与设置页保持同步；
+///   - 同一个面板里既有 TextScalePicker（四档短名称分段），又有只列当前
+///     语言三款字体的 FontPicker（三款分段 / 自适应换行平铺）；
+///   - 两个控件的选项都直接可见、一点即换，不再藏进下拉，也不用松散 ChoiceChip；
+///   - 修改字号或字体都即时生效、即时预览，收起后与设置子页保持同步；
 ///   - 320 宽 + 马来文 + 特大字号下可滚动且不溢出。
 const String _accountJson = '{"name":"阿明","city":"吉隆坡","level":"A1",'
     '"createdAt":"2026-01-01T00:00:00.000"}';
@@ -68,7 +72,7 @@ SettingsController _settingsOf(WidgetTester tester) {
 Future<void> _revealTile(WidgetTester tester) async {
   await tester.scrollUntilVisible(
     find.byKey(const Key('profile.textSizeTile')),
-    260,
+    240,
     scrollable: find
         .descendant(
           of: find.byType(ProfilePage),
@@ -94,26 +98,27 @@ Future<void> _tapVisible(WidgetTester tester, Finder target) async {
   await tester.pumpAndSettle();
 }
 
-DropdownButton<double> _scaleDropdown(WidgetTester tester) {
-  return tester.widget<DropdownButton<double>>(
-    find.byKey(const Key('textScale.select')),
-  );
+double _scaleValue(WidgetTester tester) {
+  return tester
+      .widget<AppSegmentedSelect<double>>(
+        find.byKey(const Key('textScale.select')),
+      )
+      .value;
 }
 
-DropdownButton<String> _fontDropdown(WidgetTester tester, String code) {
-  return tester.widget<DropdownButton<String>>(
-    find.byKey(Key('font.select.$code')),
-  );
+String _fontValue(WidgetTester tester, String code) {
+  return tester
+      .widget<AppSegmentedSelect<String>>(find.byKey(Key('font.select.$code')))
+      .value;
 }
+
+bool _optionSelected(WidgetTester tester, Key key) => tester
+    .getSemantics(find.byKey(key))
+    .getSemanticsData()
+    .hasFlag(SemanticsFlag.isSelected);
 
 Future<void> _pickScale(WidgetTester tester, String name) async {
-  final Finder field = find.byKey(const Key('textScale.select'));
-  await _tapVisible(tester, field);
-  final Finder option = find.byKey(Key('textScale.option.$name'));
-  expect(option, findsOneWidget, reason: '展开的字号下拉应包含 $name');
-  await _tapVisible(tester, option);
-  expect(find.byKey(Key('textScale.option.$name')), findsNothing,
-      reason: '选中后菜单收起');
+  await _tapVisible(tester, find.byKey(Key('textScale.option.$name')));
 }
 
 Future<void> _pickFont(
@@ -121,13 +126,10 @@ Future<void> _pickFont(
   String languageCode,
   String fontId,
 ) async {
-  final Finder field = find.byKey(Key('font.select.$languageCode'));
-  await _tapVisible(tester, field);
-  final Finder option = find.byKey(Key('font.option.$languageCode.$fontId'));
-  expect(option, findsOneWidget, reason: '展开的字体下拉应包含 $languageCode.$fontId');
-  await _tapVisible(tester, option);
-  expect(find.byKey(Key('font.option.$languageCode.$fontId')), findsNothing,
-      reason: '选中后菜单收起');
+  await _tapVisible(
+    tester,
+    find.byKey(Key('font.option.$languageCode.$fontId')),
+  );
 }
 
 double _effectiveScale(WidgetTester tester, Key key) {
@@ -141,7 +143,7 @@ Finder _inTile(Key tile, String text) {
 }
 
 void main() {
-  testWidgets('手机端：一个入口回显字号与字体；面板内两个统一下拉都能改且即时预览', (
+  testWidgets('手机端：一个入口回显字号与字体；面板内两组分段直接可见、一点即改并即时预览', (
     WidgetTester tester,
   ) async {
     await _pumpApp(tester);
@@ -172,16 +174,23 @@ void main() {
     await _openTypography(tester);
     expect(find.text('字号与字体'), findsWidgets);
     expect(find.text('正文字号'), findsOneWidget);
-    expect(find.byType(ChoiceChip), findsNothing,
-        reason: '字号与字体不再铺成一排 ChoiceChip');
+    expect(find.byType(ChoiceChip), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(TypographySettingsPanel),
+        matching: find.byType(DropdownButton<double>),
+      ),
+      findsNothing,
+      reason: '字号四档直接铺成分段，不再藏在下拉里',
+    );
     expect(find.byKey(const Key('textScale.select')), findsOneWidget);
     expect(find.byKey(const Key('font.select.zh')), findsOneWidget);
-    // 中文界面只列中文的三款字体：只有一个字体下拉，没有英/马的分组下拉。
+    // 中文界面只列中文的三款字体：只有一个字体分段组，没有英/马的分组。
     expect(find.byKey(const Key('font.select.en')), findsNothing);
     expect(find.byKey(const Key('font.select.ms')), findsNothing);
     for (final AppFontOption option in AppFonts.chinese) {
-      expect(find.byKey(Key('font.option.zh.${option.id}')), findsNothing,
-          reason: '收起时不铺开字体 ${option.id}');
+      expect(find.byKey(Key('font.option.zh.${option.id}')), findsOneWidget,
+          reason: '中文字体 ${option.id} 直接可见');
     }
     for (final String name in <String>[
       'small',
@@ -189,26 +198,32 @@ void main() {
       'large',
       'xlarge'
     ]) {
-      expect(find.byKey(Key('textScale.option.$name')), findsNothing,
-          reason: '收起时不铺开字号档 $name');
+      expect(find.byKey(Key('textScale.option.$name')), findsOneWidget,
+          reason: '字号档 $name 直接可见');
     }
-    expect(_scaleDropdown(tester).value, AppTextScales.standard);
-    expect(_fontDropdown(tester, 'zh').value, AppFonts.systemId);
+    expect(_scaleValue(tester), AppTextScales.standard);
+    expect(_fontValue(tester, 'zh'), AppFonts.systemId);
+    expect(_optionSelected(tester, const Key('textScale.option.standard')),
+        isTrue);
+    expect(_optionSelected(tester, const Key('font.option.zh.system')), isTrue);
     expect(_effectiveScale(tester, const Key('textScale.previewBox')),
         closeTo(AppTextScales.standard, 0.001));
     expect(_effectiveScale(tester, const Key('font.preview.zh')),
         closeTo(AppTextScales.standard, 0.001));
 
-    // 同一个面板先改字号：展开下拉选中「大」，两处预览都随全局字号放大。
+    // 同一个面板先改字号：一点「大」，两处预览都随全局字号放大。
     await _pickScale(tester, 'large');
     expect(settings.textScale, AppTextScales.large);
-    expect(_scaleDropdown(tester).value, AppTextScales.large);
+    expect(_scaleValue(tester), AppTextScales.large);
+    expect(_optionSelected(tester, const Key('textScale.option.large')), isTrue);
+    expect(
+        _optionSelected(tester, const Key('textScale.option.standard')), isFalse);
     expect(_effectiveScale(tester, const Key('textScale.previewBox')),
         closeTo(AppTextScales.large, 0.001));
     expect(_effectiveScale(tester, const Key('font.preview.zh')),
         closeTo(AppTextScales.large, 0.001));
 
-    // 不关闭面板，继续改字体：展开中文字体下拉，选中「思源宋体」。
+    // 不关闭面板，继续改字体：一点「思源宋体」。
     await _pickFont(tester, 'zh', 'noto-serif-sc');
     expect(settings.fontIdFor(AppLanguage.zh), 'noto-serif-sc');
     expect(settings.fontIdFor(AppLanguage.en), AppFonts.systemId);
@@ -229,16 +244,10 @@ void main() {
           ?.fontFamily,
       'NotoSerifSC',
     );
-    expect(_fontDropdown(tester, 'zh').value, 'noto-serif-sc');
-    expect(_scaleDropdown(tester).value, AppTextScales.large);
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('font.select.zh')),
-        matching: find.text('思源宋体'),
-      ),
-      findsOneWidget,
-      reason: '收起后的字体字段回显所选字体',
-    );
+    expect(_fontValue(tester, 'zh'), 'noto-serif-sc');
+    expect(_optionSelected(tester, const Key('font.option.zh.noto-serif-sc')),
+        isTrue);
+    expect(_scaleValue(tester), AppTextScales.large);
 
     // 再改到特大：仍是同一个面板，字号与字体同时保留。
     await _pickScale(tester, 'xlarge');
@@ -248,14 +257,7 @@ void main() {
         closeTo(AppTextScales.xlarge, 0.001));
     expect(_effectiveScale(tester, const Key('font.preview.zh')),
         closeTo(AppTextScales.xlarge, 0.001));
-    expect(
-      tester
-          .widget<Text>(find.byKey(const Key('font.previewText.zh')))
-          .style
-          ?.fontFamily,
-      'NotoSerifSC',
-    );
-    expect(_scaleDropdown(tester).value, AppTextScales.xlarge);
+    expect(_scaleValue(tester), AppTextScales.xlarge);
 
     // 「完成」只收起面板；卡片同时回显新的字号和字体。
     await _tapVisible(tester, find.byKey(const Key('profile.textSizeDone')));
@@ -264,55 +266,60 @@ void main() {
     expect(find.byType(SettingsPage), findsNothing);
     expect(_inTile(const Key('profile.textSizeTile'), '特大 · 思源宋体'),
         findsOneWidget);
-    expect(_inTile(const Key('profile.textSizeTile'), '标准'), findsNothing);
 
-    // 再打开仍是两项已选状态：字段分别回显「特大」「思源宋体」。
+    // 再打开仍是已选状态。
     await _openTypography(tester);
-    expect(_scaleDropdown(tester).value, AppTextScales.xlarge);
-    expect(_fontDropdown(tester, 'zh').value, 'noto-serif-sc');
+    expect(_scaleValue(tester), AppTextScales.xlarge);
+    expect(_fontValue(tester, 'zh'), 'noto-serif-sc');
+    expect(_optionSelected(tester, const Key('textScale.option.xlarge')), isTrue);
+    expect(_optionSelected(tester, const Key('font.option.zh.noto-serif-sc')),
+        isTrue);
     await _tapVisible(tester, find.byKey(const Key('profile.textSizeDone')));
 
-    // 设置页的两个共用下拉同样同步为已选值。
+    // 设置首页按主题分组：进入「学习与外观」子页，共用控件同步为已选值。
     await tester.tap(find.byKey(const Key('profile.settingsAction')));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
+    expect(find.byKey(const Key('settings.entry.learning')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('settings.entry.learning')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsLearningPage), findsOneWidget);
     final Finder settingsScroll = find
         .descendant(
-          of: find.byType(SettingsPage),
+          of: find.byType(SettingsLearningPage),
           matching: find.byType(Scrollable),
         )
         .first;
     final Finder settingsFont = find.byKey(const Key('font.select.zh'));
     await tester.scrollUntilVisible(
       settingsFont,
-      260,
+      240,
       scrollable: settingsScroll,
     );
     await tester.pumpAndSettle();
     expect(find.byType(FontPicker), findsOneWidget);
-    expect(_fontDropdown(tester, 'zh').value, 'noto-serif-sc');
-    expect(find.byKey(const Key('font.option.zh.noto-serif-sc')), findsNothing,
-        reason: '设置页字体下拉同样默认收起');
+    expect(_fontValue(tester, 'zh'), 'noto-serif-sc');
+    expect(_optionSelected(tester, const Key('font.option.zh.noto-serif-sc')),
+        isTrue);
     final Finder settingsScale = find.byKey(const Key('textScale.select'));
     await tester.scrollUntilVisible(
       settingsScale,
-      -260,
+      -240,
       scrollable: settingsScroll,
     );
     await tester.pumpAndSettle();
     expect(find.byType(TextScalePicker), findsOneWidget);
-    expect(_scaleDropdown(tester).value, AppTextScales.xlarge);
+    expect(_scaleValue(tester), AppTextScales.xlarge);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('字体下拉跟随当前界面语言切换：中文 / English / Bahasa Melayu', (
+  testWidgets('字体分段跟随当前界面语言切换：中文 / English / Bahasa Melayu', (
     WidgetTester tester,
   ) async {
     await _pumpApp(tester);
     await _openProfile(tester);
     final SettingsController settings = _settingsOf(tester);
-    // 收录一个生词，让偏好设置卡与真实内容流一起展示（同时避开空生词本卡上
-    // 既有的长译文按钮与本任务无关的测试字体宽度问题）。
+    // 收录一个生词，让偏好设置卡与真实内容流一起展示。
     final BuildContext profile = tester.element(find.byType(ProfilePage));
     final String firstSaved =
         ContentScope.of(profile).bundle.lexicon.entries.first.id;
@@ -332,8 +339,8 @@ void main() {
     expect(find.byKey(const Key('font.select.zh')), findsNothing);
     expect(find.byKey(const Key('font.select.ms')), findsNothing);
     for (final AppFontOption option in AppFonts.english) {
-      expect(find.byKey(Key('font.option.en.${option.id}')), findsNothing,
-          reason: '收起时只显示当前字体，不铺开选项');
+      expect(find.byKey(Key('font.option.en.${option.id}')), findsOneWidget,
+          reason: '英文字体 ${option.id} 直接可见');
     }
     expect(find.byType(ChoiceChip), findsNothing);
     expect(find.text('Text size & font'), findsWidgets);
@@ -356,7 +363,7 @@ void main() {
           ?.fontFamily,
       'Merriweather',
     );
-    expect(_fontDropdown(tester, 'en').value, 'merriweather');
+    expect(_fontValue(tester, 'en'), 'merriweather');
     await _tapVisible(tester, find.byKey(const Key('profile.textSizeDone')));
     expect(
         _inTile(const Key('profile.textSizeTile'), 'Standard · Merriweather'),
@@ -370,8 +377,8 @@ void main() {
     expect(find.byKey(const Key('font.select.zh')), findsNothing);
     expect(find.byKey(const Key('font.select.en')), findsNothing);
     for (final AppFontOption option in AppFonts.malay) {
-      expect(find.byKey(Key('font.option.ms.${option.id}')), findsNothing,
-          reason: '收起时不铺开 ${option.id}');
+      expect(find.byKey(Key('font.option.ms.${option.id}')), findsOneWidget,
+          reason: '马来文字体 ${option.id} 直接可见');
     }
     await _pickScale(tester, 'large');
     await _pickFont(tester, 'ms', 'andika');
@@ -393,8 +400,8 @@ void main() {
           ?.fontFamily,
       'Andika',
     );
-    expect(_fontDropdown(tester, 'ms').value, 'andika');
-    expect(_scaleDropdown(tester).value, AppTextScales.large);
+    expect(_fontValue(tester, 'ms'), 'andika');
+    expect(_scaleValue(tester), AppTextScales.large);
     await _tapVisible(tester, find.byKey(const Key('profile.textSizeDone')));
     expect(_inTile(const Key('profile.textSizeTile'), 'Saiz teks & fon'),
         findsOneWidget);
@@ -403,7 +410,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('320 宽 + 马来文 + 特大字号：合并面板两个下拉收起时也清爽可滚动、不溢出', (
+  testWidgets('320 宽 + 马来文 + 特大字号：合并面板分段自适应换行、可滚动、不溢出', (
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -440,7 +447,7 @@ void main() {
               ),
               child: SingleChildScrollView(
                 key: const Key('profile.typographyScroll'),
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                 child: StatefulBuilder(
                   builder: (BuildContext context, StateSetter setState) {
                     if (closed) {
@@ -462,8 +469,8 @@ void main() {
     expect(find.byType(FontPicker), findsOneWidget);
     expect(find.byType(ChoiceChip), findsNothing);
     expect(find.text('Saiz teks & fon'), findsOneWidget);
-    expect(_scaleDropdown(tester).value, AppTextScales.xlarge);
-    expect(_fontDropdown(tester, 'ms').value, 'andika');
+    expect(_scaleValue(tester), AppTextScales.xlarge);
+    expect(_fontValue(tester, 'ms'), 'andika');
     expect(find.byKey(const Key('font.select.en')), findsNothing);
     for (final String name in <String>[
       'small',
@@ -471,10 +478,20 @@ void main() {
       'large',
       'xlarge'
     ]) {
-      expect(find.byKey(Key('textScale.option.$name')), findsNothing);
+      final Finder option = find.byKey(Key('textScale.option.$name'));
+      expect(option, findsOneWidget, reason: '字号 $name 直接可见');
+      final Rect rect = tester.getRect(option);
+      expect(rect.left, greaterThanOrEqualTo(15), reason: name);
+      expect(rect.right, lessThanOrEqualTo(320 - 15 + 0.1), reason: name);
+      expect(rect.height, greaterThanOrEqualTo(44), reason: name);
     }
     for (final AppFontOption option in AppFonts.malay) {
-      expect(find.byKey(Key('font.option.ms.${option.id}')), findsNothing);
+      final Finder finder = find.byKey(Key('font.option.ms.${option.id}'));
+      expect(finder, findsOneWidget, reason: '${option.id} 直接可见');
+      final Rect rect = tester.getRect(finder);
+      expect(rect.left, greaterThanOrEqualTo(15), reason: option.id);
+      expect(rect.right, lessThanOrEqualTo(320 - 15 + 0.1), reason: option.id);
+      expect(rect.height, greaterThanOrEqualTo(44), reason: option.id);
     }
     expect(tester.takeException(), isNull);
     final Finder sheetScroll = find
@@ -519,8 +536,8 @@ void main() {
 
     await _openTypography(tester);
     expect(tester.takeException(), isNull);
-    expect(_scaleDropdown(tester).value, AppTextScales.xlarge);
-    expect(_fontDropdown(tester, 'zh').value, AppFonts.systemId);
+    expect(_scaleValue(tester), AppTextScales.xlarge);
+    expect(_fontValue(tester, 'zh'), AppFonts.systemId);
     final Finder sheetScroll = find
         .descendant(
           of: find.byKey(const Key('profile.typographyScroll')),

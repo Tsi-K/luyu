@@ -7,6 +7,8 @@ import '../../core/app_scope.dart';
 import '../../core/background_update_manager.dart';
 import '../../core/update_availability.dart';
 import '../../core/update_scope.dart';
+import '../../design/app_density.dart';
+import '../../design/app_theme.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_list_tile.dart';
 import '../../design/widgets/language_select.dart';
@@ -729,14 +731,9 @@ Future<bool> showAppearanceSheet(BuildContext context) async {
     // 切到浅色汽水主题后会出现「深色底 + 浅色新主题字」的错配。
     backgroundColor: Colors.transparent,
     elevation: 0,
-    builder: (BuildContext sheetContext) => Material(
-      color: sheetContext.palette.surface,
-      borderRadius: const BorderRadius.vertical(
-        top: Radius.circular(AppRadius.lg),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: const _AppearanceSheet(),
-    ),
+    // 背景 Material 放进 _AppearanceSheet 内部，用其自身 context 的
+    // palette 绘制：面板内切换明暗 / 配色时背景与文字在同一次重建里更新。
+    builder: (BuildContext sheetContext) => const _AppearanceSheet(),
   );
   return action == _AppearanceAction.typography;
 }
@@ -748,16 +745,33 @@ class _AppearanceSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 底部面板由 showModalBottomSheet 捕获打开瞬间的 InheritedTheme；
+    // 面板内切换明暗 / 配色时，需要按当前设置重新解析主题，背景、文字、
+    // 分段选中态与下拉字段才会与整页一起即时换肤。
+    return _LiveSheetTheme(
+      builder: (BuildContext context) => _buildSheet(context),
+    );
+  }
+
+  Widget _buildSheet(BuildContext context) {
     final AppPalette p = context.palette;
-    return SafeArea(
+    final AppDensity density = AppDensity.of(context);
+    return Material(
+      color: p.surface,
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(AppRadius.lg),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: AppCompactScope(
+      child: SafeArea(
       top: false,
       child: SingleChildScrollView(
         key: const Key('profile.appearanceScroll'),
-        padding: const EdgeInsets.fromLTRB(
-          AppSpace.xl,
-          AppSpace.lg,
-          AppSpace.xl,
-          AppSpace.lg,
+        padding: EdgeInsets.fromLTRB(
+          density.compact ? AppSpace.lg : AppSpace.xl,
+          density.compact ? AppSpace.md : AppSpace.lg,
+          density.compact ? AppSpace.lg : AppSpace.xl,
+          density.compact ? AppSpace.md : AppSpace.lg,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -797,14 +811,14 @@ class _AppearanceSheet extends StatelessWidget {
                 height: 1.55,
               ),
             ),
-            const SizedBox(height: AppSpace.lg),
+            SizedBox(height: density.compact ? AppSpace.md : AppSpace.lg),
             Text(
               context.t('profile.quick.appearanceMode'),
               style: context.tt.titleSmall,
             ),
             const SizedBox(height: AppSpace.sm),
             const ThemeModePicker(),
-            const SizedBox(height: AppSpace.xl),
+            SizedBox(height: density.compact ? AppSpace.md : AppSpace.xl),
             Text(
               context.t('theme.presetTitle'),
               style: context.tt.titleSmall,
@@ -819,7 +833,7 @@ class _AppearanceSheet extends StatelessWidget {
             ),
             const SizedBox(height: AppSpace.md),
             const ThemePresetPicker(),
-            const SizedBox(height: AppSpace.md),
+            const SizedBox(height: AppSpace.xs),
             Divider(height: 1, color: p.lineSoft),
             const SizedBox(height: AppSpace.xs),
             AppListTile(
@@ -828,22 +842,63 @@ class _AppearanceSheet extends StatelessWidget {
               title: context.t('profile.typography'),
               subtitle: context.t('profile.quick.appearanceTypographyHint'),
               trailing: const Icon(Icons.chevron_right_rounded, size: 20),
-              padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
+              padding: EdgeInsets.symmetric(
+                vertical: density.compact ? AppSpace.sm : AppSpace.md,
+              ),
               onTap: () =>
                   Navigator.of(context).pop(_AppearanceAction.typography),
             ),
-            const SizedBox(height: AppSpace.sm),
+            SizedBox(height: density.compact ? 6 : AppSpace.sm),
             SizedBox(
               width: double.infinity,
               child: FilledButton(
                 key: const Key('profile.appearance.done'),
                 onPressed: () => Navigator.of(context).pop(),
+                style: FilledButton.styleFrom(
+                  minimumSize: Size(0, density.buttonHeight),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: density.buttonPadding,
+                  ),
+                  textStyle: TextStyle(
+                    fontSize: density.buttonFontSize,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 child: Text(context.t('common.done')),
               ),
             ),
           ],
         ),
       ),
+      ),
+      ),
+    );
+  }
+}
+
+/// 用当前设置（配色预设 / 明暗 / 字体）实时解析主题的面板外壳。
+class _LiveSheetTheme extends StatelessWidget {
+  const _LiveSheetTheme({required this.builder});
+
+  final WidgetBuilder builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final SettingsController settings = context.settings;
+    final Brightness platform = MediaQuery.platformBrightnessOf(context);
+    final Brightness brightness = switch (settings.themeMode) {
+      ThemeMode.dark => Brightness.dark,
+      ThemeMode.light => Brightness.light,
+      ThemeMode.system => platform,
+    };
+    return Theme(
+      data: AppTheme.forPreset(
+        settings.themePreset,
+        brightness,
+        fontFamily: settings.activeFontFamily,
+        fontFamilyFallback: settings.activeFontFallbacks,
+      ),
+      child: Builder(builder: builder),
     );
   }
 }
@@ -861,15 +916,17 @@ Future<void> showLanguageSheet(BuildContext context) {
     ),
     builder: (BuildContext sheetContext) {
       final AppPalette sheetPalette = sheetContext.palette;
-      return SafeArea(
+      final AppDensity density = AppDensity.of(sheetContext);
+      return AppCompactScope(
+        child: SafeArea(
         top: false,
         child: SingleChildScrollView(
           key: const Key('profile.languageScroll'),
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.lg,
-            AppSpace.lg,
-            AppSpace.lg,
-            AppSpace.md,
+          padding: EdgeInsets.fromLTRB(
+            density.sheetPadding,
+            density.compact ? AppSpace.md : AppSpace.lg,
+            density.sheetPadding,
+            density.compact ? AppSpace.md : AppSpace.md,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -916,7 +973,7 @@ Future<void> showLanguageSheet(BuildContext context) {
                   ),
                 ),
               ),
-              const SizedBox(height: AppSpace.lg),
+              SizedBox(height: density.compact ? AppSpace.md : AppSpace.lg),
               LanguageSelect(
                 onChanged: (AppLanguage lang) {
                   Navigator.of(sheetContext).pop();
@@ -924,6 +981,7 @@ Future<void> showLanguageSheet(BuildContext context) {
               ),
             ],
           ),
+        ),
         ),
       );
     },
@@ -941,18 +999,21 @@ Future<void> showTypographySettingsSheet(BuildContext context) {
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
     ),
     builder: (BuildContext ctx) {
-      return SafeArea(
+      final AppDensity density = AppDensity.of(ctx);
+      return AppCompactScope(
+        child: SafeArea(
         child: SingleChildScrollView(
           key: const Key('profile.typographyScroll'),
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.lg,
-            AppSpace.lg,
-            AppSpace.lg,
-            AppSpace.md,
+          padding: EdgeInsets.fromLTRB(
+            density.sheetPadding,
+            density.compact ? AppSpace.md : AppSpace.lg,
+            density.sheetPadding,
+            density.compact ? AppSpace.md : AppSpace.md,
           ),
           child: TypographySettingsPanel(
             onDone: () => Navigator.of(ctx).pop(),
           ),
+        ),
         ),
       );
     },
@@ -983,15 +1044,17 @@ Future<_MoreAction?> showMoreShortcutsSheet(
     ),
     builder: (BuildContext sheetContext) {
       final AppPalette sheetPalette = sheetContext.palette;
-      return SafeArea(
+      final AppDensity density = AppDensity.of(sheetContext);
+      return AppCompactScope(
+        child: SafeArea(
         top: false,
         child: SingleChildScrollView(
           key: const Key('profile.quick.moreScroll'),
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.lg,
-            AppSpace.lg,
-            AppSpace.lg,
-            AppSpace.md,
+          padding: EdgeInsets.fromLTRB(
+            density.sheetPadding,
+            density.compact ? AppSpace.md : AppSpace.lg,
+            density.sheetPadding,
+            density.compact ? AppSpace.md : AppSpace.md,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1072,6 +1135,7 @@ Future<_MoreAction?> showMoreShortcutsSheet(
                   ),
             ],
           ),
+        ),
         ),
       );
     },

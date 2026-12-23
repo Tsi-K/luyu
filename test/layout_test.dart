@@ -63,12 +63,13 @@ void main() {
     Size viewport, {
     required double maxWidth,
     required bool rail,
+    double padding = AppLayout.pagePadding,
   }) {
     final double areaLeft = rail ? AppLayout.sideRailWidth : 0;
     final double areaWidth =
         rail ? viewport.width - AppLayout.sideRailWidth : viewport.width;
     final double contentWidth = areaWidth < maxWidth ? areaWidth : maxWidth;
-    return areaLeft + (areaWidth - contentWidth) / 2 + AppLayout.pagePadding;
+    return areaLeft + (areaWidth - contentWidth) / 2 + padding;
   }
 
   /// 应用用的是自绘顶栏（AppIconButton），`tester.pageBack()` 认的是
@@ -88,6 +89,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // ---- 1. 引导页 ----------------------------------------------------
+    // 手机端受改动范围覆盖的页面（课程 / 闯关 / 进度 / 我的）使用紧凑边距 16，
+    // 桌面保持 20；引导页不在本次改动范围，仍用 20。
+    final double compactContentPadding =
+        expectRail ? AppLayout.pagePadding : 16;
     await tester.pumpAndSettle();
     expect(find.textContaining('跳过'), findsOneWidget);
     final double onboardingLeft = pageLeftFor(
@@ -145,6 +150,7 @@ void main() {
       viewport,
       maxWidth: AppLayout.contentMaxWidth,
       rail: expectRail,
+      padding: compactContentPadding,
     );
     expect(
       tester.getTopLeft(find.byType(AppCard).first).dx,
@@ -172,6 +178,7 @@ void main() {
       viewport,
       maxWidth: 1040,
       rail: expectRail,
+      padding: compactContentPadding,
     );
     expect(
       tester.getTopLeft(find.byType(AppBarLite)).dx,
@@ -242,6 +249,7 @@ void main() {
       viewport,
       maxWidth: AppLayout.contentMaxWidth,
       rail: expectRail,
+      padding: compactContentPadding,
     );
     expect(
       tester.getTopLeft(find.text('四大板块完成度')).dx,
@@ -256,6 +264,7 @@ void main() {
       viewport,
       maxWidth: AppLayout.contentMaxWidth,
       rail: expectRail,
+      padding: compactContentPadding,
     );
     expect(
       tester.getTopLeft(find.text('阿明').first).dx,
@@ -281,10 +290,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.language_rounded));
     await tester.pumpAndSettle();
-    // v0.9.14：语言选择改为下拉菜单，收起时只显示当前语言。
+    // v0.9.15：语言 3 项直接分段平铺，一点即切换。
     expect(find.byKey(const Key('profile.language.select')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('profile.language.select')));
-    await tester.pumpAndSettle();
     expect(find.byKey(const Key('profile.language.option.en')), findsOneWidget);
     await tester.tap(find.byKey(const Key('profile.language.option.en')));
     await tester.pumpAndSettle();

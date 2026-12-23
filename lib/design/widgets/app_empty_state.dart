@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_density.dart';
 import '../tokens.dart';
 import 'app_button.dart';
 
@@ -24,28 +25,33 @@ class AppEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final AppDensity density = AppDensity.of(context);
+    // 手机端空态收紧：默认插画 132→84，上下留白与标题间距同步减小，
+    // 避免「一屏只有一张插画和一行字」；调用方显式传入的高度不变。
+    final double artHeight =
+        density.compact && illustrationHeight == 132 ? 84 : illustrationHeight;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpace.x3l,
-          vertical: AppSpace.x3l,
+        padding: EdgeInsets.symmetric(
+          horizontal: density.compact ? AppSpace.xl : AppSpace.x3l,
+          vertical: density.compact ? AppSpace.xl : AppSpace.x3l,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             SizedBox(
-              height: illustrationHeight,
-              width: illustrationHeight * 1.5,
+              height: artHeight,
+              width: artHeight * 1.5,
               child: CustomPaint(painter: _EmptyArtPainter(palette: p)),
             ),
-            const SizedBox(height: AppSpace.x2l),
+            SizedBox(height: density.compact ? AppSpace.md : AppSpace.x2l),
             Text(
               title,
               textAlign: TextAlign.center,
               style: context.tt.headlineSmall?.copyWith(color: p.ink),
             ),
             if (message != null) ...<Widget>[
-              const SizedBox(height: AppSpace.sm),
+              SizedBox(height: density.compact ? AppSpace.xs : AppSpace.sm),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 320),
                 child: Text(
@@ -56,7 +62,9 @@ class AppEmptyState extends StatelessWidget {
               ),
             ],
             if (actionLabel != null && onAction != null) ...<Widget>[
-              const SizedBox(height: AppSpace.x2l),
+              SizedBox(
+                height: density.compact ? AppSpace.md : AppSpace.x2l,
+              ),
               AppButton(
                 label: actionLabel!,
                 onPressed: onAction,
