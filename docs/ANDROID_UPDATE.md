@@ -73,3 +73,52 @@ Windows 安装版自 0.8.3 起有独立的 Inno Setup 应用内更新流程，�
   Kotlin 编译、Android 8/12+ 授权返回、厂商 ROM FileProvider 可读性、大文件下载与
   实际覆盖安装需在 CI 产出的 0.8.1+25 APK 上验收；CI 会编译、打包并校验签名，
   但自动化构建不能替代真机覆盖安装。
+
+## v0.9.16 Android 更新资产名复核（2026-12-24）
+
+复核问题：「应用内更新是不是把资产名识别成旧拼写 `luyu`，才导致下载失败？」
+
+**结论：没有发现 `luyu` 被选中或被 `luyu` 过滤的证据；命名不是当前失败的解释。**
+
+1. **选择器事实**：v0.8.1、v0.9.0、v0.9.4、v0.9.7、v0.9.8、v0.9.11、v0.9.14、v0.9.16 的
+   `ReleaseInfo.downloadFor(UpdatePlatform.android)` 都使用同一规则：取 `assets` 中**第一个
+   以 `.apk` 结尾**的地址。它既没有 `contains('luyu')`，也没有要求 `contains('lvyu')`。
+   因此不会因为品牌改名而漏掉 `lvyu` 资产；反过来，若某次发布同时混入旧名 APK 或调试
+   APK，这个「任意第一个」规则才可能选错。这是潜在加固点，不是已发生的 `luyu` 识别。
+2. **真实发布证据**：GitHub `releases/latest` 当前为 `v0.9.16`，四个资产中只有一个 APK：
+   `lvyu-android-0.9.16.apk`（260,616,353 字节，约 248.5 MiB），其余为 web / windows
+   zip 与 `lvyu-windows-setup-0.9.16.exe`；没有任何包含 `luyu` 的资产名。
+   `browser_download_url` 为
+   `https://github.com/Tsi-K/lvyu/releases/download/v0.9.16/lvyu-android-0.9.16.apk`。
+   复核时该地址 HEAD 返回 200、`Content-Type: application/vnd.android.package-archive`、
+   `Content-Length` 同发布资产大小；Range `bytes=0-1023` 返回 206 与 ZIP 头 `PK`，跳转最终落在
+   `release-assets.githubusercontent.com`。说明检查器最终拿到的是正确的 `lvyu` 资产 URL。
+3. **CI 命名证据**：`.github/workflows/flutter.yml` 从标签 `v${VERSION}` 取版本并输出
+   `android=lvyu-android-${VERSION}.apk`，把 `dist/android/app-release.apk` 复制为该名上传；
+   `tools/verify_android_signing.sh` 校验签名。v0.9.8 起 Android / Web / Windows 资产统一为
+   `lvyu-*`；v0.9.7 及以前发布的是 `luyu-*`，历史存在改名，但当前最新发布无旧名资产。
+4. **下载与安装不认资产名**：Dart 侧把下载写入本机临时路径
+   `.../updates/lvyu-<version>.apk.<attempt>.part`，成功后改名为本机 `lvyu-<version>.apk`；
+   这个名字是代码固定生成的，不取自服务器 `Content-Disposition`。原生
+   `verifyAndInstall(apkPath, expectedVersionName)` 只校验路径在 `cacheDir/updates` 内、
+   包名 `my.lvyu.lvyu`、versionCode 严格变新、APK `versionName` 等于期望版本、签名证书一致、
+   未知来源安装权限，之后才调起系统安装器；**不校验安装包文件名**。
+5. **旧包名边界**：v0.9.8 及更早安装的是 `my.luyu.luyu` 旧应用身份，v0.9.9 起为
+   `my.lvyu.lvyu`；Android 把两者当不同包，旧版数据不能自动迁入，旧版升级会安装成独立新应用，
+   但这属于安装身份变更，不是下载器识别错名。v0.9.7 旧版自身的更新器仍按任意 `.apk` 取包，
+   能取到最新 `lvyu-android-*.apk`；跨旧新包覆盖安装仍受 Android 包名规则限制。
+
+**若真实设备仍下载失败，应定位阶段而不是改品牌过滤：**
+
+| 现象 | 更可能发生在 | 要取得的信息 |
+| --- | --- | --- |
+| 「暂时查不到」/ 没有出现更新弹窗 | `UpdateChecker.latest/check` 的 HTTP 15 秒超时、非 200（含共享出口 IP 触发 GitHub 未认证 60 次/小时限制）、非 JSON、DNS/网络被拦；方法失败会返回 null | 是否能看到更新弹窗、设备时间/版本号、同一网络打开 Release 页是否可达 |
+| 出现进度条后中断/失败 | 248.5 MiB 大文件的网络中断、代理/分流、GitHub→`release-assets.githubusercontent.com` 跳转、读取超时、存储空间不足、`Content-Length` 与 SHA-256 校验不符、任务取消 | 失败时界面完整文案、下载百分比与已收字节、`AppUpdateFailure` 类别/脱敏日志中的 HTTP 状态或错误码 |
+| 下载 100% 后不能安装 | 未知来源安装权限、签名证书与旧 debug 签名不一致、包名/versionCode/versionName 不一致；原生失败码如 `permission_required`、`signature_mismatch`、`package_mismatch`、`version_name_mismatch`、`version_not_newer` | 系统是否弹出安装页、安装页提示、原生回调错误码；是否安装了 `my.luyu.luyu` 旧独立包 |
+| 提示旧包数据不见 | 旧 `my.luyu.luyu` 与现 `my.lvyu.lvyu` 是两套私有沙箱，不是同包覆盖 | 是否从 v0.9.8 或更早跨大版本直接安装新包 |
+
+**加固建议（尚未改动下载行为）**：当前「任意第一个 `.apk`」在单 APK 发布下工作正常；若未来
+发布分架构 APK、旧别名或共存包，应把它改成按当前 release 版本精确优先
+`lvyu-android-<version>.apk`，再兼容历史精确旧名，且绝不在官方 `lvyu` 存在时选中 `luyu`。
+该改动只用于防止未来多 APK 选错，不应被当作本次真机下载失败的已验证修复；在未取得具体
+失败阶段前，不改网络/下载链路，也不宣称失败已修复。

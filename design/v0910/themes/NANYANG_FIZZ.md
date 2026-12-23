@@ -115,7 +115,7 @@
 
 ## 4. 从灵感色到可上线：兼容实现说明
 
-这是本次协作里很重要的一次设计收敛，记录在此避免后来者误读早期概念稿。
+这是主题定稿中一次重要的设计收敛，记录在此避免后来者误读早期概念稿。
 
 1. **创意初稿**为了更接近参考图的高饱和，曾提出亮色也用亮黄/亮薄荷/亮粉作实心 `primary`，并额外定义 `primaryText`、`onClay`、渐变等角色。
 2. **UI 设计师的架构约束**：全应用约 311 处把 `p.primary` 同时用作「实心按钮/进度底色（配 `onPrimary`）」与「浅底上的小字/图标色」，`AppPalette` 没有 `primaryText`。新增一套主题若让亮色 `primary` 变亮黄/亮薄荷，就会让大量现有控件的着色文字对比失效；若改组件则远超本次范围。
@@ -170,11 +170,11 @@ python design/tools/validate_design.py
 | 火龙粉紫 · 亮 | 6.78:1 | 5.69:1 | 4.53:1（primary / primarySoft） | 4.87:1（onGradient / gradient.2） |
 | 火龙粉紫 · 暗 | 7.55:1 | 7.55:1 | 4.91:1（primary / primarySoft） | 5.18:1（pops.0 / surfaceRaised） |
 
-> 该脚本是设计包的独立复核，不等于 Flutter 测试；最终以 `lib/design/theme_presets.dart`、`lib/design/tokens.dart`、`test/design/fizz_theme_test.dart`、`test/design/fizz_theme_screen_test.dart` 与 lead 的整合结果为准。
+> 该脚本是设计包的独立复核，不等于 Flutter 测试；最终以 `lib/design/theme_presets.dart`、`lib/design/tokens.dart`、`test/design/fizz_theme_test.dart`、`test/design/fizz_theme_screen_test.dart` 以集成后的实际测试结果为准。
 
-### 实现版附带的通用可读性修复（agent-25，非本设计目录改动）
+### 实现版附带的通用可读性修复（实现阶段，非本设计目录改动）
 
-做高饱和主题时顺手暴露了三个与主题无关的旧对比问题，UI 设计师已在组件层修复，并确认未改经典四套令牌：
+做高饱和主题时顺手暴露了三个与主题无关的旧对比问题，已在组件层修复，并确认未改经典四套令牌：
 
 1. `AppTag` 的 clay/success/danger 薄底原是把 `fade(color, α)` 半透明叠在父容器上，父底一变对比就跌破 4.5；现改为 `Color.alphaBlend(fade(color, α), p.surface)` 的不透明薄底，标签在 canvas/surfaceMuted 等任意父底上更稳。
 2. `lib/features/handover/shift_desk_page.dart` 原把 `onAccent`（给实心 accent 按钮的深字）误用于 `accentSoft` 薄底，暗色下几乎不可读；现改用 `p.ink`。

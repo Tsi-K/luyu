@@ -136,7 +136,7 @@ Release 目录，就会同时进入安装版与免安装 zip。
 
 已运行的验证（本机 Windows，Flutter 3.50.1 / Dart 3.14.0）：
 
-- `flutter test` 聚焦更新模块 7 个文件，共 **42 例通过**（日志见 `build/agent15/`，构建产物目录不入库）：
+- `flutter test` 聚焦更新模块 7 个文件，共 **42 例通过**（日志见 `build/update-test-logs/`，构建产物目录不入库）：
   - `test/core/windows_update_controller_test.dart`：Windows 流式进度、只选 setup.exe、
     缺摘要 / 非法摘要 / 10 种非官方 URL 预检拒绝、摘要不符 / 截断 / 超长 / 空包 / HTTP 503 /
     断网后的清理、取消与重试、安装桥 6 种失败码 / 异常后的清理与重新下载、仅 zip 回退。
@@ -186,7 +186,7 @@ Release 目录，就会同时进入安装版与免安装 zip。
 - CI `build-windows` 作业已增加一个 Windows 上运行更新相关测试的步骤，让真实
   WinVerifyTrust / RegisterApplicationRestart 集成测试在干净 runner 上持续执行。
 
-## 6. Windows 端本地 AI 运行时随包支持（与端侧 AI 工程师协作）
+## 6. Windows 端本地 AI 运行时随包支持
 
 端侧伴学模型走独立的 llama.cpp b13465 CPU 运行时（`lib/ai/llama_cpp_ffi.dart`），
 不改 sherpa-onnx 的语音识别模型核心，也不与其 `onnxruntime.dll` 混用。本次在

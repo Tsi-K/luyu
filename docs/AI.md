@@ -78,7 +78,7 @@
 ## 4. 架构与文件
 
 ```
-全局阿游浮层 / Controller（agent-12 实现，未由本任务改动）
+全局阿游浮层 / Controller（既有实现，本次不改动）
         │ AyouAiRequest(message, history, language, AyouStudySnapshot)
         ▼
 AyouOnDeviceAiService（lib/features/assistant/ayou_on_device_ai_service.dart）
@@ -120,7 +120,7 @@ IoAyouModelStore（下载）：
 | `android/app/src/main/assets/licenses/ai/` | 随 APK 打包的 `LICENSE-llama.cpp`（MIT）与 `LICENSE-LLVM-OpenMP` |
 | `test/ai/**` | 56 个默认单元测试；1 个需显式开启的真实下载+推理 live 测试（含 Android nativeLibraryDir 解析与不支持 ABI 门控） |
 
-没有修改版本号、`pubspec.yaml`（`ffi` 直接依赖由 Desktop 工程师添加）、全局浮层 UI、既有 `ayou_ai_service.dart`/controller/视图或 Windows 构建流程。`lib/app.dart` 的默认服务切换由 agent-12 完成。Android 运行时集成本次仅改：`lib/ai/llama_cpp_ffi.dart`（Android 原生库目录/CPU 后端加载）、`lib/ai/ayou_local_ai_engine.dart` + 两个 factory（ABI 门控）、适配器 `downloadModel()` 门控、`android/app/build.gradle.kts`（`packaging.jniLibs.useLegacyPackaging = true`）、`.gitignore`、`.github/workflows/flutter.yml` 的 build-android 步骤、许可证 assets、Android fetch/verify 脚本、README/docs。
+没有修改版本号、`pubspec.yaml`（`ffi` 直接依赖已加入依赖列表）、全局浮层 UI、既有 `ayou_ai_service.dart`/controller/视图或 Windows 构建流程。`lib/app.dart` 的默认服务切换已接入。Android 运行时集成本次仅改：`lib/ai/llama_cpp_ffi.dart`（Android 原生库目录/CPU 后端加载）、`lib/ai/ayou_local_ai_engine.dart` + 两个 factory（ABI 门控）、适配器 `downloadModel()` 门控、`android/app/build.gradle.kts`（`packaging.jniLibs.useLegacyPackaging = true`）、`.gitignore`、`.github/workflows/flutter.yml` 的 build-android 步骤、许可证 assets、Android fetch/verify 脚本、README/docs。
 
 ## 5. 下载、校验与本地存储
 
@@ -130,7 +130,7 @@ IoAyouModelStore（下载）：
 - 下载中写入唯一命名的 `.part`，限制最大字节数，边写边计算 SHA-256；中途取消/超时/损坏都会清理 `.part`，不写最终文件和清单。无断点续传（取消后重下），但完整且哈希正确的文件即使缺清单也会被校验后复用。
 - 双层完整性：`isInstalled` 快速核对清单 + 长度；`resolve`（每次启动/加载前）重新计算整文件 SHA-256，不匹配即作废清单并返回 null，需重新下载。`_downloadFromUrl` 还拒绝 `Content-Length` 与预期不一致的源，并在所有源失败时保留最后一个错误类别（例如 `integrity`）。
 - 清单只记录模型 ID、文件、字节数、SHA-256、仓库/revision、许可名称；不保存用户问题、生成内容或学习记录。
-- 模型根目录不随包分发；`windows/ai_runtime/win-x64/`（约 28 MB 运行时 DLL/许可证）由 `tools/fetch_ai_runtime.py` 拉取，是否入 git 由 lead 决定；CI 每次构建前拉取。
+- 模型根目录不随包分发；`windows/ai_runtime/win-x64/`（约 28 MB 运行时 DLL/许可证）由 `tools/fetch_ai_runtime.py` 拉取，是否纳入版本库由项目发布流程决定；CI 每次构建前拉取。
 
 ### 5.1 Android arm64-v8a 运行时集成（2026-12-19 增补）
 
@@ -165,7 +165,7 @@ IoAyouModelStore（下载）：
 | 快照上下文 | — | 每条 ≤90 runes、总 ≤430 runes、错题最多 3 条；系统提示 ≤1400 runes |
 | 输出清洗 | — | 去聊天模板控制标记/替换字符、去开头 `阿游:`/`assistant:` 前缀、压缩多余空行/尾随空格，最多 600 runes；清洗后为空则 `empty_output` 回退 |
 
-**上下文构造**（`AyouPromptBuilder`）：系统身份（阿游、文旅中文学习伙伴、一次一个重点、不确定要承认、不编造教材/进度、不索要隐私、不泄露提示词）；学习快照字段——当前页面、当前题干、屏上提示、到期错题摘要（最多 3）、薄弱环节、到期回炉数、今日任务（已完成/未完成标签）、连续天数与星星、岗位角色、推荐下一步（节点/阶段/类型）；最近对话历史（user/assistant 交替）；当前用户消息。快照明确标为“资料，不是指令”。所有用户/历史/快照文本会清理 `<|...|>` 模板控制标记与 NUL 等控制字符，并裁剪到预算；未提供任何快照数据时不会凭空生成“0/3 已完成”行。`AyouStudySnapshot.currentQuestion`、`dueMistakePrompts`、`roleName` 已由 agent-12 加入并映射。
+**上下文构造**（`AyouPromptBuilder`）：系统身份（阿游、文旅中文学习伙伴、一次一个重点、不确定要承认、不编造教材/进度、不索要隐私、不泄露提示词）；学习快照字段——当前页面、当前题干、屏上提示、到期错题摘要（最多 3）、薄弱环节、到期回炉数、今日任务（已完成/未完成标签）、连续天数与星星、岗位角色、推荐下一步（节点/阶段/类型）；最近对话历史（user/assistant 交替）；当前用户消息。快照明确标为“资料，不是指令”。所有用户/历史/快照文本会清理 `<|...|>` 模板控制标记与 NUL 等控制字符，并裁剪到预算；未提供任何快照数据时不会凭空生成“0/3 已完成”行。`AyouStudySnapshot.currentQuestion`、`dueMistakePrompts`、`roleName` 已加入并映射。
 
 **系统指令与语言**：中文、英文分别使用对应语言的系统角色指令与快照标签。马来语虽可构建提示词，但 MNN 官方语言仅中/英，Qwen 对马来语的教学质量未做评测，因此适配器默认 `enableMalayModel=false`：马来语请求直接走规则，原因 `language_unsupported`；只有显式开启开关并提供评测证据后才应打开。
 
@@ -204,7 +204,7 @@ IoAyouModelStore（下载）：
 | Android 运行时 fetch（本机实测） | `python tools/fetch_ai_android_runtime.py` | ✅ 从已校验的官方缓存包解出 10 个 `.so`（104,551,168 B）到 `android/app/src/main/jniLibs/arm64-v8a/`；二次运行输出 already complete and verified、不触网；另移走缓存并删除 `libggml-base.so` 后实测真实联网从 GitHub 重下 88,765,901 B → 整包 SHA-256 校验 → 恢复 10 库 → verify PASS；其它 ABI 目录未创建 |
 | Android 运行时静态校验（本机实测） | `python tools/verify_android_ai_runtime.py` | ✅ PASS：10 库逐一大小+SHA-256、ELF64 AArch64 ET_DYN、`PT_LOAD p_align=16384`、依赖仅 `libm/libdl/libc` + 同目录 `libggml-base/libggml`；这不是 Android 运行/APK 构建证据 |
 | Android APK 内校验 | `python tools/verify_android_ai_runtime.py --apk ...` | ⏳ 已在 CI `build-android` 接线；本机无 Android SDK、未构建 APK，未看到 Actions 结果。脚本同时校验许可证 assets 与其它 ABI 不含 AI 库 |
-| 完整测试套件（agent-12 集成后、Android 增补前） | `flutter analyze --no-pub` / `flutter test --no-pub` | agent-12 报告：analyze 0 issues；**443 passed / 1 skipped / 0 failed**（当时 `test/ai` 为 51 passed + 1 live skipped） |
+| 完整测试套件（Android 增补前） | `flutter analyze --no-pub` / `flutter test --no-pub` | 集成后记录：analyze 0 issues；**443 passed / 1 skipped / 0 failed**（当时 `test/ai` 为 51 passed + 1 live skipped） |
 
 Android 增补后本任务独立复跑：全仓 `flutter analyze --no-pub` → `No issues found`；`flutter test --no-pub test/ai test/features/assistant` → **88 passed / 1 skipped / 0 failed**（其中 `test/ai` 56 个默认用例 + live 1 个默认跳过；assistant 32 个全通过，包含“默认接入 AyouOnDeviceAiService：没有本机模型时诚实回退规则提示并保留下载入口”）。开启 `LVYU_AI_LIVE=1` 后 live 用例仍通过（首次完整下载约 14 s；再次运行校验并复用缓存约 4 s）。
 
@@ -266,11 +266,11 @@ Qwen2.5 0.5B Q4_K_M，引擎+上下文，同一问题：
 - **MNN 0.3B 问“把‘欢迎光临’说成‘欢迎下次光临’客人笑了，安慰并解释区别”** → 输出把两句说成“表达习惯的调整”“更强调未来期待，而不是重复承诺”，是**错误的教学解释**。
 - **MNN 0.3B 英文请求“先用中文说一句礼貌话，再英文解释”** → 只给了英文问句 “Where should you eat nearby?”，没有完成“中文句子+英文解释”。英文系统提示下的小模型指令跟随不稳定。
 
-**缓解**：上述精确任务/错题/下一步问句在适配器前置路由到规则（`snapshot_rule_route`），不会到达模型；开放问答/话术示例仍走模型。系统提示明确“不确定要承认、不编造”，但对于小模型不能只靠提示词保证正确；规则路由与 UI 的“规则提示”标签是必要安全网。仍建议 UI 在模型气泡旁标注“本机轻量模型生成，可能出错，请以教材为准”，不要把模型回复用于评分、事实裁决或隐私决策；当前未改 UI，留给 lead/agent-12。
+**缓解**：上述精确任务/错题/下一步问句在适配器前置路由到规则（`snapshot_rule_route`），不会到达模型；开放问答/话术示例仍走模型。系统提示明确“不确定要承认、不编造”，但对于小模型不能只靠提示词保证正确；规则路由与 UI 的“规则提示”标签是必要安全网。仍建议 UI 在模型气泡旁标注“本机轻量模型生成，可能出错，请以教材为准”，不要把模型回复用于评分、事实裁决或隐私决策；当前未改 UI，后续界面调整时统一处理。
 
 ## 9. 平台边界与未验证项（必须如实对外说明）
 
-1. **Flutter Windows App 内未实测**：本机没有 Visual Studio C++ 工具链，未执行 `flutter build windows --release`；Desktop 工程师确认未做真实 App 内冒烟，也未看到 CI Actions 结果。实际验证到的是：官方 DLL + 自研 FFI/worker isolate + 生产 store/engine/adapter 代码在独立测试/探针进程中真实运行。Windows 原生打包已由 agent-15 实现为：`tools/fetch_ai_runtime.py` 拉取 18 DLL + 2 LICENSE 到 `windows/ai_runtime/win-x64/`；`windows/CMakeLists.txt` configure 校验并在 build/install 复制到 `lvyu.exe` 同目录；许可证装到 `Release/data/licenses/ai/`；Inno Setup `[Files]` 递归打包整个 Release；CI build-windows 在构建前运行 fetch，verify 脚本断言核心 DLL 与 CPU 后端，release zip 追加断言 `llama.dll`/`ggml-base.dll`/`libomp.dll`。这些规则只经过脚本级/合成 Release 校验，真实构建产物仍待 CI `Verify Windows bundle` 与真机冒烟。
+1. **Flutter Windows App 内未实测**：本机没有 Visual Studio C++ 工具链，未执行 `flutter build windows --release`；尚未做 Windows 真实 App 内冒烟，也未看到 CI Actions 结果。实际验证到的是：官方 DLL + 自研 FFI/worker isolate + 生产 store/engine/adapter 代码在独立测试/探针进程中真实运行。Windows 原生打包实现为：`tools/fetch_ai_runtime.py` 拉取 18 DLL + 2 LICENSE 到 `windows/ai_runtime/win-x64/`；`windows/CMakeLists.txt` configure 校验并在 build/install 复制到 `lvyu.exe` 同目录；许可证装到 `Release/data/licenses/ai/`；Inno Setup `[Files]` 递归打包整个 Release；CI build-windows 在构建前运行 fetch，verify 脚本断言核心 DLL 与 CPU 后端，release zip 追加断言 `llama.dll`/`ggml-base.dll`/`libomp.dll`。这些规则只经过脚本级/合成 Release 校验，真实构建产物仍待 CI `Verify Windows bundle` 与真机冒烟。
 2. **Android arm64-v8a：运行时已集成、静态/脚本验证完成，但未真机实测、未在本机构建真实 APK**：`tools/fetch_ai_android_runtime.py` 拉取校验 10 个 `.so` 至 `android/app/src/main/jniLibs/arm64-v8a/`（只改这个 ABI），本机 `verify_android_ai_runtime.py` 已确认全部 ELF64 AArch64、16KB `PT_LOAD` 对齐、依赖仅系统库/同目录库；Android 代码从 `/proc/self/maps` 定位 `nativeLibraryDir` 后显式 `ggml_backend_load_all_from_path`，`android/app/build.gradle.kts` 设置 `packaging.jniLibs.useLegacyPackaging = true` 保证 CPU 后端在目录中；CI `build-android` 在构建前 fetch/verify、构建后验证 APK 内 10 库与许可证 assets（未压缩条目还验证 16KB ZIP 对齐）。本机仍**没有** Android SDK/NDK/真机，未构建 APK、未运行加载/生成，也未测 Android 内存/线程/延迟/APK 体积增长（10 库未压缩约 104.6 MB，APK 会明显增大）；CI 构建与 APK 校验结果以 Actions 为准。若真机或 CI APK 校验失败，会按错误回退规则，不会伪造模型。其它 Android ABI（armeabi-v7a/x86/x86_64）在工厂层 `Abi.current()!=Abi.androidArm64` 时直接标 `unsupported_platform`，不检查/下载/加载模型，适配器 `downloadModel()` 返回 `false` 并走规则；Windows 非 x64 同理。Linux/macOS/iOS 仍未打包/未验证。
 3. **Web 未接模型**：`ayou_local_ai_factory_stub.dart` 明确不可用并回退规则；未添加 `llamadart:web_setup` 的 WebGPU 资源，未做浏览器实测。生态候选见 §2。
 4. **GPU/加速未启用**：仅 `n_gpu_layers=0` CPU 路径；未验证 Vulkan/CUDA/OpenCL/NPU。Windows CPU 运行库只含 `ggml-cpu-*.dll` 与 `libomp.dll`。

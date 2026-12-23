@@ -316,7 +316,7 @@ Flutter 3.50.1 / Dart 3.14.0；Chrome 159.0.8154.108（headless）；Python 3.12
 - 合并收尾前重跑的相关子集：`test/audio/`、`test/features/practice/`（含旧
   `practice_recorder_test.dart`）、`test/features/follow_read/`、`oral_auto_score_test.dart`、
   `settings_navigation_test.dart`、`v052_settings_test.dart` 共 **72 例全部通过**。
-- 最终集成后（lead，2026-12-18）复跑：`flutter analyze --no-fatal-infos` **No issues
+- 最终集成后（2026-12-18）复跑：`flutter analyze --no-fatal-infos` **No issues
   found**；`flutter test --no-pub` 全量 **221 例通过、0 失败**。其中 ASR 相关的
   `test/audio/` 30 例、`practice_recorder_offline_test.dart` 5 例、
   `follow_read_clip_asr_test.dart` 2 例均保持通过，合并后的 academy 流程用例

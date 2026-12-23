@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅语 Lvyu v1.0 · 云端账号与同步 · 设计审阅稿</title>
+<style>
+:root{
+  --teal:#0c6b64;--teal2:#084e49;--teal3:#d9efe9;--ink:#163b37;--muted:#5c756f;
+  --cream:#fbf5e6;--paper:#fffdf6;--line:#e2d5b7;--gold:#f2b441;--clay:#c96549;
+  --plum:#75468c;--sky:#dfeff6;--rose:#f9dfd2;--shadow:0 10px 30px rgba(22,59,55,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,-apple-system,sans-serif;background:var(--cream);line-height:1.65}
+a{color:var(--teal)}
+.wrap{width:min(1180px,94vw);margin:0 auto}
+header{background:radial-gradient(circle at 85% 15%,rgba(242,180,65,.32),transparent 28%),linear-gradient(135deg,#073f3b,#0d6b62 55%,#157b70);color:#fff;padding:68px 0 58px;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;right:-110px;bottom:-150px;width:420px;height:420px;border-radius:50%;border:28px solid rgba(255,255,255,.08)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.04em}
+.logo{width:44px;height:44px;border-radius:13px;background:#f7e7bc;color:var(--teal2);display:grid;place-items:center;font-size:25px;transform:rotate(-4deg);position:relative}
+.logo:after{content:"≈";display:block;line-height:1}
+h1{font-size:clamp(34px,5.5vw,64px);line-height:1.1;margin:22px 0 14px;letter-spacing:.01em;font-family:"Noto Serif SC","Songti SC",STSong,serif}
+header p{max-width:800px;font-size:18px;opacity:.9;margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.tag{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 13px;font-size:13px;background:rgba(255,255,255,.08)}
+.meta{margin-top:26px;font-size:13px;opacity:.72}
+nav{position:sticky;top:0;z-index:10;background:rgba(251,245,230,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:20px;overflow:auto;padding:12px 0;font-size:14px;white-space:nowrap}
+nav a{text-decoration:none;font-weight:600}
+section{padding:56px 0 8px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.15em;color:var(--clay);text-transform:uppercase;margin-bottom:8px}
+h2{font-size:clamp(26px,3vw,38px);line-height:1.25;margin:0 0 12px;font-family:"Noto Serif SC",STSong,serif}
+.lead{color:var(--muted);max-width:840px;margin:0 0 26px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 2px 0 rgba(22,59,55,.03)}
+.card h3{margin:0 0 8px;font-size:19px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.card ul{margin:10px 0 0;padding-left:19px;color:var(--muted);font-size:14px}
+.card li{margin:5px 0}
+.num{font-size:34px;font-weight:800;color:var(--teal);line-height:1}
+.small{font-size:13px;color:var(--muted)}
+.big-callout{background:linear-gradient(135deg,#0c6b64,#0b4d48);color:#fff;border-radius:26px;padding:30px 32px;display:grid;grid-template-columns:1.3fr 2fr;gap:28px;box-shadow:var(--shadow);margin-bottom:20px}
+.big-callout h3{font-size:26px;margin:0;font-family:"Noto Serif SC",serif}
+.big-callout p{margin:0;opacity:.9}
+.pill{display:inline-block;background:var(--teal3);color:var(--teal2);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700}
+.pill.warn{background:#fbe9d1;color:#8a4f1c}.pill.rose{background:var(--rose);color:#8a3e2c}.pill.plum{background:#eee2f4;color:#613578}
+/* phones */
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:26px}
+.phone-wrap{min-width:0}
+.phone{width:100%;max-width:360px;margin:0 auto;background:#103f3a;border:8px solid #183c38;border-radius:34px;padding:8px;box-shadow:var(--shadow)}
+.screen{background:#fbf5e6;border-radius:23px;min-height:610px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.statusbar{display:flex;justify-content:space-between;padding:11px 17px 3px;font-size:10px;color:#47645e;font-weight:700}
+.sheet{flex:1;display:flex;flex-direction:column;padding:18px 18px 20px}
+.grabber{width:38px;height:4px;border-radius:9px;background:#c9ccb8;margin:0 auto 16px}
+.s-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.s-top .back{font-size:22px;color:var(--teal);line-height:1}
+.s-title{font-size:24px;font-weight:800;line-height:1.28;margin:10px 0 8px;font-family:"Noto Serif SC",STSong,serif}
+.s-sub{font-size:12.5px;color:var(--muted);margin:0 0 16px;line-height:1.6}
+.hero-icon{width:58px;height:58px;border-radius:18px;background:var(--teal3);display:grid;place-items:center;color:var(--teal);font-size:28px;margin:10px 0 16px;border:1px solid #b8dcd2}
+.field{border:1.5px solid #ccd5c3;background:#fffaf0;border-radius:12px;padding:12px 13px;font-size:13px;margin:8px 0 12px}
+.field.label{font-size:10px;color:var(--muted);display:block;margin-bottom:2px}
+.btn{border-radius:12px;padding:12px 16px;font-weight:800;font-size:14px;text-align:center;background:var(--teal);color:#fff;margin-top:8px}
+.btn.alt{background:transparent;color:var(--teal);border:1px solid #a6c7bf}
+.btn.ghost{background:transparent;color:var(--teal);font-weight:600}
+.btn.smallp{padding:9px 11px;font-size:12px}
+.note{font-size:11px;color:var(--muted);line-height:1.55;margin-top:10px}
+.fine{margin-top:auto;padding-top:16px;font-size:10.5px;color:var(--muted);text-align:center}
+.checks{margin:10px 0 12px;padding:0;list-style:none;font-size:12.5px}
+.checks li{padding:5px 0 5px 21px;position:relative}
+.checks li:before{content:"✓";position:absolute;left:0;color:var(--teal);font-weight:800}
+.otp{display:flex;gap:6px;margin:14px 0}
+.otp span{flex:1;border:1.5px solid #bdd1c7;border-radius:10px;background:#fffaf0;text-align:center;padding:11px 0;font-size:19px;font-weight:800;color:var(--teal)}
+.summary-box{border:1px solid var(--line);background:#fff9eb;border-radius:14px;padding:13px;margin:10px 0}
+.mini-metrics{display:flex;gap:7px;margin-top:9px}
+.mini-metrics div{flex:1;background:var(--teal3);border-radius:10px;padding:8px 5px;text-align:center;font-size:11px;font-weight:700}
+.mini-metrics b{display:block;font-size:18px;color:var(--teal)}
+.status-card{background:linear-gradient(135deg,#dff1e8,#eef7e9);border:1px solid #b9dac6;border-radius:16px;padding:15px;margin:9px 0 13px}
+.status-card .line{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.status-card small{display:block;color:var(--muted);margin-top:5px;font-size:11.5px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2c9674;margin-right:5px}
+.rowline{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ebe0c8;font-size:12.5px;gap:8px}
+.rowline small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
+.rowline .right{color:var(--muted);font-size:11px;white-space:nowrap}
+.switch{width:33px;height:19px;border-radius:20px;background:#2b8578;position:relative;flex:none}
+.switch:after{content:"";position:absolute;width:14px;height:14px;background:white;border-radius:50%;right:2.5px;top:2.5px}
+.danger{color:#9a3f2e;font-weight:700;font-size:12px;padding-top:11px}
+.conflict{border:1px solid #e2c6b5;background:#fff7ed;border-radius:14px;padding:11px;margin:7px 0;font-size:12px}
+.conflict b{display:block;margin-bottom:3px}
+.conflict.local{border-color:#b7d7c9;background:#f2fbf5}
+.caption{max-width:360px;margin:12px auto 0;font-size:13px;color:var(--muted);line-height:1.55}
+.caption b{color:var(--ink);display:block;margin-bottom:2px}
+/* flows & arch */
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin-top:18px}
+.flow .step{flex:1;min-width:145px;background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:14px}
+.flow .step b{display:block;font-size:14px;margin-bottom:3px}
+.flow .step span{font-size:12px;color:var(--muted)}
+.arrow{align-self:center;color:var(--clay);font-weight:900}
+.tree{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tree-box{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:17px}
+.tree-box h4{margin:0 0 8px;font-size:15px}
+.tree-box .trow{padding:8px 10px;border-radius:10px;margin:6px 0;background:#f4ecd8;font-size:12.5px;display:flex;justify-content:space-between;gap:8px}
+.tree-box .trow.hi{background:var(--teal3);font-weight:700}
+.muted{color:var(--muted)}
+.arch{margin:20px 0 0;background:#0b4440;color:#eaf5ed;border-radius:24px;padding:24px;display:grid;grid-template-columns:1fr 38px 1.15fr 38px 1fr;align-items:stretch;gap:8px;box-shadow:var(--shadow)}
+.arch .col{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.17);border-radius:16px;padding:15px}
+.arch h4{margin:0 0 8px;color:#ffe7a6;font-size:15px}
+.arch p{font-size:12px;margin:4px 0;color:#d4e9e0}
+.arch .mid{display:flex;align-items:center;justify-content:center;color:#ffe7a6;font-weight:900;font-size:22px}
+.arch .col strong{display:block;font-size:13px;margin:9px 0 2px}
+table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:13px;margin-top:16px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid #eee2c9;vertical-align:top}
+th{background:#efe4c7;font-size:12px;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+td b{color:var(--teal)}
+.table-wrap{overflow:auto;border-radius:16px}
+.risk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.risk{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:15px}
+.risk b{display:block;margin-bottom:3px}
+.risk span{font-size:13px;color:var(--muted)}
+.bar{height:8px;border-radius:9px;background:#eee3cc;margin-top:16px;overflow:hidden}
+.bar i{display:block;height:100%;width:76%;background:var(--clay)}
+footer{background:#083f3b;color:#d4e9e0;padding:38px 0 48px;margin-top:64px;font-size:13px}
+footer h3{color:#fff;margin:0 0 6px}
+footer a{color:#ffe8ab}
+.callout{border-left:4px solid var(--gold);background:#fff8e1;border-radius:0 14px 14px 0;padding:15px 18px;margin-top:18px;color:#51482e;font-size:14px}
+.two-col{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+.checklist{display:grid;gap:9px;margin:14px 0 0}
+.checklist div{padding:10px 13px;background:var(--paper);border:1px solid var(--line);border-radius:11px;font-size:13px}
+.checklist div:before{content:"□";color:var(--clay);font-weight:800;margin-right:8px}
+.quote{font-size:15px;color:var(--muted);border-left:3px solid var(--clay);padding-left:15px}
+@media(max-width:900px){.phones{grid-template-columns:repeat(2,minmax(0,1fr))}.grid4{grid-template-columns:repeat(2,1fr)}.big-callout,.two-col,.tree{grid-template-columns:1fr}.arch{grid-template-columns:1fr}.arch .mid{transform:rotate(90deg);height:20px}.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+@media(max-width:620px){.phones{grid-template-columns:1fr}.grid4{grid-template-columns:1fr}.risk-grid{grid-template-columns:1fr}header{padding:44px 0 38px}section{padding-top:42px}}
+@media print{nav{display:none}.phone{box-shadow:none}body{background:#fff}section{break-inside:avoid}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand"><div class="logo">≈</div><span>旅语 Lvyu · 产品设计审阅稿</span></div>
+    <h1>v1.0<br>云端账号与同步</h1>
+    <p>让学习记录跟着人走，而不是跟着这一台设备走。<br>但我们不打算用注册墙，换掉旅语最重要的离线能力。</p>
+    <div class="tags">
+      <span class="tag">RFC-001 · 待评审</span><span class="tag">离线优先</span><span class="tag">账号可选</span><span class="tag">本地先写 · 云端后同步</span><span class="tag">可导出 · 可删除</span><span class="tag">先 Android + Windows</span>
+    </div>
+    <div class="meta">基线 v0.9.16+52 · 2026-12-23 · 配套详细方案见 README.md · 本页是设计沟通稿，不是已实现界面</div>
+  </div>
+</header>
+<nav><div class="wrap">
+  <a href="#decision">00 结论</a><a href="#flows">01 界面流程</a><a href="#ia">02 入口分工</a><a href="#arch">03 技术架构</a><a href="#sync">04 同步规则</a><a href="#risks">05 风险与资源</a><a href="#decide">06 要拍板的事</a>
+</div></nav>
+
+<div class="wrap">
+<section id="decision">
+  <div class="eyebrow">00 / Recommendation</div>
+  <h2>先做“可选账号 + 可靠找回”，<br>不要一口气做成实时协作。</h2>
+  <div class="big-callout">
+    <div><span class="pill" style="background:#ffe7a6;color:#3f3418">推荐 v1.0</span><h3 style="margin-top:12px">邮箱验证码，<br>自动注册或登录</h3><p style="margin-top:10px">一个入口，不设密码、不先问手机号，不区分“注册/登录”两个按钮。先验证邮箱，再决定是否带入本机记录。</p></div>
+    <div>
+      <p><b>首版同步：</b>资料、设置、学习进度、生词、闯关、班次。先备份/恢复 + 最后写入 + 冲突确认，保留旧版本；自动多端合并放 P1。</p>
+      <p style="margin-top:10px"><b>明确不同步：</b>原始录音、ASR/AI 模型文件、更新任务、设备配置；阿游聊天默认不上云，用户显式打开才同步。</p>
+    </div>
+  </div>
+  <div class="grid4">
+    <div class="card"><div class="num">100%</div><p><b>离线时仍能学习</b><br>登录过期、服务器故障，不带走本地内容。</p></div>
+    <div class="card"><div class="num">30–40</div><p><b>人周的 MVP 量级</b><br>4–5 人并行约 10–12 周；单人全职约 5–7 个月。</p></div>
+    <div class="card"><div class="num">$50–120</div><p><b>Pilot 月运行量级</b><br>美元，不含人力、律师、安全审计；以正式报价为准。</p></div>
+    <div class="card"><div class="num">0</div><p><b>可接受的数据丢失</b><br>冲突默认保留双方；恢复前先备份；不做静默覆盖。</p></div>
+  </div>
+  <div class="callout">关键判断：<b>“注册”是一个账号问题，“同步”是一个分布式数据问题。</b>后端账号 2–3 周可以跑起来，真正决定上线质量的是本地旧数据如何带入、两机冲突、断网重试、删除与合规。</div>
+</section>
+
+<section id="flows">
+  <div class="eyebrow">01 / Experience flows</div>
+  <h2>六个关键时刻的界面稿</h2>
+  <p class="lead">所有手机稿延续 v0.9.15 的紧凑密度、三语与主题；放在 320/360/390 视口与 1.25 倍字号验证。线框里的文字是建议文案，不是最终本地化字符串。</p>
+  <div class="phones">
+
+    <!-- 1 -->
+    <div class="phone-wrap">
+      <div class="phone"><div class="screen">
+        <div class="statusbar"><span>9:41</span><span>5G · 82%</span></div>
+        <div class="sheet">
+          <div class="grabber"></div>
+          <div class="hero-icon">☁</div>
+          <div class="s-title">把学习记录，<br>带到每一台设备</div>
+          <p class="s-sub">完成第一轮学习后我们再轻声问一次，不在打开旅语前先拦你注册。</p>
+          <ul class="checks">
+            <li>换手机、重装或换电脑，进度仍可找回</li>
+            <li>本机先保存；断网照常学，联网再同步</li>
+            <li>随时导出；可随时删除账号和云端记录</li>
+          </ul>
+          <div class="btn">创建或登录账号</div>
+          <div class="btn ghost">先仅在本机使用</div>
+          <div class="fine">注册即表示同意《服务条款》与《隐私政策》<br>我们不会上传你的原始录音</div>
+        </div>
+      </div></div>
+      <div class="caption"><b>① 可选入口：首次学习后，而非注册墙</b>可咨询而非强制；选“先仅在本机使用”永远保留。入口也常驻于设置首页与我的身份卡。</div>
+    </div>
+
+    <!-- 2 -->
+    <div class="phone-wrap">
+      <div class="phone"><div class="screen">
+        <div class="statusbar"><span>9:41</span><span>5G · 82%</span></div>
+        <div class="sheet">
+          <div class="s-top"><span class="back">←</span><span class="pill">云账号</span></div>
+          <div class="s-title">创建或登录账号</div>
+          <p class="s-sub">输入邮箱后，我们会发送 6 位验证码。第一次使用会自动创建账号。</p>
+          <div class="field"><span class="field label">邮箱</span>aming@example.com</div>
+          <div class="note">• 邮箱只用于登录、账号安全与必要的服务通知；不发广告。<br>• 一个入口同时支持登录和注册，不额外收集密码。</div>
+          <div class="btn">发送验证码</div>
+          <div class="btn ghost">改用其他方式</div>
+          <div class="fine">遇到问题？<a href="#">查看如何收到验证码</a></div>
+        </div>
+      </div></div>
+      <div class="caption"><b>② 邮箱：只问一件事</b>首版不做密码、手机号、社交登录矩阵。登录与注册共用入口，响应不暴露该邮箱是否已注册。</div>
+    </div>
+
+    <!-- 3 -->
+    <div class="phone-wrap">
+      <div class="phone"><div class="screen">
+        <div class="statusbar"><span>9:41</span><span>5G · 82%</span></div>
+        <div class="sheet">
+          <div class="s-top"><span class="back">←</span><span class="pill">云账号</span></div>
+          <div class="s-title">查收验证码</div>
+          <p class="s-sub">已发送到 <b>a***@example.com</b>。验证码 10 分钟内有效，只能使用一次。</p>
+          <div class="otp"><span>4</span><span>8</span><span>2</span><span>9</span><span>0</span><span>1</span></div>
+          <div class="note">没收到？检查垃圾邮件；<b>00:42</b> 后可重新发送。共 5 次尝试机会。</div>
+          <div class="btn">验证并继续</div>
+          <div class="btn alt">更换邮箱</div>
+          <div class="fine">为保护账号，短时间发送太多会暂时冷却。</div>
+        </div>
+      </div></div>
+      <div class="caption"><b>③ OTP 验证：可粘贴、可重发、可改邮箱</b>六位等宽；错误用图标+文字，不靠颜色。60 秒重发冷却、尝试限次、失败不泄露账号状态。</div>
+    </div>
+
+    <!-- 4 -->
+    <div class="phone-wrap">
+      <div class="phone"><div class="screen">
+        <div class="statusbar"><span>9:41</span><span>5G · 82%</span></div>
+        <div class="sheet">
+          <div class="s-top"><span class="back">←</span><span class="pill">最后一步</span></div>
+          <div class="s-title">这台设备已有<br>你的学习记录</div>
+          <p class="s-sub">这是你在注册旅语账号之前留下的。带入后能在其他设备继续。</p>
+          <div class="summary-box"><b>本机摘要</b><div class="mini-metrics"><div><b>12</b>天学习</div><div><b>18</b>生词</div><div><b>3</b>闯关进度</div></div></div>
+          <div class="btn">带入此账号</div>
+          <div class="btn alt">从空白开始</div>
+          <div class="note">从空白开始也会先备份本机，之后可在“数据与同步”里再导入。若云端已有记录，接下来会比较两边的摘要，不直接覆盖。</div>
+          <div class="fine">云端账号：a***@example.com</div>
+        </div>
+      </div></div>
+      <div class="caption"><b>④ 本机记录归属：不静默覆盖</b>已有数据时展示可理解的摘要；选择前服务端先留快照。冲突时提供保留云端/本机/稍后逐项选择。</div>
+    </div>
+
+    <!-- 5 -->
+    <div class="phone-wrap">
+      <div class="phone"><div class="screen">
+        <div class="statusbar"><span>9:41</span><span>5G · 82%</span></div>
+        <div class="sheet">
+          <div class="s-top"><span class="back">←</span><span class="pill">云账号</span></div>
+          <div class="s-title">云账号与同步</div>
+          <div class="status-card"><div class="line"><span><span class="dot"></span>已同步</span><span>刚刚</span></div><small>aming@example.com · 上次备份今天 21:06</small></div>
+          <div class="btn smallp">立即同步</div>
+          <div class="rowline"><span>学习进度与生词<small>任务、掌握度、复习日期、成绩</small></span><span class="right">已开 ›</span></div>
+          <div class="rowline"><span>阿游聊天记录<small>默认不上云；开启将保存对话</small></span><div class="switch" aria-label="默认关闭"></div></div>
+          <div class="rowline"><span>仅保存在本机<small>模型文件、原始录音、更新任务</small></span><span class="right">说明 ›</span></div>
+          <div class="note">登录设备 2 台 · 管理设备、导出数据或退出登录</div>
+          <div class="danger">删除账号…</div>
+          <div class="fine">断网时也能学习；恢复联网后同步。</div>
+        </div>
+      </div></div>
+      <div class="caption"><b>⑤ 云同步中心：状态永远可见</b>不是只有一个小旋转图标。明确“最后成功时间、设备、什么同步、什么仅本机”。危险操作与普通设置分开。</div>
+    </div>
+
+    <!-- 6 -->
+    <div class="phone-wrap">
+      <div class="phone"><div class="screen">
+        <div class="statusbar"><span>9:41</span><span>5G · 82%</span></div>
+        <div class="sheet">
+          <div class="s-top"><span class="back">←</span><span class="pill">需要你确认</span></div>
+          <div class="s-title">两台设备<br>都有新变化</div>
+          <p class="s-sub">旅语没有自动覆盖任何一边。请选择保留哪份学习记录；未选的一份会先保留 30 天。</p>
+          <div class="conflict"><b>云端 · 阿明的手机</b>今天 20:52 · 18 个生词 · 3 个闯关进度 · 累计 86 分钟</div>
+          <div class="conflict local"><b>本机 · Windows 电脑</b>今天 21:06 · 20 个生词 · 4 个闯关进度 · 累计 92 分钟</div>
+          <div class="btn">保留本机并备份云端</div>
+          <div class="btn alt">保留云端（先备份本机）</div>
+          <div class="btn ghost">稍后逐项选择</div>
+          <div class="fine">选择后可在“数据与同步 → 恢复点”中回退。</div>
+        </div>
+      </div></div>
+      <div class="caption"><b>⑥ 冲突不是错误，而是需要用户决定</b>首版以“最后写入 + 冲突确认 + 旧版本备份”保证不静默丢数据；实时自动多端合并作为 P1，不写成已具备。</div>
+    </div>
+
+  </div>
+  <div class="tree">
+    <div class="tree-box"><h4>删除账号 / 数据可带走</h4>
+      <div class="trow"><span>重新验证邮箱 → 确认将删除的内容</span><span>✓</span></div>
+      <div class="trow"><span>应用内删除 · 公共网页删除</span><span>两处都要有</span></div>
+      <div class="trow hi"><span>立即停用 + 7 天可撤销宽限（建议）</span><span>到期硬删除</span></div>
+      <div class="trow"><span>导出学习数据 JSON / ZIP · 生成链接 10 分钟有效</span><span>可带走</span></div>
+    </div>
+    <div class="tree-box"><h4>退出登录 ≠ 删除数据</h4>
+      <div class="trow"><span>仅退出，此设备保留离线副本</span><span>默认</span></div>
+      <div class="trow"><span>退出并清除此设备的云端数据副本</span><span>危险确认</span></div>
+      <div class="trow"><span>仍有 N 项待上传 → 先立即同步 / 取消</span><span>避免丢失</span></div>
+      <div class="trow"><span>移除其他设备 → 吊销该设备刷新令牌</span><span>需重新登录</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="ia">
+  <div class="eyebrow">02 / Information architecture</div>
+  <h2>账号入口放哪里，才不再挤坏顶栏？</h2>
+  <p class="lead">v0.9.15 好不容易把“我的”顶栏调成按姓名宽度自适应。账号不是第五枚邮票——不抢高频快捷的位置，而是回到“设置首页状态条 + 我的是否已开启云同步”两个位置。</p>
+  <div class="grid2">
+    <div class="card"><h3>设置首页 <span class="pill">主入口</span></h3>
+      <div class="trow" style="padding:11px;border-radius:11px;background:#f4ecd8;font-size:13px;margin:8px 0">我的 · <b>设置</b> · 返回箭头</div>
+      <div style="border:1px solid #b8dcd2;background:#eef9f2;border-radius:14px;padding:14px;margin:9px 0"><b>☁ 云账号</b><br><span class="small">未登录：登录 / 注册，开启跨设备同步<br>已登录：a***@example.com · 已同步 · 刚刚</span><span style="float:right">›</span></div>
+      <div class="trow hi" style="font-size:13px;padding:11px;border-radius:11px;background:#f4ecd8;margin:6px 0">学习与外观　<span class="muted">中文 · 跟随系统 · 南洋手帖 · 标准　›</span></div>
+      <div class="trow hi" style="font-size:13px;padding:11px;border-radius:11px;background:#f4ecd8;margin:6px 0">阿游　<span class="muted">浮窗 100% · 海岛向导 · 提醒开　›</span></div>
+      <div class="trow hi" style="font-size:13px;padding:11px;border-radius:11px;background:#f4ecd8;margin:6px 0">语音与模型　<span class="muted">语速 0.9× · 语音识别开　›</span></div>
+      <div class="trow hi" style="font-size:13px;padding:11px;border-radius:11px;background:#f4ecd8;margin:6px 0">数据与关于　<span class="muted">版本 0.9.16 · 录音、学习记录与许可　›</span></div>
+      <div class="note">四分组保留；只新增一条紧凑状态条，不把账号表单铺进设置首页。未登录时点击进入轻量注册引导；已登录进入“云账号与同步”。</div>
+    </div>
+    <div class="card"><h3>“我的”页与顶栏 <span class="pill warn">克制</span></h3>
+      <p>顶栏继续只有外观 / 语言 / 学习目标 / 更新 / 齿轮。不新增云朵邮票，也不强制用红色数字催注册。</p>
+      <div class="trow" style="padding:11px;border-radius:11px;background:#f4ecd8;font-size:13px;margin:12px 0">外观　语言　目标　更新　│　⚙</div>
+      <p>身份卡下方只加一行次要状态：</p>
+      <div class="rowline"><span>云同步 <small>仅本机 · 点击开启</small></span><span class="right">云账号 ›</span></div>
+      <div class="rowline"><span>云同步 <small>已开启 · 已同步 · 刚刚</small></span><span class="right">账号与同步 ›</span></div>
+      <p style="margin-top:12px">若同步失败只在齿轮和状态条上加一个小提醒点；不阻塞任何学习入口。账号 / 同步页内才有邮箱、设备、聊天开关、导出、退出、删除等完整内容。</p>
+    </div>
+  </div>
+</section>
+
+<section id="arch">
+  <div class="eyebrow">03 / Architecture</div>
+  <h2>薄 BFF + 托管 Auth/Postgres，本地先写</h2>
+  <p class="lead">推荐 v1.0 用托管 PostgreSQL/Auth 一类服务（如 Singapore 区域）节省自建运维，外面写自己的一层同步 API；schema 与导出格式可迁移，不把整个产品的数据模型锁进某个厂商 SDK。</p>
+  <div class="arch">
+    <div class="col"><h4>Flutter 客户端</h4><p><strong>Android / Windows</strong> · Web 后续</p><p>本地 Repository 先写 → 立即更新 UI</p><p>Outbox：op_id · entity · base_version · patch · device_id</p><p>Sync Worker：退避重试 / 拉取游标 / 冲突时保留双方</p><p>Token 存 OS 安全存储；Web 走 HttpOnly Cookie + BFF</p></div>
+    <div class="mid">→</div>
+    <div class="col"><h4>自己的薄 BFF / API</h4><p><strong>认证转发</strong>：邮箱 OTP、刷新轮换、设备标识</p><p><strong>同步 API</strong>：幂等、事务、版本 CAS、限流、payload 校验</p><p><strong>账号生命周期</strong>：导出、待删除、撤销设备</p><p><strong>邮件与模板</strong>：SPF / DKIM / DMARC、三语</p></div>
+    <div class="mid">→</div>
+    <div class="col"><h4>托管数据与服务</h4><p><strong>PostgreSQL</strong>：用户、实体版本、操作日志、RLS、PITR 备份</p><p><strong>对象存储</strong>：仅裁切后头像（256px JPEG），签名 URL</p><p><strong>后台任务</strong>：导出生成、清理、删除宽限</p><p><strong>可观测</strong>：错误/同步延迟/成本告警，日志脱敏</p></div>
+  </div>
+  <div class="callout"><b>同步协议一句话：</b>本地操作先记 outbox（带 UUID 和重试幂等键）→ 批量提交到 BFF → 服务端分配单调 server_seq → 其他设备按游标拉取 → 本地 staging 校验后原子应用。<b>不能把整份 lvyu.learning.v1 直接覆盖到云端</b>，否则两台设备各改一点就会互相抹掉。</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>候选</th><th>优势</th><th>代价/问题</th><th>结论</th></tr></thead>
+    <tbody>
+      <tr><td><b>托管 Auth + Postgres + 薄 BFF</b></td><td>2–4 周达到可测安全基线；Postgres/RLS/备份成熟；运行成本低；团队易招</td><td>有供应商与数据驻留依赖；Web Cookie 与 OTP 模板需 BFF 补齐；要核对区域/SLA</td><td><b>推荐 v1.0</b></td></tr>
+      <tr><td>全自建 API + 自管数据库</td><td>完全掌控、定制自由</td><td>需要后端、DevOps、安全值守；恢复演练与升级都要自己做；MVP 多 4–8 周</td><td>有稳定团队与明确规模后再考虑</td></tr>
+      <tr><td>Firebase Auth + Firestore</td><td>SDK 全、客户端接入门槛低</td><td>NoSQL 合并/关系查询弱；读写成本易漂移；学习记录迁移难</td><td>不推荐做学习记录事实源</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="sync">
+  <div class="eyebrow">04 / Sync contract</div>
+  <h2>哪些上云，哪些只留在本机，冲突听谁的</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>数据</th><th>v1.0</th><th>规则</th></tr></thead>
+    <tbody>
+      <tr><td><b>个人资料、头像、设置、主题、阿游外观/造型</b></td><td>同步</td><td>字段级最后写入优先；头像只上传裁切后的 256px，不把 base64 大字段塞数据库。</td></tr>
+      <tr><td><b>已完成任务/场景、生词收藏</b></td><td>同步</td><td>集合的增删改走操作事件；删除要有墓碑，防止另一台旧快照把已删词“复活”。</td></tr>
+      <tr><td><b>生词掌握度、下次复习日期</b></td><td>同步</td><td>逐词实体版本，不整份覆盖；同一词同日两机复习要能去重或显示冲突。未收藏的“认识了”不写收藏（延续 v0.9.14 规则）。</td></tr>
+      <tr><td><b>成绩、分钟数、跟读次数、每日动作</b></td><td>同步</td><td>追加增量事件 + 幂等 ID，服务端聚合；绝不能两端把累计值直接相加。</td></tr>
+      <tr><td><b>闯关/每日任务/XP</b></td><td>同步</td><td>完成/领取是事实事件；唯一键避免重复领奖，XP 由事件推导。</td></tr>
+      <tr><td><b>班次与情景记录</b></td><td>同步可选</td><td>每条记录独立 ID/版本与删除墓碑；文本冲突保留双方。</td></tr>
+      <tr><td><b>阿游聊天记录</b></td><td><span class="pill warn">默认关闭</span></td><td>显式开启才同步；消息追加按 UUID；可一键清除云端聊天。敏感，不拿来默认换便利。</td></tr>
+      <tr><td><b>ASR/AI 模型文件与当前设备选型、更新任务、原始录音</b></td><td><span class="pill rose">仅本机</span></td><td>设备性能/ABI/存储不同；原始声音敏感；只同步评分结果/次数（若已开启学习同步）。</td></tr>
+    </tbody>
+  </table></div>
+  <div class="risk-grid">
+    <div class="risk"><b>本机已有记录，云端为空</b><span>先快照本机 → 显示摘要 → 用户确认带入 → 上传 → 写 account 归属。</span></div>
+    <div class="risk"><b>本机为空，云端已有记录</b><span>显示云端摘要与时间 → 用户确认恢复 → 覆盖前自动备份空本机（若有种子）→ 下载校验后原子切换。</span></div>
+    <div class="risk"><b>两边都有记录</b><span>两边先留快照；展示可理解摘要（天数、词数、关卡、最后时间）；保留云端 / 保留本机 / 稍后逐项选择；30 天内可回退。</span></div>
+    <div class="risk"><b>断网、进程被杀、服务故障</b><span>本地继续写 outbox；重试退避；幂等去重；接收 staging 成功再原子应用；云故障自动降级为纯离线。</span></div>
+  </div>
+</section>
+
+<section id="risks">
+  <div class="eyebrow">05 / Risks & resources</div>
+  <h2>最大的问题不是“搭个后端”</h2>
+  <p class="lead">真正的难点是数据不丢、旧用户不被覆盖、隐私经得起问、故障时仍能学习。下面是需要提前投入与接受的边界。</p>
+  <div class="risk-grid">
+    <div class="risk"><b>⚠ 同步冲突 / 数据丢失</b><span>整份 JSON 覆盖会抹掉另一台设备的新进度；计数直接相加会翻倍。→ 实体级 patch、幂等事件、版本 CAS、保留旧版本、故障注入；数据丢失必须为 0。</span></div>
+    <div class="risk"><b>⚠ 老用户注册后记录被覆盖</b><span>先注册账号再进空云端可能冲掉本机。→ 注册前生成本机摘要，先备份，云端非空必须让用户选择。</span></div>
+    <div class="risk"><b>⚠ 账号安全 / 越权</b><span>OTP 轰炸、撞库、token 被窃、RLS 配错导致跨用户读数据。→ 限流、OTP 哈希一次性、安全存储、RLS 自动越权测试、service_role 不进客户端、独立渗透测试。</span></div>
+    <div class="risk"><b>⚠ 法律与商店审核</b><span>PDPA 隐私声明/泄露通知（知悉后 72 小时内，符合需通知情形）/DPO 评估；Google Play 要求应用内与网页都能删除账号；Data Safety 要一致。中国大陆另有 PIPL，不能一句“全球化”带过。</span></div>
+    <div class="risk"><b>⚠ 邮件送达率</b><span>OTP 进垃圾箱或延迟就是“注册坏了”。→ 正规事务邮件服务、SPF/DKIM/DMARC、三语文案、监控送达、重发冷却与可换邮箱。</span></div>
+    <div class="risk"><b>⚠ 成本失控 / 供应商故障</b><span>OTP、下载、存储与云 AI 都能爆量；免费层不适合生产。→ 录音/模型不上云、限流与日预算硬上限、成本告警、离线降级、导出格式可迁。</span></div>
+    <div class="risk"><b>⚠ 运维负担与值班</b><span>备份没演练=没有备份；密钥轮换、告警到人、恢复流程都要负责人。→ 至少安排 0.2–0.3 FTE DevOps/安全；月度恢复演练与发布回滚开关。</span></div>
+    <div class="risk"><b>⚠ 隐私观感</b><span>用户会问“我的聊天/录音是不是都上传了？”→ 界面明确列“同步/仅本机”；原始录音不上传；聊天默认关闭；可导出可删除。</span></div>
+  </div>
+  <div class="two-col" style="margin-top:28px">
+    <div>
+      <h3 style="font-size:22px;margin:0 0 8px">MVP 资源量级</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>角色</th><th>投入</th><th>负责</th></tr></thead>
+        <tbody>
+          <tr><td>产品 / 服务设计</td><td>4–6 人周</td><td>范围、注册/冲突/删除流程、三语文案与合规体验</td></tr>
+          <tr><td>UI / 视觉</td><td>2–3 人周</td><td>账号/同步/冲突界面、状态、320/360/390 验收</td></tr>
+          <tr><td>Flutter 客户端</td><td>15–24 人周</td><td>认证 UI、安全 token、outbox/同步、迁移/恢复、测试</td></tr>
+          <tr><td>后端 / 云</td><td>8–12 人周</td><td>托管 Auth/DB、同步 API、RLS、邮件、导出/删除、备份</td></tr>
+          <tr><td>QA / 发布</td><td>3–5 人周</td><td>断网/杀进程/两设备/冲突/升级/性能/真机矩阵</td></tr>
+          <tr><td>DevOps / 安全兼职</td><td>2–3 人周</td><td>密钥、监控告警、恢复演练、漏洞/发布回滚</td></tr>
+          <tr><td><b>合计</b></td><td><b>30–40 人周</b></td><td>4–5 人并行约 10–12 周；单人全职 5–7 个月且要明显裁剪</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3 style="font-size:22px;margin:0 0 8px">运行成本量级（美元/月，未税）</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>阶段</th><th>规划估算</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>Pilot &lt;500 注册</td><td><b>$50–120</b></td><td>托管付费计划 + 域名 + 邮件低档 + 监控/备份；不要靠免费层做生产</td></tr>
+          <tr><td>1k–5k MAU</td><td><b>$150–500</b></td><td>数据库/计算升级、邮件、少量头像存储、日志与备份</td></tr>
+          <tr><td>10k–30k MAU</td><td><b>$500–1,500+</b></td><td>随连接/用量/邮件/监控增长；不含客服与研发</td></tr>
+          <tr><td>&gt;50k MAU</td><td>另做容量模型</td><td>可能需读写分离、队列、分区、多区域与专职运维</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small" style="margin-top:12px">外部一次性/年度：独立安全审计/渗透测试常见约 $1k–5k+；律师/DPO 评估数百至数千美元；域名、邮件、Apple $99/年（若 iOS）另计。以上是规划量级，不是供应商报价。</p>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:22px">
+    <div class="card"><h3>10–12 周并行排期</h3><ul><li>1–2 周：发现、威胁模型、线框、合规与供应商</li><li>2–3 周：OTP 账号骨架、设备、设置/Data页面入口</li><li>3–4 周：同步 MVP、恢复、带入本机、冲突、导出</li><li>1–2 周：删除、隐私政策、客服流程</li><li>2–3 周：封闭 beta、真机、恢复演练、渗透测试</li><li>1–2 周：灰度与回滚开关</li></ul></div>
+    <div class="card"><h3>上线门禁</h3><ul><li>数据丢失 = 0；冲突默认保留双方与旧版本</li><li>应用内和网页删除可用；隐私政策三语与 Data Safety 一致</li><li>数据库/对象存储恢复演练成功，RPO/RTO 记录</li><li>Android 真机 + Windows 实机通过（Chromium 视口不替代真机）</li><li>云故障时可一键关闭云功能并继续离线学习</li></ul></div>
+    <div class="card"><h3>先做技术 Spike，不要先写全套</h3><ul><li>3–5 天：发一封 OTP 到 Gmail/QQ/企业邮箱</li><li>建最小 Postgres + RLS，验证一个用户不能读另一个用户</li><li>Android/Windows 各一条 outbox → 提交 → 拉取</li><li>离线 1 小时重连 + 重复提交 + 杀进程</li><li>产出一页实测成本/风险/排期，再决定投入</li></ul></div>
+  </div>
+</section>
+
+<section id="decide">
+  <div class="eyebrow">06 / Decisions for owner</div>
+  <h2>开始实现前，先拍这 8 个决定</h2>
+  <div class="checklist">
+    <div><b>注册不强制</b>：先离线，完成一轮学习后再邀请；账号入口不抢顶栏邮票。推荐：是。</div>
+    <div><b>首发平台</b>：Android + Windows；Web 先保持离线，等 HttpOnly Cookie + BFF 再开云登录。推荐：是。</div>
+    <div><b>首发区域</b>：马来西亚为主、三语；中国大陆/欧盟云同步先不开放，另行合规评估。推荐：是。</div>
+    <div><b>首版不做实时自动合并</b>：先备份/恢复 + 最后写入 + 冲突确认 + 30 天旧版本；P1 再做自动合并。推荐：是。</div>
+    <div><b>阿游聊天默认不上云</b>；开启单独告知、可清除。推荐：默认关闭。</div>
+    <div><b>原始录音/模型不上云</b>：只同步学习事件/评分结果（若开同步）。推荐：是。</div>
+    <div><b>经营主体、隐私联系邮箱、DPO 联系人、保留期</b>：上线前落实，不能等审核时再填。</div>
+    <div><b>预算/负责人</b>：至少 3–4 个月以上；4–5 人并行或单人明确裁剪；预留托管、律师/DPO、审计与持续运维成本。</div>
+  </div>
+  <div class="callout" style="margin-top:22px"><b>建议下一步：</b>半天范围决策会 → 按验收用例复查这 6 张界面稿 → 1–2 天合规/安全评审 → 3–5 天技术 Spike（OTP、RLS、outbox）。Spike 通过后再冻结预算和排期；在通过门禁前，不把“云同步”写成已经可用的功能。</div>
+</section>
+</div>
+
+<footer><div class="wrap">
+  <h3>参考与边界</h3>
+  <p>本稿是产品预研与设计沟通资料，不是法律意见或供应商报价；截止 2026-12-23 查阅，法规、PDP 指南与商店政策会变化，上线前请由有资质的律师/DPO 按实际业务主体、地区和真实数据流复核。</p>
+  <p>参考：[PDP DBN 指南 2025](https://www.pdp.gov.my/wp-content/uploads/2025/08/GP_DBN_ENG.pdf) · [PDP 公告 1/2025](https://www.pdp.gov.my/en/akta/circular-of-personal-data-protection-commissioner-no-1-2025-data-breach-notification/) · [PDP FAQ（DPO 条件）](https://www.pdp.gov.my/en/faq/) · [DPO 指南 2025](https://www.pdp.gov.my/wp-content/uploads/2025/08/GP_DPO_ENG.pdf) · [Google Play 账号删除要求](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) · [Google Play Data safety](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en)</p>
+  <p style="margin-top:14px;opacity:.65">旅语 Lvyu · RFC-001 配套视觉稿 · 详细方案/资源/迁移规则见同目录 README.md · 本页不修改任何 v0.9.16 产品功能。</p>
+</div></footer>
+</body>
+</html>
