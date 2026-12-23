@@ -13,8 +13,8 @@ import 'package:lvyu/design/widgets/font_picker.dart';
 import 'package:lvyu/features/settings/settings_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// 0.8.1 三语离线字体：每种语言 3 个选项（系统默认 + 2 款 OFL 字体），
-/// 选择即持久化并全局生效；旧存档/损坏值安全回退。
+/// v0.9.14：三语各 3 个字体选项，每种语言收在一个下拉菜单里（不再平铺
+/// ChoiceChip）；选中即持久化并全局生效，预览与设置页/「我的」同步。
 const String _accountJson = '{"name":"阿明","city":"吉隆坡","level":"A1",'
     '"createdAt":"2026-01-01T00:00:00.000"}';
 
@@ -22,7 +22,7 @@ Future<void> _pumpAtSettings(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _accountJson,
     'lvyu.onboarded.v1': true,
-      'lvyu.guide.home.v1.seen': true,
+    'lvyu.guide.home.v1.seen': true,
   });
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(414, 896);
@@ -61,6 +61,32 @@ Future<void> _pumpAtSettings(WidgetTester tester) async {
 
 ThemeData _theme(WidgetTester tester) {
   return Theme.of(tester.element(find.byType(SettingsPage)));
+}
+
+Future<void> _openFontMenu(WidgetTester tester, AppLanguage lang) async {
+  final Finder settingsScroll = find
+      .descendant(
+        of: find.byType(SettingsPage),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+  final Finder field = find.byKey(Key('font.select.${lang.code}'));
+  await tester.scrollUntilVisible(field, 200, scrollable: settingsScroll);
+  await tester.pumpAndSettle();
+  await tester.tap(field);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _pickFont(
+  WidgetTester tester,
+  AppLanguage lang,
+  String fontId,
+) async {
+  await _openFontMenu(tester, lang);
+  final Finder option = find.byKey(Key('font.option.${lang.code}.$fontId'));
+  expect(option, findsOneWidget);
+  await tester.tap(option);
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -119,18 +145,28 @@ void main() {
     expect(pubspec, contains('assets/fonts/licenses/'));
   });
 
-  testWidgets('设置页三语各 3 项；点选即预览、写入设置并全局改变主题', (
+  testWidgets('设置页三语字体各用一个下拉：收起不铺选项，选中即换肤并全局生效，预览随之更新', (
     WidgetTester tester,
   ) async {
     await _pumpAtSettings(tester);
     final SettingsController settings =
         AppScope.of(tester.element(find.byType(SettingsPage))).settings;
     expect(find.byType(FontPicker), findsOneWidget);
+    expect(find.byType(ChoiceChip), findsNothing,
+        reason: '字体选项不再平铺成 ChoiceChip 一排');
     for (final AppLanguage lang in AppLanguage.values) {
+      final Finder field = find.byKey(Key('font.select.${lang.code}'));
+      expect(field, findsOneWidget, reason: '${lang.code} 有一个统一下拉字段');
+      expect(tester.widget<DropdownButton<String>>(field).value,
+          AppFonts.systemId);
+      expect(find.byKey(Key('font.option.${lang.code}.noto-serif-sc')),
+          findsNothing);
+      expect(find.byKey(Key('font.option.${lang.code}.andika')), findsNothing);
       for (final AppFontOption option in AppFonts.forLanguage(lang)) {
         expect(
           find.byKey(Key('font.option.${lang.code}.${option.id}')),
-          findsOneWidget,
+          findsNothing,
+          reason: '${lang.code} · ${option.id} 只在展开菜单时出现',
         );
       }
     }
@@ -149,10 +185,16 @@ void main() {
       anyOf(isNull, 'Roboto'),
     );
 
+    // 展开中文下拉：只列出中文三款（系统默认 + 2 款随包字体）。
+    await _openFontMenu(tester, AppLanguage.zh);
+    for (final AppFontOption option in AppFonts.chinese) {
+      expect(find.byKey(Key('font.option.zh.${option.id}')), findsOneWidget);
+    }
+    expect(find.byKey(const Key('font.option.en.system')), findsNothing);
+    expect(find.byKey(const Key('font.option.ms.system')), findsNothing);
+
     // 中文：思源宋体。标题、正文、标签等整套字阶统一换族。
-    await tester.tap(
-      find.byKey(const Key('font.option.zh.noto-serif-sc')),
-    );
+    await tester.tap(find.byKey(const Key('font.option.zh.noto-serif-sc')));
     await tester.pumpAndSettle();
     expect(settings.fontIdFor(AppLanguage.zh), 'noto-serif-sc');
     expect(_theme(tester).textTheme.bodyMedium?.fontFamily, 'NotoSerifSC');
@@ -165,19 +207,25 @@ void main() {
     expect(preview.data, contains('旅语'));
     expect(
       tester
-          .widget<ChoiceChip>(
-            find.byKey(const Key('font.option.zh.noto-serif-sc')),
-          )
-          .selected,
-      isTrue,
+          .widget<DropdownButton<String>>(
+              find.byKey(const Key('font.select.zh')))
+          .value,
+      'noto-serif-sc',
     );
+    expect(find.byKey(const Key('font.option.zh.noto-serif-sc')), findsNothing,
+        reason: '选中后菜单收起');
 
-    // 英文：Merriweather；切到英文界面后全局主题立即切到英文所选字体。
-    await tester.tap(find.byKey(const Key('font.option.en.merriweather')));
-    await tester.pumpAndSettle();
+    // 英文：Merriweather；马来文：Andika。各自的下拉立即回显新字体。
+    await _pickFont(tester, AppLanguage.en, 'merriweather');
     expect(settings.fontIdFor(AppLanguage.en), 'merriweather');
-    await tester.tap(find.byKey(const Key('font.option.ms.andika')));
-    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<DropdownButton<String>>(
+              find.byKey(const Key('font.select.en')))
+          .value,
+      'merriweather',
+    );
+    await _pickFont(tester, AppLanguage.ms, 'andika');
     expect(settings.fontIdFor(AppLanguage.ms), 'andika');
     expect(
       tester
@@ -185,6 +233,13 @@ void main() {
           .style
           ?.fontFamily,
       'Andika',
+    );
+    expect(
+      tester
+          .widget<DropdownButton<String>>(
+              find.byKey(const Key('font.select.ms')))
+          .value,
+      'andika',
     );
 
     settings.setLanguage(AppLanguage.en);
@@ -207,6 +262,7 @@ void main() {
           ?.fontFamily,
       'Merriweather',
     );
+    expect(find.byKey(const Key('font.current.en')), findsOneWidget);
 
     settings.setLanguage(AppLanguage.ms);
     await tester.pumpAndSettle();
@@ -218,12 +274,12 @@ void main() {
           ?.fontFamily,
       'Andika',
     );
+    expect(find.byKey(const Key('font.current.ms')), findsOneWidget);
 
     // 切回系统默认：全局主题不再指定字族。
     settings.setLanguage(AppLanguage.zh);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('font.option.zh.system')));
-    await tester.pumpAndSettle();
+    await _pickFont(tester, AppLanguage.zh, AppFonts.systemId);
     expect(settings.fontIdFor(AppLanguage.zh), AppFonts.systemId);
     expect(settings.activeFontFamily, isNull);
     expect(
@@ -233,7 +289,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('窄屏 + 特大字号：三语选项自动换行，预览完整显示不溢出', (
+  testWidgets('窄屏 + 特大字号：三个字体下拉各自展开三项，收起只显示当前值，预览完整显示不溢出', (
     WidgetTester tester,
   ) async {
     tester.view.devicePixelRatio = 1;
@@ -243,10 +299,15 @@ void main() {
       language: AppLanguage.ms,
       textScale: AppTextScales.xlarge,
     );
+    final LearningController learning = LearningController();
+    addTearDown(() {
+      settings.dispose();
+      learning.dispose();
+    });
     await tester.pumpWidget(
       AppScope(
         settings: settings,
-        learning: LearningController(),
+        learning: learning,
         child: MaterialApp(
           theme: AppTheme.light,
           home: MediaQuery(
@@ -266,18 +327,48 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(FontPicker), findsOneWidget);
-    for (final AppLanguage lang in AppLanguage.values) {
-      for (final AppFontOption option in AppFonts.forLanguage(lang)) {
-        expect(
-          find.byKey(Key('font.option.${lang.code}.${option.id}')),
-          findsOneWidget,
-        );
-      }
-    }
+    expect(find.byType(ChoiceChip), findsNothing);
     // 马来文是当前界面语言：只有它的组显示「当前界面」标识。
     expect(find.byKey(const Key('font.current.ms')), findsOneWidget);
     expect(find.byKey(const Key('font.current.zh')), findsNothing);
     expect(find.byKey(const Key('font.current.en')), findsNothing);
+    for (final AppLanguage lang in AppLanguage.values) {
+      for (final AppFontOption option in AppFonts.forLanguage(lang)) {
+        expect(find.byKey(Key('font.option.${lang.code}.${option.id}')),
+            findsNothing,
+            reason: '收起时不铺开任何字体选项');
+      }
+    }
+    expect(find.text('Sistem'), findsNWidgets(3),
+        reason: '三组字段收起时各自只回显当前值「系统默认」');
+
+    // 逐个展开：每个菜单只出现该语言的三款选项，选中当前项收起。
+    for (final AppLanguage lang in AppLanguage.values) {
+      final Finder field = find.byKey(Key('font.select.${lang.code}'));
+      await tester.ensureVisible(field);
+      await tester.pumpAndSettle();
+      await tester.tap(field);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull,
+          reason: '${lang.code} 下拉在 320 宽 + 特大字号下不溢出');
+      for (final AppLanguage other in AppLanguage.values) {
+        for (final AppFontOption option in AppFonts.forLanguage(other)) {
+          expect(
+            find.byKey(Key('font.option.${other.code}.${option.id}')),
+            other == lang ? findsOneWidget : findsNothing,
+            reason: '${lang.code} 菜单 · ${other.code}.${option.id}',
+          );
+        }
+      }
+      final Finder current = find.byKey(Key('font.option.${lang.code}.system'));
+      await tester.ensureVisible(current);
+      await tester.pumpAndSettle();
+      await tester.tap(current);
+      await tester.pumpAndSettle();
+      expect(find.byKey(Key('font.option.${lang.code}.system')), findsNothing);
+      expect(tester.takeException(), isNull);
+    }
+
     final Text preview = tester.widget<Text>(
       find.byKey(const Key('font.previewText.ms')),
     );

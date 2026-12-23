@@ -9,8 +9,6 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import 'update_checker.dart';
-import 'update_download_request.dart';
-import 'update_http_client.dart';
 import 'windows_update_bridge.dart';
 
 /// 应用内更新的阶段。下载进度与安装状态都通过 [AppUpdateController]
@@ -219,7 +217,7 @@ class AppUpdateController extends ChangeNotifier {
     WindowsInstallerBridge? windowsBridge,
     UpdatePlatform? platform,
     Future<Directory> Function()? temporaryDirectory,
-  })  : _client = client ?? createUpdateHttpClient(),
+  })  : _client = client ?? http.Client(),
         _ownsClient = client == null,
         _bridge = bridge ?? const MethodChannelApkInstallBridge(),
         _windowsBridge = windowsBridge ?? WindowsAuthenticodeInstallerBridge(),
@@ -382,26 +380,17 @@ class AppUpdateController extends ChangeNotifier {
       if (!_isCurrent(token)) {
         throw const _UpdateCancelled();
       }
+      final http.Request request = http.Request('GET', Uri.parse(url))
+        ..headers['Accept'] = 'application/octet-stream';
       final http.StreamedResponse response;
       try {
-        // 显式逐跳跟随 GitHub 302（到 release-assets.githubusercontent.com），
-        // 每一跳都带 Accept / 固定 UA / identity，避免依赖平台 HTTP 栈对
-        // 跨域重定向的隐式处理。
-        response = await sendUpdateDownloadRequest(
-          _client,
-          url: Uri.parse(url),
-          responseTimeout: const Duration(seconds: 30),
-        );
+        response =
+            await _client.send(request).timeout(const Duration(seconds: 30));
       } on TimeoutException catch (e) {
         if (token.isCancelled) {
           throw const _UpdateCancelled();
         }
         throw _UpdateFailure(AppUpdateFailure.network, 'connect timeout: $e');
-      } on UpdateDownloadException catch (e) {
-        if (token.isCancelled) {
-          throw const _UpdateCancelled();
-        }
-        throw _UpdateFailure(AppUpdateFailure.server, e.message);
       } on IOException catch (e) {
         if (token.isCancelled) {
           throw const _UpdateCancelled();

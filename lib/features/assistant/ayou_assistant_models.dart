@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' show Color;
 
 import '../../core/app_language.dart';
 import '../../core/strings.dart';
+import 'ayou_character_models.dart';
 
 /// 阿游助手在全局浮层里用到的纯数据模型。
 ///
@@ -114,6 +115,7 @@ class AyouAssistantUiState {
     this.isSending = false,
     this.errorText,
     this.muted = false,
+    this.character,
   });
 
   final AyouAiModelState modelState;
@@ -140,6 +142,11 @@ class AyouAssistantUiState {
   final bool isSending;
   final String? errorText;
   final bool muted;
+
+  /// v0.9.14 人形阿游的当前造型、动作与时间提醒。旧调用方不传时保持
+  /// null，面板会退回旧的 [AyouMascot] 绘制以兼容历史测试与独立嵌入；
+  /// 真实控制器始终填充该字段。
+  final AyouCharacterState? character;
 }
 
 /// 气泡/提示的内部三语草稿：触发时确定内容，展示时按当前界面语言取用。

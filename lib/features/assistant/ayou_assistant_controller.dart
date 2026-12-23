@@ -12,6 +12,8 @@ import '../academy/ayou_companion.dart';
 import '../academy/academy_models.dart';
 import 'ayou_ai_service.dart';
 import 'ayou_assistant_models.dart';
+import 'ayou_character_models.dart';
+import 'ayou_character_state.dart';
 import 'ayou_quick_play_engine.dart';
 
 /// 全局阿游助手控制器（0.8.3）。
@@ -33,6 +35,8 @@ class AyouAssistantController extends ChangeNotifier {
     required AcademyController academy,
     JsonStore? store,
     DateTime Function()? clock,
+    this.characterReminderProvider,
+    this.longStudyAfter = ayouLongStudyAfter,
     this.homeBubbleDelay = const Duration(milliseconds: 700),
     this.stayHintDelay = const Duration(seconds: 45),
     this.wrongHintThreshold = 2,
@@ -40,7 +44,8 @@ class AyouAssistantController extends ChangeNotifier {
         _academy = academy,
         _store = store,
         _clock = clock ?? DateTime.now,
-        assert(wrongHintThreshold >= 1);
+        assert(wrongHintThreshold >= 1),
+        assert(longStudyAfter > Duration.zero);
 
   final AyouAiService _ai;
   final AcademyController _academy;
@@ -56,6 +61,12 @@ class AyouAssistantController extends ChangeNotifier {
   /// 连续答错几次后给上下文提示。
   final int wrongHintThreshold;
 
+  /// 外部时间提醒文案注入；为空时使用角色自带的三语回退。
+  final AyouCharacterReminderProvider? characterReminderProvider;
+
+  /// 连续学习多久后进入久学提醒，默认 45 分钟。
+  final Duration longStudyAfter;
+
   static const int _maxMessages = 60;
   static const int _maxHistoryForAi = 12;
 
@@ -68,8 +79,14 @@ class AyouAssistantController extends ChangeNotifier {
   double _floatOpacity = AyouFloatStyleLimits.defaultOpacity;
   String _floatPaletteId = defaultAyouFloatPaletteId;
   bool _floatHighlight = AyouFloatStyleLimits.defaultHighlight;
+  String _floatLookId = defaultAyouCharacterLookId;
   final List<AyouChatMessage> _messages = <AyouChatMessage>[];
   int _messageSeq = 0;
+
+  // --- 角色状态（不落盘） ----------------------------------------------------
+  DateTime? _studyStartedAt;
+  DateTime? _happyUntil;
+  DateTime? _thinkingUntil;
 
   // --- 模型/聊天状态 --------------------------------------------------------
   bool _sending = false;
@@ -124,6 +141,8 @@ class AyouAssistantController extends ChangeNotifier {
   double get floatOpacity => _floatOpacity;
   AyouFloatPalette get floatPalette => ayouFloatPaletteById(_floatPaletteId);
   bool get floatHighlight => _floatHighlight;
+  String get floatLookId => _floatLookId;
+  AyouCharacterLookInfo get floatLook => ayouCharacterLookById(_floatLookId);
 
   bool get chatOpen => _chatOpen;
 
@@ -285,6 +304,10 @@ class AyouAssistantController extends ChangeNotifier {
                         .any((AyouFloatPalette p) => p.id == palette)
                 ? palette
                 : defaultAyouFloatPaletteId;
+            final Object? look = decoded['floatLook'];
+            _floatLookId = look is String
+                ? ayouCharacterLookById(look).id
+                : defaultAyouCharacterLookId;
             // v1 没有独立的“是否改过高亮”标记：旧版本只要写过外观/聊天
             // 就会把当时默认的 true 一并落盘，无法区分默认与主动开启。
             // 升级到 v2 时统一收敛为新的默认关闭；v2 之后尊重用户显式选择。
@@ -346,6 +369,7 @@ class AyouAssistantController extends ChangeNotifier {
       'floatOpacity': _floatOpacity,
       'floatPalette': _floatPaletteId,
       'floatHighlight': _floatHighlight,
+      'floatLook': _floatLookId,
       'updatedAt': _clock().toIso8601String(),
       'messages': _messages.map((AyouChatMessage m) => m.toJson()).toList(),
     });
@@ -549,6 +573,9 @@ class AyouAssistantController extends ChangeNotifier {
     _pageHint = null;
     _consecutiveWrong = 0;
     _wrongHintShown = false;
+    if (_isQuestionName(name)) {
+      _markStudyActive();
+    }
     // 换页时收起上一页的气泡（不记为已读，回到同一页时仍可再次提示）。
     _bubble = null;
     _expanded = false;
@@ -567,6 +594,35 @@ class AyouAssistantController extends ChangeNotifier {
     _homeTimer = null;
     _stayTimer?.cancel();
     _stayTimer = null;
+  }
+
+  /// 第一次进入题目、上报题目或打开对话时记为学习开始。只记录本进程内
+  /// 的连续学习，不落盘，也不会把单纯挂着首页的时间算成学习。
+  void _markStudyActive() {
+    _studyStartedAt ??= _clock();
+  }
+
+  Duration? _studyElapsedAt(DateTime now) {
+    final DateTime? startedAt = _studyStartedAt;
+    if (startedAt == null) {
+      return null;
+    }
+    final Duration elapsed = now.difference(startedAt);
+    return elapsed.isNegative ? Duration.zero : elapsed;
+  }
+
+  /// 答题后的短时表情反馈：答对开心、答错思考，4 秒后自动回到上下文姿势。
+  void _recordAnswerMood({required bool correct}) {
+    _markStudyActive();
+    final DateTime now = _clock();
+    if (correct) {
+      _happyUntil = now.add(const Duration(seconds: 4));
+      _thinkingUntil = null;
+    } else {
+      _thinkingUntil = now.add(const Duration(seconds: 4));
+      _happyUntil = null;
+    }
+    _notifySoon();
   }
 
   void _refreshForCurrentPage() {
@@ -858,8 +914,10 @@ class AyouAssistantController extends ChangeNotifier {
     required L10nText hint,
     String? question,
   }) {
+    _markStudyActive();
     _applyQuestionContext(pageId: pageId, hint: hint, question: question);
     _armStayTimer();
+    _notifySoon();
   }
 
   /// 更新“当前正在做的题”。同一路由内换到下一题时保留连续答错计数（让
@@ -911,6 +969,7 @@ class AyouAssistantController extends ChangeNotifier {
     String? question,
     L10nText? contextHint,
   }) {
+    _recordAnswerMood(correct: correct);
     if (pageId != null && contextHint != null) {
       _applyQuestionContext(
         pageId: pageId,
@@ -982,7 +1041,7 @@ class AyouAssistantController extends ChangeNotifier {
   // ---------------------------------------------------------------------------
   // 气泡展开/收起/关闭/静默
   // ---------------------------------------------------------------------------
-  AyouBubbleDraft _manualDraft() {
+  AyouBubbleDraft _manualDraft([AppLanguage? language]) {
     if (_questionHint != null) {
       return AyouBubbleDraft(
         kind: AyouBubbleKind.pageHint,
@@ -1007,22 +1066,41 @@ class AyouAssistantController extends ChangeNotifier {
         message: _pageHint!,
       );
     }
+    final AppLanguage lang = language ?? _lastLanguage;
+    final DateTime now = _clock();
+    final AyouTimeReminderKind kind = ayouTimeReminderKindAt(
+      now,
+      studyElapsed: _studyElapsedAt(now),
+      longStudyAfter: longStudyAfter,
+    );
+    final String? injected = characterReminderProvider?.call(kind, lang);
+    final String reminder = ayouTimeReminderText(
+      kind,
+      lang,
+      override: injected,
+    );
+    final String title = switch (lang) {
+      AppLanguage.zh => '阿游的时间提醒',
+      AppLanguage.en => 'A time note from Ayou',
+      AppLanguage.ms => 'Pesanan masa daripada Ayou',
+    };
+    final String chatLabel = switch (lang) {
+      AppLanguage.zh => '打开对话',
+      AppLanguage.en => 'Open chat',
+      AppLanguage.ms => 'Buka sembang',
+    };
     return AyouBubbleDraft(
       kind: AyouBubbleKind.greeting,
-      key: 'manual:greeting',
-      title: ayouL10n('阿游', 'Ayou', 'Ayou'),
-      message: ayouL10n(
-        '你好，我是阿游，你的本地导游搭档。点「打开对话」可以问我今天的任务、下一步学什么，或者要一个答题提示。',
-        'Hi, I am Ayou, your local guide partner. Tap “Open chat” to ask about today’s tasks, what to practise next, or for a hint.',
-        'Helo, saya Ayou, rakan pemandu tempatan anda. Ketik “Buka sembang” untuk bertanya tentang tugasan hari ini, langkah seterusnya atau petunjuk.',
-      ),
-      actionLabel: ayouL10n('打开对话', 'Open chat', 'Buka sembang'),
+      key: 'manual:greeting:${kind.name}',
+      title: L10nText(zh: title, en: title, ms: title),
+      message: L10nText(zh: reminder, en: reminder, ms: reminder),
+      actionLabel: L10nText(zh: chatLabel, en: chatLabel, ms: chatLabel),
       action: AyouAssistantBubbleAction.chat,
     );
   }
 
   /// 点击阿游浮标：展开/收起气泡。
-  void toggleExpanded() {
+  void toggleExpanded({AppLanguage? language}) {
     if (_chatOpen) {
       return;
     }
@@ -1032,7 +1110,7 @@ class AyouAssistantController extends ChangeNotifier {
       return;
     }
     if (_bubble == null) {
-      _bubble = _manualDraft();
+      _bubble = _manualDraft(language);
     }
     _expanded = true;
     _notifyNow();
@@ -1136,18 +1214,31 @@ class AyouAssistantController extends ChangeNotifier {
     _notifyNow();
   }
 
-  /// 恢复浮窗外观默认值（大小 / 透明度 / 配色 / 高亮）。
+  /// 切换阿游的人形造型（海岛 / 蜡染 / 茶室 / 雨林）。未知 id 忽略。
+  void setFloatLook(String id) {
+    final AyouCharacterLookInfo info = ayouCharacterLookById(id);
+    if (info.id != id || info.id == _floatLookId) {
+      return;
+    }
+    _floatLookId = info.id;
+    _persist();
+    _notifyNow();
+  }
+
+  /// 恢复浮窗外观默认值（大小 / 透明度 / 配色 / 高亮 / 造型）。
   void resetFloatAppearance() {
     if (_floatScale == AyouFloatStyleLimits.defaultScale &&
         _floatOpacity == AyouFloatStyleLimits.defaultOpacity &&
         _floatPaletteId == defaultAyouFloatPaletteId &&
-        _floatHighlight == AyouFloatStyleLimits.defaultHighlight) {
+        _floatHighlight == AyouFloatStyleLimits.defaultHighlight &&
+        _floatLookId == defaultAyouCharacterLookId) {
       return;
     }
     _floatScale = AyouFloatStyleLimits.defaultScale;
     _floatOpacity = AyouFloatStyleLimits.defaultOpacity;
     _floatPaletteId = defaultAyouFloatPaletteId;
     _floatHighlight = AyouFloatStyleLimits.defaultHighlight;
+    _floatLookId = defaultAyouCharacterLookId;
     _persist();
     _notifyNow();
   }
@@ -1159,6 +1250,7 @@ class AyouAssistantController extends ChangeNotifier {
     if (_chatOpen) {
       return;
     }
+    _markStudyActive();
     _chatOpen = true;
     _expanded = false;
     _error = false;
@@ -1223,6 +1315,7 @@ class AyouAssistantController extends ChangeNotifier {
     if (text.isEmpty || _sending) {
       return;
     }
+    _markStudyActive();
     final AppLanguage lang = language ?? _lastLanguage;
     _lastLanguage = lang;
     _messages.add(AyouChatMessage(
@@ -1437,6 +1530,39 @@ class AyouAssistantController extends ChangeNotifier {
   // ---------------------------------------------------------------------------
   // 给视图的本地化状态
   // ---------------------------------------------------------------------------
+  /// 当前应绘制的阿游人形角色：造型、动作、时间提醒与时段。
+  ///
+  /// [now] 仅用于测试或画册导出；正式运行时取注入的时钟。
+  AyouCharacterState characterState(
+    AppLanguage language, {
+    DateTime? now,
+  }) {
+    final DateTime at = now ?? _clock();
+    final AyouChatMessage? last = _messages.isEmpty ? null : _messages.last;
+    final AyouCharacterSignals signals = AyouCharacterSignals(
+      guidedTourReveal: _guidedTourActive && _guidedTourReveal,
+      chatOpen: _chatOpen,
+      sending: _sending,
+      chatError: _error && !_sending,
+      hasMessages: _messages.isNotEmpty,
+      lastMessageFromAssistant:
+          last != null && last.role == AyouChatRole.assistant && !last.isError,
+      inQuestion: _questionPageId != null || _isQuestionName(_topPageName),
+      recentlyCorrect: _happyUntil != null && at.isBefore(_happyUntil!),
+      recentlyWrong: _thinkingUntil != null && at.isBefore(_thinkingUntil!),
+      bubbleKind: _expanded ? _bubble?.kind : null,
+      studyElapsed: _studyElapsedAt(at),
+    );
+    return resolveAyouCharacterState(
+      signals: signals,
+      now: at,
+      language: language,
+      lookId: _floatLookId,
+      reminderProvider: characterReminderProvider,
+      longStudyAfter: longStudyAfter,
+    );
+  }
+
   AyouAssistantUiState uiState(AppLanguage language) {
     final AyouAiStatus status = _ai.status;
     final String statusText = switch (status.state) {
@@ -1493,6 +1619,7 @@ class AyouAssistantController extends ChangeNotifier {
       isSending: _sending,
       errorText: errorText,
       muted: _muted,
+      character: characterState(language),
     );
   }
 

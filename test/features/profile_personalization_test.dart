@@ -143,7 +143,16 @@ void main() {
     await tester.enterText(bioField, '每天开口，服务更从容');
     await tester.pumpAndSettle();
 
-    final Finder goal20 = find.byKey(const ValueKey<String>('account.goal.20'));
+    final Finder goalField = find.byKey(const Key('account.goalSelect'));
+    await tester.ensureVisible(goalField);
+    await tester.pumpAndSettle();
+    expect(
+        find.byKey(const ValueKey<String>('dailyGoal.option.20')), findsNothing,
+        reason: '档案里的每日目标也收在下拉菜单，不再平铺 ChoiceChip');
+    await tester.tap(goalField);
+    await tester.pumpAndSettle();
+    final Finder goal20 =
+        find.byKey(const ValueKey<String>('dailyGoal.option.20'));
     await tester.ensureVisible(goal20);
     await tester.pumpAndSettle();
     await tester.tap(goal20);
@@ -195,8 +204,11 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('profile.quick.goal')));
     await tester.pumpAndSettle();
     expect(find.text('每日学习目标'), findsOneWidget);
+    expect(find.byKey(const Key('dailyGoal.select')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('dailyGoal.select')));
+    await tester.pumpAndSettle();
     await tester.tap(
-      find.byKey(const ValueKey<String>('profile.goalOption.30')),
+      find.byKey(const ValueKey<String>('dailyGoal.option.30')),
     );
     await tester.pumpAndSettle();
     expect(scope.settings.dailyGoalMinutes, 30);
@@ -217,8 +229,11 @@ void main() {
     await _scrollProfileTo(tester, rateTile);
     await tester.tap(rateTile);
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('speechRate.select')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('speechRate.select')));
+    await tester.pumpAndSettle();
     await tester.tap(
-      find.byKey(const ValueKey<String>('profile.speechRateOption.0.8')),
+      find.byKey(const ValueKey<String>('speechRate.option.0.8')),
     );
     await tester.pumpAndSettle();
     expect(scope.settings.speechRate, 0.8);

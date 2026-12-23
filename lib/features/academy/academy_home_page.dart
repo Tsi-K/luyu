@@ -9,7 +9,10 @@ import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/purpose_note.dart';
 import '../../design/widgets/section_header.dart';
-import '../handover/ayou_companion.dart' show AyouMascot;
+import '../assistant/ayou_assistant_scope.dart';
+import '../assistant/ayou_character.dart';
+import '../assistant/ayou_character_models.dart';
+import '../assistant/ayou_character_state.dart';
 import '../guide/tour_targets.dart';
 import 'academy_catalog.dart';
 import 'academy_controller.dart';
@@ -306,7 +309,23 @@ class _HeroCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: AppSpace.sm),
-                    const AyouMascot(size: 62),
+                    Builder(
+                      builder: (BuildContext context) {
+                        final AyouCharacterState state =
+                            AyouAssistantScope.maybeOf(context)
+                                    ?.characterState(context.language) ??
+                                resolveAyouCharacterState(
+                                  signals: const AyouCharacterSignals(),
+                                  now: DateTime.now(),
+                                  language: context.language,
+                                );
+                        return AyouCharacter(
+                          state: state,
+                          size: 68,
+                          animate: false,
+                        );
+                      },
+                    ),
                   ],
                 ),
                 const SizedBox(height: AppSpace.lg),

@@ -9,8 +9,11 @@ import '../../core/level_guide.dart';
 import '../../core/proficiency.dart';
 import '../../data/mock_data.dart';
 import '../../design/tokens.dart';
+import '../../design/widgets/app_select.dart';
+import '../../design/widgets/daily_goal_select.dart';
 import 'avatar_media.dart';
 import 'profile_avatar.dart';
+import 'profile_avatar_cropper.dart';
 
 /// 学习档案编辑面板；首次启动与「我的 → 学习档案」共用同一份表单。
 Future<void> showAccountSheet(
@@ -141,8 +144,19 @@ class _AccountSheetState extends State<AccountSheet> {
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     setState(() => _pickingAvatar = true);
     try {
-      final Uint8List? bytes = await pickAndPrepareCustomAvatar();
+      final Uint8List? raw = await chooseAvatarPhotoBytes();
+      if (raw == null || !mounted) {
+        return;
+      }
+      final AvatarCropSource source = prepareAvatarCropSource(raw);
+      // 进入裁切对话框后不再让表单里的按钮持续转圈（对话框是模态的）。
+      if (mounted) {
+        setState(() => _pickingAvatar = false);
+      }
+      final Uint8List? bytes =
+          await showAvatarCropDialog(context, source: source);
       if (bytes == null || !mounted) {
+        // 取消裁切：不产生新的头像字节，表单里的旧头像保持不变。
         return;
       }
       setState(() {
@@ -260,17 +274,19 @@ class _AccountSheetState extends State<AccountSheet> {
               style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
             ),
             const SizedBox(height: AppSpace.sm),
-            Wrap(
-              spacing: AppSpace.sm,
-              runSpacing: AppSpace.sm,
-              children: <Widget>[
+            AppSelect<String>(
+              fieldKey: const Key('account.roleSelect'),
+              semanticLabel: context.t('account.role'),
+              value: _roleId,
+              options: <AppSelectOption<String>>[
                 for (final role in MockData.roles)
-                  ChoiceChip(
-                    label: Text(role.name.of(context.language)),
-                    selected: _roleId == role.id,
-                    onSelected: (_) => setState(() => _roleId = role.id),
+                  AppSelectOption<String>(
+                    value: role.id,
+                    label: role.name.of(context.language),
+                    optionKey: ValueKey<String>('account.role.${role.id}'),
                   ),
               ],
+              onChanged: (String id) => setState(() => _roleId = id),
             ),
             const SizedBox(height: AppSpace.lg),
             Text(
@@ -278,18 +294,20 @@ class _AccountSheetState extends State<AccountSheet> {
               style: context.tt.labelMedium?.copyWith(color: p.inkMuted),
             ),
             const SizedBox(height: AppSpace.sm),
-            Wrap(
-              spacing: AppSpace.sm,
-              runSpacing: AppSpace.sm,
-              children: <Widget>[
+            AppSelect<String>(
+              fieldKey: const Key('account.levelSelect'),
+              semanticLabel: context.t('account.level'),
+              value: _level,
+              options: <AppSelectOption<String>>[
                 for (final String level
                     in CefrLevel.ordered.map((CefrLevel l) => l.code))
-                  ChoiceChip(
-                    label: Text(levelLabel(context, level)),
-                    selected: _level == level,
-                    onSelected: (_) => setState(() => _level = level),
+                  AppSelectOption<String>(
+                    value: level,
+                    label: levelLabel(context, level),
+                    optionKey: ValueKey<String>('account.level.$level'),
                   ),
               ],
+              onChanged: (String level) => setState(() => _level = level),
             ),
             Align(
               alignment: Alignment.centerLeft,
@@ -309,21 +327,11 @@ class _AccountSheetState extends State<AccountSheet> {
                 style: context.tt.labelMedium?.copyWith(color: p.inkMuted),
               ),
               const SizedBox(height: AppSpace.sm),
-              Wrap(
-                spacing: AppSpace.sm,
-                runSpacing: AppSpace.sm,
-                children: <Widget>[
-                  for (final int minutes in const <int>[5, 10, 15, 20, 30])
-                    ChoiceChip(
-                      key: ValueKey<String>('account.goal.$minutes'),
-                      label: Text(context.tn(
-                        'account.goalMinutes',
-                        <String, String>{'n': '$minutes'},
-                      )),
-                      selected: _goalMinutes == minutes,
-                      onSelected: (_) => setState(() => _goalMinutes = minutes),
-                    ),
-                ],
+              DailyGoalSelect(
+                fieldKey: const Key('account.goalSelect'),
+                value: _goalMinutes,
+                onChanged: (int minutes) =>
+                    setState(() => _goalMinutes = minutes),
               ),
             ],
             const SizedBox(height: AppSpace.xl),

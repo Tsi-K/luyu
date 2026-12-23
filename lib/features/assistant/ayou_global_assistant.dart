@@ -12,6 +12,7 @@ import 'ayou_assistant_controller.dart';
 import 'ayou_assistant_models.dart';
 import 'ayou_assistant_panel_view.dart';
 import 'ayou_bubble_view.dart';
+import 'ayou_character_models.dart';
 import 'ayou_float_badge.dart';
 import '../guide/guided_tour_host.dart';
 import '../guide/tour_targets.dart';
@@ -72,6 +73,8 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
   bool _entryRebuildScheduled = false;
   final GlobalKey<OverlayState> _outerOverlayKey = GlobalKey<OverlayState>();
   OverlayState? _registeredGuidedTourOverlay;
+  Timer? _characterClock;
+  String _lastCharacterSignature = '';
 
   @override
   void initState() {
@@ -84,6 +87,31 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
       builder: (BuildContext overlayContext) => _buildLayer(overlayContext),
     );
     _registerGuidedTourHostWhenReady();
+    _startCharacterClock();
+  }
+
+  /// 每秒用注入时钟核对一次角色状态：只有跨过时段、久学门槛或答题表情
+  /// 的 4 秒窗口真正到期时才重建浮层，不做无意义的高频重绘。
+  void _startCharacterClock() {
+    _characterClock?.cancel();
+    _characterClock = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || !widget.controller.overlayVisible) {
+        return;
+      }
+      final AyouCharacterState next =
+          widget.controller.characterState(context.language);
+      final String signature = _characterSignature(next);
+      if (signature != _lastCharacterSignature) {
+        _lastCharacterSignature = signature;
+        _overlayEntry.markNeedsBuild();
+      }
+    });
+  }
+
+  String _characterSignature(AyouCharacterState state) {
+    return '${state.pose.name}|${state.look.name}|${state.period.name}|'
+        '${state.reminderKind.name}|${state.reminderText}|'
+        '${state.longStudy}|${state.language.name}';
   }
 
   /// 首帧后把最外层 Overlay 交给导览宿主；它覆盖整个应用（含桌面侧栏）。
@@ -125,6 +153,8 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
     if (tourHost != null) {
       GuidedTourOverlayHost.detach(tourHost);
     }
+    _characterClock?.cancel();
+    _characterClock = null;
     _dockFocus.removeListener(_onDockFocusChanged);
     _dockFocus.dispose();
     super.dispose();
@@ -202,7 +232,7 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
     if (key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter ||
         key == LogicalKeyboardKey.space) {
-      c.toggleExpanded();
+      c.toggleExpanded(language: context.language);
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.keyC) {
@@ -317,32 +347,34 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
   String _dockLabel(BuildContext context, AyouAssistantController c) {
     final bool zh = context.language == AppLanguage.zh;
     final bool en = context.language == AppLanguage.en;
+    final String label;
     if (c.muted) {
-      return zh
+      label = zh
           ? '阿游助手（已静默主动提醒，点按展开）'
           : en
               ? 'Ayou assistant (proactive hints muted, tap to expand)'
               : 'Pembantu Ayou (peringatan senyap, ketik untuk buka)';
-    }
-    if (c.hasCollapsedBubble) {
-      return zh
+    } else if (c.hasCollapsedBubble) {
+      label = zh
           ? '阿游助手，有一条提示，点按展开'
           : en
               ? 'Ayou assistant has a tip, tap to expand'
               : 'Ayou mempunyai petunjuk, ketik untuk buka';
-    }
-    if (c.chatOpen) {
-      return zh
+    } else if (c.chatOpen) {
+      label = zh
           ? '阿游助手对话已打开'
           : en
               ? 'Ayou chat is open'
               : 'Sembang Ayou dibuka';
+    } else {
+      label = zh
+          ? '阿游助手，点按展开或收起提示，可拖动'
+          : en
+              ? 'Ayou assistant, tap to expand or collapse, draggable'
+              : 'Ayou, ketik untuk buka atau tutup, boleh diseret';
     }
-    return zh
-        ? '阿游助手，点按展开或收起提示，可拖动'
-        : en
-            ? 'Ayou assistant, tap to expand or collapse, draggable'
-            : 'Ayou, ketik untuk buka atau tutup, boleh diseret';
+    final AyouCharacterState character = c.characterState(context.language);
+    return '$label · ${character.reminderText}';
   }
 
   String _dockHint(BuildContext context) {
@@ -445,8 +477,8 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
         final double defaultTop =
             math.max(_minTop, _maxTop - (wideWithRail ? 110.0 : 0.0));
         if (hasCustomDockPosition) {
-        _currentFx = _fx;
-        _currentFy = _fy;
+          _currentFx = _fx;
+          _currentFy = _fy;
         } else {
           _currentFx = _rangeX <= 0
               ? 0.0
@@ -464,6 +496,8 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
 
         final AyouBubbleData? bubble = c.bubbleData(lang);
         final bool chatOpen = c.chatOpen;
+        final AyouCharacterState characterState = c.characterState(lang);
+        _lastCharacterSignature = _characterSignature(characterState);
 
         final List<Widget> overlay = <Widget>[];
 
@@ -587,6 +621,7 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
                   highlight: c.floatHighlight,
                   opacity: c.floatOpacity,
                   labelLanguage: lang,
+                  character: characterState,
                 ),
                 if (c.muted)
                   Positioned(
@@ -637,49 +672,50 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
             height: dockH,
             child: TourAnchor(
               target: TourTargets.ayouDock,
-            child: Semantics(
-              key: const ValueKey<String>('ayou.dock'),
-              container: true,
-              button: true,
-              focusable: true,
-              focused: _focused,
-              excludeSemantics: true,
-              label: _dockLabel(context, c),
-              hint: _dockHint(context),
-              onTap: () {
-                _dockFocus.requestFocus();
-                c.toggleExpanded();
-              },
-              child: Focus(
-                focusNode: _dockFocus,
-                onKeyEvent: _onDockKey,
-                child: MouseRegion(
-                  cursor: _dragging
-                      ? SystemMouseCursors.grabbing
-                      : SystemMouseCursors.grab,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      _dockFocus.requestFocus();
-                      c.toggleExpanded();
-                    },
-                    onPanStart: _onPanStart,
-                    onPanUpdate: _onPanUpdate,
-                    onPanEnd: _onPanEnd,
-                    onPanCancel: _onPanCancel,
-                    child: Tooltip(
-                      message: switch (lang) {
-                        AppLanguage.zh => '拖动可移动 · 点击展开提示',
-                        AppLanguage.en => 'Drag to move · Tap for a tip',
-                        AppLanguage.ms =>
-                          'Seret untuk gerak · Ketik untuk petunjuk',
+              child: Semantics(
+                key: const ValueKey<String>('ayou.dock'),
+                container: true,
+                button: true,
+                focusable: true,
+                focused: _focused,
+                excludeSemantics: true,
+                label: _dockLabel(context, c),
+                hint: _dockHint(context),
+                onTap: () {
+                  _dockFocus.requestFocus();
+                  c.toggleExpanded(language: lang);
+                },
+                child: Focus(
+                  focusNode: _dockFocus,
+                  onKeyEvent: _onDockKey,
+                  child: MouseRegion(
+                    cursor: _dragging
+                        ? SystemMouseCursors.grabbing
+                        : SystemMouseCursors.grab,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        _dockFocus.requestFocus();
+                        c.toggleExpanded(language: lang);
                       },
-                      child: dockVisual,
+                      onPanStart: _onPanStart,
+                      onPanUpdate: _onPanUpdate,
+                      onPanEnd: _onPanEnd,
+                      onPanCancel: _onPanCancel,
+                      child: Tooltip(
+                        message:
+                            '${characterState.reminderText}\n${switch (lang) {
+                          AppLanguage.zh => '拖动可移动 · 点击展开提示',
+                          AppLanguage.en => 'Drag to move · Tap for a tip',
+                          AppLanguage.ms =>
+                            'Seret untuk gerak · Ketik untuk petunjuk',
+                        }}',
+                        child: dockVisual,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
             ),
           );
           overlay.add(dock);

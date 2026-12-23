@@ -72,20 +72,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
 
+    final Finder themeField = find.byKey(const Key('theme.preset.select'));
+    await _scrollTo(tester, themeField, page: SettingsPage);
+    expect(find.text('配色主题'), findsOneWidget);
+    // 8 套主题收在同一个下拉菜单里：收起时只显示当前主题，不把色卡铺成网格。
+    expect(tester.widget<DropdownButton<String>>(themeField).value, 'santai');
+    expect(find.text('南洋手帖'), findsOneWidget);
+    for (final String id in <String>[
+      'santai',
+      'terracotta',
+      'indigo',
+      'rose',
+      'mango',
+      'telang',
+      'pandan',
+      'naga',
+    ]) {
+      expect(find.byKey(ValueKey<String>('theme.preset.$id')), findsNothing,
+          reason: '收起时不显示主题 $id');
+    }
+    await tester.tap(themeField);
+    await tester.pumpAndSettle();
     final Finder nagaTile =
         find.byKey(const ValueKey<String>('theme.preset.naga'));
-    await _scrollTo(tester, nagaTile, page: SettingsPage);
-    expect(find.text('配色主题'), findsOneWidget);
-    expect(find.text('手帖经典'), findsOneWidget);
-    expect(find.text('南洋汽水'), findsOneWidget);
+    expect(find.text('手帖经典'), findsNWidgets(4));
+    expect(find.text('南洋汽水'), findsNWidgets(4));
     for (final String name in <String>[
+      '南洋手帖',
+      '暖砂陶土',
+      '槟城靛蓝',
+      '扶桑玫红',
       '芒果汽水',
       '蝶豆紫蓝',
       '斑兰薄荷',
       '火龙粉紫',
     ]) {
-      expect(find.text(name), findsOneWidget, reason: name);
+      expect(find.text(name), name == '南洋手帖' ? findsWidgets : findsOneWidget,
+          reason: name);
     }
+    await tester.ensureVisible(nagaTile);
+    await tester.pumpAndSettle();
 
     final SettingsController settings =
         AppScope.of(tester.element(find.byType(SettingsPage))).settings;
@@ -101,6 +127,11 @@ void main() {
     await tester.tap(nagaTile);
     await tester.pumpAndSettle();
     expect(settings.themePreset, 'naga');
+    expect(
+        find.byKey(const ValueKey<String>('theme.preset.naga')), findsNothing,
+        reason: '选中后菜单收起');
+    expect(tester.widget<DropdownButton<String>>(themeField).value, 'naga');
+    expect(find.text('火龙粉紫'), findsOneWidget, reason: '字段回显新主题');
     // 整个 MaterialApp 的主题跟随新预设：设置页自身立即换上火龙粉紫的粉底。
     final AppPalette themed =
         Theme.of(tester.element(find.byType(SettingsPage)))
@@ -136,19 +167,33 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('配色主题'), findsOneWidget);
-    expect(find.text('南洋汽水'), findsOneWidget);
-    expect(find.text('火龙粉紫'), findsOneWidget);
+    expect(find.text('火龙粉紫'), findsNothing, reason: '下拉收起时不铺开全部主题');
     expect(tester.takeException(), isNull);
 
     final SettingsController settings =
         AppScope.of(tester.element(find.byType(ProfilePage))).settings;
+    final Finder themeField = find.byKey(const Key('theme.preset.select'));
+    await tester.ensureVisible(themeField);
+    await tester.pumpAndSettle();
+    expect(tester.widget<DropdownButton<String>>(themeField).value, 'santai');
+    await tester.tap(themeField);
+    await tester.pumpAndSettle();
+    expect(find.text('南洋汽水'), findsWidgets);
     final Finder nagaTile =
         find.byKey(const ValueKey<String>('theme.preset.naga'));
-    await tester.ensureVisible(nagaTile);
+    // 矮屏上菜单内部可滚动到最下面的汽水主题。
+    final Finder menuScroll = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      nagaTile,
+      120,
+      scrollable: menuScroll,
+      maxScrolls: 20,
+    );
     await tester.pumpAndSettle();
     await tester.tap(nagaTile);
     await tester.pumpAndSettle();
     expect(settings.themePreset, 'naga');
+    expect(find.text('火龙粉紫'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

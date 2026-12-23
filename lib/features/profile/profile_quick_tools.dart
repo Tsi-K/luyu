@@ -9,29 +9,80 @@ import '../../core/update_availability.dart';
 import '../../core/update_scope.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_list_tile.dart';
+import '../../design/widgets/language_select.dart';
+import '../../design/widgets/theme_mode_picker.dart';
 import '../../design/widgets/theme_preset_picker.dart';
 import '../../design/widgets/typography_settings_panel.dart';
 import '../shell/app_shell_navigation.dart';
 import 'update_status_pill.dart';
 
-/// 「我的」顶栏快捷工具条的三种密度。
-///
-/// - [full]：桌面宽屏（与侧栏同一断点），外观 / 语言 / 学习目标 / 更新 + 分隔线 + 齿轮；
-/// - [compact]：普通手机窄屏，常驻外观 / 语言 / 更新 + 齿轮，学习目标留在宽屏；
-/// - [overflow]：极窄屏或大字号，降级为外观 + 更多 + 齿轮，更多面板收纳语言 / 学习目标 / 更新。
-enum ProfileQuickBarMode { full, compact, overflow }
+/// 快捷邮票的固定边长（热区 46×46）。
+const double _kQuickStampWidth = 46;
 
-/// 按当前视口与系统字号决定工具条密度。
-ProfileQuickBarMode profileQuickBarModeOf(BuildContext context) {
-  final double width = MediaQuery.sizeOf(context).width;
-  if (width >= AppLayout.sidebarBreakpoint) {
-    return ProfileQuickBarMode.full;
+/// 分隔线（1px）加左右各 5px 留白。
+const double _kQuickDividerWidth = 11;
+
+/// 工具条内部最左侧与标题/上方的呼吸间距。
+const double _kQuickLeadingGap = AppSpace.xs;
+
+/// 可选快捷入口的固定优先级：空间不够时从末尾开始收进「更多」。
+const List<_QuickSlot> _kQuickSlotsInOrder = <_QuickSlot>[
+  _QuickSlot.appearance,
+  _QuickSlot.language,
+  _QuickSlot.goal,
+  _QuickSlot.update,
+];
+
+/// 工具条根据可用宽度量出的布局：哪些入口直接露出、哪些收进更多。
+@immutable
+class _QuickBarLayout {
+  const _QuickBarLayout({
+    required this.visible,
+    required this.overflow,
+    required this.showDivider,
+  });
+
+  final List<_QuickSlot> visible;
+  final Set<_QuickSlot> overflow;
+  final bool showDivider;
+}
+
+/// 不按视口宽度写死断点：只认 AppTopBar 测出的「扣掉姓名后真正可用的
+/// 宽度」。有多少空间就放多少枚入口；只有放不下全部四枚时才出现「更多」，
+/// 把未露出的入口按原顺序收进面板。齿轮是设置入口，任何宽度下都保留。
+_QuickBarLayout _resolveQuickBarLayout(double? availableWidth) {
+  const double fullWidth = _kQuickLeadingGap +
+      _kQuickStampWidth * 4 +
+      _kQuickDividerWidth +
+      _kQuickStampWidth;
+  if (availableWidth == null || availableWidth >= fullWidth) {
+    return const _QuickBarLayout(
+      visible: _kQuickSlotsInOrder,
+      overflow: <_QuickSlot>{},
+      showDivider: true,
+    );
   }
-  final double scale = MediaQuery.textScalerOf(context).scale(1);
-  if (width < 360 || scale > 1.001) {
-    return ProfileQuickBarMode.overflow;
+  // k 枚快捷入口直接显示 + 更多 + 分隔线 + 齿轮。
+  for (int k = _kQuickSlotsInOrder.length - 1; k >= 0; k--) {
+    final double needed = _kQuickLeadingGap +
+        _kQuickStampWidth * k +
+        _kQuickStampWidth +
+        _kQuickDividerWidth +
+        _kQuickStampWidth;
+    if (availableWidth >= needed) {
+      return _QuickBarLayout(
+        visible: _kQuickSlotsInOrder.take(k).toList(growable: false),
+        overflow: _kQuickSlotsInOrder.skip(k).toSet(),
+        showDivider: true,
+      );
+    }
   }
-  return ProfileQuickBarMode.compact;
+  // 连「更多」也放不下：只保留齿轮锚点，不省略姓名。
+  return const _QuickBarLayout(
+    visible: <_QuickSlot>[],
+    overflow: <_QuickSlot>{},
+    showDivider: false,
+  );
 }
 
 /// 「我的」顶栏个人快捷工具条。
@@ -44,6 +95,7 @@ class ProfileQuickBar extends StatefulWidget {
     required this.onSettings,
     required this.onStudyGoal,
     required this.onCheckUpdate,
+    this.availableWidth,
     this.updateManager,
     this.availability,
     this.autoCheckUpdates = true,
@@ -57,6 +109,10 @@ class ProfileQuickBar extends StatefulWidget {
 
   /// 无更新任务时打开现有检查更新弹窗。
   final VoidCallback onCheckUpdate;
+
+  /// 顶栏扣掉返回键、姓名实际宽度与最小间距后，留给工具条的最大宽度。
+  /// 为 null（例如独立预览）时视为空间充足，显示全部入口。
+  final double? availableWidth;
 
   /// 测试可注入；省略时从 [UpdateScope] 读取应用级后台更新管理器。
   final BackgroundUpdateManager? updateManager;
@@ -141,15 +197,21 @@ class _ProfileQuickBarState extends State<ProfileQuickBar> {
     }
   }
 
-  Future<void> _openMore() async {
+  Future<void> _openMore(Set<_QuickSlot> hidden) async {
     final _MoreAction? action = await showMoreShortcutsSheet(
       context,
       updateSubtitle: _updateSubtitle(context),
+      hidden: hidden,
     );
     if (!mounted || action == null) {
       return;
     }
     switch (action) {
+      case _MoreAction.appearance:
+        await _afterSheetClosed();
+        if (mounted) {
+          await _openAppearance();
+        }
       case _MoreAction.language:
         await _afterSheetClosed();
         if (mounted) {
@@ -204,7 +266,6 @@ class _ProfileQuickBarState extends State<ProfileQuickBar> {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    final ProfileQuickBarMode mode = profileQuickBarModeOf(context);
     final BackgroundUpdateState? updateState = _manager?.state;
     final bool active = updateState?.isActive ?? false;
     final bool failedTask =
@@ -251,15 +312,6 @@ class _ProfileQuickBarState extends State<ProfileQuickBar> {
       state: updateState,
       availability: availability,
     );
-    final Widget more = _QuickStamp(
-      key: const ValueKey<String>('profile.quick.more'),
-      slot: _QuickSlot.more,
-      icon: Icons.more_horiz_rounded,
-      label: context.t('profile.quick.more'),
-      tooltip: context.t('profile.quick.more'),
-      hint: context.t('profile.quick.moreHint'),
-      onTap: _openMore,
-    );
     final Widget divider = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 5),
       child: Container(
@@ -278,20 +330,49 @@ class _ProfileQuickBarState extends State<ProfileQuickBar> {
       onTap: widget.onSettings,
     );
 
-    final List<Widget> children;
-    switch (mode) {
-      case ProfileQuickBarMode.full:
-        children = <Widget>[appearance, language, goal, update, divider, gear];
-      case ProfileQuickBarMode.compact:
-        children = <Widget>[appearance, language, update, divider, gear];
-      case ProfileQuickBarMode.overflow:
-        children = <Widget>[appearance, more, divider, gear];
+    final _QuickBarLayout layout =
+        _resolveQuickBarLayout(widget.availableWidth);
+    final Map<_QuickSlot, Widget> stamps = <_QuickSlot, Widget>{
+      _QuickSlot.appearance: appearance,
+      _QuickSlot.language: language,
+      _QuickSlot.goal: goal,
+      _QuickSlot.update: update,
+    };
+    final List<Widget> children = <Widget>[
+      for (final _QuickSlot slot in layout.visible) stamps[slot]!,
+    ];
+    if (layout.overflow.isNotEmpty) {
+      final String hiddenNames = layout.overflow
+          .map((_QuickSlot slot) => switch (slot) {
+                _QuickSlot.appearance => context.t('profile.quick.appearance'),
+                _QuickSlot.language => context.t('profile.quick.language'),
+                _QuickSlot.goal => context.t('profile.quick.goal'),
+                _QuickSlot.update => context.t('profile.quick.update'),
+                _ => '',
+              })
+          .where((String name) => name.isNotEmpty)
+          .join(context.language == AppLanguage.zh ? '、' : ', ');
+      children.add(
+        _QuickStamp(
+          key: const ValueKey<String>('profile.quick.more'),
+          slot: _QuickSlot.more,
+          icon: Icons.more_horiz_rounded,
+          label: context.t('profile.quick.more'),
+          tooltip: context.t('profile.quick.more'),
+          hint: '${context.t('profile.quick.moreHint')} · $hiddenNames',
+          onTap: () => _openMore(layout.overflow),
+        ),
+      );
     }
+    if (layout.showDivider) {
+      children.add(divider);
+    }
+    children.add(gear);
     return Row(
       key: const ValueKey<String>('profile.quick.bar'),
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        const SizedBox(width: AppSpace.xs),
+        const SizedBox(width: _kQuickLeadingGap),
         ...children,
       ],
     );
@@ -668,13 +749,6 @@ class _AppearanceSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    final SettingsController settings = context.settings;
-    const List<(ThemeMode, IconData, String)> modes =
-        <(ThemeMode, IconData, String)>[
-      (ThemeMode.light, Icons.light_mode_outlined, 'profile.themeLight'),
-      (ThemeMode.dark, Icons.dark_mode_outlined, 'profile.themeDark'),
-      (ThemeMode.system, Icons.brightness_auto_outlined, 'profile.themeSystem'),
-    ];
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
@@ -729,22 +803,7 @@ class _AppearanceSheet extends StatelessWidget {
               style: context.tt.titleSmall,
             ),
             const SizedBox(height: AppSpace.sm),
-            Wrap(
-              spacing: AppSpace.sm,
-              runSpacing: AppSpace.sm,
-              children: <Widget>[
-                for (final (ThemeMode mode, IconData icon, String key) in modes)
-                  ChoiceChip(
-                    key: ValueKey<String>(
-                      'profile.appearance.mode.${mode.name}',
-                    ),
-                    avatar: Icon(icon, size: 16),
-                    label: Text(context.t(key)),
-                    selected: settings.themeMode == mode,
-                    onSelected: (_) => settings.setThemeMode(mode),
-                  ),
-              ],
-            ),
+            const ThemeModePicker(),
             const SizedBox(height: AppSpace.xl),
             Text(
               context.t('theme.presetTitle'),
@@ -789,7 +848,8 @@ class _AppearanceSheet extends StatelessWidget {
   }
 }
 
-/// 现有三语选择底部面板：点选即写入设置并关闭，界面即时切换。
+/// 语言选择底部面板：面板里只放一个统一的语言下拉菜单，不把三种语言
+/// 全部铺成列表；在菜单里选中即写入设置、收起面板并即时切换界面语言。
 Future<void> showLanguageSheet(BuildContext context) {
   final AppPalette p = context.palette;
   return showModalBottomSheet<void>(
@@ -801,7 +861,6 @@ Future<void> showLanguageSheet(BuildContext context) {
     ),
     builder: (BuildContext sheetContext) {
       final AppPalette sheetPalette = sheetContext.palette;
-      final AppLanguage current = sheetContext.language;
       return SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -816,31 +875,53 @@ Future<void> showLanguageSheet(BuildContext context) {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                sheetContext.t('profile.quick.language'),
-                style: sheetContext.tt.titleSmall,
+              Row(
+                children: <Widget>[
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: Color.alphaBlend(
+                        fade(sheetPalette.primary, p.isDark ? 0.18 : 0.10),
+                        sheetPalette.surface,
+                      ),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      border: Border.all(
+                        color: fade(sheetPalette.primary, 0.26),
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.language_rounded,
+                      size: 19,
+                      color: sheetPalette.primary,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.md),
+                  Expanded(
+                    child: Text(
+                      sheetContext.t('profile.quick.language'),
+                      style: sheetContext.tt.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpace.xs),
-              for (final AppLanguage lang in AppLanguage.values)
-                AppListTile(
-                  key: ValueKey<String>(
-                    'profile.language.option.${lang.code}',
+              Builder(
+                builder: (BuildContext currentContext) => Text(
+                  currentContext.t('profile.languageHint'),
+                  style: currentContext.tt.bodySmall?.copyWith(
+                    color: sheetPalette.inkSecondary,
+                    height: 1.55,
                   ),
-                  title: lang.nativeLabel,
-                  subtitle: lang == AppLanguage.zh ? null : lang.zhLabel,
-                  trailing: lang == current
-                      ? Icon(
-                          Icons.check_circle_rounded,
-                          size: 20,
-                          color: sheetPalette.primary,
-                        )
-                      : null,
-                  showDivider: lang != AppLanguage.values.last,
-                  onTap: () {
-                    sheetContext.settings.setLanguage(lang);
-                    Navigator.of(sheetContext).pop();
-                  },
                 ),
+              ),
+              const SizedBox(height: AppSpace.lg),
+              LanguageSelect(
+                onChanged: (AppLanguage lang) {
+                  Navigator.of(sheetContext).pop();
+                },
+              ),
             ],
           ),
         ),
@@ -878,14 +959,21 @@ Future<void> showTypographySettingsSheet(BuildContext context) {
   );
 }
 
-enum _MoreAction { language, goal, update }
+enum _MoreAction { appearance, language, goal, update }
 
-/// 极窄 / 大字号下的「更多」面板：收纳语言、学习目标与更新状态。
+/// 「更多」面板：只收纳当前宽度下没露出的快捷入口（名称、顺序固定），
+/// 不再固定为某一种窄屏模式。外观打开外观面板，语言打开语言下拉面板，
+/// 学习目标与更新沿用原有流程。
 Future<_MoreAction?> showMoreShortcutsSheet(
   BuildContext context, {
   required String updateSubtitle,
+  required Set<_QuickSlot> hidden,
 }) {
   final AppPalette p = context.palette;
+  final List<_QuickSlot> slots = <_QuickSlot>[
+    for (final _QuickSlot slot in _kQuickSlotsInOrder)
+      if (hidden.contains(slot)) slot,
+  ];
   return showModalBottomSheet<_MoreAction>(
     context: context,
     isScrollControlled: true,
@@ -911,53 +999,77 @@ Future<_MoreAction?> showMoreShortcutsSheet(
             children: <Widget>[
               Text(
                 sheetContext.t('profile.quick.more'),
-                style: sheetContext.tt.titleSmall,
+                style: sheetContext.tt.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: AppSpace.xs),
-              AppListTile(
-                key: const Key('profile.quick.more.language'),
-                leading: AppTileGlyph(
-                  icon: Icons.language_rounded,
-                  size: 36,
-                  color: sheetPalette.primary,
-                ),
-                title: sheetContext.t('profile.quick.language'),
-                subtitle: sheetContext.language.nativeLabel,
-                trailing: const Icon(Icons.chevron_right_rounded, size: 20),
-                showDivider: true,
-                onTap: () =>
-                    Navigator.of(sheetContext).pop(_MoreAction.language),
-              ),
-              AppListTile(
-                key: const Key('profile.quick.more.goal'),
-                leading: AppTileGlyph(
-                  icon: Icons.track_changes_rounded,
-                  size: 36,
-                  color: sheetPalette.clay,
-                ),
-                title: sheetContext.t('profile.quick.goal'),
-                subtitle: sheetContext.tn(
-                  'profile.dailyGoalValue',
-                  <String, String>{
-                    'n': '${sheetContext.settings.dailyGoalMinutes}',
-                  },
-                ),
-                trailing: const Icon(Icons.chevron_right_rounded, size: 20),
-                showDivider: true,
-                onTap: () => Navigator.of(sheetContext).pop(_MoreAction.goal),
-              ),
-              AppListTile(
-                key: const Key('profile.quick.more.update'),
-                leading: AppTileGlyph(
-                  icon: Icons.system_update_alt_rounded,
-                  size: 36,
-                  color: sheetPalette.success,
-                ),
-                title: sheetContext.t('profile.quick.update'),
-                subtitle: updateSubtitle,
-                trailing: const Icon(Icons.chevron_right_rounded, size: 20),
-                onTap: () => Navigator.of(sheetContext).pop(_MoreAction.update),
-              ),
+              for (int index = 0; index < slots.length; index++)
+                if (slots[index] == _QuickSlot.appearance)
+                  AppListTile(
+                    key: const Key('profile.quick.more.appearance'),
+                    leading: AppTileGlyph(
+                      icon: Icons.palette_outlined,
+                      size: 36,
+                      color: sheetPalette.warning,
+                    ),
+                    title: sheetContext.t('profile.quick.appearance'),
+                    subtitle: sheetContext.t(
+                      'theme.preset.${sheetContext.settings.themePreset}',
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded, size: 20),
+                    showDivider: index < slots.length - 1,
+                    onTap: () =>
+                        Navigator.of(sheetContext).pop(_MoreAction.appearance),
+                  )
+                else if (slots[index] == _QuickSlot.language)
+                  AppListTile(
+                    key: const Key('profile.quick.more.language'),
+                    leading: AppTileGlyph(
+                      icon: Icons.language_rounded,
+                      size: 36,
+                      color: sheetPalette.primary,
+                    ),
+                    title: sheetContext.t('profile.quick.language'),
+                    subtitle: sheetContext.language.nativeLabel,
+                    trailing: const Icon(Icons.chevron_right_rounded, size: 20),
+                    showDivider: index < slots.length - 1,
+                    onTap: () =>
+                        Navigator.of(sheetContext).pop(_MoreAction.language),
+                  )
+                else if (slots[index] == _QuickSlot.goal)
+                  AppListTile(
+                    key: const Key('profile.quick.more.goal'),
+                    leading: AppTileGlyph(
+                      icon: Icons.track_changes_rounded,
+                      size: 36,
+                      color: sheetPalette.clay,
+                    ),
+                    title: sheetContext.t('profile.quick.goal'),
+                    subtitle: sheetContext.tn(
+                      'profile.dailyGoalValue',
+                      <String, String>{
+                        'n': '${sheetContext.settings.dailyGoalMinutes}',
+                      },
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded, size: 20),
+                    showDivider: index < slots.length - 1,
+                    onTap: () =>
+                        Navigator.of(sheetContext).pop(_MoreAction.goal),
+                  )
+                else if (slots[index] == _QuickSlot.update)
+                  AppListTile(
+                    key: const Key('profile.quick.more.update'),
+                    leading: AppTileGlyph(
+                      icon: Icons.system_update_alt_rounded,
+                      size: 36,
+                      color: sheetPalette.success,
+                    ),
+                    title: sheetContext.t('profile.quick.update'),
+                    subtitle: updateSubtitle,
+                    trailing: const Icon(Icons.chevron_right_rounded, size: 20),
+                    onTap: () =>
+                        Navigator.of(sheetContext).pop(_MoreAction.update),
+                  ),
             ],
           ),
         ),

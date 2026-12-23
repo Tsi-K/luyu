@@ -10,8 +10,8 @@ import '../../audio/recognizer_port.dart';
 import 'asr_model_panel.dart';
 import 'ayou_appearance_panel.dart';
 import 'ayou_model_panel.dart';
+import '../assistant/ayou_character_wardrobe.dart';
 import '../../content/content_scope.dart';
-import '../../core/app_language.dart';
 import '../../core/app_meta.dart';
 import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
@@ -21,9 +21,12 @@ import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_dialog.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/font_picker.dart';
+import '../../design/widgets/language_select.dart';
+import '../../design/widgets/speech_rate_select.dart';
 
 import '../../design/widgets/section_header.dart';
 import '../../design/widgets/text_scale_picker.dart';
+import '../../design/widgets/theme_mode_picker.dart';
 import '../../design/widgets/theme_preset_picker.dart';
 
 /// 设置：语言、外观、字号、语音识别与关于。
@@ -99,18 +102,8 @@ class SettingsPage extends StatelessWidget {
                     subtitle: context.t('profile.languageHint'),
                   ),
                   AppCard(
-                    padding: const EdgeInsets.all(AppSpace.sm),
-                    child: Column(
-                      children: <Widget>[
-                        for (final AppLanguage lang in AppLanguage.values)
-                          _PickRow(
-                            label: lang.nativeLabel,
-                            caption: _languageCaption(context, lang),
-                            selected: settings.language == lang,
-                            onTap: () => settings.setLanguage(lang),
-                          ),
-                      ],
-                    ),
+                    padding: const EdgeInsets.all(AppSpace.lg),
+                    child: const LanguageSelect(),
                   ),
 
                   // --- 外观 -------------------------------------------------
@@ -122,63 +115,33 @@ class SettingsPage extends StatelessWidget {
                     ),
                   ),
                   AppCard(
-                    padding: const EdgeInsets.all(AppSpace.sm),
+                    padding: const EdgeInsets.all(AppSpace.lg),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        _PickRow(
-                          label: context.t('profile.themeSystem'),
-                          caption: context.localized(
-                            '跟随系统明暗',
-                            'Follow system light/dark',
-                            'Ikut mod terang/gelap sistem',
-                          ),
-                          icon: Icons.brightness_auto_outlined,
-                          selected: settings.themeMode == ThemeMode.system,
-                          onTap: () => settings.setThemeMode(ThemeMode.system),
-                        ),
-                        _PickRow(
-                          label: context.t('profile.themeLight'),
-                          caption: context.localized(
-                            '暖砂底色 · 适合白天与户外',
-                            'Warm sand base · suits daytime and outdoor use',
-                            'Latar pasir hangat · sesuai siang dan luar',
-                          ),
-                          icon: Icons.light_mode_outlined,
-                          selected: settings.themeMode == ThemeMode.light,
-                          onTap: () => settings.setThemeMode(ThemeMode.light),
-                        ),
-                        _PickRow(
-                          label: context.t('profile.themeDark'),
-                          caption: context.localized(
-                            '低照度 · 夜班与前厅夜间值班',
-                            'Low light · for night shifts and evening front desk',
-                            'Cahaya rendah · untuk syif malam dan kaunter hadapan pada malam',
-                          ),
-                          icon: Icons.dark_mode_outlined,
-                          selected: settings.themeMode == ThemeMode.dark,
-                          onTap: () => settings.setThemeMode(ThemeMode.dark),
+                        Text(
+                          context.t('profile.quick.appearanceMode'),
+                          style: context.tt.titleSmall,
                         ),
                         const SizedBox(height: AppSpace.sm),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpace.md,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(
-                                context.t('theme.presetTitle'),
-                                style: context.tt.labelSmall?.copyWith(
-                                  color: p.inkMuted,
-                                  letterSpacing: 1.2,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpace.sm),
-                              const ThemePresetPicker(),
-                              const SizedBox(height: AppSpace.xs),
-                            ],
+                        const ThemeModePicker(),
+                        const SizedBox(height: AppSpace.lg),
+                        Container(height: AppStroke.hair, color: p.lineSoft),
+                        const SizedBox(height: AppSpace.lg),
+                        Text(
+                          context.t('theme.presetTitle'),
+                          style: context.tt.titleSmall,
+                        ),
+                        const SizedBox(height: AppSpace.xs),
+                        Text(
+                          context.t('profile.quick.appearancePresetHint'),
+                          style: context.tt.bodySmall?.copyWith(
+                            color: p.inkSecondary,
+                            height: 1.55,
                           ),
                         ),
+                        const SizedBox(height: AppSpace.sm),
+                        const ThemePresetPicker(),
                       ],
                     ),
                   ),
@@ -262,20 +225,9 @@ class SettingsPage extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: AppSpace.sm),
-                        Wrap(
-                          spacing: AppSpace.sm,
-                          children: <Widget>[
-                            for (final double rate in const <double>[
-                              0.8,
-                              0.9,
-                              1.0,
-                            ])
-                              ChoiceChip(
-                                label: Text('${rate}x'),
-                                selected: settings.speechRate == rate,
-                                onSelected: (_) => settings.setSpeechRate(rate),
-                              ),
-                          ],
+                        SpeechRateSelect(
+                          value: settings.speechRate,
+                          onChanged: settings.setSpeechRate,
                         ),
                         const SizedBox(height: AppSpace.md),
                         Container(height: AppStroke.hair, color: p.line),
@@ -346,6 +298,19 @@ class SettingsPage extends StatelessWidget {
                   AppCard(
                     padding: const EdgeInsets.all(AppSpace.lg),
                     child: const AyouAppearanceSettingsPanel(),
+                  ),
+
+                  // --- 阿游的衣橱（可更换人形造型） -------------------------
+                  SectionHeader(
+                    title: context.localized(
+                      '阿游的衣橱',
+                      "Ayou's wardrobe",
+                      'Almari Ayou',
+                    ),
+                  ),
+                  AppCard(
+                    padding: const EdgeInsets.all(AppSpace.lg),
+                    child: const AyouWardrobePanel(showHeader: false),
                   ),
 
                   // --- 关于 -------------------------------------------------
@@ -444,124 +409,10 @@ class SettingsPage extends StatelessWidget {
       ),
     );
   }
-
-  static String _languageCaption(BuildContext context, AppLanguage lang) {
-    switch (context.language) {
-      case AppLanguage.zh:
-        switch (lang) {
-          case AppLanguage.zh:
-            return '界面与释义默认中文';
-          case AppLanguage.en:
-            return '界面为英文';
-          case AppLanguage.ms:
-            return '界面为马来文';
-        }
-      case AppLanguage.en:
-        switch (lang) {
-          case AppLanguage.zh:
-            return 'Interface and explanations in Chinese';
-          case AppLanguage.en:
-            return 'Interface in English';
-          case AppLanguage.ms:
-            return 'Interface in Malay';
-        }
-      case AppLanguage.ms:
-        switch (lang) {
-          case AppLanguage.zh:
-            return 'Antara muka dan penjelasan dalam bahasa Cina';
-          case AppLanguage.en:
-            return 'Antara muka dalam bahasa Inggeris';
-          case AppLanguage.ms:
-            return 'Antara muka dalam Bahasa Melayu';
-        }
-    }
-  }
 }
 
 /// `context.settings` 的类型别名，避免与 Flutter 的 Settings 概念混淆。
 typedef AppScopeSettings = SettingsController;
-
-class _PickRow extends StatelessWidget {
-  const _PickRow({
-    required this.label,
-    required this.caption,
-    required this.selected,
-    required this.onTap,
-    this.icon,
-  });
-
-  final String label;
-  final String caption;
-  final bool selected;
-  final VoidCallback onTap;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: AppMotion.fast,
-        curve: AppMotion.enter,
-        margin: const EdgeInsets.only(bottom: AppSpace.xs),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpace.md,
-          vertical: AppSpace.md,
-        ),
-        decoration: BoxDecoration(
-          color: selected ? p.primarySoft : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          border: Border.all(
-            color: selected ? fade(p.primary, 0.35) : Colors.transparent,
-            width: AppStroke.hair,
-          ),
-        ),
-        child: Row(
-          children: <Widget>[
-            if (icon != null) ...<Widget>[
-              Icon(
-                icon,
-                size: 18,
-                color: selected ? p.primary : p.inkMuted,
-              ),
-              const SizedBox(width: AppSpace.md),
-            ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    label,
-                    style: context.tt.titleSmall?.copyWith(
-                      fontSize: 15.5,
-                      color: selected ? p.primary : p.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    caption,
-                    style: context.tt.labelSmall?.copyWith(color: p.inkMuted),
-                  ),
-                ],
-              ),
-            ),
-            AnimatedOpacity(
-              duration: AppMotion.fast,
-              opacity: selected ? 1 : 0,
-              child: Icon(
-                Icons.check_circle_rounded,
-                size: 20,
-                color: p.primary,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 class _MetaRow extends StatelessWidget {
   const _MetaRow({required this.label, required this.value});
@@ -718,7 +569,8 @@ class _RecognitionBlockState extends State<_RecognitionBlock> {
           OnDeviceAsrModelPanel(recognizer: clipRecognizer),
         ] else ...<Widget>[
           // 旧系统识别实现（Fake / 兼容路径）：保留原来的本机检测按钮。
-          Row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               AppButton(
                 label: context.t(
@@ -728,9 +580,9 @@ class _RecognitionBlockState extends State<_RecognitionBlock> {
                 variant: AppButtonVariant.outline,
                 onPressed: _probing ? null : _probe,
               ),
-              if (_available != null) ...<Widget>[
-                const SizedBox(width: AppSpace.sm),
-                Expanded(
+              if (_available != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpace.sm),
                   child: Row(
                     children: <Widget>[
                       Icon(
@@ -756,7 +608,6 @@ class _RecognitionBlockState extends State<_RecognitionBlock> {
                     ],
                   ),
                 ),
-              ],
             ],
           ),
         ],

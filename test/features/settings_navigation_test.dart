@@ -35,7 +35,7 @@ Future<void> _pumpApp(WidgetTester tester, Size size) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _accountJson,
     'lvyu.onboarded.v1': true,
-      'lvyu.guide.home.v1.seen': true,
+    'lvyu.guide.home.v1.seen': true,
   });
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -78,10 +78,23 @@ double _effectiveScale(WidgetTester tester, Key key) {
   return scaler.scale(100) / 100;
 }
 
-bool _chipSelected(WidgetTester tester, String name) {
-  return tester
-      .widget<ChoiceChip>(find.byKey(Key('textScale.option.$name')))
-      .selected;
+DropdownButton<double> _textScaleField(WidgetTester tester) {
+  return tester.widget<DropdownButton<double>>(
+    find.byKey(const Key('textScale.select')),
+  );
+}
+
+/// 打开字号下拉并选中某一档（下拉收起时选项不在树里）。
+Future<void> _pickTextScale(WidgetTester tester, String name) async {
+  final Finder field = find.byKey(const Key('textScale.select'));
+  await tester.ensureVisible(field);
+  await tester.pumpAndSettle();
+  await tester.tap(field);
+  await tester.pumpAndSettle();
+  final Finder option = find.byKey(Key('textScale.option.$name'));
+  expect(option, findsOneWidget);
+  await tester.tap(option);
+  await tester.pumpAndSettle();
 }
 
 Finder _inTile(Key tile, String text) {
@@ -159,39 +172,57 @@ void main() {
     expect(find.byType(FontPicker), findsOneWidget);
     expect(find.text('字号与字体'), findsWidgets, reason: '列表项与面板标题均可出现');
     expect(find.text('正文字号'), findsOneWidget, reason: '面板内的字号分组标题');
-    expect(find.text('标准'), findsWidgets);
-    expect(find.byKey(const Key('textScale.option.small')), findsOneWidget);
-    expect(find.byKey(const Key('textScale.option.standard')), findsOneWidget);
-    expect(find.byKey(const Key('textScale.option.large')), findsOneWidget);
-    expect(find.byKey(const Key('textScale.option.xlarge')), findsOneWidget);
-    expect(find.text('大'), findsOneWidget);
-    expect(find.text('特大'), findsOneWidget);
-    expect(find.text('小号'), findsOneWidget);
-    expect(_chipSelected(tester, 'standard'), isTrue);
-    expect(_chipSelected(tester, 'large'), isFalse);
-    expect(_chipSelected(tester, 'xlarge'), isFalse);
+    expect(find.byType(ChoiceChip), findsNothing,
+        reason: '字号与字体都不再铺成 ChoiceChip');
+    final Finder scaleField = find.byKey(const Key('textScale.select'));
+    final Finder fontField = find.byKey(const Key('font.select.zh'));
+    expect(scaleField, findsOneWidget);
+    expect(fontField, findsOneWidget);
+    expect(
+      find.descendant(of: scaleField, matching: find.text('标准')),
+      findsOneWidget,
+      reason: '下拉收起时字段只回显当前档位',
+    );
+    expect(
+      find.descendant(of: fontField, matching: find.text('系统默认')),
+      findsOneWidget,
+    );
+    for (final String name in <String>[
+      'small',
+      'standard',
+      'large',
+      'xlarge'
+    ]) {
+      expect(find.byKey(Key('textScale.option.$name')), findsNothing,
+          reason: '字号选项 $name 收在下拉菜单里');
+    }
+    expect(find.byKey(const Key('font.option.zh.noto-serif-sc')), findsNothing,
+        reason: '字体选项收在下拉菜单里');
+    expect(_textScaleField(tester).value, AppTextScales.standard);
+    expect(
+      tester.widget<DropdownButton<String>>(fontField).value,
+      'system',
+    );
     expect(
       _effectiveScale(tester, const Key('textScale.previewBox')),
       closeTo(AppTextScales.standard, 0.001),
     );
 
-    // 第一档：大。点选即写入偏好，示意文字随全局字号一起放大。
-    await tester.tap(find.byKey(const Key('textScale.option.large')));
-    await tester.pumpAndSettle();
+    // 第一档：大。展开下拉选中即写入偏好，示意文字随全局字号一起放大。
+    await _pickTextScale(tester, 'large');
     expect(settings.textScale, AppTextScales.large);
-    expect(_chipSelected(tester, 'standard'), isFalse);
-    expect(_chipSelected(tester, 'large'), isTrue);
+    expect(_textScaleField(tester).value, AppTextScales.large);
+    expect(find.byKey(const Key('textScale.option.large')), findsNothing,
+        reason: '选中后菜单收起');
     expect(
       _effectiveScale(tester, const Key('textScale.previewBox')),
       closeTo(AppTextScales.large, 0.001),
     );
 
     // 第二档：特大。仍在同一个面板里，可继续切换。
-    await tester.tap(find.byKey(const Key('textScale.option.xlarge')));
-    await tester.pumpAndSettle();
+    await _pickTextScale(tester, 'xlarge');
     expect(settings.textScale, AppTextScales.xlarge);
-    expect(_chipSelected(tester, 'large'), isFalse);
-    expect(_chipSelected(tester, 'xlarge'), isTrue);
+    expect(_textScaleField(tester).value, AppTextScales.xlarge);
     expect(
       _effectiveScale(tester, const Key('textScale.previewBox')),
       closeTo(AppTextScales.xlarge, 0.001),
@@ -213,11 +244,14 @@ void main() {
     await tester.tap(find.byKey(const Key('profile.settingsAction')));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
-    final Finder xlarge = find.byKey(const Key('textScale.option.xlarge'));
-    await _scrollTo(tester, xlarge, page: SettingsPage);
+    final Finder settingsScaleField = find.byKey(const Key('textScale.select'));
+    await _scrollTo(tester, settingsScaleField, page: SettingsPage);
     expect(find.byType(TextScalePicker), findsOneWidget);
-    expect(_chipSelected(tester, 'xlarge'), isTrue);
-    expect(_chipSelected(tester, 'standard'), isFalse);
+    expect(_textScaleField(tester).value, AppTextScales.xlarge);
+    expect(
+      find.descendant(of: settingsScaleField, matching: find.text('特大')),
+      findsOneWidget,
+    );
     expect(settings.textScale, AppTextScales.xlarge);
     expect(tester.takeException(), isNull);
   });
@@ -245,8 +279,7 @@ void main() {
     expect(find.byType(TextScalePicker), findsOneWidget);
     expect(find.byType(FontPicker), findsOneWidget);
     expect(find.byKey(const Key('profile.textSizeDone')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('textScale.option.large')));
-    await tester.pumpAndSettle();
+    await _pickTextScale(tester, 'large');
     expect(settings.textScale, AppTextScales.large);
     expect(
       _effectiveScale(tester, const Key('textScale.previewBox')),
@@ -263,9 +296,9 @@ void main() {
     await tester.tap(gear);
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
-    final Finder large = find.byKey(const Key('textScale.option.large'));
-    await _scrollTo(tester, large, page: SettingsPage);
-    expect(_chipSelected(tester, 'large'), isTrue);
+    final Finder settingsScaleField = find.byKey(const Key('textScale.select'));
+    await _scrollTo(tester, settingsScaleField, page: SettingsPage);
+    expect(_textScaleField(tester).value, AppTextScales.large);
 
     final Finder reset = find.byKey(const Key('settings.resetAction'));
     await _scrollTo(tester, reset, page: SettingsPage);

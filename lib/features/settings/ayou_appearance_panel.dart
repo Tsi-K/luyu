@@ -61,9 +61,9 @@ class AyouAppearanceSettingsPanel extends StatelessWidget {
         Text(
           _appearanceText(
             context,
-            '外观只影响悬浮头像和提示气泡，设置保存在本机并立即生效。默认保持清爽：保留强调色描边、清晰外轮廓与名称徽标，不发光；打开高亮光环后，头像和气泡才会增加光环与柔光。',
-            'These settings affect the floating avatar and tip bubble only, are saved locally and apply immediately. The default is quiet: an accent outline, clear neutral contour and name badge, with no glow. Turn on Highlight halo to add a halo and soft glow to the avatar and bubble.',
-            'Tetapan ini hanya menjejaskan avatar terapung dan gelembung petua, disimpan secara setempat dan terpakai serta-merta. Lalai kekal tenang: garis luar aksen, kontur neutral yang jelas dan lencana nama, tanpa cahaya. Hidupkan Halo sorotan untuk menambah halo dan cahaya lembut pada avatar serta gelembung.',
+            '外观只影响悬浮的人形阿游和提示气泡，设置保存在本机并立即生效。默认是透明底的全身角色与脚边名称牌，不画圆形头像框，也不发光；打开高亮柔光后，人物身后与气泡才会增加柔光。',
+            'These settings affect the floating human Ayou and tip bubble only, are saved locally and apply immediately. The default is a full-body figure on a transparent background with a name tag at the feet — no circular avatar frame and no glow. Turn on Highlight glow to add a soft glow behind the character and the bubble.',
+            'Tetapan ini hanya menjejaskan watak manusia Ayou yang terapung dan gelembung petua, disimpan secara setempat dan terpakai serta-merta. Lalai ialah watak badan penuh atas latar lutsinar dengan papan nama di kaki — tiada bingkai avatar bulat dan tiada cahaya. Hidupkan Cahaya sorotan untuk menambah cahaya lembut di belakang watak dan gelembung.',
           ),
           style: context.tt.bodySmall?.copyWith(
             color: p.inkSecondary,
@@ -296,9 +296,9 @@ class AyouAppearanceSettingsPanel extends StatelessWidget {
                     Text(
                       _appearanceText(
                         context,
-                        '默认关闭。关闭时保留强调色描边、清晰外轮廓和不透明名称徽标；开启后头像与气泡增加光环与柔光。',
-                        'Off by default. When off, the accent outline, clear neutral contour and opaque name badge remain; turning it on adds a halo and soft glow to the avatar and bubble.',
-                        'Dimatikan secara lalai. Apabila dimatikan, garis luar aksen, kontur neutral yang jelas dan lencana nama legap kekal; menghidupkannya menambah halo dan cahaya lembut pada avatar serta gelembung.',
+                        '默认关闭。关闭时保留透明底的人形阿游与脚边名称牌，没有圆形外框；开启后在人物身后与气泡增加柔光。',
+                        'Off by default. When off, the transparent full-body Ayou and name tag at the feet remain, with no circular frame; turning it on adds a soft glow behind the character and bubble.',
+                        'Dimatikan secara lalai. Apabila dimatikan, Ayou badan penuh lutsinar dan papan nama di kaki kekal, tanpa bingkai bulat; menghidupkannya menambah cahaya lembut di belakang watak dan gelembung.',
                       ),
                       style: context.tt.labelSmall?.copyWith(
                         color: p.inkSecondary,

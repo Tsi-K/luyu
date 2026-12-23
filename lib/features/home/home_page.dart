@@ -19,6 +19,7 @@ import '../profile/profile_avatar.dart';
 import '../academy/academy_controller.dart';
 import '../guide/tour_targets.dart';
 import '../shell/app_shell_navigation.dart';
+import '../vocab/vocab_study_entry.dart';
 
 /// 首页 = 每日起点：只保留「今天说一句」「继续上次」和三条学习主线的入口，
 /// 不再把课程目录、口语训练、推荐列表、统计和岗位短句重复堆在一页里。
@@ -315,6 +316,10 @@ class HomePage extends StatelessWidget {
                         const SizedBox(height: AppSpace.section),
                       ],
                       modulesSection,
+                      const SizedBox(height: AppSpace.md),
+                      const VocabStudyEntryCard(
+                        key: ValueKey<String>('home.vocabStudy'),
+                      ),
                       const SizedBox(height: AppSpace.section),
                       resume,
                     ],
@@ -348,7 +353,16 @@ class HomePage extends StatelessWidget {
                     const SizedBox(width: AppSpace.x3l),
                     Expanded(
                       flex: 44,
-                      child: modulesSection,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          modulesSection,
+                          const SizedBox(height: AppSpace.md),
+                          const VocabStudyEntryCard(
+                            key: ValueKey<String>('home.vocabStudy'),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 );

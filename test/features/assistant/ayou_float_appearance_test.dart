@@ -10,6 +10,7 @@ import 'package:lvyu/features/assistant/ayou_assistant_controller.dart';
 import 'package:lvyu/features/assistant/ayou_assistant_models.dart';
 import 'package:lvyu/features/assistant/ayou_assistant_scope.dart';
 import 'package:lvyu/features/assistant/ayou_float_badge.dart';
+import 'package:lvyu/features/assistant/ayou_character.dart';
 import 'package:lvyu/features/settings/ayou_appearance_panel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -227,7 +228,9 @@ void main() {
       );
     }
     expect(find.byIcon(Icons.check_rounded), findsOneWidget);
-    expect(find.textContaining('默认保持清爽'), findsOneWidget);
+    expect(find.textContaining('透明底的全身角色'), findsOneWidget);
+    expect(find.textContaining('不画圆形头像框'), findsOneWidget);
+    expect(find.byType(AyouCharacter), findsWidgets);
     expect(find.textContaining('高亮关'), findsOneWidget);
 
     tester

@@ -8,6 +8,8 @@ import '../../design/tokens.dart';
 import '../handover/ayou_companion.dart' show AyouMascot, AyouMood;
 import 'ayou_ai_service.dart';
 import 'ayou_assistant_models.dart';
+import 'ayou_character.dart';
+import 'ayou_character_models.dart';
 
 String _panelText(BuildContext context, String zh, String en, String ms) {
   switch (context.language) {
@@ -198,6 +200,13 @@ class _AyouAssistantPanelViewState extends State<AyouAssistantPanelView> {
             'Mute bubble reminders',
             'Senyapkan peringatan gelembung',
           );
+    final Widget avatar = state.character == null
+        ? AyouMascot(size: 46, mood: mood)
+        : AyouCharacter(
+            key: const ValueKey<String>('ayou.panel.character'),
+            state: state.character!,
+            size: 56,
+          );
     return Container(
       decoration: BoxDecoration(
         color: tint,
@@ -216,7 +225,7 @@ class _AyouAssistantPanelViewState extends State<AyouAssistantPanelView> {
         children: <Widget>[
           Row(
             children: <Widget>[
-              AyouMascot(size: 46, mood: mood),
+              avatar,
               const SizedBox(width: AppSpace.md),
               Expanded(
                 child: Align(
@@ -399,6 +408,7 @@ class _AyouAssistantPanelViewState extends State<AyouAssistantPanelView> {
               message: message,
               showAvatar: !grouped,
               showMeta: !grouped,
+              character: state.character,
             ),
           );
         }
@@ -408,9 +418,12 @@ class _AyouAssistantPanelViewState extends State<AyouAssistantPanelView> {
             child: _buildErrorBanner(context, state.errorText!),
           );
         }
-        return const Padding(
-          padding: EdgeInsets.only(bottom: AppSpace.md),
-          child: _AyouTypingTile(key: ValueKey<String>('ayou.sending')),
+        return Padding(
+          padding: const EdgeInsets.only(bottom: AppSpace.md),
+          child: _AyouTypingTile(
+            key: const ValueKey<String>('ayou.sending'),
+            character: state.character,
+          ),
         );
       },
     );
@@ -861,7 +874,18 @@ class _WelcomeView extends StatelessWidget {
             ),
             const SizedBox(height: AppSpace.xl),
           ],
-          AyouMascot(size: 108, mood: mood),
+          if (state.character != null)
+            AyouCharacter(
+              key: const ValueKey<String>('ayou.welcome.character'),
+              state: state.character!,
+              size: 156,
+            )
+          else
+            AyouMascot(size: 108, mood: mood),
+          if (state.character != null) ...<Widget>[
+            const SizedBox(height: AppSpace.md),
+            AyouTimeReminderPill(state: state.character!, maxWidth: 360),
+          ],
           const SizedBox(height: AppSpace.lg),
           Text(
             title,
@@ -1138,15 +1162,16 @@ class _AyouMessageTile extends StatelessWidget {
     required this.message,
     required this.showAvatar,
     required this.showMeta,
+    this.character,
   });
 
   final AyouChatMessage message;
   final bool showAvatar;
   final bool showMeta;
+  final AyouCharacterState? character;
 
   static const double _avatarSize = 30;
   static const double _avatarGap = AppSpace.sm;
-  static const double _indent = _avatarSize + _avatarGap;
 
   @override
   Widget build(BuildContext context) {
@@ -1188,9 +1213,13 @@ class _AyouMessageTile extends StatelessWidget {
         }
         final bool isError = message.isError;
         final bool showAvatarHere = showAvatar;
+        final double avatarHeight = character == null ? _avatarSize : 44;
+        final double avatarWidth =
+            character == null ? _avatarSize : avatarHeight * 0.8;
+        final double indent = avatarWidth + _avatarGap;
         final double maxWidth = math.max(
           120,
-          math.min(420, constraints.maxWidth * 0.86 - _indent),
+          math.min(420, constraints.maxWidth * 0.86 - indent),
         );
         final Color bubbleBg = isError ? fade(p.danger, 0.09) : p.primarySoft;
         final Color bubbleBorder =
@@ -1306,20 +1335,32 @@ class _AyouMessageTile extends StatelessWidget {
           ],
         );
         if (showAvatarHere) {
+          final AyouCharacterState? portrait = character;
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              AyouMascot(
-                size: _avatarSize,
-                mood: isError ? AyouMood.thinking : AyouMood.idle,
-              ),
+              if (portrait == null)
+                AyouMascot(
+                  size: _avatarSize,
+                  mood: isError ? AyouMood.thinking : AyouMood.idle,
+                )
+              else
+                AyouCharacter(
+                  key: ValueKey<String>('ayou.message.avatar.${message.id}'),
+                  state: portrait.copyWith(
+                    pose: isError
+                        ? AyouCharacterPose.listening
+                        : AyouCharacterPose.explaining,
+                  ),
+                  size: avatarHeight,
+                ),
               const SizedBox(width: _avatarGap),
               Flexible(child: column),
             ],
           );
         }
         return Padding(
-          padding: const EdgeInsets.only(left: _indent),
+          padding: EdgeInsets.only(left: indent),
           child: Align(alignment: Alignment.centerLeft, child: column),
         );
       },
@@ -1374,7 +1415,9 @@ class _SourceBadge extends StatelessWidget {
 }
 
 class _AyouTypingTile extends StatelessWidget {
-  const _AyouTypingTile({super.key});
+  const _AyouTypingTile({super.key, this.character});
+
+  final AyouCharacterState? character;
 
   @override
   Widget build(BuildContext context) {
@@ -1388,7 +1431,14 @@ class _AyouTypingTile extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const AyouMascot(size: 30, mood: AyouMood.thinking),
+        if (character == null)
+          const AyouMascot(size: 30, mood: AyouMood.thinking)
+        else
+          AyouCharacter(
+            key: const ValueKey<String>('ayou.typing.character'),
+            state: character!.copyWith(pose: AyouCharacterPose.thinking),
+            size: 38,
+          ),
         const SizedBox(width: AppSpace.sm),
         Flexible(
           child: Container(

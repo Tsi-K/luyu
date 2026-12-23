@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_language.dart';
 import '../../design/tokens.dart';
-import '../handover/ayou_companion.dart' show AyouMascot;
 import 'ayou_assistant_models.dart';
+import 'ayou_assistant_scope.dart';
+import 'ayou_character.dart';
+import 'ayou_character_models.dart';
 
-/// 阿游悬浮头像（含高亮光环、配色与名称徽标）。
+/// 阿游悬浮角色（人形全身立绘 + 名称牌，无圆形头像框）。
 ///
 /// 全局浮层和设置页预览共用同一个组件：默认保持安静清晰，不画外交互
-/// 光环/彩色光晕，只保留强调色描边、中性外轮廓与不透明名称牌；用户主动
-/// 开启高亮后才使用强调色光环和实色名称徽标。
+/// 光环/彩色光晕，只保留强调色与名称徽标；用户主动开启高亮后才在
+/// 人物身后加一层柔和径向光。人物本身只占 64s × 74s 命中盒的上部，
+/// 名称牌压在脚边，不改变宿主既有的停靠尺寸与安全边界。
 class AyouFloatBadge extends StatelessWidget {
   const AyouFloatBadge({
     super.key,
@@ -19,6 +22,9 @@ class AyouFloatBadge extends StatelessWidget {
     this.opacity = 1.0,
     this.showLabel = true,
     this.labelLanguage = AppLanguage.zh,
+    this.character,
+    this.lookId,
+    this.animate,
   });
 
   final AyouFloatPalette palette;
@@ -28,6 +34,37 @@ class AyouFloatBadge extends StatelessWidget {
   final bool showLabel;
   final AppLanguage labelLanguage;
 
+  /// 宿主算好的角色状态；为空时优先读取 [AyouAssistantScope] 所在控制器，
+  /// 因此设置页外形预览会自动跟随用户换装，独立测试则回退默认造型。
+  final AyouCharacterState? character;
+
+  /// 显式指定造型 id（用于画册、预览或隔离测试），优先于控制器。
+  final String? lookId;
+
+  /// 是否播放角色动作；为空时遵循系统减少动态效果设置。
+  final bool? animate;
+
+  AyouCharacterState _resolveCharacter(BuildContext context) {
+    final AyouCharacterState? explicit = character;
+    if (explicit != null) {
+      return explicit;
+    }
+    if (lookId != null) {
+      return ayouDefaultCharacterState(
+        lookId: lookId,
+        language: labelLanguage,
+      );
+    }
+    final ctrl = AyouAssistantScope.maybeOf(context);
+    if (ctrl != null) {
+      return ctrl.characterState(labelLanguage);
+    }
+    return ayouDefaultCharacterState(
+      lookId: defaultAyouCharacterLookId,
+      language: labelLanguage,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
@@ -35,85 +72,50 @@ class AyouFloatBadge extends StatelessWidget {
       AyouFloatStyleLimits.minScale,
       AyouFloatStyleLimits.maxScale,
     );
-    final double circle = 58 * s;
     final Color accent = palette.color;
-    final List<BoxShadow> quietOutline = <BoxShadow>[
-      BoxShadow(
-        color: fade(p.inkSecondary, p.isDark ? 0.86 : 0.72),
-        spreadRadius: 1,
-        blurRadius: 0,
-      ),
-    ];
+    final AyouCharacterState resolved = _resolveCharacter(context);
+
     final Widget badge = SizedBox(
       width: 64 * s,
       height: 74 * s,
       child: Stack(
         clipBehavior: Clip.none,
-        alignment: Alignment.topCenter,
+        alignment: Alignment.bottomCenter,
         children: <Widget>[
           if (highlight)
             Positioned(
-              top: 0,
-              child: Container(
-                width: 64 * s,
-                height: 64 * s,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: fade(accent, p.isDark ? 0.18 : 0.12),
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: fade(accent, 0.58),
-                      blurRadius: 18 * s,
-                      spreadRadius: 2 * s,
+              top: 3 * s,
+              child: IgnorePointer(
+                child: Container(
+                  width: 62 * s,
+                  height: 62 * s,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: <Color>[
+                        fade(accent, p.isDark ? 0.42 : 0.34),
+                        fade(accent, p.isDark ? 0.16 : 0.12),
+                        fade(accent, 0),
+                      ],
+                      stops: const <double>[0.0, 0.56, 1.0],
                     ),
-                    BoxShadow(
-                      color: fade(Colors.black, p.isDark ? 0.34 : 0.22),
-                      blurRadius: 12 * s,
-                      offset: Offset(0, 4 * s),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
           Positioned(
-            // 关闭高亮时 1px 中性外轮廓向外扩散，顶部下移 1px 让绘制包络
-            // 仍完全落在 64×74（缩放后 64s×74s）的命中盒内。
-            top: highlight ? 0 : 1,
-            child: Container(
-              width: circle,
-              height: circle,
-              padding: EdgeInsets.all(2 * s),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: p.surfaceRaised,
-                border: Border.all(
-                  color: accent,
-                  width: (2.8 * s).clamp(2.0, 3.6).toDouble(),
-                ),
-                boxShadow: highlight
-                    ? <BoxShadow>[
-                        BoxShadow(
-                          color: fade(accent, 0.36),
-                          blurRadius: 10 * s,
-                          spreadRadius: 0.5 * s,
-                        ),
-                      ]
-                    : <BoxShadow>[
-                        ...AppShadow.of(context, level: 2),
-                        ...quietOutline,
-                      ],
-              ),
-              child: AyouMascot(size: 52 * s),
+            top: 0,
+            child: AyouCharacter(
+              key: const ValueKey<String>('ayou.float.character'),
+              state: resolved,
+              size: 62 * s,
+              animate: animate ?? true,
             ),
           ),
           if (showLabel)
             Positioned(
               bottom: 0,
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: (AppSpace.sm * s).clamp(6.0, 11.0).toDouble(),
-                  vertical: 2,
-                ),
+              child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: highlight ? accent : p.surfaceRaised,
                   borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -134,22 +136,34 @@ class AyouFloatBadge extends StatelessWidget {
                             offset: Offset(0, 2 * s),
                           ),
                         ]
-                      : null,
+                      : <BoxShadow>[
+                          BoxShadow(
+                            color: fade(Colors.black, p.isDark ? 0.34 : 0.12),
+                            blurRadius: 5 * s,
+                            offset: Offset(0, 2 * s),
+                          ),
+                        ],
                 ),
-                child: Text(
-                  switch (labelLanguage) {
-                    AppLanguage.zh => '阿游',
-                    AppLanguage.en => 'Ayou',
-                    AppLanguage.ms => 'Ayou',
-                  },
-                  style: context.tt.labelSmall?.copyWith(
-                    fontSize: (11.5 * s).clamp(9.5, 14.5).toDouble(),
-                    color: highlight ? palette.onColor : p.ink,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.3,
-                    height: 1.25,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: (AppSpace.sm * s).clamp(6.0, 11.0).toDouble(),
+                    vertical: 1.5,
                   ),
-                  textScaler: TextScaler.noScaling,
+                  child: Text(
+                    switch (labelLanguage) {
+                      AppLanguage.zh => '阿游',
+                      AppLanguage.en => 'Ayou',
+                      AppLanguage.ms => 'Ayou',
+                    },
+                    style: context.tt.labelSmall?.copyWith(
+                      fontSize: (11.0 * s).clamp(9.5, 14.0).toDouble(),
+                      color: highlight ? palette.onColor : p.ink,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.3,
+                      height: 1.25,
+                    ),
+                    textScaler: TextScaler.noScaling,
+                  ),
                 ),
               ),
             ),

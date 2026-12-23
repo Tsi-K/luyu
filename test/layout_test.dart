@@ -12,7 +12,7 @@ import 'package:lvyu/design/widgets/app_side_rail.dart';
 import 'package:lvyu/features/academy/academy_home_page.dart';
 import 'package:lvyu/features/academy/academy_widgets.dart';
 import 'package:lvyu/features/courses/courses_page.dart';
-import 'package:lvyu/features/handover/ayou_companion.dart';
+import 'package:lvyu/features/assistant/ayou_character.dart';
 import 'package:lvyu/features/handover/shift_desk_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -204,7 +204,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(AcademyHomePage),
-        matching: find.byType(AyouMascot),
+        matching: find.byType(AyouCharacter),
       ),
       findsOneWidget,
     );
@@ -281,8 +281,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.language_rounded));
     await tester.pumpAndSettle();
-    expect(find.text('English'), findsWidgets);
-    await tester.tap(find.text('English').last);
+    // v0.9.14：语言选择改为下拉菜单，收起时只显示当前语言。
+    expect(find.byKey(const Key('profile.language.select')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('profile.language.select')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('profile.language.option.en')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('profile.language.option.en')));
     await tester.pumpAndSettle();
 
     // 全程没有 RenderFlex overflow / 其它渲染异常。

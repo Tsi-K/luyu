@@ -80,6 +80,10 @@ void main() {
     expect(find.text('为你推荐'), findsNothing);
 
     // 主线卡直达「课程」：四大板块 + 推荐情景 + 全部情景课。
+    // v0.9.14 在首页主线下方新增学词入口，414 窄屏需先滚到主线卡再点。
+    expect(find.byKey(const ValueKey<String>('home.vocabStudy')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey<String>('home.module.courses')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('home.module.courses')));
     await tester.pumpAndSettle();
     expect(_shellIndex(tester), 1);

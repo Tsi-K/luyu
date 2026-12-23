@@ -38,7 +38,7 @@ Future<void> _pumpFizz(
     'lvyu.onboarded.v1': true,
     'lvyu.guide.home.v1.seen': true,
     'lvyu.guide.coachmark.v1.seen': true,
-    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.13',
+    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.14',
     'lvyu.settings.v1': jsonEncode(<String, Object>{
       'themeMode': mode,
       'themePreset': presetId,
@@ -163,9 +163,12 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.byType(SettingsPage), findsOneWidget, reason: tag);
           expect(tester.takeException(), isNull, reason: '$tag 设置页无溢出');
+          // v0.9.14：主题配色改为下拉菜单，收起时只显示当前值，不再把八套主题铺成网格。
+          expect(find.byKey(const Key('theme.preset.select')), findsOneWidget,
+              reason: '$tag 设置页应显示当前汽水主题的下拉选择器');
           expect(find.byKey(ValueKey<String>('theme.preset.$presetId')),
-              findsOneWidget,
-              reason: '$tag 设置页应列出当前汽水主题');
+              findsNothing,
+              reason: '$tag 主题选项应收起在下拉菜单里');
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pump();
         }

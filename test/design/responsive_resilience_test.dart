@@ -43,6 +43,13 @@ Future<void> _pumpApp(WidgetTester tester, Size size) async {
 }
 
 Future<void> _openProfile(WidgetTester tester) async {
+  // 首次进入首页时阿游的主动气泡可能盖住矮窗口下的侧栏导航；先点气泡上的
+  // 关闭按钮（若有），再切换「我的」，模拟用户先收起提醒。
+  final Finder closeBubble = find.byKey(const ValueKey<String>('ayou.bubble.close'));
+  if (closeBubble.evaluate().isNotEmpty) {
+    await tester.tap(closeBubble);
+    await tester.pumpAndSettle();
+  }
   final Finder rail = find.byType(AppSideRail);
   await tester.tap(find.descendant(of: rail, matching: find.text('我的')));
   await tester.pumpAndSettle();

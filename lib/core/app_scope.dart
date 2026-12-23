@@ -355,6 +355,13 @@ class SettingsController extends ChangeNotifier {
   }
 }
 
+/// 生词在生词本里的状态。
+///
+/// * [uncollected]：未收藏，不在生词本或任何学习队列里。
+/// * [learning]：已收藏、尚未掌握，进入待学队列，到期后进入复习队列。
+/// * [mastered]：已收藏且已掌握，留在生词本里回看，但退出待学/到期队列。
+enum VocabStatus { uncollected, learning, mastered }
+
 /// 学习进度：任务完成、课程完成、生词收藏、小测成绩。
 class LearningController extends ChangeNotifier {
   LearningController({JsonStore? store}) : _store = store;
@@ -415,35 +422,77 @@ class LearningController extends ChangeNotifier {
     }
   }
 
-  // --- 生词收藏 -------------------------------------------------------------
+  // --- 生词收藏与学习状态 ---------------------------------------------------
+  //
+  // 规则（唯一写入口）：
+  //   * 未收藏（uncollected）：不在生词本里，没有到期日。浏览词库时点
+  //     「认识了」只翻到下一张，不写入任何状态；点「还不熟，加入生词本」
+  //     或「收藏」才真正收录。
+  //   * 学习中（learning）：已收藏且熟练度 0–3 级，有到期日；到期日不晚于
+  //     今天的进入「今日到期/复习队列」，全部学习中词按等级从低到高进入
+  //     「从头学词」队列。新收录的词为 0 级、当天到期。
+  //   * 已掌握（mastered）：熟练度达到 4 级，仍留在收藏里可回看，但退出
+  //     待学/到期队列，不再被安排复习；只有用户主动点「还不熟」才退回
+  //     0 级重新学习。
+  //   * 任何自评都不会把未收藏的词自动塞进生词本；移出生词本会同时清掉
+  //     该词的学习进度，重新收藏时从头开始。
   bool isSaved(String vocabId) => _savedVocab.contains(vocabId);
 
   int get savedCount => _savedVocab.length;
 
   Set<String> get savedVocabIds => Set<String>.unmodifiable(_savedVocab);
 
-  void toggleSaved(String vocabId) {
-    if (!_savedVocab.remove(vocabId)) {
-      _savedVocab.add(vocabId);
+  /// 生词当前状态：未收藏 / 学习中 / 已掌握。
+  VocabStatus vocabStatus(String vocabId) {
+    if (!_savedVocab.contains(vocabId)) {
+      return VocabStatus.uncollected;
     }
-    notifyListeners();
-    _persist();
+    return boxFor(vocabId) >= _masteredBox
+        ? VocabStatus.mastered
+        : VocabStatus.learning;
   }
 
-  /// 幂等收录（生词本里的「收录词语」用）。新词当天到期，进入复习队列。
-  void saveVocab(String vocabId) {
-    if (_savedVocab.add(vocabId)) {
-      _vocabBox[vocabId] = 0;
-      _vocabDue[vocabId] = _today;
-      _recordActivity();
+  bool isVocabMastered(String vocabId) =>
+      vocabStatus(vocabId) == VocabStatus.mastered;
+
+  /// 主动收藏 / 取消收藏。收藏时新词从 0 级开始、当天到期；
+  /// 取消收藏会清掉该词的熟练度与到期日。
+  void toggleSaved(String vocabId) {
+    if (_savedVocab.remove(vocabId)) {
+      _vocabBox.remove(vocabId);
+      _vocabDue.remove(vocabId);
       notifyListeners();
       _persist();
+      return;
     }
+    _collectVocab(vocabId);
+  }
+
+  /// 幂等收录（收录词语面板、卡片上的「收藏」/「还不熟」用）。
+  /// 新词当天到期，进入学习中队列；已收藏的词不会重置进度。
+  void saveVocab(String vocabId) {
+    if (_savedVocab.contains(vocabId)) {
+      return;
+    }
+    _collectVocab(vocabId);
+  }
+
+  void _collectVocab(String vocabId) {
+    _savedVocab.add(vocabId);
+    _vocabBox[vocabId] = 0;
+    _vocabDue[vocabId] = _today;
+    _recordActivity();
+    notifyListeners();
+    _persist();
   }
 
   // --- 生词间隔重复（SRS） ---------------------------------------------------
   /// 熟练度等级 0–5，对应复习间隔 0/1/2/4/7/15/30 天；0 级为「今天要复习」。
   static const List<int> _reviewIntervals = <int>[0, 1, 2, 4, 7, 15, 30];
+
+  /// 达到 4 级即视为已掌握，退出待学与到期队列。
+  static const int _masteredBox = 4;
+  static const int _maxVocabBox = 5;
 
   static DateTime get _today {
     final DateTime now = DateTime.now();
@@ -455,6 +504,9 @@ class LearningController extends ChangeNotifier {
   DateTime? dueFor(String vocabId) => _vocabDue[vocabId];
 
   bool isDue(String vocabId) {
+    if (vocabStatus(vocabId) != VocabStatus.learning) {
+      return false;
+    }
     final DateTime? due = _vocabDue[vocabId];
     if (due == null) {
       return false;
@@ -462,30 +514,105 @@ class LearningController extends ChangeNotifier {
     return !due.isAfter(_today);
   }
 
-  /// 今天该复习的生词（新收录的也算），按熟练度低者优先。
+  int _compareLearningVocab(String a, String b) {
+    final int byBox = boxFor(a).compareTo(boxFor(b));
+    if (byBox != 0) {
+      return byBox;
+    }
+    final DateTime? da = _vocabDue[a];
+    final DateTime? db = _vocabDue[b];
+    if (da != null && db != null) {
+      final int byDue = da.compareTo(db);
+      if (byDue != 0) {
+        return byDue;
+      }
+    } else if (da != null) {
+      return -1;
+    } else if (db != null) {
+      return 1;
+    }
+    return a.compareTo(b);
+  }
+
+  /// 今天该复习的生词（已收藏、未掌握且到期），按熟练度低者优先。
   List<String> get dueVocabIds {
-    final List<String> ids = _savedVocab.where(isDue).toList();
-    ids.sort((String a, String b) => boxFor(a).compareTo(boxFor(b)));
+    final List<String> ids =
+        _savedVocab.where(isDue).toList(growable: false);
+    ids.sort(_compareLearningVocab);
     return ids;
   }
 
   int get dueVocabCount => _savedVocab.where(isDue).length;
 
-  int get masteredVocabCount =>
-      _savedVocab.where((String id) => boxFor(id) >= 4).length;
+  /// 待学词：已收藏但还没掌握的词，按等级 / 到期日从急到缓排序。
+  List<String> get learningVocabIds {
+    final List<String> ids = _savedVocab
+        .where((String id) => vocabStatus(id) == VocabStatus.learning)
+        .toList(growable: false);
+    ids.sort(_compareLearningVocab);
+    return ids;
+  }
 
-  /// 记住了就把间隔拉长，没记住退回 0 级、明天重来。
+  int get learningVocabCount =>
+      _savedVocab.where((String id) => !isVocabMastered(id)).length;
+
+  /// 「从头开始学习生词」的完整队列：先过全部待学词，再回看已掌握词。
+  /// 空词库返回空列表，页面据此引导先收词，不空跑。
+  List<String> get studyVocabIds {
+    final List<String> learning = learningVocabIds;
+    final List<String> mastered = _savedVocab
+        .where((String id) => vocabStatus(id) == VocabStatus.mastered)
+        .toList()
+      ..sort();
+    return <String>[...learning, ...mastered];
+  }
+
+  int get masteredVocabCount =>
+      _savedVocab.where((String id) => boxFor(id) >= _masteredBox).length;
+
+  /// 只对已收藏的词生效：未收藏的词不会被自动加入生词本。
+  ///
+  /// 记住了：学习中词熟练度 +1，间隔拉长；升到 4 级即掌握并退出待学/到期
+  /// 队列。没记住：退回 0 级、当天重新到期。已掌握的词再点「认识了」只记
+  /// 一次学习动作、维持已掌握；点「还不熟」才退回 0 级重新学习。
   void reviewVocab(String vocabId, {required bool known}) {
     if (!_savedVocab.contains(vocabId)) {
-      _savedVocab.add(vocabId);
+      return;
     }
     final int box = boxFor(vocabId);
-    final int next = known ? (box + 1).clamp(0, 5) : 0;
-    _vocabBox[vocabId] = next;
-    _vocabDue[vocabId] = _today.add(Duration(days: _reviewIntervals[next]));
+    final bool mastered = box >= _masteredBox;
+    if (!known) {
+      _vocabBox[vocabId] = 0;
+      _vocabDue[vocabId] = _today;
+    } else if (!mastered) {
+      final int next = (box + 1).clamp(0, _maxVocabBox).toInt();
+      _vocabBox[vocabId] = next;
+      if (next >= _masteredBox) {
+        _vocabDue.remove(vocabId);
+      } else {
+        _vocabDue[vocabId] =
+            _today.add(Duration(days: _reviewIntervals[next]));
+      }
+    }
     _recordActivity();
     notifyListeners();
     _persist();
+  }
+
+  /// 旧存档迁移：丢掉不在收藏里的进度；已收藏但缺进度（旧版 toggleSaved）
+  /// 的词按 0 级、今天到期处理；已掌握的词不排期。
+  void _normalizeVocabState() {
+    _vocabBox.removeWhere((String id, int _) => !_savedVocab.contains(id));
+    _vocabDue.removeWhere((String id, DateTime _) => !_savedVocab.contains(id));
+    for (final String id in _savedVocab) {
+      final int box = (_vocabBox[id] ?? 0).clamp(0, _maxVocabBox).toInt();
+      _vocabBox[id] = box;
+      if (box >= _masteredBox) {
+        _vocabDue.remove(id);
+      } else {
+        _vocabDue[id] ??= _today;
+      }
+    }
   }
 
   // --- 小测 -----------------------------------------------------------------
@@ -711,6 +838,7 @@ class LearningController extends ChangeNotifier {
           }
         }
       }
+      _normalizeVocabState();
       _doneItems
         ..clear()
         ..addAll(_stringList(map['doneItems']));

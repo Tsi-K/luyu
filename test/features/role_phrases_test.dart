@@ -86,10 +86,14 @@ void main() {
     await tester.tap(find.text('学习档案'));
     await tester.pumpAndSettle();
     expect(find.text('岗位'), findsOneWidget);
-    expect(find.text('免税零售'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('免税零售'));
-    await tester.tap(find.text('免税零售'));
+    // v0.9.14：岗位改为下拉选择，先展开再选「免税零售」。
+    final Finder roleSelect = find.byKey(const ValueKey<String>('account.roleSelect'));
+    expect(roleSelect, findsOneWidget);
+    await tester.ensureVisible(roleSelect);
+    await tester.tap(roleSelect);
+    await tester.pumpAndSettle();
+    expect(find.text('免税零售'), findsWidgets);
+    await tester.tap(find.text('免税零售').last);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('保存'));
     await tester.tap(find.text('保存'));

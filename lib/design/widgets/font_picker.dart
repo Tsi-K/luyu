@@ -4,6 +4,7 @@ import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
 import '../app_fonts.dart';
 import '../tokens.dart';
+import 'app_select.dart';
 
 /// 某语言当前所选字体的本地化名称；未知 id 与 [AppFonts.normalize] 一样回退到系统默认。
 String fontLabel(BuildContext context, AppLanguage language, String id) {
@@ -16,7 +17,7 @@ String fontLabel(BuildContext context, AppLanguage language, String id) {
   return context.t(option.labelKey);
 }
 
-/// 设置 → 界面字体：中文 / 英文 / 马来文各 3 种可选字体。
+/// 设置 → 界面字体：中文 / 英文 / 马来文各 3 种可选字体，各收在一个下拉菜单里。
 ///
 /// 选中即写入设置并重建全局主题；每个选项下方用该语言的一句示例即时预览，
 /// 离线字体随包分发，不联网加载。
@@ -134,26 +135,31 @@ class _FontGroup extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpace.sm),
-        Wrap(
-          spacing: AppSpace.sm,
-          runSpacing: AppSpace.xs,
-          children: <Widget>[
+        AppSelect<String>(
+          fieldKey: Key('font.select.${language.code}'),
+          semanticLabel:
+              '${context.t('font.title')} · ${context.t(_groupKey(language))}',
+          leading: Icon(
+            Icons.font_download_outlined,
+            size: 19,
+            color: p.inkSecondary,
+          ),
+          value: selectedId,
+          options: <AppSelectOption<String>>[
             for (final AppFontOption option in options)
-              ChoiceChip(
-                key: Key('font.option.${language.code}.${option.id}'),
-                label: Text(
-                  context.t(option.labelKey),
-                  style: TextStyle(
-                    fontFamily: option.family,
-                    fontWeight: option.id == selectedId
-                        ? FontWeight.w600
-                        : FontWeight.w500,
-                  ),
+              AppSelectOption<String>(
+                value: option.id,
+                label: context.t(option.labelKey),
+                labelStyle: TextStyle(
+                  fontFamily: option.family,
+                  fontWeight: option.id == selectedId
+                      ? FontWeight.w700
+                      : FontWeight.w600,
                 ),
-                selected: option.id == selectedId,
-                onSelected: (_) => settings.setFont(language, option.id),
+                optionKey: Key('font.option.${language.code}.${option.id}'),
               ),
           ],
+          onChanged: (String id) => settings.setFont(language, id),
         ),
         const SizedBox(height: AppSpace.sm),
         Container(

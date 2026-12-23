@@ -1,9 +1,20 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../core/app_scope.dart';
 import '../tokens.dart';
 import 'app_button.dart';
 import 'fizz_decor.dart';
+
+/// 根据左侧标题实际占用的宽度与剩余空间，按需构建顶栏右侧动作。
+///
+/// [maxActionsWidth] 是右侧所有动作可用的最大宽度（已扣除内边距、返回键、
+/// 标题实际宽度与最小间距）；实现方应按此宽度决定显示多少动作。
+typedef AppTopBarActionsBuilder = Widget Function(
+  BuildContext context,
+  double maxActionsWidth,
+);
 
 /// 顶部栏。不用 AppBar，是为了完全掌控高度、字距与分隔线——
 /// 顶部栏是「专业感」最先被看见的地方。
@@ -15,21 +26,83 @@ class AppTopBar extends StatelessWidget {
     this.eyebrow,
     this.back = false,
     this.actions,
+    this.actionsBuilder,
     this.onBack,
     this.border = true,
     this.transparent = false,
     this.maxWidth = AppLayout.contentMaxWidth,
-  });
+  }) : assert(
+          actions == null || actionsBuilder == null,
+          'actions 与 actionsBuilder 只能二选一',
+        );
 
   final String? title;
   final String? subtitle;
   final String? eyebrow;
   final bool back;
   final List<Widget>? actions;
+
+  /// 响应式动作区：按标题实际宽度与可用空间动态决定显示多少入口。
+  /// 未提供时仍按原来的固定 [actions] 渲染，不影响其他页面。
+  final AppTopBarActionsBuilder? actionsBuilder;
   final VoidCallback? onBack;
   final bool border;
   final bool transparent;
   final double maxWidth;
+
+  TextStyle? _titleStyle(BuildContext context) =>
+      subtitle == null ? context.tt.headlineSmall : context.tt.titleLarge;
+
+  double _measureLineWidth(
+    BuildContext context,
+    String text,
+    TextStyle? style,
+  ) {
+    if (text.isEmpty) {
+      return 0;
+    }
+    final TextPainter painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      maxLines: 1,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+    )..layout();
+    final double width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  /// 姓名（含上方眉题与副标题）按当前字体、字号、系统文字缩放后实际需要
+  /// 的宽度；不依赖写死的宽度断点。
+  double _naturalTitleWidth(BuildContext context) {
+    final AppPalette p = context.palette;
+    double width = 0;
+    if (eyebrow != null) {
+      width = math.max(
+        width,
+        _measureLineWidth(
+          context,
+          eyebrow!.toUpperCase(),
+          AppType.eyebrow(p),
+        ),
+      );
+    }
+    if (title != null) {
+      width = math.max(
+        width,
+        _measureLineWidth(context, title!, _titleStyle(context)),
+      );
+    }
+    if (subtitle != null) {
+      width = math.max(
+        width,
+        _measureLineWidth(context, subtitle!, context.tt.bodySmall),
+      );
+    }
+    // 向上取整再留出一点余量，避免亚像素舍入让标题刚好少 1px 被省略。
+    return width.ceilToDouble();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,52 +142,73 @@ class AppTopBar extends StatelessWidget {
                     AppLayout.pagePadding,
                     AppSpace.sm,
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: <Widget>[
-                      if (lead != null) lead,
-                      if (lead != null) const SizedBox(width: AppSpace.xs),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            if (eyebrow != null)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 2),
-                                child: Text(
-                                  eyebrow!.toUpperCase(),
-                                  style: AppType.eyebrow(p),
-                                ),
-                              ),
-                            if (title != null)
-                              Text(
-                                title!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: subtitle == null
-                                    ? context.tt.headlineSmall
-                                    : context.tt.titleLarge,
-                              ),
-                            if (subtitle != null)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 1),
-                                child: Text(
-                                  subtitle!,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: context.tt.bodySmall,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      if (actions != null)
-                        Row(
+                  child: LayoutBuilder(
+                    builder:
+                        (BuildContext context, BoxConstraints constraints) {
+                      Widget? trailing;
+                      if (actions != null) {
+                        trailing = Row(
                           mainAxisSize: MainAxisSize.min,
                           children: actions!,
-                        ),
-                    ],
+                        );
+                      } else if (actionsBuilder != null) {
+                        // 返回键宽 40 + 间距 4；标题自然宽度按真实文本测量。
+                        final double leadWidth =
+                            lead == null ? 0 : 40 + AppSpace.xs;
+                        final double maxActionsWidth = math.max(
+                          0,
+                          constraints.maxWidth -
+                              leadWidth -
+                              _naturalTitleWidth(context) -
+                              AppSpace.sm,
+                        );
+                        trailing = actionsBuilder!(context, maxActionsWidth);
+                      }
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: <Widget>[
+                          if (lead != null) lead,
+                          if (lead != null) const SizedBox(width: AppSpace.xs),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                if (eyebrow != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 2),
+                                    child: Text(
+                                      eyebrow!.toUpperCase(),
+                                      style: AppType.eyebrow(p),
+                                    ),
+                                  ),
+                                if (title != null)
+                                  Text(
+                                    title!,
+                                    key: const ValueKey<String>(
+                                      'appTopBar.title',
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: _titleStyle(context),
+                                  ),
+                                if (subtitle != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 1),
+                                    child: Text(
+                                      subtitle!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: context.tt.bodySmall,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          if (trailing != null) trailing,
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),

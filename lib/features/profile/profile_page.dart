@@ -20,15 +20,18 @@ import '../../content/content_scope.dart';
 import '../../core/router.dart';
 import '../../core/tab_scroll_registry.dart';
 import '../../design/tokens.dart';
+import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_frame.dart';
 import '../../design/widgets/app_list_tile.dart';
+import '../../design/widgets/daily_goal_select.dart';
 import '../../design/widgets/app_tag.dart';
 import '../../design/widgets/fizz_decor.dart';
 import '../../design/widgets/placeholders.dart';
 import '../../design/widgets/section_header.dart';
 import '../../design/widgets/font_picker.dart';
+import '../../design/widgets/speech_rate_select.dart';
 import '../../design/widgets/text_scale_picker.dart';
 import '../../design/widgets/typography_settings_panel.dart';
 import '../../design/travel_motifs.dart';
@@ -38,7 +41,10 @@ import '../home/home_guide_card.dart';
 import '../guide/guided_tour.dart';
 import '../guide/tour_targets.dart';
 import '../shell/app_shell_navigation.dart';
+import '../vocab/vocab_l10n.dart';
+import '../vocab/vocab_study_entry.dart';
 import 'avatar_media.dart';
+import 'profile_avatar_cropper.dart';
 import 'profile_avatar.dart';
 import 'profile_quick_tools.dart';
 
@@ -131,21 +137,24 @@ class _ProfilePageState extends State<ProfilePage> {
               title: account?.name ?? context.t('account.none'),
               border: false,
               back: !embedded,
-              actions: <Widget>[
-                tourAnchorIf(
-                  embedded,
-                  TourTargets.profileSettings,
-                  ProfileQuickBar(
-                    onSettings: () => Routes.openSettings(context),
-                    onStudyGoal: () {
-                      unawaited(_pickDailyGoal(context));
-                    },
-                    onCheckUpdate: () {
-                      unawaited(_openUpdateDialog(context));
-                    },
-                  ),
+              actionsBuilder: (
+                BuildContext context,
+                double maxActionsWidth,
+              ) =>
+                  tourAnchorIf(
+                embedded,
+                TourTargets.profileSettings,
+                ProfileQuickBar(
+                  availableWidth: maxActionsWidth,
+                  onSettings: () => Routes.openSettings(context),
+                  onStudyGoal: () {
+                    unawaited(_pickDailyGoal(context));
+                  },
+                  onCheckUpdate: () {
+                    unawaited(_openUpdateDialog(context));
+                  },
                 ),
-              ],
+              ),
             ),
             Expanded(
               child: AppScrollView(
@@ -429,7 +438,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           ),
                           title: context.t('profile.speechRate'),
                           subtitle:
-                              _speechRateLabel(context, settings.speechRate),
+                              speechRateLabel(context, settings.speechRate),
                           trailing: const Icon(
                             Icons.chevron_right_rounded,
                             size: 20,
@@ -536,6 +545,20 @@ class _ProfilePageState extends State<ProfilePage> {
                               ),
                               onTap: () => Routes.openVocab(context),
                             ),
+                          const SizedBox(height: AppSpace.sm),
+                          Divider(
+                            height: 1,
+                            thickness: AppStroke.hair,
+                            color: p.lineSoft,
+                          ),
+                          const SizedBox(height: AppSpace.md),
+                          AppButton(
+                            key: const Key('profile.vocabStudy'),
+                            label: vocabT(context, 'vocab.study.start'),
+                            icon: Icons.school_rounded,
+                            expand: true,
+                            onPressed: () => openVocabStudy(context),
+                          ),
                         ],
                       ),
                     ),
@@ -757,8 +780,20 @@ class _ProfilePageState extends State<ProfilePage> {
               }
               setSheetState(() => pickingCustom = true);
               try {
-                final Uint8List? bytes = await pickAndPrepareCustomAvatar();
+                final Uint8List? raw = await chooseAvatarPhotoBytes();
+                if (raw == null || !ctx.mounted) {
+                  return;
+                }
+                final AvatarCropSource source = prepareAvatarCropSource(raw);
+                // 选图与解码已完成：在进入裁切对话框前先收起按钮上的转圈，
+                // 避免对话框下方无意义地持续动画，也避免加载态遮挡真实状态。
+                if (ctx.mounted) {
+                  setSheetState(() => pickingCustom = false);
+                }
+                final Uint8List? bytes =
+                    await showAvatarCropDialog(ctx, source: source);
                 if (bytes == null || !ctx.mounted) {
+                  // 取消裁切：不生成、不写入头像字节，保留原有头像。
                   return;
                 }
                 final String encoded = base64Encode(bytes);
@@ -901,16 +936,6 @@ class _ProfilePageState extends State<ProfilePage> {
     final AppPalette p = context.palette;
     final SettingsController settings = context.settings;
     final int current = settings.dailyGoalMinutes;
-    final List<int> options = <int>{
-      5,
-      10,
-      15,
-      20,
-      30,
-      45,
-      current,
-    }.toList()
-      ..sort();
     final int? picked = await showModalBottomSheet<int>(
       context: context,
       backgroundColor: p.surface,
@@ -933,24 +958,13 @@ class _ProfilePageState extends State<ProfilePage> {
               children: <Widget>[
                 Text(
                   context.t('profile.dailyGoal'),
-                  style: context.tt.titleSmall,
+                  style: context.tt.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
-                const SizedBox(height: AppSpace.sm),
-                Wrap(
-                  spacing: AppSpace.sm,
-                  runSpacing: AppSpace.sm,
-                  children: <Widget>[
-                    for (final int minutes in options)
-                      ChoiceChip(
-                        key: ValueKey<String>('profile.goalOption.$minutes'),
-                        label: Text(context.tn(
-                          'profile.goalMinutes',
-                          <String, String>{'n': '$minutes'},
-                        )),
-                        selected: minutes == current,
-                        onSelected: (_) => Navigator.of(ctx).pop(minutes),
-                      ),
-                  ],
+                const SizedBox(height: AppSpace.md),
+                DailyGoalSelect(
+                  value: current,
+                  onChanged: (int minutes) => Navigator.of(ctx).pop(minutes),
                 ),
               ],
             ),
@@ -976,8 +990,6 @@ class _ProfilePageState extends State<ProfilePage> {
     final AppPalette p = context.palette;
     final SettingsController settings = context.settings;
     final double current = settings.speechRate;
-    final List<double> options = <double>{0.8, 0.9, 1.0, current}.toList()
-      ..sort();
     final double? picked = await showModalBottomSheet<double>(
       context: context,
       backgroundColor: p.surface,
@@ -1000,25 +1012,14 @@ class _ProfilePageState extends State<ProfilePage> {
               children: <Widget>[
                 Text(
                   context.t('profile.speechRate'),
-                  style: context.tt.titleSmall,
+                  style: context.tt.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
-                const SizedBox(height: AppSpace.sm),
-                for (final double rate in options)
-                  AppListTile(
-                    key: ValueKey<String>(
-                      'profile.speechRateOption.${rate.toStringAsFixed(1)}',
-                    ),
-                    title: _speechRateLabel(context, rate),
-                    trailing: (rate - current).abs() < 0.001
-                        ? Icon(
-                            Icons.check_circle_rounded,
-                            size: 20,
-                            color: p.primary,
-                          )
-                        : null,
-                    showDivider: rate != options.last,
-                    onTap: () => Navigator.of(ctx).pop(rate),
-                  ),
+                const SizedBox(height: AppSpace.md),
+                SpeechRateSelect(
+                  value: current,
+                  onChanged: (double rate) => Navigator.of(ctx).pop(rate),
+                ),
               ],
             ),
           ),
@@ -1062,19 +1063,6 @@ class _Dash extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(width: AppStroke.hair, height: 36, color: color);
   }
-}
-
-String _speechRateLabel(BuildContext context, double rate) {
-  if ((rate - 0.8).abs() < 0.01) {
-    return context.t('profile.speechSlow');
-  }
-  if ((rate - 0.9).abs() < 0.01) {
-    return context.t('profile.speechStandard');
-  }
-  if ((rate - 1.0).abs() < 0.01) {
-    return context.t('profile.speechNatural');
-  }
-  return '${rate.toStringAsFixed(1)}×';
 }
 
 String _meaning(LexiconEntry entry, AppLanguage language) {

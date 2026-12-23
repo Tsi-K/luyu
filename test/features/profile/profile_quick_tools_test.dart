@@ -121,7 +121,7 @@ void _seed(Map<String, Object> extra) {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _accountJson,
     'lvyu.onboarded.v1': true,
-    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.13',
+    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.14',
     'lvyu.guide.coachmark.v1.seen': true,
     'lvyu.guide.home.v1.seen': true,
     ...extra,
@@ -291,108 +291,155 @@ void main() {
 
   for (final Size size in const <Size>[Size(360, 640), Size(390, 844)]) {
     testWidgets(
-      'Android ${size.width.toInt()}×${size.height.toInt()} 窄屏：常驻外观、语言、更新 + 齿轮，学习目标留桌面',
+      'Android ${size.width.toInt()}×${size.height.toInt()} 标准字号：姓名短时放得下就全部显示（四枚快捷入口 + 分隔线 + 齿轮）',
       (WidgetTester tester) async {
         await _pumpProfile(tester, size: size);
         for (final Key key in <Key>[
           _kAppearance,
           _kLanguage,
+          _kGoal,
           _kUpdate,
           _kGear
         ]) {
-          expect(find.byKey(key), findsOneWidget, reason: '$key 窄屏常驻');
+          expect(find.byKey(key), findsOneWidget,
+              reason: '${size.width.toInt()} 宽 + 短姓名仍能放下 $key，不再按宽度预收');
           _expectHeatArea(tester, key);
         }
-        expect(find.byKey(_kGoal), findsNothing, reason: '窄屏不常驻学习目标');
-        expect(find.byKey(_kMore), findsNothing, reason: '360/390 标准字号不降级到更多');
+        expect(find.byKey(_kMore), findsNothing, reason: '全部放得下时不出现更多');
         expect(find.byKey(_kDivider), findsOneWidget);
         final Rect bar = tester.getRect(find.byKey(_kBar));
         expect(bar.right, lessThanOrEqualTo(size.width));
-        expect(bar.width, lessThan(230));
+        expect(bar.width, closeTo(245, 0.6),
+            reason: '四枚 46px 邮票 + 11px 分隔线 + 4px 内间距');
         expect(tester.takeException(), isNull, reason: '顶栏和工具条不溢出');
       },
     );
   }
 
-  for (final (String label, Size size, String? settingsJson)
-      in <(String, Size, String?)>[
-    ('320 极窄屏', const Size(320, 640), null),
-    ('360 大字号', const Size(360, 640), '{"textScale":1.12}'),
-    ('390 特大字号', const Size(390, 844), '{"textScale":1.25}'),
-  ]) {
-    testWidgets('$label：降级为外观 + 更多 + 齿轮，不溢出', (
-      WidgetTester tester,
-    ) async {
-      await _pumpProfile(
-        tester,
-        size: size,
-        extraSeed: settingsJson == null
-            ? const <String, Object>{}
-            : <String, Object>{'lvyu.settings.v1': settingsJson},
-      );
-      for (final Key key in <Key>[_kAppearance, _kMore, _kGear]) {
-        expect(find.byKey(key), findsOneWidget, reason: '$label：$key 应常驻');
-        _expectHeatArea(tester, key);
-      }
-      expect(find.byKey(_kLanguage), findsNothing);
-      expect(find.byKey(_kGoal), findsNothing);
-      expect(find.byKey(_kUpdate), findsNothing);
-      expect(find.byKey(_kDivider), findsOneWidget);
-      final Rect bar = tester.getRect(find.byKey(_kBar));
-      expect(bar.right, lessThanOrEqualTo(size.width));
-      expect(tester.takeException(), isNull, reason: '$label 不溢出');
-    });
-  }
+  testWidgets('320 标准字号短姓名：放得下外观 + 语言 + 更多 + 齿轮；目标与更新收进更多', (
+    WidgetTester tester,
+  ) async {
+    const Size size = Size(320, 640);
+    await _pumpProfile(tester, size: size);
+    for (final Key key in <Key>[_kAppearance, _kLanguage, _kMore, _kGear]) {
+      expect(find.byKey(key), findsOneWidget, reason: '320：$key 能放下就显示');
+      _expectHeatArea(tester, key);
+    }
+    expect(find.byKey(_kGoal), findsNothing, reason: '空间不足时学习目标先收进更多');
+    expect(find.byKey(_kUpdate), findsNothing, reason: '更新收进更多，不遮挡姓名');
+    expect(find.byKey(_kDivider), findsOneWidget);
+    final Rect bar = tester.getRect(find.byKey(_kBar));
+    expect(bar.right, lessThanOrEqualTo(size.width));
+    expect(bar.width, closeTo(199, 0.6));
+    expect(
+      tester.getSemantics(find.byKey(_kMore)).hint,
+      contains('学习目标、检查更新'),
+      reason: '「更多」的读屏提示说明实际被收起的入口',
+    );
+    expect(tester.takeException(), isNull, reason: '320 顶栏和工具条不溢出');
+  });
 
-  testWidgets('更多面板（极窄 + 特大字号）：收纳语言 / 学习目标 / 更新，语言与目标可用', (
+  testWidgets('更多面板（长姓名 + 特大字号）：四枚入口全部收进更多，外观/语言/学习目标仍可用', (
     WidgetTester tester,
   ) async {
     const Size size = Size(360, 640);
+    const String longNameAccount =
+        '{"name":"阿明阿明阿明阿明","city":"吉隆坡","level":"A1",'
+        '"roleId":"guide","createdAt":"2026-01-01T00:00:00.000"}';
     await _pumpProfile(
       tester,
       size: size,
       extraSeed: const <String, Object>{
+        'lvyu.account.v1': longNameAccount,
         'lvyu.settings.v1': '{"textScale":1.25}',
       },
     );
+    // 长姓名占掉大部分顶栏：连外观/语言也不硬塞，只留「更多」与齿轮锚点。
+    expect(find.byKey(_kAppearance), findsNothing);
+    expect(find.byKey(_kLanguage), findsNothing);
+    expect(find.byKey(_kGoal), findsNothing);
+    expect(find.byKey(_kUpdate), findsNothing);
+    for (final Key key in <Key>[_kMore, _kGear]) {
+      expect(find.byKey(key), findsOneWidget, reason: '长姓名时只保留 $key');
+      _expectHeatArea(tester, key);
+    }
+    final Rect bar = tester.getRect(find.byKey(_kBar));
+    expect(bar.right, lessThanOrEqualTo(size.width));
+    expect(bar.width, closeTo(107, 0.6));
+    expect(
+      tester.getSemantics(find.byKey(_kMore)).hint,
+      contains('外观与主题、语言、学习目标、检查更新'),
+    );
+    expect(tester.takeException(), isNull);
+
     await tester.tap(find.byKey(_kMore));
     await tester.pumpAndSettle();
-    expect(
-        find.byKey(const Key('profile.quick.more.language')), findsOneWidget);
-    expect(find.byKey(const Key('profile.quick.more.goal')), findsOneWidget);
-    expect(find.byKey(const Key('profile.quick.more.update')), findsOneWidget);
+    for (final String slot in <String>[
+      'appearance',
+      'language',
+      'goal',
+      'update'
+    ]) {
+      expect(find.byKey(Key('profile.quick.more.$slot')), findsOneWidget,
+          reason: '更多面板收纳 $slot');
+    }
 
-    // 更多 → 语言：打开现有三语选择并即时生效。
+    // 更多 → 外观：打开现有外观面板（其中明暗/主题已改为下拉）。
+    await tester.tap(find.byKey(const Key('profile.quick.more.appearance')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('profile.appearanceScroll')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('profile.appearance.done')));
+    await tester.pumpAndSettle();
+
+    // 更多 → 语言：面板只放一个语言下拉；收起时不再把三语铺成列表。
+    await tester.tap(find.byKey(_kMore));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile.quick.more.language')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('profile.languageScroll')), findsOneWidget);
+    expect(find.byKey(const Key('profile.language.select')), findsOneWidget);
+    expect(find.byKey(const Key('profile.language.option.en')), findsNothing,
+        reason: '下拉收起时只显示当前语言，不铺开全部选项');
+    await tester.tap(find.byKey(const Key('profile.language.select')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('profile.language.option.zh')), findsOneWidget);
     expect(find.byKey(const Key('profile.language.option.en')), findsOneWidget);
+    expect(find.byKey(const Key('profile.language.option.ms')), findsOneWidget);
     await tester.tap(find.byKey(const Key('profile.language.option.en')));
     await tester.pumpAndSettle();
     final BuildContext profileContext =
         tester.element(find.byType(ProfilePage));
-    expect(AppScope.of(profileContext).settings.language, AppLanguage.en);
-    expect(find.byTooltip('Appearance & theme'), findsOneWidget);
+    final SettingsController settings = AppScope.of(profileContext).settings;
+    expect(settings.language, AppLanguage.en);
+    expect(find.byKey(const Key('profile.languageScroll')), findsNothing,
+        reason: '选中后即时写入并关闭语言面板');
+    expect(tester.getSemantics(find.byKey(_kMore)).label, 'More shortcuts');
 
-    // 更多 → 学习目标：直接打开现有每日目标选择面板（不再滚动高亮页面卡片）。
+    // 更多 → 学习目标：打开带统一下拉的目标面板，选中 15 分钟即生效。
     await tester.tap(find.byKey(_kMore));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile.quick.more.goal')));
     await tester.pumpAndSettle();
     expect(find.text('Daily study goal'), findsOneWidget,
-        reason: '更多面板的学习目标也复用现有目标选择面板');
+        reason: '更多面板的学习目标也复用现有目标面板（界面已切到英文）');
+    expect(find.byKey(const Key('dailyGoal.select')), findsOneWidget);
+    expect(find.byKey(const Key('dailyGoal.option.15')), findsNothing,
+        reason: '目标档位收在下拉菜单里，收起时不铺成一排');
+    await tester.tap(find.byKey(const Key('dailyGoal.select')));
+    await tester.pumpAndSettle();
     final Finder goal15 =
-        find.byKey(const ValueKey<String>('profile.goalOption.15'));
+        find.byKey(const ValueKey<String>('dailyGoal.option.15'));
     await tester.ensureVisible(goal15);
     await tester.pumpAndSettle();
     await tester.tap(goal15);
     await tester.pumpAndSettle();
-    expect(AppScope.of(profileContext).settings.dailyGoalMinutes, 15);
+    expect(settings.dailyGoalMinutes, 15);
     expect(find.byType(BottomSheet), findsNothing);
     expect(find.text('15 min/day'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('外观面板：亮 / 暗 / 跟随系统即时生效，8 套主题色点预览可切换，可去字号与字体', (
+  testWidgets('外观面板：明暗模式与 8 套主题都用统一下拉，选中即时换肤，可去字号与字体', (
     WidgetTester tester,
   ) async {
     const Size size = Size(390, 844);
@@ -401,7 +448,82 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('profile.appearanceScroll')), findsOneWidget);
 
-    // 8 套配色（经典 4 + 汽水 4）都在同一面板里以色点卡片预览。
+    final BuildContext profileContext =
+        tester.element(find.byType(ProfilePage));
+    final SettingsController settings = AppScope.of(profileContext).settings;
+    DropdownButton<ThemeMode> modeField() =>
+        tester.widget<DropdownButton<ThemeMode>>(
+          find.byKey(const Key('profile.appearance.modeSelect')),
+        );
+    DropdownButton<String> themeField() =>
+        tester.widget<DropdownButton<String>>(
+          find.byKey(const Key('theme.preset.select')),
+        );
+
+    // 面板里不再有铺成一排的 ChoiceChip，也没有一屏八张的主题卡片。
+    expect(find.byType(ChoiceChip), findsNothing);
+    expect(modeField().value, ThemeMode.system);
+    expect(themeField().value, 'santai');
+    for (final String id in <String>[
+      'santai',
+      'terracotta',
+      'indigo',
+      'rose',
+      'mango',
+      'telang',
+      'pandan',
+      'naga',
+    ]) {
+      expect(find.byKey(ValueKey<String>('theme.preset.$id')), findsNothing,
+          reason: '主题选项只在展开的下拉菜单里出现（$id）');
+    }
+    expect(find.byKey(const Key('profile.appearance.mode.dark')), findsNothing,
+        reason: '明暗选项只在展开的下拉菜单里出现');
+
+    final AppPalette classic = contextPalette(tester);
+    final (BoxDecoration classicStamp, Color? classicIcon) =
+        _stampColors(tester, _kAppearance);
+    expect(classic.isFizz, isFalse);
+    expect(classicIcon, classic.warning, reason: '手帖经典下外观用克制的暖金语义色');
+    expect(classicStamp.color, isNot(equals(classic.surface)));
+
+    // 明暗模式：展开下拉菜单，三档都在；选中立即切换，面板保持打开。
+    await tester.tap(find.byKey(const Key('profile.appearance.modeSelect')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('profile.appearance.mode.system')),
+        findsOneWidget);
+    expect(
+        find.byKey(const Key('profile.appearance.mode.light')), findsOneWidget);
+    expect(
+        find.byKey(const Key('profile.appearance.mode.dark')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('profile.appearance.mode.dark')));
+    await tester.pumpAndSettle();
+    expect(settings.themeMode, ThemeMode.dark);
+    expect(Theme.of(profileContext).brightness, Brightness.dark);
+    expect(find.byKey(const Key('profile.appearanceScroll')), findsOneWidget);
+    expect(modeField().value, ThemeMode.dark);
+    expect(find.byKey(const Key('profile.appearance.mode.dark')), findsNothing,
+        reason: '选中后菜单收起，仅字段回显当前值');
+
+    await tester.tap(find.byKey(const Key('profile.appearance.modeSelect')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile.appearance.mode.light')));
+    await tester.pumpAndSettle();
+    expect(settings.themeMode, ThemeMode.light);
+    expect(Theme.of(profileContext).brightness, Brightness.light);
+    expect(modeField().value, ThemeMode.light);
+
+    await tester.tap(find.byKey(const Key('profile.appearance.modeSelect')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile.appearance.mode.system')));
+    await tester.pumpAndSettle();
+    expect(settings.themeMode, ThemeMode.system);
+    expect(modeField().value, ThemeMode.system);
+    expect(find.byKey(const Key('profile.appearanceScroll')), findsOneWidget);
+
+    // 主题配色：展开下拉菜单后八套（经典 4 + 汽水 4）全部可选且有系列说明。
+    await tester.tap(find.byKey(const Key('theme.preset.select')));
+    await tester.pumpAndSettle();
     for (final String id in <String>[
       'santai',
       'terracotta',
@@ -413,43 +535,12 @@ void main() {
       'naga',
     ]) {
       expect(find.byKey(ValueKey<String>('theme.preset.$id')), findsOneWidget,
-          reason: '外观面板应列出主题 $id');
+          reason: '展开的菜单应列出主题 $id');
     }
+    expect(find.text('手帖经典'), findsWidgets);
+    expect(find.text('南洋汽水'), findsWidgets);
 
-    final BuildContext profileContext =
-        tester.element(find.byType(ProfilePage));
-    final SettingsController settings = AppScope.of(profileContext).settings;
-    final AppPalette classic = contextPalette(tester);
-    final (BoxDecoration classicStamp, Color? classicIcon) =
-        _stampColors(tester, _kAppearance);
-    expect(classic.isFizz, isFalse);
-    expect(classicIcon, classic.warning, reason: '手帖经典下外观用克制的暖金语义色');
-    expect(classicStamp.color, isNot(equals(classic.surface)));
-
-    // 明暗模式三选一：点选立即切换，面板保持打开。
-    await tester.tap(find.byKey(const Key('profile.appearance.mode.dark')));
-    await tester.pumpAndSettle();
-    expect(settings.themeMode, ThemeMode.dark);
-    expect(Theme.of(profileContext).brightness, Brightness.dark);
-    expect(find.byKey(const Key('profile.appearanceScroll')), findsOneWidget);
-    expect(
-      tester
-          .widget<ChoiceChip>(
-            find.byKey(const Key('profile.appearance.mode.dark')),
-          )
-          .selected,
-      isTrue,
-    );
-    await tester.tap(find.byKey(const Key('profile.appearance.mode.light')));
-    await tester.pumpAndSettle();
-    expect(settings.themeMode, ThemeMode.light);
-    expect(Theme.of(profileContext).brightness, Brightness.light);
-    await tester.tap(find.byKey(const Key('profile.appearance.mode.system')));
-    await tester.pumpAndSettle();
-    expect(settings.themeMode, ThemeMode.system);
-    expect(find.byKey(const Key('profile.appearanceScroll')), findsOneWidget);
-
-    // 主题色点：先切到汽水「芒果夜行」，再切回手帖经典「暖砂陶土」。
+    // 先切到汽水「芒果汽水」，再切回手帖经典「暖砂陶土」。
     final Finder mango =
         find.byKey(const ValueKey<String>('theme.preset.mango'));
     await tester.ensureVisible(mango);
@@ -479,7 +570,13 @@ void main() {
       isTrue,
       reason: '换肤后外观面板背景应为当前主题的 surface',
     );
+    expect(themeField().value, 'mango');
+    expect(
+        find.byKey(const ValueKey<String>('theme.preset.mango')), findsNothing,
+        reason: '换肤后下拉菜单已收起');
 
+    await tester.tap(find.byKey(const Key('theme.preset.select')));
+    await tester.pumpAndSettle();
     final Finder terracotta =
         find.byKey(const ValueKey<String>('theme.preset.terracotta'));
     await tester.ensureVisible(terracotta);
@@ -489,6 +586,7 @@ void main() {
     expect(settings.themePreset, 'terracotta');
     expect(contextPalette(tester).isFizz, isFalse);
     expect(find.byKey(const Key('profile.appearanceScroll')), findsOneWidget);
+    expect(themeField().value, 'terracotta');
 
     // 去字号与字体：关闭外观面板并打开现有排版设置面板。
     final Finder typography =
@@ -503,21 +601,35 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('语言：顶栏语言入口打开现有三语选择，点选即时生效并更新工具条文案', (
+  testWidgets('语言：顶栏语言入口打开只含一个下拉菜单的面板，选中即时生效、关闭并更新工具条文案', (
     WidgetTester tester,
   ) async {
     await _pumpProfile(tester, size: const Size(390, 844));
     await tester.tap(find.byKey(_kLanguage));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('profile.languageScroll')), findsOneWidget);
+    final Finder field = find.byKey(const Key('profile.language.select'));
+    expect(field, findsOneWidget);
+    expect(tester.widget<DropdownButton<AppLanguage>>(field).value,
+        AppLanguage.zh);
+    for (final String code in <String>['zh', 'en', 'ms']) {
+      expect(find.byKey(ValueKey<String>('profile.language.option.$code')),
+          findsNothing,
+          reason: '下拉收起时选项 $code 不在树里，不再铺成列表');
+    }
+
+    await tester.tap(field);
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('profile.language.option.zh')), findsOneWidget);
     expect(find.byKey(const Key('profile.language.option.en')), findsOneWidget);
     expect(find.byKey(const Key('profile.language.option.ms')), findsOneWidget);
-
     await tester.tap(find.byKey(const Key('profile.language.option.en')));
     await tester.pumpAndSettle();
     final BuildContext profileContext =
         tester.element(find.byType(ProfilePage));
     expect(AppScope.of(profileContext).settings.language, AppLanguage.en);
+    expect(find.byKey(const Key('profile.languageScroll')), findsNothing,
+        reason: '选中后即时写入并关闭语言面板');
     expect(find.byTooltip('Appearance & theme'), findsOneWidget);
     expect(find.byTooltip('Check for updates'), findsOneWidget);
     expect(
@@ -526,6 +638,10 @@ void main() {
     );
 
     await tester.tap(find.byKey(_kLanguage));
+    await tester.pumpAndSettle();
+    expect(tester.widget<DropdownButton<AppLanguage>>(field).value,
+        AppLanguage.en);
+    await tester.tap(field);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile.language.option.ms')));
     await tester.pumpAndSettle();
@@ -536,11 +652,11 @@ void main() {
       'Penampilan & tema',
     );
     expect(find.byKey(const Key('profile.languageScroll')), findsNothing,
-        reason: '三语选择点选后关闭');
+        reason: '语言选择点选后关闭');
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('学习目标：顶栏入口直接复用现有每日目标选择并即时生效，页内不再重复入口', (
+  testWidgets('学习目标：顶栏入口打开统一下拉，选中即时生效并更新身份卡，页内不再重复入口', (
     WidgetTester tester,
   ) async {
     await _pumpProfile(tester, size: const Size(1280, 800));
@@ -556,10 +672,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.text('每日学习目标'), findsOneWidget, reason: '复用现有每日目标选择面板，不另造新面板');
-    expect(find.byKey(const ValueKey<String>('profile.goalOption.30')),
-        findsOneWidget);
+    final Finder goalField = find.byKey(const Key('dailyGoal.select'));
+    expect(goalField, findsOneWidget);
+    expect(tester.widget<DropdownButton<int>>(goalField).value, 10);
+    expect(
+        find.byKey(const ValueKey<String>('dailyGoal.option.30')), findsNothing,
+        reason: '档位收在下拉菜单里，不再把所有分钟数铺成一排 ChoiceChip');
+    expect(find.byType(ChoiceChip), findsNothing);
+    await tester.tap(goalField);
+    await tester.pumpAndSettle();
     final Finder goal30 =
-        find.byKey(const ValueKey<String>('profile.goalOption.30'));
+        find.byKey(const ValueKey<String>('dailyGoal.option.30'));
+    expect(goal30, findsOneWidget);
     await tester.ensureVisible(goal30);
     await tester.pumpAndSettle();
     await tester.tap(goal30);
@@ -575,8 +699,11 @@ void main() {
     await tester.tap(find.byKey(_kGoal));
     await tester.pumpAndSettle();
     expect(find.text('每日学习目标'), findsOneWidget);
+    expect(tester.widget<DropdownButton<int>>(goalField).value, 30);
+    await tester.tap(goalField);
+    await tester.pumpAndSettle();
     final Finder goal15 =
-        find.byKey(const ValueKey<String>('profile.goalOption.15'));
+        find.byKey(const ValueKey<String>('dailyGoal.option.15'));
     await tester.ensureVisible(goal15);
     await tester.pumpAndSettle();
     await tester.tap(goal15);
@@ -724,6 +851,15 @@ void main() {
         _FakeUpdateManager(_downloadState(BackgroundUpdatePhase.downloading));
     await _pumpProfile(tester, size: size, manager: manager);
 
+    // 其他常驻动画可能让 pumpAndSettle 走完 4.5s 的浮窗空闲自动收起计时；
+    // 若浮窗已按设计收成右下角迷你胶囊，先点一下把它展开回完整胶囊再断言。
+    final Finder collapsedMini =
+        find.byKey(const ValueKey<String>('update.bg.mini'));
+    if (collapsedMini.evaluate().isNotEmpty) {
+      await tester.tap(collapsedMini);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+    }
     expect(
         find.byKey(const ValueKey<String>('update.bg.pill')), findsOneWidget);
     expect(find.byKey(_kProgress), findsOneWidget);
@@ -758,7 +894,8 @@ void main() {
 
     // 点工具条更新图标：恢复并展开浮窗，任务仍在原阶段继续。
     await tester.tap(find.byKey(_kUpdate));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(
         find.byKey(const ValueKey<String>('update.bg.restore')), findsNothing);
     expect(
@@ -824,7 +961,7 @@ void main() {
         SettingsController(language: AppLanguage.zh);
     final LearningController learning = LearningController();
     final _FakeUpdateManager manager = _FakeUpdateManager();
-    final _FakeChecker checker = _FakeChecker(release: _release('0.9.13'));
+    final _FakeChecker checker = _FakeChecker(release: _release('0.9.14'));
     final UpdateAvailabilityController availability =
         UpdateAvailabilityController(checker: checker);
     addTearDown(() {
@@ -870,7 +1007,7 @@ void main() {
     final _FakeUpdateManager manager = _FakeUpdateManager();
     final UpdateAvailabilityController availability =
         UpdateAvailabilityController(
-      checker: _FakeChecker(release: _release('0.9.13')),
+      checker: _FakeChecker(release: _release('0.9.14')),
     );
     addTearDown(() {
       settings.dispose();

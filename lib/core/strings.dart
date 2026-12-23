@@ -719,9 +719,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Penampilan & tema',
   ],
   'profile.quick.appearanceHint': <String>[
-    '明暗模式与 8 套配色主题都在这里，点选立即生效。',
-    'Light or dark mode and all 8 colour themes apply instantly.',
-    'Mod cerah atau gelap dan kesemua 8 tema warna digunakan serta-merta.',
+    '明暗模式与 8 套配色主题都在这里，从下拉菜单选择即生效。',
+    'Light or dark mode and all 8 colour themes live here; choose from the drop-down menus to apply them instantly.',
+    'Mod cerah atau gelap dan kesemua 8 tema warna ada di sini; pilih daripada menu jatuh untuk menggunakannya serta-merta.',
   ],
   'profile.quick.appearanceMode': <String>[
     '明暗模式',
@@ -729,9 +729,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Mod cerah atau gelap',
   ],
   'profile.quick.appearancePresetHint': <String>[
-    '8 套配色主题 · 点选色点预览即可即时切换',
-    '8 colour themes · tap a palette preview to apply it instantly',
-    '8 tema warna · ketik pratonton palet untuk bertukar serta-merta',
+    '8 套配色主题 · 展开下拉菜单选择，换肤即时生效',
+    '8 colour themes · open the drop-down and pick one to re-theme instantly',
+    '8 tema warna · buka menu jatuh dan pilih satu untuk menukar tema serta-merta',
   ],
   'profile.quick.appearanceTypographyHint': <String>[
     '调整字号与字体，即时预览',
@@ -786,9 +786,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Pintasan lain',
   ],
   'profile.quick.moreHint': <String>[
-    '语言、学习目标与更新',
-    'Language, study goal and updates',
-    'Bahasa, sasaran belajar dan kemas kini',
+    '展开收纳的快捷工具',
+    'Show the shortcuts that did not fit',
+    'Tunjukkan pintasan yang tidak muat',
   ],
   'theme.presetTitle': <String>[
     '配色主题',
@@ -852,9 +852,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Saiz teks & fon',
   ],
   'profile.typographyHint': <String>[
-    '正文字号与当前界面语言的字体一起调整；点选立即生效，预览随之更新。',
-    'Adjust text size and the font for the current interface language together. Changes apply instantly, with a live preview.',
-    'Laraskan saiz teks dan fon bahasa antara muka semasa bersama-sama. Perubahan serta-merta dengan pratonton langsung.',
+    '正文字号与当前界面语言的字体一起调整；从下拉菜单选择即生效，预览随之更新。',
+    'Adjust text size and the font for the current interface language together. Pick from the drop-down menus and changes apply instantly, with a live preview.',
+    'Laraskan saiz teks dan fon bahasa antara muka semasa bersama-sama. Pilih daripada menu jatuh dan perubahan serta-merta, dengan pratonton langsung.',
   ],
   'profile.savedWords': <String>[
     '我的生词本',
@@ -926,6 +926,46 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     '头像已更新',
     'Avatar updated',
     'Avatar dikemas kini'
+  ],
+  'profile.avatarCropTitle': <String>[
+    '调整头像',
+    'Adjust avatar',
+    'Laraskan avatar',
+  ],
+  'profile.avatarCropHint': <String>[
+    '拖动照片调整位置，双指或滑杆缩放',
+    'Drag to reposition; pinch or use the slider to zoom',
+    'Seret untuk mengalih; cubit atau guna peluncur untuk mengezum',
+  ],
+  'profile.avatarCropReset': <String>[
+    '重置裁切',
+    'Reset crop',
+    'Tetapkan semula potongan',
+  ],
+  'profile.avatarCropZoomIn': <String>[
+    '放大',
+    'Zoom in',
+    'Zum masuk',
+  ],
+  'profile.avatarCropZoomOut': <String>[
+    '缩小',
+    'Zoom out',
+    'Zum keluar',
+  ],
+  'profile.avatarCropZoomValue': <String>[
+    '缩放 {n}%',
+    'Zoom {n}%',
+    'Zum {n}%',
+  ],
+  'profile.avatarCropViewportLabel': <String>[
+    '头像裁切预览：拖动平移，双指或滑杆缩放，圆形框内即最终效果',
+    'Avatar crop preview: drag to reposition, pinch or use the slider to zoom. The circle shows the final result.',
+    'Pratonton potongan avatar: seret untuk mengalih, cubit atau guna peluncur untuk mengezum. Bulatan menunjukkan hasil akhir.',
+  ],
+  'profile.avatarCropLivePreview': <String>[
+    '头像裁切实时预览',
+    'Live avatar crop preview',
+    'Pratonton potongan avatar langsung',
   ],
   'profile.bioEmpty': <String>[
     '写一句个性签名，让学习档案更像你。',
@@ -2863,9 +2903,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Apa yang baharu',
   ],
   'about.whatsNew.subtitle': <String>[
-    'v0.9.13 · 我的页更精简、学习目标即点即改与导览切步更顺',
-    'v0.9.13 · Leaner Me page, one-tap study goal and smoother tour transitions',
-    'v0.9.13 · Halaman Saya lebih ringkas, sasaran belajar sekali ketik dan peralihan lawatan lebih lancar',
+    'v0.9.14 · 头像可截取、生词从头学、阿游新形象与更新下载回退',
+    'v0.9.14 · Crop your avatar, learn words from scratch, a new Ayou and update-download rollback',
+    'v0.9.14 · Potong avatar, belajar perkataan dari awal, Ayou baharu dan pengulangan muat turun kemas kini',
   ],
   'about.whatsNew.open': <String>[
     '查看本版完整更新说明',
@@ -2883,60 +2923,70 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Dari menara kembar Kuala Lumpur ke kuih Nyonya Pulau Pinang, dari bangunan merah Melaka ke Gunung Kinabalu — Lvyu menjadikan jalan, makanan dan layanan Malaysia sebagai ayat Cina yang berani anda ucapkan setiap hari.',
   ],
   'upgrade.title': <String>[
-    '欢迎升级到旅语 Lvyu v0.9.13',
-    'Welcome to Lvyu v0.9.13',
-    'Selamat datang ke Lvyu v0.9.13',
+    '欢迎升级到旅语 Lvyu v0.9.14',
+    'Welcome to Lvyu v0.9.14',
+    'Selamat datang ke Lvyu v0.9.14',
   ],
   'upgrade.lead': <String>[
-    '这一版把「我的」页里重复的入口和占篇幅的小字收干净，让学习目标从顶栏点一下就能改；新手指引切步时，卡片、高亮和箭头也会一起落到最终位置。',
-    'This release clears duplicate entries and long captions from Me, lets you change your study goal in one tap from the top bar, and makes the tour card, highlight and arrow arrive together at their final positions on every step.',
-    'Keluaran ini mengemaskan entri berulang dan kapsyen panjang di halaman Saya, membolehkan sasaran belajar ditukar sekali ketik dari bar atas, dan menjadikan kad lawatan, sorotan serta anak panah tiba bersama di kedudukan akhir.',
+    '这一版把头像选择变成可拖可缩的裁切，把生词本改成真正从头开始学的一轮，让阿游走出圆框成为可换装的人形伙伴；同时放宽手机顶栏的收起条件、把选择性设置改成下拉菜单，并把更新下载回退到原来的稳定实现。',
+    'This release turns avatar picking into a crop you can drag and zoom, makes the wordbook a real learn-from-scratch session, and brings Ayou out of the circle as a replaceable human character. The phone top bar now keeps shortcuts until the name really collides, selectable settings use dropdown menus, and update downloads return to the original stable implementation.',
+    'Keluaran ini menjadikan pemilihan avatar sebagai potongan yang boleh diseret dan dizum, menjadikan senarai perkataan sebagai pusingan belajar dari awal, dan membawa Ayou keluar daripada bulatan sebagai watak manusia yang boleh ditukar. Bar atas telefon kini mengekalkan pintasan sehingga nama benar-benar bertembung, tetapan pilihan menggunakan menu lungsur, dan muat turun kemas kini kembali kepada pelaksanaan asal yang stabil.',
   ],
   'upgrade.cta': <String>['开始体验', 'Start exploring', 'Mula terokai'],
   'upgrade.viewNotes': <String>[
-    '查看 v0.9.13 完整更新说明',
-    'Read the full v0.9.13 release notes',
-    'Baca nota penuh v0.9.13',
+    '查看 v0.9.14 完整更新说明',
+    'Read the full v0.9.14 release notes',
+    'Baca nota penuh v0.9.14',
   ],
-  'upgrade.card.profile.title': <String>[
-    '「我的」页更短，重复入口让给顶栏',
-    'A shorter Me page, with duplicates moved to the top bar',
-    'Halaman Saya lebih pendek, entri berulang di bar atas',
+  'upgrade.card.avatar.title': <String>[
+    '头像可截取：选好照片，自己定取景',
+    'Crop your avatar: choose the photo and the framing',
+    'Potong avatar: pilih foto dan bingkai sendiri',
   ],
-  'upgrade.card.profile.body': <String>[
-    '顶栏已提供外观、语言、学习目标与更新，下方重复的列表行全部移除；字号字体并入学习偏好，阿游提醒只留「已开启／已静音」短状态，空生词本压成一行入口，第一屏更早看到学习概览与偏好。',
-    'Appearance, language, study goal and updates now live in the top bar, so the duplicate rows below are gone. Text size joins learning preferences, the Ayou reminder shows a short On/Muted state, and an empty wordbook is one compact row. You reach your overview and preferences sooner.',
-    'Penampilan, bahasa, sasaran belajar dan kemas kini kini di bar atas, jadi baris berganda di bawah telah dibuang. Saiz teks disatukan dengan pilihan pembelajaran, peringatan Ayou hanya menunjukkan keadaan ringkas Didayakan/Disenyapkan, dan senarai perkataan kosong menjadi satu baris. Anda sampai ke ringkasan dan pilihan lebih awal.',
+  'upgrade.card.avatar.body': <String>[
+    '选本地照片后先进入裁切：拖拽平移、双指或滑杆缩放、实时圆形取景与缩略预览，可重置或取消；只有点确认才裁成 256×256 并保存。原有八个预设头像、换一张和移除自定义都保留。',
+    'After picking a local photo, the crop dialog opens first: drag to pan, pinch or use the slider to zoom, check the live circular framing and thumbnail preview, then reset or cancel. Only Confirm crops to 256×256 and saves it. All eight preset avatars, Change photo and Remove custom remain.',
+    'Selepas memilih foto setempat, dialog potong dibuka dahulu: seret untuk menggeser, cubit atau guna slaid untuk zum, semak bingkai bulat dan pratonton langsung, kemudian tetapkan semula atau batal. Hanya Sahkan yang memotong kepada 256×256 dan menyimpannya. Lapan avatar pratetap, Tukar foto dan Buang tersuai dikekalkan.',
   ],
-  'upgrade.card.goal.title': <String>[
-    '学习目标，点一下直接改',
-    'Change your study goal in one tap',
-    'Tukar sasaran belajar sekali ketik',
+  'upgrade.card.words.title': <String>[
+    '生词本只收想学的词，还能从头开一轮',
+    'The wordbook holds only words you choose, with a start-from-scratch round',
+    'Senarai perkataan hanya menyimpan perkataan pilihan, dengan pusingan dari awal',
   ],
-  'upgrade.card.goal.body': <String>[
-    '顶栏的「学习目标」不再先带你滚到卡片再找入口，而是直接打开原有每日目标选择面板，点选即时生效；窄屏或学习档案编辑面板里仍可修改，不丢功能。',
-    'The top-bar Study goal shortcut no longer scrolls you to a card first: it opens the existing daily-goal picker directly and applies your choice immediately. Narrow screens can still change it inside the learning-profile editor, so no feature is lost.',
-    'Pintasan Sasaran belajar di bar atas tidak lagi menatal ke kad dahulu: ia membuka pemilih sasaran harian sedia ada dan terus menggunakan pilihan anda. Skrin sempit masih boleh menukarnya dalam penyunting profil pembelajaran, jadi tiada fungsi hilang.',
+  'upgrade.card.words.body': <String>[
+    '「认识了」不再自动把词塞进生词本：未收藏的词只翻到下一张；只有主动收藏或「还不熟，加入生词本」才进入待学。收藏后认识按 1／2／4 天复习，连续掌握四次转为已掌握并退出待学（仍可回看）。首页、我的生词本和生词页都有「开始学词」入口，空词库先引导收词；一轮可翻面看释义例句、听发音跟读并自评。',
+    '“Got it” no longer saves words into the wordbook automatically: an unsaved word just flips to the next card. Only an explicit Save or “Not yet — save and continue” adds it to learning. Saved words graduate through 1/2/4-day reviews, become Mastered after four successful checks and leave the learning queue while staying reviewable. Home, Me → wordbook and the wordbook page each have a Start learning words entry; an empty wordbook first guides you to save words. Each round lets you flip for meaning and examples, listen, shadow and self-check.',
+    '“Faham” tidak lagi menyimpan perkataan ke senarai secara automatik: perkataan belum disimpan hanya beralih ke kad seterusnya. Hanya Simpan atau “Belum hafal — simpan dan teruskan” yang memasukkannya ke pembelajaran. Perkataan disimpan melalui ulangan 1/2/4 hari, menjadi Dikuasai selepas empat semakan berjaya dan keluar daripada barisan belajar sambil masih boleh diulang. Utama, Saya → senarai perkataan dan halaman senarai perkataan masing-masing ada pintu Mula belajar perkataan; senarai kosong dahulu membimbing anda menyimpan perkataan. Setiap pusingan membolehkan anda flik untuk maksud dan contoh, dengar, tiru dan nilai diri.',
   ],
-  'upgrade.card.transition.title': <String>[
-    '导览切步，不再先停在固定位置',
-    'Tour steps no longer pause at a fixed position',
-    'Langkah lawatan tidak lagi berhenti di kedudukan tetap',
+  'upgrade.card.ayou.title': <String>[
+    '阿游走出圆框：人形角色、八种动作与四套造型',
+    'Ayou steps out of the circle: human character, eight poses, four looks',
+    'Ayou keluar daripada bulatan: watak manusia, lapan gaya aksi, empat rupa',
   ],
-  'upgrade.card.transition.body': <String>[
-    '点下一步后旧帧在 150ms 内淡出并停止接收点击；新步骤在后台完成切页、滚动找回与目标稳定测量，再把卡片、高亮孔和箭头在同一帧以最终位置一起呈现，不再先出现一张无目标卡片再滑过去。减弱动态效果时立即切换。',
-    'After tapping Next, the old frame fades out in 150ms and stops taking taps. The next step switches tab, recovers scroll and measures a stable target in the background, then shows its card, highlight hole and arrow together at their final positions in one frame — no card parked at a fixed spot first. Reduced motion switches immediately.',
-    'Selepas mengetik Seterusnya, bingkai lama malap dalam 150ms dan berhenti menerima ketikan. Langkah baharu menukar tab, memulihkan tatal dan mengukur sasaran stabil di latar belakang, kemudian memaparkan kad, lubang sorotan dan anak panah bersama di kedudukan akhir dalam satu bingkai — tiada kad berhenti di tempat tetap dahulu. Mod kurang gerakan bertukar serta-merta.',
+  'upgrade.card.ayou.body': <String>[
+    '全局浮窗、气泡、聊天头像与欢迎区都改成透明底全身卡通人形：待机、挥手问候、讲解、开心、倾听、思考、提醒、困倦八种表情动作，按导览、答题、聊天与时间切换。早晨、午间、午后、傍晚、夜间和连续学习 45 分钟都有不同提醒；设置页新增「阿游的衣橱」，海岛向导、蜡染诗人、茶室伙伴、雨林探索者四套造型可随时更换并记住。',
+    'The floating badge, bubble, chat avatars and welcome area now show a full-body cartoon person on a transparent background: idle, waving greeting, explaining, happy, listening, thinking, reminding and sleepy poses switch with the tour, answers, chat and time. Morning, noon, afternoon, evening, night and 45 minutes of continuous study each have a different reminder. Settings adds Ayou’s wardrobe, where Island Guide, Batik Poet, Kopi Buddy and Forest Scout can be changed anytime and remembered.',
+    'Lencana terapung, gelembung, avatar sembang dan kawasan aluan kini memaparkan watak kartun manusia badan penuh atas latar lutsinar: gaya sedia, melambai, menerangkan, gembira, mendengar, berfikir, mengingatkan dan mengantuk bertukar mengikut lawatan, jawapan, sembang dan masa. Pagi, tengah hari, petang, senja, malam dan 45 minit belajar berterusan masing-masing mempunyai peringatan berbeza. Tetapan menambah almari Ayou, tempat Pemandu Pulau, Penyair Batik, Rakan Kopi dan Peninjau Rimba boleh ditukar bila-bila masa dan diingati.',
   ],
-  'upgrade.card.cleanup.title': <String>[
-    '少一点解释小字，多一点空间给内容',
-    'Less explanatory small print, more room for content',
-    'Kurang teks penerangan kecil, lebih ruang untuk kandungan',
+  'upgrade.card.rollback.title': <String>[
+    '更新下载回退到原来的稳定实现',
+    'Update downloads return to the original stable implementation',
+    'Muat turun kemas kini kembali kepada pelaksanaan asal yang stabil',
   ],
-  'upgrade.card.cleanup.body': <String>[
-    '删除学习偏好下方整段长说明、关于卡的第二段重复介绍与拼音整句副标题；初用指引和界面导览提示收紧为单行，空生词本不再用大幅插画与长说明。三语同步精简，320/390 手机和桌面都能更快找到真正要用的内容。',
-    'Removed the long paragraph under learning preferences, the second repeated introduction in About and the full-sentence pinyin subtitle. Guide and tour hints are one line, and the empty wordbook no longer uses a large illustration and long copy. All three languages were tightened so 320/390 phones and desktops reach useful content sooner.',
-    'Perenggan panjang di bawah pilihan pembelajaran, pengenalan berulang kedua dalam Tentang dan subtajuk ayat penuh untuk pinyin telah dibuang. Petunjuk panduan dan lawatan menjadi satu baris, dan senarai perkataan kosong tidak lagi menggunakan ilustrasi besar serta teks panjang. Ketiga-tiga bahasa dirapikan supaya telefon 320/390 dan desktop sampai ke kandungan berguna lebih cepat.',
+  'upgrade.card.rollback.body': <String>[
+    'v0.9.12 为 Android 更新新增的系统代理读取、逐跳重写重定向与 Range 头部、APK 名称按版本精确匹配全部撤回，恢复为原来的 http.Client 直连、默认重定向与原资产选择；只保留顶栏更新状态、后台下载进度、可暂停与恢复浮窗等界面改进。',
+    'All v0.9.12 Android update additions are withdrawn: system-proxy reading, per-hop redirect and Range rewriting, and exact-version APK matching. The original http.Client direct requests, default redirects and asset selection return. Only the UI improvements stay: top-bar update status, background progress, pause and restore floating window.',
+    'Semua tambahan kemas kini Android v0.9.12 ditarik balik: pembacaan proksi sistem, penulisan semula ubah hala dan Range setiap hop, serta padanan APK versi tepat. Permintaan terus http.Client asal, ubah hala lalai dan pemilihan aset kembali. Hanya penambahbaikan UI dikekalkan: status kemas kini bar atas, kemajuan latar, jeda dan pemulihan tetingkap terapung.',
+  ],
+  'upgrade.card.adaptive.title': <String>[
+    '手机顶栏不必过早收起，设置项改用下拉',
+    'Keep phone top-bar shortcuts until needed, and use dropdowns for settings',
+    'Kekalkan pintasan bar atas telefon sehingga perlu, guna menu lungsur untuk tetapan',
+  ],
+  'upgrade.card.adaptive.body': <String>[
+    '顶栏按左侧姓名实际占用的宽度动态摆放快捷工具：390、360 标准字号能放下全部四枚小邮票与齿轮，只有真的会碰到姓名或大字号时才逐步收进「更多」。明暗模式、主题配色、语言、学习目标、字号字体、示范音语速，以及学习档案的岗位和水平，全部改为收起即只显示当前值的下拉菜单，点击展开选择、即时生效。',
+    'The top bar now places shortcuts using the width the name actually takes: on 390 and 360 at standard text size all four stamps and the gear fit; they move into More only when they would really collide with the name or large text. Theme mode, theme colours, language, daily goal, text size, fonts, demo speech rate, and the profile’s role and level all use dropdowns that show only the current value until opened, apply immediately and keep keyboard and screen-reader support.',
+    'Bar atas kini menyusun pintasan mengikut lebar sebenar nama: pada 390 dan 360 dengan saiz teks standard keempat-empat setem dan gear muat; ia masuk ke Lebih hanya apabila benar-benar bertembung dengan nama atau teks besar. Mod tema, warna tema, bahasa, sasaran harian, saiz teks, fon, kadar pertuturan contoh serta peranan dan tahap profil semuanya menggunakan menu lungsur yang hanya menunjukkan nilai semasa sehingga dibuka, terpakai serta-merta dan mengekalkan sokongan papan kekunci serta pembaca skrin.',
   ],
   'update.bg.title': <String>[
     '更新下载',
@@ -3028,6 +3078,136 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Resumable downloads are supported. If resuming is not possible, the full package is downloaded again; your current version is unaffected.',
     'Muat turun boleh disambung. Jika penyambungan tidak mungkin, pakej penuh dimuat turun semula; versi semasa anda tidak terjejas.',
   ],
+
+  // 生词学习与「从头开始学词」v0.9.14
+  'vocab.study.start': <String>[
+    '开始学词',
+    'Start learning words',
+    'Mula belajar perkataan',
+  ],
+  'vocab.study.kicker': <String>[
+    '生词学习',
+    'Word study',
+    'Belajar perkataan',
+  ],
+  'vocab.study.lead': <String>[
+    '从收藏和待学词开始，一张一张学。',
+    'Learn your saved and learning words, one card at a time.',
+    'Belajar perkataan simpanan dan sedang dipelajari, satu kad demi satu.',
+  ],
+  'vocab.study.summary': <String>[
+    '{learning} 个待学 · {due} 个今天到期',
+    '{learning} to learn · {due} due today',
+    '{learning} untuk dipelajari · {due} perlu diulang hari ini',
+  ],
+  'vocab.study.masteredSummary': <String>[
+    '已掌握 {n} 个，可随时从头复习',
+    '{n} mastered — review anytime',
+    '{n} dikuasai — ulang bila-bila masa',
+  ],
+  'vocab.study.homeEmpty': <String>[
+    '还没有生词，先收录想学的词',
+    'No words saved yet — add the ones you want to learn',
+    'Belum ada perkataan — simpan yang ingin dipelajari',
+  ],
+  'vocab.study.emptyTitle': <String>[
+    '还没有可学的生词',
+    'No words to learn yet',
+    'Belum ada perkataan untuk dipelajari',
+  ],
+  'vocab.study.emptyMessage': <String>[
+    '先收录想学的词，再开始一轮学习。',
+    'Save a few words first, then start a round.',
+    'Simpan beberapa perkataan dahulu, kemudian mulakan pusingan.',
+  ],
+  'vocab.study.collect': <String>[
+    '先去收词',
+    'Save words first',
+    'Simpan perkataan dahulu',
+  ],
+  'vocab.study.noDueTitle': <String>[
+    '今天没有到期的生词',
+    'Nothing due today',
+    'Tiada perkataan perlu diulang hari ini',
+  ],
+  'vocab.study.noDueMessage': <String>[
+    '可以回到生词本，也可以从头学一轮待学词。',
+    'Go back to your wordbook, or start a round with words still to learn.',
+    'Kembali ke senarai perkataan, atau mulakan pusingan dengan perkataan yang belum dikuasai.',
+  ],
+  'vocab.study.browse': <String>[
+    '查看生词本',
+    'Open wordbook',
+    'Buka senarai perkataan',
+  ],
+  'vocab.study.dueBadge': <String>[
+    '今日待学',
+    'Due today',
+    'Perlu diulang hari ini',
+  ],
+  'vocab.study.learningBadge': <String>[
+    '学习中',
+    'Learning',
+    'Sedang belajar',
+  ],
+  'vocab.study.masteredBadge': <String>[
+    '已掌握',
+    'Mastered',
+    'Dikuasai',
+  ],
+  'vocab.study.uncollected': <String>[
+    '未收藏',
+    'Not saved',
+    'Belum disimpan',
+  ],
+  'vocab.study.save': <String>['收藏', 'Save', 'Simpan'],
+  'vocab.study.remove': <String>['移出生词本', 'Remove', 'Buang'],
+  'vocab.study.addAndNext': <String>[
+    '还不熟，加入生词本',
+    'Not yet — save and continue',
+    'Belum hafal — simpan dan teruskan',
+  ],
+  'vocab.study.again': <String>[
+    '还不熟，再练',
+    'Not yet — practise again',
+    'Belum hafal — ulang lagi',
+  ],
+  'vocab.study.knownHint': <String>[
+    '点「认识了」只翻到下一张，不会自动加入生词本。',
+    '“Got it” only moves to the next card; it does not save the word.',
+    '“Faham” hanya beralih ke kad seterusnya; ia tidak menyimpan perkataan.',
+  ],
+  'vocab.study.savedHint': <String>[
+    '已收藏：「认识了」会更新掌握度，熟了自动退出待学队列。',
+    'Saved: “Got it” updates mastery and leaves the learning queue once mastered.',
+    'Disimpan: “Faham” mengemas kini penguasaan dan keluar daripada barisan pembelajaran apabila dikuasai.',
+  ],
+  'vocab.study.selfCheck': <String>[
+    '先回想，再点卡片翻面看释义和例句。',
+    'Recall first, then tap the card to check the meaning and example.',
+    'Imbas kembali dahulu, kemudian ketik kad untuk menyemak maksud dan contoh.',
+  ],
+  'vocab.study.noExample': <String>[
+    '这个词暂时没有例句，先听发音、记住意思。',
+    'No example sentence yet — listen and remember the meaning first.',
+    'Belum ada ayat contoh — dengar dan ingat maksudnya dahulu.',
+  ],
+  'vocab.study.finishedTitle': <String>[
+    '这一轮学完了',
+    'Round complete',
+    'Pusingan selesai',
+  ],
+  'vocab.study.finishedBody': <String>[
+    '本轮 {total} 个词：认识 {known} 个，需要继续练 {again} 个。',
+    '{total} words this round: {known} remembered, {again} to practise again.',
+    '{total} perkataan dalam pusingan ini: {known} diingati, {again} perlu dilatih lagi.',
+  ],
+  'vocab.study.restart': <String>[
+    '再学一轮',
+    'Start another round',
+    'Mulakan pusingan lagi',
+  ],
+
 };
 
 /// 轻量文案查找器（不引入 intl / flutter_localizations，保持零依赖）。
