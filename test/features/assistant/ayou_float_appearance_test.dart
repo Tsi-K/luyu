@@ -92,21 +92,22 @@ void main() {
     );
     await controller.load();
     expect(controller.floatScale, AyouFloatStyleLimits.defaultScale);
-    expect(AyouFloatStyleLimits.defaultScale, 1.2,
-        reason: 'v0.9.15 起默认大小为旧默认的 120%');
-    expect(AyouFloatStyleLimits.minScale, 1.02);
-    expect(AyouFloatStyleLimits.maxScale, 1.5,
-        reason: '旧范围 0.85–1.25 等比放大 1.2 倍，默认 1.2 不顶上限');
+    expect(AyouFloatStyleLimits.defaultScale, 1.0,
+        reason: 'v0.9.16 起 100% 是标准默认档；整体体量由基准放大 20% 实现');
+    expect(AyouFloatStyleLimits.standardVisualScale, 1.2);
+    expect(AyouFloatStyleLimits.minScale, 0.85);
+    expect(AyouFloatStyleLimits.maxScale, 1.25,
+        reason: '滑杆保持原来的 85%–125% 相对档位');
     expect(controller.floatOpacity, AyouFloatStyleLimits.defaultOpacity);
     expect(controller.floatPalette.id, defaultAyouFloatPaletteId);
     expect(controller.floatHighlight, isFalse, reason: 'v0.9.5 起默认保持安静：不画高亮光环');
     expect(controller.floatPalette.color, const Color(0xFFF2B441));
 
-    controller.setFloatScale(1.26);
+    controller.setFloatScale(1.2);
     controller.setFloatOpacity(0.7);
     controller.setFloatPalette('coral');
     controller.setFloatHighlight(true);
-    expect(controller.floatScale, 1.26);
+    expect(controller.floatScale, 1.2);
     expect(controller.floatOpacity, 0.7);
     expect(controller.floatPalette.id, 'coral');
     expect(controller.floatHighlight, isTrue);
@@ -124,7 +125,7 @@ void main() {
       store: store,
     );
     await restored.load();
-    expect(restored.floatScale, 1.26);
+    expect(restored.floatScale, 1.2);
     expect(restored.floatOpacity, 0.7);
     expect(restored.floatPalette.id, 'coral');
     expect(restored.floatHighlight, isTrue, reason: 'v2 存档中用户显式开启的高亮在重启后保留');
@@ -189,8 +190,8 @@ void main() {
     expect(controller.floatHighlight, isFalse,
         reason: '旧版本会随意外观/聊天写入默认 true，升级时一次性收敛为关闭');
     expect(controller.muted, isTrue);
-    expect(controller.floatScale, 1.32,
-        reason: '旧存档 1.1 是旧刻度，读入时乘以 1.2 并四舍五入为 1.32');
+    expect(controller.floatScale, 1.1,
+        reason: 'v1/v2 的 floatScale 本来就是相对标准档的大小，直接保留 1.1');
     expect(controller.messages, hasLength(1));
     controller.setFloatHighlight(true);
     await Future<void>.delayed(Duration.zero);
@@ -213,7 +214,7 @@ void main() {
     academy2.dispose();
   });
 
-  test('v2 → v3 大小迁移：旧默认 1.0→1.2，旧范围 0.85/1.25→1.02/1.50；v3 不再二次放大', () async {
+  test('v4 大小迁移：v1/v2 档位保留；v3 的放大刻度除以 1.2 回到 100% 标准语义', () async {
     Future<double> loadScale(String raw) async {
       final AcademyController academy =
           AcademyController(store: MemoryJsonStore());
@@ -231,21 +232,19 @@ void main() {
       return value;
     }
 
-    expect(await loadScale('{"version":2,"floatScale":1.0}'), 1.2,
-        reason: '旧默认 1.0 迁移为新默认 1.2');
-    expect(await loadScale('{"version":2,"floatScale":0.85}'), 1.02,
-        reason: '旧最小 0.85 等比到新最小 1.02');
-    expect(await loadScale('{"version":2,"floatScale":1.25}'), 1.5,
-        reason: '旧最大 1.25 等比到新最大 1.50');
-    expect(await loadScale('{"version":2,"floatScale":0.9}'), 1.08);
-    expect(await loadScale('{"version":2,"floatScale":9}'), 1.5,
-        reason: '旧存档越界值先放大再钳制到新上限');
-    expect(await loadScale('{"version":3,"floatScale":1.2}'), 1.2,
-        reason: 'v3 已按新刻度写入，不再乘 1.2');
-    expect(await loadScale('{"version":3,"floatScale":1.02}'), 1.02);
-    expect(await loadScale('{"version":3,"floatScale":1.5}'), 1.5);
-    expect(await loadScale('{"version":3,"floatScale":0.85}'), 1.02,
-        reason: '新刻度下小于下限的值归一到最小 1.02');
+    expect(await loadScale('{"version":2,"floatScale":1.0}'), 1.0,
+        reason: 'v2 默认 1.0 原值就是 100% 标准档');
+    expect(await loadScale('{"version":2,"floatScale":0.85}'), 0.85);
+    expect(await loadScale('{"version":2,"floatScale":1.25}'), 1.25);
+    expect(await loadScale('{"version":2,"floatScale":0.9}'), 0.9);
+    expect(await loadScale('{"version":2,"floatScale":9}'), 1.25,
+        reason: '旧存档越界值钳制到 125% 上限');
+    expect(await loadScale('{"version":3,"floatScale":1.2}'), 1.0,
+        reason: 'v0.9.15 把默认存成 1.2，迁移后回到 100% 标准档');
+    expect(await loadScale('{"version":3,"floatScale":1.02}'), 0.85);
+    expect(await loadScale('{"version":3,"floatScale":1.5}'), 1.25);
+    expect(await loadScale('{"version":3,"floatScale":0.85}'), 0.85,
+        reason: 'v3 低于其有效范围的值除以 1.2 后仍钳制到 85% 下限');
     // v2 存档里用户显式保留的高亮仍被尊重（与刻度版本解耦）。
     final AcademyController academy =
         AcademyController(store: MemoryJsonStore());
@@ -259,7 +258,7 @@ void main() {
     );
     await v2.load();
     expect(v2.floatHighlight, isTrue);
-    expect(v2.floatScale, 1.2);
+    expect(v2.floatScale, 1.0);
     v2.dispose();
     rule.dispose();
     academy.dispose();
@@ -286,26 +285,26 @@ void main() {
       );
     }
     expect(find.byIcon(Icons.check_rounded), findsOneWidget);
-    expect(find.textContaining('120% 的透明底全身角色'), findsOneWidget);
+    expect(find.textContaining('100% 的透明底全身角色'), findsOneWidget);
     expect(find.textContaining('不画圆形头像框'), findsOneWidget);
     expect(find.byType(AyouCharacter), findsWidgets);
     expect(find.textContaining('高亮关'), findsOneWidget);
-    expect(find.textContaining('120%'), findsWidgets);
+    expect(find.textContaining('100%'), findsWidgets);
     final Slider scaleSlider = tester.widget<Slider>(
       find.byKey(const ValueKey<String>('settings.ayou.floatScale')),
     );
-    expect(scaleSlider.value, 1.2);
-    expect(scaleSlider.min, 1.02);
-    expect(scaleSlider.max, 1.5);
+    expect(scaleSlider.value, 1.0);
+    expect(scaleSlider.min, 0.85);
+    expect(scaleSlider.max, 1.25);
 
     tester
         .widget<Slider>(
           find.byKey(const ValueKey<String>('settings.ayou.floatScale')),
         )
-        .onChanged!(1.32);
+        .onChanged!(1.15);
     await tester.pump();
-    expect(controller.floatScale, 1.32);
-    expect(find.text('132%'), findsOneWidget);
+    expect(controller.floatScale, 1.15);
+    expect(find.text('115%'), findsOneWidget);
 
     tester
         .widget<Slider>(
@@ -326,7 +325,7 @@ void main() {
       find.byKey(const ValueKey<String>('settings.ayou.preview')),
     );
     expect(preview.palette.id, 'coral');
-    expect(preview.scale, 1.32);
+    expect(preview.scale, 1.15);
     expect(preview.opacity, 0.65);
     expect(preview.highlight, isFalse);
     expect(find.textContaining('高亮关'), findsOneWidget);
@@ -352,7 +351,8 @@ void main() {
     expect(controller.floatOpacity, AyouFloatStyleLimits.defaultOpacity);
     expect(controller.floatPalette.id, defaultAyouFloatPaletteId);
     expect(controller.floatHighlight, isFalse);
-    expect(find.text('120%'), findsOneWidget);
+    // 阿游大小与不透明度都恢复到 100%。
+    expect(find.text('100%'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 

@@ -31,7 +31,7 @@ void _seed([Map<String, Object> extra = const <String, Object>{}]) {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _accountJson,
     'lvyu.onboarded.v1': true,
-    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.15',
+    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.16',
     ...extra,
   });
 }

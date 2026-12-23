@@ -48,8 +48,8 @@ class AyouGlobalAssistant extends StatefulWidget {
 }
 
 class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
-  static const double _dockWidth = 64;
-  static const double _dockHeight = 74;
+  static const double _dockWidth = AyouFloatStyleLimits.baseWidth;
+  static const double _dockHeight = AyouFloatStyleLimits.baseHeight;
   static const double _edge = 8;
 
   final FocusNode _dockFocus = FocusNode(debugLabel: 'ayou-dock');
@@ -430,6 +430,8 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
         final double floatScale = c.floatScale;
         final double dockW = _dockWidth * floatScale;
         final double dockH = _dockHeight * floatScale;
+        final double visualScale =
+            floatScale * AyouFloatStyleLimits.standardVisualScale;
         final Color floatAccent = c.floatPalette.color;
 
         // 安全边界：状态栏/刘海、底部安全区、主框架底部导航与键盘。
@@ -625,11 +627,11 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
                 ),
                 if (c.muted)
                   Positioned(
-                    top: -2 * floatScale,
+                    top: -2 * visualScale,
                     right: 0,
                     child: Container(
-                      width: (20 * floatScale).clamp(18.0, 24.0).toDouble(),
-                      height: (20 * floatScale).clamp(18.0, 24.0).toDouble(),
+                      width: (20 * visualScale).clamp(18.0, 24.0).toDouble(),
+                      height: (20 * visualScale).clamp(18.0, 24.0).toDouble(),
                       decoration: BoxDecoration(
                         color: p.surfaceRaised,
                         shape: BoxShape.circle,
@@ -646,11 +648,11 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
                 else if (hasBadge)
                   Positioned(
                     top: 0,
-                    right: 4 * floatScale,
+                    right: 4 * visualScale,
                     child: Container(
                       key: const ValueKey<String>('ayou.dock.badge'),
-                      width: 12 * floatScale,
-                      height: 12 * floatScale,
+                      width: 12 * visualScale,
+                      height: 12 * visualScale,
                       decoration: BoxDecoration(
                         color: p.clay,
                         shape: BoxShape.circle,

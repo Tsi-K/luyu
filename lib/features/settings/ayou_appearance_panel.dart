@@ -62,9 +62,9 @@ class AyouAppearanceSettingsPanel extends StatelessWidget {
         Text(
           _appearanceText(
             context,
-            '外观只影响悬浮的人形阿游和提示气泡，设置保存在本机并立即生效。默认是 120% 的透明底全身角色与脚边名称牌，不画圆形头像框，也不发光；大小可在 102%–150% 之间调节，打开高亮柔光后，人物身后与气泡才会增加柔光。',
-            'These settings affect the floating human Ayou and tip bubble only, are saved locally and apply immediately. The default is a 120% full-body figure on a transparent background with a name tag at the feet — no circular avatar frame and no glow. Size ranges from 102% to 150%; turn on Highlight glow to add a soft glow behind the character and the bubble.',
-            'Tetapan ini hanya menjejaskan watak manusia Ayou yang terapung dan gelembung petua, disimpan secara setempat dan terpakai serta-merta. Lalai ialah watak badan penuh 120% atas latar lutsinar dengan papan nama di kaki — tiada bingkai avatar bulat dan tiada cahaya. Saiz boleh dilaras antara 102%–150%; hidupkan Cahaya sorotan untuk menambah cahaya lembut di belakang watak dan gelembung.',
+            '外观只影响悬浮的人形阿游和提示气泡，设置保存在本机并立即生效。默认是 100% 的透明底全身角色与脚边名称牌，不画圆形头像框，也不发光；100% 的标准体量已整体比旧版放大 20%，大小仍可在 85%–125% 之间调节，打开高亮柔光后，人物身后与气泡才会增加柔光。',
+            'These settings affect the floating human Ayou and tip bubble only, are saved locally and apply immediately. The default is a 100% full-body figure on a transparent background with a name tag at the feet — no circular avatar frame and no glow. The 100% standard figure is 20% larger overall than in the previous version; size still ranges from 85% to 125%. Turn on Highlight glow to add a soft glow behind the character and the bubble.',
+            'Tetapan ini hanya menjejaskan watak manusia Ayou yang terapung dan gelembung petua, disimpan secara setempat dan terpakai serta-merta. Lalai ialah watak badan penuh 100% atas latar lutsinar dengan papan nama di kaki — tiada bingkai avatar bulat dan tiada cahaya. Watak standard 100% ini 20% lebih besar keseluruhannya berbanding versi terdahulu; saiz masih boleh dilaras antara 85%–125%. Hidupkan Cahaya sorotan untuk menambah cahaya lembut di belakang watak dan gelembung.',
           ),
           style: context.tt.bodySmall?.copyWith(
             color: p.inkSecondary,
@@ -141,7 +141,7 @@ class AyouAppearanceSettingsPanel extends StatelessWidget {
             children: <Widget>[
               SizedBox(
                 width: 104,
-                // 最大 150% 时人形预览为 96×111，预览盒需完整容纳。
+                // 最大 125% 时人形预览为 96×111，预览盒需完整容纳。
                 height: 116,
                 child: Center(
                   child: AyouFloatBadge(

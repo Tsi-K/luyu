@@ -91,7 +91,7 @@ class _UpgradeAnnouncementGateState extends State<UpgradeAnnouncementGate> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// 升级后首次打开时展示本版（v0.9.15）更新亮点。返回是否实际展示了弹窗。
+/// 升级后首次打开时展示本版（v0.9.16）更新亮点。返回是否实际展示了弹窗。
 Future<bool> maybeShowUpgradeAnnouncement(
   BuildContext context, {
   UpgradeAnnouncementStore store = const UpgradeAnnouncementStore(),
@@ -120,7 +120,7 @@ Future<bool> maybeShowUpgradeAnnouncement(
   return true;
 }
 
-/// 升级后首开的 v0.9.15 更新亮点弹窗：阿游 120%、按性质选控件、手机紧凑密度、设置分组与顶栏分工。
+/// 升级后首开的 v0.9.16 更新亮点弹窗：阿游标准体量整体放大20%（100%默认）、按性质选控件、手机紧凑密度、设置分组与顶栏分工。
 class UpgradeAnnouncementDialog extends StatelessWidget {
   const UpgradeAnnouncementDialog({super.key, this.onViewNotes});
 

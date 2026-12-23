@@ -275,19 +275,24 @@ AyouFloatPalette ayouFloatPaletteById(String? id) {
 class AyouFloatStyleLimits {
   const AyouFloatStyleLimits._();
 
-  /// v0.9.15 起默认放大到旧默认的 120%：默认 1.20，范围按旧范围
-  /// （0.85–1.25）整体等比放大 1.2 倍为 1.02–1.50，旧滑块的每一档
-  /// 都恰好对应新滑块的一档，默认值不顶到上限，最小值仍是可用的人形。
-  static const double minScale = 1.02;
-  static const double maxScale = 1.5;
+  /// v0.9.16 起把「100% 标准体量」本身整体放大 20%：
+  /// 滑杆语义仍是 85%–125%、默认 100%，但每个档位的实际视觉尺寸
+  /// 等于旧版对应档位的 1.2 倍（100% 的视觉 = v0.9.15 的 120%）。
+  static const double standardVisualScale = 1.2;
+  static const double minScale = 0.85;
+  static const double maxScale = 1.25;
   static const double minOpacity = 0.55;
   static const double maxOpacity = 1.0;
-  static const double defaultScale = 1.2;
+  static const double defaultScale = 1.0;
   static const double defaultOpacity = 1.0;
 
-  /// 旧版（存档 v1 / v2）的默认大小与等比放大系数。
+  /// 旧版（v0.9.14 及更早）的默认大小；v3 曾是错误解读下放大的刻度。
   static const double legacyDefaultScale = 1.0;
   static const double legacyScaleFactor = 1.2;
+
+  /// 100% 标准档的真实浮标尺寸（v0.9.16 基准体量）。
+  static const double baseWidth = 64 * standardVisualScale;
+  static const double baseHeight = 74 * standardVisualScale;
 
   /// 默认保持安静清晰：保留强调色描边、中性外轮廓与名称牌，不画光环/光晕；
   /// 想要更醒目时由用户在设置里主动开启。
@@ -297,9 +302,12 @@ class AyouFloatStyleLimits {
   ///
   /// - v2：默认高亮关闭；旧版自动写入的 true 在升级时一次性迁移为
   ///   false，此后用户的显式开启仍会保存为 true（与当前版本号解耦）。
-  /// - v3：浮窗大小默认 1.2；v1 / v2 存档里的旧刻度值先乘以 1.2 再归一化
-  ///   到新范围，旧默认 1.0 → 1.2、旧最小 0.85 → 1.02、旧最大 1.25 → 1.50。
-  static const int currentStoreVersion = 3;
+  /// - v3：v0.9.15 曾把滑杆默认值改成 1.2、范围改成 1.02–1.50。
+  /// - v4：v0.9.16 把 100% 的基准体量整体放大 20%，滑杆恢复 0.85–1.25、
+  ///   默认 1.0；v3 保存的刻度先除以 1.2 迁回 100% 标准档，v1/v2 原值
+  ///   已是相对档位无需换算，v4 直接读取。
+  static const int currentStoreVersion = 4;
   static const int highlightStoreVersion = 2;
-  static const int scaleStoreVersion = 3;
+  static const int scaleStoreVersion = 4;
+  static const int scaledSliderStoreVersion = 3;
 }

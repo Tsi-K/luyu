@@ -135,7 +135,8 @@ class AyouAssistantController extends ChangeNotifier {
 
   bool get muted => _muted;
 
-  /// 悬浮头像与提示气泡的大小（1.02–1.50 倍，默认 1.20）、透明度（0.55–1.0）、
+  /// 悬浮头像与提示气泡的相对大小（0.85–1.25 倍，默认 1.00；100% 的基准
+  /// 体量已比旧版整体放大 20%）、透明度（0.55–1.0）、
   /// 强调色与高亮光环；对话面板保持正常尺寸与不透明，保证阅读。
   double get floatScale => _floatScale;
   double get floatOpacity => _floatOpacity;
@@ -286,15 +287,16 @@ class AyouAssistantController extends ChangeNotifier {
                 ? (decoded['version'] as num).toInt()
                 : 1;
             _muted = decoded['muted'] == true;
-            // v3 起默认大小从 1.0 改为 1.2：旧存档里的 floatScale 是旧刻度，
-            // 先等比放大 1.2 倍（旧默认 1.0 → 1.2，旧范围 0.85–1.25 →
-            // 1.02–1.50），再统一四舍五入与钳制。v3 存档直接按新刻度读取。
+            // v4 起把 100% 的基准视觉整体放大 20%，滑杆语义仍是 0.85–1.25、
+            // 默认 1.0。v3 是上一版错误放大后的刻度（默认 1.2、范围
+            // 1.02–1.50），先除以 1.2 还原相对档位；v1/v2 本来就是相对档位。
             final Object? rawScale = decoded['floatScale'];
+            final double migrationFactor =
+                storeVersion == AyouFloatStyleLimits.scaledSliderStoreVersion
+                    ? 1.0 / AyouFloatStyleLimits.legacyScaleFactor
+                    : 1.0;
             final double? migratedScale = rawScale is num && rawScale.isFinite
-                ? rawScale.toDouble() *
-                    (storeVersion < AyouFloatStyleLimits.scaleStoreVersion
-                        ? AyouFloatStyleLimits.legacyScaleFactor
-                        : 1.0)
+                ? rawScale.toDouble() * migrationFactor
                 : null;
             _floatScale = _normalizeFloatValue(
               migratedScale,
@@ -1170,7 +1172,8 @@ class AyouAssistantController extends ChangeNotifier {
     return rounded.clamp(min, max).toDouble();
   }
 
-  /// 更新浮窗大小（1.02–1.50 倍，默认 1.20）；设置后立即作用于悬浮头像与气泡。
+  /// 更新浮窗相对大小（0.85–1.25 倍，默认 1.00；100% 基准已整体放大 20%）；
+  /// 设置后立即作用于悬浮头像与气泡。
   void setFloatScale(double value) {
     final double next = _normalizeFloatValue(
       value,

@@ -58,7 +58,7 @@ void main() {
     expect(dock, findsOneWidget);
     final Rect dockRect = tester.getRect(dock);
     expect(dockRect.left, moreOrLessEquals(8, epsilon: 0.6));
-    // v0.9.15 默认 120%：64×74 的浮标放大为 76.8×88.8，仍停在左下角小字上方。
+    // v0.9.16 的 100% 标准体量就是 76.8×88.8（比旧版标准整体放大20%），仍停在左下角小字上方。
     expect(dockRect.top, moreOrLessEquals(589.2, epsilon: 0.6));
     expect(dockRect.size.width, moreOrLessEquals(76.8, epsilon: 0.5));
     expect(dockRect.size.height, moreOrLessEquals(88.8, epsilon: 0.5));
@@ -84,7 +84,7 @@ void main() {
       find.byKey(const ValueKey<String>('ayou.floatBadge')),
     );
     expect(badge.highlight, isFalse);
-    expect(badge.scale, 1.2);
+    expect(badge.scale, 1.0);
     expect(badge.opacity, 1.0);
 
     // 默认位置不写回学院存档：仍是“从未定位”的空值，后续默认可继续演进。
@@ -110,7 +110,7 @@ void main() {
 
     final AyouAssistantController controller =
         AyouAssistantScope.read(tester.element(dock))!;
-    controller.setFloatScale(1.5);
+    controller.setFloatScale(1.25);
     await tester.pumpAndSettle();
     dockRect = tester.getRect(dock);
     expect(dockRect.width, moreOrLessEquals(96, epsilon: 0.6));
@@ -118,7 +118,7 @@ void main() {
     expect(dockRect.left, moreOrLessEquals(8, epsilon: 0.6));
     expect(dockRect.right, moreOrLessEquals(104, epsilon: 0.6));
     expect(dockRect.bottom, lessThanOrEqualTo(navRect.top - 11.5),
-        reason: '放大到 150% 后仍保持底栏上方 12px');
+        reason: '放大到 125%（实际体量为旧版150%）后仍保持底栏上方 12px');
 
     // 再模拟底部手势安全区：浮标底边仍高于底栏顶 12px。
     await tester.pumpWidget(const SizedBox.shrink());

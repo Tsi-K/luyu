@@ -95,8 +95,8 @@ void main() {
     expect(find.byKey(const Key('speechRate.select')), findsNothing);
     expect(find.byKey(const Key('settings.resetAction')), findsNothing);
     // 摘要回显关键当前值。
-    expect(find.textContaining('浮窗 120%'), findsOneWidget,
-        reason: '阿游摘要回显新默认大小 120%');
+    expect(find.textContaining('浮窗 100%'), findsOneWidget,
+        reason: '阿游摘要回显标准 100% 档');
     expect(find.textContaining('中文 · 跟随系统 · 南洋手帖 · 标准'), findsOneWidget);
 
     // 学习与外观。
@@ -125,9 +125,9 @@ void main() {
     final Slider scaleSlider = tester.widget<Slider>(
       find.byKey(const ValueKey<String>('settings.ayou.floatScale')),
     );
-    expect(scaleSlider.value, 1.2);
-    expect(scaleSlider.min, 1.02);
-    expect(scaleSlider.max, 1.5);
+    expect(scaleSlider.value, 1.0);
+    expect(scaleSlider.min, 0.85);
+    expect(scaleSlider.max, 1.25);
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey<String>('ayou.wardrobe.panel')),
       260,

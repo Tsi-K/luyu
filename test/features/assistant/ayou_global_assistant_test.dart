@@ -553,7 +553,7 @@ void main() {
         );
 
     expect(badge().palette.id, 'sun');
-    expect(badge().scale, 1.2, reason: 'v0.9.15 默认 120%');
+    expect(badge().scale, 1.0, reason: 'v0.9.16 默认 100%，标准体量整体放大20%');
     expect(badge().opacity, 1.0);
     expect(badge().highlight, isFalse);
     expect(tester.getSize(dockFinder), const Size(64 * 1.2, 74 * 1.2));
@@ -562,17 +562,18 @@ void main() {
     expect(bubble.accentColor, controller.floatPalette.color);
     expect(bubble.highlight, isFalse);
 
-    controller.setFloatScale(1.5);
+    controller.setFloatScale(1.25);
     controller.setFloatOpacity(0.7);
     controller.setFloatPalette('teal');
     controller.setFloatHighlight(true);
     await tester.pump();
     await tester.pump();
-    expect(badge().scale, 1.5);
+    expect(badge().scale, 1.25);
     expect(badge().opacity, 0.7);
     expect(badge().palette.id, 'teal');
     expect(badge().highlight, isTrue);
-    expect(tester.getSize(dockFinder), const Size(64 * 1.5, 74 * 1.5));
+    expect(tester.getSize(dockFinder), const Size(64 * 1.5, 74 * 1.5),
+        reason: '125% 档在放大后的标准体量上是旧版 150% 的物理尺寸');
     bubble = tester.widget<AyouBubbleView>(find.byType(AyouBubbleView));
     expect(bubble.accentColor, controller.floatPalette.color);
     expect(bubble.highlight, isTrue);
@@ -591,7 +592,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(badge().palette.id, 'sun');
-    expect(badge().scale, 1.2, reason: '恢复默认回到 120%');
+    expect(badge().scale, 1.0, reason: '恢复默认回到 100% 标准档');
     expect(badge().opacity, 1.0);
     expect(badge().highlight, isFalse);
     await _disposeApp(tester);

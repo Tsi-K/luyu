@@ -633,7 +633,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final Finder badge = find.byType(AyouFloatBadge);
-      // v0.9.15 默认 120%：64×74 → 76.8×88.8；直接传 1.0 也会被钳到下限 1.02。
+      // v0.9.16：100% 标准体量整体放大20%，默认档直接绘制为 76.8×88.8。
       final Size badgeSize = tester.getSize(badge);
       expect(badgeSize.width, moreOrLessEquals(76.8, epsilon: 0.1));
       expect(badgeSize.height, moreOrLessEquals(88.8, epsilon: 0.1));

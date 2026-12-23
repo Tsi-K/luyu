@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.9.16 — 纠正阿游尺度：100% 标准体量整体放大 20%（2026-12-23）
+
+- **纠正误读**：v0.9.15 把默认 `floatScale` 改为1.2、范围1.02–1.50；用户澄清“默认120%”指把阿游整体标准体量做大20%，不是改变百分比语义。本版恢复 `defaultScale=1.0`、`minScale=0.85`、`maxScale=1.25`，显示默认 **100%**、范围 **85%–125%**；新增 `standardVisualScale=1.2`，把100%的实际基准浮标从旧版64×74整体放大为 **76.8×88.8**（等于v0.9.15显示的120%物理尺寸）。`AyouFloatBadge` 对人物、柔光、名称牌、内边距、字号与阴影统一乘基准；`AyouGlobalAssistant` `_dockWidth/Height` 基于 `AyouFloatStyleLimits.baseWidth/baseHeight`，静音角标与未读圆点按 `visualScale` 放大。85%→65.28×75.48（旧显示102%）、125%→96×111（旧显示150%）；`assistantDockClearance=139` 与预览盒104×116仍满足最大档；实测默认真实尺寸与v0.9.15相同，但滑杆显示100%。
+- **存档 v4**：v1/v2（v0.9.14及更早）`floatScale` 本来就是相对旧标准档的数值，原样保留并钳到0.85–1.25；v3（v0.9.15）曾把默认写成1.2、范围1.02–1.50，迁移时**除以1.2**再归一：1.2→1.0、1.02→0.85、1.5→1.25，其他档位等比；v4直接读取不重复缩放。高亮继续独立 `highlightStoreVersion=2`，不覆盖显式开启；损坏/未知值回退默认。默认视觉与v0.9.15一致，只是读数从120%回到正确的100%。
+- **文案/测试**：`ayou_appearance_panel.dart` 三语导语改为“默认100%透明底全身角色；100%标准体量已整体比旧版放大20%，可调范围85%–125%”；`ayou_float_appearance_test.dart` 更新默认/范围/迁移矩阵与面板读数（默认100%、改动115%、恢复100%）；`ayou_dock_layout_test.dart` 校验默认76.8×88.8、125%为96×111且不压底栏；`ayou_global_assistant_test.dart` 校验 `badge.scale=1.0` 而真实 dock 尺寸76.8×88.8、125%等同旧150%的物理尺寸；`ayou_character_v0914_test.dart`、`settings_ia_test.dart` 摘要“浮窗100%”同步。v0.9.15的控件分工、手机紧凑密度、四分组设置IA、顶栏分工、头像裁切、生词学习与下载回退全部保留。
+- **版本与发布**：`0.9.16+52`、`AppMeta.version=0.9.16`；旧版首开公告更新为纠正说明（阿游100%标准体量整体放大20%），已读版本写回0.9.16，全新安装不弹；关于摘要与 `docs/release-notes-v0.9.16.md`（同步内置 `assets/release_notes/notes.md`）更新；三语 README 测试数保持721。`flutter analyze --no-pub --no-fatal-infos` 无问题；全量 `flutter test --no-pub` **721 passed / 1 skipped / 0 failed**；Web release 构建、设计校验与456项 fizz 对比度检查通过。完整说明见 [v0.9.16 发布说明](docs/release-notes-v0.9.16.md)。
+
+
 ## v0.9.15 — 阿游 120%、按需控件、手机紧凑密度与设置分组重构（2026-12-23）
 
 - **阿游默认 120%**：`defaultScale` 1.0→1.2，范围 0.85–1.25→**1.02–1.50**（八档 102/108/…/150%）；阿游外观存档升 v3，v1/v2 的 `floatScale` 等比×1.2、四舍五入/钳制迁移一次，v3 幂等；高亮迁移独立 `highlightStoreVersion=2` 保留 v2 显式开启值；最大浮标 96×111，底部安全净空 `assistantDockClearance` 121→139；预览盒 104×98→104×116 支持 150% 不裁切；导语/滑杆读数为 120%、102%–150% 三语同步。

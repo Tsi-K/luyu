@@ -26,13 +26,13 @@ void main() {
     expect(int.parse(match.group(2)!), greaterThan(0));
   });
 
-  test('v0.9.15 阿游 120%、按需控件、手机紧凑与设置分组重构版本的版本号为 0.9.15+51', () {
+  test('v0.9.16 阿游 100% 标准体量整体放大20%修正版的版本号为 0.9.16+52', () {
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(
-      RegExp(r'^version:\s*0\.9\.15\+51\s*$', multiLine: true).hasMatch(pubspec),
+      RegExp(r'^version:\s*0\.9\.16\+52\s*$', multiLine: true).hasMatch(pubspec),
       isTrue,
     );
-    expect(AppMeta.version, '0.9.15');
+    expect(AppMeta.version, '0.9.16');
     expect(pubspec, contains('name: lvyu'));
     expect(pubspec, isNot(contains('name: luyu')));
   });

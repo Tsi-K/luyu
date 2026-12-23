@@ -68,10 +68,14 @@ class AyouFloatBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    final double s = scale.clamp(
+    final double logicalScale = scale.clamp(
       AyouFloatStyleLimits.minScale,
       AyouFloatStyleLimits.maxScale,
     );
+    // 滑杆显示 100% 时，实际绘制使用放大后的标准体量，保持 85%–125% 的
+    // 原相对语义不变。
+    final double s =
+        logicalScale * AyouFloatStyleLimits.standardVisualScale;
     final Color accent = palette.color;
     final AyouCharacterState resolved = _resolveCharacter(context);
 
