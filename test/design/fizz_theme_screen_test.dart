@@ -38,7 +38,7 @@ Future<void> _pumpFizz(
     'lvyu.onboarded.v1': true,
     'lvyu.guide.home.v1.seen': true,
     'lvyu.guide.coachmark.v1.seen': true,
-    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.16',
+    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.17',
     'lvyu.settings.v1': jsonEncode(<String, Object>{
       'themeMode': mode,
       'themePreset': presetId,

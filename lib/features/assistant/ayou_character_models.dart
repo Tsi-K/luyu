@@ -8,6 +8,7 @@ enum AyouCharacterLook { islandGuide, batikPoet, kopiBuddy, forestScout }
 
 /// 阿游的八种动作/表情。实际应用里由控制器按导览、聊天、答题与时间状态
 /// 选择；单独的 [AyouCharacter] 组件也接受任意姿势做预览或测试。
+/// v0.9.17 起 `sleepy` 绘制为背朝上、脸枕在手臂上的趴睡。
 enum AyouCharacterPose {
   idle,
   greeting,
@@ -376,7 +377,7 @@ String ayouCharacterPoseLabel(
     case AyouCharacterPose.reminding:
       return _pick(language, '提醒', 'Reminding', 'Mengingatkan');
     case AyouCharacterPose.sleepy:
-      return _pick(language, '困倦', 'Sleepy', 'Mengantuk');
+      return _pick(language, '趴睡', 'Napping on tummy', 'Tidur meniarap');
   }
 }
 

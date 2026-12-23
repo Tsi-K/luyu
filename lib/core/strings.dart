@@ -2903,9 +2903,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Apa yang baharu',
   ],
   'about.whatsNew.subtitle': <String>[
-    'v0.9.16 · 阿游 100% 标准体量整体放大 20%，控件按需、手机更紧凑与设置分组重构',
-    'v0.9.16 · Ayou’s 100% standard size is 20% larger overall, plus right-sized controls, tighter phones and grouped settings',
-    'v0.9.16 · Saiz standard Ayou 100% 20% lebih besar, kawalan sesuai, telefon lebih padat dan tetapan berkumpulan',
+    'v0.9.17 · 阿游夜间改为趴睡：背朝上、脸枕叠臂、身体横向伏低，更符合真实休息姿势',
+    'v0.9.17 · Ayou now naps on the tummy at night: back visible, face resting on folded arms and body lying low like a real rest',
+    'v0.9.17 · Ayou kini tidur meniarap pada waktu malam: belakang kelihatan, muka di atas lengan berlipat dan badan rendah seperti berehat sebenar',
   ],
   'about.whatsNew.open': <String>[
     '查看本版完整更新说明',
@@ -2923,60 +2923,30 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Dari menara kembar Kuala Lumpur ke kuih Nyonya Pulau Pinang, dari bangunan merah Melaka ke Gunung Kinabalu — Lvyu menjadikan jalan, makanan dan layanan Malaysia sebagai ayat Cina yang berani anda ucapkan setiap hari.',
   ],
   'upgrade.title': <String>[
-    '欢迎升级到旅语 Lvyu v0.9.16',
-    'Welcome to Lvyu v0.9.16',
-    'Selamat datang ke Lvyu v0.9.16',
+    '欢迎升级到旅语 Lvyu v0.9.17',
+    'Welcome to Lvyu v0.9.17',
+    'Selamat datang ke Lvyu v0.9.17',
   ],
   'upgrade.lead': <String>[
-    '这一版统一阿游的尺度口径：100% 仍是标准档与默认值，滑杆仍是 85%–125%，但 100% 的实际视觉尺寸整体比旧版放大 20%；按需控件、手机紧凑密度和四组设置沿用上一版的设计。',
-    'This release unifies how Ayou’s size is expressed: 100% remains the standard default and the slider still runs from 85% to 125%, but the 100% figure is now 20% larger overall than before. Right-sized controls, tighter phone density and the four Settings groups stay from the previous release.',
-    'Keluaran ini menyelaraskan cara saiz Ayou dinyatakan: 100% kekal sebagai lalai standard dan slaid masih 85%–125%, tetapi saiz sebenar 100% kini 20% lebih besar keseluruhannya. Kawalan sesuai, kepadatan telefon dan empat kumpulan Tetapan dikekalkan daripada keluaran sebelumnya.',
+    '这一版把阿游夜间的困倦姿势从直立托腮改为趴睡：身体横向伏低，背朝上、脸枕在交叠的手臂里，双脚自然伸向另一侧；呼吸轻微起伏，Z 字在头侧上方飘。其余七种姿势、四套造型、触发条件与尺寸不变。',
+    'This release changes Ayou’s sleepy pose from standing with a hand under the cheek to a proper tummy nap: the body lies low and horizontally, back up, face resting on folded arms and feet stretched out to the other side. Breathing gently rises and falls while Zs drift above the head. The other seven poses, four looks and their triggers and sizes are unchanged.',
+    'Keluaran ini menukar pose mengantuk Ayou daripada berdiri dengan tangan di bawah dagu kepada tidur meniarap: badan rendah dan mendatar, belakang di atas, muka di atas lengan berlipat dan kaki terbentang ke sisi lain. Pernafasan naik turun perlahan sementara Z melayang di atas kepala. Tujuh pose lain, empat rupa serta pencetus dan saiznya tidak berubah.',
   ],
   'upgrade.cta': <String>['开始体验', 'Start exploring', 'Mula terokai'],
   'upgrade.viewNotes': <String>[
-    '查看 v0.9.16 完整更新说明',
-    'Read the full v0.9.16 release notes',
-    'Baca nota penuh v0.9.16',
+    '查看 v0.9.17 完整更新说明',
+    'Read the full v0.9.17 release notes',
+    'Baca nota penuh v0.9.17',
   ],
-  'upgrade.card.scale.title': <String>[
-    '阿游 100% 的标准体量整体放大 20%',
-    'Ayou’s 100% standard figure is 20% larger overall',
-    'Saiz standard 100% Ayou 20% lebih besar keseluruhannya',
+  'upgrade.card.nap.title': <String>[
+    '夜间姿势改为趴睡：背朝上，脸枕在手臂上',
+    'Sleepy pose becomes a tummy nap: back up, face resting on folded arms',
+    'Pose mengantuk menjadi tidur meniarap: belakang di atas, muka di atas lengan berlipat',
   ],
-  'upgrade.card.scale.body': <String>[
-    '滑块语义保持简单：100% 仍是标准档与默认值，范围仍是 85%–125%；只是 100% 的实际视觉比旧版放大 20%（等于上一版显示的 120%），85% 和 125% 的视觉也与上一版对应档位一致。旧 v0.9.15 把默认保存为 120% 的存档会除以 1.2 迁回 100%，v0.9.14 及更早的相对档位保留，不再二次缩放。',
-    'The slider stays simple: 100% is still the standard default and the range is still 85%–125%, but the actual 100% artwork is 20% larger overall than before — the same physical size as the previous release’s 120%. The 85% and 125% looks also match the previous corresponding levels. A v0.9.15 store that saved the default as 120% is divided by 1.2 to return to 100%; v0.9.14 and older relative levels are kept without double scaling.',
-    'Slaid kekal mudah: 100% masih lalai standard dan julat masih 85%–125%, tetapi saiz sebenar 100% ialah 20% lebih besar keseluruhannya berbanding dahulu — sama dengan 120% dalam keluaran terdahulu. Rupa 85% dan 125% juga sepadan dengan aras sebelumnya. Simpanan v0.9.15 yang menyimpan lalai sebagai 120% dibahagi 1.2 kembali kepada 100%; aras relatif v0.9.14 dan lebih lama dikekalkan tanpa penskalaan berganda.',
-  ],
-  'upgrade.card.controls.title': <String>[
-    '不是所有设置都下拉：少的平铺，多的才收起',
-    'Not every setting is a dropdown: few options sit inline, many collapse',
-    'Bukan semua tetapan guna menu lungsur: sedikit dipapar, banyak diringkaskan',
-  ],
-  'upgrade.card.controls.body': <String>[
-    '明暗 3 项、语言 3 项、字号 4 项、各语言字体 3 项、示范音语速 3 档改为紧凑自适应分段：一行放得下就平铺并一眼可见，窄屏、长英文马来文或大字放不下时自动换行，不截断不隐藏。8 套主题、每日目标、岗位与水平、模型列表仍保留下拉或卡片选择。',
-    'Theme mode (3), language (3), text size (4), fonts per language (3) and demo speech rate (3) use a compact adaptive segmented control: they sit inline and visible when they fit, and wrap automatically on narrow screens, long English/Malay text or large type without truncation. The eight themes, daily goal, role and level, and model lists keep dropdowns or cards.',
-    'Mod tema (3), bahasa (3), saiz teks (4), fon setiap bahasa (3) dan kadar pertuturan contoh (3) menggunakan kawalan bersegmen padat yang menyesuaikan diri: dipapar sebaris apabila muat dan membalut secara automatik pada skrin sempit, teks Inggeris/Melayu panjang atau saiz besar tanpa pemotongan. Lapan tema, sasaran harian, peranan dan tahap serta senarai model kekal sebagai menu lungsur atau kad.',
-  ],
-  'upgrade.card.density.title': <String>[
-    '手机端更紧凑：一样的字，不占那么大的框',
-    'A tighter phone UI: same words, less oversized chrome',
-    'UI telefon lebih padat: teks sama, bingkai tidak terlalu besar',
-  ],
-  'upgrade.card.density.body': <String>[
-    '针对 390、360、320 手机重新校准密度：正文略收小，页面左右 20→16，卡片内边距 20→14、圆角 20→16，主按钮高 52→46、左右 24→18；列表行、区块间距、指标数字、空态插画、对话框同时收紧，点击热区仍≥44px。桌面保持原来的舒展比例；首页、课程、闯关、进度、我的、生词与底部面板都更早显示真实内容。',
-    'Density is retuned for 390, 360 and 320 phones: body text is slightly smaller, page gutters 20→16, card padding 20→14 with radius 20→16, primary buttons 52→46 high with horizontal padding 24→18. List rows, section gaps, metric numerals, empty states and dialogs tighten too, while touch targets stay at least 44px. Desktop keeps its spacious scale; Home, Courses, Challenge, Progress, Me, words and bottom sheets all reach real content sooner.',
-    'Kepadatan dilaras semula untuk telefon 390, 360 dan 320: teks badan sedikit lebih kecil, jidar halaman 20→16, pedalaman kad 20→14 dengan jejari 20→16, butang utama 52→46 tinggi dengan pedalaman mendatar 24→18. Baris senarai, jarak seksyen, angka metrik, keadaan kosong dan dialog turut dirapatkan, manakala sasaran sentuh kekal sekurang-kurangnya 44px. Desktop mengekalkan skala lapang; Utama, Kursus, Cabaran, Kemajuan, Saya, perkataan dan helaian bawah mencapai kandungan sebenar lebih awal.',
-  ],
-  'upgrade.card.settings.title': <String>[
-    '设置更清爽：四个专属子页，顶栏只做高频直达',
-    'Cleaner Settings: four dedicated pages, with the top bar for quick actions',
-    'Tetapan lebih kemas: empat halaman khusus, bar atas untuk tindakan pantas',
-  ],
-  'upgrade.card.settings.body': <String>[
-    '设置首页不再堆满模型列表、浮窗滑杆和四套衣橱，而是一张卡四个紧凑分组：学习与外观、阿游、语音与模型、数据与关于，带当前摘要点击进入专属子页，返回路径清楚。我的顶栏保留高频直达：外观、语言、学习目标即点即改，更新显示进度，齿轮是唯一设置总入口；字号字体既可从外观面板进入，也可在我的页直接打开。',
-    'Settings no longer stacks model lists, window sliders and four wardrobes on one long page. One card offers four compact groups — Learning & appearance, Ayou, Voice & models, Data & about — each with a live summary and its own page with a clear back path. The Me top bar keeps high-frequency shortcuts: appearance, language and daily goal change in place, updates show progress, and the gear is the single Settings entry. Typography opens from either the appearance sheet or the Me page.',
-    'Tetapan tidak lagi menimbun senarai model, slaid tetingkap dan empat almari pada satu halaman panjang. Satu kad menawarkan empat kumpulan padat — Pembelajaran & rupa, Ayou, Suara & model, Data & tentang — masing-masing dengan ringkasan semasa dan halaman sendiri dengan laluan kembali yang jelas. Bar atas Saya mengekalkan pintasan kerap: penampilan, bahasa dan sasaran harian berubah serta-merta, kemas kini menunjukkan kemajuan, dan gear ialah satu-satunya pintu Tetapan. Tipografi boleh dibuka daripada helaian penampilan atau halaman Saya.',
+  'upgrade.card.nap.body': <String>[
+    '困倦（sleepy）不再直立托腮打盹，改为背朝上的趴卧：头朝右枕在交叠手臂边，双脚朝左，四套造型各自绘制后脑、发饰和服装背面；眼睛合上、呼吸轻伏，Z 字从头侧上方飘起。夜间 21:00–04:59 的普通待机、以及夜间手动点按阿游时的问候气泡会触发；有导览、聊天、答题反馈、已展开气泡或久学提醒时仍按原优先级切换。',
+    'The sleepy pose no longer stands with a hand under the cheek. Ayou now lies on the tummy: head to the right resting against folded arms, feet to the left, with the back of the head, hair accessories and clothing drawn separately for each of the four looks. Eyes closed, body rising and falling gently with breath, and Zs floating above the head. It triggers at night from 21:00 to 04:59 in ordinary idle time and from the manual greeting bubble; the existing priority still lets tours, chat, answer feedback, open bubbles and the 45-minute long-study reminder take over.',
+    'Pose mengantuk tidak lagi berdiri dengan tangan di bawah dagu. Ayou kini tidur meniarap: kepala di kanan bersandar pada lengan berlipat, kaki di kiri, dengan belakang kepala, hiasan rambut dan pakaian dilukis berasingan bagi setiap empat rupa. Mata tertutup, badan naik turun perlahan mengikut nafas, dan Z melayang di atas kepala. Ia dicetuskan pada waktu malam 21:00–04:59 ketika senggang biasa dan daripada gelembung sapaan yang ditekan secara manual; keutamaan sedia ada masih memberi laluan kepada lawatan, sembang, maklum balas jawapan, gelembung terbuka dan peringatan belajar 45 minit.',
   ],
   'update.bg.title': <String>[
     '更新下载',
