@@ -138,8 +138,8 @@ void main() {
         contains('unverifiedSpeech'));
   });
 
-  test('v0.9.17 的「关于 / 升级公告」内置本版中文单语说明，原字节同步无乱码', () {
-    final File zh = File('docs/release-notes-v0.9.17.md');
+  test('v0.9.16 的「关于 / 升级公告」内置本版中文单语说明，原字节同步无乱码', () {
+    final File zh = File('docs/release-notes-v0.9.16.md');
     final File bundled = File('assets/release_notes/notes.md');
     expect(zh.existsSync(), isTrue, reason: zh.path);
     expect(bundled.existsSync(), isTrue, reason: bundled.path);
@@ -147,14 +147,14 @@ void main() {
     expect(bundled.readAsBytesSync(), source, reason: '内置说明应按原字节同步，不经过有损转码');
     final String text = zh.readAsStringSync();
     expect(text.length, greaterThan(3500),
-        reason: 'v0.9.17 发布说明应完整覆盖趴睡外观、八种姿势触发条件与验证边界');
-    expect(text.startsWith('# 旅语 Lvyu v0.9.17'), isTrue);
-    expect(text, contains('0.9.17+53'));
-    expect(text, contains('趴睡'));
-    expect(text, contains('背朝上'));
-    expect(text, contains('21:00–04:59'));
-    expect(text, contains('45 分钟'));
-    expect(text, contains('0.571'));
+        reason: 'v0.9.16 发布说明应完整覆盖阿游100%标准体量整体放大20%、尺度语义与存档迁移');
+    expect(text.startsWith('# 旅语 Lvyu v0.9.16'), isTrue);
+    expect(text, contains('0.9.16+52'));
+    expect(text, contains('100%'));
+    expect(text, contains('20%'));
+    expect(text, contains('76.8×88.8'));
+    expect(text, contains('85%–125%'));
+    expect(text, contains('除以 1.2'));
     expect(text, contains('阿游'));
     expect(text.contains('\uFFFD'), isFalse, reason: '发布说明不能含替换字符造成的乱码');
     expect(File('docs/release-notes-v0.9.8.en.md').existsSync(), isFalse);

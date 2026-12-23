@@ -9,9 +9,6 @@ import 'ayou_character_models.dart';
 /// 人物由头、颈、躯干、双臂、双手、双腿和鞋履分层绘制，而不是给旧圆框
 /// 头像换色。四套造型共享同一骨架，却各有不同的发型、帽饰、服装纹样、
 /// 配色与鞋履；八种姿势改变四肢、头部倾角、眼睛与嘴形。
-///
-/// v0.9.17 起 `sleepy` 不再直立托腮，而是让整个人形横向伏在地面上：
-/// 双脚朝左、头枕在交叠的手臂上，身体随呼吸轻微起伏，闭眼趴睡。
 class AyouCharacterPainter extends CustomPainter {
   const AyouCharacterPainter({
     required this.look,
@@ -66,45 +63,22 @@ class AyouCharacterPainter extends CustomPainter {
     final double t = turn * math.pi * 2;
     final _Rig rig = _rigFor(t);
 
-    final bool prone = pose == AyouCharacterPose.sleepy;
-    if (prone) {
-      // 趴睡时人形横向铺开，地面投影随呼吸轻微伸缩。
-      final double breath = 0.5 + 0.5 * rig.wave.abs();
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: const Offset(60, 143.2),
-          width: 104 + breath * 1.4,
-          height: 9.4 - breath * 0.35,
-        ),
-        Paint()..color = _alpha(p.ink, 0.13),
-      );
-    } else {
-      // 人物只在地面投下一小片软影；没有圆形相框、底板或描边。
-      final double lift = math.max(0.0, -rig.bodyDy);
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: const Offset(60, 144.6),
-          width: 64 - lift * 1.5,
-          height: 8.6 - lift * 0.25,
-        ),
-        Paint()..color = _alpha(p.ink, 0.14 - lift * 0.01),
-      );
-    }
+    // 人物只在地面投下一小片软影；没有圆形相框、底板或描边。
+    final double lift = math.max(0.0, -rig.bodyDy);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: const Offset(60, 144.6),
+        width: 64 - lift * 1.5,
+        height: 8.6 - lift * 0.25,
+      ),
+      Paint()..color = _alpha(p.ink, 0.14 - lift * 0.01),
+    );
 
     canvas.save();
-    if (prone) {
-      // 把原直立骨架顺时针转 90° 后放到画布下方：头朝右、脚朝左。
-      // 横向总长约 110 个逻辑像素，仍在 120×150 画布内，脚底贴近地面。
-      canvas.translate(60, 110.0);
-      canvas.rotate(math.pi / 2);
-      canvas.scale(0.80);
-      canvas.translate(-60, -78);
-    } else {
-      canvas.translate(0, rig.bodyDy);
-      canvas.translate(60, 97);
-      canvas.rotate(rig.bodyRot);
-      canvas.translate(-60, -97);
-    }
+    canvas.translate(0, rig.bodyDy);
+    canvas.translate(60, 97);
+    canvas.rotate(rig.bodyRot);
+    canvas.translate(-60, -97);
     _paintLegs(canvas, p, rig);
     _paintNeck(canvas, p);
     _paintTorso(canvas, p, rig);
@@ -223,17 +197,14 @@ class AyouCharacterPainter extends CustomPainter {
         wristR = Offset(91.6 + 1.0 * wave, 39.6 + 1.0 * wave);
         rightHand = _HandStyle.point;
       case AyouCharacterPose.sleepy:
-        // 在旋转前仍是直立骨架坐标：两只手都朝头部抬起并交叠，
-        // 横放后就变成掌心垫在脸颊下、肘部贴着地面的趴睡姿势。
-        bodyDy = 0.35 * wave;
-        bodyRot = 0.012 * wave;
-        headRot = 0.32 + 0.025 * wave;
-        headDy = 1.6 + 0.45 * wave;
-        elbowL = Offset(34.8, 56.4 + 0.3 * wave);
-        wristL = Offset(41.2, 46.0 + 0.45 * wave);
-        elbowR = Offset(87.8, 61.0 - 0.25 * wave);
-        wristR = Offset(66.0, 56.2 + 0.4 * wave);
-        leftHand = _HandStyle.smallOpen;
+        bodyDy = 1.1 + 0.7 * wave;
+        bodyRot = 0.02 * wave;
+        headRot = 0.165 + 0.035 * wave;
+        headDy = 3.0 + 0.6 * wave;
+        elbowL = Offset(37.2, 85.0 + 0.5 * wave);
+        wristL = Offset(41.6, 101.6 + 0.5 * wave);
+        elbowR = const Offset(79.0, 82.0);
+        wristR = Offset(64.6, 55.2 + 0.6 * wave);
         rightHand = _HandStyle.smallOpen;
     }
 
@@ -472,10 +443,6 @@ class AyouCharacterPainter extends CustomPainter {
   }
 
   void _paintTorso(Canvas canvas, _LookPalette p, _Rig rig) {
-    if (pose == AyouCharacterPose.sleepy) {
-      _paintProneTorsoBack(canvas, p);
-      return;
-    }
     switch (look) {
       case AyouCharacterLook.islandGuide:
         _paintIslandTorso(canvas, p);
@@ -486,159 +453,6 @@ class AyouCharacterPainter extends CustomPainter {
       case AyouCharacterLook.forestScout:
         _paintForestTorso(canvas, p);
     }
-  }
-
-  /// 趴睡时从背后看到衣身：保留四套造型的主色与标志性配件，
-  /// 不画正面的开襟、胸章、围裙胸兜或拉链，避免横向人形仍像正面站立。
-  void _paintProneTorsoBack(Canvas canvas, _LookPalette p) {
-    final bool batik = look == AyouCharacterLook.batikPoet;
-    final Path torso = _torsoPath(
-      bottom: batik ? 110.2 : 100.4,
-      flare: batik ? 2.4 : 0.0,
-    );
-    _shape(canvas, torso, p.outfit, outline: p.ink, stroke: 1.75);
-    canvas.save();
-    canvas.clipPath(torso);
-    canvas.drawPath(
-      Path()
-        ..moveTo(72.4, 63)
-        ..cubicTo(75.6, 75, 72.4, 87, 71.2, 99)
-        ..lineTo(66.4, 99)
-        ..cubicTo(68.2, 87, 69.8, 76, 68.0, 65)
-        ..close(),
-      _fill(_alpha(p.outfitDark, 0.42)),
-    );
-    switch (look) {
-      case AyouCharacterLook.islandGuide:
-        // 从背后看到的珊瑚领巾带；马甲后片只有暗缝与一枚小铜扣。
-        final Path band = Path()
-          ..moveTo(47.6, 62.0)
-          ..quadraticBezierTo(60, 69.4, 72.4, 62.0)
-          ..lineTo(71.0, 66.1)
-          ..quadraticBezierTo(60, 73.2, 49.0, 66.1)
-          ..close();
-        _shape(canvas, band, p.accent, outline: p.ink, stroke: 1.4);
-        canvas.drawLine(
-          const Offset(60, 69.0),
-          const Offset(60, 94.6),
-          _stroke(_alpha(p.outfitDark, 0.76), 1.4),
-        );
-        canvas.drawPath(
-          Path()
-            ..moveTo(45.6, 89.6)
-            ..quadraticBezierTo(60, 92.0, 74.4, 89.6),
-          _stroke(_alpha(p.accent2, 0.85), 1.6),
-        );
-        _circle(canvas, const Offset(60, 92.7), 1.9, p.accent2,
-            outline: p.ink, stroke: 1.0);
-      case AyouCharacterLook.batikPoet:
-        // 蜡染纹样在后背继续对称铺开，腰间保留金线束带。
-        for (final List<double> pos in <List<double>>[
-          <double>[51.0, 73.4, 0.86],
-          <double>[68.8, 73.4, 0.86],
-          <double>[52.2, 83.0, 0.8],
-          <double>[67.6, 83.0, 0.8],
-          <double>[55.0, 101.0, 0.76],
-          <double>[65.0, 101.0, 0.76],
-        ]) {
-          final double x = pos[0];
-          final double y = pos[1];
-          final double scale = pos[2];
-          canvas.drawCircle(
-              Offset(x, y), 0.95 * scale, _fill(_alpha(p.accent, 0.95)));
-          for (final double angle in <double>[0, 1.5708, 3.1416, 4.7124]) {
-            canvas.drawOval(
-              Rect.fromCenter(
-                center: Offset(
-                  x + math.cos(angle) * 2.4 * scale,
-                  y + math.sin(angle) * 2.4 * scale,
-                ),
-                width: 3.0 * scale,
-                height: 1.55 * scale,
-              ),
-              _fill(_alpha(p.accent, 0.78)),
-            );
-          }
-        }
-        final Path sash = Path()
-          ..moveTo(44.0, 87.6)
-          ..quadraticBezierTo(60, 91.0, 77.4, 88.0)
-          ..lineTo(79.0, 95.0)
-          ..quadraticBezierTo(60, 99.2, 40.8, 95.2)
-          ..close();
-        _shape(canvas, sash, p.accent, outline: p.ink, stroke: 1.4);
-        for (double x = 43; x < 80; x += 5.2) {
-          canvas.drawLine(
-            Offset(x, 98.4),
-            Offset(x + 6.0, 87.0),
-            _stroke(_alpha(p.accent2, 0.65), 1.45),
-          );
-        }
-      case AyouCharacterLook.kopiBuddy:
-        // 焦糖围裙的交叉背带、后腰系带和小蝴蝶结。
-        for (final List<Offset> strap in <List<Offset>>[
-          <Offset>[const Offset(50.2, 63.0), const Offset(70.0, 86.2)],
-          <Offset>[const Offset(69.8, 63.0), const Offset(50.0, 86.2)],
-        ]) {
-          canvas.drawLine(strap[0], strap[1], _stroke(p.ink, 5.0));
-          canvas.drawLine(strap[0], strap[1], _stroke(p.accent, 2.9));
-        }
-        canvas.drawPath(
-          Path()
-            ..moveTo(44.8, 86.6)
-            ..quadraticBezierTo(60, 89.2, 75.2, 86.6),
-          _stroke(p.accentDark, 2.0),
-        );
-        _circle(canvas, const Offset(60, 88.0), 3.3, p.accent,
-            outline: p.ink, stroke: 1.15);
-        for (final bool left in <bool>[true, false]) {
-          final Path bow = Path()
-            ..moveTo(60, 88.0)
-            ..quadraticBezierTo(left ? 52.0 : 68.0, 81.0,
-                left ? 50.8 : 69.2, 88.8)
-            ..quadraticBezierTo(left ? 53.0 : 67.0, 95.0, 60, 88.0)
-            ..close();
-          _shape(canvas, bow, p.accentLight, outline: p.ink, stroke: 1.05);
-        }
-        // 衬衫后领的小折线。
-        canvas.drawPath(
-          Path()
-            ..moveTo(52.0, 65.0)
-            ..quadraticBezierTo(60, 67.0, 68.0, 65.0),
-          _stroke(_alpha(p.accentDark, 0.7), 1.2),
-        );
-      case AyouCharacterLook.forestScout:
-        // 放下的兜帽在后背隆起；斜挎带从右肩走向左腰。
-        final Path hood = Path()
-          ..moveTo(46.0, 61.4)
-          ..cubicTo(48.0, 65.0, 53.0, 68.0, 60.0, 68.4)
-          ..cubicTo(67.0, 68.0, 72.0, 65.0, 74.0, 61.4)
-          ..cubicTo(76.4, 71.0, 71.2, 84.0, 60.0, 86.6)
-          ..cubicTo(48.8, 84.0, 43.6, 71.0, 46.0, 61.4)
-          ..close();
-        _shape(canvas, hood, p.outfitDark, outline: p.ink, stroke: 1.55);
-        canvas.drawPath(
-          Path()
-            ..moveTo(49.6, 68.0)
-            ..quadraticBezierTo(52.6, 78.0, 60.0, 80.2)
-            ..quadraticBezierTo(67.4, 78.0, 70.4, 68.0),
-          _stroke(_alpha(p.outfit, 0.8), 1.25),
-        );
-        final Path strap = Path()
-          ..moveTo(72.0, 63.0)
-          ..cubicTo(67.4, 73.0, 55.2, 82.0, 47.0, 93.4);
-        canvas.drawPath(strap, _stroke(p.ink, 5.0));
-        canvas.drawPath(strap, _stroke(p.bag, 3.0));
-        canvas.drawPath(strap, _stroke(_alpha(p.cream, 0.3), 0.75));
-        canvas.drawPath(
-          Path()
-            ..moveTo(51.2, 64.4)
-            ..quadraticBezierTo(60, 67.6, 68.8, 64.4),
-          _stroke(p.accent, 2.6),
-        );
-    }
-    canvas.restore();
-    canvas.drawPath(torso, _stroke(p.ink, 1.75));
   }
 
   void _paintIslandTorso(Canvas canvas, _LookPalette p) {
@@ -1084,10 +898,6 @@ class AyouCharacterPainter extends CustomPainter {
   // 头部、表情与帽饰
   // ---------------------------------------------------------------------------
   void _paintHead(Canvas canvas, _LookPalette p, _Rig rig, double t) {
-    if (pose == AyouCharacterPose.sleepy) {
-      _paintProneHeadBack(canvas, p, rig, t);
-      return;
-    }
     canvas.save();
     canvas.translate(0, rig.headDy);
     canvas.translate(60, 61.5);
@@ -1122,60 +932,6 @@ class AyouCharacterPainter extends CustomPainter {
     _paintMouth(canvas, p, rig);
     _paintHairFront(canvas, p);
     _paintHeadAccessory(canvas, p, rig, t);
-    canvas.restore();
-  }
-
-  /// 趴睡时露出后脑勺与发饰，把脸埋在交叠的手臂里；不画五官与正面发片。
-  void _paintProneHeadBack(
-    Canvas canvas,
-    _LookPalette p,
-    _Rig rig,
-    double t,
-  ) {
-    canvas.save();
-    canvas.translate(0, rig.headDy);
-    canvas.translate(60, 61.5);
-    canvas.rotate(rig.headRot);
-    canvas.translate(-60, -61.5);
-
-    // 整个后脑由发色覆盖；各造型的刘海、发髻、卷发和配饰仍按原实现叠上。
-    final Path skull = Path()
-      ..moveTo(60, 19.4)
-      ..cubicTo(73.8, 19.4, 83.2, 28.2, 82.8, 41.4)
-      ..cubicTo(82.4, 54.0, 73.2, 63.2, 60, 63.2)
-      ..cubicTo(46.8, 63.2, 37.6, 54.0, 37.2, 41.4)
-      ..cubicTo(36.8, 28.2, 46.2, 19.4, 60, 19.4)
-      ..close();
-    _shape(canvas, skull, p.hair, outline: p.ink, stroke: 1.7);
-    _paintHairBack(canvas, p);
-    canvas.drawArc(
-      Rect.fromCenter(
-        center: const Offset(52.0, 36.6),
-        width: 27.0,
-        height: 19.0,
-      ),
-      3.35,
-      1.25,
-      false,
-      _stroke(_alpha(p.hairLight, 0.5), 1.35),
-    );
-    // 后脑看不到镜片，只保留眼镜的镜腿；其余三套帽饰与发带照常可见。
-    if (look == AyouCharacterLook.batikPoet) {
-      canvas.drawPath(
-        Path()
-          ..moveTo(41.2, 39.6)
-          ..lineTo(35.8, 37.4),
-        _stroke(p.ink, 2.15),
-      );
-      canvas.drawPath(
-        Path()
-          ..moveTo(78.8, 39.6)
-          ..lineTo(84.2, 37.4),
-        _stroke(p.ink, 2.15),
-      );
-    } else {
-      _paintHeadAccessory(canvas, p, rig, t);
-    }
     canvas.restore();
   }
 
@@ -2340,13 +2096,13 @@ class AyouCharacterPainter extends CustomPainter {
           _stroke(_alpha(p.accent2, 0.85), 2.0),
         );
       case AyouCharacterPose.sleepy:
-        // 身体伏低后，三个逐渐变大的 Z 在头侧上方轻飘，不把轮廓拉回直立。
+        // 三个逐渐变大的 Z，轻轻向右上飘。
         final double drift = rig.wave * 1.2;
-        _letterZ(canvas, 84.0 + drift * 0.4, 81.0 - drift * 0.25, 4.0,
+        _letterZ(canvas, 87.4 + drift * 0.4, 35.2 - drift * 0.3, 4.0,
             _alpha(p.outfit, 0.86), 1.9);
-        _letterZ(canvas, 92.0 + drift * 0.55, 73.0 - drift * 0.4, 5.2,
+        _letterZ(canvas, 94.2 + drift * 0.6, 25.2 - drift * 0.5, 5.2,
             _alpha(p.outfit, 0.72), 2.1);
-        _letterZ(canvas, 101.0 + drift * 0.7, 64.0 - drift * 0.55, 6.2,
+        _letterZ(canvas, 102.6 + drift * 0.8, 13.6 - drift * 0.7, 6.2,
             _alpha(p.outfit, 0.6), 2.2);
       case AyouCharacterPose.idle:
         break;

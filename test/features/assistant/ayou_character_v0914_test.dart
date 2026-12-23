@@ -1,8 +1,4 @@
-import 'dart:ui' as ui;
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lvyu/core/app_language.dart';
 import 'package:lvyu/core/app_scope.dart';
@@ -616,73 +612,6 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 240));
       expect(phases().every((double p) => p.abs() < 0.0001), isTrue);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('v0.9.17 困倦改为趴着睡：静止轮廓横向铺开，不再直立打盹', (
-      WidgetTester tester,
-    ) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(360, 400);
-      addTearDown(tester.view.reset);
-      final AyouCharacterState sleepy = ayouDefaultCharacterState(
-        lookId: 'island',
-        now: DateTime(2026, 12, 23, 14, 0),
-      ).copyWith(pose: AyouCharacterPose.sleepy);
-      await tester.pumpWidget(
-        _characterHost(
-          AyouCharacter(
-            state: sleepy,
-            size: 240,
-            animate: false,
-            showTimeCharm: false,
-          ),
-        ),
-      );
-      await tester.pump();
-      final Finder boundaryFinder = find.descendant(
-        of: find.byType(AyouCharacter),
-        matching: find.byType(RepaintBoundary),
-      );
-      expect(boundaryFinder, findsWidgets);
-      final RenderRepaintBoundary boundary =
-          tester.renderObject<RenderRepaintBoundary>(boundaryFinder.first);
-      late ui.Image image;
-      late ByteData raw;
-      await tester.runAsync(() async {
-        image = await boundary.toImage(pixelRatio: 1);
-        final ByteData? data =
-            await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-        expect(data, isNotNull);
-        raw = data!;
-      });
-      final Uint8List bytes = raw.buffer.asUint8List();
-      int minX = image.width;
-      int maxX = -1;
-      int minY = image.height;
-      int maxY = -1;
-      int opaque = 0;
-      for (int y = 0; y < image.height; y += 1) {
-        for (int x = 0; x < image.width; x += 1) {
-          final int alpha = bytes[(y * image.width + x) * 4 + 3];
-          if (alpha > 24) {
-            opaque += 1;
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-          }
-        }
-      }
-      image.dispose();
-      expect(opaque, greaterThan(1000), reason: '角色应真实绘制出像素');
-      final int width = maxX - minX + 1;
-      final int height = maxY - minY + 1;
-      expect(
-        width / height,
-        greaterThan(1.15),
-        reason: '趴睡应以横向轮廓伏在地面上（测得 $width×$height），不能继续近直立的打盹轮廓',
-      );
       expect(tester.takeException(), isNull);
     });
 

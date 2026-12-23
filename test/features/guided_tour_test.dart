@@ -31,7 +31,7 @@ void _seed([Map<String, Object> extra = const <String, Object>{}]) {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _accountJson,
     'lvyu.onboarded.v1': true,
-    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.17',
+    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.16',
     ...extra,
   });
 }
@@ -735,7 +735,7 @@ Future<void> _walkTourAndExpectAligned(
     expect(cardRect.bottom, lessThanOrEqualTo(viewportRect.bottom + tolerance),
         reason: '$step 卡片底部越界：$cardRect');
     if (i == 7) {
-      // 第 8 站「我的：头像与学习档案」是本次体验中的焦点，必须完整可见。
+      // 第 8 站「我的：头像与学习档案」是本次用户反馈的焦点，必须完整可见。
       expect(find.text('我的：头像与学习档案'), findsOneWidget, reason: step);
       expect(raw.height, greaterThan(40), reason: '$step 身份卡高度应可辨认');
     }
