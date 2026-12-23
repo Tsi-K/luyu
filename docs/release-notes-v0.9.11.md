@@ -64,5 +64,5 @@
 - 版本 `0.9.11+47`，Android `versionCode 47`；`applicationId = my.lvyu.lvyu`、课程/音频/图片/学习记录 schema 不变；更新公告已读版本改为 `0.9.11`，旧版用户首开后只提示一次，全新安装不弹。
 - 发布附件仍只有四个版本化主文件：`lvyu-android-0.9.11.apk`、`lvyu-web-0.9.11.zip`、`lvyu-windows-0.9.11.zip`、`lvyu-windows-setup-0.9.11.exe`。
 - 本地验证：`flutter analyze --no-pub --no-fatal-infos` **无问题**；`flutter test --no-pub` **640 passed / 1 skipped / 0 failed**（跳过项为需显式开启的在线模型 live 测试；新增 18 个用例）；`python design/tools/validate_design.py` 通过；`python design/tools/validate_fizz_tokens.py` **456 项全部通过**；`flutter build web --release --no-pub` 成功，并在 Chromium Web 构建上实测新主题、导览、浮窗与升级公告。
-- 当前版本真实截图在 `docs/screenshots/v0911-*.png` 与索引 `docs/screenshots/README.md`；历史 v0.9.9 / v0.9.10 截图与过程演示稿已按要求清理，不再随仓库分发。
+- 当前版本真实截图在 `docs/screenshots/v0911-*.png` 与索引 `docs/screenshots/README.md`；历史 v0.9.9 / v0.9.10 截图与过程演示稿已清理，不再随仓库分发。
 - **验证边界**：Android 360/390/412/414 视口适配由 Flutter 组件测试覆盖，拖拽／关闭继续下载由状态机与组件测试覆盖；本机未接实体 Android 设备，原生 APK／Windows 安装包由 tag CI 构建校验。

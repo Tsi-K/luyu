@@ -2928,9 +2928,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Selamat datang ke Lvyu v0.9.16',
   ],
   'upgrade.lead': <String>[
-    '这一版纠正阿游的尺度表达：100% 仍是标准档与默认值，滑杆仍是 85%–125%，但 100% 的实际视觉尺寸整体比旧版放大 20%；按需控件、手机紧凑密度和四组设置沿用上一版的设计。',
-    'This release corrects how Ayou’s size is expressed: 100% remains the standard default and the slider still runs from 85% to 125%, but the 100% figure is now 20% larger overall than before. Right-sized controls, tighter phone density and the four Settings groups stay from the previous release.',
-    'Keluaran ini membetulkan cara saiz Ayou dinyatakan: 100% kekal sebagai lalai standard dan slaid masih 85%–125%, tetapi saiz sebenar 100% kini 20% lebih besar keseluruhannya. Kawalan sesuai, kepadatan telefon dan empat kumpulan Tetapan dikekalkan daripada keluaran sebelumnya.',
+    '这一版统一阿游的尺度口径：100% 仍是标准档与默认值，滑杆仍是 85%–125%，但 100% 的实际视觉尺寸整体比旧版放大 20%；按需控件、手机紧凑密度和四组设置沿用上一版的设计。',
+    'This release unifies how Ayou’s size is expressed: 100% remains the standard default and the slider still runs from 85% to 125%, but the 100% figure is now 20% larger overall than before. Right-sized controls, tighter phone density and the four Settings groups stay from the previous release.',
+    'Keluaran ini menyelaraskan cara saiz Ayou dinyatakan: 100% kekal sebagai lalai standard dan slaid masih 85%–125%, tetapi saiz sebenar 100% kini 20% lebih besar keseluruhannya. Kawalan sesuai, kepadatan telefon dan empat kumpulan Tetapan dikekalkan daripada keluaran sebelumnya.',
   ],
   'upgrade.cta': <String>['开始体验', 'Start exploring', 'Mula terokai'],
   'upgrade.viewNotes': <String>[

@@ -1,11 +1,11 @@
 # 更新日志
 
-## v0.9.16 — 纠正阿游尺度：100% 标准体量整体放大 20%（2026-12-23）
+## v0.9.16 — 统一阿游尺度口径：100% 标准体量整体放大 20%（2026-12-23）
 
-- **纠正误读**：v0.9.15 把默认 `floatScale` 改为1.2、范围1.02–1.50；用户澄清“默认120%”指把阿游整体标准体量做大20%，不是改变百分比语义。本版恢复 `defaultScale=1.0`、`minScale=0.85`、`maxScale=1.25`，显示默认 **100%**、范围 **85%–125%**；新增 `standardVisualScale=1.2`，把100%的实际基准浮标从旧版64×74整体放大为 **76.8×88.8**（等于v0.9.15显示的120%物理尺寸）。`AyouFloatBadge` 对人物、柔光、名称牌、内边距、字号与阴影统一乘基准；`AyouGlobalAssistant` `_dockWidth/Height` 基于 `AyouFloatStyleLimits.baseWidth/baseHeight`，静音角标与未读圆点按 `visualScale` 放大。85%→65.28×75.48（旧显示102%）、125%→96×111（旧显示150%）；`assistantDockClearance=139` 与预览盒104×116仍满足最大档；实测默认真实尺寸与v0.9.15相同，但滑杆显示100%。
+- **尺度口径**：v0.9.15 使用 `floatScale` 默认1.2、范围1.02–1.50 的刻度；v0.9.16 采用 `defaultScale=1.0`、`minScale=0.85`、`maxScale=1.25`，显示默认 **100%**、范围 **85%–125%**；新增 `standardVisualScale=1.2`，把100%的实际基准浮标从旧版64×74整体放大为 **76.8×88.8**（等于v0.9.15显示的120%物理尺寸）。`AyouFloatBadge` 对人物、柔光、名称牌、内边距、字号与阴影统一乘基准；`AyouGlobalAssistant` `_dockWidth/Height` 基于 `AyouFloatStyleLimits.baseWidth/baseHeight`，静音角标与未读圆点按 `visualScale` 放大。85%→65.28×75.48（旧显示102%）、125%→96×111（旧显示150%）；`assistantDockClearance=139` 与预览盒104×116仍满足最大档；实测默认真实尺寸与v0.9.15相同，但滑杆显示100%。
 - **存档 v4**：v1/v2（v0.9.14及更早）`floatScale` 本来就是相对旧标准档的数值，原样保留并钳到0.85–1.25；v3（v0.9.15）曾把默认写成1.2、范围1.02–1.50，迁移时**除以1.2**再归一：1.2→1.0、1.02→0.85、1.5→1.25，其他档位等比；v4直接读取不重复缩放。高亮继续独立 `highlightStoreVersion=2`，不覆盖显式开启；损坏/未知值回退默认。默认视觉与v0.9.15一致，只是读数从120%回到正确的100%。
 - **文案/测试**：`ayou_appearance_panel.dart` 三语导语改为“默认100%透明底全身角色；100%标准体量已整体比旧版放大20%，可调范围85%–125%”；`ayou_float_appearance_test.dart` 更新默认/范围/迁移矩阵与面板读数（默认100%、改动115%、恢复100%）；`ayou_dock_layout_test.dart` 校验默认76.8×88.8、125%为96×111且不压底栏；`ayou_global_assistant_test.dart` 校验 `badge.scale=1.0` 而真实 dock 尺寸76.8×88.8、125%等同旧150%的物理尺寸；`ayou_character_v0914_test.dart`、`settings_ia_test.dart` 摘要“浮窗100%”同步。v0.9.15的控件分工、手机紧凑密度、四分组设置IA、顶栏分工、头像裁切、生词学习与下载回退全部保留。
-- **版本与发布**：`0.9.16+52`、`AppMeta.version=0.9.16`；旧版首开公告更新为纠正说明（阿游100%标准体量整体放大20%），已读版本写回0.9.16，全新安装不弹；关于摘要与 `docs/release-notes-v0.9.16.md`（同步内置 `assets/release_notes/notes.md`）更新；三语 README 测试数保持721。`flutter analyze --no-pub --no-fatal-infos` 无问题；全量 `flutter test --no-pub` **721 passed / 1 skipped / 0 failed**；Web release 构建、设计校验与456项 fizz 对比度检查通过。完整说明见 [v0.9.16 发布说明](docs/release-notes-v0.9.16.md)。
+- **版本与发布**：`0.9.16+52`、`AppMeta.version=0.9.16`；旧版首开公告更新为 v0.9.16 说明（阿游100%标准体量整体放大20%），已读版本写回0.9.16，全新安装不弹；关于摘要与 `docs/release-notes-v0.9.16.md`（同步内置 `assets/release_notes/notes.md`）更新；三语 README 测试数保持721。`flutter analyze --no-pub --no-fatal-infos` 无问题；全量 `flutter test --no-pub` **721 passed / 1 skipped / 0 failed**；Web release 构建、设计校验与456项 fizz 对比度检查通过。完整说明见 [v0.9.16 发布说明](docs/release-notes-v0.9.16.md)。
 
 
 ## v0.9.15 — 阿游 120%、按需控件、手机紧凑密度与设置分组重构（2026-12-23）
@@ -23,7 +23,7 @@
 - **头像裁切**：本机照片先校验／EXIF 摆正／长边限 1600，再进入 `showAvatarCropDialog`：`InteractiveViewer` 拖拽平移、双指／触控板缩放、放大缩小按钮与 1×–4× 滑杆、重置／取消；方形工作区叠圆形取景框、压暗遮罩与实时 56px 小圆预览。仅确认时从变换反算归一化方框，用既有 `image` 包裁出 256×256 质量 82 JPEG 写入 `customAvatar`；取消保持原头像字节。八个预设、换一张、移除自定义保留；个人页与学习档案共用。新增 `profile_avatar_cropper.dart`、`avatar_crop_test.dart` 与 8 个三语 key。
 - **生词本状态机与从零学词**：`LearningController` 新增 `VocabStatus`、`learningVocabIds`／`dueVocabIds`／`studyVocabIds`；`reviewVocab` 不再自动收录未收藏词，未收藏的「认识了」只翻到下一张，只有显式 `saveVocab`／`toggleSaved`／收藏面板才进入生词本；学习中认识按 1／2／4 天复习，连续认识达第 4 级转已掌握并退出待学（仍可回看），不认识退回第 0 级当天重学；取消收藏清空进度；旧存档去掉孤立进度、已掌握清排期；今日无到期不拿全量词库兜底。首页新增 `VocabStudyEntryCard`（`home.vocabStudy`），我的生词本新增 `profile.vocabStudy`，生词页重写 library／review／study 三模式与 `studyBanner`／`studyStart`；空库先引导收词，收完自动组队；一轮有进度、翻面释义例句、收藏标记、`FollowReadBar` 发音跟读、还不熟／认识了自评、结束统计、再学一轮。27 个生词三语键并入 `strings.dart`；新增 `vocab_state_machine_test.dart` 6 条与 `vocab_flow_test.dart` 11 条。
 - **阿游人形角色与衣橱**：移除运行态圆框，新增 `AyouCharacter`（`CustomPainter` 120×150 矢量全身人形）、`AyouCharacterPainter`、`ayou_character_models.dart`、`ayou_character_state.dart`、`ayou_character_wardrobe.dart`（`AyouWardrobePanel`）；八种动作表情 idle／greeting／explaining／happy／listening／thinking／reminding／sleepy；按导览／聊天／答题／气泡／题目／连续学习 45 分钟／夜间等切换；五个时段（早／午／午后／傍／夜）加久学提醒，配挂饰、气泡、欢迎区时间便笺、读屏提示与 `characterReminderProvider` 外部文案注入；四套持久化造型 `island`／`batik`／`kopi`／`forest` 写入既有 `lvyu.assistant.v1.floatLook`。全局浮标、气泡、对话头图／欢迎区／消息头像／输入等待与闯关伴学卡头图均用人形；设置页新增「阿游的衣橱」并更新外观说明为透明底全身与身后柔光。旧 `AyouMascot` 仅作 `state.character==null` 兼容回退。新增 `ayou_character_v0914_test.dart` 18 条与 `assets/images/ayou_v0914/` 四张 painter 预览。
-- **更新下载回退**：按用户要求将 `MainActivity.kt`、`app_update_controller.dart`、`background_update_manager.dart`、`update_checker.dart` 恢复 v0.9.11：移除 `getHttpProxy`／`httpProxy()`、系统代理读取与 `findProxy`；移除显式逐跳重定向／强制头重写／HTTPS 与版本精确 APK 匹配；默认回到原始 `http.Client()`、默认重定向、首个 `.apk` 选择。删除 `update_download_request.dart`、`update_http_client.dart`、`update_download_request_test.dart`；`update_availability.dart`、顶栏进度环／暂停／恢复浮窗／弹窗等 UI 改进全部保留。4 个更新测试恢复 v0.9.11 基线，相关 95 条通过。
+- **更新下载回退**：v0.9.14 将 `MainActivity.kt`、`app_update_controller.dart`、`background_update_manager.dart`、`update_checker.dart` 恢复 v0.9.11：移除 `getHttpProxy`／`httpProxy()`、系统代理读取与 `findProxy`；移除显式逐跳重定向／强制头重写／HTTPS 与版本精确 APK 匹配；默认回到原始 `http.Client()`、默认重定向、首个 `.apk` 选择。删除 `update_download_request.dart`、`update_http_client.dart`、`update_download_request_test.dart`；`update_availability.dart`、顶栏进度环／暂停／恢复浮窗／弹窗等 UI 改进全部保留。4 个更新测试恢复 v0.9.11 基线，相关 95 条通过。
 - **手机顶栏动态让位与下拉选择器**：`AppTopBar.actionsBuilder(context,maxActionsWidth)` 用 `TextPainter` 按当前字体／字号／系统文字放大实际测量姓名并给出剩余宽度；`ProfileQuickBar` 取消 full／compact／overflow 宽度预设，只按可用宽度决定显示 4 枚／2 枚＋更多／1 枚＋更多／更多＋齿轮；390、360 标准字号短名全显示，320 显示外观＋语言＋更多＋齿轮，长名或大字才继续收起，姓名不省略不重叠。新增统一 `AppSelect<T>`（`app_select.dart`），明暗模式、主题配色、语言、每日目标、字号、字体、示范音语速、学习档案岗位与水平全部改为收起只显示当前值的下拉菜单，保留键盘／读屏／减弱动效与即时生效；保留头像预设网格与阿游调色板。新增 `theme_mode_picker.dart`、`language_select.dart`、`daily_goal_select.dart`、`speech_rate_select.dart` 与 `app_select_test.dart`、`profile_top_bar_adaptive_test.dart`；设置页英文长文案按钮溢出顺手修正。旧测试适配下拉交互。
 - **版本、公告与文档**：`0.9.14+50`、`AppMeta.version=0.9.14`；三语公告改为五项（头像裁切、生词从头学、阿游新形象、更新下载回退、自适应顶栏与下拉选择），关于摘要更新；`docs/release-notes-v0.9.14.md` 同步 `assets/release_notes/notes.md`；三语 README 测试数更新为最终全量结果；当前真实截图更新为 `docs/screenshots/v0914-*`，旧 v0.9.13 截图移除。完整说明见 [v0.9.14 发布说明](docs/release-notes-v0.9.14.md)。
 
@@ -219,14 +219,14 @@
 - **常用表达「同类表达」不再嵌套页面**：`Routes.openExpression` 新增 `replace` 参数，表达详情中的同类表达点击改用 `pushReplacement` 替换当前详情页；其他从首页 / 板块 / 岗位短句进入的入口仍正常 `push`。连续点同类表达只保留一层详情，返回一次直接回到进入详情前的页面；详情切换仍会记录已学内容并刷新当前表达。新增 `detail_related_navigation_test.dart` 连续点三句后验证一次返回即回入口页。
 - **滚动不再中断录音**：根因是表达详情与口语练习页都使用 `AppScrollView` 的 `ListView`，录音条滚出缓存区后会被销毁，`dispose()` 按“离开页面”的兜底逻辑停掉录音 / 取消识别，识别文字与结果也随之丢失。`FollowReadBar` 与 `PracticeRecorder` 现混入 `AutomaticKeepAliveClientMixin`，在启动录音、录音中、识别中、评分中或已产生录音 / 识别 / 结果时 `wantKeepAlive=true`，并在 `build` 调用 `super.build(context)`；滚到长列表底部不再停麦，滚回后仍可停止并看到结果。真正离开页面时继续由 `dispose()` 安全收麦。新增两条长列表滚动回归测试（跟读 + 口语练习）。
 - **版本与验证**：版本升至 `0.8.5+29`（`AppMeta.version = 0.8.5`）；`flutter analyze --no-fatal-infos` 无问题；`flutter test --no-pub` **463 passed / 1 skipped / 0 failed**；已完成 `flutter build web --release`；`LVYU_AI_LIVE=1 flutter test --no-pub test/ai/ayou_live_native_test.dart` 在真实缓存 MNN-Pocket 0.3B 上通过并输出上述拒绝 / 回退证据。跳过的是默认不运行的 live 用例。Windows 与 Android 产物由发布 CI 构建；本机没有 Android SDK / Visual Studio C++ 工具链，真机与安装版内聊天的最终冒烟仍以 CI 产物和实际设备为准。
-- **文档**：更新 [端侧 AI 说明](docs/AI.md)（0.8.5 修正与 live 证据）、README，新增 [v0.8.5 发布说明](docs/release-notes-v0.8.5.md)。未改模型权重、模型目录、下载源或 llama.cpp 推理运行时；未实现 0.8.4 答复中讨论的语音替换方案。
+- **文档**：更新 [端侧 AI 说明](docs/AI.md)（0.8.5 修正与 live 证据）、README，新增 [v0.8.5 发布说明](docs/release-notes-v0.8.5.md)。未改模型权重、模型目录、下载源或 llama.cpp 推理运行时；语音替换方案仅作调研，未改变现有语音实现。
 
 ## v0.8.4 — 字号小号、双模型切换与阿游互动玩法（2026-12-19）
 
 - **正文字号新增「小号」**：`AppTextScales` 增加 `small = 0.9`，四档改为小号 / 标准 / 大 / 特大（0.9 / 1.0 / 1.12 / 1.25），默认仍为标准；设置页与「我的 → 字号与字体」共用同一个选择器，三语标签为「小号 / Small / Kecil」，点选即时作用于全应用并持久化。既有用户已存的字号值原样保留。
 - **设置页可切换两种端侧模型**：新增「设置 → 阿游的 AI 模型」面板与 `AyouModelSettingsPanel`，列出 MNN-Pocket 0.3B（约 191.9 MB）与 Qwen2.5 0.5B（约 491 MB）的名称、说明、大小 / 量化 / 推荐 / 已下载 / 当前使用状态；支持下载并使用、切换已下载模型、切换时按需下载、加载与下载进度、失败原因、重试加载与暂忙提示。模型权重仍不随包分发，首次使用某个模型时才联网下载；切换只改变当前选择，不会在后台偷偷下载。选择写入本机 `lvyu.ai_model.v1`，重启后恢复，切换已下载模型不会重复下载；不支持的平台 / ABI 会明确提示并继续使用规则提示。为支持该面板，`AyouAiService` 端口新增 `modelChoices`、`selectedModelChoice`、`isModelInstalled()`、`switchModel()`，规则 / Fake 默认不可切换。
 - **阿游新增四种互动玩法**：聊天面板在建议问题上方新增固定一行入口「考考我 / 情景陪练 / 换个说法 / 给我打气」，英文与马来语也有对应标签。「考考我」先出一道适合当前页面或推荐关卡的简短文旅中文题，答后点评再出下一题；「情景陪练」由阿游扮演中国游客、一次一轮对话；「换个说法」给出更礼貌自然的岗位中文并说明使用时机；「给我打气」结合学习进度、连续天数与已完成打卡给鼓励和一小步建议。界面只显示短标签，发送与历史中携带展开后的行为指令，后续追问时小模型仍能看到「一次一问 / 不要替我回答」等要求。规则模式为每种玩法提供可马上使用的开头，并如实说明暂不能逐轮点评或连续扮演；`fromModel` 仍如实区分规则与模型输出。
-- **文档与说明**：更新 README、[端侧 AI 说明](docs/AI.md)，新增 [v0.8.4 发布说明](docs/release-notes-v0.8.4.md)；并在回复中单独给出面向用户的 AI 功能说明与免费、更自然语音方案比较（仅调研，不改现有 TTS / 录音播放实现）。
+- **文档与说明**：更新 README、[端侧 AI 说明](docs/AI.md)，新增 [v0.8.4 发布说明](docs/release-notes-v0.8.4.md)；并补充面向使用者的 AI 功能说明与免费、更自然语音方案比较（仅调研，不改现有 TTS / 录音播放实现）。
 - **验证**：版本升至 `0.8.4+28`（`AppMeta.version = 0.8.4`）；`flutter analyze --no-fatal-infos` 无问题，`flutter test --no-pub` **458 passed / 1 skipped / 0 failed**（跳过的是需 `LVYU_AI_LIVE=1` 的真实模型 live 用例），并完成 `flutter build web --release`。新增 / 更新测试覆盖小号档位与四档三语显示、模型目录与切换、选择持久化与重启恢复、已下载模型切换不重复下载、设置面板进度 / 禁用 / 失败提示、四种互动玩法在三语下的标签 / 展开指令 / 历史保留 / 规则兜底 / 不被快照规则误拦截；Windows 与 Android 安装包由发布 CI 构建并校验。
 
 ## v0.8.3 — Windows 应用内更新、全局阿游助手与端侧 AI 对话（2026-12-19）
@@ -390,7 +390,7 @@
 
 ## v0.2.0 — 有对照、有记录、能收录（2026-12-15）
 
-这一版把 v0.2 的收尾项补齐，并把用户反馈的几处细节一次修完：
+这一版把 v0.2 的收尾项补齐，并完善了几处使用细节：
 
 - **关于页版本号**：改为读取 `AppMeta.version`（`0.2.0`），不再显示旧的 `0.1.0 (framework)`。
 - **学习记录持久化**：完成项、跟读最佳分、口语自评、小测、收藏生词与录音统计统一经

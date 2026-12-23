@@ -2,7 +2,7 @@
 
 发布日期：2026-12-23 · 版本 `0.9.14+50`（Android versionCode 50）· 内容、音频、图片与学习记录 schema 仍为 1
 
-这一版同时处理五件用户反馈：头像能由用户自己取景；生词本不再把「认识了」当成自动收录，而是提供真正从头开始的一轮学习；阿游从圆形头像框变成可换装、有动作表情和时间提醒的人形伙伴；撤回 v0.9.12 带来副作用的更新下载改动；手机顶栏只在真的挡住姓名时才收起，有选择的设置统一下拉化。
+这一版同时改进五个体验面：头像能由用户自己取景；生词本不再把「认识了」当成自动收录，而是提供真正从头开始的一轮学习；阿游从圆形头像框变成可换装、有动作表情和时间提醒的人形伙伴；撤回 v0.9.12 带来副作用的更新下载改动；手机顶栏只在真的挡住姓名时才收起，有选择的设置统一下拉化。
 
 ## 1. 头像：选图后先裁切，确认才保存
 
@@ -52,7 +52,7 @@
 
 ## 4. 更新下载：完整回退 v0.9.12 的网络改动，保留界面改进
 
-用户反馈 v0.9.12 对实际下载没有改善且带来副作用。本版按要求把更新下载链路的网络行为恢复到 v0.9.11：
+v0.9.12 的网络改动没有改善实际下载且带来副作用；v0.9.14 把更新下载链路的网络行为恢复到 v0.9.11：
 
 - `MainActivity.kt` 恢复 v0.9.11：移除 `Context`／`ConnectivityManager` 导入、`getHttpProxy` 平台通道分支与 `httpProxy()` 方法，仅保留原安装桥接；不再读取 `ConnectivityManager.defaultProxy`，不再调用 `HttpClient.findProxy`。
 - `app_update_controller.dart`、`background_update_manager.dart`、`update_checker.dart` 恢复 v0.9.11：默认客户端回到原始 `http.Client()`；下载恢复为首请求直接 `send()`、由默认 HTTP 栈处理重定向，不再逐跳暂停／重写 `User-Agent`、`Accept-Encoding: identity`、`Range`、`followRedirects`。
@@ -93,5 +93,5 @@
 
 - 版本 `0.9.14+50`，Android versionCode 50；旧版首开公告为五项（头像截取、生词从头学、阿游新形象、更新下载回退、自适应顶栏与下拉选择器），已读版本写回 `0.9.14`，全新安装不弹；关于卡摘要与内置 `assets/release_notes/notes.md` 同步本文件。
 - 本地验证：`flutter analyze --no-pub --no-fatal-infos` 无问题；`flutter test --no-pub` **715 passed / 1 skipped / 0 failed**（移除 v0.9.12 回退方案专属用例 9 条，新增专属测试 47 条，净增 38 条；跳过项仍为需显式开启的在线模型 live 测试）；`flutter build web --release --no-pub`、基础设计校验与 456 项 fizz 对比度检查通过；既有身份架构／布局／视觉主题／助手回归适配新交互后全部通过。
-- 验证边界：头像裁切输出为 256px JPEG（无手工旋转手柄，仅 EXIF 摆正）；阿游是矢量绘制而非位图序列，不新增第三方动画依赖；更新下载已按用户要求回退，因此 v0.9.12 的 Android 系统代理与显式重定向能力不再提供，真实设备下载仍以原 HTTP 栈与网络环境为准。
+- 验证边界：头像裁切输出为 256px JPEG（无手工旋转手柄，仅 EXIF 摆正）；阿游是矢量绘制而非位图序列，不新增第三方动画依赖；更新下载已回退到 v0.9.11，因此 v0.9.12 的 Android 系统代理与显式重定向能力不再提供，真实设备下载仍以原 HTTP 栈与网络环境为准。
 - 发布附件：`lvyu-android-0.9.14.apk`、`lvyu-web-0.9.14.zip`、`lvyu-windows-0.9.14.zip`、`lvyu-windows-setup-0.9.14.exe`。当前真实 Web 截图在 `docs/screenshots/v0914-*.png` 与索引 `docs/screenshots/README.md`；v0.9.13 旧截图已替换。
