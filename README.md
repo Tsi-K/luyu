@@ -146,7 +146,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-Current snapshot: static analysis reports no issues; the full test suite reports **640 passed / 1 skipped / 0 failed** (the skipped test requires an explicit online-model flag); content validation reports 0 errors and 2 legacy currency-wording warnings. Tests cover content and validation, courses and challenges, audio scoring, model states, updates, trilingual UI, responsive layouts and key interactions.
+Current snapshot: static analysis reports no issues; the full test suite reports **672 passed / 1 skipped / 0 failed** (the skipped test requires an explicit online-model flag); content validation reports 0 errors and 2 legacy currency-wording warnings. Tests cover content and validation, courses and challenges, audio scoring, model states, updates, trilingual UI, responsive layouts and key interactions.
 
 ## Repository layout
 

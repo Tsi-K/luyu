@@ -712,6 +712,84 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
   'profile.themeSystem': <String>['跟随系统', 'System', 'Ikut sistem'],
   'profile.themeLight': <String>['浅色', 'Light', 'Cerah'],
   'profile.themeDark': <String>['深色', 'Dark', 'Gelap'],
+  // 我的 · 顶栏个人快捷工具条与面板
+  'profile.quick.appearance': <String>[
+    '外观与主题',
+    'Appearance & theme',
+    'Penampilan & tema',
+  ],
+  'profile.quick.appearanceHint': <String>[
+    '明暗模式与 8 套配色主题都在这里，点选立即生效。',
+    'Light or dark mode and all 8 colour themes apply instantly.',
+    'Mod cerah atau gelap dan kesemua 8 tema warna digunakan serta-merta.',
+  ],
+  'profile.quick.appearanceMode': <String>[
+    '明暗模式',
+    'Light or dark',
+    'Mod cerah atau gelap',
+  ],
+  'profile.quick.appearancePresetHint': <String>[
+    '8 套配色主题 · 点选色点预览即可即时切换',
+    '8 colour themes · tap a palette preview to apply it instantly',
+    '8 tema warna · ketik pratonton palet untuk bertukar serta-merta',
+  ],
+  'profile.quick.appearanceTypographyHint': <String>[
+    '调整字号与字体，即时预览',
+    'Adjust text size and font with live preview',
+    'Laraskan saiz teks dan fon dengan pratonton langsung',
+  ],
+  'profile.quick.language': <String>['语言', 'Language', 'Bahasa'],
+  'profile.quick.goal': <String>['学习目标', 'Study goal', 'Sasaran belajar'],
+  'profile.quick.goalHint': <String>[
+    '跳到学习偏好并突出显示',
+    'Jump to your learning preferences and highlight them',
+    'Lompat ke pilihan pembelajaran dan serlahkannya',
+  ],
+  'profile.quick.update': <String>[
+    '检查更新',
+    'Check for updates',
+    'Semak kemas kini',
+  ],
+  'profile.quick.updateChecking': <String>[
+    '正在检查更新…',
+    'Checking for updates…',
+    'Menyemak kemas kini…',
+  ],
+  'profile.quick.updateIdle': <String>[
+    '点击检查是否有新版本',
+    'Tap to check for a new version',
+    'Ketik untuk menyemak versi baharu',
+  ],
+  'profile.quick.updateAvailable': <String>[
+    '有可用更新',
+    'Update available',
+    'Kemas kini tersedia',
+  ],
+  'profile.quick.updateAvailableVersion': <String>[
+    '有可用更新 v{version}',
+    'Update v{version} available',
+    'Kemas kini v{version} tersedia',
+  ],
+  'profile.quick.updateAvailableHint': <String>[
+    '点击查看新版本',
+    'Tap to view the new version',
+    'Ketik untuk melihat versi baharu',
+  ],
+  'profile.quick.updateRestoreHint': <String>[
+    '点击恢复更新浮窗',
+    'Tap to restore the update panel',
+    'Ketik untuk memaparkan semula panel kemas kini',
+  ],
+  'profile.quick.more': <String>[
+    '更多快捷工具',
+    'More shortcuts',
+    'Pintasan lain',
+  ],
+  'profile.quick.moreHint': <String>[
+    '语言、学习目标与更新',
+    'Language, study goal and updates',
+    'Bahasa, sasaran belajar dan kemas kini',
+  ],
   'theme.presetTitle': <String>[
     '配色主题',
     'Colour palette',
@@ -2785,9 +2863,9 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Apa yang baharu',
   ],
   'about.whatsNew.subtitle': <String>[
-    'v0.9.11 · 更新浮窗收纳、移动端导览、真多彩汽水与设计清理',
-    'v0.9.11 · Tuckable update panel, mobile tour, truly multicolour Fizz and design cleanup',
-    'v0.9.11 · Panel kemas kini boleh disorok, lawatan mudah alih, Soda Nanyang lebih berwarna dan pembersihan reka bentuk',
+    'v0.9.12 · 个人快捷工具条、导览第 8 站高光修复与 Android 更新下载',
+    'v0.9.12 · Personal quick bar, guide Stop 8 highlight fix and Android update download',
+    'v0.9.12 · Bar alat peribadi, pembaikan sorotan perhentian 8 dan muat turun kemas kini Android',
   ],
   'about.whatsNew.open': <String>[
     '查看本版完整更新说明',
@@ -2805,60 +2883,60 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'Dari menara kembar Kuala Lumpur ke kuih Nyonya Pulau Pinang, dari bangunan merah Melaka ke Gunung Kinabalu — Lvyu menjadikan jalan, makanan dan layanan Malaysia sebagai ayat Cina yang berani anda ucapkan setiap hari.',
   ],
   'upgrade.title': <String>[
-    '欢迎升级到旅语 Lvyu v0.9.11',
-    'Welcome to Lvyu v0.9.11',
-    'Selamat datang ke Lvyu v0.9.11',
+    '欢迎升级到旅语 Lvyu v0.9.12',
+    'Welcome to Lvyu v0.9.12',
+    'Selamat datang ke Lvyu v0.9.12',
   ],
   'upgrade.lead': <String>[
-    '这一版让手机上的练习更清爽：后台更新浮窗会自动收起、可拖可关，仍继续下载；新手指引在小屏不挡高亮；南洋汽水四款主题重新做成了同屏多色。',
-    'This release makes practice on your phone clearer: the background update panel folds away, drags and closes while the download continues, the tour keeps highlights visible on small screens, and the four Nanyang Fizz themes now bring multiple colours to every screen.',
-    'Keluaran ini menjadikan latihan di telefon lebih lapang: panel kemas kini latar belakang boleh dikecilkan, diseret dan ditutup tanpa menghentikan muat turun, lawatan mengekalkan sorotan kelihatan pada skrin kecil, dan empat tema Soda Nanyang kini menghadirkan pelbagai warna pada setiap skrin.',
+    '这一版把「我的」顶栏变成一排彩色个人快捷工具，修好了从页面底部重看指引时第 8 站高光缺失，也让 Android 更新下载正确走系统代理与 GitHub 重定向。',
+    'This release turns the Me top bar into a row of colourful personal shortcuts, fixes the missing Stop 8 highlight when replaying the tour from the bottom of a page, and makes Android updates follow the system HTTP proxy and GitHub redirects correctly.',
+    'Keluaran ini menukar bar atas Saya kepada barisan pintasan peribadi berwarna-warni, membaiki sorotan Perhentian 8 yang hilang apabila lawatan dimainkan semula dari bahagian bawah halaman, dan menjadikan kemas kini Android mengikut proksi HTTP sistem serta pengalihan GitHub dengan betul.',
   ],
   'upgrade.cta': <String>['开始体验', 'Start exploring', 'Mula terokai'],
   'upgrade.viewNotes': <String>[
-    '查看 v0.9.11 完整更新说明',
-    'Read the full v0.9.11 release notes',
-    'Baca nota penuh v0.9.11',
+    '查看 v0.9.12 完整更新说明',
+    'Read the full v0.9.12 release notes',
+    'Baca nota penuh v0.9.12',
   ],
-  'upgrade.card.pill.title': <String>[
-    '后台更新浮窗，会自己让路',
-    'The background update panel gets out of the way',
-    'Panel kemas kini latar belakang kini memberi ruang',
+  'upgrade.card.quickbar.title': <String>[
+    '「我的」顶栏，变成一排个人快捷工具',
+    'The Me top bar becomes your personal quick bar',
+    'Bar atas Saya kini bar alat peribadi anda',
   ],
-  'upgrade.card.pill.body': <String>[
-    '闲置 4.5 秒自动收成带进度环的小胶囊，点一下或悬停即展开；整卡可拖到顺手的位置，也能先关掉——下载照常继续，右下角的小进度入口随时点回来暂停、继续、重试或安装。',
-    'After 4.5 seconds idle it folds into a small progress capsule; tap or hover to expand. Drag the whole card wherever suits you or hide it — the download keeps going, and a small progress button at the lower right brings it back to pause, resume, retry or install.',
-    'Selepas 4.5 saat melahu ia mengecil menjadi kapsul kemajuan kecil; ketik atau tuding untuk mengembangkannya. Seret kad ke tempat sesuai atau sembunyikannya — muat turun terus berjalan, dan butang kemajuan kecil di kanan bawah mengembalikannya untuk jeda, teruskan, cuba lagi atau pasang.',
+  'upgrade.card.quickbar.body': <String>[
+    '桌面一排四枚彩色小邮票：外观、语言、学习目标、更新状态，再以分隔线接回设置齿轮；手机保留外观、语言、更新与齿轮，极窄或大字号时收进「更多」。点外观即可快捷换肤与切换明暗，更新或下载中一眼可见。',
+    'On desktop, four colourful stamps — appearance, language, study goal and update status — sit beside the settings gear. On phones, appearance, language and update stay visible with the gear; narrow or large-text layouts fold extras into More. Tap appearance to switch theme and light/dark quickly, and see updates or active downloads at a glance.',
+    'Di desktop, empat setem berwarna — penampilan, bahasa, sasaran belajar dan status kemas kini — bersebelahan gear tetapan. Di telefon, penampilan, bahasa dan kemas kini kekal kelihatan bersama gear; susun atur sempit atau teks besar memindahkan yang lain ke Lain-lain. Ketik penampilan untuk menukar tema serta cerah/gelap dengan cepat, dan lihat kemas kini atau muat turun aktif sepintas lalu.',
   ],
-  'upgrade.card.tour.title': <String>[
-    '小屏导览，也能看清高亮在哪里',
-    'The small-screen tour keeps every highlight visible',
-    'Lawatan skrin kecil mengekalkan setiap sorotan kelihatan',
+  'upgrade.card.guide.title': <String>[
+    '从任何位置重看指引，第 8 站也有高光',
+    'Stop 8 keeps its highlight when the tour starts anywhere',
+    'Perhentian 8 kekal bersinar walau lawatan bermula di mana-mana',
   ],
-  'upgrade.card.tour.body': <String>[
-    '11 站高亮与箭头全保留；说明卡按剩余空间自动变成完整卡、紧凑卡或迷你说明条，迷你条可打开完整说明层。卡片自动避开目标，必要时滚动页面或换到另一侧，Android 小屏不再挡住高亮。',
-    'All 11 highlights and arrows stay. The card adapts to the space left as a full card, compact card or slim note bar with a full-details sheet. It avoids the target and scrolls or switches sides when needed, so small Android screens no longer hide what is highlighted.',
-    'Kesemua 11 sorotan dan anak panah dikekalkan. Kad panduan menyesuaikan ruang sebagai kad penuh, kad padat atau bar nota nipis dengan helaian butiran penuh. Ia mengelak sasaran dan menatal atau bertukar sisi bila perlu, jadi skrin Android kecil tidak lagi menghalang sorotan.',
+  'upgrade.card.guide.body': <String>[
+    '修复了在「我的」页滚到底部后重开指引时，顶部身份卡已被长列表回收、找不到可滚动区域的问题。现在五个一级页把滚动位置登记给导览，目标未构建时先回顶再逐屏找回，并逐帧追踪到真实矩形稳定；高亮孔、箭头与目标重新对齐。',
+    'Fixed the case where replaying the tour from the bottom of Me found the top identity card already recycled by the lazy list, leaving no scrollable anchor. All five tabs now register their scroll controllers with the tour; missing targets are brought back by scanning from the top, then tracked frame by frame until their rectangles settle. The highlight hole, arrow and target realign.',
+    'Membaiki kes apabila lawatan dimainkan semula dari bahagian bawah Saya, kad identiti atas telah dikitar semula oleh senarai malas dan tiada sauh boleh tatal. Kelima-lima tab kini mendaftarkan pengawal tatal dengan lawatan; sasaran yang hilang dibawa kembali dengan mengimbas dari atas, kemudian dijejak bingkai demi bingkai sehingga segi empat tepatnya stabil. Lubang sorotan, anak panah dan sasaran kembali sejajar.',
   ],
-  'upgrade.card.fizz.title': <String>[
-    '南洋汽水，这次真的五彩冒泡',
-    'Nanyang Fizz now bubbles in multiple colours',
-    'Soda Nanyang kini berbuih dalam pelbagai warna',
+  'upgrade.card.download.title': <String>[
+    'Android 更新下载，不再被代理与重定向卡住',
+    'Android update downloads get past proxies and redirects',
+    'Muat turun kemas kini Android melepasi proksi dan pengalihan',
   ],
-  'upgrade.card.fizz.body': <String>[
-    '芒果、蝶豆、斑兰、火龙重新设计成同屏多色：今日卡三色渐变，三张主线卡与五个导航图标各用不同汽水色，进度条、图表、徽章和背景彩纸也一起换装；亮暗各一套，8 套主题分组、名称和持久化不变。',
-    'Mango, Blue pea, Pandan and Dragonfruit are redesigned to put several colours on one screen: a multicolour gradient on Today’s card, different soda colours for the three tracks and five navigation icons, plus coordinated progress bars, charts, badges and confetti. Each keeps light and dark palettes; the eight themes keep their names, groups and saved settings.',
-    'Soda mangga, Ungu bunga telang, Pudina pandan dan Soda buah naga direka semula untuk memaparkan beberapa warna pada satu skrin: gradien berbilang warna pada kad Hari ini, warna soda berbeza untuk tiga laluan dan lima ikon navigasi, serta bar kemajuan, carta, lencana dan konfeti yang sepadan. Setiap tema mengekalkan palet cerah dan gelap; lapan tema mengekalkan nama, kumpulan dan tetapan tersimpan.',
+  'upgrade.card.download.body': <String>[
+    '排查确认 Release 资产与地址正常；问题最可能出在应用内 HTTP 默认直连、不读 Android 系统代理，以及跨域 302 到 release-assets 时可能丢失续传头。现在更新请求会读取系统 host:port 代理，显式逐跳跟随 HTTPS 重定向，每一跳都保留 Range 与正确请求头。',
+    'We confirmed the release asset and URL are healthy; the likely gap was that in-app HTTP went direct instead of reading the Android system proxy, while the cross-host 302 to release-assets could lose resume headers. Update requests now read the system host:port proxy, follow HTTPS redirects hop by hop, and keep Range plus the right headers on every hop.',
+    'Kami mengesahkan aset dan URL keluaran sihat; jurang yang mungkin ialah HTTP dalam aplikasi terus menyambung tanpa membaca proksi sistem Android, manakala 302 rentas hos ke release-assets boleh menggugurkan pengepala sambungan semula. Permintaan kemas kini kini membaca proksi host:port sistem, mengikut pengalihan HTTPS langkah demi langkah dan mengekalkan Range serta pengepala yang betul pada setiap langkah.',
   ],
-  'upgrade.card.clean.title': <String>[
-    '设计资料只留最终事实源',
-    'Only final design sources stay in the repo',
-    'Hanya sumber reka bentuk muktamad kekal dalam repo',
+  'upgrade.card.precision.title': <String>[
+    '更新选包更准，状态就在顶栏',
+    'More precise updates, with status in the top bar',
+    'Kemas kini lebih tepat, status di bar atas',
   ],
-  'upgrade.card.clean.body': <String>[
-    '过程概念板、重复截图、旧版蓝图 HTML、一次性制板脚本与旧归档已移除，只保留运行时 SVG/PNG、最终主题规范、对比报告和当前真实截图；视觉回归与 456 项对比度检查仍可本地复现。',
-    'Process boards, duplicate screenshots, legacy blueprint HTML, one-off proof scripts and old archives are gone. Only runtime SVG/PNG sources, final theme specs, contrast reports and current real screenshots remain; visual regressions and 456 contrast checks stay reproducible locally.',
-    'Papan proses, tangkapan skrin berganda, HTML cetak biru lama, skrip bukti sekali guna dan arkib lama telah dibuang. Hanya sumber SVG/PNG masa jalan, spesifikasi tema akhir, laporan kontras dan tangkapan skrin sebenar semasa dikekalkan; regresi visual dan 456 semakan kontras masih boleh dihasilkan semula.',
+  'upgrade.card.precision.body': <String>[
+    'Android 只优先匹配当前版本的 lvyu-android-<version>.apk，不再拿 API 返回顺序中的任意 APK，并拒绝非 HTTPS 资产地址。顶栏更新图标有新版本时亮小圆点，后台下载或浮窗隐藏时变成进度环，点一下恢复浮窗；暂停、续传、校验与安装保持原样。',
+    'Android now prefers the exact lvyu-android-<version>.apk asset instead of any APK in API order, and rejects non-HTTPS asset URLs. The top-bar update icon shows a dot when a release is available, becomes a progress ring during background downloads or while the panel is hidden, and restores the panel on tap. Pause, resume, checksum verification and installation stay intact.',
+    'Android kini mengutamakan aset lvyu-android-<version>.apk yang tepat dan bukan mana-mana APK mengikut susunan API, serta menolak URL aset bukan HTTPS. Ikon kemas kini bar atas memaparkan titik apabila keluaran tersedia, bertukar menjadi cincin kemajuan semasa muat turun latar belakang atau panel tersembunyi, dan memulihkan panel apabila diketuk. Jeda, sambung, sahkan checksum dan pemasangan kekal utuh.',
   ],
   'update.bg.title': <String>[
     '更新下载',

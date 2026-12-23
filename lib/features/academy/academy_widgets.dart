@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
+import '../../core/tab_scroll_registry.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_hover_scale.dart';
@@ -379,7 +380,7 @@ class AcademyTag extends StatelessWidget {
 }
 
 /// 顶部返回栏 + 可滚动正文的页面壳。
-class AcademyPageScaffold extends StatelessWidget {
+class AcademyPageScaffold extends StatefulWidget {
   const AcademyPageScaffold({
     super.key,
     required this.title,
@@ -390,6 +391,7 @@ class AcademyPageScaffold extends StatelessWidget {
     this.maxWidth = AppLayout.contentMaxWidth,
     this.bottomBar,
     this.embedded = false,
+    this.tourTab,
   });
 
   final String title;
@@ -403,9 +405,61 @@ class AcademyPageScaffold extends StatelessWidget {
   /// 作为主框架的一级页时为 true：不显示返回键，标题与正文左边界对齐。
   final bool embedded;
 
+  /// 作为主导航一级页时传入标签序号，供新手导览在深滚动后找回目标。
+  final int? tourTab;
+
+  @override
+  State<AcademyPageScaffold> createState() => _AcademyPageScaffoldState();
+}
+
+class _AcademyPageScaffoldState extends State<AcademyPageScaffold> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    final int? tab = widget.tourTab;
+    if (tab != null) {
+      TabScrollRegistry.register(tab, _scrollController);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant AcademyPageScaffold oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.tourTab != oldWidget.tourTab) {
+      final int? oldTab = oldWidget.tourTab;
+      if (oldTab != null) {
+        TabScrollRegistry.unregister(oldTab, _scrollController);
+      }
+      final int? newTab = widget.tourTab;
+      if (newTab != null) {
+        TabScrollRegistry.register(newTab, _scrollController);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    final int? tab = widget.tourTab;
+    if (tab != null) {
+      TabScrollRegistry.unregister(tab, _scrollController);
+    }
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
+    final String title = widget.title;
+    final String? subtitle = widget.subtitle;
+    final String? eyebrow = widget.eyebrow;
+    final List<Widget> actions = widget.actions;
+    final List<Widget> children = widget.children;
+    final double maxWidth = widget.maxWidth;
+    final Widget? bottomBar = widget.bottomBar;
+    final bool embedded = widget.embedded;
     return Scaffold(
       backgroundColor: p.canvas,
       bottomNavigationBar: bottomBar,
@@ -429,6 +483,7 @@ class AcademyPageScaffold extends StatelessWidget {
                     child: ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: maxWidth),
                       child: ListView(
+                        controller: _scrollController,
                         padding: const EdgeInsets.fromLTRB(
                           AppSpace.page,
                           AppSpace.md,

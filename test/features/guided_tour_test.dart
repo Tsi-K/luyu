@@ -9,6 +9,11 @@ import 'package:lvyu/features/guide/guided_tour.dart';
 import 'package:lvyu/features/guide/tour_targets.dart';
 import 'package:lvyu/features/home/home_page.dart';
 import 'package:lvyu/features/profile/profile_page.dart';
+import 'package:lvyu/design/widgets/app_chrome.dart';
+import 'package:lvyu/design/widgets/app_side_rail.dart';
+import 'package:lvyu/features/academy/academy_home_page.dart';
+import 'package:lvyu/features/courses/courses_page.dart';
+import 'package:lvyu/features/progress/progress_page.dart';
 import 'package:lvyu/features/shell/app_shell_navigation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -26,7 +31,7 @@ void _seed([Map<String, Object> extra = const <String, Object>{}]) {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _accountJson,
     'lvyu.onboarded.v1': true,
-    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.11',
+    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.9.12',
     ...extra,
   });
 }
@@ -384,6 +389,283 @@ void main() {
         isTrue);
     expect(tester.takeException(), isNull);
   });
+
+  // ---- 回归：保留深滚动偏移 / 从「我的」关于底部重开时第 8 站及全部 11 站仍对齐 ----
+
+  testWidgets('回归：桌面 1280×800「我的」滚到底部后从关于底部重开，第 8 站与全部 11 站高亮、箭头一致', (
+    WidgetTester tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 800);
+    addTearDown(tester.view.reset);
+    _seed();
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+    await _openMainTab(tester, '我的');
+    final ScrollableState profileScroll =
+        _verticalScrollOf(tester, find.byType(ProfilePage));
+    await _jumpToDeepBottom(tester, profileScroll);
+    expect(profileScroll.position.pixels, greaterThan(600),
+        reason: '应停在「我的」较深的滚动偏移');
+    expect(TourTargets.profileIdentity.currentContext, isNull,
+        reason: '复现前提：停在底部时顶部身份卡已被懒加载列表回收');
+
+    final Finder reopen =
+        find.byKey(const Key('profile.about.reopenSpotlight'));
+    expect(reopen, findsOneWidget);
+    await tester.tap(reopen);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 650));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('guide.tour.overlay')),
+        findsOneWidget);
+
+    await _walkTourAndExpectAligned(
+      tester,
+      viewport: const Size(1280, 800),
+      label: '桌面从关于底部重开',
+    );
+    expect(
+        find.byKey(const ValueKey<String>('guide.tour.overlay')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final Size viewport in const <Size>[
+    Size(360, 640),
+    Size(390, 844),
+  ]) {
+    testWidgets(
+      '回归：Android ${viewport.width.toInt()}×${viewport.height.toInt()} 从「我的」关于底部重开，全部 11 站高亮、箭头一致',
+      (WidgetTester tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = viewport;
+        addTearDown(tester.view.reset);
+        _seed();
+        await tester.pumpWidget(_app());
+        await tester.pumpAndSettle();
+        await _openMainTab(tester, '我的');
+        final ScrollableState profileScroll =
+            _verticalScrollOf(tester, find.byType(ProfilePage));
+        await _jumpToDeepBottom(tester, profileScroll);
+        expect(TourTargets.profileIdentity.currentContext, isNull,
+            reason: '复现前提：停在底部时顶部身份卡已被回收');
+        await tester
+            .tap(find.byKey(const Key('profile.about.reopenSpotlight')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 650));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey<String>('guide.tour.overlay')),
+            findsOneWidget);
+        await _walkTourAndExpectAligned(
+          tester,
+          viewport: viewport,
+          label:
+              'Android ${viewport.width.toInt()}×${viewport.height.toInt()} 从关于底部重开',
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  for (final Size viewport in const <Size>[
+    Size(1280, 800),
+    Size(360, 640),
+    Size(390, 844),
+  ]) {
+    testWidgets(
+      '回归：${viewport.width.toInt()}×${viewport.height.toInt()} 各标签保留深滚动偏移后从首页重开导览，11 站均对齐',
+      (WidgetTester tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = viewport;
+        addTearDown(tester.view.reset);
+        _seed();
+        await tester.pumpWidget(_app());
+        await tester.pumpAndSettle();
+        // 依次进入五个一级标签并滚到各自底部，模拟用户在上面浏览很久后重开导览。
+        for (final (String label, Type page) in <(String, Type)>[
+          ('首页', HomePage),
+          ('课程', CoursesPage),
+          ('闯关', AcademyHomePage),
+          ('进度', ProgressPage),
+          ('我的', ProfilePage),
+        ]) {
+          await _openMainTab(tester, label);
+          final ScrollableState scroll =
+              _verticalScrollOf(tester, find.byType(page));
+          await _jumpToDeepBottom(tester, scroll);
+        }
+        expect(TourTargets.profileIdentity.currentContext, isNull,
+            reason: '复现前提：「我的」保留深滚动偏移，顶部身份卡未挂载');
+        await _openMainTab(tester, '首页');
+        final BuildContext homeContext = tester.element(find.byType(HomePage));
+        final ShellNavigationController navigation =
+            ShellNavigationScope.maybeOf(homeContext)!;
+        final Future<void> tour = showGuidedTour(
+          homeContext,
+          onSelectTab: navigation.select,
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 650));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey<String>('guide.tour.overlay')),
+            findsOneWidget);
+        await _walkTourAndExpectAligned(
+          tester,
+          viewport: viewport,
+          label:
+              '${viewport.width.toInt()}×${viewport.height.toInt()} 深滚动偏移后重开',
+        );
+        await tour;
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+}
+
+Future<void> _openMainTab(WidgetTester tester, String label) async {
+  final Finder bottom = find.byType(AppBottomNav);
+  final Finder nav =
+      bottom.evaluate().isNotEmpty ? bottom : find.byType(AppSideRail);
+  await tester.tap(find.descendant(of: nav, matching: find.text(label)).first);
+  await tester.pumpAndSettle();
+}
+
+ScrollableState _verticalScrollOf(WidgetTester tester, Finder page) {
+  final Finder scrollables =
+      find.descendant(of: page, matching: find.byType(Scrollable));
+  for (final Element element in scrollables.evaluate()) {
+    final ScrollableState state =
+        (element as StatefulElement).state as ScrollableState;
+    if (state.position.axis == Axis.vertical &&
+        state.position.maxScrollExtent > 20) {
+      return state;
+    }
+  }
+  throw StateError('未找到可纵向滚动的区域：$page');
+}
+
+/// `ListView` 的 maxScrollExtent 是随懒加载子项逐步修正的估值：一次 jumpTo
+/// 到当时的末尾后，更多子项构建出来会让末尾继续变长，所以反复跳到末尾直到稳定。
+Future<void> _jumpToDeepBottom(
+  WidgetTester tester,
+  ScrollableState scroll,
+) async {
+  double previousMax = -1;
+  for (int round = 0; round < 12; round++) {
+    final ScrollPosition position = scroll.position;
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    if ((position.maxScrollExtent - previousMax).abs() < 0.5 &&
+        (position.pixels - position.maxScrollExtent).abs() < 0.5) {
+      return;
+    }
+    previousMax = position.maxScrollExtent;
+  }
+}
+
+final List<GlobalKey> _regressionTargets = <GlobalKey>[
+  TourTargets.homeToday,
+  TourTargets.homeCourses,
+  TourTargets.coursesRoutes,
+  TourTargets.coursesRecommend,
+  TourTargets.academyDaily,
+  TourTargets.academyMap,
+  TourTargets.progressMetrics,
+  TourTargets.profileIdentity,
+  TourTargets.profileSettings,
+  TourTargets.profileAboutNotes,
+  TourTargets.ayouDock,
+];
+
+/// 逐站检查「真实目标矩形 → 高亮孔 → 箭头目标 → 说明卡」四者一致。
+Future<void> _walkTourAndExpectAligned(
+  WidgetTester tester, {
+  required Size viewport,
+  required String label,
+}) async {
+  final Rect viewportRect = Offset.zero & viewport;
+  const double tolerance = 0.6;
+  for (int i = 0; i < 11; i++) {
+    final String step = '$label 第 ${i + 1} 站';
+    expect(find.text(_titlesAt(i)), findsOneWidget, reason: '$step 标题');
+    expect(find.text('第 ${i + 1} / 11 站'), findsOneWidget, reason: '$step 步骤号');
+    final Finder arrowFinder =
+        find.byKey(const ValueKey<String>('guide.tour.arrow'));
+    final Finder cardFinder =
+        find.byKey(const ValueKey<String>('guide.tour.card'));
+    expect(arrowFinder, findsOneWidget, reason: '$step 必须绘制箭头（有高亮目标）');
+    expect(cardFinder, findsOneWidget, reason: '$step 说明卡');
+    final Rect? raw = TourTargets.globalRect(_regressionTargets[i]);
+    expect(raw, isNotNull, reason: '$step 目标锚点必须已挂载');
+    // 目标整体进入视口：桌面宽屏与 Android 小屏、首屏与深滚动后都成立。
+    expect(raw!.left, greaterThanOrEqualTo(viewportRect.left - tolerance),
+        reason: '$step 目标左侧应在视口内：$raw');
+    expect(raw.top, greaterThanOrEqualTo(viewportRect.top - tolerance),
+        reason: '$step 目标顶部应在视口内：$raw');
+    expect(raw.right, lessThanOrEqualTo(viewportRect.right + tolerance),
+        reason: '$step 目标右侧应在视口内：$raw');
+    expect(raw.bottom, lessThanOrEqualTo(viewportRect.bottom + tolerance),
+        reason: '$step 目标底部应在视口内：$raw');
+    expect(raw.width, greaterThan(2), reason: step);
+    expect(raw.height, greaterThan(2), reason: step);
+
+    final Rect expectedHole = raw.inflate(6).intersect(viewportRect);
+    final dynamic scrim = tester
+        .widget<CustomPaint>(
+            find.byKey(const ValueKey<String>('guide.tour.scrim')))
+        .painter;
+    final dynamic arrow = tester.widget<CustomPaint>(arrowFinder).painter;
+    final Rect hole = scrim.hole as Rect;
+    final Rect arrowTarget = arrow.target as Rect;
+    final Rect arrowCard = arrow.card as Rect;
+    final Rect cardRect = tester.getRect(cardFinder);
+    expect(hole, _rectClose(expectedHole, tolerance),
+        reason: '$step 高亮孔应正好套住真实目标（外扩 6px 并裁到视口）');
+    expect(arrowTarget, _rectClose(expectedHole, tolerance),
+        reason: '$step 箭头指向的区域必须与高亮孔一致');
+    expect(arrowCard, _rectClose(cardRect, tolerance),
+        reason: '$step 箭头起点必须贴着说明卡边缘');
+    // 箭头从卡片边缘指向高亮区域中心：两者之间的连线方向应朝向目标。
+    final Offset delta = arrowTarget.center - arrowCard.center;
+    expect(delta.distance, greaterThan(8), reason: '$step 箭头应有实际长度');
+    // 说明卡不遮住真实目标；且整张卡在视口内。
+    expect(cardRect.overlaps(raw), isFalse,
+        reason: '$step 说明卡 $cardRect 不得遮住目标 $raw');
+    expect(cardRect.left, greaterThanOrEqualTo(viewportRect.left - tolerance),
+        reason: '$step 卡片左侧越界：$cardRect');
+    expect(cardRect.top, greaterThanOrEqualTo(viewportRect.top - tolerance),
+        reason: '$step 卡片顶部越界：$cardRect');
+    expect(cardRect.right, lessThanOrEqualTo(viewportRect.right + tolerance),
+        reason: '$step 卡片右侧越界：$cardRect');
+    expect(cardRect.bottom, lessThanOrEqualTo(viewportRect.bottom + tolerance),
+        reason: '$step 卡片底部越界：$cardRect');
+    if (i == 7) {
+      // 第 8 站「我的：头像与学习档案」是本次用户反馈的焦点，必须完整可见。
+      expect(find.text('我的：头像与学习档案'), findsOneWidget, reason: step);
+      expect(raw.height, greaterThan(40), reason: '$step 身份卡高度应可辨认');
+    }
+    expect(tester.takeException(), isNull, reason: '$step 不应溢出或报错');
+
+    final bool last = i == 10;
+    if (last) {
+      expect(find.text('开始体验'), findsOneWidget);
+    }
+    await tester.tap(find.byKey(const ValueKey<String>('guide.tour.next')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
+  }
+  expect(find.byKey(const ValueKey<String>('guide.tour.overlay')), findsNothing,
+      reason: '$label：11 站走完后导览关闭');
+}
+
+Matcher _rectClose(Rect expected, double epsilon) {
+  return isA<Rect>()
+      .having((Rect r) => r.left, 'left', closeTo(expected.left, epsilon))
+      .having((Rect r) => r.top, 'top', closeTo(expected.top, epsilon))
+      .having((Rect r) => r.right, 'right', closeTo(expected.right, epsilon))
+      .having(
+          (Rect r) => r.bottom, 'bottom', closeTo(expected.bottom, epsilon));
 }
 
 String _titlesAt(int i) {

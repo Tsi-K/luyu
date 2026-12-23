@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/guided_tour_store.dart';
+import '../../core/tab_scroll_registry.dart';
 import '../../design/tokens.dart';
 import '../assistant/ayou_assistant_controller.dart';
 import '../assistant/ayou_assistant_scope.dart';
@@ -238,14 +239,48 @@ class _GuidedTourOverlayState extends State<GuidedTourOverlay> {
         }
       }
     }
-    // 等下一帧布局（滚动 jumpTo 之后）完成再量取。显式 scheduleFrame：
-    // 动画结束后可能没有别的待绘制帧，只挂 addPostFrameCallback 会一直
-    // 等不到执行，箭头就消失了。
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && generation == _generation) {
-        _measureTarget();
+    // 等下一帧布局（滚动 jumpTo 之后）完成再量取，并持续跟踪到矩形稳定：
+    // 切换一级栏目时页面有一段很短的淡入/横移动效，导览遮罩在动效之外，
+    // 只听一帧会把高亮孔和箭头画在旧位置上（与真实控件错开几像素）。
+    _startTargetTracking(generation);
+  }
+
+  /// 逐帧量取目标矩形，直到连续 8 帧不再变化（或达到安全上限）再停下。
+  ///
+  /// 一级标签切换的位移、阿游浮标入场等动效都会让真实目标逐帧移动；
+  /// 高亮孔与箭头必须跟着它落到最终位置，不能停留在动效中途的一帧。
+  ///
+  /// 滚动刚结束时 BouncingScrollPhysics 可能先回弹到边界，且懒加载列表的
+  /// maxScrollExtent 会随后续布局变化；只等两帧稳定会在回弹开始前过早停表，
+  /// 留下偏移的高亮孔。这里要求连续 8 帧（约 130ms）稳定，给滚动回弹与
+  /// 切页动效足够时间开始并结束，再停止跟踪。
+  void _startTargetTracking(int generation) {
+    Rect? previous;
+    int stableFrames = 0;
+    int frames = 0;
+    late final void Function() tick;
+    tick = () {
+      if (!mounted || generation != _generation) {
+        return;
       }
-    });
+      _measureTarget();
+      final Rect? current = _targetRect;
+      if (current == previous) {
+        stableFrames++;
+      } else {
+        stableFrames = 0;
+      }
+      previous = current;
+      frames++;
+      if (stableFrames >= 8 || frames >= 60) {
+        return;
+      }
+      // 显式 scheduleFrame：动画结束后可能没有别的待绘制帧，只挂
+      // addPostFrameCallback 会一直等不到执行，箭头就消失了。
+      WidgetsBinding.instance.addPostFrameCallback((_) => tick());
+      WidgetsBinding.instance.scheduleFrame();
+    };
+    WidgetsBinding.instance.addPostFrameCallback((_) => tick());
     WidgetsBinding.instance.scheduleFrame();
   }
 
@@ -267,9 +302,9 @@ class _GuidedTourOverlayState extends State<GuidedTourOverlay> {
       step.scrollFallback,
       tabAnchor,
     ];
-    // 一旦找到目标所在页的 Scrollable 就抓住它：滚动后顶部锚点可能被
-    // Sliver 回收，不能每轮重新从 currentContext 查找。
-    ScrollableState? scrollable;
+    // 一旦找到目标所在页的滚动位置就抓住它：滚动后顶部锚点可能被 Sliver
+    // 回收，不能每轮重新从 currentContext 查找。
+    ScrollPosition? position;
     bool resetToTop = false;
     for (int attempt = 0; attempt < 32; attempt++) {
       if (!mounted || generation != _generation) {
@@ -278,7 +313,7 @@ class _GuidedTourOverlayState extends State<GuidedTourOverlay> {
       if (step.target.currentContext != null) {
         return;
       }
-      if (scrollable == null) {
+      if (position == null) {
         for (final GlobalKey? anchor in anchors) {
           final BuildContext? anchorContext = anchor?.currentContext;
           if (anchorContext == null) {
@@ -290,20 +325,44 @@ class _GuidedTourOverlayState extends State<GuidedTourOverlay> {
               candidate.position.axis == Axis.vertical &&
               candidate.position.maxScrollExtent >
                   candidate.position.minScrollExtent) {
-            scrollable = candidate;
+            position = candidate.position;
             break;
           }
         }
       }
-      if (scrollable != null) {
-        final ScrollPosition position = scrollable.position;
-        if (!resetToTop &&
-            position.pixels >= position.maxScrollExtent - 0.5 &&
-            attempt == 0) {
-          // 之前停在了列表底部：从顶部逐屏向下扫，避免懒加载子项被回收。
+      if (position == null) {
+        // 顶部锚点也随长列表被回收时（例如「我的」保留着上一次的深滚动
+        // 偏移），从该标签页登记的滚动控制器取位置，才能把页面滚回顶部。
+        final ScrollController? registered =
+            TabScrollRegistry.controllerOf(step.tab);
+        if (registered != null && registered.hasClients) {
+          for (final ScrollPosition candidate in registered.positions) {
+            if (candidate.hasContentDimensions &&
+                candidate.axis == Axis.vertical &&
+                candidate.maxScrollExtent > candidate.minScrollExtent) {
+              position = candidate;
+              break;
+            }
+          }
+        }
+      }
+      if (position != null) {
+        if (!resetToTop) {
           resetToTop = true;
-          position.jumpTo(position.minScrollExtent);
-        } else if (position.pixels < position.maxScrollExtent - 0.5) {
+          // 目标未挂载时不再假设它就在当前视口下方：无论之前停在深滚动
+          // 偏移的哪里，都先回到顶部，再逐屏向下扫。目标在顶部（第 8 站
+          // 身份卡）时这一步就会把它重新构建出来。
+          if (position.pixels > position.minScrollExtent + 0.5) {
+            position.jumpTo(position.minScrollExtent);
+            WidgetsBinding.instance.scheduleFrame();
+            await WidgetsBinding.instance.endOfFrame;
+            if (!mounted || generation != _generation) {
+              return;
+            }
+            continue;
+          }
+        }
+        if (position.pixels < position.maxScrollExtent - 0.5) {
           final double delta =
               math.max(140.0, position.viewportDimension * 0.62);
           position.jumpTo(

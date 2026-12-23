@@ -46,6 +46,7 @@ class AcademyHomePage extends StatelessWidget {
       ),
       maxWidth: 1040,
       embedded: embedded,
+      tourTab: embedded ? 2 : null,
       children: <Widget>[
         tourAnchorIf(
           embedded,

@@ -440,7 +440,7 @@ v0.7.0 的旧三轮对话与交班条保留为兼容历史的「交班模式」�
 - **阿游位置**：宽屏默认左上移 110px（无论 shell 或仍见侧栏的 push 页），窄屏保持底栏上方左侧，不遮挡 `sideRail.note` / `sideRail.tagline`；保存位置仍优先。
 - **更新说明与公告**：v0.9.9 公告四张要点卡更新为身份对齐、聚光灯导览、自定义头像、阿游位置；内置中文正文见 `assets/release_notes/notes.md`，与 `docs/release-notes-v0.9.9.md` 字节同步。关于保留四步图文回顾并新增聚光灯重开。
 - **身份与迁移边界**：Windows 仅版本化安装器，Android `applicationId=my.lvyu.lvyu`，旧 Android 沙箱无法自动迁入；Windows 首次启动自动迁移旧 `%APPDATA%\Luyu\Luyu` 数据到 `%APPDATA%\Lvyu\Lvyu`，细节见 v0.9.9 发布说明。
-- **视觉证据（v0.9.11 清理后）**：`docs/screenshots/` 只保留 18 张 v0.9.11 最终 Web 构建实拍（`v0911-*.png`，含桌面四主题、390/360 小屏导览与亮暗实际界面）；重复的 `design/preview/shots/` 副本、v0.9.9/v0.9.10 旧截图、v0.9.8 蓝图 HTML 均已移除。当前规范与色板见 `design/v0910/themes/`、`design/tools/`。
+- **视觉证据（v0.9.12 清理后）**：`docs/screenshots/` 只保留 18 张 v0.9.12 最终 Web 构建实拍（`v0912-*.png`，含个人快捷工具条桌面／390／360／320、外观快捷面板、四款汽水首页与亮暗、导览桌面与手机、关于／更新说明／公告）；旧 v0.9.11 截图已替换，`design/preview/shots/` 重复副本、v0.9.9/v0.9.10 旧截图、v0.9.8 蓝图 HTML 均已移除。当前规范与色板见 `design/v0910/themes/`、`design/tools/`。
 
 ---
 
@@ -465,3 +465,14 @@ v0.7.0 的旧三轮对话与交班条保留为兼容历史的「交班模式」�
 - **后台下载浮窗**：`UpdateStatusOverlay` 从固定底部胶囊升级为可交互浮窗：闲置 4.5s 自动收成只占小面积的迷你进度胶囊；点击迷你态、鼠标悬停或任务阶段变化（开始 / 暂停 / 待授权 / 就绪 / 失败等）按需展开，普通进度轮询不反复弹开；可拖动并夹在安全区（含窄屏 / 底部导航 / 阿游避让），归一化坐标写入 `lvyu.update.overlay.v1` 并按新尺寸还原；「关闭浮窗」只隐藏 UI，不调用取消/清除任务，右下角保留带进度环与百分比的恢复入口；重新打开后暂停 / 继续 / 重试 / 安装照常。明细弹窗与 `BackgroundUpdateManager` 状态机、断点续传不变。
 - **自适应新手导览（11 站）**：保留高亮 + 箭头 + 说明卡；手机短屏按剩余空间自动选择完整卡（320）、紧凑卡（176，标题 + 可滚动正文 + 操作）或迷你说明条（68，标题单行 + 详情弹窗入口 + 操作），布局只选能完整放在目标上方或下方且不重叠的档位。每站先确保懒加载锚点已挂载（课程推荐、闯关地图、关于词条），再按卡片将要占用的上/下侧把目标滚到滚动视口边缘，失败时尝试另一侧；目标、卡片都在视口内，高亮与箭头继续用实测全局矩形。桌面仍用原有完整卡与避让规则。测试覆盖 360×640、390×844、412×915、414×896 全 11 站的目标 / 卡片在视口内且不相交，以及 360×640 第 5 站迷你条的完整说明弹窗。
 - **设计目录清理**：移除 `design/v0910/{preview,archive,assets,tools}` 过程稿与重复副本、`design/preview/`（旧蓝图、画廊、重复截图）、`design/snippets`、`design/{brand,copy,integration}`、`FINAL_DESIGN_NOTES_V098.md` 以及 `docs/screenshots/v099-*.png`；再用 18 张 v0.9.11 真实截图替换 13 张 `v0910-*.png`，移除旧官网图 `web/product-guide04.png`（共移除 99 个旧文件）。保留 `design/assets/**` SVG/PNG、`design/tokens/**`、v0.9.10 插画与主题规范、最终 fizz tokens/报告与 `design/tools/{validate_design,validate_fizz_tokens}.py`，并同步更新 `design/README.md`、`design/v0910/README.md`、`docs/screenshots/README.md` 与本节。
+
+---
+
+## 21. v0.9.12：「我的」个人快捷工具条与导览任意起点高光
+
+- **顶栏密度**：桌面 ≥900 用 `ProfileQuickBarMode.full`：外观与主题、语言、学习目标、更新状态四枚 46×46 热区（内部 36×36 圆角小邮票）+ 短竖线 + 设置齿轮；普通手机 360/390 用 `compact`：外观、语言、更新 + 齿轮；<360 或 `textScaler > 1` 用 `overflow`：「外观 + 更多」+ 齿轮，更多底部面板收纳语言/学习目标/更新。标题在左、工具簇只占右侧约 245px，不铺满。
+- **主题化小邮票**：`fizz` 主题底用 `AppFizzTheme.wash(tone)`、图标 `onWash(tone)`、描边取 `pop(tone)` 淡化；手帖经典用 warning/primary/clay/success 以克制浅底呈现；齿轮用实心 `primary` + `onPrimary` 作稳定锚点，「更多」用中性 `surfaceMuted` 不参与彩色轮换。所有图标有 Tooltip、语义标签与提示、聚焦环、按压/悬停态，状态由图标+圆点/进度环+读屏文案共同表达，不只靠颜色。
+- **快捷动作不是重复设置页**：外观底部面板把明暗三选一与 8 套主题色点预览放在同一处，点选即时生效，另给字号字体入口；语言复用现有三语面板；学习目标把页面滚到学习偏好卡并叠加 1800ms、不拦截点击的短高亮，尊重减弱动态；更新图标空闲预检一次，有新版显示小圆点，后台任务下载/暂停/校验/安装时显示进度环，点击仅恢复更新浮层、不打断任务。关于、初用指引、头像等高/低频内容仍留页内，不新增无功能的装饰图标。
+- **导览第 8 站修复**：`TabScrollRegistry` 登记五个一级页纵向 controller；`_ensureTargetMounted` 在顶部锚点被懒加载回收时仍能取得滚动位置，未挂载时先回顶再逐屏找回；`_startTargetTracking` 连续 8 帧确认目标真实矩形稳定（最多 60 帧）后再用同一矩形绘制遮罩高光孔、箭头目标与卡片避让，消除 380ms 切页动效与 Web 滚动回弹／懒加载 extent 更新导致的过期高亮。新增 6 个回归覆盖桌面/Android 从关于底部重开及全部一级页深滚动偏移重开；11 站逐站断言 `真实目标 ≈ hole ≈ arrow.target` 且卡片不遮目标。
+- **Android 更新下载**：更新检查/前台/后台下载默认走 `createUpdateHttpClient()`（Android 读 `ConnectivityManager.defaultProxy` 的 host:port，经既有 MethodChannel `getHttpProxy`；无代理/PAC/VPN 回退 DIRECT），并由 `sendUpdateDownloadRequest` 显式逐跳处理 GitHub HTTPS 302，每跳保留 `Range` 与 `Accept/UA/Accept-Encoding: identity`；APK 资产优先精确匹配 `lvyu-android-<version>.apk` 且拒绝非 HTTPS/错版本。设计上保留现有校验与安装流程，不降低 SHA/签名/版本门槛。
+

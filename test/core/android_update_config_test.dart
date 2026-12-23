@@ -141,4 +141,29 @@ void main() {
     expect(match!.group(0), contains('PackageManager.GET_SIGNATURES'));
     expect(match.group(0), isNot(contains('else {\n            0\n')));
   });
+
+  test('Android 系统代理：原生桥读取默认网络代理，更新检查与下载都默认走代理感知客户端', () {
+    expect(activity, contains('"getHttpProxy"'));
+    expect(activity, contains('ConnectivityManager'));
+    expect(activity, contains('connectivity.defaultProxy'));
+    expect(activity, contains('Build.VERSION_CODES.M'));
+    // 保持 HTTPS：不得为代理/镜像下载打开全局明文流量。
+    expect(manifest, isNot(contains('usesCleartextTraffic="true"')));
+
+    final String helper =
+        File('lib/core/update_http_client.dart').readAsStringSync();
+    expect(helper, contains("MethodChannel('my.lvyu/updater')"));
+    expect(helper, contains("'getHttpProxy'"));
+    expect(helper, contains(r'PROXY ${proxy.host}:${proxy.port}'));
+    expect(helper, contains('Platform.isAndroid'));
+    for (final String file in <String>[
+      'lib/core/update_checker.dart',
+      'lib/core/app_update_controller.dart',
+      'lib/core/background_update_manager.dart',
+    ]) {
+      final String source = File(file).readAsStringSync();
+      expect(source, contains('createUpdateHttpClient()'), reason: file);
+      expect(source, isNot(contains('?? http.Client()')), reason: file);
+    }
+  });
 }

@@ -152,6 +152,27 @@ IconData _phaseIcon(BackgroundUpdatePhase phase) {
   }
 }
 
+/// 让其他界面（例如「我的」顶栏更新图标）请求重新显示并展开更新浮窗。
+///
+/// 浮窗本身只在 [UpdateStatusOverlay] 里；下载任务仍完全由
+/// [BackgroundUpdateManager] 持有。这里只发一个「请恢复浮窗」的信号，
+/// 不会开始、暂停、重试或取消下载。
+abstract final class UpdateOverlayController {
+  static final ValueNotifier<int> _restoreRequests = ValueNotifier<int>(0);
+
+  static void restore() {
+    _restoreRequests.value++;
+  }
+
+  static void addRestoreListener(VoidCallback listener) {
+    _restoreRequests.addListener(listener);
+  }
+
+  static void removeRestoreListener(VoidCallback listener) {
+    _restoreRequests.removeListener(listener);
+  }
+}
+
 /// 全应用浮层：后台更新浮窗。
 ///
 /// - 默认停在底部导航上方（窄屏让出阿游位置）/ 底部居中（宽屏）；
@@ -207,6 +228,7 @@ class _UpdateStatusOverlayState extends State<UpdateStatusOverlay> {
     _lastPhase = state.phase;
     _wasActive = state.isActive;
     manager.addListener(_onManagerChanged);
+    UpdateOverlayController.addRestoreListener(_onRestoreRequested);
     unawaited(_loadPosition());
     _scheduleIdle();
   }
@@ -229,6 +251,7 @@ class _UpdateStatusOverlayState extends State<UpdateStatusOverlay> {
   void dispose() {
     _idleTimer?.cancel();
     manager.removeListener(_onManagerChanged);
+    UpdateOverlayController.removeRestoreListener(_onRestoreRequested);
     super.dispose();
   }
 
@@ -352,6 +375,14 @@ class _UpdateStatusOverlayState extends State<UpdateStatusOverlay> {
       _expanded = true;
     });
     _scheduleIdle();
+  }
+
+  /// 顶栏更新图标被点击：只恢复/展开浮窗，不改变后台任务阶段。
+  void _onRestoreRequested() {
+    if (!mounted || !manager.state.isActive) {
+      return;
+    }
+    _restore();
   }
 
   void _onHoverChanged(bool hovering) {

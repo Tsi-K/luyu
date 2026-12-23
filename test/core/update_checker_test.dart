@@ -130,6 +130,66 @@ void main() {
       expect(info.sha256ForUrl('https://example.com/lvyu-web.zip'), isNull);
       expect(info.sha256ForUrl('https://example.com/other.apk'), isNull);
     });
+
+    test('Android 下载源只优先选择 lvyu-android-<version>.apk，不被 API 顺序里的其它 APK 带偏', () {
+      final ReleaseInfo info =
+          ReleaseInfo.fromGitHubJson(_release(tag: 'v0.9.12', assets: <String>[
+        'lvyu-android-0.9.11.apk',
+        'app-debug.apk',
+        'luyu-android-0.9.12.apk',
+        'lvyu-web-0.9.12.zip',
+        'lvyu-android-0.9.12.apk',
+        'lvyu-windows-setup-0.9.12.exe',
+        'lvyu-android-0.9.12.apk.sha256',
+      ]));
+      expect(info.androidApkAssetName, 'lvyu-android-0.9.12.apk');
+      expect(
+        info.downloadFor(UpdatePlatform.android),
+        'https://example.com/lvyu-android-0.9.12.apk',
+        reason: 'GitHub API 的 assets 顺序不是选择契约，资产名与版本必须逐字匹配',
+      );
+    });
+
+    test('Android 下载源不回退到版本不匹配的 lvyu-android-<other>.apk 或明文 http', () {
+      final ReleaseInfo staleOnly =
+          ReleaseInfo.fromGitHubJson(_release(tag: 'v0.9.12', assets: <String>[
+        'lvyu-android-0.9.11.apk',
+        'luyu-android-0.9.12.apk',
+        'lvyu-web-0.9.12.zip',
+      ]));
+      expect(
+        staleOnly.downloadFor(UpdatePlatform.android),
+        isNull,
+        reason: '旧版/错误拼写的 APK 不能当成 v0.9.12 的官方包',
+      );
+
+      final Map<String, Object?> insecureJson = _release(tag: 'v0.9.12');
+      insecureJson['assets'] = <Object?>[
+        <String, Object?>{
+          'name': 'lvyu-android-0.9.12.apk',
+          'browser_download_url':
+              'http://mirror.example.com/lvyu-android-0.9.12.apk',
+        },
+      ];
+      final ReleaseInfo insecure = ReleaseInfo.fromGitHubJson(insecureJson);
+      expect(
+        insecure.downloadFor(UpdatePlatform.android),
+        isNull,
+        reason: 'Android 9+ 默认禁止明文；更新源必须是 HTTPS',
+      );
+    });
+
+    test('历史无版本别名仍可作为兼容回退，但优先官方版本化资产', () {
+      final ReleaseInfo legacy =
+          ReleaseInfo.fromGitHubJson(_release(tag: 'v0.9.7', assets: <String>[
+        'luyu-android.apk',
+        'luyu-web-0.9.7.zip',
+      ]));
+      expect(
+        legacy.downloadFor(UpdatePlatform.android),
+        'https://example.com/luyu-android.apk',
+      );
+    });
   });
 
   group('UpdateChecker', () {

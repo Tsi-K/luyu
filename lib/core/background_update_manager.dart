@@ -17,6 +17,8 @@ import 'app_update_controller.dart'
         MethodChannelApkInstallBridge;
 import 'json_store.dart';
 import 'update_checker.dart';
+import 'update_download_request.dart';
+import 'update_http_client.dart';
 import 'windows_update_bridge.dart';
 
 /// 后台下载任务阶段。与应用内更新共用的失败分类见 [AppUpdateFailure]。
@@ -208,7 +210,7 @@ class BackgroundUpdateManager extends ChangeNotifier {
     UpdatePlatform? platform,
     Future<Directory> Function()? temporaryDirectory,
     JsonStore? store,
-  })  : _client = client ?? http.Client(),
+  })  : _client = client ?? createUpdateHttpClient(),
         _ownsClient = client == null,
         _bridge = bridge ?? const MethodChannelApkInstallBridge(),
         _windowsBridge = windowsBridge ?? WindowsAuthenticodeInstallerBridge(),
@@ -674,14 +676,20 @@ class BackgroundUpdateManager extends ChangeNotifier {
       if (resumeOffset > 0 && !await part.exists()) {
         resumeOffset = 0;
       }
-      final http.Request request =
-          http.Request('GET', Uri.parse(_state.assetUrl))
-            ..headers['Accept'] = 'application/octet-stream';
-      if (resumeOffset > 0) {
-        request.headers['Range'] = 'bytes=$resumeOffset-';
+      // 显式逐跳跟随 GitHub 302（到 release-assets.githubusercontent.com）：
+      // 续传时每一跳都必须重新带上 Range；底层客户端若在跨域重定向时丢掉
+      // Range，会退化成整包重下甚至返回不符合预期的状态码。
+      final http.StreamedResponse response;
+      try {
+        response = await sendUpdateDownloadRequest(
+          _client,
+          url: Uri.parse(_state.assetUrl),
+          rangeStart: resumeOffset > 0 ? resumeOffset : null,
+          responseTimeout: const Duration(seconds: 30),
+        );
+      } on UpdateDownloadException catch (e) {
+        throw _UpdateError(AppUpdateFailure.server, e.message);
       }
-      final http.StreamedResponse response =
-          await _client.send(request).timeout(const Duration(seconds: 30));
       if (task.aborted) {
         unawaited(response.stream.listen((_) {}).cancel());
         throw const _Abort();

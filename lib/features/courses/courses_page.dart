@@ -7,6 +7,7 @@ import '../../content/scene_photo.dart';
 import '../../core/app_language.dart';
 import '../../core/app_scope.dart';
 import '../../core/router.dart';
+import '../../core/tab_scroll_registry.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
@@ -23,11 +24,49 @@ import '../home/learning_route.dart';
 /// 四个板块各有独立完整页面；点击任一步都会 push 对应模块页，返回后
 /// 回到这里并保留滚动位置。「情景对话」不再在课程页内展开，也不再出现
 /// 「全部情景课」或「岗位场景」等第二个目录入口。
-class CoursesPage extends StatelessWidget {
+class CoursesPage extends StatefulWidget {
   const CoursesPage({super.key, this.embedded = false});
 
   /// 作为主导航一级页时为 true（不显示返回键）。
   final bool embedded;
+
+  @override
+  State<CoursesPage> createState() => _CoursesPageState();
+}
+
+class _CoursesPageState extends State<CoursesPage> {
+  final ScrollController _scrollController = ScrollController();
+
+  bool get embedded => widget.embedded;
+
+  @override
+  void initState() {
+    super.initState();
+    if (embedded) {
+      TabScrollRegistry.register(1, _scrollController);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant CoursesPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (embedded != oldWidget.embedded) {
+      if (embedded) {
+        TabScrollRegistry.register(1, _scrollController);
+      } else {
+        TabScrollRegistry.unregister(1, _scrollController);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    if (embedded) {
+      TabScrollRegistry.unregister(1, _scrollController);
+    }
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +95,7 @@ class CoursesPage extends StatelessWidget {
                     if (context.palette.isFizz) const FizzBackdrop(),
                     ListView(
                       key: const ValueKey<String>('courses.scroll'),
+                      controller: _scrollController,
                       padding: const EdgeInsets.fromLTRB(
                         AppSpace.page,
                         AppSpace.xs,

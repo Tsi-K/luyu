@@ -358,7 +358,19 @@ class _BottomNavItemState extends State<_BottomNavItem> {
                           highlightText ? FontWeight.w600 : FontWeight.w500,
                       color: labelColor,
                     ),
-                    child: Text(widget.item.label),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      // 大字号 / 窄屏下英文或马来文标签可能比单个导航槽更宽：
+                      // 只做等比缩小而不换行，避免底部导航条出现纵向溢出。
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          widget.item.label,
+                          maxLines: 1,
+                          softWrap: false,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),

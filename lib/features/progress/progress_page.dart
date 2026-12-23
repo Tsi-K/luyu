@@ -99,6 +99,7 @@ class ProgressPage extends StatelessWidget {
             ),
             Expanded(
               child: AppScrollView(
+                tourTab: embedded ? 3 : null,
                 padding: const EdgeInsets.fromLTRB(
                   AppSpace.page,
                   AppSpace.xs,

@@ -1,9 +1,11 @@
 package my.lvyu.lvyu
 
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.Signature
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -30,6 +32,7 @@ class MainActivity : FlutterActivity() {
                     when (call.method) {
                         "canRequestPackageInstalls" -> result.success(canRequestPackageInstalls())
                         "openInstallPermissionSettings" -> result.success(openInstallPermissionSettings())
+                        "getHttpProxy" -> result.success(httpProxy())
                         "verifyAndInstall" -> {
                             val apkPath = call.argument<String>("apkPath")
                             val expectedVersionName =
@@ -80,6 +83,35 @@ class MainActivity : FlutterActivity() {
             }
         }
         return false
+    }
+
+    /**
+     * 当前默认网络（Wi-Fi/以太网等）配置的 HTTP 代理 host:port。
+     *
+     * Dart 的 HttpClient 默认直连，不会读取 Android 系统代理；浏览器与系统
+     * DownloadManager 会读取。更新检查/下载通过此桥在 Android 上走同一代理，
+     * 避免「浏览器能高速下载 GitHub Release、应用内却连接失败」。没有代理或
+     * 使用 VPN（TUN）时返回 null，由 Dart 侧保持 DIRECT。
+     */
+    private fun httpProxy(): Map<String, Any>? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return null
+        }
+        return try {
+            val connectivity =
+                getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+                    ?: return null
+            val proxy = connectivity.defaultProxy ?: return null
+            val host = proxy.host ?: return null
+            val port = proxy.port
+            if (host.isBlank() || port <= 0 || port > 65535) {
+                // 只有 PAC 脚本地址或无效配置时不猜测代理，交给 Dart 保持直连。
+                return null
+            }
+            mapOf("host" to host, "port" to port)
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun verifyAndInstall(

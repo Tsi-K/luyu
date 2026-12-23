@@ -291,6 +291,7 @@ class HomePage extends StatelessWidget {
         bottom: false,
         child: AppScrollView(
           maxWidth: AppLayout.homeMaxWidth,
+          tourTab: 0,
           children: <Widget>[
             header,
             const SizedBox(height: AppSpace.xl),

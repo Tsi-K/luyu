@@ -26,13 +26,13 @@ void main() {
     expect(int.parse(match.group(2)!), greaterThan(0));
   });
 
-  test('v0.9.11 浮窗导览优化与多彩汽水版本的版本号为 0.9.11+47', () {
+  test('v0.9.12 个人快捷工具条与 Android 下载修复版本的版本号为 0.9.12+48', () {
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(
-      RegExp(r'^version:\s*0\.9\.11\+47\s*$', multiLine: true).hasMatch(pubspec),
+      RegExp(r'^version:\s*0\.9\.12\+48\s*$', multiLine: true).hasMatch(pubspec),
       isTrue,
     );
-    expect(AppMeta.version, '0.9.11');
+    expect(AppMeta.version, '0.9.12');
     expect(pubspec, contains('name: lvyu'));
     expect(pubspec, isNot(contains('name: luyu')));
   });

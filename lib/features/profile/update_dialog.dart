@@ -7,6 +7,7 @@ import '../../core/app_meta.dart';
 import '../../core/app_scope.dart';
 import '../../core/app_update_controller.dart';
 import '../../core/background_update_manager.dart';
+import '../../core/update_availability.dart';
 import '../../core/update_checker.dart';
 import '../../core/update_scope.dart';
 import '../../design/tokens.dart';
@@ -52,6 +53,7 @@ class _UpdateDialogState extends State<UpdateDialog>
   bool _ownsController = false;
   BackgroundUpdateManager? _manager;
   bool _resolvedController = false;
+  bool _availabilityBound = false;
   late final Future<bool> Function(Uri) _openUrl =
       widget.openUrl ?? _launchExternally;
 
@@ -72,6 +74,19 @@ class _UpdateDialogState extends State<UpdateDialog>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (!_availabilityBound) {
+      _availabilityBound = true;
+      final UpdateAvailabilityController? availability =
+          UpdateAvailabilityScope.maybeOf(context);
+      if (availability != null) {
+        // 更新弹窗是真正发起版本检查的地方；结果回来时同步给顶栏更新图标。
+        _future.then((ReleaseInfo? info) {
+          if (mounted) {
+            availability.reportLatest(info);
+          }
+        });
+      }
+    }
     if (_resolvedController) {
       return;
     }

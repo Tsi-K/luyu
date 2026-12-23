@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'app_meta.dart';
+import 'update_http_client.dart';
 
 /// 当前构建要匹配的安装包类型。
 enum UpdatePlatform { android, windows, web, other }
@@ -55,6 +56,25 @@ class ReleaseInfo {
 
   /// `v0.1.2` → `0.1.2`，方便直接显示与比较。
   String get version => tag.startsWith('v') ? tag.substring(1) : tag;
+
+  /// 当前 Release 的官方 Android 安装包资产名。
+  ///
+  /// CI 只发布 `lvyu-android-<version>.apk`（与 `web/download.js` 的匹配规则一致）；
+  /// 不保留无版本别名 `luyu-android.apk` / `lvyu-android.apk`。
+  static String androidApkAssetNameFor(String version) =>
+      'lvyu-android-${version.replaceFirst(RegExp('^v'), '')}.apk';
+
+  String get androidApkAssetName => androidApkAssetNameFor(version);
+
+  static bool _isHttpsAssetUrl(String? url) {
+    if (url == null || url.trim().isEmpty) {
+      return false;
+    }
+    final Uri? uri = Uri.tryParse(url.trim());
+    return uri != null &&
+        uri.scheme.toLowerCase() == 'https' &&
+        uri.host.isNotEmpty;
+  }
 
   static ReleaseInfo fromGitHubJson(Map<String, Object?> json) {
     final Object? rawAssets = json['assets'];
@@ -113,10 +133,26 @@ class ReleaseInfo {
   String? downloadFor(UpdatePlatform platform) {
     switch (platform) {
       case UpdatePlatform.android:
-        return assets.entries
-            .where((MapEntry<String, String> e) => e.key.endsWith('.apk'))
-            .map((MapEntry<String, String> e) => e.value)
-            .firstOrNull;
+        // 优先取与 Release 版本逐字一致的官方资产。绝不能按 API 返回顺序
+        // 取「第一个 .apk」：同一 Release 混入旧版/调试/分架构 APK 时会下错包。
+        final String officialName = androidApkAssetName;
+        final String? exact = assets[officialName];
+        if (exact != null) {
+          return _isHttpsAssetUrl(exact) ? exact.trim() : null;
+        }
+        // 兼容历史资产名（如 luyu-android.apk、lvyu-android.apk）与旧测试夹具；
+        // 但不再接受版本号不匹配的 lvyu-android-<other>.apk，也不接受明文 http。
+        final RegExp otherVersioned = RegExp(r'^l[vu]yu-android-\d');
+        for (final MapEntry<String, String> entry in assets.entries) {
+          if (!entry.key.endsWith('.apk') ||
+              otherVersioned.hasMatch(entry.key)) {
+            continue;
+          }
+          if (_isHttpsAssetUrl(entry.value)) {
+            return entry.value.trim();
+          }
+        }
+        return null;
       case UpdatePlatform.windows:
         // 只取与 Release 版本一致的官方安装包；没有时再引导免安装压缩包。
         final String? setup = windowsInstallerUrl;
@@ -167,7 +203,7 @@ class UpdateChecker {
   UpdateChecker({
     http.Client? client,
     String currentVersion = AppMeta.version,
-  })  : _client = client ?? http.Client(),
+  })  : _client = client ?? createUpdateHttpClient(),
         currentVersion = currentVersion;
 
   final http.Client _client;

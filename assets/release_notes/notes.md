@@ -1,68 +1,97 @@
-# 旅语 Lvyu v0.9.11 — 不再挡路的浮窗与导览，真正多色的南洋汽水
+# 旅语 Lvyu v0.9.12 — 个人快捷工具条、导览第 8 站高光修复与 Android 更新下载
 
-发布日期：2026-12-23 · 版本 `0.9.11+47`（Android versionCode 47）· 内容、音频、图片与学习记录 schema 仍为 1
+发布日期：2026-12-23 · 版本 `0.9.12+48`（Android versionCode 48）· 内容、音频、图片与学习记录 schema 仍为 1
 
-这一版集中处理手机上的三件「挡路」小事，并回应上一版主题「大部分界面还是一个颜色」的反馈：后台更新浮窗可以自动收起、拖动和关闭而不停下载；新手指引在小屏自动改用紧凑卡或迷你说明条，避开高亮目标；四款南洋汽水主题重新设计为同屏多色。同时清理了仓库里大量过程稿与重复设计文件。
+这一版完成三件具体的事：把「我的」顶栏从单个设置齿轮升级为一排彩色个人快捷工具；修复从页面底部重看新手指引时第 8 站没有高光的定位问题；排查并加固 Android 应用内更新的下载链路，让请求正确经过系统代理与 GitHub 重定向。
 
-## 1. 后台更新浮窗：自动收起、可拖、可关，下载不停
+## 1. 「我的」顶栏：个人快捷工具条
 
-原来的浮窗是固定在页面下方的一张常驻卡片，桌面大屏影响不大，但在 Android 手机会持续占据页面底部，挡住阅读与操作。现在 `UpdateStatusOverlay` 是一个会主动让路的状态化浮窗：
+方案不是把顶栏塞满，而是只放高频、可一眼认出的动作，低频内容留在页内。
 
-- **闲置 4.5 秒自动收起**为带进度环与百分比的小胶囊。点一下或鼠标悬停即可展开；下载、暂停、待授权、就绪、失败等任务阶段变化会按需展开提醒，但普通进度轮询不会反复弹开。
-- **整张浮窗可拖动**，移动时按屏幕安全区与底部导航、阿游的避让区域夹取位置，窄屏不会拖到无法触达的屏幕外；位置以归一化坐标保存在 `lvyu.update.overlay.v1`，重新挂载后还原并再次校验边界。
-- **新增关闭按钮**：只隐藏浮窗 UI，不调用任务的 `cancel` / `dismiss`，后台下载和进度继续；隐藏时右下角保留带进度环／百分比的恢复入口，任务阶段变化仍会更新它，但不会强行把浮窗弹回来。
-- 点击恢复入口后，暂停／继续、重试、待授权／安装等原有操作照常可用；关闭 UI 不等于取消下载，也不会丢失已下载进度或改变安装流程。
+### 布局与密度
 
-改动位于 `lib/features/profile/update_status_pill.dart` 与三语 `lib/core/strings.dart`；新增 `test/features/update_status_overlay_test.dart` 覆盖闲置收起与悬停／阶段展开、关闭后继续任务并可恢复四类操作、拖动边界与位置持久化。
+- **桌面宽屏（≥900）**：外观与主题、语言、学习目标、更新状态四枚快捷图标 + 短竖线分隔 + 设置齿轮。整簇只占顶栏右侧约 245px。
+- **Android 常规宽度（360 / 390）**：常驻外观、语言、更新状态 + 齿轮；学习目标留在宽屏。
+- **极窄屏（<360）或大字号（textScale > 1）**：降级为「外观 + 更多」+ 齿轮；「更多」底部面板收纳语言、学习目标与更新状态，避免挤压与溢出。
 
-## 2. 新手指引：保留高亮与箭头，小屏说明卡不再挡住目标
+### 视觉
 
-11 站的磨砂遮罩、真实控件高亮、金色描边、曲线箭头与步骤说明全部保留；桌面仍使用原完整卡。Android 等短屏按目标与说明卡剩余的空间，自动选择三种密度：
+- 每个入口是 **46×46** 热区，内部为 36×36 的圆角「小邮票」；不再是一排灰色线框。
+- 南洋汽水主题用 `AppFizzTheme.wash(tone)` 浅彩底、`onWash(tone)` 图标前景与 `pop(tone)` 淡化描边；手帖经典使用克制的暖金、主色、赤陶、成功绿语义色。
+- 齿轮用实心 `primary` 底 + `onPrimary` 图标作稳定锚点，保留原 `profile.settingsAction` 键与设置页入口；「更多」用中性底，不参与彩色轮换。
+- 每个按钮有 Tooltip、`Semantics(button)` 标签与提示、可见焦点环、按压回弹与悬停高亮；读屏直接读出「外观与主题」「语言」「学习目标」「检查更新／有可用更新 vX／后台下载阶段与百分比」「完整设置」等，不依赖颜色传达状态。
 
-| 模式 | 高度 | 内容 |
-| --- | --- | --- |
-| 完整卡 | 320 | 桌面原版：标题、正文、提示胶囊、步骤进度与上一步／下一步／跳过 |
-| 紧凑卡 | 176 | 标题与步骤进度、可滚动正文、底部操作按钮 |
-| 迷你说明条 | 68 | 单行标题＋下一步等操作；可打开「查看完整说明」弹层阅读全文（弹层画在导览自身 Stack 内，不依赖 Navigator） |
+### 每个图标做什么
 
-布局与滚动同时做了配套修复：
+| 图标 | 行为 |
+| --- | --- |
+| 外观与主题 | 打开底部面板：浅色／深色／跟随系统三选一即时生效；现有 8 套主题色点预览即时切换；可继续进入「字号与字体」现有面板。 |
+| 语言 | 沿用现有三语底部面板，点选后界面与工具条文案立即切换并持久化。 |
+| 学习目标（桌面） | 滚动到页内「学习偏好」卡，把它滚入视口并叠加 1800ms 的短高亮描边；不新增重复的面板，不阻挡点击，支持减弱动态效果；卡未构建时先回顶逐屏找回。 |
+| 更新状态 | 空闲时点击检查更新；打开「我的」时后台预检一次，有新版本显示小圆点并在提示中写明版本；从更新弹窗得到的检查结果也会回写。后台任务下载／暂停／校验／安装／就绪中时，图标叠加进度环，标签使用现有阶段摘要；点击只恢复并展开更新浮窗，不打断任务。 |
+| 设置齿轮 | 打开现有完整设置页，行为不变。 |
 
-- **先让目标挂载**：课程推荐、闯关地图、关于词条等懒加载目标尚未构建时，先抓住所在页的 `Scrollable` 逐屏滚动直到目标挂载并完成布局。
-- **按卡片侧精确对齐**：根据说明卡将占用的上方或下方空间，把目标滚到滚动视口合适边缘；首选一侧被滚动边界挡住时，翻到另一侧重试。固定目标（顶栏齿轮、阿游浮标）不强行滚动。
-- **实测高亮与箭头位置**：所有尺寸仍基于目标真实全局矩形测量，遮罩镂空、金色高亮、箭头和步骤号不会因卡片模式或滚动而错位。
-- 新增组件测试覆盖 **360×640、390×844、412×915、414×896** 四种 Android 视口下的全部 11 站：逐站断言目标与卡片都在视口内且互不相交、箭头／步骤号／下一步存在、无溢出；360×640 第 5 站另验证迷你说明条可打开完整说明层；原桌面、414 与自动首开／重开测试继续通过。
+相关代码：`lib/features/profile/profile_quick_tools.dart`（新增组件与外观／语言／更多面板）、`lib/features/profile/profile_page.dart`、`lib/core/update_availability.dart`、`lib/features/profile/update_dialog.dart`、`lib/features/profile/update_status_pill.dart` 的 `UpdateOverlayController.restore()` 信号、`lib/app.dart` 的 scope 注入及三语 `profile.quick.*` 共 19 个新键。
 
-改动位于 `lib/features/guide/guided_tour.dart`、`lib/core/strings.dart` 与 `test/features/guided_tour_test.dart`。
+顺带修正：大字号 + 英文界面时底部导航标签换行导致的 3px 纵向溢出，现由 `AppBottomNav` 对标签做单行等比缩小；常规字号布局不变。
 
-## 3. 南洋汽水四款主题重设计：同屏多色，不再一套色铺到底
+## 2. 新手指引第 8 站无高光：根因与修复
 
-`mango` 芒果汽水、`telang` 蝶豆紫蓝、`pandan` 斑兰薄荷、`naga` 火龙粉紫 保留原 id、中文／English／Bahasa Melayu 名称、分组、默认值、持久化与亮暗两套基础色板；「手帖经典」四套与默认 `santai` 的 `fizz == null`，色值、推导规则与视觉完全不变。
+### 根因
 
-本次在 `AppPalette` 上新增可选 `AppFizzTheme fizz`（`lib/design/tokens.dart`），为每套汽水亮暗色板提供显式多色角色：多段 `gradient` / `onGradient`、四颗实心 `pops` / `onPops`、四块浅彩 `washes` / `onWashes`。四款主题不再是「同一个主色铺满整页」，而是同一屏里同时出现多组协调的汽水色：
+1. `AppShell` 用 `IndexedStack` 常驻五个一级页，`ProfilePage` 的 `ListView` 会保留上次深滚动位置。
+2. 用户停在「我的」页面底部并从关于重开指引时，顶部的第 8 站目标 `TourTargets.profileIdentity` 已被懒加载列表回收（unmount），不再在 widget tree 里。
+3. 旧 `_ensureTargetMounted` 只尝试 `step.scrollFallback` 与当前 tab 顶部锚点 `tabAnchor` —— 第 8 站二者都指向已卸载的 `profileIdentity`，拿不到 `Scrollable`，循环 32 帧没有滚动，目标始终未构建。
+4. `_measureTarget` 读不到真实 `globalRect`，高亮孔矩形与箭头目标都为空，表现为这一站只有磨砂遮罩和说明卡、没有高光。
+5. 另有一个隐患：深滚动位置不在底部时，旧逻辑会继续向下扫而永远找不到上方目标；切页有 380ms 的淡入／横移动效，只量一帧会把高亮与箭头画在动效中途的位置。
 
-- **首页「今日一句」**：三色以上渐变焦点卡、多色装饰气泡与多色点阵，不再是单色深绿。
-- **三条主线与学习内容**：首页三张主线卡各用不同的浅彩 `washes` 底，配实心 `pops` 图标徽章；连续学习徽章用汽水实心色。
-- **两套导航**：底部五项导航与桌面侧栏各按索引分配独立的图标色 `pop(i)`、选中药丸底 `wash(i)` 与选中图标前景 `onWash(i)`；每页选中色都不同，不再只有一种高亮绿。
-- **进度与闯关**：三项指标、四板块进度条／图标、近七日柱状图、学习路线四行、闯关特色卡与主题选择器预览点分别使用不同汽水色。
-- **全局装饰与卡片**：每张滚动页背后的 `FizzBackdrop` 多色薄雾、色团与几何彩纸屑（`IgnorePointer` 纯装饰）；顶栏底部渐变饰条、`SectionHeader` 四色渐变竖条、`AppTileGlyph` 四色实心徽章、`NyonyaTileBand` 四枚汽水色，以及「我的」身份卡与弹层的 `FizzRibbon` 色带。
-- **亮暗都可用**：四款 × 亮暗共 8 套色板；新增多色前景／背景组合全部实测对比度。校验由每套 38 对扩展到 57 对（19 对多色），共 **456 项全部通过（304 项基线 + 152 项多色扩展）**，最低 4.53:1。另测试色相多样性、8 套组合唯一性，以及四主题 × 亮暗 × 372×820 / 390×844 / 414×896 / 1280×800 × 五个一级页与设置页的真实渲染无溢出。
+**这不是第 8 站目标不存在，也不是该页不支持导览；它只在长列表的顶部目标被回收后重开时出现。** 从页面最底部重开是最稳定的复现路径。
 
-核心改动：`lib/design/tokens.dart`、`lib/design/theme_presets.dart`、新组件 `lib/design/widgets/fizz_decor.dart`，以及首页、课程、闯关、进度、我的、侧栏、顶栏、卡片、图标徽章、主题选择器等文件；规范与最终 tokens／报告在 `design/v0910/themes/`，校验脚本 `design/tools/validate_fizz_tokens.py`。
+### 修复
 
-## 4. 设计目录清理：只保留最终事实源
+- 新增 `lib/core/tab_scroll_registry.dart`：五个一级页把自己的纵向 `ScrollController` 登记给导览；`AppScrollView` 支持外部 controller 与 `tourTab`，`CoursesPage` 与 `AcademyPageScaffold` 一并接入。
+- `GuidedTourOverlay._ensureTargetMounted` 在锚点全部被回收时从登记表取得当前 tab 的滚动位置；目标未挂载时无论当前位于哪一段偏移，都先回到顶部再逐屏向下扫，直到目标重新构建。
+- 新增 `_startTargetTracking`：目标测量后逐帧追踪真实矩形，连续 **8 帧**稳定（或最多 60 帧安全上限）才停止；遮罩 `hole`、箭头目标与高亮区域都以稳定后的同一真实矩形为准，消除切页动效偏移。Web 实测又发现一个更隐蔽的回弹时序：`BouncingScrollPhysics` 在刚对齐后可能回弹到实际滚动边界，懒加载列表的 `maxScrollExtent` 也会随布局更新；早先「两帧稳定即停」会在回弹开始前过早停表，留下偏移的高亮孔。延长到连续 8 帧稳定后，真实 Web 构建中高亮已完整套住今日卡。
+- 高亮孔、箭头、步骤号、说明卡避让继续基于实测矩形绘制，不写死坐标。
 
-仓库中不再保留一次性中间稿与重复件，发布前共移除 **99 个**已跟踪旧文件：
+### 回归测试
 
-- 移除 `design/v0910/{preview,archive,assets,tools}`：过程概念板 PNG／离线 HTML、58px 与尺寸证明、旧版插画归档、与设计源重复的 480/960 PNG，以及一次性制板／渲染脚本。
-- 移除整目录 `design/preview/`（旧蓝图 HTML、v0.9.9 画廊、重复截图副本）、`design/snippets/`、`design/{brand,copy,integration}/`、`design/FINAL_DESIGN_NOTES_V098.md`，以及 `docs/screenshots/v099-*.png` 24 张旧版历史图（以上设计目录清理 85 个）。
-- 发布前再以 **18 张 v0.9.11 真实构建截图** `docs/screenshots/v0911-*.png` 替换全部 13 张 `v0910-*.png` 旧界面截图；移除已过时的 `web/product-guide04.png`，并把官网 `product-tour.png`、`product-courses.png`、`product-themes.png` 换成当前真实界面（合计再移除 14 个文件，新增当前截图 18 张）。
-- **保留** `design/assets/**` 运行时／设计源 SVG 与 PNG（logo、花砖、四张引导插画、关于封面、公告头图）、基础 token 记录、更新后的 v0.9.10/v0.9.11 主题与图标规范、fizz tokens 与对比报告、两个只读校验脚本，以及当前版本真实 Web 构建截图。业务资源、发布说明、版本内置说明没有被清理动作改动。
-- `design/tools/validate_design.py` 重写为不依赖已删蓝图 HTML／文案 JSON，只校验基础 token 对比度与 10 项关键设计资产；`validate_fizz_tokens.py` 移至 `design/tools/`。相关文档与链接同步更新，清理后 `design/` 约 0.9 MB（39 个文件）。
+`test/features/guided_tour_test.dart` 从 8 个用例扩展到 **14 个**：新增桌面 1280×800、Android 360×640 与 390×844 下从「我的 → 关于」底部重开的 3 个用例；以及 1280×800、360×640、390×844 下五个一级标签全部保留深滚动偏移后从首页重开的 3 个用例。逐站断言 11 站都满足「真实目标矩形 → 遮罩高亮孔 → 箭头目标一致」、箭头起点贴着卡片、卡片不遮挡目标。
 
-## 5. 升级、发布与验证
+## 3. Android 更新下载排查与修复
 
-- 版本 `0.9.11+47`，Android `versionCode 47`；`applicationId = my.lvyu.lvyu`、课程/音频/图片/学习记录 schema 不变；更新公告已读版本改为 `0.9.11`，旧版用户首开后只提示一次，全新安装不弹。
-- 发布附件仍只有四个版本化主文件：`lvyu-android-0.9.11.apk`、`lvyu-web-0.9.11.zip`、`lvyu-windows-0.9.11.zip`、`lvyu-windows-setup-0.9.11.exe`。
-- 本地验证：`flutter analyze --no-pub --no-fatal-infos` **无问题**；`flutter test --no-pub` **640 passed / 1 skipped / 0 failed**（跳过项为需显式开启的在线模型 live 测试；新增 18 个用例）；`python design/tools/validate_design.py` 通过；`python design/tools/validate_fizz_tokens.py` **456 项全部通过**；`flutter build web --release --no-pub` 成功，并在 Chromium Web 构建上实测新主题、导览、浮窗与升级公告。
-- 当前版本真实截图在 `docs/screenshots/v0911-*.png` 与索引 `docs/screenshots/README.md`；历史 v0.9.9 / v0.9.10 截图与过程演示稿已按要求清理，不再随仓库分发。
-- **验证边界**：Android 360/390/412/414 视口适配由 Flutter 组件测试覆盖，拖拽／关闭继续下载由状态机与组件测试覆盖；本机未接实体 Android 设备，原生 APK／Windows 安装包由 tag CI 构建校验。
+### 先确认事实
+
+- GitHub Release API 返回最新 `v0.9.11`；Android 资产 `lvyu-android-0.9.11.apk` 存在，大小 **259,866,465 bytes**，`content_type=application/vnd.android.package-archive`，GitHub digest 为 `sha256:965fb4e4f8c12344ea29ef484e3f4dbeed00300e32998f608c26c19803e23467`，下载地址为官方的 `https://github.com/Tsi-K/lvyu/releases/download/v0.9.11/lvyu-android-0.9.11.apk`。
+- 下载地址不直接返回文件：`HEAD` / `GET` 首先 **302 Found** 到 `https://release-assets.githubusercontent.com/...` 的短时签名地址。跟随并带 `Range: bytes=0-1023` 实测返回 **206 Partial Content**、`Content-Range: bytes 0-1023/259866465`、正确 APK MIME 与文件名，`Accept-Ranges: bytes`。
+- 拆检实发 v0.9.11 APK 内 `lib/arm64-v8a/libapp.so`：没有旧 R2／workers.dev／r2.dev／写死的旧下载链接，只有 GitHub API 与动态资产地址读取代码；Android 权限 `INTERNET`、`REQUEST_INSTALL_PACKAGES`、FileProvider 与安装校验配置齐全。
+- 所以 **不是 Release 资产缺失、不是 URL 写错、不是旧域名或旧 `luyu` 拼写残留，也不是 GitHub 拒绝应用下载**。旧代码在本机普通直连下也能实际下载、暂停并按 Range 续传。
+
+### 最符合「浏览器能高速下、应用内失败」的根因
+
+1. **应用内 HTTP 默认直连，不读取 Android 系统 HTTP 代理**。Flutter/Dart 的 `HttpClient` 默认 `DIRECT`；浏览器与系统下载器会读取 Wi-Fi／企业网络配置的系统代理。若设备通过系统代理访问 GitHub，就会出现浏览器正常高带宽下载 Release、旅语应用内却连接失败的不对称。这是排查中能确定的最主要代码层薄弱点。
+2. **跨域重定向与续传头依赖底层隐式处理**。旧代码让 `http.Client` 自动跟随 `github.com → release-assets.githubusercontent.com`，无法保证每一跳都重新带上 `Range`、`Accept`、`User-Agent`，也没有显式拒绝被中间网络降级到明文 HTTP。
+3. **资产按 API 返回顺序取第一个 `.apk`**。v0.9.11 只有一个 APK，所以不是本次直接失败点；但 Release 中若混入旧版／调试包会下错，一并收紧。
+
+由于没有用户那台设备的网络抓包或应用错误详情，不能把第 1 点绝对断定为该设备的唯一原因；但 1、2 两项正是浏览器／系统下载器与旧应用 HTTP 栈的真实差异，本次都已修复。
+
+### 修复内容
+
+- **显式重定向**：新增 `lib/core/update_download_request.dart`。`sendUpdateDownloadRequest` 逐跳处理 `301/302/303/307/308`，最多 5 跳；每一跳重新发送 `Accept: application/octet-stream`、固定 `User-Agent: Lvyu-Updater/<version>`、`Accept-Encoding: identity`，断点续传时每一跳都保留 `Range: bytes=<offset>-`。只允许 HTTPS（含重定向后的 `Location`），拒绝明文降级、缺少 Location 或过多跳数；错误详情只显示 scheme/host/path，不泄露签名查询串。
+- **Android 系统代理**：新增 `lib/core/update_http_client.dart`。Android 上通过既有 `my.lvyu/updater` 的 `getHttpProxy` 原生方法读取 `ConnectivityManager.defaultProxy` 的 `host:port`，只为更新请求设置 `HttpClient.findProxy`；无代理、PAC 脚本、VPN/TUN、非 Android 或测试环境安静回退 DIRECT。Native 实现位于 `MainActivity.kt`，未新增权限，未改 Manifest。
+- **统一接入**：`UpdateChecker`（检查）、`AppUpdateController`（前台下载）、`BackgroundUpdateManager`（后台下载）默认都使用同一代理客户端与显式重定向；断点续传经过 302 后仍带 Range。持久化仍保存稳定的 `github.com` 资产 URL，不保存会过期的签名地址。
+- **精准选包**：`ReleaseInfo.androidApkAssetNameFor(version)` 优先精确匹配 `lvyu-android-<version>.apk`；拒绝版本不匹配的 `lvyu-android-<other>.apk`／`luyu-android-<other>.apk` 与非 HTTPS 下载地址；保留历史无版本别名测试夹具兼容。
+- **校验强度不降低**：SHA-256 与 GitHub digest、Content-Length／Content-Range、空包、包名 `my.lvyu.lvyu`、versionName 与签名证书检查全部保留；暂停／续传／错误分类／安装桥不变。
+
+### 验证与边界
+
+- 新增 `test/core/update_download_request_test.dart`，扩展 `update_checker_test.dart`、`app_update_controller_test.dart`、`background_update_manager_test.dart`、`android_update_config_test.dart`。`flutter test --no-pub test/core`：**116 passed**；更新器定向回归与浮窗测试通过。
+- 通过真实网络探针验证：官方 API → 302 → release-assets，`Range: bytes=1000000-` 收到 `206` 和正确 `Content-Range`；真实后台管理器探针在 554,983 字节暂停后发送 Range，经 302 后第二跳返回 206 并继续增长到 2,221,656 字节。本机到 GitHub 约 120–220 KB/s，未在本机跑完整个 260 MB；完整包下载、校验、安装由单元／组件测试与 CI 构建覆盖。
+- **仍需真机确认的边界**：本机没有 Android SDK/JDK，`MainActivity.getHttpProxy` 由 CI 的 APK 构建验证 Kotlin 编译；实体 Android 上的系统代理、下载完成、SHA、授权与安装回调仍需真机走一遍。系统代理仅支持 `host:port`，**PAC 自动脚本与需要认证的代理**不会自动处理；若设备是 DNS 污染、分应用 VPN 白名单把旅语排除、或只有浏览器内置 DoH/VPN 能访问 `release-assets.githubusercontent.com`，应用内仍可能直连失败，此时可继续使用「打开 Releases」通过浏览器高速下载 APK 安装；要定位这一类设备需要提供具体错误详情与网络环境。
+
+## 4. 版本、验证与附件
+
+- 版本 `0.9.12+48`，Android `versionCode 48`；`applicationId = my.lvyu.lvyu`、课程/音频/图片/学习记录 schema 不变；旧版用户首开公告更新为四项（快捷工具条、第 8 站高光修复、Android 下载代理/重定向、精准选包与顶栏状态），公告已读记为 `0.9.12`，全新安装不弹。
+- 本地验证：`flutter analyze --no-pub --no-fatal-infos` **无问题**；`flutter test --no-pub` **672 passed / 1 skipped / 0 failed**（跳过项仍需显式开启的在线模型 live 测试；较 v0.9.11 新增 32 个用例，其中导览 6、快捷工具条 14、更新下载相关 12）；`flutter build web --release --no-pub`、基础设计校验、456 项 fizz 对比度检查通过；新增 `profile_quick_tools_test.dart` 14 个组件用例与 `update_download_request_test.dart`。
+- 发布附件仍是四个版本化主文件：`lvyu-android-0.9.12.apk`、`lvyu-web-0.9.12.zip`、`lvyu-windows-0.9.12.zip`、`lvyu-windows-setup-0.9.12.exe`。
+- 当前真实 Web 构建截图在 `docs/screenshots/v0912-*.png` 与 `docs/screenshots/README.md`；历史 v0.9.11 截图已替换，仓库只保留当前事实源。

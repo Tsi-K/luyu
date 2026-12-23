@@ -18,6 +18,7 @@ import 'core/background_update_manager.dart';
 import 'core/json_store.dart';
 import 'core/onboarding_store.dart';
 import 'core/shift_controller.dart';
+import 'core/update_availability.dart';
 import 'core/update_scope.dart';
 import 'design/app_theme.dart';
 import 'design/tokens.dart';
@@ -55,6 +56,7 @@ class LvyuApp extends StatefulWidget {
     this.aiService,
     this.assistantStore,
     this.updateManager,
+    this.updateAvailability,
   });
 
   /// 测试可注入一个读文件的仓库，避免依赖资源包。
@@ -82,6 +84,9 @@ class LvyuApp extends StatefulWidget {
 
   /// 测试可注入应用级后台更新管理器；默认使用真实更新端点与平台桥。
   final BackgroundUpdateManager? updateManager;
+
+  /// 测试可注入版本检查状态（顶栏更新小圆点）；默认使用真实更新端点。
+  final UpdateAvailabilityController? updateAvailability;
 
   @override
   State<LvyuApp> createState() => _LvyuAppState();
@@ -134,6 +139,8 @@ class _LvyuAppState extends State<LvyuApp> with WidgetsBindingObserver {
       AyouNavigatorObserver(_assistant);
   late final BackgroundUpdateManager _updateManager =
       widget.updateManager ?? BackgroundUpdateManager();
+  late final UpdateAvailabilityController _updateAvailability =
+      widget.updateAvailability ?? UpdateAvailabilityController();
 
   @override
   void initState() {
@@ -162,6 +169,9 @@ class _LvyuAppState extends State<LvyuApp> with WidgetsBindingObserver {
     _academy.dispose();
     _assistant.dispose();
     _updateManager.dispose();
+    if (widget.updateAvailability == null) {
+      _updateAvailability.dispose();
+    }
     _ownedAiService?.dispose();
     _recorder.dispose();
     unawaited(_recognizer.dispose());
@@ -199,78 +209,81 @@ class _LvyuAppState extends State<LvyuApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return UpdateScope(
-      manager: _updateManager,
-      child: AyouAssistantScope(
-        controller: _assistant,
-        child: AppScope(
-          settings: _settings,
-          learning: _learning,
-          account: _account,
-          shifts: _shifts,
-          academy: _academy,
-          answerShuffler: _answerShuffler,
-          child: AudioScope(
-            recorder: _recorder,
-            player: _player,
-            recognizer: _recognizer,
-            child: AnimatedBuilder(
-              animation: _settings,
-              builder: (BuildContext context, Widget? child) {
-                // 内容作用域必须包在 MaterialApp 外面：MaterialApp 内部的 Navigator
-                // 会给每条路由建一棵兄弟子树，作用域若在 home 里，push 出去的页面
-                // 就继承不到它（首页读不到内容包会直接断言失败）。
-                return FutureBuilder<ContentLoadResult>(
-                  future: _load,
-                  builder: (
-                    BuildContext context,
-                    AsyncSnapshot<ContentLoadResult> snapshot,
-                  ) {
-                    if (snapshot.hasError) {
-                      return _materialApp(
-                        ContentErrorPage(
-                          message: '${snapshot.error}',
-                          onRetry: _retry,
+    return UpdateAvailabilityScope(
+      controller: _updateAvailability,
+      child: UpdateScope(
+        manager: _updateManager,
+        child: AyouAssistantScope(
+          controller: _assistant,
+          child: AppScope(
+            settings: _settings,
+            learning: _learning,
+            account: _account,
+            shifts: _shifts,
+            academy: _academy,
+            answerShuffler: _answerShuffler,
+            child: AudioScope(
+              recorder: _recorder,
+              player: _player,
+              recognizer: _recognizer,
+              child: AnimatedBuilder(
+                animation: _settings,
+                builder: (BuildContext context, Widget? child) {
+                  // 内容作用域必须包在 MaterialApp 外面：MaterialApp 内部的 Navigator
+                  // 会给每条路由建一棵兄弟子树，作用域若在 home 里，push 出去的页面
+                  // 就继承不到它（首页读不到内容包会直接断言失败）。
+                  return FutureBuilder<ContentLoadResult>(
+                    future: _load,
+                    builder: (
+                      BuildContext context,
+                      AsyncSnapshot<ContentLoadResult> snapshot,
+                    ) {
+                      if (snapshot.hasError) {
+                        return _materialApp(
+                          ContentErrorPage(
+                            message: '${snapshot.error}',
+                            onRetry: _retry,
+                          ),
+                          assistant: false,
+                        );
+                      }
+                      final ContentLoadResult? result = snapshot.data;
+                      if (result == null) {
+                        return _materialApp(
+                          const _ContentLoadingPage(),
+                          assistant: false,
+                        );
+                      }
+                      if (result.hasErrors) {
+                        return _materialApp(
+                          ContentErrorPage(
+                              issues: result.issues, onRetry: _retry),
+                          assistant: false,
+                        );
+                      }
+                      return ContentScope(
+                        result: result,
+                        child: _materialApp(
+                          FutureBuilder<bool>(
+                            future: _onboarded,
+                            builder: (
+                              BuildContext context,
+                              AsyncSnapshot<bool> snapshot,
+                            ) {
+                              return snapshot.data == true
+                                  ? UpgradeAnnouncementGate(
+                                      child: AppShell(
+                                          askProfile: widget.askProfile),
+                                    )
+                                  : const OnboardingPage();
+                            },
+                          ),
                         ),
-                        assistant: false,
                       );
-                    }
-                    final ContentLoadResult? result = snapshot.data;
-                    if (result == null) {
-                      return _materialApp(
-                        const _ContentLoadingPage(),
-                        assistant: false,
-                      );
-                    }
-                    if (result.hasErrors) {
-                      return _materialApp(
-                        ContentErrorPage(
-                            issues: result.issues, onRetry: _retry),
-                        assistant: false,
-                      );
-                    }
-                    return ContentScope(
-                      result: result,
-                      child: _materialApp(
-                        FutureBuilder<bool>(
-                          future: _onboarded,
-                          builder: (
-                            BuildContext context,
-                            AsyncSnapshot<bool> snapshot,
-                          ) {
-                            return snapshot.data == true
-                                ? UpgradeAnnouncementGate(
-                                    child:
-                                        AppShell(askProfile: widget.askProfile),
-                                  )
-                                : const OnboardingPage();
-                          },
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
+                    },
+                  );
+                },
+              ),
             ),
           ),
         ),

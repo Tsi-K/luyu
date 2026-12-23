@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/tab_scroll_registry.dart';
 import '../tokens.dart';
 import 'fizz_decor.dart';
 
@@ -31,7 +32,7 @@ class ContentFrame extends StatelessWidget {
 }
 
 /// 标准滚动页容器：统一内边距、底部留白与滚动阻尼。
-class AppScrollView extends StatelessWidget {
+class AppScrollView extends StatefulWidget {
   const AppScrollView({
     super.key,
     required this.children,
@@ -43,6 +44,8 @@ class AppScrollView extends StatelessWidget {
     ),
     this.maxWidth = AppLayout.contentMaxWidth,
     this.onRefresh,
+    this.controller,
+    this.tourTab,
   });
 
   final List<Widget> children;
@@ -50,17 +53,80 @@ class AppScrollView extends StatelessWidget {
   final double maxWidth;
   final Future<void> Function()? onRefresh;
 
+  /// 可选外部滚动控制器；页面需要主动滚动到某个区块（如学习目标）时传入。
+  final ScrollController? controller;
+
+  /// 作为主导航一级页时传入标签序号，供新手导览在深滚动后仍能找回顶部目标。
+  final int? tourTab;
+
+  @override
+  State<AppScrollView> createState() => _AppScrollViewState();
+}
+
+class _AppScrollViewState extends State<AppScrollView> {
+  ScrollController? _ownedController;
+  int? _registeredTab;
+  ScrollController? _registeredController;
+
+  ScrollController get _controller =>
+      widget.controller ?? (_ownedController ??= ScrollController());
+
+  @override
+  void initState() {
+    super.initState();
+    _bindTourTab();
+  }
+
+  @override
+  void didUpdateWidget(covariant AppScrollView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.controller != oldWidget.controller ||
+        widget.tourTab != oldWidget.tourTab) {
+      _unbindTourTab();
+      _bindTourTab();
+    }
+  }
+
+  void _bindTourTab() {
+    final int? tab = widget.tourTab;
+    if (tab == null) {
+      return;
+    }
+    final ScrollController controller = _controller;
+    TabScrollRegistry.register(tab, controller);
+    _registeredTab = tab;
+    _registeredController = controller;
+  }
+
+  void _unbindTourTab() {
+    final int? tab = _registeredTab;
+    final ScrollController? controller = _registeredController;
+    if (tab != null && controller != null) {
+      TabScrollRegistry.unregister(tab, controller);
+    }
+    _registeredTab = null;
+    _registeredController = null;
+  }
+
+  @override
+  void dispose() {
+    _unbindTourTab();
+    _ownedController?.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     Widget list = Center(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth),
+        constraints: BoxConstraints(maxWidth: widget.maxWidth),
         child: ListView(
-          padding: padding,
+          controller: _controller,
+          padding: widget.padding,
           physics: const BouncingScrollPhysics(
             parent: AlwaysScrollableScrollPhysics(),
           ),
-          children: children,
+          children: widget.children,
         ),
       ),
     );
@@ -75,11 +141,11 @@ class AppScrollView extends StatelessWidget {
       );
     }
 
-    if (onRefresh == null) {
+    if (widget.onRefresh == null) {
       return list;
     }
     return RefreshIndicator(
-      onRefresh: onRefresh!,
+      onRefresh: widget.onRefresh!,
       color: context.palette.primary,
       backgroundColor: context.palette.surface,
       child: list,

@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -17,8 +19,8 @@ import '../../content/content_models.dart';
 import '../../content/content_repository.dart';
 import '../../content/content_scope.dart';
 import '../../core/router.dart';
+import '../../core/tab_scroll_registry.dart';
 import '../../design/tokens.dart';
-import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_card.dart';
 import '../../design/widgets/app_chrome.dart';
 import '../../design/widgets/app_empty_state.dart';
@@ -31,7 +33,6 @@ import '../../design/widgets/placeholders.dart';
 import '../../design/widgets/section_header.dart';
 import '../../design/widgets/font_picker.dart';
 import '../../design/widgets/text_scale_picker.dart';
-import '../../design/widgets/theme_preset_picker.dart';
 import '../../design/widgets/typography_settings_panel.dart';
 import '../../design/travel_motifs.dart';
 import '../assistant/ayou_assistant_scope.dart';
@@ -42,16 +43,127 @@ import '../guide/tour_targets.dart';
 import '../shell/app_shell_navigation.dart';
 import 'avatar_media.dart';
 import 'profile_avatar.dart';
+import 'profile_quick_tools.dart';
 
 /// 我的：身份、学习概览、收藏与入口。
 ///
 /// 排版取舍：顶部用一个「身份卡」替代常见的大头像 + 昵称堆叠，
 /// 让岗位与等级成为信息主体 —— 学习者关心的是「我是不是在学对的东西」。
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends StatefulWidget {
   /// 默认按独立页面处理（顶栏带返回）；只有主框架标签使用 `embedded: true`。
   const ProfilePage({super.key, this.embedded = false});
 
   final bool embedded;
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  final ScrollController _scrollController = ScrollController();
+  final GlobalKey _learningPrefsCardKey =
+      GlobalKey(debugLabel: 'profile.learningPreferences.card');
+  Timer? _goalHighlightTimer;
+  bool _goalHighlighted = false;
+  bool _goalNavigationInFlight = false;
+
+  bool get embedded => widget.embedded;
+
+  @override
+  void initState() {
+    super.initState();
+    if (embedded) {
+      TabScrollRegistry.register(4, _scrollController);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant ProfilePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (embedded != oldWidget.embedded) {
+      if (embedded) {
+        TabScrollRegistry.register(4, _scrollController);
+      } else {
+        TabScrollRegistry.unregister(4, _scrollController);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _goalHighlightTimer?.cancel();
+    if (embedded) {
+      TabScrollRegistry.unregister(4, _scrollController);
+    }
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  /// 工具条「学习目标」：滚到页内学习偏好卡并短暂高亮，不另造设置面板。
+  Future<void> _revealLearningGoal() async {
+    if (_goalNavigationInFlight) {
+      return;
+    }
+    _goalNavigationInFlight = true;
+    try {
+      if (!_scrollController.hasClients) {
+        return;
+      }
+      // 学习偏好卡在长列表里可能尚未构建：先回到顶部，再逐屏向下找到它。
+      if (_learningPrefsCardKey.currentContext == null) {
+        final ScrollPosition position = _scrollController.position;
+        position.jumpTo(position.minScrollExtent);
+        WidgetsBinding.instance.scheduleFrame();
+        await WidgetsBinding.instance.endOfFrame;
+      }
+      int guard = 0;
+      while (mounted &&
+          _learningPrefsCardKey.currentContext == null &&
+          guard++ < 24) {
+        if (!_scrollController.hasClients) {
+          return;
+        }
+        final ScrollPosition position = _scrollController.position;
+        if (!position.hasContentDimensions ||
+            position.pixels >= position.maxScrollExtent - 0.5) {
+          break;
+        }
+        final double delta = math.max(150.0, position.viewportDimension * 0.58);
+        position.jumpTo(
+          math.min(position.maxScrollExtent, position.pixels + delta),
+        );
+        WidgetsBinding.instance.scheduleFrame();
+        await WidgetsBinding.instance.endOfFrame;
+      }
+      if (!mounted) {
+        return;
+      }
+      final BuildContext? targetContext = _learningPrefsCardKey.currentContext;
+      if (targetContext == null) {
+        return;
+      }
+      final Duration motion =
+          AppMotion.resolve(context, const Duration(milliseconds: 280));
+      await Scrollable.ensureVisible(
+        targetContext,
+        alignment: 0.06,
+        duration: motion,
+        curve: Curves.easeOutCubic,
+      );
+      if (!mounted) {
+        return;
+      }
+      _goalHighlightTimer?.cancel();
+      setState(() => _goalHighlighted = true);
+      _goalHighlightTimer = Timer(const Duration(milliseconds: 1800), () {
+        if (mounted) {
+          setState(() => _goalHighlighted = false);
+        }
+      });
+    } finally {
+      _goalNavigationInFlight = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -98,17 +210,22 @@ class ProfilePage extends StatelessWidget {
                 tourAnchorIf(
                   embedded,
                   TourTargets.profileSettings,
-                AppIconButton(
-                  key: const Key('profile.settingsAction'),
-                  icon: Icons.settings_outlined,
-                  tooltip: context.t('settings.title'),
-                  onPressed: () => Routes.openSettings(context),
-                ),
+                  ProfileQuickBar(
+                    onSettings: () => Routes.openSettings(context),
+                    onStudyGoal: () {
+                      unawaited(_revealLearningGoal());
+                    },
+                    onCheckUpdate: () {
+                      unawaited(_openUpdateDialog(context));
+                    },
+                  ),
                 ),
               ],
             ),
             Expanded(
               child: AppScrollView(
+                controller: _scrollController,
+                tourTab: embedded ? 4 : null,
                 padding: const EdgeInsets.fromLTRB(
                   AppSpace.page,
                   AppSpace.xs,
@@ -120,148 +237,148 @@ class ProfilePage extends StatelessWidget {
                   tourAnchorIf(
                     embedded,
                     TourTargets.profileIdentity,
-                  AppCard(
-                    key: const Key('profile.identityCard'),
-                    padding: const EdgeInsets.all(AppSpace.lg),
-                    elevated: true,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        if (p.isFizz) ...<Widget>[
-                          const FizzRibbon(height: 6),
-                          const SizedBox(height: AppSpace.md),
-                        ],
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            ProfileAvatar(
-                              key: const Key('profile.avatar'),
-                              presetId: avatarId,
+                    AppCard(
+                      key: const Key('profile.identityCard'),
+                      padding: const EdgeInsets.all(AppSpace.lg),
+                      elevated: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          if (p.isFizz) ...<Widget>[
+                            const FizzRibbon(height: 6),
+                            const SizedBox(height: AppSpace.md),
+                          ],
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              ProfileAvatar(
+                                key: const Key('profile.avatar'),
+                                presetId: avatarId,
                                 imageBytes:
                                     avatarId == LocalAccount.customAvatarId
                                         ? account?.customAvatarBytes
                                         : null,
-                              size: 64,
-                              showEditBadge: account != null,
-                              tooltip: context.t('profile.changeAvatar'),
-                              onTap: () => _pickAvatar(context),
-                            ),
-                            const SizedBox(width: AppSpace.lg),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Row(
-                                    children: <Widget>[
-                                      Expanded(
-                                        child: Text(
-                                          account?.name ??
-                                              context.t('account.none'),
+                                size: 64,
+                                showEditBadge: account != null,
+                                tooltip: context.t('profile.changeAvatar'),
+                                onTap: () => _pickAvatar(context),
+                              ),
+                              const SizedBox(width: AppSpace.lg),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Row(
+                                      children: <Widget>[
+                                        Expanded(
+                                          child: Text(
+                                            account?.name ??
+                                                context.t('account.none'),
                                             style: context.tt.titleMedium
                                                 ?.copyWith(
-                                            fontWeight: FontWeight.w600,
+                                              fontWeight: FontWeight.w600,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      IconButton(
-                                        key: const Key('profile.editProfile'),
-                                        tooltip: context.t('account.edit'),
-                                        padding: EdgeInsets.zero,
-                                        constraints: const BoxConstraints(
-                                          minWidth: 40,
-                                          minHeight: 40,
+                                        IconButton(
+                                          key: const Key('profile.editProfile'),
+                                          tooltip: context.t('account.edit'),
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(
+                                            minWidth: 40,
+                                            minHeight: 40,
+                                          ),
+                                          onPressed: () =>
+                                              _openAccountSheet(context),
+                                          icon: Icon(
+                                            Icons.edit_outlined,
+                                            size: 19,
+                                            color: p.inkMuted,
+                                          ),
                                         ),
-                                        onPressed: () =>
-                                            _openAccountSheet(context),
-                                        icon: Icon(
-                                          Icons.edit_outlined,
-                                          size: 19,
-                                          color: p.inkMuted,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  Text(
-                                    account == null || account.city.isEmpty
-                                        ? context.t('account.missing')
-                                        : '$roleName · ${account.city} · '
-                                            '${levelLabel(context, account.level)}',
-                                    style: context.tt.bodySmall?.copyWith(
-                                      color: p.inkSecondary,
+                                      ],
                                     ),
-                                  ),
-                                  const SizedBox(height: AppSpace.xs),
-                                  Text(
-                                    account == null
-                                        ? context.t('account.privacy')
-                                        : account.bio.isEmpty
-                                            ? context.t('profile.bioEmpty')
-                                            : account.bio,
-                                    key: const Key('profile.bio'),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: context.tt.bodySmall?.copyWith(
+                                    Text(
+                                      account == null || account.city.isEmpty
+                                          ? context.t('account.missing')
+                                          : '$roleName · ${account.city} · '
+                                              '${levelLabel(context, account.level)}',
+                                      style: context.tt.bodySmall?.copyWith(
+                                        color: p.inkSecondary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: AppSpace.xs),
+                                    Text(
+                                      account == null
+                                          ? context.t('account.privacy')
+                                          : account.bio.isEmpty
+                                              ? context.t('profile.bioEmpty')
+                                              : account.bio,
+                                      key: const Key('profile.bio'),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: context.tt.bodySmall?.copyWith(
                                         color: account == null ||
                                                 account.bio.isEmpty
-                                              ? p.inkMuted
-                                              : p.inkSecondary,
-                                      height: 1.5,
+                                            ? p.inkMuted
+                                            : p.inkSecondary,
+                                        height: 1.5,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpace.sm),
-                        Wrap(
-                          spacing: AppSpace.xs,
-                          runSpacing: AppSpace.xs,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: <Widget>[
-                            AppTag(
-                              label: roleName,
-                              tone: AppTagTone.primary,
-                              dense: true,
-                            ),
-                            AppTag(
-                              label: levelShort(
-                                context,
-                                account?.level ?? settings.onboardingLevel,
-                              ),
-                              dense: true,
-                            ),
-                            AppTag(
-                              label:
-                                  '${context.learning.streakDays} ${context.t('home.days')}',
-                              dense: true,
-                              tone: AppTagTone.success,
-                            ),
-                            AppTag(
-                              label: context.tn(
-                                'profile.goalMinutes',
-                                <String, String>{
-                                  'n': '${settings.dailyGoalMinutes}',
-                                },
-                              ),
-                              dense: true,
-                              tone: AppTagTone.sand,
-                              icon: Icons.flag_outlined,
-                            ),
-                            if (account != null)
-                              Text(
-                                context.tn(
-                                  'profile.joinedDays',
-                                  <String, String>{'n': '$joinedDays'},
+                                  ],
                                 ),
-                                style: context.tt.labelSmall
-                                    ?.copyWith(color: p.inkMuted),
                               ),
-                          ],
-                        ),
-                      ],
+                            ],
+                          ),
+                          const SizedBox(height: AppSpace.sm),
+                          Wrap(
+                            spacing: AppSpace.xs,
+                            runSpacing: AppSpace.xs,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: <Widget>[
+                              AppTag(
+                                label: roleName,
+                                tone: AppTagTone.primary,
+                                dense: true,
+                              ),
+                              AppTag(
+                                label: levelShort(
+                                  context,
+                                  account?.level ?? settings.onboardingLevel,
+                                ),
+                                dense: true,
+                              ),
+                              AppTag(
+                                label:
+                                    '${context.learning.streakDays} ${context.t('home.days')}',
+                                dense: true,
+                                tone: AppTagTone.success,
+                              ),
+                              AppTag(
+                                label: context.tn(
+                                  'profile.goalMinutes',
+                                  <String, String>{
+                                    'n': '${settings.dailyGoalMinutes}',
+                                  },
+                                ),
+                                dense: true,
+                                tone: AppTagTone.sand,
+                                icon: Icons.flag_outlined,
+                              ),
+                              if (account != null)
+                                Text(
+                                  context.tn(
+                                    'profile.joinedDays',
+                                    <String, String>{'n': '$joinedDays'},
+                                  ),
+                                  style: context.tt.labelSmall
+                                      ?.copyWith(color: p.inkMuted),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
                   ),
 
                   // --- 账号与更新 ----------------------------------------
@@ -368,86 +485,130 @@ class ProfilePage extends StatelessWidget {
                   // --- 学习偏好（直接生效，无需进设置页）----------------
                   const SizedBox(height: AppSpace.xl),
                   SectionHeader(title: context.t('profile.learningPrefs')),
-                  AppCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.lg,
-                    ),
-                    child: Column(
+                  KeyedSubtree(
+                    key: _learningPrefsCardKey,
+                    child: Stack(
+                      clipBehavior: Clip.none,
                       children: <Widget>[
-                        AppListTile(
-                          key: const Key('profile.dailyGoalTile'),
-                          leading: AppTileGlyph(
-                            icon: Icons.track_changes_rounded,
-                            size: 36,
+                        AppCard(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpace.lg,
                           ),
-                          title: context.t('profile.dailyGoal'),
-                          subtitle: context.tn(
-                            'profile.dailyGoalValue',
-                            <String, String>{
-                              'n': '${settings.dailyGoalMinutes}',
-                            },
+                          child: Column(
+                            children: <Widget>[
+                              AppListTile(
+                                key: const Key('profile.dailyGoalTile'),
+                                leading: AppTileGlyph(
+                                  icon: Icons.track_changes_rounded,
+                                  size: 36,
+                                ),
+                                title: context.t('profile.dailyGoal'),
+                                subtitle: context.tn(
+                                  'profile.dailyGoalValue',
+                                  <String, String>{
+                                    'n': '${settings.dailyGoalMinutes}',
+                                  },
+                                ),
+                                trailing: const Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 20,
+                                ),
+                                showDivider: true,
+                                onTap: () => _pickDailyGoal(context),
+                              ),
+                              AppListTile(
+                                key: const Key('profile.pinyinTile'),
+                                leading: AppTileGlyph(
+                                  icon: Icons.translate_rounded,
+                                  size: 36,
+                                ),
+                                title: context.t('profile.showPinyin'),
+                                subtitle: context.t('profile.showPinyinHint'),
+                                trailing: Switch(
+                                  key: const Key('profile.pinyinSwitch'),
+                                  value: settings.showPinyin,
+                                  onChanged: settings.setShowPinyin,
+                                ),
+                                showDivider: true,
+                                onTap: () => settings
+                                    .setShowPinyin(!settings.showPinyin),
+                              ),
+                              AppListTile(
+                                key: const Key('profile.speechRateTile'),
+                                leading: AppTileGlyph(
+                                  icon: Icons.record_voice_over_outlined,
+                                  size: 36,
+                                ),
+                                title: context.t('profile.speechRate'),
+                                subtitle: _speechRateLabel(
+                                    context, settings.speechRate),
+                                trailing: const Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 20,
+                                ),
+                                showDivider: true,
+                                onTap: () => _pickSpeechRate(context),
+                              ),
+                              AppListTile(
+                                key: const Key('profile.ayouReminderTile'),
+                                leading: AppTileGlyph(
+                                  icon: Icons.notifications_active_outlined,
+                                  size: 36,
+                                ),
+                                title: context.t('profile.ayouReminder'),
+                                subtitle: context.t(
+                                  ayouMuted
+                                      ? 'profile.ayouReminderOff'
+                                      : 'profile.ayouReminderOn',
+                                ),
+                                trailing: Switch(
+                                  key: const Key('profile.ayouReminderSwitch'),
+                                  value: !ayouMuted,
+                                  onChanged: ayou == null
+                                      ? null
+                                      : (bool on) => ayou.setMuted(!on),
+                                ),
+                                showDivider: false,
+                                onTap: ayou == null ? null : ayou.toggleMuted,
+                              ),
+                            ],
                           ),
-                          trailing: const Icon(
-                            Icons.chevron_right_rounded,
-                            size: 20,
-                          ),
-                          showDivider: true,
-                          onTap: () => _pickDailyGoal(context),
                         ),
-                        AppListTile(
-                          key: const Key('profile.pinyinTile'),
-                          leading: AppTileGlyph(
-                            icon: Icons.translate_rounded,
-                            size: 36,
+                        // 短高亮描边叠在卡片上方：不影响布局，也不拦截点击。
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: AnimatedOpacity(
+                              key: const ValueKey<String>(
+                                'profile.learningPrefs.highlight',
+                              ),
+                              opacity: _goalHighlighted ? 1 : 0,
+                              duration: AppMotion.resolve(
+                                context,
+                                AppMotion.base,
+                              ),
+                              curve: Curves.easeOut,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.lg),
+                                  border: Border.all(
+                                    color: p.primary,
+                                    width: 2.5,
+                                  ),
+                                  boxShadow: <BoxShadow>[
+                                    BoxShadow(
+                                      color: fade(
+                                        p.primary,
+                                        p.isDark ? 0.45 : 0.30,
+                                      ),
+                                      blurRadius: 18,
+                                      spreadRadius: 1,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
-                          title: context.t('profile.showPinyin'),
-                          subtitle: context.t('profile.showPinyinHint'),
-                          trailing: Switch(
-                            key: const Key('profile.pinyinSwitch'),
-                            value: settings.showPinyin,
-                            onChanged: settings.setShowPinyin,
-                          ),
-                          showDivider: true,
-                          onTap: () =>
-                              settings.setShowPinyin(!settings.showPinyin),
-                        ),
-                        AppListTile(
-                          key: const Key('profile.speechRateTile'),
-                          leading: AppTileGlyph(
-                            icon: Icons.record_voice_over_outlined,
-                            size: 36,
-                          ),
-                          title: context.t('profile.speechRate'),
-                          subtitle:
-                              _speechRateLabel(context, settings.speechRate),
-                          trailing: const Icon(
-                            Icons.chevron_right_rounded,
-                            size: 20,
-                          ),
-                          showDivider: true,
-                          onTap: () => _pickSpeechRate(context),
-                        ),
-                        AppListTile(
-                          key: const Key('profile.ayouReminderTile'),
-                          leading: AppTileGlyph(
-                            icon: Icons.notifications_active_outlined,
-                            size: 36,
-                          ),
-                          title: context.t('profile.ayouReminder'),
-                          subtitle: context.t(
-                            ayouMuted
-                                ? 'profile.ayouReminderOff'
-                                : 'profile.ayouReminderOn',
-                          ),
-                          trailing: Switch(
-                            key: const Key('profile.ayouReminderSwitch'),
-                            value: !ayouMuted,
-                            onChanged: ayou == null
-                                ? null
-                                : (bool on) => ayou.setMuted(!on),
-                          ),
-                          showDivider: false,
-                          onTap: ayou == null ? null : ayou.toggleMuted,
                         ),
                       ],
                     ),
@@ -525,7 +686,7 @@ class ProfilePage extends StatelessWidget {
                             size: 20,
                           ),
                           showDivider: true,
-                          onTap: () => _pickTypography(context),
+                          onTap: () => showTypographySettingsSheet(context),
                         ),
                         AppListTile(
                           leading: AppTileGlyph(
@@ -539,7 +700,7 @@ class ProfilePage extends StatelessWidget {
                             size: 20,
                           ),
                           showDivider: true,
-                          onTap: () => _pickLanguage(context),
+                          onTap: () => showLanguageSheet(context),
                         ),
                         AppListTile(
                           leading: AppTileGlyph(
@@ -555,7 +716,7 @@ class ProfilePage extends StatelessWidget {
                             size: 20,
                           ),
                           showDivider: false,
-                          onTap: () => _pickTheme(context),
+                          onTap: () => showAppearanceSheet(context),
                         ),
                       ],
                     ),
@@ -638,74 +799,74 @@ class ProfilePage extends StatelessWidget {
                         tourAnchorIf(
                           embedded,
                           TourTargets.profileAboutNotes,
-                        Container(
-                          key: const Key('profile.about.whatsNew'),
-                          decoration: BoxDecoration(
-                            color: p.accentSoft,
-                            borderRadius: BorderRadius.circular(AppRadius.md),
-                            border: Border.all(
-                              color: fade(p.accent, 0.36),
+                          Container(
+                            key: const Key('profile.about.whatsNew'),
+                            decoration: BoxDecoration(
+                              color: p.accentSoft,
+                              borderRadius: BorderRadius.circular(AppRadius.md),
+                              border: Border.all(
+                                color: fade(p.accent, 0.36),
+                              ),
                             ),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: InkWell(
-                            onTap: () => _openWhatsNewDialog(context),
-                            child: Padding(
-                              padding: const EdgeInsets.all(AppSpace.md),
-                              child: Row(
-                                children: <Widget>[
-                                  Container(
-                                    width: 38,
-                                    height: 38,
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      color: fade(p.clay, 0.14),
-                                      borderRadius:
-                                          BorderRadius.circular(AppRadius.sm),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              onTap: () => _openWhatsNewDialog(context),
+                              child: Padding(
+                                padding: const EdgeInsets.all(AppSpace.md),
+                                child: Row(
+                                  children: <Widget>[
+                                    Container(
+                                      width: 38,
+                                      height: 38,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: fade(p.clay, 0.14),
+                                        borderRadius:
+                                            BorderRadius.circular(AppRadius.sm),
+                                      ),
+                                      child: Icon(
+                                        Icons.newspaper_rounded,
+                                        size: 20,
+                                        color: p.clay,
+                                      ),
                                     ),
-                                    child: Icon(
-                                      Icons.newspaper_rounded,
-                                      size: 20,
-                                      color: p.clay,
-                                    ),
-                                  ),
-                                  const SizedBox(width: AppSpace.md),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: <Widget>[
-                                        Text(
-                                          context.t('about.whatsNew.title'),
-                                          style:
-                                              context.tt.titleSmall?.copyWith(
-                                            fontWeight: FontWeight.w700,
+                                    const SizedBox(width: AppSpace.md),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: <Widget>[
+                                          Text(
+                                            context.t('about.whatsNew.title'),
+                                            style:
+                                                context.tt.titleSmall?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                            ),
                                           ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
+                                          const SizedBox(height: 2),
+                                          Text(
                                             context
                                                 .t('about.whatsNew.subtitle'),
                                             style:
                                                 context.tt.bodySmall?.copyWith(
-                                            color: p.inkSecondary,
-                                            height: 1.45,
+                                              color: p.inkSecondary,
+                                              height: 1.45,
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(width: AppSpace.sm),
-                                  Icon(
-                                    Icons.chevron_right_rounded,
-                                    size: 22,
-                                    color: p.primary,
-                                  ),
-                                ],
+                                    const SizedBox(width: AppSpace.sm),
+                                    Icon(
+                                      Icons.chevron_right_rounded,
+                                      size: 22,
+                                      color: p.primary,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
                         ),
                         const SizedBox(height: AppSpace.md),
                         const Divider(height: 1),
@@ -1058,154 +1219,6 @@ class ProfilePage extends StatelessWidget {
       return;
     }
     settings.setSpeechRate(picked);
-  }
-
-  Future<void> _pickLanguage(BuildContext context) {
-    final AppPalette p = context.palette;
-    final AppLanguage current = context.language;
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: p.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
-      ),
-      builder: (BuildContext ctx) {
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpace.lg,
-              AppSpace.lg,
-              AppSpace.lg,
-              AppSpace.md,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  context.t('profile.language'),
-                  style: context.tt.titleSmall,
-                ),
-                const SizedBox(height: AppSpace.xs),
-                for (final AppLanguage lang in AppLanguage.values)
-                  AppListTile(
-                    title: lang.nativeLabel,
-                    trailing: lang == current
-                        ? Icon(
-                            Icons.check_circle_rounded,
-                            size: 20,
-                            color: p.primary,
-                          )
-                        : null,
-                    showDivider: lang != AppLanguage.values.last,
-                    onTap: () {
-                      context.settings.setLanguage(lang);
-                      Navigator.of(ctx).pop();
-                    },
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Future<void> _pickTheme(BuildContext context) {
-    final AppPalette p = context.palette;
-    final ThemeMode current = context.settings.themeMode;
-    final List<(ThemeMode, String)> options = <(ThemeMode, String)>[
-      (ThemeMode.system, context.t('profile.themeSystem')),
-      (ThemeMode.light, context.t('profile.themeLight')),
-      (ThemeMode.dark, context.t('profile.themeDark')),
-    ];
-    return showModalBottomSheet<void>(
-      context: context,
-      // 主题选择从四张卡增加到两组八张，矮屏 / 大字号时允许面板长高并滚动，
-      // 不把「南洋汽水」一组挤出屏幕外。
-      isScrollControlled: true,
-      backgroundColor: p.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
-      ),
-      builder: (BuildContext ctx) {
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpace.lg,
-              AppSpace.lg,
-              AppSpace.lg,
-              AppSpace.md,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(context.t('profile.theme'), style: context.tt.titleSmall),
-                const SizedBox(height: AppSpace.xs),
-                for (int i = 0; i < options.length; i++)
-                  AppListTile(
-                    title: options[i].$2,
-                    trailing: options[i].$1 == current
-                        ? Icon(
-                            Icons.check_circle_rounded,
-                            size: 20,
-                            color: p.primary,
-                          )
-                        : null,
-                    showDivider: i < options.length - 1,
-                    onTap: () {
-                      context.settings.setThemeMode(options[i].$1);
-                      Navigator.of(ctx).pop();
-                    },
-                  ),
-                const SizedBox(height: AppSpace.md),
-                Text(
-                  context.t('theme.presetTitle'),
-                  style: context.tt.labelSmall?.copyWith(
-                    color: p.inkMuted,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-                const SizedBox(height: AppSpace.sm),
-                const ThemePresetPicker(),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  /// 「字号与字体」合并面板：与设置页共用 [TextScalePicker]、[FontPicker]
-  /// 和同一份持久化偏好。字体只列当前界面语言的三款，字号与字体均可即时预览。
-  Future<void> _pickTypography(BuildContext context) {
-    final AppPalette p = context.palette;
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: p.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
-      ),
-      builder: (BuildContext ctx) {
-        return SafeArea(
-          child: SingleChildScrollView(
-            key: const Key('profile.typographyScroll'),
-            padding: const EdgeInsets.fromLTRB(
-              AppSpace.lg,
-              AppSpace.lg,
-              AppSpace.lg,
-              AppSpace.md,
-            ),
-            child: TypographySettingsPanel(
-              onDone: () => Navigator.of(ctx).pop(),
-            ),
-          ),
-        );
-      },
-    );
   }
 
   Future<void> _openAccountSheet(BuildContext context) {
