@@ -1,4 +1,4 @@
-# 旅语 Lvyu 功能地图与信息架构（v0.10.0）
+# 旅语 Lvyu 功能地图与信息架构（v0.10.1）
 
 这份文档回答两个问题：**每个模块到底负责什么**，以及**做一件事应该从哪里进**。
 界面入口以这份分工为准；同一批内容不再在首页、闯关页和课程页各铺一遍。
@@ -49,11 +49,13 @@
 ## 闯关：所有「带着目标练」的入口都在这里
 
 - **继续闯关**：顶部主按钮直接进入阿游推荐的下一阶段；每日任务卡显示词汇 / 情景对话 / 语音打卡三项进度。
-- **地理闯关地图（v0.10.0）**：先看两条线的完成度与各自下一站，再点「打开闯关地图」进入离线真实地理地图。
+- **地理闯关地图与文旅图鉴（v0.10.1）**：先看两条线的完成度与各自下一站，再点「打开闯关地图」进入离线真实地理地图。
   - 西马/东马区域视图先显示有站点的真实锚点，手机用区域切换与迷你地图，地图宽度足够的宽屏另可看全马；点锚点、站表或定位进入同城展开。雪隆在区域尺度合并为一个导航入口但保留两个真实投影点，点开后拆为 KLIA（雪兰莪州雪邦）与吉隆坡联邦直辖区。地图不画课程路线，不显示里程/车程/航班。
   - 顶部筛选全部、岗位线、地点线；工具条可切换等价站表、打开图例。底图与锚点资产在 `design/maps/` 与 `assets/maps/`，底图边界为 Natural Earth 1:10m 公有领域简化数据，应用纯本地绘制。
+  - **文旅是地图背景层，不是第五主线**：工具条「文旅」默认打开，可在西马／东马／全马底图上显示独立的文旅短名与小圆徽；「图鉴」离线列出31处马来西亚旅行、海岛、海岸、山林、UNESCO世界遗产与人文城镇参考，覆盖13州与3联邦直辖区。西马概览七个重点短名配避让后的邦咯岛、金马仑圆徽，东马为姆鲁山、尼亚洞、西必洛、西巴丹与诗巫；与学习锚点、控件或高优先级注记相压的标记避让/暂缓，放大逐步出现。点地图文旅标记、目录行可读中／英／马摘要、参考坐标、性质说明与 Tourism Malaysia／UNESCO等出处。文旅点是资料性区域参考，不是景点入口、实时票务或导航；不参与筛选，不计入十三站，不改解锁、星级、复习、课程路线、阿游提示或存档。
+  - **地图交互（v0.10.1）**：原生单指触摸/鼠标拖动按位移平移，双指捏合与滚轮缩放，加减键×/÷1.42；从控件附近开始拖也能移动，轻点仍触发原按钮。缩放只改比例，越阈值不传送；3.8倍以上只为视野内部且留足空间的最近真实锚点显示同城站徽章，继续拖动可自由在KL与KLIA等最近处切换，缩回位置保持。点真实锚点/定位是主动居中；站表与图例仍为等价阅读入口。
   - 地图里一次只专注一站：岗位线 8 站、地点线 5 城，选站后看目标、解锁条件、校正后的地理标签与阿游提示；每站核心为 6 步 / 5 步，再追加「进阶听辨 + 巩固开口」2 步加练（共 8 步 / 7 步）。状态只读派生现有解锁与星级，到期复习独立徽标，加练不挡解锁，旧存档按核心步通关。
-  - 手机竖屏为地图+底部站卡（可展开收起/上下拖，默认约238高），宽屏为地图+右侧站卡；站卡浮标停在底部站卡上方避免遮字。闯关总览页不再重复铺 13 张节点卡，地图页旧路由名保留但展示为「闯关地图」。
+  - 手机竖屏为地图+底部站卡（可展开收起/上下拖，默认约238高），宽屏为地图+右侧站卡。v0.10.1起窄屏阿游默认停入手机底部详情卡右下或平板右侧站卡底部，不再预占地图；拖动范围覆盖整页安全区，可拖回地图、也可再拖进卡片任意处并保存位置，宽屏桌面仍在侧栏左下。闯关总览页不再重复铺13张节点卡，地图页旧路由名保留但展示为「闯关地图」。
 - **更多练法**：游客来了·情景角色扮演、文化桥·跨文化沟通、错题回炉·间隔复习、零基础启蒙营·A1 入门；四个模块的界面、教学引导、岗位分组标签与加练步骤均支持中 / 英 / 马，中文目标句、例词、拼音与对话学习内容保留中文。
 - **旧版综合实战**：经典交班台（3 张值班卡）只作为旧版回访保留在闯关页底部，不占主导航或首页位置。
 
@@ -79,6 +81,7 @@
 - v0.9.14 起：首页主线下方与「我的生词本」新增「开始学词」直达学词轮次；生词本只由显式收藏写入，认识了不再自动收录。设置中的选择性项（明暗、主题、语言、每日目标、字号、字体、语速、岗位、水平）统一为下拉菜单，头像预设保留网格。设置页新增「阿游的衣橱」；顶栏按姓名实际宽度动态显示快捷入口。
 - v0.9.15 起：设置页改为首页四组入口（学习与外观／阿游／语音与模型／数据与关于）+ 各自专属子页；设置首页不再堆叠模型列表、阿游浮窗与衣橱。我的顶栏只承担高频直达（外观、语言、学习目标、更新），齿轮是唯一设置总入口。手机<600采用独立紧凑字阶与控件密度，桌面保持原尺寸；少的选项平铺分段，多的选项下拉，资源类用卡片/色板。
 - v0.9.16：阿游外观采用放大20%后的100%标准体量，滑杆仍默认100%、范围85–125%；设置在v0.9.15四分组基础上不变，只同步尺度文案与默认摘要「浮窗100%」。
+- v0.10.1：地图加入默认显示的文旅图鉴图层与离线目录；西马概览七个重点短名配避让圆点，东马四短名配诗巫圆徽，点读三语资料与出处。地图改原生指针手势并用单指跟手，缩放不再传送到城市，同城细节随视野切换；窄屏阿游默认入详情卡并可自由拖回地图/卡片。
 - v0.10.0：问阿游改为轻量对话面板：标题与模型状态合行，头像56→38、欢迎角色156→92、时间提醒用紧凑样式、输入区留白收紧；快捷练法与建议仍横滑且热区≥44。手机面板高≤440、桌面≤520，宽最多440留页边，内容可滚动、键盘避让与语音/模型状态/规则提示不变。
 
 ## 按任务速查
@@ -97,14 +100,14 @@
 | 重看四步图文回顾或高亮界面导览 | 我的 → 关于 → 初用指引（四步图文 BottomSheet）或界面导览（11 站聚光灯重看，返回我的） |
 | 阅读当前版本完整更新说明 | 我的 → 关于 → 更新说明（离线可读），升级后首开也会自动弹出摘要，或检查更新弹窗中的「查看完整更新内容」 |
 | 改岗位、看岗位短句、生词本、更新、字体主题 | 我的（完整设置点右上角齿轮） |
-| 让阿游提示、答疑或互动练习 | 任意页面点左下角小字上方的阿游浮标（窄屏在底栏上方左侧，闯关地图在底部站卡上方；可拖动记住位置，默认高亮关闭） |
+| 让阿游提示、答疑或互动练习 | 任意页面点阿游浮标；宽屏桌面在左下小字上方，窄屏主框架在底栏上方左侧，闯关地图窄屏默认在底部或右侧详情卡内。整页安全区内可自由拖入地图、详情卡等位置并记住，默认高亮关闭 |
 
 ## 代码对应
 
 - 一级外壳与导航：`lib/features/shell/app_shell.dart`、`app_shell_navigation.dart`、`app_desktop_frame.dart`
 - 首页：`lib/features/home/home_page.dart`（旧 `home_guide_card.dart` 仅提供关于里的四步图文回顾）、`lib/features/guide/guided_tour.dart`、`guided_tour_host.dart`、`guided_tour_store.dart`、`tour_targets.dart`、`lib/core/guided_tour_store.dart`、`lib/core/home_guide_store.dart`
 - 课程：`lib/features/courses/courses_page.dart`（总览）、`scenario_browser_page.dart`（唯一情景浏览器）、`scenario_groups.dart`（按岗位分组）、`lib/features/home/learning_route.dart`、`lib/features/board/board_page.dart`、`course_module_chrome.dart`（共用封面 / 下一站 / 统计）
-- 闯关：`lib/features/academy/academy_home_page.dart`、`academy_l10n.dart`、`lib/features/handover/shift_desk_page.dart`、`journey_map_view.dart`、`journey_geo_catalog.dart`、`lib/features/academy/*_page.dart`；地理底图与设计参考见 `assets/maps/`、`design/maps/`，校验见 `design/maps/tools/validate_journey_map.py`
+- 闯关：`lib/features/academy/academy_home_page.dart`、`academy_l10n.dart`、`lib/features/handover/shift_desk_page.dart`、`journey_map_view.dart`、`journey_geo_catalog.dart`、`culture_atlas.dart`、`culture_atlas_widgets.dart`、`ayou_companion.dart`、`lib/features/academy/*_page.dart`；地理底图与设计参考见 `assets/maps/`（含 `malaysia-culture-atlas.json`）、`design/maps/`，校验见 `design/maps/tools/validate_journey_map.py` 与文旅资料回归 `journey_geo_catalog_test.dart`
 - 进度：`lib/features/progress/progress_page.dart`、`lib/features/academy/academy_summary_cards.dart`
 - 我的：`lib/features/profile/profile_page.dart`、`profile_avatar.dart`、`avatar_media.dart`、`account_sheet.dart`、`update_dialog.dart`、`whats_new_dialog.dart`、`release_notes_view.dart`、`upgrade_announcement.dart`、`update_status_pill.dart`、`lib/core/background_update_manager.dart`、`lib/core/update_scope.dart`、`lib/features/settings/settings_page.dart`
 - 品牌与迁移：`lib/core/legacy_keys.dart`、`lib/core/windows_legacy_data_migration.dart`、`lib/design/tokens.dart`、`lib/design/travel_motifs.dart`、`lib/design/travel_palette.dart`、`assets/images/travel/`、`design/`

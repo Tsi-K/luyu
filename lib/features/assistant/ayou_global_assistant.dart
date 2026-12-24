@@ -439,15 +439,11 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
         // AppBottomNav = 1px 顶边线 + 62px 内容，共 63px。
         final double bottomNav = narrowShell ? 63 : 0;
         // 关卡结算页有固定底部操作栏（再练 / 完成）；浮标浮在整棵
-        // Navigator 之上，必须把这一条登记为底部障碍，不能盖住主按钮。
-        final double deskDockReserve = c.topPageName == Routes.shiftDesk &&
-                screen.width < AppLayout.sidebarBreakpoint
-            ? c.dockBottomReserve
-            : 0;
+        // Navigator 之上，必须把这一条登记为底部障碍，不盖住主按钮。
+        // 闯关地图不再为浮标预留地图面积：浮标的可移动范围是整页安全区域，
+        // 包括底部站点详情卡，可由用户自由拖入或拖出，不再被强制限制在地图上。
         final double bottomAction =
-            c.topPageName?.startsWith('/academy/stage/') == true
-                ? 76
-                : deskDockReserve;
+            c.topPageName?.startsWith('/academy/stage/') == true ? 76 : 0;
         final double bottomReserve = math.max(
               mq.viewInsets.bottom,
               mq.viewPadding.bottom + bottomNav + bottomAction,
@@ -481,7 +477,12 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
             context.academy.mascotDx != null ||
             context.academy.mascotDy != null;
         final bool wideWithRail = screen.width >= AppLayout.sidebarBreakpoint;
-        final double defaultLeft = _minLeft;
+        // 闯关地图在无侧栏的窄屏上：手机竖屏的下半屏是站点详情卡，
+        // 平板则是右侧站卡；默认停到这一侧底部的详情框内，地图默认不被占。
+        // 这是默认落点，不是锁定：可拖回地图任意位置，也可继续拖到卡片其他位置。
+        final bool narrowDesk =
+            c.topPageName == Routes.shiftDesk && !wideWithRail;
+        final double defaultLeft = narrowDesk ? _maxLeft : _minLeft;
         final double defaultTop =
             math.max(_minTop, _maxTop - (wideWithRail ? 110.0 : 0.0));
         if (hasCustomDockPosition) {

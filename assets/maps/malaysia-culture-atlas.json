@@ -1,0 +1,852 @@
+{
+  "schemaVersion": 1,
+  "id": "lvyu.malaysia-culture-atlas",
+  "checkedAt": "2026-12-24",
+  "title": "旅语马来西亚文旅图鉴 · 离线参考点",
+  "scope": "以马来西亚13州与3联邦直辖区为范围，收录海岛、海岸、世界遗产、山林生态与人文城镇的文旅资料条目，供离线地图作背景导览和文化拓展；不等同于旅游预订、营业时间或导航数据。",
+  "coordinateUsage": "经纬度经公开地名地理编码与维基数据实体检索交叉获取，仅用于地图上州/城镇/景区区域的资料性参考定位；多数点为城镇、海岛或保护区代表点，不是景区入口、售票处或具体门牌。禁止据此导航或推算车程。",
+  "projection": {
+    "type": "equirectangular",
+    "lonMin": 99.0,
+    "lonMax": 119.8,
+    "latMin": 0.5,
+    "latMax": 7.7,
+    "worldWidth": 1200,
+    "worldHeight": 416.3989
+  },
+  "sources": [
+    {
+      "id": "tourism_my_overview",
+      "title": "Tourism Malaysia — About Malaysia（马来西亚旅游局官方：13州与3联邦直辖区）",
+      "url": "https://www.malaysia.travel/about-malaysia",
+      "kind": "official-tourism"
+    },
+    {
+      "id": "tourism_my_unesco",
+      "title": "Tourism Malaysia — Echoes of the Past: Discover Malaysia’s UNESCO World Heritage Sites",
+      "url": "https://www.malaysia.travel/explore/echoes-of-the-past-discover-malaysia-s-unesco-world-heritage-sites",
+      "kind": "official-tourism"
+    },
+    {
+      "id": "tourism_my_terengganu_islands",
+      "title": "Tourism Malaysia eBrochure — Islands and Beaches: Terengganu",
+      "url": "https://ebrochures.malaysia.travel/en/islands-and-beaches/islands-of-terengganu/",
+      "kind": "official-tourism"
+    },
+    {
+      "id": "tourism_my_dive",
+      "title": "Tourism Malaysia eBrochure — Dive in Paradise",
+      "url": "https://ebrochures.malaysia.travel/en/dive-in-paradise/",
+      "kind": "official-tourism"
+    },
+    {
+      "id": "tourism_my_perak",
+      "title": "Tourism Malaysia eBrochure — Malaysia Travel Guide: Perak",
+      "url": "https://ebrochures.malaysia.travel/en/malaysia-travel-guide/perak/",
+      "kind": "official-tourism"
+    },
+    {
+      "id": "tourism_perak",
+      "title": "Tourism Perak Malaysia — 12 Icons of Perak",
+      "url": "https://www.tourismperakmalaysia.com/",
+      "kind": "state-tourism"
+    },
+    {
+      "id": "naturally_langkawi",
+      "title": "Naturally Langkawi — Official Langkawi Tourism",
+      "url": "https://naturallylangkawi.my/",
+      "kind": "official-tourism"
+    },
+    {
+      "id": "wiki_my_unesco",
+      "title": "List of World Heritage Sites in Malaysia（核对六处世界遗产与列入年份）",
+      "url": "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Malaysia",
+      "kind": "encyclopedia"
+    },
+    {
+      "id": "utm_niah",
+      "title": "UTM News — Niah Caves inscribed as UNESCO World Heritage Site (2024-09-04)",
+      "url": "https://news.utm.my/2024/09/niah-caves-inscribed-as-unesco-world-heritage-site-a-triumph-for-utm-team",
+      "kind": "university-news"
+    },
+    {
+      "id": "openmeteo_geocoding",
+      "title": "Open-Meteo Geocoding API（公开地名与坐标参考）",
+      "url": "https://geocoding-api.open-meteo.com/",
+      "kind": "geodata"
+    },
+    {
+      "id": "wikidata",
+      "title": "Wikidata（地标实体与坐标交叉核对）",
+      "url": "https://www.wikidata.org/",
+      "kind": "geodata"
+    }
+  ],
+  "items": [
+    {
+      "id": "atlas.langkawi",
+      "nameZh": "浮罗交怡（兰卡威）",
+      "nameEn": "Langkawi",
+      "nameMs": "Langkawi",
+      "shortZh": "浮罗交怡",
+      "shortEn": "Langkawi",
+      "shortMs": "Langkawi",
+      "category": "island",
+      "tier": 1,
+      "regionCode": "MY-02",
+      "lat": 6.37241,
+      "lon": 99.80242,
+      "world": [
+        46.29,
+        76.78
+      ],
+      "summaryZh": "吉打州安达曼海的群岛，以地质公园、红树林、海滩与免税海岛旅游闻名。",
+      "summaryEn": "An archipelago in Kedah’s Andaman Sea, known for its geopark, mangroves, beaches and duty-free island tourism.",
+      "summaryMs": "Kepulauan di Laut Andaman, Kedah, terkenal dengan geopark, bakau, pantai dan pelancongan pulau bebas cukai.",
+      "sourceIds": [
+        "naturally_langkawi",
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.kuala_perlis",
+      "nameZh": "玻璃市港口",
+      "nameEn": "Kuala Perlis",
+      "nameMs": "Kuala Perlis",
+      "shortZh": "玻璃市港口",
+      "shortEn": "Kuala Perlis",
+      "shortMs": "Kuala Perlis",
+      "category": "town",
+      "tier": 2,
+      "regionCode": "MY-09",
+      "lat": 6.4,
+      "lon": 100.13333,
+      "world": [
+        65.38,
+        75.18
+      ],
+      "summaryZh": "玻璃市的主要海港，是乘船前往浮罗交怡的门户之一，以海港风景与海鲜小吃闻名。",
+      "summaryEn": "Perlis’s main seaport and one of the ferry gateways to Langkawi, known for harbour views and seafood snacks.",
+      "summaryMs": "Pelabuhan utama Perlis dan salah satu pintu feri ke Langkawi, terkenal dengan pemandangan pelabuhan serta makanan laut.",
+      "sourceIds": [
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.penang_hill",
+      "nameZh": "槟城山（升旗山）",
+      "nameEn": "Penang Hill",
+      "nameMs": "Bukit Bendera",
+      "shortZh": "升旗山",
+      "shortEn": "Penang Hill",
+      "shortMs": "Bukit Bendera",
+      "category": "nature",
+      "tier": 3,
+      "regionCode": "MY-07",
+      "lat": 5.42262,
+      "lon": 100.26572,
+      "world": [
+        73.02,
+        131.71
+      ],
+      "summaryZh": "乔治市西侧的避暑山林，可乘缆车登顶俯瞰城市与马六甲海峡；山上保留殖民地时期别墅与山林步道。",
+      "summaryEn": "A cool hill escape west of George Town whose funicular railway opens views over the city and the Strait of Malacca, with colonial-era bungalows and forest walks.",
+      "summaryMs": "Puncak nyaman di barat George Town dengan laluan kereta api bukit yang membuka pemandangan kota dan Selat Melaka, vila zaman kolonial serta denai hutan.",
+      "sourceIds": [
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.ipoh_old_town",
+      "nameZh": "怡保旧街场",
+      "nameEn": "Ipoh Old Town",
+      "nameMs": "Pekan Lama Ipoh",
+      "shortZh": "怡保",
+      "shortEn": "Ipoh",
+      "shortMs": "Ipoh",
+      "category": "town",
+      "tier": 1,
+      "regionCode": "MY-08",
+      "lat": 4.5841,
+      "lon": 101.0829,
+      "world": [
+        120.17,
+        180.2
+      ],
+      "summaryZh": "霹雳州首府的历史街区，以殖民时期店屋、壁画巷、白咖啡与洞穴寺庙闻名，是城市漫步与美食目的地。",
+      "summaryEn": "Perak’s capital historic quarter, known for colonial shophouses, mural lanes, white coffee and cave temples; a destination for city walks and food.",
+      "summaryMs": "Pusat warisan ibu kota Perak, terkenal dengan rumah kedai zaman kolonial, lorong mural, kopi putih dan kuil gua; destinasi jalan kaki dan makanan.",
+      "sourceIds": [
+        "tourism_my_perak",
+        "tourism_perak"
+      ]
+    },
+    {
+      "id": "atlas.pangkor",
+      "nameZh": "邦咯岛",
+      "nameEn": "Pangkor Island",
+      "nameMs": "Pulau Pangkor",
+      "shortZh": "邦咯岛",
+      "shortEn": "Pangkor",
+      "shortMs": "Pangkor",
+      "category": "island",
+      "tier": 2,
+      "regionCode": "MY-08",
+      "lat": 4.22795,
+      "lon": 100.56026,
+      "world": [
+        90.01,
+        200.8
+      ],
+      "summaryZh": "霹雳州西岸的岛屿，以渔村、海浴海滩、免税购物与岛屿度假闻名。",
+      "summaryEn": "An island off Perak’s west coast, known for fishing villages, swimming beaches, duty-free shopping and island holidays.",
+      "summaryMs": "Pulau di pantai barat Perak, terkenal dengan kampung nelayan, pantai mandi, membeli-belah bebas cukai dan percutian pulau.",
+      "sourceIds": [
+        "tourism_my_perak",
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.lenggong",
+      "nameZh": "玲珑谷",
+      "nameEn": "Lenggong Valley",
+      "nameMs": "Lembah Lenggong",
+      "shortZh": "玲珑谷",
+      "shortEn": "Lenggong Valley",
+      "shortMs": "Lembah Lenggong",
+      "category": "heritage",
+      "tier": 2,
+      "regionCode": "MY-08",
+      "lat": 5.10633,
+      "lon": 100.96792,
+      "world": [
+        113.53,
+        150.0
+      ],
+      "summaryZh": "霹雳州上霹雳的考古遗址群，2012年列入联合国教科文组织世界遗产，保存史前人类活动的重要遗存。",
+      "summaryEn": "An archaeological landscape in upper Perak inscribed as a UNESCO World Heritage Site in 2012, preserving key evidence of prehistoric human activity.",
+      "summaryMs": "Lanskap arkeologi di Perak Hulu yang diiktiraf Tapak Warisan Dunia UNESCO pada 2012, memelihara bukti penting aktiviti manusia prasejarah.",
+      "sourceIds": [
+        "tourism_my_unesco",
+        "wiki_my_unesco"
+      ]
+    },
+    {
+      "id": "atlas.taiping_lake",
+      "nameZh": "太平湖滨公园",
+      "nameEn": "Taiping Lake Gardens",
+      "nameMs": "Taman Tasik Taiping",
+      "shortZh": "太平湖园",
+      "shortEn": "Taiping Lake",
+      "shortMs": "Tasik Taiping",
+      "category": "nature",
+      "tier": 3,
+      "regionCode": "MY-08",
+      "lat": 4.85,
+      "lon": 100.73333,
+      "world": [
+        100.0,
+        164.82
+      ],
+      "summaryZh": "马来西亚历史悠久的公共湖滨园林之一，雨树成荫，邻近太平山与避暑地，是当地散步休闲地标。",
+      "summaryEn": "One of Malaysia’s historic public lake gardens, with rain trees arching over paths near Taiping’s hills; a local walking and leisure landmark.",
+      "summaryMs": "Salah satu taman tasik awam bersejarah Malaysia, dengan pokok hujan melengkung di laluan berhampiran bukit Taiping; mercu tanda bersiar-siar tempatan.",
+      "sourceIds": [
+        "tourism_my_perak"
+      ]
+    },
+    {
+      "id": "atlas.batu_caves",
+      "nameZh": "黑风洞",
+      "nameEn": "Batu Caves",
+      "nameMs": "Batu Caves",
+      "shortZh": "黑风洞",
+      "shortEn": "Batu Caves",
+      "shortMs": "Batu Caves",
+      "category": "heritage",
+      "tier": 3,
+      "regionCode": "MY-10",
+      "lat": 3.238,
+      "lon": 101.682,
+      "world": [
+        154.73,
+        258.05
+      ],
+      "summaryZh": "雪兰莪州鹅唛的石灰岩山洞与印度教朝圣地，彩色阶梯与洞口巨像是吉隆坡周边的标志性文化景观。",
+      "summaryEn": "A limestone hill and Hindu pilgrimage site in Gombak, Selangor, with colourful steps and a towering statue at the cave mouth, an iconic cultural sight near Kuala Lumpur.",
+      "summaryMs": "Bukit batu kapur dan destinasi ziarah Hindu di Gombak, Selangor, dengan tangga berwarna-warni serta patung besar di mulut gua, ikon budaya berhampiran Kuala Lumpur.",
+      "sourceIds": [
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.sekinchan",
+      "nameZh": "适耕庄稻乡",
+      "nameEn": "Sekinchan",
+      "nameMs": "Sekinchan",
+      "shortZh": "适耕庄",
+      "shortEn": "Sekinchan",
+      "shortMs": "Sekinchan",
+      "category": "nature",
+      "tier": 2,
+      "regionCode": "MY-10",
+      "lat": 3.5074,
+      "lon": 101.1041,
+      "world": [
+        121.39,
+        242.47
+      ],
+      "summaryZh": "雪兰莪州西北部的稻米之乡，广阔稻田随季节变绿或金黄，渔港与田园风光构成乡村文旅目的地。",
+      "summaryEn": "A rice-farming district in north-west Selangor whose paddy fields turn green or gold with the seasons; its fishing harbour and farmland make a rural destination.",
+      "summaryMs": "Daerah penanaman padi di barat laut Selangor dengan sawah yang berubah hijau atau keemasan mengikut musim; pelabuhan nelayan dan sawah membentuk destinasi desa.",
+      "sourceIds": [
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.petronas_towers",
+      "nameZh": "国油双峰塔",
+      "nameEn": "Petronas Twin Towers",
+      "nameMs": "Menara Berkembar Petronas",
+      "shortZh": "双峰塔",
+      "shortEn": "Petronas Towers",
+      "shortMs": "Menara Petronas",
+      "category": "heritage",
+      "tier": 3,
+      "regionCode": "MY-14",
+      "lat": 3.1579,
+      "lon": 101.7116,
+      "world": [
+        156.44,
+        262.68
+      ],
+      "summaryZh": "吉隆坡市中心的标志性摩天楼，以空中天桥与观景台闻名，夜间灯光是首都现代天际线代表。",
+      "summaryEn": "Kuala Lumpur’s landmark skyscrapers, known for their skybridge and observation deck; their night illuminations define the capital’s modern skyline.",
+      "summaryMs": "Pencakar langit ikonik Kuala Lumpur, terkenal dengan titian langit dan dek pemerhatian; cahaya malamnya melambangkan jati diri langit bandar moden.",
+      "sourceIds": [
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.putra_mosque",
+      "nameZh": "布城粉红清真寺",
+      "nameEn": "Putra Mosque",
+      "nameMs": "Masjid Putra",
+      "shortZh": "粉红清真寺",
+      "shortEn": "Putra Mosque",
+      "shortMs": "Masjid Putra",
+      "category": "heritage",
+      "tier": 3,
+      "regionCode": "MY-16",
+      "lat": 2.93527,
+      "lon": 101.69112,
+      "world": [
+        155.26,
+        275.56
+      ],
+      "summaryZh": "布城湖畔的清真寺，以粉红色花岗岩圆顶与宣礼塔闻名，是联邦行政中心的文化地标。",
+      "summaryEn": "The lakeside mosque in Putrajaya, known for its pink granite dome and minaret; a cultural landmark of Malaysia’s federal administrative centre.",
+      "summaryMs": "Masjid di tepi Tasik Putrajaya, terkenal dengan kubah granit merah jambu dan menara; mercu tanda budaya pusat pentadbiran persekutuan.",
+      "sourceIds": [
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.port_dickson",
+      "nameZh": "波德申海岸",
+      "nameEn": "Port Dickson Coast",
+      "nameMs": "Pantai Port Dickson",
+      "shortZh": "波德申",
+      "shortEn": "Port Dickson",
+      "shortMs": "Port Dickson",
+      "category": "beach",
+      "tier": 2,
+      "regionCode": "MY-05",
+      "lat": 2.52462,
+      "lon": 101.79651,
+      "world": [
+        161.34,
+        299.31
+      ],
+      "summaryZh": "森美兰州西海岸的海滨城镇，以沙滩、海滨度假住宿和水上休闲闻名，是吉隆坡与雪隆周边常去的周末海岸。",
+      "summaryEn": "A coastal town on Negeri Sembilan’s west coast, known for beaches, seaside resorts and water recreation, popular for weekends from Kuala Lumpur and Selangor.",
+      "summaryMs": "Pekan pantai di pantai barat Negeri Sembilan, terkenal dengan pantai, penginapan tepi laut dan rekreasi air, popular untuk hujung minggu dari Kuala Lumpur dan Selangor.",
+      "sourceIds": [
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.jonker_walk",
+      "nameZh": "马六甲古城·鸡场街",
+      "nameEn": "Jonker Street, Melaka",
+      "nameMs": "Jonker Walk, Melaka",
+      "shortZh": "马六甲古城",
+      "shortEn": "Jonker Street",
+      "shortMs": "Jonker Walk",
+      "category": "heritage",
+      "tier": 3,
+      "regionCode": "MY-04",
+      "lat": 2.1946,
+      "lon": 102.2483,
+      "world": [
+        187.4,
+        318.39
+      ],
+      "summaryZh": "马六甲历史城区的核心街巷之一，以南洋骑楼、古董店、手工艺、夜市与侨生文化闻名；古城于2008年列入世界遗产。",
+      "summaryEn": "A key street of Melaka’s historic city, known for shophouses, antique shops, crafts, night markets and Peranakan culture; the city was inscribed by UNESCO in 2008.",
+      "summaryMs": "Jalan utama bandar bersejarah Melaka, terkenal dengan rumah kedai, kedai antik, kraf, pasar malam dan budaya Peranakan; bandar ini diiktiraf UNESCO pada 2008.",
+      "sourceIds": [
+        "tourism_my_unesco",
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.desaru",
+      "nameZh": "迪沙鲁海岸",
+      "nameEn": "Desaru Coast",
+      "nameMs": "Pantai Desaru",
+      "shortZh": "迪沙鲁",
+      "shortEn": "Desaru",
+      "shortMs": "Desaru",
+      "category": "beach",
+      "tier": 1,
+      "regionCode": "MY-01",
+      "lat": 1.5365,
+      "lon": 104.2645,
+      "world": [
+        303.72,
+        356.45
+      ],
+      "summaryZh": "柔佛州东海岸的度假海岸，以绵长海滩、水上乐园、高尔夫与红树林生态旅游闻名。",
+      "summaryEn": "A resort coast on east Johor, known for long beaches, water parks, golf and mangrove eco-tourism.",
+      "summaryMs": "Pantai percutian di timur Johor, terkenal dengan pantai panjang, taman air, golf dan eko-pelancongan bakau.",
+      "sourceIds": [
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.cameron_highlands",
+      "nameZh": "金马仑高原",
+      "nameEn": "Cameron Highlands",
+      "nameMs": "Tanah Tinggi Cameron",
+      "shortZh": "金马仑",
+      "shortEn": "Cameron Highlands",
+      "shortMs": "Cameron Highlands",
+      "category": "nature",
+      "tier": 2,
+      "regionCode": "MY-06",
+      "lat": 4.46361,
+      "lon": 101.3763,
+      "world": [
+        137.09,
+        187.17
+      ],
+      "summaryZh": "彭亨州北部的高原避暑地，以茶园、梯田、草莓园、花卉与徒步山林闻名，是马来西亚重要高地旅游区。",
+      "summaryEn": "A hill station in northern Pahang, known for tea estates, terraced farms, strawberry gardens, flowers and forest trails; a major highland tourism area.",
+      "summaryMs": "Stesen bukit di utara Pahang, terkenal dengan ladang teh, ladang bertingkat, ladang strawberi, bunga dan denai hutan; kawasan pelancongan tanah tinggi utama.",
+      "sourceIds": [
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.genting_highlands",
+      "nameZh": "云顶高原",
+      "nameEn": "Genting Highlands",
+      "nameMs": "Tanah Tinggi Genting",
+      "shortZh": "云顶",
+      "shortEn": "Genting Highlands",
+      "shortMs": "Genting Highlands",
+      "category": "town",
+      "tier": 3,
+      "regionCode": "MY-06",
+      "lat": 3.42368,
+      "lon": 101.79335,
+      "world": [
+        161.15,
+        247.31
+      ],
+      "summaryZh": "彭亨州与雪兰莪交界附近的高山度假区，以山间缆车、主题乐园、酒店与云雾森林景观闻名。",
+      "summaryEn": "A mountain resort area near the Pahang–Selangor border, known for its cable car, theme parks, hotels and misty forest views.",
+      "summaryMs": "Kawasan peranginan gunung berhampiran sempadan Pahang–Selangor, terkenal dengan kereta kabel, taman tema, hotel dan pemandangan hutan berkabus.",
+      "sourceIds": [
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.taman_negara",
+      "nameZh": "大汉山国家公园（瓜拉大汉门户）",
+      "nameEn": "Taman Negara National Park",
+      "nameMs": "Taman Negara",
+      "shortZh": "大汉山",
+      "shortEn": "Taman Negara",
+      "shortMs": "Taman Negara",
+      "category": "nature",
+      "tier": 1,
+      "regionCode": "MY-06",
+      "lat": 4.3831,
+      "lon": 102.4011,
+      "world": [
+        196.22,
+        191.83
+      ],
+      "summaryZh": "马来西亚著名热带雨林保护区，地图点采用瓜拉大汉入口参考点；以树冠吊桥、丛林徒步、河流与野生动物观察闻名。",
+      "summaryEn": "A renowned tropical rainforest protected area; the map uses the Kuala Tahan gateway as its reference point. Known for canopy walks, jungle trails, rivers and wildlife.",
+      "summaryMs": "Kawasan perlindungan hutan hujan tropika terkenal; peta menggunakan pintu masuk Kuala Tahan sebagai titik rujukan. Terkenal dengan titian kanopi, denai hutan, sungai dan hidupan liar.",
+      "sourceIds": [
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.tioman",
+      "nameZh": "刁曼岛",
+      "nameEn": "Tioman Island",
+      "nameMs": "Pulau Tioman",
+      "shortZh": "刁曼岛",
+      "shortEn": "Tioman",
+      "shortMs": "Tioman",
+      "category": "island",
+      "tier": 1,
+      "regionCode": "MY-06",
+      "lat": 2.7972,
+      "lon": 104.166,
+      "world": [
+        298.04,
+        283.54
+      ],
+      "summaryZh": "彭亨州东岸外海的火山岛，以森林、珊瑚礁、海滩和潜水浮潜闻名，是马来西亚经典海岛度假地。",
+      "summaryEn": "A volcanic island off Pahang’s east coast, known for forests, coral reefs, beaches and diving or snorkelling; a classic Malaysian island holiday destination.",
+      "summaryMs": "Pulau gunung berapi di luar pantai timur Pahang, terkenal dengan hutan, terumbu karang, pantai serta menyelam atau snorkel; destinasi percutian pulau klasik Malaysia.",
+      "sourceIds": [
+        "tourism_my_terengganu_islands",
+        "tourism_my_dive"
+      ]
+    },
+    {
+      "id": "atlas.redang",
+      "nameZh": "热浪岛",
+      "nameEn": "Redang Island",
+      "nameMs": "Pulau Redang",
+      "shortZh": "热浪岛",
+      "shortEn": "Redang",
+      "shortMs": "Redang",
+      "category": "island",
+      "tier": 1,
+      "regionCode": "MY-11",
+      "lat": 5.69297,
+      "lon": 103.03132,
+      "world": [
+        232.58,
+        116.07
+      ],
+      "summaryZh": "登嘉楼州外海岛屿，以清澈海水、珊瑚礁、白沙滩和潜水生态闻名，是东海岸重要海岛目的地。",
+      "summaryEn": "An island off Terengganu’s coast, known for clear water, coral reefs, white-sand beaches and diving; a key east-coast island destination.",
+      "summaryMs": "Pulau di luar pantai Terengganu, terkenal dengan air jernih, terumbu karang, pantai berpasir putih dan menyelam; destinasi pulau utama pantai timur.",
+      "sourceIds": [
+        "tourism_my_terengganu_islands",
+        "tourism_my_dive"
+      ]
+    },
+    {
+      "id": "atlas.perhentian",
+      "nameZh": "停泊岛",
+      "nameEn": "Perhentian Islands",
+      "nameMs": "Pulau Perhentian",
+      "shortZh": "停泊岛",
+      "shortEn": "Perhentian",
+      "shortMs": "Perhentian",
+      "category": "island",
+      "tier": 3,
+      "regionCode": "MY-11",
+      "lat": 5.9145,
+      "lon": 102.7397,
+      "world": [
+        215.75,
+        103.26
+      ],
+      "summaryZh": "登嘉楼州北部外海的双岛，以白沙滩、珊瑚礁、海龟与热带鱼浮潜著称，是马来西亚热门潜水海岛。",
+      "summaryEn": "A pair of islands off northern Terengganu, noted for white sands, coral reefs, sea turtles and snorkelling among tropical fish; a popular dive destination.",
+      "summaryMs": "Sepasang pulau di luar utara Terengganu, terkenal dengan pasir putih, terumbu karang, penyu laut dan snorkel bersama ikan tropika; destinasi menyelam popular.",
+      "sourceIds": [
+        "tourism_my_terengganu_islands",
+        "tourism_my_dive"
+      ]
+    },
+    {
+      "id": "atlas.kota_bharu",
+      "nameZh": "哥打峇鲁",
+      "nameEn": "Kota Bharu",
+      "nameMs": "Kota Bharu",
+      "shortZh": "哥打峇鲁",
+      "shortEn": "Kota Bharu",
+      "shortMs": "Kota Bharu",
+      "category": "town",
+      "tier": 1,
+      "regionCode": "MY-03",
+      "lat": 6.12361,
+      "lon": 102.24333,
+      "world": [
+        187.12,
+        91.17
+      ],
+      "summaryZh": "吉兰丹州首府，以马来传统手工艺、蜡染与宋吉织物、中央市场及浓厚的当地文化闻名。",
+      "summaryEn": "Kelantan’s capital, known for Malay traditional crafts, batik and songket textiles, the central market and a strong local cultural identity.",
+      "summaryMs": "Ibu kota Kelantan, terkenal dengan kraf tradisional Melayu, batik dan kain songket, pasar besar serta jati diri budaya tempatan yang kukuh.",
+      "sourceIds": [
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.gunung_mulu",
+      "nameZh": "姆鲁山国家公园",
+      "nameEn": "Gunung Mulu National Park",
+      "nameMs": "Taman Negara Gunung Mulu",
+      "shortZh": "姆鲁山",
+      "shortEn": "Gunung Mulu",
+      "shortMs": "Gunung Mulu",
+      "category": "heritage",
+      "tier": 1,
+      "regionCode": "MY-13",
+      "lat": 4.04655,
+      "lon": 114.80567,
+      "world": [
+        911.87,
+        211.29
+      ],
+      "summaryZh": "砂拉越东北部热带喀斯特公园，2000年列入世界遗产，以巨大洞穴系统、石林与雨林生物多样性闻名；点位取靠近姆鲁机场的公园入口区域。",
+      "summaryEn": "A tropical karst park in northern Sarawak inscribed by UNESCO in 2000, famed for immense cave systems, limestone pinnacles and rainforest biodiversity; point near the Mulu airport park gateway.",
+      "summaryMs": "Taman karst tropika di utara Sarawak yang diiktiraf UNESCO pada 2000, terkenal dengan sistem gua besar, tiang batu kapur dan biodiversiti hutan hujan; titik berhampiran pintu taman Lapangan Terbang Mulu.",
+      "sourceIds": [
+        "tourism_my_unesco",
+        "wiki_my_unesco"
+      ]
+    },
+    {
+      "id": "atlas.niah",
+      "nameZh": "尼亚洞国家公园",
+      "nameEn": "Niah Caves National Park",
+      "nameMs": "Taman Negara Gua Niah",
+      "shortZh": "尼亚洞",
+      "shortEn": "Niah Caves",
+      "shortMs": "Gua Niah",
+      "category": "heritage",
+      "tier": 1,
+      "regionCode": "MY-13",
+      "lat": 3.8,
+      "lon": 113.75,
+      "world": [
+        850.96,
+        225.55
+      ],
+      "summaryZh": "砂拉越美里省的石灰岩洞穴考古景观，2024年列入世界遗产，以巨大洞穴、史前埋葬与岩画遗存闻名；点位取尼亚镇入口参考。",
+      "summaryEn": "A limestone cave archaeological landscape in Miri Division, Sarawak, inscribed by UNESCO in 2024 for its immense caves, prehistoric burials and rock art; point based on the Niah settlement gateway.",
+      "summaryMs": "Lanskap arkeologi gua batu kapur di Bahagian Miri, Sarawak, diiktiraf UNESCO pada 2024 kerana gua besar, pengebumian prasejarah dan lukisan batu; titik berpandukan pintu penempatan Niah.",
+      "sourceIds": [
+        "utm_niah",
+        "wiki_my_unesco"
+      ]
+    },
+    {
+      "id": "atlas.sibu",
+      "nameZh": "诗巫",
+      "nameEn": "Sibu",
+      "nameMs": "Sibu",
+      "shortZh": "诗巫",
+      "shortEn": "Sibu",
+      "shortMs": "Sibu",
+      "category": "town",
+      "tier": 2,
+      "regionCode": "MY-13",
+      "lat": 2.3,
+      "lon": 111.81667,
+      "world": [
+        739.42,
+        312.3
+      ],
+      "summaryZh": "砂拉越中部拉让江畔城市，以福州裔方言社群、传统市集、庙宇与河运文化闻名，是内陆河流旅游节点。",
+      "summaryEn": "A central Sarawak city on the Rajang River, known for its Foochow-speaking community, markets, temples and river heritage; a river-travel gateway.",
+      "summaryMs": "Bandar di tengah Sarawak tepi Sungai Rajang, terkenal dengan komuniti berbahasa Foochow, pasar, tokong dan warisan sungai; pintu masuk pelancongan sungai.",
+      "sourceIds": [
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.kinabalu_park",
+      "nameZh": "京那巴鲁公园（神山公园）",
+      "nameEn": "Kinabalu Park",
+      "nameMs": "Taman Kinabalu",
+      "shortZh": "神山公园",
+      "shortEn": "Kinabalu Park",
+      "shortMs": "Taman Kinabalu",
+      "category": "heritage",
+      "tier": 3,
+      "regionCode": "MY-12",
+      "lat": 6.1345,
+      "lon": 116.6375,
+      "world": [
+        1017.55,
+        90.54
+      ],
+      "summaryZh": "沙巴州的神山国家公园，2000年列入世界遗产，以东南亚名峰基纳巴卢山、高山云雾林与特有动植物闻名；点位为公园保护区参考。",
+      "summaryEn": "Sabah’s Mount Kinabalu park, inscribed by UNESCO in 2000, known for the mountain, montane cloud forests and endemic flora and fauna; point refers to the protected park area.",
+      "summaryMs": "Taman Gunung Kinabalu di Sabah, diiktiraf UNESCO pada 2000, terkenal dengan gunung, hutan awan pergunungan serta flora dan fauna endemik; titik merujuk kawasan taman dilindungi.",
+      "sourceIds": [
+        "tourism_my_unesco",
+        "wiki_my_unesco"
+      ]
+    },
+    {
+      "id": "atlas.sepilok",
+      "nameZh": "西必洛人猿庇护中心",
+      "nameEn": "Sepilok Orangutan Rehabilitation Centre",
+      "nameMs": "Pusat Pemulihan Orang Utan Sepilok",
+      "shortZh": "西必洛",
+      "shortEn": "Sepilok",
+      "shortMs": "Sepilok",
+      "category": "nature",
+      "tier": 1,
+      "regionCode": "MY-12",
+      "lat": 5.87734,
+      "lon": 117.95051,
+      "world": [
+        1093.3,
+        105.41
+      ],
+      "summaryZh": "沙巴山打根附近的红毛猩猩康复与保护中心，让公众认识雨林灵长类与栖息地保护，是自然教育旅游地。",
+      "summaryEn": "An orangutan rehabilitation and conservation centre near Sandakan, Sabah, introducing visitors to rainforest primates and habitat protection; a nature-education destination.",
+      "summaryMs": "Pusat pemulihan dan pemuliharaan orang utan berhampiran Sandakan, Sabah, yang memperkenalkan primat hutan dan perlindungan habitat; destinasi pelancongan pendidikan alam.",
+      "sourceIds": [
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.semporna",
+      "nameZh": "仙本那",
+      "nameEn": "Semporna",
+      "nameMs": "Semporna",
+      "shortZh": "仙本那",
+      "shortEn": "Semporna",
+      "shortMs": "Semporna",
+      "category": "town",
+      "tier": 3,
+      "regionCode": "MY-12",
+      "lat": 4.48178,
+      "lon": 118.61119,
+      "world": [
+        1131.41,
+        186.12
+      ],
+      "summaryZh": "沙巴东南端海港城镇，是前往西巴丹岛及周边群岛潜水、跳岛和海洋公园旅游的重要门户。",
+      "summaryEn": "A seaport at Sabah’s south-eastern tip, an important gateway for diving, island-hopping and marine-park trips to Sipadan and nearby islands.",
+      "summaryMs": "Pelabuhan di hujung tenggara Sabah, pintu penting untuk menyelam, pulau-lompat dan lawatan taman laut ke Sipadan serta pulau berdekatan.",
+      "sourceIds": [
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.sipadan",
+      "nameZh": "西巴丹岛",
+      "nameEn": "Sipadan Island",
+      "nameMs": "Pulau Sipadan",
+      "shortZh": "西巴丹岛",
+      "shortEn": "Sipadan",
+      "shortMs": "Sipadan",
+      "category": "island",
+      "tier": 1,
+      "regionCode": "MY-12",
+      "lat": 4.11471,
+      "lon": 118.62871,
+      "world": [
+        1132.43,
+        207.35
+      ],
+      "summaryZh": "沙巴东南外海的海洋岛屿，以珊瑚礁峭壁、海龟、鱼群和世界级潜水闻名；点位为岛屿参考，登岛受保护管理。",
+      "summaryEn": "A marine island off south-eastern Sabah, known for coral walls, sea turtles, fish schools and world-class diving; an island reference point under protected-area management.",
+      "summaryMs": "Pulau marin di luar tenggara Sabah, terkenal dengan dinding karang, penyu, kumpulan ikan dan menyelam bertaraf dunia; titik pulau di bawah pengurusan kawasan dilindungi.",
+      "sourceIds": [
+        "tourism_my_dive",
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.labuan",
+      "nameZh": "纳闽岛",
+      "nameEn": "Labuan",
+      "nameMs": "Pulau Labuan",
+      "shortZh": "纳闽",
+      "shortEn": "Labuan",
+      "shortMs": "Labuan",
+      "category": "island",
+      "tier": 2,
+      "regionCode": "MY-15",
+      "lat": 5.28028,
+      "lon": 115.2475,
+      "world": [
+        937.36,
+        139.94
+      ],
+      "summaryZh": "沙巴外海的联邦直辖区岛屿，以海岛海滩、免税购物、沉船潜水与战争纪念历史遗址闻名。",
+      "summaryEn": "A Federal Territory island off Sabah, known for beaches, duty-free shopping, wreck diving and war-memorial heritage sites.",
+      "summaryMs": "Pulau Wilayah Persekutuan di luar Sabah, terkenal dengan pantai, membeli-belah bebas cukai, menyelam bangkai kapal dan tapak warisan memoir perang.",
+      "sourceIds": [
+        "tourism_my_overview"
+      ]
+    },
+    {
+      "id": "atlas.george_town",
+      "nameZh": "乔治市历史城",
+      "nameEn": "Historic George Town",
+      "nameMs": "Bandar Bersejarah George Town",
+      "shortZh": "乔治市古城",
+      "shortEn": "George Town",
+      "shortMs": "George Town",
+      "category": "heritage",
+      "tier": 3,
+      "regionCode": "MY-07",
+      "lat": 5.4141,
+      "lon": 100.3298,
+      "world": [
+        76.72,
+        132.2
+      ],
+      "summaryZh": "槟城乔治市的联合国教科文组织世界遗产城区，以南洋骑楼、宗祠、殖民建筑、街头艺术与多元饮食文化闻名。",
+      "summaryEn": "George Town’s UNESCO World Heritage city area in Penang, known for shophouses, clan houses, colonial buildings, street art and diverse food culture.",
+      "summaryMs": "Kawasan bandar Tapak Warisan Dunia UNESCO George Town di Pulau Pinang, terkenal dengan rumah kedai, rumah kongsi, bangunan kolonial, seni jalanan dan budaya makanan pelbagai.",
+      "sourceIds": [
+        "tourism_my_unesco",
+        "wiki_my_unesco"
+      ]
+    },
+    {
+      "id": "atlas.frim",
+      "nameZh": "FRIM森林研究院（甲洞）",
+      "nameEn": "Forest Research Institute Malaysia (FRIM), Kepong",
+      "nameMs": "Institut Penyelidikan Perhutanan Malaysia (FRIM), Kepong",
+      "shortZh": "FRIM森林",
+      "shortEn": "FRIM Kepong",
+      "shortMs": "FRIM Kepong",
+      "category": "heritage",
+      "tier": 3,
+      "regionCode": "MY-10",
+      "lat": 3.2382,
+      "lon": 101.6382,
+      "world": [
+        152.2,
+        258.04
+      ],
+      "summaryZh": "雪兰莪州甲洞的森林科研与生态教育园区，2025年列入世界遗产，以人工重建雨林、树冠步道与森林保育研究闻名。",
+      "summaryEn": "A forest research and ecology education park in Kepong, Selangor, inscribed by UNESCO in 2025, known for its restored rainforest, canopy walkway and forest conservation science.",
+      "summaryMs": "Taman penyelidikan hutan dan pendidikan ekologi di Kepong, Selangor, diiktiraf UNESCO pada 2025, terkenal dengan hutan hujan dipulihkan, titian kanopi dan kajian pemuliharaan hutan.",
+      "sourceIds": [
+        "wiki_my_unesco"
+      ]
+    }
+  ],
+  "dataQuality": {
+    "itemCount": 31,
+    "regionsCovered": 16,
+    "unescoSiteEntries": 7,
+    "worldHeritageSitesReferenced": 6,
+    "coordinatePrecision": "town, island, park or protected-area reference point; not an exact venue entrance",
+    "currencyNote": "资料为稳定的地理文化背景，不含门票、价格、实时开放时间或交通班次。"
+  }
+}

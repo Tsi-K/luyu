@@ -55,9 +55,9 @@ BackgroundUpdateState _state(
 }) {
   return BackgroundUpdateState(
     phase: phase,
-    version: '0.10.1',
-    tag: 'v0.10.1',
-    assetUrl: 'https://example.com/lvyu-android-0.10.1.apk',
+    version: '0.10.2',
+    tag: 'v0.10.2',
+    assetUrl: 'https://example.com/lvyu-android-0.10.2.apk',
     totalBytes: total,
     receivedBytes: received,
   );
@@ -133,7 +133,7 @@ void main() {
     await tester.tap(_byKey('update.bg.mini'));
     await tester.pump();
     expect(_byKey('update.bg.pill'), findsOneWidget);
-    expect(find.text('正在后台下载 v0.10.1 · 38%'), findsOneWidget);
+    expect(find.text('正在后台下载 v0.10.2 · 38%'), findsOneWidget);
 
     // 再次闲置收起后，下载阶段变化（暂停 → 继续）会自动展开。
     await tester.pump(
@@ -207,7 +207,7 @@ void main() {
     await tester.tap(_byKey('update.bg.restore'));
     await tester.pump();
     expect(_byKey('update.bg.pill'), findsOneWidget);
-    expect(find.text('正在后台下载 v0.10.1 · 64%'), findsOneWidget);
+    expect(find.text('正在后台下载 v0.10.2 · 64%'), findsOneWidget);
     await tester.tap(_byKey('update.bg.action'));
     await tester.pump();
     expect(manager.pauseCalls, 1);

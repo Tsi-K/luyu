@@ -91,7 +91,7 @@ class _UpgradeAnnouncementGateState extends State<UpgradeAnnouncementGate> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// 升级后首次打开时展示本版（v0.10.0）更新亮点。返回是否实际展示了弹窗。
+/// 升级后首次打开时展示本版（v0.10.1）更新亮点。返回是否实际展示了弹窗。
 Future<bool> maybeShowUpgradeAnnouncement(
   BuildContext context, {
   UpgradeAnnouncementStore store = const UpgradeAnnouncementStore(),
@@ -120,7 +120,7 @@ Future<bool> maybeShowUpgradeAnnouncement(
   return true;
 }
 
-/// 升级后首开的 v0.10.0 更新亮点弹窗：真实地理闯关地图、真实锚点与校正标签、紧凑问阿游、原进度只读派生。
+/// 升级后首开的 v0.10.1 更新亮点弹窗：全马文旅图鉴背景层、单指自由平移与不锁城的缩放、阿游不再预占地图、原进度只读派生。
 class UpgradeAnnouncementDialog extends StatelessWidget {
   const UpgradeAnnouncementDialog({super.key, this.onViewNotes});
 

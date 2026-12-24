@@ -28,7 +28,7 @@ Dibina dengan Flutter, Lvyu berjalan di Windows, Android dan Web. Pelajaran, aud
 - **Penerangan berpanduan**: 48 skrip dengan 258 ayat tentang tarikan pelancong, makanan, kraf dan perkhidmatan pengangkutan. Setiap skrip menyertakan gambar, pinyin, rujukan bahasa Inggeris dan Melayu, audio demo serta latihan pembentangan.
 - **Dialog situasi**: 24 situasi sebenar dan 120 pertukaran, sebahagiannya dengan pilihan jawapan boleh ditukar. Keempat-empat laluan Kursus membuka halaman modul sendiri; langkah 3 ialah **Dialog Situasi** khusus dengan carian, penapis topik / khalayak / tahap dan paparan **Semua senario / Ikut peranan**.
 - **Latihan bertutur**: 126 tugasan untuk soal jawab pantas, latihan pembentangan dan perancangan itinerari, dengan rakaman, main semula dan skor rujukan pada peranti berdasarkan isi utama dan rentak.
-- **Cabaran**: peta cabaran geografi dengan 8 stesen pekerjaan dan 5 stesen bandar. Setiap peringkat menambah *pendengaran lanjutan* dan *pertuturan pengukuhan* selepas langkah teras. Main peranan, Titian Budaya, ulang kaji berselang dan kem asas untuk pemula disertakan; antara muka di bawah *Lebih banyak cara berlatih* diterjemah ke Inggeris dan Melayu, manakala bahan sasaran Cina kekal Cina.
+- **Cabaran**: peta cabaran geografi dengan 8 stesen pekerjaan dan 5 stesen bandar. Setiap peringkat menambah *pendengaran lanjutan* dan *pertuturan pengukuhan* selepas langkah teras. Main peranan, Titian Budaya, ulang kaji berselang dan kem asas untuk pemula disertakan; antara muka di bawah *Lebih banyak cara berlatih* diterjemah ke Inggeris dan Melayu, manakala bahan sasaran Cina kekal Cina. Atlas budaya luar talian ada 31 rujukan pelancongan-warisan merentas 16 negeri dan wilayah persekutuan; ia latar sahaja, bukan kemajuan kursus.
 
 ### Mendengar, merakam dan bertutur
 
@@ -45,7 +45,7 @@ Dibina dengan Flutter, Lvyu berjalan di Windows, Android dan Web. Pelajaran, aud
 
 ### Rakan Ayou dan AI pada peranti
 
-- **Ayou** ialah rakan global untuk petunjuk halaman, tugas harian, ulang kaji dan cabaran. Di desktop lebar ia berlabuh di kiri bawah di atas nota kecil; di skrin sempit di atas navigasi bawah. Seretan menyimpan kedudukan; tanpa cahaya, halo pilihan. Gelembung boleh diseret, ditutup atau disenyapkan; peringatan dihidupkan semula dalam Tetapan. Panel Tanya Ayou: tinggi ≤440 telefon / ≤520 desktop; lebar ≤440; avatar 38, maskot 92.
+- **Ayou** rakan global untuk petunjuk, tugas, ulang kaji dan cabaran. Di desktop lebar ia di atas nota kecil kiri; pada telefon dan tablet ia lalai dalam kad butiran perhentian dan boleh diseret bebas antara peta dengan kad, kedudukan disimpan. Tanpa cahaya, halo pilihan. Gelembung boleh diseret, ditutup atau disenyapkan; peringatan boleh dihidupkan dalam Tetapan. Tanya Ayou padat: tinggi ≤440 telefon / ≤520 desktop; lebar ≤440; avatar 38, maskot 92.
 - Aktiviti termasuk *Uji saya*, *Latihan situasi*, *Ungkap dengan cara lain* dan *Beri semangat*. Bank soalan terbina dan jawapan peraturan berfungsi tanpa sebarang model.
 - Model bahasa kecil pilihan pada peranti (MNN-Pocket 0.3B, kira-kira 192 MB; Qwen2.5 0.5B, kira-kira 491 MB) menyokong soalan terbuka dan petunjuk pengajaran, dan hanya dimuat turun apabila diminta. Soalan kemajuan tepat menggunakan peraturan deterministik; output model hanyalah bantuan tambahan dan mungkin mengandungi kesilapan.
 - Tiada pemberat model pengecaman atau bahasa disertakan dalam pemasang—hanya runtime asli yang diperlukan untuk menjalankannya.
@@ -146,7 +146,7 @@ flutter test --no-pub
 python tools/content_build.py --check
 ```
 
-Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **725 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian meliputi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
+Keadaan semasa: analisis statik melaporkan tiada isu; keseluruhan suite ujian melaporkan **729 lulus / 1 dilangkau / 0 gagal** (ujian yang dilangkau memerlukan flag model dalam talian yang eksplisit); pengesahan kandungan melaporkan 0 ralat dan 2 amaran istilah mata wang warisan. Ujian meliputi kandungan dan pengesahan, kursus dan cabaran, pemarkahan audio, keadaan model, kemas kini, UI tiga bahasa, susun atur responsif dan interaksi utama.
 
 ## Struktur repositori
 
@@ -178,4 +178,3 @@ Maklum balas dialu-alukan melalui [GitHub Issues](https://github.com/Tsi-K/lvyu/
 - Kod sumber diterbitkan di bawah [Lesen MIT](LICENSE).
 - 72 gambar kursus berasal daripada Wikimedia Commons (CC0 / CC BY / CC BY-SA). Lihat [Kredit gambar](docs/IMAGE_CREDITS.md) dan [kredit gambar v0.9.3](docs/IMAGE_CREDITS_V093.md).
 - Audio demo ialah bahan sintetik untuk demonstrasi; aset dan runtime pihak ketiga kekal di bawah lesen masing-masing.
-- **Asal projek:** Projek kursus *Bahan Pengajaran dan Sumber Pembelajaran Bahasa Cina* di **Universiti Sains dan Teknologi Huazhong**.

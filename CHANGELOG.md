@@ -1,5 +1,14 @@
 # 更新日志
 
+## v0.10.1 — 文旅图鉴、自由手势与不占地图的阿游（2026-12-24）
+
+- **离线文旅图鉴**：新增 `lib/features/handover/culture_atlas.dart`、`culture_atlas_widgets.dart` 与随包的 `assets/maps/malaysia-culture-atlas.json`（与 `design/maps/` 原字节一致）。31 处马来西亚旅行、海岛、海岸、遗产、山林与城镇参考覆盖 13 州和 3 联邦直辖区；核对 Tourism Malaysia、Tourism Perak、UNESCO 与公开地理数据来源，保留中文、英文、马来文名称/短名/摘要与参考坐标。资料核对到 2026-12-24，说明点位不是导航入口，不含实时票价、开放时间或交通班次。
+- **分层地图呈现**：`journey_map_view.dart` 新增独立文旅图层，西马概览显示七个重点短名与避让后的邦咯岛、金马仑圆徽；东马显示姆鲁、尼亚洞、西必洛、西巴丹重点短名与诗巫圆徽。短名与圆徽避让锚点及高优先级标记，受遮挡条目放大后逐步出现、目录仍列全。工具条新增 `desk.atlas.toggle` 与 `desk.atlas.directory`，可开关图层、离线浏览全部条目、点标记或目录行读三语摘要和出处。图鉴不参与岗位/地点筛选，不计入十三站，不改解锁、星级、复习或旧存档。
+- **地图原生指针手势**：移除背景层 `GestureDetector(onScaleUpdate)`，改由地图最外层 `Listener` 记录指针编号与位置：单指触摸、鼠标拖动按位移除比例平移，双指按间距与焦点中点捏合，滚轮与加减键只变比例；从空白或控件附近起拖都能带动地图，点按仍由子控件处理。Android 单指不再依赖手势竞技场或被边界误判为拖不动。
+- **自由缩放与同城细节**：删除 `_focusAnchor/_focusKlang` 与 `JourneyMapPreset.focus`，`_zoomBy` 越阈值不再传送；`＋` 每次×1.42、`－` ÷1.42，比例3.8以上只为视野内部且留足空间的最近真实锚点展开同城站徽章。继续单指拖动即按视野最近锚点轮换（KL→KLIA），缩回位置不变；点锚点/定位只作明确用户居中。西马/东马/全马区域切换与等价站表保留。
+- **阿游不再预占地图**：移除 `AyouAssistantController` 的 `dockBottomReserve` 及页面避让上报、`AyouGlobalAssistant` 对闯关页的底部动作限制、本地 `AyouDockLayer.bottomInset`。窄屏地图手机默认落到底部站点详情卡左下，平板落到右侧站卡底部，宽屏桌面仍在侧栏；可拖动范围为整页安全区且包含详情卡，可从卡片拖回地图或再拖入卡片，旧归一化位置按新范围落位。紧凑问阿游面板、静音、透明度、尺度与44px热区不变。
+- **版本与发布**：`0.10.1+55`、`AppMeta.version=0.10.1`；`about.whatsNew.subtitle`、`upgrade.title/lead/viewNotes` 与四张首开卡更新为文旅图鉴、自由地图手势、阿游落点与独立背景层；`docs/release-notes-v0.10.1.md` 与内置 `assets/release_notes/notes.md` 原字节同步（10499 bytes），三语下载简介与 `web/download.i18n.js`、README、DESIGN/INFORMATION_ARCHITECTURE/PROJECT_STRUCTURE、截图目录更新到当前版。静态分析无问题；全量测试 **729 passed / 1 skipped / 0 failed**，新增文旅资产/投影/三语/来源与地图开关目录点看回归、Android触摸单指平移、连续放大不传送/缩回复位/高倍拖动KL→KLIA切换、阿游临界与拖回详情卡回归；旧存档、课程关卡、三语、更新与夜间主题等原用例继续通过。
+
 ## v0.10.0 — 地理闯关地图与紧凑问阿游（2026-12-24）
 
 - **离线地理底图**：新增 `lib/features/handover/journey_geo_catalog.dart`，递归解析随包的 `assets/maps/lvyu-journey-map.geo.json` 与 `malaysia-adm1-basemap.json`（与 `design/maps/` 原字节一致）；Natural Earth 1:10m 公有领域马来西亚一级行政区简化底图有16个州与联邦直辖区、约1003顶点，等距圆柱投影标准纬线4°、世界画布1200×416.3989。六处真实锚点为 KLIA、吉隆坡、乔治市、马六甲市、亚庇、古晋，十三站通过 `anchorId` 对各条线路一一归属；完全离线纯 Flutter，不增加地图插件、不在线请求瓦片、不以公里/车程/航班暗示课程顺序。

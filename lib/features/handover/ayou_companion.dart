@@ -711,12 +711,9 @@ class _AyouPainter extends CustomPainter {
 /// 页面会话，不写业务数据。伴学内容完全来自传进来的 [hint]，不在此处
 /// 伪造学习进度。
 class AyouDockLayer extends StatefulWidget {
-  const AyouDockLayer({super.key, required this.hint, this.bottomInset = 0});
+  const AyouDockLayer({super.key, required this.hint});
 
   final L10nText hint;
-
-  /// 为页面底部的站点详情卡留出空间，让阿游停在底栏之上而不遮字。
-  final double bottomInset;
 
   @override
   State<AyouDockLayer> createState() => _AyouDockLayerState();
@@ -753,10 +750,7 @@ class _AyouDockLayerState extends State<AyouDockLayer> {
         final double topLimit = AppSpace.x4l;
         final double maxTop = math.max(
             topLimit,
-            constraints.maxHeight -
-                _dockHeight -
-                AppSpace.x2l -
-                widget.bottomInset);
+            constraints.maxHeight - _dockHeight - AppSpace.x2l);
         final double left = (_left ?? _edge).clamp(_edge, maxLeft).toDouble();
         final double top = (_top ?? maxTop).clamp(topLimit, maxTop).toDouble();
         return Stack(

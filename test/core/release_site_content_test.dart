@@ -138,30 +138,32 @@ void main() {
         contains('unverifiedSpeech'));
   });
 
-  test('v0.10.0 的「关于 / 升级公告」内置本版中文单语说明，原字节同步无乱码', () {
-    final File zh = File('docs/release-notes-v0.10.0.md');
+  test('v0.10.1 的「关于 / 升级公告」内置本版中文单语说明，原字节同步无乱码', () {
+    final File zh = File('docs/release-notes-v0.10.1.md');
     final File bundled = File('assets/release_notes/notes.md');
     expect(zh.existsSync(), isTrue, reason: zh.path);
     expect(bundled.existsSync(), isTrue, reason: bundled.path);
-    final List<int> source = zh.readAsBytesSync();
-    expect(bundled.readAsBytesSync(), source, reason: '内置说明应按原字节同步，不经过有损转码');
+    expect(bundled.readAsBytesSync(), zh.readAsBytesSync(),
+        reason: '内置说明应按原字节同步，不经过有损转码');
     final String text = zh.readAsStringSync();
     expect(text.length, greaterThan(3500),
-        reason: 'v0.10.0 发布说明应完整覆盖地理闯关地图、真实锚点、紧凑问阿游与兼容性');
-    expect(text.startsWith('# 旅语 Lvyu v0.10.0'), isTrue);
-    expect(text, contains('0.10.0+54'));
-    expect(text, contains('吉隆坡国际机场（雪兰莪州雪邦）'));
-    expect(text, contains('吉隆坡联邦直辖区'));
-    expect(text, contains('440'));
-    expect(text, contains('520'));
-    expect(text, contains('92'));
-    expect(text, contains('38'));
-    expect(text, contains('不把岗位线与地点线画成旅行路线'));
-    expect(text, contains('问阿游'));
-    expect(text, contains('无需迁移存档'));
+        reason: 'v0.10.1 发布说明应覆盖文旅图鉴、自由手势与阿游位置调整');
+    expect(text.startsWith('# 旅语 Lvyu v0.10.1'), isTrue);
+    expect(text, contains('0.10.1+55'));
+    expect(text, contains('31 处'));
+    expect(text, contains('文旅图鉴'));
+    expect(text, contains('浮罗交怡'));
+    expect(text, contains('西巴丹'));
+    expect(text, contains('单指拖动'));
+    expect(text, contains('KLIA'));
+    expect(text, contains('44'));
+    expect(text, contains('无需迁移'));
+    expect(text, contains('2026-12-24'));
     expect(text.contains('\uFFFD'), isFalse, reason: '发布说明不能含替换字符造成的乱码');
-    expect(File('docs/release-notes-v0.10.0.en.md').existsSync(), isFalse);
-    expect(File('docs/release-notes-v0.10.0.ms.md').existsSync(), isFalse);
+    expect(File('docs/release-notes-v0.10.1.en.md').existsSync(), isFalse);
+    expect(File('docs/release-notes-v0.10.1.ms.md').existsSync(), isFalse);
+    expect(File('docs/release-notes-v0.10.0.md').existsSync(), isTrue,
+        reason: '上一版发布说明保留为历史记录');
   });
 
   test('发布工作流直接读取单语中文说明；README 与下载页继续保留三语', () {

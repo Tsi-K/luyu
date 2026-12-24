@@ -26,13 +26,13 @@ void main() {
     expect(int.parse(match.group(2)!), greaterThan(0));
   });
 
-  test('v0.10.0 地理闯关地图与紧凑问阿游的版本号为 0.10.0+54', () {
+  test('v0.10.1 地理闯关地图与紧凑问阿游的版本号为 0.10.1+55', () {
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(
-      RegExp(r'^version:\s*0\.10\.0\+54\s*$', multiLine: true).hasMatch(pubspec),
+      RegExp(r'^version:\s*0\.10\.1\+55\s*$', multiLine: true).hasMatch(pubspec),
       isTrue,
     );
-    expect(AppMeta.version, '0.10.0');
+    expect(AppMeta.version, '0.10.1');
     expect(pubspec, contains('name: lvyu'));
     expect(pubspec, isNot(contains('name: luyu')));
   });

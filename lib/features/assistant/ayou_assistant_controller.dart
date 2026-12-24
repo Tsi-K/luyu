@@ -126,10 +126,6 @@ class AyouAssistantController extends ChangeNotifier {
   String? _pageHintId;
   L10nText? _pageHint;
 
-  /// v0.10.0：当前页底部若有无障碍内容卡或固定操作菜单，页面可上报需为
-  /// 浮标留出的高度；全局浮标据此停在卡片上方，而不是压住站名或按钮。
-  double _dockBottomReserve = 0;
-
   Timer? _homeTimer;
   Timer? _stayTimer;
   bool _notifyScheduled = false;
@@ -165,16 +161,6 @@ class AyouAssistantController extends ChangeNotifier {
   bool get isLoaded => _loaded;
 
   String? get topPageName => _topPageName;
-
-  /// 页面为全局阿游浮标保留的底部像素；只在对应路由显示时由浮层消费。
-  double get dockBottomReserve => _dockBottomReserve;
-
-  void setDockBottomReserve(double value) {
-    final double next = value.isFinite && value > 0 ? value.clamp(0.0, 520.0).toDouble() : 0;
-    if ((next - _dockBottomReserve).abs() < 0.5) return;
-    _dockBottomReserve = next;
-    _notifySoon();
-  }
 
   int get shellTab => _shellTab;
 

@@ -8,9 +8,10 @@ import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
 import '../academy/academy_controller.dart';
 import '../academy/academy_models.dart';
+import 'culture_atlas.dart';
 import 'journey_geo_catalog.dart';
 
-enum JourneyMapPreset { full, west, east, focus }
+enum JourneyMapPreset { full, west, east }
 
 String _geoText(BuildContext context, String zh, String en, String ms) {
   switch (context.language) {
@@ -28,7 +29,10 @@ class JourneyGeoCamera {
   final Offset center;
   final double scale;
   JourneyGeoCamera copyWith({Offset? center, double? scale}) =>
-      JourneyGeoCamera(center: center ?? this.center, scale: scale ?? this.scale);
+      JourneyGeoCamera(
+        center: center ?? this.center,
+        scale: scale ?? this.scale,
+      );
 }
 
 class _MapColors {
@@ -105,6 +109,9 @@ class JourneyGeoMap extends StatefulWidget {
     required this.selectedNode,
     required this.academy,
     required this.onSelectNode,
+    this.atlas,
+    this.showAtlas = true,
+    this.onAtlasTap,
     this.mapHeightHint = 430,
   });
 
@@ -113,6 +120,9 @@ class JourneyGeoMap extends StatefulWidget {
   final JourneyNode selectedNode;
   final AcademyController academy;
   final ValueChanged<JourneyNode> onSelectNode;
+  final MalaysiaCultureAtlas? atlas;
+  final bool showAtlas;
+  final ValueChanged<CultureAtlasItem>? onAtlasTap;
   final double mapHeightHint;
 
   @override
@@ -126,53 +136,35 @@ class _JourneyGeoMapState extends State<JourneyGeoMap> {
     scale: 1.0,
   );
   Size? _lastSize;
-  String? _focusedAnchorId;
   bool _splitKlang = false;
 
-  bool get _phone => (_lastSize?.width ?? 400) < 600;
+  // 原生 Listener 跟手：Android 单指拖动与滚轮、双指都走同一套相机状态，
+  // 不依赖手势竞技场，不会被地图上层按钮或父级手势抢走。
+  final Map<int, Offset> _pointers = <int, Offset>{};
+  double _pinchLastDistance = 0;
+  Offset _pinchLastFocal = Offset.zero;
 
-  @override
-  void didUpdateWidget(covariant JourneyGeoMap oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // 用户换了筛选或从站表选了另一个锚点时，地图只跟随高亮，不自动缩放。
-    if (oldWidget.visibleNodes.length != widget.visibleNodes.length ||
-        oldWidget.selectedNode.id != widget.selectedNode.id) {
-      final JourneyGeoStation? station =
-          widget.catalog.stationForNode(widget.selectedNode.id);
-      if (station != null &&
-          _preset == JourneyMapPreset.focus &&
-          _focusedAnchorId != null &&
-          !_visibleStationsForAnchor(_focusedAnchorId!)
-              .any((JourneyGeoStation s) => s.nodeId == widget.selectedNode.id)) {
-        _focusedAnchorId = station.anchorId;
-        if (_lastSize != null) {
-          _camera = _focusCamera(station.anchorId, _lastSize!);
-        }
-      }
-    }
-  }
+  bool get _phone => (_lastSize?.width ?? 400) < 600;
 
   List<JourneyGeoStation> _visibleStationsForAnchor(String anchorId) {
     final Set<String> visibleIds = <String>{
       for (final JourneyNode node in widget.visibleNodes) node.id,
     };
     return widget.catalog.stations
-        .where((JourneyGeoStation s) =>
-            s.anchorId == anchorId && visibleIds.contains(s.nodeId))
+        .where(
+          (JourneyGeoStation s) =>
+              s.anchorId == anchorId && visibleIds.contains(s.nodeId),
+        )
         .toList(growable: false);
   }
 
   JourneyGeoCamera _fitCamera(JourneyMapPreset preset, Size size) {
-    if (preset == JourneyMapPreset.focus) {
-      return _focusCamera(_focusedAnchorId ?? 'anchor.kl', size);
-    }
     final Rect rect = switch (preset) {
       JourneyMapPreset.full => _fullRect,
       JourneyMapPreset.west => _westRect,
       JourneyMapPreset.east => _eastRect,
-      JourneyMapPreset.focus => _westRect,
     };
-    final double padX = preset == JourneyMapPreset.full ? 16 : 16;
+    final double padX = 16;
     final double padY = preset == JourneyMapPreset.full ? 14 : 12;
     final double scale = math.min(
       math.max(0.05, (size.width - padX * 2) / rect.width),
@@ -184,10 +176,11 @@ class _JourneyGeoMapState extends State<JourneyGeoMap> {
     );
   }
 
-  JourneyGeoCamera _focusCamera(String anchorId, Size size) {
+  JourneyGeoCamera _anchorCamera(String anchorId, Size size) {
     final JourneyGeoAnchor? anchor = widget.catalog.anchorById(anchorId);
     if (anchor == null) return _fitCamera(JourneyMapPreset.west, size);
-    final double target = size.width < 600 ? 4.0 : 4.3;
+    final double current = _camera.scale;
+    final double target = current >= 4.0 ? current : (_phone ? 4.0 : 4.3);
     return _clampCamera(
       JourneyGeoCamera(center: anchor.world, scale: target),
       size,
@@ -233,6 +226,7 @@ class _JourneyGeoMapState extends State<JourneyGeoMap> {
     _lastSize = size;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _lastSize != size) return;
+      _pointers.clear();
       setState(() {
         _camera = _fitCamera(_preset, size);
       });
@@ -242,47 +236,48 @@ class _JourneyGeoMapState extends State<JourneyGeoMap> {
   void _setPreset(JourneyMapPreset preset) {
     final Size? size = _lastSize;
     if (size == null) return;
+    _pointers.clear();
     setState(() {
       _preset = preset;
       _splitKlang = false;
-      _focusedAnchorId = null;
       _camera = _fitCamera(preset, size);
     });
   }
 
-  void _focusAnchor(String anchorId) {
+  /// 用户点按某个真实锚点：把相机移近该处并展示同城站徽章。
+  /// 这只是视图居中，不切换到“锁定城市”状态；随后仍可自由平移缩放。
+  void _openAnchor(String anchorId) {
     final Size? size = _lastSize;
     if (size == null) return;
+    _pointers.clear();
     setState(() {
-      _preset = JourneyMapPreset.focus;
-      _focusedAnchorId = anchorId;
-      _splitKlang = false;
-      _camera = _focusCamera(anchorId, size);
+      _splitKlang = _klangAnchors.contains(anchorId);
+      _camera = _anchorCamera(anchorId, size);
     });
   }
 
-  void _focusKlang() {
+  void _openKlang() {
     final Size? size = _lastSize;
     if (size == null) return;
     final JourneyGeoAnchor? kl = widget.catalog.anchorById('anchor.kl');
     final JourneyGeoAnchor? klia = widget.catalog.anchorById('anchor.klia');
     if (kl == null || klia == null) return;
     final Offset midpoint = (kl.world + klia.world) / 2;
+    _pointers.clear();
     setState(() {
-      _preset = JourneyMapPreset.west;
       _splitKlang = true;
-      _focusedAnchorId = null;
       _camera = _clampCamera(
-        JourneyGeoCamera(center: midpoint, scale: _phone ? 3.6 : 4.2),
+        JourneyGeoCamera(center: midpoint, scale: _phone ? 3.3 : 3.4),
         size,
       );
     });
   }
 
   void _locateSelected() {
-    final JourneyGeoStation? station =
-        widget.catalog.stationForNode(widget.selectedNode.id);
-    if (station != null) _focusAnchor(station.anchorId);
+    final JourneyGeoStation? station = widget.catalog.stationForNode(
+      widget.selectedNode.id,
+    );
+    if (station != null) _openAnchor(station.anchorId);
   }
 
   void _zoomBy(double factor) {
@@ -292,57 +287,132 @@ class _JourneyGeoMapState extends State<JourneyGeoMap> {
       _minScale(size),
       6.4,
     );
-    if (_preset == JourneyMapPreset.focus) {
-      if (nextScale < 3.05) {
-        final String group = _camera.center.dx >= 560 ? 'east' : 'west';
-        _setPreset(
-            group == 'east' ? JourneyMapPreset.east : JourneyMapPreset.west);
-        return;
-      }
-      setState(() => _camera =
-          _clampCamera(_camera.copyWith(scale: nextScale), size));
-      return;
-    }
-    if (nextScale >= 3.2) {
-      final JourneyGeoStation? station =
-          widget.catalog.stationForNode(widget.selectedNode.id);
-      _focusAnchor(station?.anchorId ?? 'anchor.kl');
-      return;
-    }
+    // 无论放大到多少都只改变比例，不把相机传送到推荐站或当前城市。
     setState(() {
-      if (_splitKlang && nextScale < 2.6) _splitKlang = false;
+      if (nextScale < 2.6) _splitKlang = false;
       _camera = _clampCamera(_camera.copyWith(scale: nextScale), size);
     });
   }
 
-  void _onScaleUpdate(ScaleUpdateDetails details, Size size) {
-    final double nextScale = (_camera.scale * details.scale).clamp(
-      _minScale(size),
-      6.4,
-    );
-    // 拖动跟手平移；双指缩放围绕可见区中心，并同步移动焦点。
-    final Offset moved = _camera.center - details.focalPointDelta / nextScale;
-    setState(() {
-      if (_preset != JourneyMapPreset.focus && nextScale < 2.6) {
-        _splitKlang = false;
+  void _onPointerDown(PointerDownEvent event) {
+    _pointers[event.pointer] = event.localPosition;
+    if (_pointers.length == 2) {
+      final List<Offset> pts = _pointers.values.toList(growable: false);
+      _pinchLastDistance = (pts[0] - pts[1]).distance;
+      _pinchLastFocal = (pts[0] + pts[1]) / 2;
+    }
+  }
+
+  void _onPointerMove(PointerMoveEvent event) {
+    if (!_pointers.containsKey(event.pointer)) return;
+    final Size? size = _lastSize;
+    if (size == null) return;
+    final Offset previous = _pointers[event.pointer]!;
+    _pointers[event.pointer] = event.localPosition;
+    if (_pointers.length == 1) {
+      final Offset delta = event.localPosition - previous;
+      if (delta == Offset.zero) return;
+      setState(() {
+        _camera = _clampCamera(
+          _camera.copyWith(center: _camera.center - delta / _camera.scale),
+          size,
+        );
+      });
+      return;
+    }
+    if (_pointers.length >= 2) {
+      final List<Offset> pts = _pointers.values.toList(growable: false);
+      final Offset a = pts[0];
+      final Offset b = pts[1];
+      final double distance = (a - b).distance;
+      final Offset focal = (a + b) / 2;
+      if (_pinchLastDistance > 0.5 && distance > 0.5) {
+        final Offset oldCenter = _camera.center;
+        final double oldScale = _camera.scale;
+        final Offset viewCenter = Offset(size.width / 2, size.height / 2);
+        final Offset worldFocal =
+            oldCenter + (_pinchLastFocal - viewCenter) / oldScale;
+        final double nextScale = (oldScale * distance / _pinchLastDistance)
+            .clamp(_minScale(size), 6.4)
+            .toDouble();
+        final Offset newCenter = worldFocal - (focal - viewCenter) / nextScale;
+        setState(() {
+          if (nextScale < 2.6) _splitKlang = false;
+          _camera = _clampCamera(
+            JourneyGeoCamera(center: newCenter, scale: nextScale),
+            size,
+          );
+        });
       }
-      _camera = _clampCamera(
-        JourneyGeoCamera(center: moved, scale: nextScale),
-        size,
-      );
-    });
+      _pinchLastDistance = distance;
+      _pinchLastFocal = focal;
+    }
+  }
+
+  void _onPointerEnd(PointerEvent event) {
+    _pointers.remove(event.pointer);
+    if (_pointers.length < 2) {
+      _pinchLastDistance = 0;
+      _pinchLastFocal = Offset.zero;
+    }
+  }
+
+  /// 放大到同城阅读尺度时，自动为“最靠近视野中心且仍在屏幕内的真实锚点”
+  /// 展开站徽章。它只是随视野变化的细节层：继续拖动/缩小时归属自然更新，
+  /// 相机不会被重置，也不会被锁定到某个城市或推荐岗位。
+  JourneyGeoAnchor? _nearestDetailAnchor(
+    Size size,
+    List<JourneyGeoAnchor> anchors,
+  ) {
+    if (_camera.scale < 3.8) return null;
+    // 只选视野内部且留足徽章展开空间的锚点；不移动相机去把边缘城市拉进来。
+    final double marginX = math.min(150.0, size.width * 0.34);
+    final double marginY = math.min(100.0, size.height * 0.20);
+    JourneyGeoAnchor? best;
+    double bestDistance = double.infinity;
+    for (final JourneyGeoAnchor anchor in anchors) {
+      final Offset screen = _toScreen(anchor.world, size);
+      if (screen.dx < marginX ||
+          screen.dx > size.width - marginX ||
+          screen.dy < marginY ||
+          screen.dy > size.height - marginY) {
+        continue;
+      }
+      final double d = (anchor.world - _camera.center).distanceSquared;
+      if (d < bestDistance) {
+        bestDistance = d;
+        best = anchor;
+      }
+    }
+    return best;
   }
 
   String _statusLabel(BuildContext context, JourneyNodeGeoStatus status) {
     return switch (status) {
-      JourneyNodeGeoStatus.locked =>
-        _geoText(context, '待解锁', 'Locked for now', 'Belum dibuka'),
-      JourneyNodeGeoStatus.ready =>
-        _geoText(context, '可开始', 'Ready to start', 'Sedia dimulakan'),
-      JourneyNodeGeoStatus.inProgress =>
-        _geoText(context, '进行中', 'In progress', 'Sedang berjalan'),
-      JourneyNodeGeoStatus.cleared =>
-        _geoText(context, '已通关', 'Cleared', 'Selesai'),
+      JourneyNodeGeoStatus.locked => _geoText(
+          context,
+          '待解锁',
+          'Locked for now',
+          'Belum dibuka',
+        ),
+      JourneyNodeGeoStatus.ready => _geoText(
+          context,
+          '可开始',
+          'Ready to start',
+          'Sedia dimulakan',
+        ),
+      JourneyNodeGeoStatus.inProgress => _geoText(
+          context,
+          '进行中',
+          'In progress',
+          'Sedang berjalan',
+        ),
+      JourneyNodeGeoStatus.cleared => _geoText(
+          context,
+          '已通关',
+          'Cleared',
+          'Selesai',
+        ),
     };
   }
 
@@ -355,20 +425,17 @@ class _JourneyGeoMapState extends State<JourneyGeoMap> {
       if (id != null) dueByNode[id] = (dueByNode[id] ?? 0) + 1;
     }
     final List<JourneyGeoAnchor> visibleAnchors = widget.catalog.anchors
-        .where((JourneyGeoAnchor a) =>
-            _visibleStationsForAnchor(a.id).isNotEmpty)
+        .where(
+          (JourneyGeoAnchor a) => _visibleStationsForAnchor(a.id).isNotEmpty,
+        )
         .toList(growable: false);
     final Set<String> activeRegions = <String>{
       for (final JourneyGeoAnchor a in widget.catalog.anchors)
-        if (widget.catalog
-            .anchors
+        if (widget.catalog.anchors
             .where((JourneyGeoAnchor x) => x.regionCode == a.regionCode)
             .any((JourneyGeoAnchor x) => visibleAnchors.contains(x)))
           a.regionCode,
     };
-    final JourneyGeoAnchor? focused =
-        _focusedAnchorId == null ? null : widget.catalog.anchorById(_focusedAnchorId);
-
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final Size size = Size(constraints.maxWidth, constraints.maxHeight);
@@ -377,141 +444,164 @@ class _JourneyGeoMapState extends State<JourneyGeoMap> {
         }
         _ensureSize(size);
         final bool split = _splitKlang || _camera.scale >= 2.6;
-        final bool inFocus =
-            _preset == JourneyMapPreset.focus && focused != null;
+        final String group = _preset == JourneyMapPreset.east
+            ? 'east'
+            : _preset == JourneyMapPreset.full
+                ? 'all'
+                : 'west';
+        final List<JourneyGeoAnchor> anchors = group == 'all'
+            ? visibleAnchors
+            : visibleAnchors
+                .where(
+                  (JourneyGeoAnchor a) =>
+                      (widget.catalog.regionByCode(a.regionCode)?.group ??
+                          'west') ==
+                      group,
+                )
+                .toList(growable: false);
+        final JourneyGeoAnchor? detail = _nearestDetailAnchor(size, anchors);
         final List<Widget> layers = <Widget>[];
 
-        if (inFocus) {
-          final List<JourneyGeoStation> stations =
-              _visibleStationsForAnchor(focused.id);
-          final Offset hub = _toScreen(focused.world, size);
+        if (detail != null) {
+          final List<JourneyGeoStation> stations = _visibleStationsForAnchor(
+            detail.id,
+          );
+          final Offset hub = _toScreen(detail.world, size);
           final List<Offset> offsets = _sameCityOffsets(stations.length);
           final bool dotsVisible = stations.length > 1;
           if (dotsVisible) {
-            layers.add(Positioned.fill(
-              child: CustomPaint(
-                painter: _SpokePainter(
-                  hub: hub,
-                  points: <Offset>[
-                    for (int i = 0; i < stations.length; i += 1)
-                      hub + offsets[i],
-                  ],
-                  color: p.primary,
-                  scale: _camera.scale,
+            layers.add(
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _SpokePainter(
+                    hub: hub,
+                    points: <Offset>[
+                      for (int i = 0; i < stations.length; i += 1)
+                        hub + offsets[i],
+                    ],
+                    color: p.primary,
+                    scale: _camera.scale,
+                  ),
                 ),
               ),
-            ));
+            );
           }
-          layers.add(Positioned(
-            left: hub.dx - 9,
-            top: hub.dy - 9,
-            child: IgnorePointer(
-              child: Container(
-                width: 18,
-                height: 18,
-                decoration: BoxDecoration(
-                  color: p.surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: p.primary, width: 2.2),
-                ),
-                alignment: Alignment.center,
+          layers.add(
+            Positioned(
+              left: hub.dx - 9,
+              top: hub.dy - 9,
+              child: IgnorePointer(
                 child: Container(
-                  width: 7,
-                  height: 7,
-                  decoration:
-                      BoxDecoration(color: p.primary, shape: BoxShape.circle),
+                  width: 18,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    color: p.surface,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: p.primary, width: 2.2),
+                  ),
+                  alignment: Alignment.center,
+                  child: Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: p.primary,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
                 ),
               ),
             ),
-          ));
+          );
           for (int i = 0; i < stations.length; i += 1) {
             final JourneyGeoStation station = stations[i];
             final JourneyNode? node = _nodeById(station.nodeId);
             if (node == null) continue;
             final Offset center = hub + offsets[i];
-            layers.add(Positioned(
-              left: center.dx - 58,
-              top: center.dy - 24,
-              width: 116,
-              child: _StationBadge(
-                key: ValueKey<String>('desk.${node.id}'),
-                node: node,
-                status: journeyNodeGeoStatus(node, widget.academy),
-                selected: node.id == widget.selectedNode.id,
-                dueCount: dueByNode[node.id] ?? 0,
-                statusLabel: _statusLabel(
-                  context,
-                  journeyNodeGeoStatus(node, widget.academy),
+            layers.add(
+              Positioned(
+                left: center.dx - 58,
+                top: center.dy - 24,
+                width: 116,
+                child: _StationBadge(
+                  key: ValueKey<String>('desk.${node.id}'),
+                  node: node,
+                  status: journeyNodeGeoStatus(node, widget.academy),
+                  selected: node.id == widget.selectedNode.id,
+                  dueCount: dueByNode[node.id] ?? 0,
+                  statusLabel: _statusLabel(
+                    context,
+                    journeyNodeGeoStatus(node, widget.academy),
+                  ),
+                  trackLabel: node.track == JourneyTrack.job
+                      ? _geoText(context, '岗位线', 'Role line', 'Laluan peranan')
+                      : _geoText(context, '地点线', 'Place line', 'Laluan lokasi'),
+                  onTap: () => widget.onSelectNode(node),
                 ),
-                trackLabel: node.track == JourneyTrack.job
-                    ? _geoText(context, '岗位线', 'Role line', 'Laluan peranan')
-                    : _geoText(context, '地点线', 'Place line', 'Laluan lokasi'),
-                onTap: () => widget.onSelectNode(node),
               ),
-            ));
+            );
           }
         } else {
-          final String group = _preset == JourneyMapPreset.east
-              ? 'east'
-              : _preset == JourneyMapPreset.full
-                  ? 'all'
-                  : 'west';
-          final List<JourneyGeoAnchor> anchors = group == 'all'
-              ? visibleAnchors
-              : visibleAnchors
-                  .where((JourneyGeoAnchor a) =>
-                      (widget.catalog.regionByCode(a.regionCode)?.group ??
-                          'west') ==
-                      group)
-                  .toList(growable: false);
-          final bool hasKl = anchors.any((JourneyGeoAnchor a) => a.id == 'anchor.kl');
-          final bool hasKlia =
-              anchors.any((JourneyGeoAnchor a) => a.id == 'anchor.klia');
+          final bool hasKl = anchors.any(
+            (JourneyGeoAnchor a) => a.id == 'anchor.kl',
+          );
+          final bool hasKlia = anchors.any(
+            (JourneyGeoAnchor a) => a.id == 'anchor.klia',
+          );
           final bool mergeKlang = hasKl && hasKlia && !split;
 
           if (mergeKlang) {
-            final JourneyGeoAnchor kl =
-                widget.catalog.anchorById('anchor.kl')!;
-            final JourneyGeoAnchor klia =
-                widget.catalog.anchorById('anchor.klia')!;
+            final JourneyGeoAnchor kl = widget.catalog.anchorById('anchor.kl')!;
+            final JourneyGeoAnchor klia = widget.catalog.anchorById(
+              'anchor.klia',
+            )!;
             final Offset klScreen = _toScreen(kl.world, size);
             final Offset kliaScreen = _toScreen(klia.world, size);
             for (final Offset point in <Offset>[klScreen, kliaScreen]) {
-              layers.add(Positioned(
-                left: point.dx - 6,
-                top: point.dy - 6,
-                child: IgnorePointer(
-                  child: Container(
-                    width: 12,
-                    height: 12,
-                    decoration: BoxDecoration(
-                      color: p.surface,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: p.primary, width: 1.8),
+              layers.add(
+                Positioned(
+                  left: point.dx - 6,
+                  top: point.dy - 6,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: p.surface,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: p.primary, width: 1.8),
+                      ),
                     ),
                   ),
                 ),
-              ));
+              );
             }
             final Offset mid = (klScreen + kliaScreen) / 2;
             final int count = widget.catalog.stations
-                .where((JourneyGeoStation s) =>
-                    _klangAnchors.contains(s.anchorId) &&
-                    widget.visibleNodes.any((JourneyNode n) => n.id == s.nodeId))
+                .where(
+                  (JourneyGeoStation s) =>
+                      _klangAnchors.contains(s.anchorId) &&
+                      widget.visibleNodes.any(
+                        (JourneyNode n) => n.id == s.nodeId,
+                      ),
+                )
                 .length;
-            layers.add(Positioned(
-              left: (mid.dx - 84).clamp(4.0, size.width - 172.0),
-              top: (mid.dy - 44).clamp(4.0, size.height - 48.0),
-              width: 168,
-              child: _AnchorHub(
-                key: const ValueKey<String>('desk.anchor.cluster.klang'),
-                label: '${_geoText(context, '雪隆一带', 'Klang Valley', 'Lembah Klang')} · ${_stopCount(context, count)}',
-                statusColor: p.primary,
-                semanticLabel: '${_geoText(context, '雪隆一带', 'Klang Valley', 'Lembah Klang')}，${_stopCount(context, count)}，${_geoText(context, '点按展开雪兰莪与吉隆坡的真实锚点', 'tap to expand the real Selangor and Kuala Lumpur anchors', 'ketik untuk kembangkan sauh sebenar Selangor dan Kuala Lumpur')}',
-                onTap: _focusKlang,
-                compact: true,
+            layers.add(
+              Positioned(
+                left: (mid.dx - 84).clamp(4.0, size.width - 172.0),
+                top: (mid.dy - 44).clamp(4.0, size.height - 48.0),
+                width: 168,
+                child: _AnchorHub(
+                  key: const ValueKey<String>('desk.anchor.cluster.klang'),
+                  label:
+                      '${_geoText(context, '雪隆一带', 'Klang Valley', 'Lembah Klang')} · ${_stopCount(context, count)}',
+                  statusColor: p.primary,
+                  semanticLabel:
+                      '${_geoText(context, '雪隆一带', 'Klang Valley', 'Lembah Klang')}，${_stopCount(context, count)}，${_geoText(context, '点按展开雪兰莪与吉隆坡的真实锚点', 'tap to expand the real Selangor and Kuala Lumpur anchors', 'ketik untuk kembangkan sauh sebenar Selangor dan Kuala Lumpur')}',
+                  onTap: _openKlang,
+                  compact: true,
+                ),
               ),
-            ));
+            );
           }
 
           for (final JourneyGeoAnchor anchor in anchors) {
@@ -523,180 +613,439 @@ class _JourneyGeoMapState extends State<JourneyGeoMap> {
                 screen.dy > size.height + 40) {
               continue;
             }
-            final List<JourneyGeoStation> stations =
-                _visibleStationsForAnchor(anchor.id);
+            final List<JourneyGeoStation> stations = _visibleStationsForAnchor(
+              anchor.id,
+            );
             final List<JourneyNode> stationNodes = <JourneyNode>[
               for (final JourneyGeoStation s in stations)
                 if (_nodeById(s.nodeId) != null) _nodeById(s.nodeId)!,
             ];
             final bool allCleared = stationNodes.isNotEmpty &&
-                stationNodes.every((JourneyNode n) =>
-                    journeyNodeGeoStatus(n, widget.academy) ==
-                    JourneyNodeGeoStatus.cleared);
-            final bool anyOpen = stationNodes.any((JourneyNode n) =>
-                journeyNodeGeoStatus(n, widget.academy) !=
-                JourneyNodeGeoStatus.locked);
+                stationNodes.every(
+                  (JourneyNode n) =>
+                      journeyNodeGeoStatus(n, widget.academy) ==
+                      JourneyNodeGeoStatus.cleared,
+                );
+            final bool anyOpen = stationNodes.any(
+              (JourneyNode n) =>
+                  journeyNodeGeoStatus(n, widget.academy) !=
+                  JourneyNodeGeoStatus.locked,
+            );
             final int due = stationNodes.fold<int>(
               0,
               (int sum, JourneyNode n) => sum + (dueByNode[n.id] ?? 0),
             );
-            final Color stateColor =
-                allCleared ? p.success : anyOpen ? p.primary : p.inkMuted;
-            final String name =
-                widget.catalog.anchorName(anchor, context.language);
+            final Color stateColor = allCleared
+                ? p.success
+                : anyOpen
+                    ? p.primary
+                    : p.inkMuted;
+            final String name = widget.catalog.anchorName(
+              anchor,
+              context.language,
+            );
             final String countLabel = _stopCount(context, stationNodes.length);
-            final String dueLabel =
-                due > 0 ? ' · $due ${_geoText(context, '待复习', 'due', 'untuk diulang')}' : '';
-            layers.add(Positioned(
-              left: (screen.dx - 72).clamp(2.0, math.max(2.0, size.width - 146.0)),
-              top: (screen.dy - 22).clamp(2.0, math.max(2.0, size.height - 82.0)),
-              width: 144,
-              child: _AnchorHub(
-                key: ValueKey<String>('desk.anchor.${anchor.id}'),
-                label: '$name · $countLabel$dueLabel',
-                statusColor: stateColor,
-                semanticLabel: '$name，$countLabel$dueLabel，${_geoText(context, '点按查看此地的学习站', 'tap to view the stops here', 'ketik untuk lihat perhentian di sini')}',
-                onTap: () => _focusAnchor(anchor.id),
-                compact: false,
+            final String dueLabel = due > 0
+                ? ' · $due ${_geoText(context, '待复习', 'due', 'untuk diulang')}'
+                : '';
+            layers.add(
+              Positioned(
+                left: (screen.dx - 72).clamp(
+                  2.0,
+                  math.max(2.0, size.width - 146.0),
+                ),
+                top: (screen.dy - 22).clamp(
+                  2.0,
+                  math.max(2.0, size.height - 82.0),
+                ),
+                width: 144,
+                child: _AnchorHub(
+                  key: ValueKey<String>('desk.anchor.${anchor.id}'),
+                  label: '$name · $countLabel$dueLabel',
+                  statusColor: stateColor,
+                  semanticLabel:
+                      '$name，$countLabel$dueLabel，${_geoText(context, '点按查看此地的学习站', 'tap to view the stops here', 'ketik untuk lihat perhentian di sini')}',
+                  onTap: () => _openAnchor(anchor.id),
+                  compact: false,
+                ),
               ),
-            ));
+            );
           }
         }
 
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          // 指针信号、平移与缩放手势只挂在底图自身；区域、锚点、站徽章与
-          // 控件都是 Stack 上层的独立点击目标，不经过任何外层手势包装。
-          child: Stack(
-                clipBehavior: Clip.hardEdge,
-                children: <Widget>[
-                  Positioned.fill(
-                    child: Listener(
-                      onPointerSignal: (PointerSignalEvent event) {
-                        if (event is PointerScrollEvent) {
-                          final double delta =
-                              event.scrollDelta.dy.clamp(-120.0, 120.0).toDouble();
-                          _zoomBy(math.exp(-delta * 0.0022));
-                        }
-                      },
-                      child: GestureDetector(
-                        key: const ValueKey<String>('desk.geo.gesture'),
-                        behavior: HitTestBehavior.opaque,
-                        onScaleUpdate: (ScaleUpdateDetails d) =>
-                            _onScaleUpdate(d, size),
-                        child: RepaintBoundary(
-                          child: CustomPaint(
-                            key: const ValueKey<String>('desk.geo.canvas'),
-                            painter: _JourneyGeoPainter(
-                              catalog: widget.catalog,
-                              camera: _camera,
-                              colors: _MapColors.from(p),
-                              language: context.language,
-                              preset: _preset,
-                              activeRegions: activeRegions,
-                              focusedRegion: focused?.regionCode,
-                            ),
-                          ),
+        final List<Widget> atlasLayers = <Widget>[];
+        final MalaysiaCultureAtlas? atlas = widget.atlas;
+        if (widget.showAtlas && atlas != null && detail == null) {
+          final double cameraScale = _camera.scale;
+          // 避让已经绘制在上层的学习锚点：按实际 Positioned 的占位矩形判断。
+          // 图鉴此时先排高优先级短名，次级小圆徽若会压在短名或锚点上就暂缓，
+          // 放大到有更多空间时再出现；剩下的按低→高优先级放入 Stack。
+          final List<Rect> occupied = <Rect>[
+            // 地图控件属于最上层：文旅注记也要避开迷你地图、区域切换、缩放键
+            // 与北向说明，避免桌面较大比例下文字从控件背后露出半截。
+            const Rect.fromLTWH(8, 8, 118, 54),
+            Rect.fromLTWH(math.max(0, size.width - 190), 6, 184, 52),
+            Rect.fromLTWH(8, size.height - 158, 54, 152),
+            Rect.fromLTWH(
+                math.max(0, size.width - 204), size.height - 34, 204, 28),
+          ];
+          bool overlapTooMuch(Rect a, Rect b) {
+            if (!a.overlaps(b)) return false;
+            final Rect zone = a.intersect(b);
+            return zone.width > 4 && zone.height > 4;
+          }
+
+          Rect anchorRect(Offset hub) {
+            final double left = (hub.dx - 72).clamp(
+              2.0,
+              math.max(2.0, size.width - 146.0),
+            );
+            final double top = (hub.dy - 22).clamp(
+              2.0,
+              math.max(2.0, size.height - 82.0),
+            );
+            // 锚点的可点区域已改为 deferToChild：透明侧边不再抢点击。
+            // 这里按实际圆标/文字胶囊的可见宽度（上限120）避让，而不是整个144盒。
+            return Rect.fromLTWH(left + 12, top, 120, 72);
+          }
+
+          final bool hasKl =
+              anchors.any((JourneyGeoAnchor a) => a.id == 'anchor.kl');
+          final bool hasKlia =
+              anchors.any((JourneyGeoAnchor a) => a.id == 'anchor.klia');
+          final bool mergeKlang = hasKl && hasKlia && !split;
+          if (mergeKlang) {
+            final Offset mid = (_toScreen(
+                        widget.catalog.anchorById('anchor.kl')!.world, size) +
+                    _toScreen(
+                      widget.catalog.anchorById('anchor.klia')!.world,
+                      size,
+                    )) /
+                2;
+            final double left =
+                (mid.dx - 84).clamp(4.0, size.width - 172.0).toDouble();
+            final double top =
+                (mid.dy - 44).clamp(4.0, size.height - 48.0).toDouble();
+            occupied.add(Rect.fromLTWH(left + 18, top, 132, 72));
+          }
+          for (final JourneyGeoAnchor anchor in anchors) {
+            if (mergeKlang && _klangAnchors.contains(anchor.id)) continue;
+            final Offset hub = _toScreen(anchor.world, size);
+            if (hub.dx < -60 ||
+                hub.dx > size.width + 60 ||
+                hub.dy < -40 ||
+                hub.dy > size.height + 40) {
+              continue;
+            }
+            occupied.add(anchorRect(hub));
+          }
+
+          final List<(int, Widget)> placed = <(int, Widget)>[];
+          for (final int tierPriority in const <int>[1, 2, 3]) {
+            for (final CultureAtlasItem item in atlas.items) {
+              if (item.tier != tierPriority) continue;
+              if (group != 'all' &&
+                  (widget.catalog.regionByCode(item.regionCode)?.group ??
+                          'west') !=
+                      group) {
+                continue;
+              }
+              if (item.tier >= 3 && cameraScale < 3.0) continue;
+              final bool labelVisible = item.tier == 1 ||
+                  (item.tier == 2 && cameraScale >= 1.55) ||
+                  (item.tier == 3 && cameraScale >= 3.4);
+              final Offset screen = _toScreen(item.world, size);
+              if (screen.dx < -90 ||
+                  screen.dx > size.width + 90 ||
+                  screen.dy < -30 ||
+                  screen.dy > size.height + 30) {
+                continue;
+              }
+              final String short = atlas.shortName(item, context.language);
+              // 圆标22 + 间隙4 + 左右内边距12 = 38；字形按语言给足宽度，
+              // 不让“浮罗交怡”“大汉山”等短名被省略号吞掉。
+              final double hitWidth = labelVisible
+                  ? math.min(
+                      150.0,
+                      math.max(
+                        78.0,
+                        44.0 +
+                            short.length *
+                                (context.language == AppLanguage.zh
+                                    ? 12.0
+                                    : 7.2),
+                      ),
+                    )
+                  : 44.0;
+              double? left;
+              double? visualCenterY;
+              Rect? visual;
+              if (labelVisible) {
+                // 短名围绕参考点先居中，若与学习锚点或更高优先级短名相压，
+                // 依次试下方、上方等常用地图注记位置；不平移相机也不改资料坐标。
+                for (final double offsetY in const <double>[
+                  0,
+                  27,
+                  -27,
+                  54,
+                  -54,
+                ]) {
+                  final double candidateLeft = (screen.dx - hitWidth / 2)
+                      .clamp(2.0, math.max(2.0, size.width - hitWidth - 2.0))
+                      .toDouble();
+                  final double candidateCenterY = screen.dy + offsetY;
+                  final Rect candidate = Rect.fromLTWH(
+                    candidateLeft,
+                    candidateCenterY - 15,
+                    hitWidth,
+                    30,
+                  );
+                  if (occupied.any(
+                    (Rect zone) => overlapTooMuch(candidate, zone),
+                  )) {
+                    continue;
+                  }
+                  left = candidateLeft;
+                  visualCenterY = candidateCenterY;
+                  visual = candidate;
+                  break;
+                }
+              } else {
+                // 小圆徽可在参考点周围作至多24逻辑像素的避让偏移，
+                // 以免被重点短名或锚点圆标盖住；不改变资料坐标和条目内容。
+                for (final Offset nudge in const <Offset>[
+                  Offset.zero,
+                  Offset(0, -12),
+                  Offset(-12, -12),
+                  Offset(12, -12),
+                  Offset(0, 12),
+                  Offset(-12, 12),
+                  Offset(12, 12),
+                  Offset(-24, 0),
+                  Offset(24, 0),
+                  Offset(0, -24),
+                  Offset(0, 24),
+                ]) {
+                  final double candidateLeft = screen.dx - 22 + nudge.dx;
+                  final double candidateCenterY = screen.dy + nudge.dy;
+                  final Rect candidate = Rect.fromLTWH(
+                    candidateLeft + 8,
+                    candidateCenterY - 14,
+                    28,
+                    28,
+                  );
+                  if (occupied.any(
+                    (Rect zone) => overlapTooMuch(candidate, zone),
+                  )) {
+                    continue;
+                  }
+                  left = candidateLeft;
+                  visualCenterY = candidateCenterY;
+                  visual = candidate;
+                  break;
+                }
+              }
+              if (left == null || visual == null || visualCenterY == null) {
+                continue;
+              }
+              occupied.add(visual.inflate(1));
+              placed.add((
+                tierPriority,
+                Positioned(
+                  left: left,
+                  top: visualCenterY - 22,
+                  width: hitWidth,
+                  height: 44,
+                  child: _AtlasPin(
+                    key: ValueKey<String>('desk.${item.id}'),
+                    item: item,
+                    label: labelVisible ? short : null,
+                    tooltip: atlas.name(item, context.language),
+                    categoryLabel: atlas.categoryLabel(
+                      item.category,
+                      context.language,
+                    ),
+                    onTap: widget.onAtlasTap == null
+                        ? null
+                        : () => widget.onAtlasTap!(item),
+                  ),
+                ),
+              ));
+            }
+          }
+          // Stack 后绘制的在上层：已按1→2→3筛选，反向加入让重点短名在上。
+          for (final (_, Widget pin) in placed.reversed) {
+            atlasLayers.add(pin);
+          }
+        }
+
+        return Listener(
+          key: const ValueKey<String>('desk.geo.gesture'),
+          behavior: HitTestBehavior.translucent,
+          onPointerSignal: (PointerSignalEvent event) {
+            if (event is PointerScrollEvent) {
+              final double delta =
+                  event.scrollDelta.dy.clamp(-120.0, 120.0).toDouble();
+              _zoomBy(math.exp(-delta * 0.0022));
+            }
+          },
+          onPointerDown: _onPointerDown,
+          onPointerMove: _onPointerMove,
+          onPointerUp: _onPointerEnd,
+          onPointerCancel: _onPointerEnd,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            // 指针信号、平移与缩放手势只挂在底图自身；区域、锚点、站徽章与
+            // 控件都是 Stack 上层的独立点击目标，不经过任何外层手势包装。
+            child: Stack(
+              clipBehavior: Clip.hardEdge,
+              children: <Widget>[
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        key: const ValueKey<String>('desk.geo.canvas'),
+                        painter: _JourneyGeoPainter(
+                          catalog: widget.catalog,
+                          camera: _camera,
+                          colors: _MapColors.from(p),
+                          language: context.language,
+                          preset: _preset,
+                          activeRegions: activeRegions,
+                          focusedRegion: detail?.regionCode,
                         ),
                       ),
                     ),
                   ),
-                  ...layers,
-                  Positioned(
-                    right: 10,
-                    bottom: 10,
-                    child: Column(
+                ),
+                ...atlasLayers,
+                ...layers,
+                Positioned(
+                  left: 10,
+                  bottom: 10,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      _MapIconButton(
+                        key: const ValueKey<String>('desk.zoom.in'),
+                        icon: Icons.add_rounded,
+                        tooltip: _geoText(
+                          context,
+                          '放大地图',
+                          'Zoom in',
+                          'Zum masuk',
+                        ),
+                        onTap: () => _zoomBy(1.42),
+                      ),
+                      const SizedBox(height: 6),
+                      _MapIconButton(
+                        key: const ValueKey<String>('desk.zoom.out'),
+                        icon: Icons.remove_rounded,
+                        tooltip: _geoText(
+                          context,
+                          '缩小地图',
+                          'Zoom out',
+                          'Zum keluar',
+                        ),
+                        onTap: () => _zoomBy(1 / 1.42),
+                      ),
+                      const SizedBox(height: 6),
+                      _MapIconButton(
+                        key: const ValueKey<String>('desk.locate'),
+                        icon: Icons.my_location_rounded,
+                        tooltip: _geoText(
+                          context,
+                          '定位当前站',
+                          'Locate selected stop',
+                          'Lokasi perhentian terpilih',
+                        ),
+                        onTap: _locateSelected,
+                      ),
+                    ],
+                  ),
+                ),
+                Positioned(
+                  left: 10,
+                  top: 10,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: 112,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color:
+                            Color.alphaBlend(fade(p.surface, 0.94), p.surface),
+                        borderRadius: BorderRadius.circular(12),
+                        border:
+                            Border.all(color: p.line, width: AppStroke.hair),
+                      ),
+                      child: CustomPaint(
+                        painter: _MiniMapPainter(
+                          catalog: widget.catalog,
+                          camera: _camera,
+                          color: p.primary,
+                          line: p.inkMuted,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 10,
+                  top: 10,
+                  child: _RegionPills(
+                    activeGroup: _preset == JourneyMapPreset.full
+                        ? 'full'
+                        : _preset == JourneyMapPreset.east
+                            ? 'east'
+                            : 'west',
+                    showFull: size.width >= 640,
+                    onPick: (String value) {
+                      if (value == 'full') {
+                        _setPreset(JourneyMapPreset.full);
+                      } else if (value == 'east') {
+                        _setPreset(JourneyMapPreset.east);
+                      } else {
+                        _setPreset(JourneyMapPreset.west);
+                      }
+                    },
+                  ),
+                ),
+                Positioned(
+                  right: 64,
+                  bottom: 12,
+                  child: IgnorePointer(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        _MapIconButton(
-                          key: const ValueKey<String>('desk.zoom.in'),
-                          icon: Icons.add_rounded,
-                          tooltip: _geoText(context, '放大地图', 'Zoom in', 'Zum masuk'),
-                          onTap: () => _zoomBy(1.42),
+                        Icon(
+                          Icons.navigation_rounded,
+                          size: 13,
+                          color: p.inkSecondary,
                         ),
-                        const SizedBox(height: 6),
-                        _MapIconButton(
-                          key: const ValueKey<String>('desk.zoom.out'),
-                          icon: Icons.remove_rounded,
-                          tooltip: _geoText(context, '缩小地图', 'Zoom out', 'Zum keluar'),
-                          onTap: () => _zoomBy(1 / 1.42),
-                        ),
-                        const SizedBox(height: 6),
-                        _MapIconButton(
-                          key: const ValueKey<String>('desk.locate'),
-                          icon: Icons.my_location_rounded,
-                          tooltip: _geoText(context, '定位当前站', 'Locate selected stop', 'Lokasi perhentian terpilih'),
-                          onTap: _locateSelected,
+                        const SizedBox(width: 3),
+                        Text(
+                          _geoText(
+                            context,
+                            '北 · 真实方位',
+                            'North · real bearings',
+                            'Utara · arah benar',
+                          ),
+                          style: context.tt.labelSmall?.copyWith(
+                            color: p.inkSecondary,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                            shadows: <Shadow>[
+                              Shadow(color: p.surface, blurRadius: 4),
+                            ],
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  Positioned(
-                    left: 10,
-                    top: 10,
-                    child: IgnorePointer(
-                      child: Container(
-                        width: 112,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: Color.alphaBlend(fade(p.surface, 0.94), p.surface),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: p.line, width: AppStroke.hair),
-                        ),
-                        child: CustomPaint(painter: _MiniMapPainter(catalog: widget.catalog, camera: _camera, color: p.primary, line: p.inkMuted)),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: 10,
-                    top: 64,
-                    child: _RegionPills(
-                      activeGroup: inFocus
-                          ? (widget.catalog
-                              .regionByCode(focused.regionCode)?.group ?? 'west')
-                          : _preset == JourneyMapPreset.full
-                              ? 'full'
-                              : _preset == JourneyMapPreset.east
-                                  ? 'east'
-                                  : 'west',
-                      showFull: size.width >= 640,
-                      onPick: (String value) {
-                        if (value == 'full') {
-                          _setPreset(JourneyMapPreset.full);
-                        } else if (value == 'east') {
-                          _setPreset(JourneyMapPreset.east);
-                        } else {
-                          _setPreset(JourneyMapPreset.west);
-                        }
-                      },
-                    ),
-                  ),
-                  Positioned(
-                    right: 64,
-                    bottom: 12,
-                    child: IgnorePointer(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Icon(Icons.navigation_rounded, size: 13, color: p.inkSecondary),
-                          const SizedBox(width: 3),
-                          Text(
-                            _geoText(context, '北 · 真实方位', 'North · real bearings', 'Utara · arah benar'),
-                            style: context.tt.labelSmall?.copyWith(
-                              color: p.inkSecondary,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w600,
-                              shadows: <Shadow>[
-                                Shadow(color: p.surface, blurRadius: 4),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
+            ),
+          ),
         );
       },
     );
@@ -720,10 +1069,7 @@ class _JourneyGeoMapState extends State<JourneyGeoMap> {
       default:
         return <Offset>[
           for (int i = 0; i < count; i += 1)
-            Offset.fromDirection(
-              -math.pi / 2 + 2 * math.pi * i / count,
-              92,
-            ),
+            Offset.fromDirection(-math.pi / 2 + 2 * math.pi * i / count, 92),
         ];
     }
   }
@@ -781,7 +1127,10 @@ class _RegionPills extends StatelessWidget {
                 customBorder: const StadiumBorder(),
                 onTap: () => onPick(id),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 44, minWidth: 54),
+                  constraints: const BoxConstraints(
+                    minHeight: 44,
+                    minWidth: 54,
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     child: Center(
@@ -830,57 +1179,73 @@ class _AnchorHub extends StatelessWidget {
       button: true,
       label: semanticLabel,
       child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+        // 圆标与文字胶囊才可点；定位盒两侧的透明留白交还给下层的文旅标记。
+        behavior: HitTestBehavior.deferToChild,
         onTap: onTap,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            SizedBox(
-              width: 44,
-              height: 44,
-              child: Center(
-                child: Container(
-                  width: compact ? 22 : 28,
-                  height: compact ? 22 : 28,
+        child: SizedBox(
+          width: 120,
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Center(
+                    child: Container(
+                      width: compact ? 22 : 28,
+                      height: compact ? 22 : 28,
+                      decoration: BoxDecoration(
+                        color: p.surface,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: statusColor, width: 2.2),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: fade(p.ink, 0.14),
+                            blurRadius: 4,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      alignment: Alignment.center,
+                      child: Container(
+                        width: compact ? 7 : 9,
+                        height: compact ? 7 : 9,
+                        decoration: BoxDecoration(
+                          color: statusColor,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Container(
+                  constraints: const BoxConstraints(minHeight: 28),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: p.surface,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: statusColor, width: 2.2),
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(color: fade(p.ink, 0.14), blurRadius: 4, offset: const Offset(0, 1)),
-                    ],
+                    color: Color.alphaBlend(fade(p.surface, 0.96), p.surface),
+                    borderRadius: BorderRadius.circular(999),
+                    border:
+                        Border.all(color: p.lineSoft, width: AppStroke.hair),
                   ),
-                  alignment: Alignment.center,
-                  child: Container(
-                    width: compact ? 7 : 9,
-                    height: compact ? 7 : 9,
-                    decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle),
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.tt.labelSmall?.copyWith(
+                      color: p.ink,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      height: 1.25,
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
-            Container(
-              constraints: const BoxConstraints(minHeight: 28),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: Color.alphaBlend(fade(p.surface, 0.96), p.surface),
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: p.lineSoft, width: AppStroke.hair),
-              ),
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: context.tt.labelSmall?.copyWith(
-                  color: p.ink,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  height: 1.25,
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -915,13 +1280,21 @@ class _StationBadge extends StatelessWidget {
     final Color borderColor = switch (status) {
       JourneyNodeGeoStatus.locked => p.inkMuted,
       JourneyNodeGeoStatus.cleared => p.success,
-      JourneyNodeGeoStatus.ready || JourneyNodeGeoStatus.inProgress => trackColor,
+      JourneyNodeGeoStatus.ready ||
+      JourneyNodeGeoStatus.inProgress =>
+        trackColor,
     };
     final Color background = switch (status) {
       JourneyNodeGeoStatus.locked => p.surfaceMuted,
-      JourneyNodeGeoStatus.cleared => Color.alphaBlend(fade(p.success, 0.18), p.surface),
+      JourneyNodeGeoStatus.cleared => Color.alphaBlend(
+          fade(p.success, 0.18),
+          p.surface,
+        ),
       JourneyNodeGeoStatus.ready => p.surface,
-      JourneyNodeGeoStatus.inProgress => Color.alphaBlend(fade(trackColor, 0.16), p.surface),
+      JourneyNodeGeoStatus.inProgress => Color.alphaBlend(
+          fade(trackColor, 0.16),
+          p.surface,
+        ),
     };
     final IconData icon = switch (status) {
       JourneyNodeGeoStatus.locked => Icons.lock_outline_rounded,
@@ -929,7 +1302,8 @@ class _StationBadge extends StatelessWidget {
       JourneyNodeGeoStatus.inProgress => Icons.hourglass_bottom_rounded,
       JourneyNodeGeoStatus.ready => Icons.play_arrow_rounded,
     };
-    final String semantic = '${node.title}，$trackLabel，$statusLabel，$dueCount ${_geoText(context, '题到期复习', 'due reviews', 'ulang kaji tertunggak')}${selected ? '，${_geoText(context, '当前选中', 'selected', 'dipilih')}' : ''}';
+    final String semantic =
+        '${node.title}，$trackLabel，$statusLabel，$dueCount ${_geoText(context, '题到期复习', 'due reviews', 'ulang kaji tertunggak')}${selected ? '，${_geoText(context, '当前选中', 'selected', 'dipilih')}' : ''}';
     return Semantics(
       button: true,
       selected: selected,
@@ -980,18 +1354,36 @@ class _StationBadge extends StatelessWidget {
                             top: -11,
                             child: Container(
                               key: ValueKey<String>('desk.due.${node.id}'),
-                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 1,
+                              ),
                               decoration: BoxDecoration(
                                 color: p.surface,
                                 borderRadius: BorderRadius.circular(999),
-                                border: Border.all(color: p.warning, width: 1.4),
+                                border: Border.all(
+                                  color: p.warning,
+                                  width: 1.4,
+                                ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: <Widget>[
-                                  Icon(Icons.schedule_rounded, size: 10, color: p.warning),
+                                  Icon(
+                                    Icons.schedule_rounded,
+                                    size: 10,
+                                    color: p.warning,
+                                  ),
                                   const SizedBox(width: 1),
-                                  Text('$dueCount', style: context.tt.labelSmall?.copyWith(fontSize: 9.5, fontWeight: FontWeight.w800, color: p.ink, height: 1.1)),
+                                  Text(
+                                    '$dueCount',
+                                    style: context.tt.labelSmall?.copyWith(
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: p.ink,
+                                      height: 1.1,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -1006,7 +1398,10 @@ class _StationBadge extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: Color.alphaBlend(fade(p.surface, selected ? 0.98 : 0.92), p.surface),
+                color: Color.alphaBlend(
+                  fade(p.surface, selected ? 0.98 : 0.92),
+                  p.surface,
+                ),
                 borderRadius: BorderRadius.circular(8),
                 border: selected ? Border.all(color: p.ink, width: 1.2) : null,
               ),
@@ -1016,7 +1411,9 @@ class _StationBadge extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: context.tt.labelSmall?.copyWith(
-                  color: status == JourneyNodeGeoStatus.locked ? p.inkSecondary : p.ink,
+                  color: status == JourneyNodeGeoStatus.locked
+                      ? p.inkSecondary
+                      : p.ink,
                   fontSize: 11,
                   fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                   height: 1.25,
@@ -1026,6 +1423,124 @@ class _StationBadge extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+IconData _atlasCategoryIcon(String category) {
+  return switch (category) {
+    'island' || 'beach' => Icons.beach_access_outlined,
+    'heritage' => Icons.account_balance_outlined,
+    'nature' => Icons.landscape_outlined,
+    _ => Icons.location_city_outlined,
+  };
+}
+
+Color _atlasCategoryColor(AppPalette p, String category) {
+  return switch (category) {
+    'island' || 'beach' => p.primary,
+    'heritage' => p.clay,
+    'nature' => p.success,
+    _ => p.accent,
+  };
+}
+
+/// 地图上的文旅图鉴标记：一级条目显示短名，其余先以小圆徽出现，
+/// 放大后逐步显示短名。徽章属于背景导览层，不进入岗位/地点筛选，
+/// 也不改变任何闯关站状态。
+class _AtlasPin extends StatelessWidget {
+  const _AtlasPin({
+    super.key,
+    required this.item,
+    required this.label,
+    required this.tooltip,
+    required this.categoryLabel,
+    required this.onTap,
+  });
+
+  final CultureAtlasItem item;
+  final String? label;
+  final String tooltip;
+  final String categoryLabel;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final Color color = _atlasCategoryColor(p, item.category);
+    final IconData icon = _atlasCategoryIcon(item.category);
+    final Widget mark = label == null
+        ? Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: Color.alphaBlend(fade(color, 0.22), p.surfaceRaised),
+              shape: BoxShape.circle,
+              border: Border.all(color: fade(color, 0.70), width: 1.1),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, size: 14, color: color),
+          )
+        : Container(
+            height: 30,
+            padding: const EdgeInsets.fromLTRB(4, 3, 8, 3),
+            decoration: BoxDecoration(
+              color: Color.alphaBlend(fade(p.surface, 0.94), p.surfaceRaised),
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: fade(color, 0.55), width: 1),
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: fade(p.canvas, 0.28),
+                  blurRadius: 5,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    color: Color.alphaBlend(fade(color, 0.22), p.surfaceRaised),
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(icon, size: 12.5, color: color),
+                ),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    label!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.tt.labelSmall?.copyWith(
+                      color: p.ink,
+                      fontSize: 11.2,
+                      fontWeight: FontWeight.w700,
+                      height: 1.1,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+    final Widget hit = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Center(child: IgnorePointer(child: mark)),
+      ),
+    );
+    return Semantics(
+      button: onTap != null,
+      label: '$tooltip · $categoryLabel',
+      child: onTap == null
+          ? hit
+          : Tooltip(message: '$tooltip · $categoryLabel', child: hit),
     );
   }
 }
@@ -1156,8 +1671,12 @@ class _JourneyGeoPainter extends CustomPainter {
         AppLanguage.en => region.nameEn,
         AppLanguage.ms => region.nameMs,
       };
-      final double fontSize =
-          (camera.scale >= 2.8 ? 13.0 : camera.scale >= 1.25 ? 11.0 : 9.3).clamp(9.2, 13.0);
+      final double fontSize = (camera.scale >= 2.8
+              ? 13.0
+              : camera.scale >= 1.25
+                  ? 11.0
+                  : 9.3)
+          .clamp(9.2, 13.0);
       _paintLabel(
         canvas,
         text: name,
@@ -1173,7 +1692,12 @@ class _JourneyGeoPainter extends CustomPainter {
     if (preset == JourneyMapPreset.full || camera.scale < 1.05) {
       _paintLabel(
         canvas,
-        text: _localized(language, '西马 · 马来半岛', 'Peninsular Malaysia', 'Semenanjung Malaysia'),
+        text: _localized(
+          language,
+          '西马 · 马来半岛',
+          'Peninsular Malaysia',
+          'Semenanjung Malaysia',
+        ),
         center: Offset(115.38 * camera.scale + tx, 18.51 * camera.scale + ty),
         color: colors.waterLabel,
         fontSize: 12.5,
@@ -1183,7 +1707,12 @@ class _JourneyGeoPainter extends CustomPainter {
       );
       _paintLabel(
         canvas,
-        text: _localized(language, '东马 · 婆罗洲', 'East Malaysia · Borneo', 'Malaysia Timur · Borneo'),
+        text: _localized(
+          language,
+          '东马 · 婆罗洲',
+          'East Malaysia · Borneo',
+          'Malaysia Timur · Borneo',
+        ),
         center: Offset(738.46 * camera.scale + tx, 58.99 * camera.scale + ty),
         color: colors.waterLabel,
         fontSize: 12.5,
@@ -1205,7 +1734,12 @@ class _JourneyGeoPainter extends CustomPainter {
     );
     _paintWater(
       canvas,
-      text: _localized(language, '南中国海', 'South China Sea', 'Laut China Selatan'),
+      text: _localized(
+        language,
+        '南中国海',
+        'South China Sea',
+        'Laut China Selatan',
+      ),
       world: const Offset(496.15, 182.17),
       rotationDeg: 0,
       color: colors.waterLabel,
@@ -1339,7 +1873,12 @@ class _SpokePainter extends CustomPainter {
 }
 
 class _MiniMapPainter extends CustomPainter {
-  const _MiniMapPainter({required this.catalog, required this.camera, required this.color, required this.line});
+  const _MiniMapPainter({
+    required this.catalog,
+    required this.camera,
+    required this.color,
+    required this.line,
+  });
   final JourneyGeoCatalog catalog;
   final JourneyGeoCamera camera;
   final Color color;
@@ -1383,11 +1922,16 @@ class _MiniMapPainter extends CustomPainter {
     final double halfW = size.width / (2 * camera.scale);
     final double halfH = size.height / (2 * camera.scale);
     final Rect view = Rect.fromCenter(
-      center: Offset(ox + camera.center.dx * scale, oy + camera.center.dy * scale),
+      center: Offset(
+        ox + camera.center.dx * scale,
+        oy + camera.center.dy * scale,
+      ),
       width: math.min(catalog.width, halfW * 2) * scale,
       height: math.min(catalog.height, halfH * 2) * scale,
     );
-    final Rect cropped = view.intersect(Rect.fromLTWH(ox, oy, catalog.width * scale, catalog.height * scale));
+    final Rect cropped = view.intersect(
+      Rect.fromLTWH(ox, oy, catalog.width * scale, catalog.height * scale),
+    );
     if (!cropped.isEmpty) {
       canvas.drawRect(cropped, Paint()..color = fade(color, 0.10));
       canvas.drawRect(
