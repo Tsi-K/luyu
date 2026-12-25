@@ -1,549 +1,699 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>下载旅语 Lvyu · 职业中文学习</title>
-<meta name="description" content="旅语 Lvyu 是面向马来西亚文旅一线从业者的职业中文学习应用。把中文用在真实的导游、酒店、餐饮与零售服务现场，支持 Windows、Android 与网页。">
-<meta name="theme-color" content="#0f6f6b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f6f6b'/%3E%3Cpath d='M14 39c7-2 10-7 12-14 4 4 8 4 12 2 3-1 6 0 9 3' fill='none' stroke='%23f6efe3' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='42' cy='18' r='5' fill='%23e0a458'/%3E%3C/svg%3E">
-<style>
-  :root {
-    --paper: #f7f2e9;
-    --paper-deep: #efe7da;
-    --surface: #fffdf8;
-    --surface-2: #f2ece2;
-    --ink: #172725;
-    --ink-2: #435651;
-    --ink-3: #6d7d78;
-    --jade: #0f6f6b;
-    --jade-bright: #168a84;
-    --jade-soft: #dceeea;
-    --jade-deep: #0a5350;
-    --clay: #d27a4a;
-    --sand: #e7c58d;
-    --line: rgba(23, 39, 37, .11);
-    --line-strong: rgba(23, 39, 37, .18);
-    --shadow: 0 24px 70px rgba(40, 54, 48, .12);
-    --shadow-soft: 0 12px 34px rgba(40, 54, 48, .08);
-    --radius: 24px;
-    --max: 1160px;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --paper: #0d1514;
-      --paper-deep: #111c1a;
-      --surface: #15201e;
-      --surface-2: #1b2926;
-      --ink: #f2ecdf;
-      --ink-2: #c0ccc6;
-      --ink-3: #93a49d;
-      --jade: #58bdb3;
-      --jade-bright: #75d3c9;
-      --jade-soft: rgba(88, 189, 179, .13);
-      --jade-deep: #2f8e86;
-      --clay: #e49a70;
-      --sand: #d9b57c;
-      --line: rgba(242, 236, 223, .11);
-      --line-strong: rgba(242, 236, 223, .19);
-      --shadow: 0 24px 70px rgba(0, 0, 0, .38);
-      --shadow-soft: 0 12px 34px rgba(0, 0, 0, .25);
-    }
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-    line-height: 1.65;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-  a { color: inherit; }
-  img { display: block; max-width: 100%; height: auto; }
-  button, a { -webkit-tap-highlight-color: transparent; }
-  :focus-visible { outline: 2px solid var(--jade-bright); outline-offset: 3px; border-radius: 8px; }
-  .wrap { width: min(calc(100% - 40px), var(--max)); margin: 0 auto; }
-  .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 10px; z-index: 50; }
-  .skip:focus { left: 16px; }
-
-  /* header */
-  .site-header { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
-  .nav { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-  .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; flex: none; }
-  .brand-mark { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(145deg, var(--jade-bright), var(--jade-deep)); display: grid; place-items: center; box-shadow: 0 6px 16px rgba(15, 111, 107, .24); }
-  .brand-mark svg { width: 26px; height: 26px; }
-  .brand-name { display: flex; flex-direction: column; line-height: 1.15; }
-  .brand-name strong { font-size: 16px; letter-spacing: .06em; }
-  .brand-name small { font-size: 10.5px; color: var(--ink-3); letter-spacing: .08em; margin-top: 2px; }
-  .nav-links { display: flex; align-items: center; gap: 26px; font-size: 14px; }
-  .nav-links a { text-decoration: none; color: var(--ink-2); transition: color .16s ease; }
-  .nav-links a:hover { color: var(--ink); }
-  .nav-links .nav-cta { color: var(--paper); background: var(--jade); padding: 8px 16px; border-radius: 999px; font-weight: 600; }
-  .nav-links .nav-cta:hover { background: var(--jade-deep); color: #fff; }
-  .lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
-  .lang-switch button { appearance: none; border: 0; background: transparent; color: var(--ink-3); font: inherit; font-size: 11px; font-weight: 700; line-height: 1.35; padding: 3px 8px; border-radius: 999px; cursor: pointer; transition: color .16s ease, background .16s ease; }
-  .lang-switch button:hover { color: var(--ink); }
-  .lang-switch button[aria-pressed="true"] { background: var(--jade-soft); color: var(--jade); }
-
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 1px solid transparent; border-radius: 999px; text-decoration: none; font-size: 14.5px; font-weight: 600; letter-spacing: .01em; cursor: pointer; transition: transform .16s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease; }
-  .btn:hover { transform: translateY(-1px); }
-  .btn:active { transform: translateY(0) scale(.99); }
-  .btn-primary { background: var(--jade); color: #fff; box-shadow: 0 9px 22px rgba(15, 111, 107, .22); }
-  .btn-primary:hover { background: var(--jade-deep); }
-  .btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
-  .btn-ghost:hover { border-color: var(--jade); color: var(--jade); }
-  .btn-small { min-height: 38px; padding: 0 14px; font-size: 13px; }
-  .btn-block { width: 100%; }
-  .arrow { width: 16px; height: 16px; flex: none; transition: transform .16s ease; }
-  .btn:hover .arrow { transform: translateX(2px); }
-
-  /* hero */
-  .hero { position: relative; overflow: hidden; padding: 78px 0 86px; }
-  .hero::before, .hero::after { content: ""; position: absolute; pointer-events: none; border-radius: 50%; filter: blur(2px); z-index: -1; }
-  .hero::before { width: 620px; height: 620px; top: -250px; right: -200px; background: radial-gradient(circle, rgba(15, 111, 107, .16), transparent 68%); }
-  .hero::after { width: 480px; height: 480px; bottom: -260px; left: -220px; background: radial-gradient(circle, rgba(210, 122, 74, .13), transparent 68%); }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr); gap: 58px; align-items: center; }
-  .eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; font-size: 12.5px; font-weight: 600; letter-spacing: .1em; color: var(--jade); text-transform: uppercase; }
-  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--clay); box-shadow: 0 0 0 4px color-mix(in srgb, var(--clay) 18%, transparent); }
-  h1 { margin: 0; font-size: clamp(38px, 5.2vw, 64px); line-height: 1.16; letter-spacing: -.035em; font-weight: 800; text-wrap: balance; }
-  h1 .accent { display: block; color: var(--jade); }
-  .hero-lead { margin: 24px 0 28px; max-width: 520px; color: var(--ink-2); font-size: 17px; line-height: 1.85; }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .hero-note { margin: 14px 0 0; color: var(--ink-3); font-size: 12.5px; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 34px 0 0; padding: 20px 0 0; border-top: 1px solid var(--line); max-width: 530px; }
-  .stats div { min-width: 0; }
-  .stats dt { font-size: 22px; font-weight: 750; letter-spacing: -.02em; line-height: 1.2; color: var(--ink); }
-  .stats dd { margin: 4px 0 0; font-size: 11.5px; color: var(--ink-3); line-height: 1.45; }
-  .hero-visual { position: relative; min-width: 0; }
-  .browser { position: relative; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 22px; padding: 10px; box-shadow: var(--shadow); transform: rotate(.5deg); }
-  .browser-bar { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 7px 8px; }
-  .browser-bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
-  .browser-bar i:first-child { background: var(--clay); }
-  .browser-bar i:nth-child(2) { background: var(--sand); }
-  .browser-bar i:nth-child(3) { background: var(--jade-bright); }
-  .browser-url { margin-left: 8px; flex: 1; max-width: 190px; padding: 3px 10px; border-radius: 99px; background: var(--surface-2); color: var(--ink-3); font-size: 10px; text-align: center; }
-  .browser img { border-radius: 14px; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-  .floating-card { position: absolute; left: -24px; bottom: -28px; display: flex; align-items: center; gap: 11px; padding: 11px 15px 11px 11px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-soft); }
-  .floating-icon { width: 36px; height: 36px; border-radius: 11px; background: var(--jade-soft); color: var(--jade); display: grid; place-items: center; flex: none; }
-  .floating-card b { display: block; font-size: 12.5px; }
-  .floating-card span { display: block; font-size: 11px; color: var(--ink-3); margin-top: 1px; }
-
-  /* sections */
-  section { scroll-margin-top: 80px; }
-  .section { padding: 82px 0; }
-  .section-tight { padding-top: 24px; }
-  .section-alt { background: var(--paper-deep); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .section-head { max-width: 660px; margin-bottom: 38px; }
-  .section-head.center { margin-left: auto; margin-right: auto; text-align: center; }
-  .kicker { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--jade); }
-  h2 { margin: 0; font-size: clamp(28px, 3.5vw, 42px); line-height: 1.25; letter-spacing: -.025em; font-weight: 760; text-wrap: balance; }
-  .section-head p { margin: 14px 0 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.85; }
-  h3 { margin: 0; font-size: 17px; line-height: 1.35; letter-spacing: -.01em; }
-  .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .feature { padding: 25px 24px 24px; border-radius: 21px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
-  .feature:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--jade) 40%, var(--line)); box-shadow: var(--shadow-soft); }
-  .feature-icon { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; margin-bottom: 18px; background: var(--jade-soft); color: var(--jade); }
-  .feature:nth-child(3n+2) .feature-icon { background: color-mix(in srgb, var(--clay) 14%, transparent); color: var(--clay); }
-  .feature:nth-child(3n) .feature-icon { background: color-mix(in srgb, var(--sand) 24%, transparent); color: color-mix(in srgb, var(--clay) 70%, var(--ink)); }
-  .feature-icon svg { width: 22px; height: 22px; }
-  .feature p { margin: 9px 0 0; color: var(--ink-2); font-size: 13.8px; line-height: 1.75; }
-  .feature .tagline { display: inline-block; margin-top: 15px; font-size: 11.5px; color: var(--ink-3); letter-spacing: .02em; }
-
-  .gallery { display: grid; grid-template-columns: 1.06fr .94fr; gap: 18px; align-items: stretch; }
-  .shot { margin: 0; padding: 9px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-soft); display: flex; flex-direction: column; }
-  .shot img { border-radius: 15px; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-  .shot figcaption { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; padding: 14px 9px 6px; }
-  .shot b { font-size: 14px; }
-  .shot span { font-size: 12px; color: var(--ink-3); text-align: right; }
-  .quote { margin-top: 20px; padding: 20px 24px; border-radius: 18px; background: var(--jade-soft); border: 1px solid color-mix(in srgb, var(--jade) 20%, transparent); display: flex; gap: 13px; align-items: flex-start; }
-  .quote svg { width: 19px; height: 19px; color: var(--jade); flex: none; margin-top: 3px; }
-  .quote p { margin: 0; font-size: 14px; line-height: 1.75; color: var(--ink-2); }
-  .quote strong { color: var(--ink); }
-
-  /* download */
-  .release-line { display: flex; justify-content: center; margin-top: 16px; }
-  .release-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); font-size: 12.5px; }
-  .release-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--jade-bright); }
-  .platforms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
-  .platform-card { position: relative; padding: 24px; border-radius: 23px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; box-shadow: var(--shadow-soft); overflow: hidden; }
-  .platform-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: transparent; }
-  .platform-card.is-recommended { border-color: color-mix(in srgb, var(--jade) 55%, var(--line)); }
-  .platform-card.is-recommended::before { background: linear-gradient(90deg, var(--jade), var(--jade-bright)); }
-  .rec-badge { display: none; position: absolute; top: 17px; right: 17px; padding: 3px 9px; border-radius: 99px; font-size: 10.5px; font-weight: 700; color: var(--jade); background: var(--jade-soft); letter-spacing: .05em; }
-  .platform-card.is-recommended .rec-badge { display: inline-block; }
-  .platform-top { display: flex; align-items: center; gap: 11px; margin-bottom: 17px; }
-  .platform-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink); flex: none; }
-  .platform-icon svg { width: 21px; height: 21px; }
-  .platform-card h3 { font-size: 18px; }
-  .platform-sub { margin: 2px 0 0; font-size: 12px; color: var(--ink-3); }
-  .platform-desc { margin: 0 0 17px; font-size: 13.5px; line-height: 1.75; color: var(--ink-2); min-height: 48px; }
-  .file-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 9px 11px; border-radius: 11px; background: var(--surface-2); color: var(--ink-3); font-size: 11.5px; }
-  .file-row code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink-2); overflow-wrap: anywhere; }
-  .file-row .size { flex: none; font-variant-numeric: tabular-nums; }
-  .platform-actions { display: grid; gap: 9px; }
-  .text-link { display: inline-flex; align-items: center; justify-content: center; gap: 0; font-size: 12px; color: var(--ink-3); text-decoration: none; padding: 3px 0; }
-  .text-link:hover { color: var(--jade); }
-  .platform-foot { margin: auto 0 0; padding-top: 18px; color: var(--ink-3); font-size: 11.5px; line-height: 1.65; }
-  .platform-foot code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  .download-foot { margin-top: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 4px 0; color: var(--ink-3); font-size: 12.5px; }
-  .download-foot a { color: var(--jade); text-decoration: none; font-weight: 600; }
-  .download-foot a:hover { text-decoration: underline; }
-  .noscript { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); color: var(--ink-2); font-size: 12.5px; }
-
-  /* faq */
-  .faq-layout { display: grid; grid-template-columns: .78fr 1.22fr; gap: 56px; align-items: start; }
-  .faq-intro { position: sticky; top: 100px; }
-  .faq-intro p { color: var(--ink-2); font-size: 14.5px; line-height: 1.8; margin: 14px 0 0; }
-  .faq-intro a { color: var(--jade); font-weight: 600; text-decoration: none; }
-  .faq-list { display: grid; gap: 10px; }
-  details { border-radius: 16px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
-  details[open] { border-color: color-mix(in srgb, var(--jade) 32%, var(--line)); }
-  summary { list-style: none; cursor: pointer; padding: 17px 20px; font-size: 14px; font-weight: 650; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; font-size: 18px; font-weight: 400; color: var(--jade); line-height: 1; flex: none; transition: transform .18s ease; }
-  details[open] summary::after { transform: rotate(45deg); }
-  details p { margin: 0; padding: 0 20px 18px; color: var(--ink-2); font-size: 13.5px; line-height: 1.8; }
-
-  /* footer */
-  .site-footer { border-top: 1px solid var(--line); padding: 36px 0 44px; background: var(--paper-deep); }
-  .footer-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
-  .footer-brand p { margin: 4px 0 0; color: var(--ink-3); font-size: 12px; }
-  .footer-links { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 12.5px; color: var(--ink-2); }
-  .footer-links a { text-decoration: none; }
-  .footer-links a:hover { color: var(--jade); }
-  .footer-credit { margin: 24px 0 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 12px; }
-  .footer-credit strong { color: var(--ink-2); font-weight: 600; }
-
-  @media (max-width: 940px) {
-    .hero { padding-top: 54px; }
-    .hero-grid { grid-template-columns: 1fr; gap: 44px; }
-    .hero-copy { max-width: 700px; }
-    .hero-lead { max-width: 640px; }
-    .hero-visual { max-width: 760px; margin: 0 auto; width: 100%; }
-    .floating-card { left: 14px; bottom: -24px; }
-    .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .platforms { grid-template-columns: 1fr; max-width: 620px; margin: 0 auto; }
-    .platform-desc { min-height: 0; }
-    .faq-layout { grid-template-columns: 1fr; gap: 26px; }
-    .faq-intro { position: static; }
-  }
-  @media (max-width: 680px) {
-    .wrap { width: min(calc(100% - 32px), var(--max)); }
-    .nav-links { gap: 14px; font-size: 13px; }
-    .nav-links a:not(.nav-cta) { display: none; }
-    .brand-name small { display: none; }
-    .hero { padding: 42px 0 64px; }
-    .hero-lead { font-size: 15.5px; }
-    h1 { font-size: clamp(34px, 10vw, 45px); }
-    .stats { grid-template-columns: repeat(2, 1fr); row-gap: 16px; }
-    .stats dt { font-size: 21px; }
-    .browser { border-radius: 17px; padding: 7px; }
-    .browser img { border-radius: 10px; }
-    .floating-card { transform: scale(.9); transform-origin: left bottom; left: 8px; bottom: -30px; }
-    .section { padding: 58px 0; }
-    .section-tight { padding-top: 12px; }
-    .features { grid-template-columns: 1fr; }
-    .gallery { grid-template-columns: 1fr; }
-    .shot span { display: none; }
-    .quote { padding: 17px 18px; }
-    .download-foot { align-items: flex-start; flex-direction: column; }
-  }
-  @media (max-width: 400px) {
-    .nav { gap: 6px; }
-    .nav-links { gap: 6px; }
-    .brand { gap: 7px; }
-    .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
-    .brand-name strong { font-size: 13.5px; letter-spacing: .02em; }
-    .lang-switch { padding: 2px; gap: 0; }
-    .lang-switch button { padding: 3px 5px; font-size: 10px; }
-    .nav-links .nav-cta { padding: 6px 10px; min-height: 34px; font-size: 12px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>下载旅语 Lvyu · 开口，就是风景</title>
+  <meta name="description" content="旅语 Lvyu 是面向马来西亚文旅一线从业者的中文口语学习应用，支持 Windows、Android 与 Web。官方下载、三语介绍，先听一句真实示范，再把练习带在身上。">
+  <meta name="theme-color" content="#0C6B64">
+  <link rel="icon" type="image/svg+xml" href="download-assets/brand/lvyu-app-icon.svg">
+  <link rel="stylesheet" href="download.css">
+  <script src="download.i18n.js?v=1" defer></script>
+  <script src="download.js?v=1" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">跳到主要内容</a>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-ur" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6M19 5l-8 8M10 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7.5 10.5L12 15l4.5-4.5M4.5 20h15"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.6 9a4.2 4.2 0 0 1 0 6M18.3 6.3a8 8 0 0 1 0 11.4"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3.2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 5.5L18.5 12l-10 6.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol>
+    <symbol id="i-speech" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.7 3.8V16H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M8 9h8M8 12h5"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5.5" cy="18" r="2.3"/><circle cx="18.5" cy="6" r="2.3"/><path d="M7 16c1.5-5 4-7 6-4s3.7 1.5 4-3.5"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M3.5 6l6-2.5 5 2.5 6-2.5v13.5l-6 2.5-5-2.5-6 2.5z"/><path d="M9.5 3.5V16M14.5 6v13.5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-6.3 6.5-11.2A6.5 6.5 0 0 0 5.5 9.8C5.5 14.7 12 21 12 21z"/><circle cx="12" cy="9.7" r="2.2"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.2C9.8 4.5 6.5 4.2 3.5 5v13.5c3-.8 6.3-.5 8.5 1.2 2.2-1.7 5.5-2 8.5-1.2V5c-3-.8-6.3-.5-8.5 1.2z"/><path d="M12 6.2v13.5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.8c.9 5.2 3.5 7.8 8.7 8.7-5.2.9-7.8 3.5-8.7 8.7-.9-5.2-3.5-7.8-8.7-8.7 5.2-.9 7.8-3.5 8.7-8.7z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.8-3.2 7.8-8 9-4.8-1.2-8-4.2-8-9V6z"/><path d="M8.5 12l2.4 2.4 4.6-5"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.4-2.1-.7-1.4.3-2.5 1.8-2.5H17A4 4 0 0 0 21 12c0-5-4-9-9-9z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.6" r="1"/></symbol>
+    <symbol id="i-windows" viewBox="0 0 24 24"><path d="M3.5 4.4l7.8-1.1v8.2H3.5zM12.8 3.1l7.7-1.1v9.5h-7.7zM3.5 12.9h7.8v8.2l-7.8-1.1zM12.8 12.9h7.7v9.5l-7.7-1.1z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-android" viewBox="0 0 24 24"><path d="M7.3 10.2h9.4v7.1a1.3 1.3 0 0 1-1.3 1.3h-.8v2.2h-1.7v-2.2h-1.8v2.2H9.4v-2.2h-.8a1.3 1.3 0 0 1-1.3-1.3z" fill="currentColor" stroke="none"/><path d="M6.6 9.2h10.8v7.8H6.6zM8.4 3.8L7.2 2.4M15.6 3.8l1.2-1.4M7.6 8.4a4.6 4.9 0 0 1 8.8 0z" fill="currentColor" stroke="none"/><circle cx="9.5" cy="6.6" r=".65" fill="#FFFDF8" stroke="none"/><circle cx="14.5" cy="6.6" r=".65" fill="#FFFDF8" stroke="none"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9z"/></symbol>
+    <symbol id="i-device" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.3v5l3.2 1.9"/></symbol>
+    <symbol id="i-stamp" viewBox="0 0 24 24"><path d="M8.4 16V9.2a3.6 3.6 0 1 1 7.2 0V16"/><path d="M5 16h14v4H5z"/></symbol>
+  </svg>
 
-<header class="site-header">
-  <div class="wrap nav" aria-label="主导航">
-    <a class="brand" href="#top" aria-label="旅语 Lvyu 首页">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" fill="none"><path d="M5 21c4.2-1.1 6.4-4.1 8-8.3 2.4 2.5 4.9 2.6 7.3 1.5 1.8-.8 3.8-.3 5.7 1.9" stroke="#F6EFE3" stroke-width="2.3" stroke-linecap="round"/><circle cx="22" cy="8.5" r="2.8" fill="#E0A458"/></svg>
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">跳至主要内容</a>
+
+  <header class="site-header" id="top">
+    <a class="brand-pill" href="#top" aria-label="旅语 Lvyu · 回到顶部" data-i18n-aria="a11y.brandHome">
+      <img class="brand-logo" src="download-assets/brand/lvyu-mark.svg" width="40" height="40" alt="">
+      <span class="brand-type">
+        <strong>旅语 <span>Lvyu</span></strong>
+        <small data-i18n="brand.sub">马来西亚文旅中文</small>
       </span>
-      <span class="brand-name"><strong>旅语 Lvyu</strong><small>职业中文 · 马来西亚文旅现场</small></span>
     </a>
-    <nav class="nav-links" aria-label="页面导航">
-      <a href="#features">功能</a>
-      <a href="#experience">界面</a>
-      <a href="#faq">常见问题</a>
-      <a href="https://github.com/Tsi-K/lvyu" rel="noopener">GitHub</a>
-      <div class="lang-switch" role="group" aria-label="Language">
-        <button type="button" data-set-lang="zh" aria-pressed="true" title="简体中文">中文</button>
-        <button type="button" data-set-lang="en" aria-pressed="false" title="English">EN</button>
-        <button type="button" data-set-lang="ms" aria-pressed="false" title="Bahasa Melayu">BM</button>
+    <div class="header-actions">
+      <span class="release-pill" aria-hidden="true"><i></i><span data-i18n="header.releasePill">官方下载 · v0.10.1</span></span>
+      <div class="lang-switch" role="group" aria-label="语言切换" data-i18n-aria="a11y.langGroup">
+        <button type="button" class="lang-btn" data-lang="zh" aria-pressed="true" lang="zh-Hans" title="简体中文">中文</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" lang="en" title="English">EN</button>
+        <button type="button" class="lang-btn" data-lang="ms" aria-pressed="false" lang="ms" title="Bahasa Melayu">BM</button>
       </div>
-      <a class="nav-cta" href="#download">立即下载</a>
-    </nav>
-  </div>
-</header>
+      <a class="get-pill" href="#download" aria-label="前往下载平台" data-i18n-aria="a11y.headerDownload">
+        <svg aria-hidden="true"><use href="#i-download"/></svg>
+        <span data-i18n="header.get">下载</span>
+      </a>
+    </div>
+  </header>
 
-<main id="main">
-  <section class="hero" id="top">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="dot"></span>面向马来西亚文旅一线从业者</p>
-        <h1>把中文，<span class="accent">用在真实的服务现场。</span></h1>
-        <p class="hero-lead">旅语 Lvyu 把「学一句、讲一段、进场景、开口练」串成一条职业口语路线。从导游接机、酒店入住到餐厅点单与免税零售，每一课都对应一线的真实对话。</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" id="hero-primary" href="#download"><span id="hero-primary-label">选择你的平台</span>
-            <svg class="arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </a>
-          <a class="btn btn-ghost" href="https://tsi-k.github.io/lvyu/" rel="noopener">在线体验，无需安装</a>
+  <main id="main">
+    <!-- ─────────────── 首屏：一句中文，说进风景里 ─────────────── -->
+    <section class="hero grain" aria-labelledby="hero-title">
+      <div class="hero-orbit orbit orbit--a" aria-hidden="true"></div>
+      <div class="hero-orbit orbit orbit--b" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow reveal">
+            <svg class="eyebrow-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"/></svg>
+            <span data-i18n="hero.eyebrow">南洋手帖 · Jalan-Jalan</span>
+            <span class="eyebrow-rule" aria-hidden="true"></span>
+            <span class="eyebrow-soft" data-i18n="hero.eyebrow2">旅语 v0.10.1</span>
+            <span class="mobile-release" data-i18n="header.mobileRelease">正式版</span>
+          </p>
+          <h1 id="hero-title" class="reveal">
+            <span class="h1-line" data-i18n="hero.title1">一句中文，</span>
+            <span class="h1-line h1-em" data-i18n="hero.title2">说进风景里。</span>
+          </h1>
+          <p class="hero-lede reveal" data-i18n="hero.lede">旅语，是给马来西亚文旅一线人员的中文口语练习。从一句问候，到带完一趟行程，把工作里要说的中文，练成自己的话。</p>
+          <div class="hero-actions reveal">
+            <a class="btn btn-clay btn-lg" id="hero-primary" href="#download">
+              <span data-i18n="hero.cta">下载旅语 v0.10.1</span>
+              <span class="btn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg></span>
+            </a>
+            <a class="btn btn-paper btn-lg" href="#practice">
+              <span class="btn-play"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg></span>
+              <span data-i18n="hero.cta2">先听一句</span>
+            </a>
+          </div>
+          <div class="hero-meta reveal">
+            <p class="hero-meta-line"><span>Android</span><span>Windows</span><span>Web</span><i aria-hidden="true"></i><span data-i18n="hero.meta">v0.10.1 · 2026.12.24 更新 · 无需注册账号</span></p>
+            <p class="release-note"><span class="note-dot" aria-hidden="true"></span><span data-i18n="hero.note">官方下载 · 文件与大小随 GitHub Release 更新 · 真实随包示范音</span></p>
+          </div>
         </div>
-        <p class="hero-note">无需注册账号 · 学习记录只保存在本机 · 支持 Windows / Android / 网页</p>
-        <dl class="stats" aria-label="内容规模">
-          <div><dt>1068</dt><dd>条课程与练习内容</dd></div>
-          <div><dt>1239</dt><dd>条内置示范音</dd></div>
-          <div><dt>7 类</dt><dd>文旅一线岗位场景</dd></div>
-          <div><dt>3 端</dt><dd>Windows · Android · Web</dd></div>
-        </dl>
-      </div>
-      <div class="hero-visual">
-        <div class="browser">
-          <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span class="browser-url">lvyu · 学习首页</span></div>
-          <img src="product-home.png" alt="旅语桌面版首页：左侧导航、右上角自定义头像、今日开口一句与左下角的阿游" width="1280" height="800">
+
+        <div class="hero-visual reveal">
+          <div class="hero-arch" aria-hidden="true">
+            <span class="arch-glow"></span>
+            <span class="arch-sun"></span>
+            <span class="arch-rings"></span>
+            <span class="arch-tile"></span>
+            <span class="arch-wave arch-wave--one"></span>
+            <span class="arch-wave arch-wave--two"></span>
+          </div>
+          <svg class="route-doodle" viewBox="0 0 620 620" aria-hidden="true">
+            <path d="M-8 454C78 406 124 486 214 442S334 320 432 354 530 446 624 354"/>
+            <path d="M20 568C118 540 154 610 242 556S380 478 500 508 586 526 628 478"/>
+          </svg>
+          <div class="hero-stamp" aria-hidden="true">
+            <span class="stamp-sun"><svg viewBox="0 0 24 24"><use href="#i-sun"/></svg></span>
+            <b>旅语</b>
+            <small>LVYU · <span data-release-version>v0.10.1</span></small>
+            <span class="stamp-star">✦</span>
+          </div>
+          <div class="hero-quote" aria-hidden="true">
+            <span class="quote-wave">
+              <i></i><i></i><i></i><i></i><i></i>
+            </span>
+            <span><b>请跟我走。</b><small>qǐng gēn wǒ zǒu.</small></span>
+          </div>
+
+          <div class="window-wall tilt-stage">
+            <button type="button" class="window-card" style="--rot:-2.6deg" data-shot="home" data-delay="0" aria-label="放大查看：首页 · 今日开口一句" data-i18n-aria="a11y.winHome">
+              <span class="window-shell">
+                <span class="window-frame">
+                  <img src="download-assets/images/product-home.png" width="1280" height="800" alt="旅语首页实拍：今日开口一句“请跟我走”，以及课程、闯关、进度三条学习主线" data-i18n-alt="alt.home">
+                  <span class="window-glare" aria-hidden="true"></span>
+                </span>
+                <span class="window-meta">
+                  <span class="window-no">01</span>
+                  <span class="window-label"><b data-i18n="win.home.tag">首页</b><small data-i18n="win.home.title">今日开口一句</small></span>
+                  <svg class="window-zoom" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-ur"/></svg>
+                </span>
+              </span>
+            </button>
+            <button type="button" class="window-card" style="--rot:2.1deg" data-shot="route" data-delay=".7" aria-label="放大查看：课程 · 四步学习路线" data-i18n-aria="a11y.winRoute">
+              <span class="window-shell">
+                <span class="window-frame">
+                  <img src="download-assets/images/product-courses.png" width="1280" height="800" alt="旅语课程页实拍：常用表达、导览讲解、情景对话、口语训练四步学习路线" data-i18n-alt="alt.route">
+                  <span class="window-glare" aria-hidden="true"></span>
+                </span>
+                <span class="window-meta">
+                  <span class="window-no">02</span>
+                  <span class="window-label"><b data-i18n="win.route.tag">课程</b><small data-i18n="win.route.title">四步学习路线</small></span>
+                  <svg class="window-zoom" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-ur"/></svg>
+                </span>
+              </span>
+            </button>
+            <button type="button" class="window-card" style="--rot:2.4deg" data-shot="dialog" data-delay="1.2" aria-label="放大查看：情景对话 · 问路" data-i18n-aria="a11y.winDialog">
+              <span class="window-shell">
+                <span class="window-frame">
+                  <img src="download-assets/images/product-dialogue.png" width="1280" height="800" alt="旅语情景对话实拍：问路场景，带拼音、英文与马来文对照和示范音" data-i18n-alt="alt.dialog">
+                  <span class="window-glare" aria-hidden="true"></span>
+                </span>
+                <span class="window-meta">
+                  <span class="window-no">03</span>
+                  <span class="window-label"><b data-i18n="win.dialog.tag">情景对话</b><small data-i18n="win.dialog.title">问路 · 实战对话</small></span>
+                  <svg class="window-zoom" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-ur"/></svg>
+                </span>
+              </span>
+            </button>
+            <button type="button" class="window-card" style="--rot:-1.8deg" data-shot="atlas" data-delay=".35" aria-label="放大查看：闯关地图 · v0.10.1 文旅图鉴" data-i18n-aria="a11y.winAtlas">
+              <span class="window-shell">
+                <span class="window-frame">
+                  <img src="download-assets/images/map-desktop.png" width="1280" height="800" alt="旅语 v0.10.1 闯关地图实拍：西马真实州界、文旅图鉴标记与机场接机站点详情" data-i18n-alt="alt.atlas">
+                  <span class="window-glare" aria-hidden="true"></span>
+                </span>
+                <span class="window-meta">
+                  <span class="window-no">04</span>
+                  <span class="window-label"><b data-i18n="win.atlas.tag">闯关地图</b><small data-i18n="win.atlas.title">文旅图鉴 · v0.10.1</small></span>
+                  <svg class="window-zoom" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-ur"/></svg>
+                </span>
+              </span>
+            </button>
+          </div>
         </div>
-        <div class="floating-card" aria-hidden="true">
-          <span class="floating-icon">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M5 10v4M9.5 7.5v9M14.5 5.5v13M19 9v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          </span>
-          <span><b>今日开口一句</b><span>请跟我走。 · qǐng gēn wǒ zǒu</span></span>
+      </div>
+      <a class="scroll-hint" href="#ledger" aria-label="向下看旅语的内容规模" data-i18n-aria="a11y.scrollHint">
+        <span class="scroll-mouse" aria-hidden="true"><i></i></span>
+        <span data-i18n="hero.scroll">往下翻，先逛一圈</span>
+      </a>
+    </section>
+
+    <!-- ─────────────── 数据票根 ─────────────── -->
+    <section class="ledger" id="ledger" aria-labelledby="ledger-title">
+      <div class="wrap">
+        <div class="ledger-ticket reveal">
+          <div class="ledger-intro">
+            <p class="ticket-eyebrow" data-i18n="ledger.kicker">一条职业口语路线</p>
+            <h2 id="ledger-title" data-i18n="ledger.title">从一句，到能开口。</h2>
+            <p class="ledger-flow" data-i18n="ledger.flow">学一句 <i>→</i> 讲一段 <i>→</i> 进场景 <i>→</i> 开口练</p>
+          </div>
+          <div class="ledger-stats">
+            <div class="ledger-stat">
+              <dt><span class="num">264</span><span class="unit" data-i18n="stat.expr.unit">句</span></dt>
+              <dd data-i18n="stat.expr.label">常用表达</dd>
+            </div>
+            <div class="ledger-stat">
+              <dt><span class="num">48</span><span class="unit" data-i18n="stat.guide.unit">篇</span></dt>
+              <dd data-i18n="stat.guide.label">导览讲解 · 258 句</dd>
+            </div>
+            <div class="ledger-stat">
+              <dt><span class="num">24</span><span class="unit" data-i18n="stat.dialog.unit">个</span></dt>
+              <dd data-i18n="stat.dialog.label">情景对话 · 120 回合</dd>
+            </div>
+            <div class="ledger-stat">
+              <dt><span class="num">126</span><span class="unit" data-i18n="stat.oral.unit">道</span></dt>
+              <dd data-i18n="stat.oral.label">口语训练</dd>
+            </div>
+            <div class="ledger-stat">
+              <dt><span class="num">1,239</span><span class="unit" data-i18n="stat.audio.unit">条</span></dt>
+              <dd data-i18n="stat.audio.label">随包示范音</dd>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section" id="features">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="kicker">为现场而设计</p>
-        <h2>不是背单词，是学会接住每一次对话。</h2>
-        <p>面向导游、酒店、民宿、餐饮与零售等七类一线岗位，把高频表达放进真实工作流程里，学完就能说出来。</p>
-      </div>
-      <div class="features">
-        <article class="feature">
-          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5h16M7 4.5v6M17 4.5v6M5.5 12.5h13v7h-13zM9 16h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <h3>四步学习路线</h3>
-          <p>常用表达、导览讲解、情景对话、口语训练四个板块互相衔接：先学一句，再扩展成一段讲解，放进场景，最后开口练。</p>
-          <span class="tagline">264 句表达 · 48 篇讲解 · 24 个场景 · 126 道口语题</span>
-        </article>
-        <article class="feature">
-          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5a7 7 0 0 1 14 0v4a2 2 0 0 1-2 2h-2v-5h4M5 13.5v3a2 2 0 0 0 2 2h2v-5H5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <h3>有声音的课程</h3>
-          <p>逐句示范音、拼音、中文原文与英马对照。支持播放、暂停、跟读录音与回放，在安静的地方也能按自己的节奏练。</p>
-          <span class="tagline">1239 条示范音 · 可暂停继续 · 录音回放</span>
-        </article>
-        <article class="feature">
-          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5 14.4 9l5 .8-3.6 3.6.8 5.1-4.6-2.4-4.6 2.4.8-5.1L4.6 9.8l5-.8L12 4.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
-          <h3>按你的岗位优先</h3>
-          <p>课程带「通用 / 我的职业 / 其他职业 / 其他」标签。填写自己的岗位后，相关内容排在前面，其他职业作为可选内容保留。</p>
-          <span class="tagline">课程筛选 · 推荐顺序 · 岗位短句</span>
-        </article>
-        <article class="feature">
-          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 18V9.5M12 18V6M19 18v-5.5M4 20h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-          <h3>学完就闯关</h3>
-          <p>双线通关图把岗位流程与城市文化串起来，配合角色扮演、文化桥、错题回炉与零基础启蒙营，让练习有目标也有反馈。</p>
-          <span class="tagline">8 个岗位站 · 5 座城市 · 每日任务 · 间隔复习</span>
-        </article>
-        <article class="feature">
-          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5c4.4 0 7.5 2.7 7.5 6.4 0 3.7-3.1 6.4-7.5 6.4-1 0-2-.1-2.9-.4L5 19l1.2-3.5C4.8 14.4 4.5 12.7 4.5 11c0-3.7 3.1-6.5 7.5-6.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 10.5h6M9 13h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-          <h3>阿游随行陪练</h3>
-          <p>遇到不会接的话，点开阿游看提示、做互动练习或继续问。可选的本机小模型只作辅助提示，回答都会如实标注来源。</p>
-          <span class="tagline">页面提示 · 考考我 · 情景陪练 · 可选端侧模型</span>
-        </article>
-        <article class="feature">
-          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.8 19 6.5v5.4c0 4-2.8 6.9-7 8.3-4.2-1.4-7-4.3-7-8.3V6.5l7-2.7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <h3>本地优先，离线可用</h3>
-          <p>课程、示范音与配图随应用提供；不注册、不上传学习记录。可选的离线识别模型在需要时下载一次，之后断网也能识别与评分。</p>
-          <span class="tagline">无账号 · 本机处理 · 按需下载模型</span>
-        </article>
-      </div>
-    </div>
-  </section>
+    <!-- ─────────────── 第一站：开口 ─────────────── -->
+    <section class="chapter chapter--clay grain" id="practice" aria-labelledby="practice-title">
+      <div class="wrap chapter-grid">
+        <div class="chapter-copy">
+          <p class="kicker reveal"><span class="kicker-no">01</span><span data-i18n="practice.kicker">第一站 · 开口</span></p>
+          <h2 id="practice-title" class="reveal"><span data-i18n="practice.title1">先听一句，</span><br><span class="em-clay" data-i18n="practice.title2">再说给客人听。</span></h2>
+          <p class="chapter-lede reveal" data-i18n="practice.lede">从导游带团时的一句「请跟我走」开始。听示范、看拼音、读对照，再把中文用到真实的服务现场。</p>
 
-  <section class="section section-alt" id="experience">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="kicker">看得见的学习体验</p>
-        <h2>每一屏，都为下一次开口做准备。</h2>
-        <p>v0.10.1 给地理闯关地图添上一册离线文旅图鉴：31 处海岛、海岸、山林、遗产与人文城镇参考分布全马 13 州与 3 个联邦直辖区，概览读重点，放大读更多，点开即见三语简介与出处。地图改用原生单指拖动与双指、滚轮缩放，放大不再被传送或锁到某城；窄屏阿游默认退到站点详情框，可自由拖回地图或框内。闯关站点、解锁星级与旧存档保持原规则。</p>
-      </div>
-      <div class="gallery">
-        <figure class="shot">
-          <img src="product-tour.png" alt="旅语桌面端新手导览：金色高亮圈出今日一句，箭头指向下方带步骤进度的说明卡" loading="lazy" width="1280" height="800">
-          <figcaption><b>新手导览：高亮、箭头和卡片，带你走完 11 站</b><span>从今日一句到阿游，自动切换首页、课程、闯关、进度、我的、设置与关于</span></figcaption>
-        </figure>
-        <figure class="shot">
-          <img src="product-avatar.png" alt="旅语我的页面更换头像面板：选中的本机照片、八个内置预设、换一张照片与移除自定义头像" loading="lazy" width="1280" height="800">
-          <figcaption><b>我的头像：八个预设，或你自己的照片</b><span>居中裁成 256px 圆形 JPEG · 只保存本机、不上传 · 编辑徽标完整显示</span></figcaption>
-        </figure>
-        <figure class="shot">
-          <img src="product-courses.png" alt="旅语课程页：四条学习路线、推荐情景课与真实场景配图" loading="lazy" width="1280" height="800">
-          <figcaption><b>课程：按岗位与场景找到今天要练的内容</b><span>支持搜索、主题 / 等级 / 适用标签筛选</span></figcaption>
-        </figure>
-        <figure class="shot">
-          <img src="product-dialogue.png" alt="旅语情景对话页：实景照片头图、角色头像、可替换答句与拼音译文" loading="lazy" width="1280" height="800">
-          <figcaption><b>情景对话：在具体现场里学会回应</b><span>听示范 · 切换答法 · 看拼音与对照译文</span></figcaption>
-        </figure>
-        <figure class="shot">
-          <img src="product-profile.png" alt="旅语我的页个人快捷工具条：外观与主题、语言、学习目标、更新状态四枚主题色小邮票，与设置齿轮并排，手机自动精简" loading="lazy" width="1280" height="800">
-          <figcaption><b>我的：个人快捷工具条</b><span>外观 · 语言 · 学习目标 · 更新状态 · 设置齿轮 · 手机自动精简</span></figcaption>
-        </figure>
-        <figure class="shot">
-          <img src="product-themes.png" alt="旅语芒果汽水主题首页：三色渐变的今日一句卡、芒果黄/珊瑚粉/薄荷青三张主线卡和多色侧栏图标" loading="lazy" width="1280" height="800">
-          <figcaption><b>南洋汽水：四款主题，每一屏都多种颜色</b><span>三色渐变 · 三张主线卡与五个导航图标各用不同汽水色 · 亮暗各一套</span></figcaption>
-        </figure>
-      </div>
-      <div class="quote">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 10.5h5V17H6v-6.5Zm8 0h5V17h-5v-6.5ZM8.5 7.5c0-2 1.2-3.4 3-4M16.5 7.5c0-2 1.2-3.4 3-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <p><strong>先听懂，再模仿，最后自己说。</strong> 示范音可暂停、可继续；录音回放与参考分都在本机完成。评分只作为练习参考，不替代老师或官方考试。</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="download">
-    <div class="wrap">
-      <div class="section-head center">
-        <p class="kicker">选择你的设备</p>
-        <h2>一次下载，随时把中文练起来。</h2>
-        <p>Windows 与 Android 可安装使用；也可以直接在浏览器打开，或下载离线 Web 包自行托管。</p>
-        <div class="release-line"><span class="release-chip"><span class="dot"></span><span id="release-version" aria-live="polite">正在获取最新版本…</span></span></div>
-      </div>
-
-      <div class="platforms" id="platforms">
-        <article class="platform-card" data-platform="windows">
-          <span class="rec-badge">推荐下载</span>
-          <div class="platform-top">
-            <span class="platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 5.8 11 4.7v6.8H3.5V5.8Zm8.6-1.3L20.5 3.3v8.2h-8.4V4.5ZM3.5 12.7H11v6.8l-7.5-1.1v-5.7Zm8.6 0h8.4v8.1l-8.4-1.2v-6.9Z"/></svg></span>
-            <div><h3>Windows 10 / 11</h3><p class="platform-sub">64 位桌面版 · 推荐安装版</p></div>
+          <div class="phrase-card reveal" id="phrase-card">
+            <div class="phrase-top">
+              <span class="phrase-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-speech"/></svg><span data-i18n="phrase.badge">岗位短句 · 导游 / 领队</span></span>
+              <span class="phrase-tag">A1 · <span data-i18n="phrase.tag">今日开口</span></span>
+            </div>
+            <div class="phrase-main">
+              <div class="phrase-words">
+                <p class="phrase-zh" lang="zh-Hans">请跟我走。</p>
+                <p class="phrase-pinyin">qǐng gēn wǒ zǒu.</p>
+              </div>
+              <button type="button" class="audio-btn" id="audio-btn" aria-pressed="false" aria-label="播放示范音：请跟我走。">
+                <span class="audio-btn-icon" aria-hidden="true">
+                  <svg class="icon-play" viewBox="0 0 24 24"><use href="#i-volume"/></svg>
+                  <svg class="icon-pause" viewBox="0 0 24 24"><use href="#i-pause"/></svg>
+                </span>
+                <span class="audio-btn-text" data-i18n="audio.play">听示范</span>
+              </button>
+            </div>
+            <div class="waveform" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <div class="phrase-refs">
+              <p><span>EN</span>Please follow me.</p>
+              <p><span>BM</span>Sila ikut saya.</p>
+            </div>
+            <p class="audio-status" id="audio-status" role="status" aria-live="polite" data-i18n="audio.idle">点一下，听听随包示范音。</p>
           </div>
-          <p class="platform-desc">安装到当前用户目录，自动创建开始菜单快捷方式，桌面快捷方式可选。安装后可从应用内检查后续更新。</p>
-          <div class="file-row"><code data-file="windows">lvyu-windows-setup</code><span class="size" data-size="windows">—</span></div>
-          <div class="platform-actions">
-            <a class="btn btn-primary btn-block" data-download="windows" href="https://github.com/Tsi-K/lvyu/releases/latest" rel="noopener">下载 Windows 安装版</a>
-            <a class="text-link" data-download="windowsZip" href="https://github.com/Tsi-K/lvyu/releases/latest" rel="noopener">免安装版（<span data-file="windowsZip">lvyu-windows.zip</span>）</a>
-          </div>
-          <p class="platform-foot">若 SmartScreen 提示未知发布者：点「更多信息 → 仍要运行」。请确认文件来自本项目的 GitHub Release。</p>
-          <p class="platform-foot">旧版 Windows 数据迁移：首次运行 v0.9.9 会把 %APPDATA%\Luyu\Luyu 的账号与学习记录自动并入新版数据目录，并先备份已有偏好；不再分发旧 luyu.exe，可手动移除。</p>
-        </article>
 
-        <article class="platform-card" data-platform="android">
-          <span class="rec-badge">推荐下载</span>
-          <div class="platform-top">
-            <span class="platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 9.5h10v7.8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9.5Zm-2.7-.8 1.5-2.6M19.7 8.7l-1.5-2.6M9.5 5.7l-1-1.8M14.5 5.7l1-1.8M4.4 11.5v3.8M19.6 11.5v3.8M9.5 11.4v.1M14.5 11.4v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <div><h3>Android</h3><p class="platform-sub">arm64 手机与平板 · APK</p></div>
-          </div>
-          <p class="platform-desc">下载 APK 后在手机上打开，按提示允许安装来自未知来源的应用。没有 Android 设备？网页版也能直接开始。</p>
-          <p class="platform-foot">Android 新安装身份：applicationId 现为 my.lvyu.lvyu（与品牌和签名一致）。旧 my.luyu.luyu 应用的私有数据无法自动迁入；如旧版有需要保留的学习记录，请先不要卸载旧应用。</p>
-          <div class="file-row"><code data-file="android">lvyu-android</code><span class="size" data-size="android">—</span></div>
-          <div class="platform-actions">
-            <a class="btn btn-primary btn-block" data-download="android" href="https://github.com/Tsi-K/lvyu/releases/latest" rel="noopener">下载 Android APK</a>
-            <a class="text-link" href="https://tsi-k.github.io/lvyu/" rel="noopener">先在网页版试用 →</a>
-          </div>
-          <p class="platform-foot">部分品牌的系统会要求先允许当前浏览器或文件管理器安装未知应用，返回后再继续安装即可。</p>
-        </article>
+          <ul class="check-list reveal">
+            <li><span class="check-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span><span data-i18n="practice.bullet1">内置 1,239 条示范音，可暂停、继续与逐句回放。</span></li>
+            <li><span class="check-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span><span data-i18n="practice.bullet2">跟读、口语与讲解可录音回放，按内容覆盖与流利节奏给出本机参考分。</span></li>
+            <li><span class="check-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span><span data-i18n="practice.bullet3">录音与识别在本机处理，不上传。</span></li>
+          </ul>
+        </div>
 
-        <article class="platform-card" data-platform="web">
-          <span class="rec-badge">推荐下载</span>
-          <div class="platform-top">
-            <span class="platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.3" stroke="currentColor" stroke-width="1.7"/><path d="M4 12h16M12 3.7c2.2 2.3 3.3 5.1 3.3 8.3s-1.1 6-3.3 8.3c-2.2-2.3-3.3-5.1-3.3-8.3s1.1-6 3.3-8.3Z" stroke="currentColor" stroke-width="1.7"/></svg></span>
-            <div><h3>网页版</h3><p class="platform-sub">打开即用 · 无需安装</p></div>
+        <div class="chapter-visual tilt-stage">
+          <span class="chapter-ghost" aria-hidden="true">01</span>
+          <span class="stage-blob stage-blob--clay" aria-hidden="true"></span>
+          <div class="stage-frame stage-frame--main stage-frame--home">
+            <div class="frame-bar">
+              <span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="frame-url"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"/></svg><span data-i18n="stage.home.bar">旅语 · 今日开口一句</span></span>
+              <span class="frame-pill" data-i18n="stage.real">界面实拍</span>
+            </div>
+            <div class="frame-screen">
+              <img src="download-assets/images/product-home.png" width="1280" height="800" alt="旅语首页实拍：左侧导航、今日开口一句“请跟我走”，以及课程、闯关、进度三条主线" data-i18n-alt="alt.home">
+            </div>
           </div>
-          <p class="platform-desc">在桌面或手机浏览器直接学习，建议使用较新的 Chrome 或 Edge。也可下载离线包，部署到自己的静态服务器。</p>
-          <div class="file-row"><code data-file="web">lvyu-web</code><span class="size" data-size="web">—</span></div>
-          <div class="platform-actions">
-            <a class="btn btn-primary btn-block" href="https://tsi-k.github.io/lvyu/" rel="noopener">打开网页版</a>
-            <a class="text-link" data-download="web" href="https://github.com/Tsi-K/lvyu/releases/latest" rel="noopener">下载离线 Web 包（<span data-file="web">lvyu-web.zip</span>）</a>
+          <div class="stage-aside stage-aside--clay">
+            <span class="aside-no">句</span>
+            <span><b data-i18n="stage.home.asideTitle">示范音随包</b><small data-i18n="stage.home.asideSub">离线也能听，开口才有底</small></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-volume"/></svg>
           </div>
-          <p class="platform-foot">iPhone / iPad 请使用网页版。浏览器需要 HTTPS 或 localhost 才能使用麦克风录音。</p>
-        </article>
+          <p class="stage-caption"><span class="caption-dot" aria-hidden="true"></span><span data-i18n="stage.home.caption">打开首页，第一眼就是「今日开口一句」。</span></p>
+        </div>
       </div>
+    </section>
 
-      <div class="download-foot">
-        <span id="release-meta">版本信息与安装包大小来自 GitHub 最新 Release。</span>
-        <span><a href="https://github.com/Tsi-K/lvyu/releases" id="release-link" rel="noopener">查看全部版本与发布说明 →</a></span>
-      </div>
-      <noscript><div class="noscript">当前未启用脚本：按钮会带你前往 GitHub 最新 Release 页面，手动选择对应的安装包即可。</div></noscript>
-    </div>
-  </section>
+    <!-- ─────────────── 第二站：路线 ─────────────── -->
+    <section class="chapter chapter--gold grain" id="course" aria-labelledby="course-title">
+      <div class="wrap chapter-grid">
+        <div class="chapter-copy">
+          <p class="kicker reveal"><span class="kicker-no">02</span><span data-i18n="course.kicker">第二站 · 路线</span></p>
+          <h2 id="course-title" class="reveal"><span data-i18n="course.title1">一条路线，</span><br><span class="em-jade" data-i18n="course.title2">从问候练到带团。</span></h2>
+          <p class="chapter-lede reveal" data-i18n="course.lede">学一句、讲一段、进场景、开口练。四个板块各有完整页面，跟着自己的节奏，一步步来。</p>
 
-  <section class="section section-alt" id="faq">
-    <div class="wrap faq-layout">
-      <div class="faq-intro">
-        <p class="kicker">常见问题</p>
-        <h2>下载之前，你可能想知道。</h2>
-        <p>还有没解决的问题？可以到 <a href="https://github.com/Tsi-K/lvyu/issues" rel="noopener">GitHub Issues</a> 留言，附上设备、系统版本和遇到的问题。</p>
-      </div>
-      <div class="faq-list">
-        <details open>
-          <summary>旅语适合谁？</summary>
-          <p>面向在马来西亚从事文旅服务的一线人员与准备入行的学习者：导游 / 领队、酒店前台、客房服务、民宿主人、景点讲解、餐饮服务和免税零售。中文从零基础拼音启蒙到 A1–B1 场景任务都有覆盖。</p>
-        </details>
-        <details>
-          <summary>需要注册账号或联网吗？</summary>
-          <p>不需要注册。学习档案、进度和设置只保存在当前设备；课程、示范音与图片随应用提供，安装后可以离线学习。只有下载可选的离线识别模型、阿游端侧模型或检查更新时才需要联网。</p>
-        </details>
-        <details>
-          <summary>为什么有些模型要单独下载？</summary>
-          <p>安装包里没有内置识别或对话模型的权重，只带运行这些模型所需的本地运行时。示范音是预先生成的音频，不需要语音生成模型；口语参考分所需的离线识别模型会在你主动点击下载后保存到本机，下载一次后可离线使用。</p>
-        </details>
-        <details>
-          <summary>Windows 提示「未知发布者」怎么办？</summary>
-          <p>当前安装包尚未购买商业代码签名证书，SmartScreen 可能提示未知发布者。请确认文件来自本项目的 GitHub Release，再选择「更多信息 → 仍要运行」。如果你不希望跳过该提示，可以改用网页版。</p>
-        </details>
-        <details>
-          <summary>网页版和下载版的区别？</summary>
-          <p>学习内容与主要功能一致。桌面与 Android 安装版支持离线内容与后续的应用内检查更新；网页版打开即用，录音与识别在浏览器本机完成，刷新页面后已下载到内存的识别模型需要重新载入。</p>
-        </details>
-        <details>
-          <summary>发音与参考分准确吗？</summary>
-          <p>内置示范音为合成演示音，适合演示与练习；跟读、口语与讲解参考分依据端侧识别文字进行内容与节奏提示，不能替代老师反馈或官方考试，也尚未做大规模真人多口音评测。</p>
-        </details>
-      </div>
-    </div>
-  </section>
-</main>
+          <ol class="route-list reveal">
+            <li class="route-step route-step--clay">
+              <span class="route-no">01</span>
+              <div class="route-body">
+                <div class="route-head"><h3 data-i18n="route.expr.title">常用表达</h3><span class="route-count" data-i18n="route.expr.count">264 句</span></div>
+                <p data-i18n="route.expr.desc">从问候、服务用语到岗位现场，先学马上用得到的高频短句。</p>
+              </div>
+            </li>
+            <li class="route-step route-step--gold">
+              <span class="route-no">02</span>
+              <div class="route-body">
+                <div class="route-head"><h3 data-i18n="route.guide.title">导览讲解</h3><span class="route-count" data-i18n="route.guide.count">48 篇 · 258 句</span></div>
+                <p data-i18n="route.guide.desc">每篇有配图、逐句拼音、英文与马来文对照、示范音和讲解练习。</p>
+              </div>
+            </li>
+            <li class="route-step route-step--jade">
+              <span class="route-no">03</span>
+              <div class="route-body">
+                <div class="route-head"><h3 data-i18n="route.dialog.title">情景对话</h3><span class="route-count" data-i18n="route.dialog.count">24 场景 · 120 回合</span></div>
+                <p data-i18n="route.dialog.desc">从问路到处理现场问题，一问多答可切换，学会接住对方的下一句话。</p>
+              </div>
+            </li>
+            <li class="route-step route-step--kopi">
+              <span class="route-no">04</span>
+              <div class="route-body">
+                <div class="route-head"><h3 data-i18n="route.oral.title">口语训练</h3><span class="route-count" data-i18n="route.oral.count">126 道题</span></div>
+                <p data-i18n="route.oral.desc">随机问答、讲解练习与行程规划，录下自己的回答，再回放听听看。</p>
+              </div>
+            </li>
+          </ol>
+        </div>
 
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="footer-row">
+        <div class="chapter-visual tilt-stage">
+          <span class="chapter-ghost" aria-hidden="true">02</span>
+          <span class="stage-blob stage-blob--gold" aria-hidden="true"></span>
+          <div class="stage-frame stage-frame--main stage-frame--course">
+            <div class="frame-bar">
+              <span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="frame-url"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-route"/></svg><span data-i18n="stage.course.bar">旅语 · 四步学习路线</span></span>
+              <span class="frame-pill" data-i18n="stage.real">界面实拍</span>
+            </div>
+            <div class="frame-screen">
+              <img src="download-assets/images/product-courses.png" width="1280" height="800" alt="旅语课程页实拍：常用表达、导览讲解、情景对话、口语训练四步路线" data-i18n-alt="alt.route">
+            </div>
+          </div>
+          <div class="stage-frame stage-frame--mini stage-frame--dialog">
+            <div class="frame-screen">
+              <img src="download-assets/images/product-dialogue.png" width="1280" height="800" alt="旅语情景对话“问路”界面实拍：拼音、译文与角色对话" data-i18n-alt="alt.dialog">
+            </div>
+            <div class="mini-label"><span data-i18n="stage.course.mini">实战对话 · 问路</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-speech"/></svg></div>
+          </div>
+          <span class="stage-seal stage-seal--gold" aria-hidden="true"><b>四步</b><small>会开口</small></span>
+          <p class="stage-caption"><span class="caption-dot" aria-hidden="true"></span><span data-i18n="stage.course.caption">四步路线与「问路」实战对话：学完，就在场景里用。</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────── 第三站：带路 ─────────────── -->
+    <section class="chapter chapter--night grain" id="journey" aria-labelledby="journey-title">
+      <div class="wrap chapter-grid">
+        <div class="chapter-copy">
+          <p class="kicker kicker--gold reveal"><span class="kicker-no">03</span><span data-i18n="journey.kicker">第三站 · 带路</span></p>
+          <h2 id="journey-title" class="reveal"><span data-i18n="journey.title1">把马来西亚，</span><br><span class="em-gold" data-i18n="journey.title2">走成一张闯关图。</span></h2>
+          <p class="chapter-lede reveal" data-i18n="journey.lede">离线真实州界与六处地理锚点，托住 13 个学习站点。v0.10.1 又添 31 处文旅图鉴，把海岛、山林、遗产与城镇铺进地图。</p>
+
+          <dl class="journey-facts reveal">
+            <div><dt>13</dt><dd><span data-i18n="journey.fact.stations">学习站点</span><small data-i18n="journey.fact.stationsSub">8 个岗位站 + 5 座地点站</small></dd></div>
+            <div><dt>31</dt><dd><span data-i18n="journey.fact.atlas">处文旅图鉴</span><small data-i18n="journey.fact.atlasSub">中 / 英 / 马三语简介与出处</small></dd></div>
+            <div><dt>6</dt><dd><span data-i18n="journey.fact.anchors">处地理锚点</span><small data-i18n="journey.fact.anchorsSub">西马与东马，离线可读</small></dd></div>
+          </dl>
+
+          <ul class="night-notes reveal">
+            <li><span class="night-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-compass"/></svg></span><p data-i18n="journey.note1">单指拖动、双指捏合与滚轮缩放都由你带路；放大不再把地图传送走。</p></li>
+            <li><span class="night-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg></span><p data-i18n="journey.note2">新增的离线文旅图鉴，可以开关图层、翻目录，也可以点开读三语简介与出处。</p></li>
+          </ul>
+          <p class="journey-foot reveal" data-i18n="journey.foot">图鉴是背景知识，不是导航门牌或实时票价。闯关站点、解锁规则、星级与旧存档保持原规则。</p>
+        </div>
+
+        <div class="chapter-visual chapter-visual--night tilt-stage">
+          <span class="chapter-ghost" aria-hidden="true">03</span>
+          <span class="stage-blob stage-blob--night" aria-hidden="true"></span>
+          <div class="stage-frame stage-frame--main stage-frame--map">
+            <div class="frame-bar frame-bar--night">
+              <span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="frame-url"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-map"/></svg><span data-i18n="stage.journey.bar">旅语 · 闯关地图</span></span>
+              <span class="frame-pill frame-pill--gold" data-i18n="stage.journey.version">v0.10.1 实拍</span>
+            </div>
+            <div class="frame-screen">
+              <img src="download-assets/images/map-desktop.png" width="1280" height="800" alt="旅语 v0.10.1 闯关地图实拍：西马文旅概览、文旅图鉴标记与机场接机站点详情" data-i18n-alt="alt.atlas">
+            </div>
+          </div>
+          <div class="phone-frame">
+            <span class="phone-notch" aria-hidden="true"></span>
+            <img src="download-assets/images/map-west-390.png" width="390" height="844" alt="旅语 v0.10.1 手机版闯关地图实拍：西马文旅概览，阿游停入底部站点详情卡" data-i18n-alt="alt.phone">
+          </div>
+          <span class="stage-seal stage-seal--night" aria-hidden="true"><b>31</b><small>处图鉴</small></span>
+          <p class="stage-caption stage-caption--night"><span class="caption-dot" aria-hidden="true"></span><span data-i18n="stage.journey.caption">真实州界、文旅图鉴与站点详情，桌面上和掌心里都看得清。</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────── 夹页：手帖细节 ─────────────── -->
+    <section class="details" id="details" aria-labelledby="details-title">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker"><span class="kicker-no kicker-no--clay">＋</span><span data-i18n="details.kicker">夹页 · 手帖里的小心思</span></p>
+          <h2 id="details-title"><span data-i18n="details.title1">不止会练，</span><span class="em-jade" data-i18n="details.title2">还练得舒服。</span></h2>
+          <p data-i18n="details.lede">不抢戏，却每天都会用到的小设计。</p>
+        </div>
+        <div class="detail-grid">
+          <article class="detail-card detail-card--language reveal">
+            <div class="detail-top">
+              <span class="detail-icon detail-icon--jade"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-speech"/></svg></span>
+              <span class="detail-chips" aria-hidden="true"><i>中文</i><i>EN</i><i>BM</i></span>
+            </div>
+            <h3 data-i18n="details.lang.title">三种界面语言</h3>
+            <p data-i18n="details.lang.body">中文、English、Bahasa Melayu 即时切换；中文例句与目标句保留中文，专门用来练口语。</p>
+            <span class="detail-foot" data-i18n="details.lang.foot">导航 · 按钮 · 提示 · 无障碍标签</span>
+          </article>
+          <article class="detail-card detail-card--ayou reveal">
+            <div class="detail-top">
+              <span class="detail-icon detail-icon--clay"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spark"/></svg></span>
+              <span class="ayou-badge" aria-hidden="true"><i></i>阿游</span>
+            </div>
+            <h3 data-i18n="details.ayou.title">阿游，陪你把话接下去</h3>
+            <p data-i18n="details.ayou.body">考考我、情景陪练、换个说法、给我打气。本地题库与规则兜底无需模型也能用，端侧小模型可选下载。</p>
+            <div class="ayou-actions" aria-hidden="true"><span data-i18n="details.ayou.a1">考考我</span><span data-i18n="details.ayou.a2">情景陪练</span><span data-i18n="details.ayou.a3">换个说法</span><span data-i18n="details.ayou.a4">给我打气</span></div>
+          </article>
+          <article class="detail-card detail-card--local reveal">
+            <div class="detail-top">
+              <span class="detail-icon detail-icon--gold"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg></span>
+              <span class="detail-stamp" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-stamp"/></svg><span data-i18n="details.local.stamp">只留本机</span></span>
+            </div>
+            <h3 data-i18n="details.local.title">本地优先，安静学习</h3>
+            <p data-i18n="details.local.body">没有登录、账号、广告、埋点或云同步。学习档案、进度与设置都保存在当前设备。</p>
+            <span class="detail-foot" data-i18n="details.local.foot">课程、示范音与配图随应用提供</span>
+          </article>
+          <article class="detail-card detail-card--themes reveal">
+            <div class="detail-top">
+              <span class="detail-icon detail-icon--kopi"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-palette"/></svg></span>
+              <span class="swatches" aria-hidden="true"><i style="--sw:#0C6B64"></i><i style="--sw:#D99A2B"></i><i style="--sw:#B8553A"></i><i style="--sw:#C1494B"></i><i style="--sw:#6F4A32"></i><i style="--sw:#E7B75F"></i></span>
+            </div>
+            <h3 data-i18n="details.theme.title">纸感，也可以换口味</h3>
+            <p data-i18n="details.theme.body">默认「南洋手帖 / Jalan-Jalan」经典纸感，另有四款「南洋汽水」主题；明暗各一套，共 8 套。</p>
+            <span class="detail-foot" data-i18n="details.theme.foot">从我的 → 外观即可切换</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────── 下载：三张登机牌 ─────────────── -->
+    <section class="downloads grain" id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <div class="download-head">
+          <div class="reveal">
+            <p class="kicker"><span class="kicker-no kicker-no--clay">✦</span><span data-i18n="download.kicker">最后一站 · 把旅语带走</span></p>
+            <h2 id="download-title"><span data-i18n="download.title1">选一张登机牌，</span><br><span data-i18n="download.title2">把练习带在身上。</span></h2>
+            <p class="download-lede" data-i18n="download.lede">同一套职业口语练习，三个平台都能用。选你手边最方便的那一个。</p>
+          </div>
+          <aside class="release-card reveal" aria-label="版本信息" data-i18n-aria="a11y.releaseCard">
+            <div class="release-top">
+              <span class="release-status"><i aria-hidden="true"></i><span data-i18n="release.badge">最新正式版</span><b data-release-version>v0.10.1</b></span>
+              <span class="release-date"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg><span data-i18n="release.date">发布于 2026.12.24</span></span>
+            </div>
+            <p data-i18n="release.source">文件名与大小核对自 GitHub Release v0.10.1。</p>
+            <a data-release-page href="https://github.com/Tsi-K/lvyu/releases/tag/v0.10.1" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="release.link">查看发布说明与全部附件</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-external"/></svg>
+            </a>
+          </aside>
+        </div>
+
+        <div class="ticket-grid">
+          <article class="ticket ticket--win reveal" data-platform="windows">
+            <div class="ticket-head">
+              <span class="ticket-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-windows"/></svg></span>
+              <div class="ticket-title"><span>01 · WINDOWS</span><h3>Windows</h3></div>
+              <span class="device-chip"><i aria-hidden="true"></i><span data-i18n="device.current">检测到当前设备</span></span>
+            </div>
+            <p class="ticket-sub" data-i18n="platform.win.sub">Windows 10 / 11 · 64 位桌面版</p>
+            <div class="ticket-route" aria-hidden="true">
+              <span>旅语 Lvyu</span><i></i><i></i><i></i><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg><span data-i18n="platform.win.route">你的桌面</span>
+            </div>
+            <div class="ticket-file">
+              <div><small data-i18n="file.label">安装包</small><code data-file="windows">lvyu-windows-setup-0.10.1.exe</code></div>
+              <span class="ticket-size" data-size="windows">63.9 MB</span>
+            </div>
+            <a class="btn btn-ticket" data-download="windows" href="https://github.com/Tsi-K/lvyu/releases/download/v0.10.1/lvyu-windows-setup-0.10.1.exe" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="btn.win">下载 Windows 安装版</span>
+              <span class="btn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg></span>
+            </a>
+            <a class="ticket-alt" data-download="windowsZip" href="https://github.com/Tsi-K/lvyu/releases/download/v0.10.1/lvyu-windows-0.10.1.zip" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="alt.win">免安装 ZIP · 81.5 MB</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-external"/></svg>
+            </a>
+            <p class="ticket-note" data-i18n="platform.win.note">安装版默认装在当前用户目录，并创建开始菜单快捷方式。免安装包请完整解压后再运行。</p>
+          </article>
+
+          <article class="ticket ticket--android reveal" data-platform="android">
+            <div class="ticket-head">
+              <span class="ticket-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-android"/></svg></span>
+              <div class="ticket-title"><span>02 · ANDROID</span><h3>Android</h3></div>
+              <span class="device-chip"><i aria-hidden="true"></i><span data-i18n="device.current">检测到当前设备</span></span>
+            </div>
+            <p class="ticket-sub" data-i18n="platform.android.sub">APK 安装包 · 随身带着练</p>
+            <div class="ticket-route" aria-hidden="true">
+              <span>旅语 Lvyu</span><i></i><i></i><i></i><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg><span data-i18n="platform.android.route">你的手机</span>
+            </div>
+            <div class="ticket-file">
+              <div><small data-i18n="file.label">安装包</small><code data-file="android">lvyu-android-0.10.1.apk</code></div>
+              <span class="ticket-size" data-size="android">260.9 MB</span>
+            </div>
+            <a class="btn btn-ticket" data-download="android" href="https://github.com/Tsi-K/lvyu/releases/download/v0.10.1/lvyu-android-0.10.1.apk" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="btn.android">下载 Android APK</span>
+              <span class="btn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg></span>
+            </a>
+            <a class="ticket-alt" data-release-page href="https://github.com/Tsi-K/lvyu/releases/tag/v0.10.1" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="alt.android">核对版本与发布说明</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-external"/></svg>
+            </a>
+            <p class="ticket-note" data-i18n="platform.android.note">首次安装需允许安装来自未知来源的应用。安装身份为 my.lvyu.lvyu。</p>
+          </article>
+
+          <article class="ticket ticket--web reveal" data-platform="web">
+            <div class="ticket-head">
+              <span class="ticket-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-globe"/></svg></span>
+              <div class="ticket-title"><span>03 · WEB</span><h3>Web</h3></div>
+              <span class="device-chip"><i aria-hidden="true"></i><span data-i18n="device.current">检测到当前设备</span></span>
+            </div>
+            <p class="ticket-sub" data-i18n="platform.web.sub">浏览器直接体验 · 无需安装</p>
+            <div class="ticket-route" aria-hidden="true">
+              <span>旅语 Lvyu</span><i></i><i></i><i></i><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg><span data-i18n="platform.web.route">你的浏览器</span>
+            </div>
+            <div class="ticket-file">
+              <div><small data-i18n="file.offline">离线包</small><code data-file="web">lvyu-web-0.10.1.zip</code></div>
+              <span class="ticket-size" data-size="web">70.4 MB</span>
+            </div>
+            <a class="btn btn-ticket" href="https://tsi-k.github.io/lvyu/" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="btn.web">在线打开旅语</span>
+              <span class="btn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-ur"/></svg></span>
+            </a>
+            <a class="ticket-alt" data-download="webZip" href="https://github.com/Tsi-K/lvyu/releases/download/v0.10.1/lvyu-web-0.10.1.zip" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="alt.web">下载离线 Web 包 · 70.4 MB</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>
+            </a>
+            <p class="ticket-note" data-i18n="platform.web.note">建议使用较新的 Chrome 或 Edge。录音需要 HTTPS 或 localhost；离线包解压后通过 HTTP 打开。</p>
+          </article>
+        </div>
+
+        <div class="fineprint reveal">
+          <span class="fineprint-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg></span>
+          <p><b data-i18n="fineprint.title">下载前的小提示</b><span data-i18n="fineprint.body">当前 Windows 安装包未做商业代码签名；首次运行若遇 SmartScreen 提示，请先确认文件来自 Tsi-K/lvyu 的 GitHub Release，再按系统提示决定是否继续。</span></p>
+          <a data-release-page href="https://github.com/Tsi-K/lvyu/releases/tag/v0.10.1" target="_blank" rel="noopener noreferrer"><span data-i18n="fineprint.link">核对发布页</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-external"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────── 收尾：风景在等你开口 ─────────────── -->
+    <section class="closing grain" id="closing" aria-labelledby="closing-title">
+      <div class="closing-sun" aria-hidden="true"></div>
+      <div class="closing-rings" aria-hidden="true"></div>
+      <div class="closing-tile" aria-hidden="true"></div>
+      <svg class="closing-road" viewBox="0 0 1440 760" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-30 596C172 470 314 658 494 560S782 368 1006 432 1244 612 1470 430"/>
+        <path d="M-30 684C190 592 334 724 548 626S842 506 1050 552 1296 688 1470 586"/>
+      </svg>
+      <div class="wrap closing-grid">
+        <div class="closing-copy">
+          <p class="kicker kicker--gold reveal"><span class="kicker-no">✦</span><span data-i18n="closing.kicker">下一站 · 你的工作现场</span></p>
+          <h2 id="closing-title" class="reveal"><span data-i18n="closing.title1">风景在等你，</span><br><span class="em-gold" data-i18n="closing.title2">开口。</span></h2>
+          <p class="closing-lede reveal" data-i18n="closing.lede">从一句「请跟我走」开始。把中文说顺，也把每一次服务，做得更从容。</p>
+          <div class="closing-actions reveal">
+            <a class="btn btn-gold btn-lg" id="smart-download" href="https://github.com/Tsi-K/lvyu/releases/download/v0.10.1/lvyu-windows-setup-0.10.1.exe" target="_blank" rel="noopener noreferrer" data-smart-download>
+              <span data-smart-label><span data-i18n="closing.cta">下载旅语 v0.10.1</span></span>
+              <span class="btn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg></span>
+            </a>
+            <a class="btn btn-night-outline btn-lg" href="https://tsi-k.github.io/lvyu/" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="closing.try">先在线试用</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-external"/></svg>
+            </a>
+          </div>
+          <p class="closing-meta reveal" data-i18n="closing.meta">Android · Windows · Web　无需注册账号，学习记录留在本机。</p>
+        </div>
+
+        <div class="postcard-wrap reveal" aria-hidden="true">
+          <div class="postcard-back"></div>
+          <div class="postcard">
+            <div class="postcard-head">
+              <span>POSTKAD <i>·</i> 明信片</span>
+              <span class="postcard-no">№ <span data-release-number>0.10.1</span></span>
+            </div>
+            <div class="postcard-body">
+              <div class="postcard-copy">
+                <span class="postcard-small">JALAN-JALAN · 南洋手帖</span>
+                <p class="postcard-zh" lang="zh-Hans">请跟我走。</p>
+                <p class="postcard-pinyin">qǐng gēn wǒ zǒu.</p>
+                <p class="postcard-tr">Please follow me. <i>·</i> Sila ikut saya.</p>
+              </div>
+              <div class="postcard-stamp">
+                <span class="stamp-inner">
+                  <img src="download-assets/brand/lvyu-mark.svg" width="56" height="56" alt="">
+                  <b>旅语</b>
+                  <small>LVYU</small>
+                </span>
+              </div>
+            </div>
+            <div class="postcard-lines" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="postcard-foot">
+              <span>开口，就是风景。</span>
+              <span class="postcard-sun"><svg viewBox="0 0 24 24"><use href="#i-sun"/></svg></span>
+            </div>
+            <svg class="postcard-mark" viewBox="0 0 130 130">
+              <circle cx="65" cy="65" r="55" fill="none" stroke="currentColor" stroke-width="3"/>
+              <circle cx="65" cy="65" r="45" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 5"/>
+              <path d="M32 75c10-8 16-8 24-1s14 7 23 0 13-7 19-2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              <text x="65" y="38" text-anchor="middle">旅语 · LVYU</text>
+              <text id="postcard-svg-version" x="65" y="54" text-anchor="middle">V0.10.1</text>
+              <text x="65" y="98" text-anchor="middle">JALAN-JALAN</text>
+              <text x="65" y="112" text-anchor="middle">2026 · 南洋</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
       <div class="footer-brand">
-        <a class="brand" href="#top" aria-label="回到顶部">
-          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 21c4.2-1.1 6.4-4.1 8-8.3 2.4 2.5 4.9 2.6 7.3 1.5 1.8-.8 3.8-.3 5.7 1.9" stroke="#F6EFE3" stroke-width="2.3" stroke-linecap="round"/><circle cx="22" cy="8.5" r="2.8" fill="#E0A458"/></svg></span>
-          <span class="brand-name"><strong>旅语 Lvyu</strong><small>职业中文 · 马来西亚文旅现场</small></span>
+        <a class="brand-pill brand-pill--footer" href="#top" aria-label="旅语 Lvyu · 回到顶部" data-i18n-aria="a11y.brandHome">
+          <img class="brand-logo" src="download-assets/brand/lvyu-mark.svg" width="40" height="40" alt="">
+          <span class="brand-type"><strong>旅语 <span>Lvyu</span></strong><small data-i18n="footer.tagline">开口，就是风景。</small></span>
         </a>
-        <p>把中文，用在真实的服务现场。</p>
+        <p data-i18n="footer.desc">面向马来西亚文旅一线从业者的职业中文学习应用。项目来自华中科技大学《中文教材与教学资源》课程项目。</p>
       </div>
-      <nav class="footer-links" aria-label="页脚链接">
-        <a href="#features">功能介绍</a>
-        <a href="#download">下载安装</a>
-        <a href="https://tsi-k.github.io/lvyu/" rel="noopener">在线版</a>
-        <a href="https://github.com/Tsi-K/lvyu" rel="noopener">开源仓库</a>
-        <a href="https://github.com/Tsi-K/lvyu/releases" rel="noopener">全部版本</a>
-        <a href="https://github.com/Tsi-K/lvyu/blob/main/LICENSE" rel="noopener">MIT License</a>
+      <nav class="footer-links" aria-label="页脚链接" data-i18n-aria="a11y.footerNav">
+        <a href="https://github.com/Tsi-K/lvyu" target="_blank" rel="noopener noreferrer"><span>GitHub</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-external"/></svg></a>
+        <a href="https://github.com/Tsi-K/lvyu/releases" target="_blank" rel="noopener noreferrer"><span data-i18n="footer.releases">全部版本</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-external"/></svg></a>
+        <a href="https://github.com/Tsi-K/lvyu/blob/main/LICENSE" target="_blank" rel="noopener noreferrer"><span>MIT License</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-external"/></svg></a>
+        <a href="#top"><span data-i18n="footer.top">回到顶部</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a>
       </nav>
     </div>
-    <p class="footer-credit"><strong>旅语 Lvyu</strong> · 华中科技大学《中文教材与教学资源》课程项目</p>
-  </div>
-</footer>
+    <div class="wrap footer-note">
+      <p><span class="footer-live-dot" aria-hidden="true"></span><span data-i18n="footer.note">官方下载 · 版本、更新时间、附件名称与大小以 GitHub Release 为准。</span></p>
+      <p>© 2026 Lvyu · 旅语</p>
+    </div>
+  </footer>
 
-<script src="download.i18n.js"></script>
-<script src="download.js"></script>
+  <!-- 底部「旅程小签」：与 GT 的 dock 呼应，换成手帖式图标停靠 -->
+  <nav class="journey-dock" aria-label="页内旅程导航" data-i18n-aria="a11y.dock">
+    <a class="dock-home" href="#top" data-stop="home" aria-label="回到首屏" data-i18n-aria="a11y.dockHome">
+      <img src="download-assets/brand/lvyu-mark.svg" width="30" height="30" alt="">
+    </a>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <div class="dock-stops">
+      <a class="dock-stop" href="#practice" data-stop="practice">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-speech"/></svg>
+        <span data-i18n="dock.practice">开口</span>
+      </a>
+      <a class="dock-stop" href="#course" data-stop="course">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-route"/></svg>
+        <span data-i18n="dock.course">路线</span>
+      </a>
+      <a class="dock-stop" href="#journey" data-stop="journey">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-map"/></svg>
+        <span data-i18n="dock.journey">图鉴</span>
+      </a>
+      <a class="dock-stop" href="#download" data-stop="download">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>
+        <span data-i18n="dock.download">下载</span>
+      </a>
+    </div>
+    <a class="dock-get" href="#download" aria-label="领取旅语 v0.10.1" data-i18n-aria="a11y.dockGet">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
+    </a>
+  </nav>
+
+  <dialog class="shot-dialog" id="shot-dialog" aria-labelledby="shot-title" aria-describedby="shot-desc">
+    <div class="dialog-shell">
+      <header class="dialog-head">
+        <div>
+          <span class="dialog-kicker" data-i18n="modal.kicker">真实界面实拍</span>
+          <h2 id="shot-title">今日开口一句</h2>
+          <p id="shot-desc"></p>
+        </div>
+        <button type="button" class="dialog-close" id="dialog-close" aria-label="关闭大图预览" data-i18n-aria="a11y.dialogClose">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </header>
+      <div class="dialog-shot"><img id="shot-image" src="download-assets/images/product-home.png" width="1280" height="800" alt=""></div>
+      <footer class="dialog-foot">
+        <span class="dialog-tip"><kbd>Esc</kbd> <span data-i18n="modal.esc">关闭预览</span></span>
+        <a href="#download" id="dialog-download"><span data-i18n="modal.cta">去看看怎么下载</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </footer>
+    </div>
+  </dialog>
+
+  <audio id="demo-audio" preload="metadata" src="download-assets/audio/exp_role_guide_01.mp3"></audio>
+  <noscript><p class="noscript-note">页面内容与下载链接无需 JavaScript 也可阅读和点击；三语切换、示范音播放与界面大图预览需要启用 JavaScript。</p></noscript>
 </body>
 </html>

@@ -1,5 +1,12 @@
 # 更新日志
 
+## 官网 — 南洋手帖下载页正式上线（2026-12-25）
+
+- **设计迁移**：将获认可的 `design/download-preview/index.html` 完整迁入正式 `web/download.html` / `web/download.css` / `web/download.i18n.js` / `web/download.js`。保留首屏大宋体、四扇真实界面窗、全屏换色章节、真实示范音、四步路线、闯关地图、三态阿游纸签、三张下载登机牌与明信片收尾；只撤掉“独立预览／未替换”标签和 `noindex`，换成官方的发布渠道、动态版本与文件说明。
+- **官网资产**：新增 `web/download-assets/` 隔离命名空间（字体、品牌 SVG、真实截图与 `exp_role_guide_01.mp3`），避免与 Flutter 构建生成的 `assets/` 冲突；旧的平铺产品截图保留兼容，不再由下载页直接引用。
+- **真实版本联动**：`download.js` 默认由已核验的 v0.10.1 快照提供无 JS／断网也可点的文件、大小与日期，再请求 GitHub 最新正式 Release。成功时同步主体按钮、收尾 CTA 的当前设备 WASM/安装包链接，四附件文件名与大小、三语标题/日期/模板令牌、窗口与明信片版本章；API 不可用时保留已知快照并标“已知正式版”。Web 设备打开线上应用，Windows/Android 设备直达对应最新附件。
+- **回归**：更新 `test/core/release_site_content_test.dart`，断言获认可设计的结构、项目来源、三语官方文案、已撤掉的预览标签、资源新路径及动态数据钩子。应用二进制与本版发布说明不变。
+
 ## v0.10.1 — 文旅图鉴、自由手势与不占地图的阿游（2026-12-24）
 
 - **离线文旅图鉴**：新增 `lib/features/handover/culture_atlas.dart`、`culture_atlas_widgets.dart` 与随包的 `assets/maps/malaysia-culture-atlas.json`（与 `design/maps/` 原字节一致）。31 处马来西亚旅行、海岛、海岸、遗产、山林与城镇参考覆盖 13 州和 3 联邦直辖区；核对 Tourism Malaysia、Tourism Perak、UNESCO 与公开地理数据来源，保留中文、英文、马来文名称/短名/摘要与参考坐标。资料核对到 2026-12-24，说明点位不是导航入口，不含实时票价、开放时间或交通班次。

@@ -18,3 +18,15 @@
 - 地图手势回归使用 `PointerDeviceKind.touch` 原始单指事件：从地图中部向左拖动58逻辑像素后，雪隆锚点中心随手左移超过45像素；连续点 `＋` 放大到3.8以上不会把相机搬去选中站 KLIA 或任何城市；缩回后 KL 锚点坐标与放大前一致。高倍下再以触摸单指右上拖动到 KL 一带，细节层显示 KL 的站徽章而非机场站；继续向上移到 KLIA 最近处，详情层自然切回选中的机场站。
 - 阿游布局由 `desk_journey_map_test.dart` 断言默认落在底部详情卡矩形内且可先拖到地图上方、再拖回详情卡内。`ayou_global_assistant_test.dart` 仍验证390×844与1280×800紧凑面板边界、头像38、欢迎角色92、发送键与快捷练法≥44；`shift_flow_test.dart` 验证站表/筛选与地图状态不因新图层改变。
 - 静态分析无问题；设计 tokens、456项 Fizz 对比度与既有 `design/maps/tools/validate_journey_map.py` 通过；内容校验0错误、2条沿用基础包的货币口径提醒。完整说明见 [v0.10.1 发布说明](../release-notes-v0.10.1.md)。
+
+## 官方下载页 · 南洋手帖 / Jalan-Jalan（2026-12-25）
+
+以下 **3 张** 为获认可的下载页设计迁入正式站后的真实 Chrome 159 实拍。页面由本地正式 `web/` 源文件提供：原生 HTML/CSS/JS、真实随包示范音，并调用 GitHub API 获取最新 Release；截图不代替浏览器回归。
+
+| 实拍 | 视口 | 官方状态与保留的设计 |
+| --- | --- | --- |
+| [`download-nanyang-hero-1440.png`](download-nanyang-hero-1440.png) | 1440×900 桌面 | 官方下载胶囊显示 live `v0.10.1`；保留大宋体双行标题、四扇真实应用界面窗、纸签「请跟我走。」声波、花砖黄铜章、奶白磨砂 dock、三语切换。 |
+| [`download-nanyang-tickets-1440.png`](download-nanyang-tickets-1440.png) | 1440×900 桌面，滚动至下载章 | 最新正式版 v0.10.1 · 发布于 2026.12.24；Windows 63.9 MB / Android 260.9 MB / Web 离线包 70.4 MB 与真实文件名来自 GitHub API；当前 Windows 设备标识、Windows ZIP 81.5 MB 与展开的导出/在线入口一致。 |
+| [`download-nanyang-mobile-390.png`](download-nanyang-mobile-390.png) | 390×844 手机 @2x（成图 780×1688） | 无独立预览标签；顶栏为旅语方印、中文／EN／BM、下载按钮；眉题内「正式版」小签，主标题、核心说明、主次 CTA、四扇窗与底部 dock 完整保留，无横向溢出。 |
+
+浏览器回归（真实鼠标／触摸、三语、API 阻挡、UA 识别）**38 / 38 通过，0 未处理控制台异常／失败本地资源**：动态 Release 成功 → Latest；Windows/Android/其他设备（→ Web 在线）主 CTA 与收尾按设备指向正确；API 被阻断 → 保留已核验 v0.10.1 资产并改标「已知正式版」；真实音频可播、状态进度与结束复位；窗口大图打开／Esc 关闭并还焦点；中文、English、Bahasa Melayu 全部可见/aria/替代文本无缺键且模板令牌全部替换；滚动章节 dock 高亮与触屏播报均实测。服务端文件列表、`test/core/release_site_content_test.dart` 6/6、正式 Web 构建与 CI 会另外核对。
