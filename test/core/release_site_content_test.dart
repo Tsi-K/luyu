@@ -203,6 +203,24 @@ void main() {
       expect(i18n, isNot(contains(retired)), reason: retired);
     }
 
+    // 无 JS／API 受阻时显示的是已发布的 v0.10.2 真实快照，不是旧版或虚构版本。
+    expect(downloadJs, contains('version: "0.10.2"'));
+    expect(downloadJs, contains('versionLabel: "v0.10.2"'));
+    expect(downloadJs, contains('dateDisplay: "2026.12.25"'));
+    for (final String snapshotFact in <String>[
+      'lvyu-windows-setup-0.10.2.exe", size: 63938868',
+      'lvyu-windows-0.10.2.zip", size: 81509760',
+      'lvyu-android-0.10.2.apk", size: 260856819',
+      'lvyu-web-0.10.2.zip", size: 78611949',
+    ]) {
+      expect(downloadJs, contains(snapshotFact), reason: snapshotFact);
+    }
+    expect(html, contains('官方下载 · v0.10.2'));
+    expect(html, contains('发布于 2026.12.25'));
+    expect(html, contains('data-size="web">78.6 MB'));
+    expect(html, contains('lvyu-web-0.10.2.zip'));
+    expect(html, contains('releases/tag/v0.10.2'));
+
     final String css = File('web/download.css').readAsStringSync();
     expect(css, contains('download-assets/fonts/NotoSerifSC-SemiBold.ttf'));
     expect(css, contains('download-assets/brand/kisi-tile-ivory.svg'));
