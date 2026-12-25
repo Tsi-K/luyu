@@ -50,7 +50,7 @@ Future<UpdateAvailabilityController> _pumpProfile(
     'lvyu.account.v1': _accountJson(name),
     'lvyu.onboarded.v1': true,
     'lvyu.guide.home.v1.seen': true,
-    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.10.1',
+    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.10.2',
     ...extraSeed,
   });
   final UpdateAvailabilityController availability =

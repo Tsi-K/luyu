@@ -42,8 +42,9 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     if (widget.askProfile) {
-      WidgetsBinding.instance
-          .addPostFrameCallback((_) => _startFirstRunGuidance());
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _startFirstRunGuidance(),
+      );
     }
   }
 
@@ -69,8 +70,10 @@ class _AppShellState extends State<AppShell> {
       if (!mounted || await store.isSeen()) {
         return;
       }
-      final NavigatorState navigator =
-          Navigator.of(context, rootNavigator: true);
+      final NavigatorState navigator = Navigator.of(
+        context,
+        rootNavigator: true,
+      );
       final bool topRouteCurrent = ModalRoute.of(context)?.isCurrent ?? false;
       final int tab = _navigation?.index ?? _localIndex;
       if (topRouteCurrent && !navigator.canPop() && tab == 0) {
@@ -83,8 +86,9 @@ class _AppShellState extends State<AppShell> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final ShellNavigationController? navigation =
-        ShellNavigationScope.maybeOf(context);
+    final ShellNavigationController? navigation = ShellNavigationScope.maybeOf(
+      context,
+    );
     if (!identical(navigation, _navigation)) {
       _navigation?.removeListener(_onNavigationChanged);
       _navigation = navigation;
@@ -125,7 +129,13 @@ class _AppShellState extends State<AppShell> {
     }
     final AccountController account = context.account;
     if (!account.isLoaded) {
-      await Future<void>.delayed(const Duration(milliseconds: 400));
+      // 等真实的磁盘读取结束，不用固定延时猜测。慢盘时旧的 400 ms
+      // 超时会把尚未读完的已建档用户误当成新用户，每次重进都弹出建档引导。
+      try {
+        await account.load();
+      } on Object {
+        return;
+      }
     }
     if (!mounted || _askedProfile || account.hasAccount) {
       return;
@@ -161,10 +171,7 @@ class _AppShellState extends State<AppShell> {
     final bool wide =
         MediaQuery.sizeOf(context).width >= AppLayout.sidebarBreakpoint;
     if (wide) {
-      return Scaffold(
-        backgroundColor: context.palette.canvas,
-        body: pages,
-      );
+      return Scaffold(backgroundColor: context.palette.canvas, body: pages);
     }
     return Scaffold(
       backgroundColor: context.palette.canvas,
@@ -182,10 +189,7 @@ class _AppShellState extends State<AppShell> {
 /// 表单与录音状态不丢），只在外层做一次短促的淡入 + 横向轻移，方向跟随
 /// 标签顺序。系统开启「减弱动态效果」时直接落到终态。
 class _AnimatedShellPages extends StatefulWidget {
-  const _AnimatedShellPages({
-    required this.index,
-    required this.children,
-  });
+  const _AnimatedShellPages({required this.index, required this.children});
 
   final int index;
   final List<Widget> children;
@@ -229,17 +233,11 @@ class _AnimatedShellPagesState extends State<_AnimatedShellPages>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _controller,
-      child: IndexedStack(
-        index: widget.index,
-        children: widget.children,
-      ),
+      child: IndexedStack(index: widget.index, children: widget.children),
       builder: (BuildContext context, Widget? child) {
         final double eased = Curves.easeOutCubic.transform(_controller.value);
         final double opacity = 0.72 + 0.28 * eased;
-        final Offset shift = Offset(
-          0.018 * _direction * (1 - eased),
-          0,
-        );
+        final Offset shift = Offset(0.018 * _direction * (1 - eased), 0);
         return Opacity(
           key: const ValueKey<String>('shell.pageFade'),
           opacity: opacity,

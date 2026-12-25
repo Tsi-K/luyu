@@ -1,7 +1,7 @@
 name: lvyu
 description: "旅语 Lǚyǔ — 面向马来西亚文旅从业者的职业中文学习 App（离线优先，含学习路线、内容练习与发布流水线）。"
 publish_to: "none"
-version: 0.10.1+55
+version: 0.10.2+56
 
 environment:
   sdk: ">=3.4.0 <4.0.0"

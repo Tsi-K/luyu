@@ -210,24 +210,40 @@ class PrefsAccountStore implements AccountStore {
 
 /// 学习档案的加载与保存。页面通过 `context.account` 读取。
 class AccountController extends ChangeNotifier {
-  AccountController({AccountStore? store})
-      : _store = store ?? PrefsAccountStore();
+  AccountController({
+    AccountStore? store,
+    LocalAccount? initialAccount,
+    bool initiallyLoaded = false,
+  })  : _store = store ?? PrefsAccountStore(),
+        _account = initialAccount,
+        _loaded = initiallyLoaded;
 
   final AccountStore _store;
   LocalAccount? _account;
-  bool _loaded = false;
+  bool _loaded;
+  Future<void>? _loading;
 
   LocalAccount? get account => _account;
   bool get hasAccount => _account != null;
   bool get isLoaded => _loaded;
 
-  Future<void> load() async {
+  Future<void> load() {
     if (_loaded) {
-      return;
+      return Future<void>.value();
     }
-    _account = await _store.read();
-    _loaded = true;
-    notifyListeners();
+    // 启动时根组件与首帧引导都会确认同一份本机档案。共用同一次读取，
+    // 避免把还在读盘误判成「没有档案」而再次弹出建档引导。
+    return _loading ??= _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      _account = await _store.read();
+      _loaded = true;
+      notifyListeners();
+    } finally {
+      _loading = null;
+    }
   }
 
   Future<void> save({

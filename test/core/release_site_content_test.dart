@@ -4,15 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('发布流水线只生成带版本号的主附件，不再上传任何 Windows 无版本别名', () {
-    final String workflow = File('.github/workflows/flutter.yml')
-        .readAsStringSync();
+    final String workflow =
+        File('.github/workflows/flutter.yml').readAsStringSync();
     expect(workflow, contains('lvyu-android-\${VERSION}.apk'));
     expect(workflow, contains('lvyu-windows-\${VERSION}.zip'));
     expect(workflow, contains('lvyu-windows-setup-\${VERSION}.exe'));
     expect(workflow, contains('lvyu-web-\${VERSION}.zip'));
     expect(workflow, contains(r'test "${GITHUB_REF_NAME}" = "v${VERSION}"'));
-    final String iss = File('windows/installer/lvyu_setup.iss')
-        .readAsStringSync();
+    final String iss =
+        File('windows/installer/lvyu_setup.iss').readAsStringSync();
     expect(
       iss,
       contains('OutputBaseFilename=lvyu-windows-setup-{#AppVersion}'),
@@ -228,19 +228,38 @@ void main() {
       expect(html, contains(approved), reason: approved);
     }
     expect(html, isNot(contains('exp_role_guide_01')));
-    // The only surviving old phrase is the accurate alt text for two unchanged
-    // v0.10.1 homepage captures; no visible editorial copy uses it any more.
-    expect('请跟我走'.allMatches(html).length, 2);
-    for (final Match match in RegExp('请跟我走').allMatches(html)) {
-      expect(
-        html.substring(match.start - 30, match.end + 20),
-        contains('alt="旅语首页实拍'),
-      );
+    // 首页实拍已换成同一条工作服务短句的新真机/WASM 画面，旧句与旧替代
+    // 文本都不再留在正式页源文件中。
+    expect(html, isNot(contains('请跟我走')));
+    expect(html, isNot(contains('qǐng gēn wǒ zǒu')));
+    expect(i18n, isNot(contains('请跟我走')));
+    expect(i18n, isNot(contains('Please follow me')));
+    expect(i18n, isNot(contains('Sila ikut saya')));
+    for (final String alt in <String>[
+      '旅语首页实拍：今日开口一句“欢迎光临”，以及课程、闯关、进度三条学习主线',
+      'Lvyu home screen capture: Today\'s line “欢迎光临”, plus Courses, Journey and Progress',
+      'Tangkapan halaman utama Lvyu: Ayat hari ini “欢迎光临”, serta Kursus, Pengembaraan dan Kemajuan',
+    ]) {
+      expect(i18n, contains(alt), reason: alt);
     }
     expect(
-      '请跟我走'.allMatches(i18n).length,
+      'src="download-assets/images/product-home.png?v=2"'
+          .allMatches(html)
+          .length,
       3,
-      reason: '仅三个 alt.home 仍描述真实旧快照，其余可见/无障碍文案已替换',
+      reason: '两处首页实拍与弹窗默认图都应引用新版截图并避开旧缓存',
+    );
+    expect(
+      html,
+      isNot(contains('src="download-assets/images/product-home.png"')),
+    );
+    expect(
+      downloadJs,
+      contains('src: "download-assets/images/product-home.png?v=2"'),
+    );
+    expect(
+      downloadJs,
+      isNot(contains('src: "download-assets/images/product-home.png"')),
     );
     for (final String updated in <String>[
       '"practice.lede": "从迎客时最常说的一句「欢迎光临」开始。',
@@ -337,8 +356,8 @@ void main() {
     );
   });
 
-  test('v0.10.1 的「关于 / 升级公告」内置本版中文单语说明，原字节同步无乱码', () {
-    final File zh = File('docs/release-notes-v0.10.1.md');
+  test('v0.10.2 的「关于 / 升级公告」内置本版中文单语说明，原字节同步无乱码', () {
+    final File zh = File('docs/release-notes-v0.10.2.md');
     final File bundled = File('assets/release_notes/notes.md');
     expect(zh.existsSync(), isTrue, reason: zh.path);
     expect(bundled.existsSync(), isTrue, reason: bundled.path);
@@ -348,35 +367,27 @@ void main() {
       reason: '内置说明应按原字节同步，不经过有损转码',
     );
     final String text = zh.readAsStringSync();
-    expect(
-      text.length,
-      greaterThan(3500),
-      reason: 'v0.10.1 发布说明应覆盖文旅图鉴、自由手势与阿游位置调整',
-    );
-    expect(text.startsWith('# 旅语 Lvyu v0.10.1'), isTrue);
-    expect(text, contains('0.10.1+55'));
-    expect(text, contains('31 处'));
-    expect(text, contains('文旅图鉴'));
-    expect(text, contains('浮罗交怡'));
-    expect(text, contains('西巴丹'));
-    expect(text, contains('单指拖动'));
-    expect(text, contains('KLIA'));
-    expect(text, contains('44'));
-    expect(text, contains('无需迁移'));
-    expect(text, contains('2026-12-24'));
+    expect(text.length, greaterThan(2000));
+    expect(text.startsWith('# 旅语 Lvyu v0.10.2'), isTrue);
+    expect(text, contains('0.10.2+56'));
+    expect(text, contains('欢迎光临'));
+    expect(text, contains('exp_service_02.mp3'));
+    expect(text, contains('1.800 秒'));
+    expect(text, contains('400 毫秒'));
+    expect(text, contains('startup_surface_test.dart'));
+    expect(text, contains('三语替代文本'));
+    expect(text, contains('旧数据迁移'));
     expect(text.contains('\uFFFD'), isFalse, reason: '发布说明不能含替换字符造成的乱码');
-    expect(File('docs/release-notes-v0.10.1.en.md').existsSync(), isFalse);
-    expect(File('docs/release-notes-v0.10.1.ms.md').existsSync(), isFalse);
-    expect(
-      File('docs/release-notes-v0.10.0.md').existsSync(),
-      isTrue,
-      reason: '上一版发布说明保留为历史记录',
-    );
+    expect(File('docs/release-notes-v0.10.2.en.md').existsSync(), isFalse);
+    expect(File('docs/release-notes-v0.10.2.ms.md').existsSync(), isFalse);
+    expect(File('docs/release-notes-v0.10.1.md').existsSync(), isTrue,
+        reason: '上一版发布说明保留为历史记录');
+    expect(File('docs/release-notes-v0.10.0.md').existsSync(), isTrue);
   });
 
   test('发布工作流直接读取单语中文说明；README 与下载页继续保留三语', () {
-    final String workflow = File('.github/workflows/flutter.yml')
-        .readAsStringSync();
+    final String workflow =
+        File('.github/workflows/flutter.yml').readAsStringSync();
     expect(workflow, contains('Resolve release notes'));
     expect(
       workflow,

@@ -211,7 +211,7 @@ window.LVYU_DOWNLOAD_I18N = {
       "dock.journey": "图鉴",
       "dock.download": "下载",
 
-      "alt.home": "旅语首页实拍：今日开口一句“请跟我走”，以及课程、闯关、进度三条学习主线",
+      "alt.home": "旅语首页实拍：今日开口一句“欢迎光临”，以及课程、闯关、进度三条学习主线",
       "alt.route": "旅语课程页实拍：常用表达、导览讲解、情景对话、口语训练四步学习路线",
       "alt.dialog": "旅语情景对话实拍：问路场景，带拼音、英文与马来文对照和示范音",
       "alt.atlas": "旅语 v0.10.1 闯关地图实拍：西马真实州界、文旅图鉴标记与机场接机站点详情",
@@ -424,7 +424,7 @@ window.LVYU_DOWNLOAD_I18N = {
       "dock.journey": "Atlas",
       "dock.download": "Get",
 
-      "alt.home": "Lvyu home screen capture: Today's line “请跟我走”, plus Courses, Journey and Progress",
+      "alt.home": "Lvyu home screen capture: Today's line “欢迎光临”, plus Courses, Journey and Progress",
       "alt.route": "Lvyu Courses screen capture: four learning tracks for expressions, commentary, dialogue and speaking",
       "alt.dialog": "Lvyu scenario dialogue capture: Asking the way, with pinyin, English and Malay references and model audio",
       "alt.atlas": "Lvyu v0.10.1 Journey map capture: real Peninsular state borders, culture-atlas markers and airport pickup station details",
@@ -637,7 +637,7 @@ window.LVYU_DOWNLOAD_I18N = {
       "dock.journey": "Atlas",
       "dock.download": "Muat",
 
-      "alt.home": "Tangkapan halaman utama Lvyu: Ayat hari ini “请跟我走”, serta Kursus, Pengembaraan dan Kemajuan",
+      "alt.home": "Tangkapan halaman utama Lvyu: Ayat hari ini “欢迎光临”, serta Kursus, Pengembaraan dan Kemajuan",
       "alt.route": "Tangkapan halaman Kursus Lvyu: empat laluan pembelajaran",
       "alt.dialog": "Tangkapan dialog senario Lvyu: Tanya arah, dengan pinyin, rujukan Inggeris dan Melayu serta audio demo",
       "alt.atlas": "Tangkapan Peta pengembaraan Lvyu v0.10.1: sempadan negeri sebenar, penanda atlas budaya dan butiran stesen Sambutan lapangan terbang",

@@ -103,9 +103,9 @@ BackgroundUpdateState _downloadState(
 }) {
   return BackgroundUpdateState(
     phase: phase,
-    version: '0.10.2',
-    tag: 'v0.10.2',
-    assetUrl: 'https://example.com/lvyu-android-0.10.2.apk',
+    version: '0.10.3',
+    tag: 'v0.10.3',
+    assetUrl: 'https://example.com/lvyu-android-0.10.3.apk',
     totalBytes: total,
     receivedBytes: received,
   );
@@ -122,7 +122,7 @@ void _seed(Map<String, Object> extra) {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _accountJson,
     'lvyu.onboarded.v1': true,
-    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.10.1',
+    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.10.2',
     'lvyu.guide.coachmark.v1.seen': true,
     'lvyu.guide.home.v1.seen': true,
     ...extra,
@@ -376,11 +376,7 @@ void main() {
 
     await tester.tap(find.byKey(_kMore));
     await tester.pumpAndSettle();
-    for (final String slot in <String>[
-      'language',
-      'goal',
-      'update'
-    ]) {
+    for (final String slot in <String>['language', 'goal', 'update']) {
       expect(find.byKey(Key('profile.quick.more.$slot')), findsOneWidget,
           reason: '更多面板收纳 $slot');
     }
@@ -610,9 +606,8 @@ void main() {
     expect(field, findsOneWidget);
     // 三种语言一字排开、全部可见；不是下拉，也不是会滚走的列表。
     expect(find.byType(DropdownButton<AppLanguage>), findsNothing);
-    AppLanguage value() => tester
-        .widget<AppSegmentedSelect<AppLanguage>>(field)
-        .value;
+    AppLanguage value() =>
+        tester.widget<AppSegmentedSelect<AppLanguage>>(field).value;
     expect(value(), AppLanguage.zh);
     for (final String code in <String>['zh', 'en', 'ms']) {
       final Finder option =
@@ -864,7 +859,7 @@ void main() {
     expect(ring().value, closeTo(0.38, 0.001));
     SemanticsNode updateSemantics() =>
         tester.getSemantics(find.byKey(_kUpdate));
-    expect(updateSemantics().label, contains('正在后台下载 v0.10.2 · 38%'));
+    expect(updateSemantics().label, contains('正在后台下载 v0.10.3 · 38%'));
     expect(updateSemantics().hint, contains('恢复更新浮窗'));
     expect(find.byKey(_kBadge), findsNothing,
         reason: '下载进行中显示进度环，而不是「更新可用」小圆点');
@@ -896,7 +891,7 @@ void main() {
         find.byKey(const ValueKey<String>('update.bg.restore')), findsNothing);
     expect(
         find.byKey(const ValueKey<String>('update.bg.pill')), findsOneWidget);
-    expect(find.text('正在后台下载 v0.10.2 · 64%'), findsWidgets);
+    expect(find.text('正在后台下载 v0.10.3 · 64%'), findsWidgets);
     expect(find.byType(UpdateDialog), findsNothing,
         reason: '后台任务进行中点击只恢复浮窗，不弹出检查更新对话框');
     expect(manager.pauseCalls, 0);
@@ -913,7 +908,7 @@ void main() {
     WidgetTester tester,
   ) async {
     const Size size = Size(390, 844);
-    final _FakeChecker checker = _FakeChecker(release: _release('0.10.2'));
+    final _FakeChecker checker = _FakeChecker(release: _release('0.10.3'));
     final _FakeUpdateManager manager = _FakeUpdateManager();
     final UpdateAvailabilityController availability =
         UpdateAvailabilityController(checker: checker);
@@ -930,7 +925,7 @@ void main() {
     expect(find.byKey(_kBadge), findsOneWidget, reason: '更新可用时图标右上角有小圆点');
     expect(find.byKey(_kProgress), findsNothing);
     final SemanticsNode node = tester.getSemantics(find.byKey(_kUpdate));
-    expect(node.label, contains('有可用更新 v0.10.2'), reason: '读屏不依赖颜色，直接读出有可用更新');
+    expect(node.label, contains('有可用更新 v0.10.3'), reason: '读屏不依赖颜色，直接读出有可用更新');
     expect(node.hint, contains('点击查看新版本'));
     expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
 
@@ -957,7 +952,7 @@ void main() {
         SettingsController(language: AppLanguage.zh);
     final LearningController learning = LearningController();
     final _FakeUpdateManager manager = _FakeUpdateManager();
-    final _FakeChecker checker = _FakeChecker(release: _release('0.10.1'));
+    final _FakeChecker checker = _FakeChecker(release: _release('0.10.2'));
     final UpdateAvailabilityController availability =
         UpdateAvailabilityController(checker: checker);
     addTearDown(() {
@@ -1003,7 +998,7 @@ void main() {
     final _FakeUpdateManager manager = _FakeUpdateManager();
     final UpdateAvailabilityController availability =
         UpdateAvailabilityController(
-      checker: _FakeChecker(release: _release('0.10.1')),
+      checker: _FakeChecker(release: _release('0.10.2')),
     );
     addTearDown(() {
       settings.dispose();

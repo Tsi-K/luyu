@@ -81,11 +81,11 @@ void main() {
     }
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(pubspec, contains('- assets/images/travel/'));
-    expect(pubspec, contains('version: 0.10.1+55'));
+    expect(pubspec, contains('version: 0.10.2+56'));
     expect(pubspec, contains('- assets/maps/'));
   });
 
-  test('v0.10.1 主题、导览、我的页、地理地图、紧凑对话、关于更新说明与首开公告文案三语齐全', () {
+  test('v0.10.2 主题、导览、我的页、地理地图、紧凑对话、关于更新说明与首开公告文案三语齐全', () {
     final List<MapEntry<String, List<String>>> added = kStrings.entries
         .where((MapEntry<String, List<String>> entry) =>
             entry.key.startsWith('home.guide.') ||
@@ -128,11 +128,11 @@ void main() {
     ]) {
       expect(kStrings.containsKey(oldKey), isFalse, reason: oldKey);
     }
-    expect(kStrings['about.whatsNew.subtitle']!.first, contains('v0.10.1'));
-    expect(kStrings['upgrade.title']!.first, contains('v0.10.1'));
+    expect(kStrings['about.whatsNew.subtitle']!.first, contains('v0.10.2'));
+    expect(kStrings['upgrade.title']!.first, contains('v0.10.2'));
     expect(kStrings['academy.map']!.first, '地理闯关地图');
-    expect(kStrings['upgrade.card.geo.title']!.first, contains('文旅图鉴'));
-    expect(kStrings['upgrade.card.panel.body']!.first, contains('从卡片拖回地图'));
-    expect(kStrings['upgrade.viewNotes']!.first, contains('v0.10.1'));
+    expect(kStrings['upgrade.card.geo.title']!.first, contains('快启'));
+    expect(kStrings['upgrade.card.panel.body']!.first, contains('首次引导页只在'));
+    expect(kStrings['upgrade.viewNotes']!.first, contains('v0.10.2'));
   });
 }

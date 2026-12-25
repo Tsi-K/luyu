@@ -275,10 +275,10 @@ Long English update details with **bold** text.
         find.byKey(const ValueKey<String>('update.whatsNewScroll'));
     expect(scroll, findsOneWidget);
     final String visible = _allText(tester);
-    expect(visible, contains('旅语 Lvyu v0.10.1'));
-    expect(visible, contains('阿游'));
-    expect(visible, contains('文旅图鉴'));
-    expect(find.textContaining('v0.10.1'), findsWidgets);
+    expect(visible, contains('旅语 Lvyu v0.10.2'));
+    expect(visible, contains('电脑端'));
+    expect(visible, contains('欢迎光临'));
+    expect(find.textContaining('v0.10.2'), findsWidgets);
     // 只需要读到开头与内置提示；不可出现错误页或替换字符。
     expect(find.byKey(const ValueKey<String>('update.whatsNewRetry')),
         findsNothing);

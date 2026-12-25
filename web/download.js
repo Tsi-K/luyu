@@ -41,7 +41,7 @@
   var releaseTokens = releaseTokensFor(SNAPSHOT);
 
   var SHOTS = {
-    home: { src: "download-assets/images/product-home.png", title: "modal.home.title", desc: "modal.home.desc", alt: "alt.home" },
+    home: { src: "download-assets/images/product-home.png?v=2", title: "modal.home.title", desc: "modal.home.desc", alt: "alt.home" },
     route: { src: "download-assets/images/product-courses.png", title: "modal.route.title", desc: "modal.route.desc", alt: "alt.route" },
     dialog: { src: "download-assets/images/product-dialogue.png", title: "modal.dialog.title", desc: "modal.dialog.desc", alt: "alt.dialog" },
     atlas: { src: "download-assets/images/map-desktop.png", title: "modal.atlas.title", desc: "modal.atlas.desc", alt: "alt.atlas" }
