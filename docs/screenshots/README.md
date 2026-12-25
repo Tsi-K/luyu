@@ -25,7 +25,7 @@
 
 | 实拍 | 视口 | 官方状态与保留的设计 |
 | --- | --- | --- |
-| [`download-nanyang-hero-1440.png`](download-nanyang-hero-1440.png) | 1440×900 桌面 | 官方下载胶囊显示 live `v0.10.1`；保留大宋体双行标题、四扇真实应用界面窗、纸签「请跟我走。」声波、花砖黄铜章、奶白磨砂 dock、三语切换。 |
+| [`download-nanyang-hero-1440.png`](download-nanyang-hero-1440.png) | 1440×900 桌面 | 官方下载胶囊显示 live `v0.10.1`；保留大宋体双行标题、四扇真实应用界面窗、纸签「欢迎光临。」声波、花砖黄铜章、奶白磨砂 dock、三语切换。 |
 | [`download-nanyang-tickets-1440.png`](download-nanyang-tickets-1440.png) | 1440×900 桌面，滚动至下载章 | 最新正式版 v0.10.1 · 发布于 2026.12.24；Windows 63.9 MB / Android 260.9 MB / Web 离线包 70.4 MB 与真实文件名来自 GitHub API；当前 Windows 设备标识、Windows ZIP 81.5 MB 与展开的导出/在线入口一致。 |
 | [`download-nanyang-mobile-390.png`](download-nanyang-mobile-390.png) | 390×844 手机 @2x（成图 780×1688） | 无独立预览标签；顶栏为旅语方印、中文／EN／BM、下载按钮；眉题内「正式版」小签，主标题、核心说明、主次 CTA、四扇窗与底部 dock 完整保留，无横向溢出。 |
 

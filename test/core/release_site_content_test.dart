@@ -4,15 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('发布流水线只生成带版本号的主附件，不再上传任何 Windows 无版本别名', () {
-    final String workflow =
-        File('.github/workflows/flutter.yml').readAsStringSync();
+    final String workflow = File('.github/workflows/flutter.yml')
+        .readAsStringSync();
     expect(workflow, contains('lvyu-android-\${VERSION}.apk'));
     expect(workflow, contains('lvyu-windows-\${VERSION}.zip'));
     expect(workflow, contains('lvyu-windows-setup-\${VERSION}.exe'));
     expect(workflow, contains('lvyu-web-\${VERSION}.zip'));
     expect(workflow, contains(r'test "${GITHUB_REF_NAME}" = "v${VERSION}"'));
-    final String iss =
-        File('windows/installer/lvyu_setup.iss').readAsStringSync();
+    final String iss = File('windows/installer/lvyu_setup.iss')
+        .readAsStringSync();
     expect(
       iss,
       contains('OutputBaseFilename=lvyu-windows-setup-{#AppVersion}'),
@@ -210,6 +210,71 @@ void main() {
     expect(css, isNot(contains('视觉提案')));
   });
 
+  test('官方下载页的示范短句与真实随包音频统一为工作服务「欢迎光临」', () {
+    final String html = File('web/download.html').readAsStringSync();
+    final String i18n = File('web/download.i18n.js').readAsStringSync();
+    final String downloadJs = File('web/download.js').readAsStringSync();
+    for (final String approved in <String>[
+      '<p class="phrase-zh" lang="zh-Hans">欢迎光临。</p>',
+      '<p class="phrase-pinyin">huān yíng guāng lín.</p>',
+      '<p class="postcard-zh" lang="zh-Hans">欢迎光临。</p>',
+      '<p class="postcard-pinyin">huān yíng guāng lín.</p>',
+      '<p class="postcard-tr">Welcome! <i>·</i> Selamat datang.</p>',
+      '<span><b>欢迎光临。</b><small>huān yíng guāng lín.</small></span>',
+      '工作服务 · 文旅一线',
+      'aria-label="播放示范音：欢迎光临。"',
+      'src="download-assets/audio/exp_service_02.mp3"',
+    ]) {
+      expect(html, contains(approved), reason: approved);
+    }
+    expect(html, isNot(contains('exp_role_guide_01')));
+    // The only surviving old phrase is the accurate alt text for two unchanged
+    // v0.10.1 homepage captures; no visible editorial copy uses it any more.
+    expect('请跟我走'.allMatches(html).length, 2);
+    for (final Match match in RegExp('请跟我走').allMatches(html)) {
+      expect(
+        html.substring(match.start - 30, match.end + 20),
+        contains('alt="旅语首页实拍'),
+      );
+    }
+    expect(
+      '请跟我走'.allMatches(i18n).length,
+      3,
+      reason: '仅三个 alt.home 仍描述真实旧快照，其余可见/无障碍文案已替换',
+    );
+    for (final String updated in <String>[
+      '"practice.lede": "从迎客时最常说的一句「欢迎光临」开始。',
+      '"phrase.badge": "工作服务 · 文旅一线"',
+      '"audio.ariaPlay": "播放示范音：欢迎光临。"',
+      '"audio.ariaPause": "暂停示范音：欢迎光临。"',
+      '"closing.lede": "从一句「欢迎光临」开始。',
+      'Start with one of the warmest everyday lines in hospitality: “欢迎光临” — Welcome.',
+      '"phrase.badge": "Workplace service · Front line"',
+      '"audio.ariaPlay": "Play demo audio: 欢迎光临。"',
+      'Start with one welcoming line — “欢迎光临” (Welcome).',
+      'Mulakan dengan ayat sambutan yang biasa didengar di tempat kerja: “欢迎光临” — Selamat datang.',
+      '"phrase.badge": "Perkhidmatan kerja · Barisan hadapan"',
+      '"audio.ariaPlay": "Mainkan audio demo: 欢迎光临。"',
+      'Mulakan dengan satu ayat sambutan — “欢迎光临” (Selamat datang).',
+    ]) {
+      expect(i18n, contains(updated), reason: updated);
+    }
+    expect(i18n, isNot(contains('exp_role_guide_01')));
+    expect(downloadJs, isNot(contains('exp_role_guide_01')));
+
+    final File bundledAudio = File('assets/audio/exp_service_02.mp3');
+    final File webAudio = File('web/download-assets/audio/exp_service_02.mp3');
+    expect(webAudio.existsSync(), isTrue);
+    expect(bundledAudio.existsSync(), isTrue);
+    expect(webAudio.readAsBytesSync(), bundledAudio.readAsBytesSync());
+    expect(webAudio.lengthSync(), greaterThan(9000));
+    expect(
+      File('web/download-assets/audio/exp_role_guide_01.mp3').existsSync(),
+      isFalse,
+      reason: '旧示范音已替换，不应继续作为正式页资源保留',
+    );
+  });
+
   test('中英马 README 各有语言切换、项目来源且不再罗列版本更新流水账', () {
     final Map<String, String> docs = <String, String>{
       'README.zh-CN.md': '华中科技大学《中文教材与教学资源》课程项目',
@@ -310,8 +375,8 @@ void main() {
   });
 
   test('发布工作流直接读取单语中文说明；README 与下载页继续保留三语', () {
-    final String workflow =
-        File('.github/workflows/flutter.yml').readAsStringSync();
+    final String workflow = File('.github/workflows/flutter.yml')
+        .readAsStringSync();
     expect(workflow, contains('Resolve release notes'));
     expect(
       workflow,
