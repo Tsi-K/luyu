@@ -8,7 +8,8 @@
 - **阿游避让同步**：`AppLayout.bottomNavHeight=79`成为手机底栏唯一高度常量，助手层用它计算底部安全区，更新后的托盘不再被浮标压住。
 - **测试**：新增`test/design/stretch_tab_nav_test.dart`四组行为：移动/宽度伸缩/标签交接、经典与汽水亮暗取色、减弱动态效果、桌面英文长标签宽度增长；同步迁移依赖旧常显标签的测试到稳定的`bottomNav.item.N`/`sideRail.item.N`槽位键，并更新汽水高亮颜色断言。全量739通过、1跳过、0失败；`flutter analyze --no-pub --no-fatal-infos`无问题。
 - **真实构建与动效证据**：release Web构建在隔离浏览器档案中实拍1440×900桌面与390×844手机，覆盖默认手帖亮色、夜色、Mango汽水主题及个人页；实际点选五入口并录屏，0运行时异常、0失败资源请求。证据在`docs/screenshots/stretch-tab-nav/`（静态实拍、手机与桌面MP4、手机托盘GIF），仅作验证归档，不参与应用构建。
-- **版本与公告**：`0.11.0+57`、`AppMeta.version=0.11.0`；关于摘要、首开升级标题/导语/三语四卡改为伸缩标签的形态、桌面转译、主题取色和可控动效；`docs/release-notes-v0.11.0.md`与内置`assets/release_notes/notes.md`字节同步。课程、存档、解锁、官网正式快照暂未改。
+- **官方下载页联动**：`web/download-assets/images/product-home.png`替换为最终v0.11.0 release Web在隔离档案、1280×800夜色经典主题下的真实首页原图：暖纸托盘+亮薄荷首页胶囊；三处首页图与`download.js`默认弹窗同步升到`?v=3`。`download.js`内置无JS/API受阻快照与HTML初始值、发布日期、四个版本化文件名与字节大小全部更新到实际发布的v0.11.0（2026.12.26）。`docs/screenshots/`三张正式页实拍重拍，`release_site_content_test`更新快照与首页图断言。
+- **版本与公告**：`0.11.0+57`、`AppMeta.version=0.11.0`；关于摘要、首开升级标题/导语/三语四卡改为伸缩标签的形态、桌面转译、主题取色和可控动效；`docs/release-notes-v0.11.0.md`与内置`assets/release_notes/notes.md`字节同步。课程、存档、解锁与用户数据不改。
 
 ## v0.10.2 — 干净重进与「欢迎光临」真实示范（2026-12-25）
 

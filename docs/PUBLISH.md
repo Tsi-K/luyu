@@ -27,7 +27,7 @@ v0.9.8 起 GitHub 仓库更名为 `Tsi-K/lvyu`。v0.9.9 的内置更新器只请
 - `lvyu-windows-<version>.zip` — 解压后双击 `lvyu.exe`（需与 `data/`、dll 同目录）
 - `lvyu-web-<version>.zip` — 解压到任意静态目录，`python -m http.server` 即用
 
-历史上已发布的 Release 附件保持原名不动，避免旧链接失效；不要把历史附件误当成 v0.9.9 的发布清单。官方下载页 <https://tsi-k.github.io/lvyu/download.html> 已迁入获认可的“南洋手帖 / Jalan-Jalan”版，源码在 `web/download.html`、`web/download.css`、`web/download.js`、`web/download.i18n.js`，字体、真实界面截图与随包示范音在 `web/download-assets/`（与 Flutter 生成的 `assets/` 分开）。`download.js` 先解析 `api.github.com/repos/Tsi-K/lvyu/releases/latest` 的四个精确版本附件，成功后同步封面与收尾设备 CTA、三语版本/日期/文件名/大小；内置的 v0.10.2 已核验快照（四个真实版本化附件及官方字节大小）让无 JavaScript 环境立即可用，API 不可用时保留该快照并把状态标为“已知正式版”，不指向过期旧附件。应用内更新只接受版本匹配的安装器、官方来源与 SHA-256；Android 新版 `applicationId` 为 `my.lvyu.lvyu`，旧 `my.luyu.luyu` 的私有数据不能自动迁入。
+历史上已发布的 Release 附件保持原名不动，避免旧链接失效；不要把历史附件误当成 v0.9.9 的发布清单。官方下载页 <https://tsi-k.github.io/lvyu/download.html> 已迁入获认可的“南洋手帖 / Jalan-Jalan”版，源码在 `web/download.html`、`web/download.css`、`web/download.js`、`web/download.i18n.js`，字体、真实界面截图与随包示范音在 `web/download-assets/`（与 Flutter 生成的 `assets/` 分开）。`download.js` 先解析 `api.github.com/repos/Tsi-K/lvyu/releases/latest` 的四个精确版本附件，成功后同步封面与收尾设备 CTA、三语版本/日期/文件名/大小；内置的 v0.11.0 已核验快照（四个真实版本化附件及官方字节大小）让无 JavaScript 环境立即可用，API 不可用时保留该快照并把状态标为“已知正式版”，不指向过期旧附件。应用内更新只接受版本匹配的安装器、官方来源与 SHA-256；Android 新版 `applicationId` 为 `my.lvyu.lvyu`，旧 `my.luyu.luyu` 的私有数据不能自动迁入。
 
 下载页支持简体中文、English、Bahasa Melayu：右上角切换，`?lang=zh|en|ms` 可直达，选择写入 `localStorage` 的 `lvyu.download.lang` 并更新标题、描述、可见文案、替代文本与无障碍标签。词典中的 `{version}`、`{releaseDate}`、`{windowsZipSize}`、`{webZipSize}` 等令牌由 `web/download.js` 用同一个已解析 Release 填充。README 以英文 `README.md` 为主入口，中文与马来文分别为 `README.zh-CN.md`、`README.ms.md`。
 

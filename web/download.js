@@ -18,22 +18,22 @@
   };
   var ASSET_KEYS = ["windows", "windowsZip", "android", "web"];
   /*
-   * Last verified release: the exact files, sizes and date checked for v0.10.2.
+   * Last verified release: the exact files, sizes and date checked for v0.11.0.
    * The page is already useful without JavaScript (and if GitHub's API is rate
    * limited). The network lookup below replaces it when a newer formal release
    * exists. Never invent a version or leave a download pointing at an old asset
    * after a successful newer lookup.
    */
   var SNAPSHOT = {
-    version: "0.10.2",
-    versionLabel: "v0.10.2",
-    dateDisplay: "2026.12.25",
-    pageUrl: "https://github.com/Tsi-K/lvyu/releases/tag/v0.10.2",
+    version: "0.11.0",
+    versionLabel: "v0.11.0",
+    dateDisplay: "2026.12.26",
+    pageUrl: "https://github.com/Tsi-K/lvyu/releases/tag/v0.11.0",
     assets: {
-      windows: { name: "lvyu-windows-setup-0.10.2.exe", size: 63938868, url: "https://github.com/Tsi-K/lvyu/releases/download/v0.10.2/lvyu-windows-setup-0.10.2.exe" },
-      windowsZip: { name: "lvyu-windows-0.10.2.zip", size: 81509760, url: "https://github.com/Tsi-K/lvyu/releases/download/v0.10.2/lvyu-windows-0.10.2.zip" },
-      android: { name: "lvyu-android-0.10.2.apk", size: 260856819, url: "https://github.com/Tsi-K/lvyu/releases/download/v0.10.2/lvyu-android-0.10.2.apk" },
-      web: { name: "lvyu-web-0.10.2.zip", size: 78611949, url: "https://github.com/Tsi-K/lvyu/releases/download/v0.10.2/lvyu-web-0.10.2.zip" }
+      windows: { name: "lvyu-windows-setup-0.11.0.exe", size: 63944004, url: "https://github.com/Tsi-K/lvyu/releases/download/v0.11.0/lvyu-windows-setup-0.11.0.exe" },
+      windowsZip: { name: "lvyu-windows-0.11.0.zip", size: 81516156, url: "https://github.com/Tsi-K/lvyu/releases/download/v0.11.0/lvyu-windows-0.11.0.zip" },
+      android: { name: "lvyu-android-0.11.0.apk", size: 260873795, url: "https://github.com/Tsi-K/lvyu/releases/download/v0.11.0/lvyu-android-0.11.0.apk" },
+      web: { name: "lvyu-web-0.11.0.zip", size: 78612258, url: "https://github.com/Tsi-K/lvyu/releases/download/v0.11.0/lvyu-web-0.11.0.zip" }
     }
   };
   var releaseState = "checking"; // checking → latest (API success) | snapshot (API unavailable)
@@ -41,7 +41,7 @@
   var releaseTokens = releaseTokensFor(SNAPSHOT);
 
   var SHOTS = {
-    home: { src: "download-assets/images/product-home.png?v=2", title: "modal.home.title", desc: "modal.home.desc", alt: "alt.home" },
+    home: { src: "download-assets/images/product-home.png?v=3", title: "modal.home.title", desc: "modal.home.desc", alt: "alt.home" },
     route: { src: "download-assets/images/product-courses.png", title: "modal.route.title", desc: "modal.route.desc", alt: "alt.route" },
     dialog: { src: "download-assets/images/product-dialogue.png", title: "modal.dialog.title", desc: "modal.dialog.desc", alt: "alt.dialog" },
     atlas: { src: "download-assets/images/map-desktop.png", title: "modal.atlas.title", desc: "modal.atlas.desc", alt: "alt.atlas" }
