@@ -31,7 +31,7 @@ void _seed([Map<String, Object> extra = const <String, Object>{}]) {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _accountJson,
     'lvyu.onboarded.v1': true,
-    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.10.2',
+    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.11.0',
     ...extra,
   });
 }
@@ -346,7 +346,7 @@ void main() {
     });
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('我的'));
+    await tester.tap(find.byKey(const ValueKey<String>('sideRail.item.4')));
     await tester.pumpAndSettle();
     final Finder scrollable = find
         .descendant(
@@ -619,9 +619,15 @@ void main() {
 
 Future<void> _openMainTab(WidgetTester tester, String label) async {
   final Finder bottom = find.byType(AppBottomNav);
-  final Finder nav =
-      bottom.evaluate().isNotEmpty ? bottom : find.byType(AppSideRail);
-  await tester.tap(find.descendant(of: nav, matching: find.text(label)).first);
+  final bool narrow = bottom.evaluate().isNotEmpty;
+  final List<AppNavItem> items = narrow
+      ? tester.widget<AppBottomNav>(bottom).items
+      : tester.widget<AppSideRail>(find.byType(AppSideRail)).items;
+  final int index = items.indexWhere((AppNavItem item) => item.label == label);
+  expect(index, isNot(-1), reason: '一级入口应存在：$label');
+  // 未选中栏目按设计只露图标，真实点击走稳定的导航项槽位；名称同时由语义暴露。
+  await tester.tap(find.byKey(
+      ValueKey<String>('${narrow ? 'bottomNav' : 'sideRail'}.item.$index')));
   await tester.pumpAndSettle();
 }
 

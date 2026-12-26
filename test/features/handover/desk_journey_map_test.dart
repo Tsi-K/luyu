@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lvyu/app.dart';
 import 'package:lvyu/content/content_repository.dart';
-import 'package:lvyu/design/widgets/app_chrome.dart';
 import 'package:lvyu/design/widgets/app_side_rail.dart';
 import 'package:lvyu/features/academy/academy_catalog.dart';
 import 'package:lvyu/features/academy/academy_home_page.dart';
@@ -48,9 +47,8 @@ Future<void> _openDesk(
   await tester.pumpAndSettle();
 
   final Finder rail = find.byType(AppSideRail);
-  final Finder nav =
-      rail.evaluate().isNotEmpty ? rail : find.byType(AppBottomNav);
-  await tester.tap(find.descendant(of: nav, matching: find.text('闯关')));
+  await tester.tap(find.byKey(ValueKey<String>(
+      '${rail.evaluate().isNotEmpty ? 'sideRail' : 'bottomNav'}.item.2')));
   await tester.pumpAndSettle();
   final Finder academyScroll = find
       .descendant(

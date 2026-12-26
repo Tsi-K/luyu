@@ -64,7 +64,7 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('我的'));
+    await tester.tap(find.byKey(const ValueKey<String>('bottomNav.item.4')));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byKey(const Key('profile.emptyVocabTile')),
@@ -100,7 +100,7 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('课程'));
+    await tester.tap(find.byKey(const ValueKey<String>('bottomNav.item.1')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('导览讲解'));
     await tester.pumpAndSettle();

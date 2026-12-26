@@ -18,7 +18,7 @@ Widget _app() {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _testAccountJson,
     'lvyu.onboarded.v1': true,
-      'lvyu.guide.home.v1.seen': true,
+    'lvyu.guide.home.v1.seen': true,
   });
   return LvyuApp(
     askProfile: false,
@@ -40,7 +40,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // 四步统一 push 独立模块页；第三步进入唯一的情景对话浏览器。
-    await tester.tap(find.text('课程'));
+    await tester.tap(find.byKey(const ValueKey<String>('bottomNav.item.1')));
     await tester.pumpAndSettle();
     expect(find.byType(CoursesPage), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('courses.sceneMode.role')),
@@ -98,7 +98,7 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('我的'));
+    await tester.tap(find.byKey(const ValueKey<String>('bottomNav.item.4')));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byKey(const Key('profile.emptyVocabTile')),

@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lvyu/app.dart';
 import 'package:lvyu/content/content_repository.dart';
 import 'package:lvyu/design/tokens.dart';
-import 'package:lvyu/design/widgets/app_side_rail.dart';
 import 'package:lvyu/design/widgets/keyboard_focus_region.dart';
 import 'package:lvyu/features/profile/profile_page.dart';
 import 'package:lvyu/features/settings/settings_data_page.dart';
@@ -21,7 +20,7 @@ Future<void> _pumpApp(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _account,
     'lvyu.onboarded.v1': true,
-      'lvyu.guide.home.v1.seen': true,
+    'lvyu.guide.home.v1.seen': true,
   });
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(1280, 900);
@@ -120,12 +119,7 @@ void main() {
       find.byKey(const ValueKey<String>('app.keyboardFocusRing')),
       findsNothing,
     );
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppSideRail),
-        matching: find.text('我的'),
-      ),
-    );
+    await tester.tap(find.byKey(const ValueKey<String>('sideRail.item.4')));
     await tester.pumpAndSettle();
     expect(find.byType(ProfilePage), findsOneWidget);
     await tester.tap(find.byKey(const Key('profile.settingsAction')));

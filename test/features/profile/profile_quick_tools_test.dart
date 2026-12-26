@@ -13,11 +13,9 @@ import 'package:lvyu/core/update_availability.dart';
 import 'package:lvyu/core/update_checker.dart';
 import 'package:lvyu/design/app_theme.dart';
 import 'package:lvyu/design/tokens.dart';
-import 'package:lvyu/design/widgets/app_chrome.dart';
 import 'package:lvyu/design/widgets/app_segmented_select.dart';
 import 'package:lvyu/design/widgets/app_empty_state.dart';
 import 'package:lvyu/design/widgets/purpose_note.dart';
-import 'package:lvyu/design/widgets/app_side_rail.dart';
 import 'package:lvyu/design/widgets/keyboard_focus_region.dart';
 import 'package:lvyu/design/widgets/typography_settings_panel.dart';
 import 'package:lvyu/features/profile/profile_page.dart';
@@ -103,9 +101,9 @@ BackgroundUpdateState _downloadState(
 }) {
   return BackgroundUpdateState(
     phase: phase,
-    version: '0.10.3',
-    tag: 'v0.10.3',
-    assetUrl: 'https://example.com/lvyu-android-0.10.3.apk',
+    version: '0.11.1',
+    tag: 'v0.11.1',
+    assetUrl: 'https://example.com/lvyu-android-0.11.1.apk',
     totalBytes: total,
     receivedBytes: received,
   );
@@ -122,7 +120,7 @@ void _seed(Map<String, Object> extra) {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _accountJson,
     'lvyu.onboarded.v1': true,
-    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.10.2',
+    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.11.0',
     'lvyu.guide.coachmark.v1.seen': true,
     'lvyu.guide.home.v1.seen': true,
     ...extra,
@@ -144,12 +142,9 @@ Widget _app({
 }
 
 Future<void> _openProfile(WidgetTester tester, Size size) async {
-  final Finder nav = size.width >= AppLayout.sidebarBreakpoint
-      ? find.byType(AppSideRail)
-      : find.byType(AppBottomNav);
-  await tester.tap(
-    find.descendant(of: nav, matching: find.text('我的')).first,
-  );
+  final String prefix =
+      size.width >= AppLayout.sidebarBreakpoint ? 'sideRail' : 'bottomNav';
+  await tester.tap(find.byKey(ValueKey<String>('$prefix.item.4')));
   await tester.pumpAndSettle();
 }
 
@@ -859,7 +854,7 @@ void main() {
     expect(ring().value, closeTo(0.38, 0.001));
     SemanticsNode updateSemantics() =>
         tester.getSemantics(find.byKey(_kUpdate));
-    expect(updateSemantics().label, contains('正在后台下载 v0.10.3 · 38%'));
+    expect(updateSemantics().label, contains('正在后台下载 v0.11.1 · 38%'));
     expect(updateSemantics().hint, contains('恢复更新浮窗'));
     expect(find.byKey(_kBadge), findsNothing,
         reason: '下载进行中显示进度环，而不是「更新可用」小圆点');
@@ -891,7 +886,7 @@ void main() {
         find.byKey(const ValueKey<String>('update.bg.restore')), findsNothing);
     expect(
         find.byKey(const ValueKey<String>('update.bg.pill')), findsOneWidget);
-    expect(find.text('正在后台下载 v0.10.3 · 64%'), findsWidgets);
+    expect(find.text('正在后台下载 v0.11.1 · 64%'), findsWidgets);
     expect(find.byType(UpdateDialog), findsNothing,
         reason: '后台任务进行中点击只恢复浮窗，不弹出检查更新对话框');
     expect(manager.pauseCalls, 0);
@@ -908,7 +903,7 @@ void main() {
     WidgetTester tester,
   ) async {
     const Size size = Size(390, 844);
-    final _FakeChecker checker = _FakeChecker(release: _release('0.10.3'));
+    final _FakeChecker checker = _FakeChecker(release: _release('0.11.1'));
     final _FakeUpdateManager manager = _FakeUpdateManager();
     final UpdateAvailabilityController availability =
         UpdateAvailabilityController(checker: checker);
@@ -925,7 +920,7 @@ void main() {
     expect(find.byKey(_kBadge), findsOneWidget, reason: '更新可用时图标右上角有小圆点');
     expect(find.byKey(_kProgress), findsNothing);
     final SemanticsNode node = tester.getSemantics(find.byKey(_kUpdate));
-    expect(node.label, contains('有可用更新 v0.10.3'), reason: '读屏不依赖颜色，直接读出有可用更新');
+    expect(node.label, contains('有可用更新 v0.11.1'), reason: '读屏不依赖颜色，直接读出有可用更新');
     expect(node.hint, contains('点击查看新版本'));
     expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
 
@@ -952,7 +947,7 @@ void main() {
         SettingsController(language: AppLanguage.zh);
     final LearningController learning = LearningController();
     final _FakeUpdateManager manager = _FakeUpdateManager();
-    final _FakeChecker checker = _FakeChecker(release: _release('0.10.2'));
+    final _FakeChecker checker = _FakeChecker(release: _release('0.11.0'));
     final UpdateAvailabilityController availability =
         UpdateAvailabilityController(checker: checker);
     addTearDown(() {
@@ -998,7 +993,7 @@ void main() {
     final _FakeUpdateManager manager = _FakeUpdateManager();
     final UpdateAvailabilityController availability =
         UpdateAvailabilityController(
-      checker: _FakeChecker(release: _release('0.10.2')),
+      checker: _FakeChecker(release: _release('0.11.0')),
     );
     addTearDown(() {
       settings.dispose();

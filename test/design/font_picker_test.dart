@@ -8,7 +8,6 @@ import 'package:lvyu/core/app_language.dart';
 import 'package:lvyu/core/app_scope.dart';
 import 'package:lvyu/design/app_fonts.dart';
 import 'package:lvyu/design/app_theme.dart';
-import 'package:lvyu/design/widgets/app_chrome.dart';
 import 'package:lvyu/design/widgets/font_picker.dart';
 import 'package:lvyu/features/settings/settings_learning_page.dart';
 import 'package:lvyu/features/settings/settings_page.dart';
@@ -39,12 +38,7 @@ Future<void> _pumpAtSettings(WidgetTester tester) async {
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(
-    find.descendant(
-      of: find.byType(AppBottomNav),
-      matching: find.text('我的'),
-    ),
-  );
+  await tester.tap(find.byKey(const ValueKey<String>('bottomNav.item.4')));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('profile.settingsAction')));
   await tester.pumpAndSettle();
@@ -159,9 +153,9 @@ void main() {
       expect(find.byKey(Key('font.select.${lang.code}')), findsOneWidget,
           reason: '${lang.code} 有一组分段控件');
       for (final AppFontOption option in AppFonts.forLanguage(lang)) {
-        final Finder key = find.byKey(Key('font.option.${lang.code}.${option.id}'));
-        expect(key, findsOneWidget,
-            reason: '${lang.code} · ${option.id} 直接可见');
+        final Finder key =
+            find.byKey(Key('font.option.${lang.code}.${option.id}'));
+        expect(key, findsOneWidget, reason: '${lang.code} · ${option.id} 直接可见');
         expect(tester.getSize(key).height, greaterThanOrEqualTo(44),
             reason: '${lang.code}.${option.id} 可点热区 ≥44px');
       }
@@ -288,13 +282,13 @@ void main() {
     expect(find.byKey(const Key('font.current.ms')), findsOneWidget);
     expect(find.byKey(const Key('font.current.zh')), findsNothing);
     expect(find.byKey(const Key('font.current.en')), findsNothing);
-    expect(find.text('Sistem'), findsNWidgets(3),
-        reason: '三组各自直接显示当前字体「系统默认」');
+    expect(find.text('Sistem'), findsNWidgets(3), reason: '三组各自直接显示当前字体「系统默认」');
 
     for (final AppLanguage lang in AppLanguage.values) {
       final Set<double> tops = <double>{};
       for (final AppFontOption option in AppFonts.forLanguage(lang)) {
-        final Finder finder = find.byKey(Key('font.option.${lang.code}.${option.id}'));
+        final Finder finder =
+            find.byKey(Key('font.option.${lang.code}.${option.id}'));
         expect(finder, findsOneWidget,
             reason: '${lang.code}.${option.id} 直接可见，不藏在菜单里');
         final Rect rect = tester.getRect(finder);

@@ -131,7 +131,8 @@ void main() {
     expect(homeScrollable, findsWidgets);
 
     // ---- 3. 课程：系统学习路线 + 推荐情景 + 全部情景课 ---------------
-    await tester.tap(find.descendant(of: nav, matching: find.text('课程')));
+    await tester.tap(find.byKey(
+        ValueKey<String>('${expectRail ? 'sideRail' : 'bottomNav'}.item.1')));
     await tester.pumpAndSettle();
     expect(find.byType(CoursesPage), findsOneWidget);
     expect(
@@ -163,7 +164,8 @@ void main() {
         reason: '一级标签不显示返回箭头');
 
     // ---- 4. 闯关：每日任务、双线通关图摘要、更多练法 -------------------
-    await tester.tap(find.descendant(of: nav, matching: find.text('闯关')));
+    await tester.tap(find.byKey(
+        ValueKey<String>('${expectRail ? 'sideRail' : 'bottomNav'}.item.2')));
     await tester.pumpAndSettle();
     expect(find.byType(AcademyHomePage), findsOneWidget);
     expect(find.text('南洋通关'), findsWidgets);
@@ -242,7 +244,8 @@ void main() {
     expect(find.byType(AcademyHomePage), findsOneWidget);
 
     // ---- 5. 学习进度 --------------------------------------------------
-    await tester.tap(find.descendant(of: nav, matching: find.text('进度')));
+    await tester.tap(find.byKey(
+        ValueKey<String>('${expectRail ? 'sideRail' : 'bottomNav'}.item.3')));
     await tester.pumpAndSettle();
     expect(find.text('四大板块完成度'), findsOneWidget);
     final double progressLeft = pageLeftFor(
@@ -258,7 +261,8 @@ void main() {
     );
 
     // ---- 6. 我的 ------------------------------------------------------
-    await tester.tap(find.descendant(of: nav, matching: find.text('我的')));
+    await tester.tap(find.byKey(
+        ValueKey<String>('${expectRail ? 'sideRail' : 'bottomNav'}.item.4')));
     await tester.pumpAndSettle();
     final double profileLeft = pageLeftFor(
       viewport,

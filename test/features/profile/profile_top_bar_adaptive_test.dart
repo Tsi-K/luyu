@@ -50,7 +50,7 @@ Future<UpdateAvailabilityController> _pumpProfile(
     'lvyu.account.v1': _accountJson(name),
     'lvyu.onboarded.v1': true,
     'lvyu.guide.home.v1.seen': true,
-    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.10.2',
+    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.11.0',
     ...extraSeed,
   });
   final UpdateAvailabilityController availability =
@@ -74,12 +74,7 @@ Future<UpdateAvailabilityController> _pumpProfile(
     );
     profileItem.onTap!();
   } else {
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppBottomNav),
-        matching: find.text('我的'),
-      ),
-    );
+    await tester.tap(find.byKey(const ValueKey<String>('bottomNav.item.4')));
   }
   await tester.pumpAndSettle();
   expect(find.byType(ProfilePage), findsOneWidget);

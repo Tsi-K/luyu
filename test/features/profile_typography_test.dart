@@ -10,7 +10,6 @@ import 'package:lvyu/core/app_language.dart';
 import 'package:lvyu/core/app_scope.dart';
 import 'package:lvyu/design/app_fonts.dart';
 import 'package:lvyu/design/app_theme.dart';
-import 'package:lvyu/design/widgets/app_chrome.dart';
 import 'package:lvyu/design/widgets/app_segmented_select.dart';
 import 'package:lvyu/design/widgets/font_picker.dart';
 import 'package:lvyu/design/widgets/text_scale_picker.dart';
@@ -56,12 +55,7 @@ Future<void> _pumpApp(
 }
 
 Future<void> _openProfile(WidgetTester tester) async {
-  await tester.tap(
-    find.descendant(
-      of: find.byType(AppBottomNav),
-      matching: find.text('我的'),
-    ),
-  );
+  await tester.tap(find.byKey(const ValueKey<String>('bottomNav.item.4')));
   await tester.pumpAndSettle();
 }
 

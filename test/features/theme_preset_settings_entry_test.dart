@@ -43,8 +43,8 @@ Future<void> _pumpApp(WidgetTester tester, Size size) async {
 }
 
 Future<void> _openProfile(WidgetTester tester) async {
-  final Finder nav = find.byType(AppBottomNav);
-  await tester.tap(find.descendant(of: nav, matching: find.text('我的')));
+  expect(find.byType(AppBottomNav), findsOneWidget);
+  await tester.tap(find.byKey(const ValueKey<String>('bottomNav.item.4')));
   await tester.pumpAndSettle();
 }
 

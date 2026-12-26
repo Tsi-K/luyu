@@ -26,14 +26,14 @@ void main() {
     expect(int.parse(match.group(2)!), greaterThan(0));
   });
 
-  test('v0.10.2 干净重进与官网新示范的版本号为 0.10.2+56', () {
+  test('v0.11.0 伸缩标签导航的版本号为 0.11.0+57', () {
     final String pubspec = File('pubspec.yaml').readAsStringSync();
     expect(
-      RegExp(r'^version:\s*0\.10\.2\+56\s*$', multiLine: true)
+      RegExp(r'^version:\s*0\.11\.0\+57\s*$', multiLine: true)
           .hasMatch(pubspec),
       isTrue,
     );
-    expect(AppMeta.version, '0.10.2');
+    expect(AppMeta.version, '0.11.0');
     expect(pubspec, contains('name: lvyu'));
     expect(pubspec, isNot(contains('name: luyu')));
   });

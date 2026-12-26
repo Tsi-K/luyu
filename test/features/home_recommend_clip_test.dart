@@ -14,7 +14,7 @@ Future<void> _pumpAt(WidgetTester tester, Size size) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _account,
     'lvyu.onboarded.v1': true,
-      'lvyu.guide.home.v1.seen': true,
+    'lvyu.guide.home.v1.seen': true,
   });
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -41,7 +41,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await _pumpAt(tester, viewport);
-      await tester.tap(find.text('课程'));
+      await tester.tap(find.byKey(const ValueKey<String>('sideRail.item.1')));
       await tester.pumpAndSettle();
       expect(find.byType(CoursesPage), findsOneWidget);
       final Finder list = find.byKey(

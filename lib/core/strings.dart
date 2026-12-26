@@ -2902,10 +2902,10 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'What’s new',
     'Apa yang baharu',
   ],
-  'about.whatsNew.subtitle': <String>[
-    'v0.10.2 · 重进不再闪首次引导和转圈，下载页示范换成「欢迎光临」',
-    'v0.10.2 · No startup guide flashes or spinner, and a warmer welcome demo on the download page',
-    'v0.10.2 · Tiada kilat panduan atau pemusing semasa mula, demo muat turun kini “欢迎光临”',
+  "about.whatsNew.subtitle": <String>[
+    "v0.11.0 · 全新「伸缩标签」导航：选中项抽成主题色胶囊，并随文字宽度伸缩",
+    "v0.11.0 · New stretch-tab navigation: the active item expands into a theme-coloured capsule that grows with its label",
+    "v0.11.0 · Navigasi “tab kenyal” baharu: item aktif berkembang menjadi kapsul berwarna tema yang menyesuaikan panjang label",
   ],
   'about.whatsNew.open': <String>[
     '查看本版完整更新说明',
@@ -2922,61 +2922,61 @@ const Map<String, List<String>> kStrings = <String, List<String>>{
     'From Kuala Lumpur’s twin towers to Nyonya kuih in Penang, from Melaka’s red square to Mount Kinabalu — Lvyu turns Malaysian streets, food and hospitality into a Chinese line you dare to say each day.',
     'Dari menara kembar Kuala Lumpur ke kuih Nyonya Pulau Pinang, dari bangunan merah Melaka ke Gunung Kinabalu — Lvyu menjadikan jalan, makanan dan layanan Malaysia sebagai ayat Cina yang berani anda ucapkan setiap hari.',
   ],
-  'upgrade.title': <String>[
-    '欢迎升级到旅语 Lvyu v0.10.2',
-    'Welcome to Lvyu v0.10.2',
-    'Selamat datang ke Lvyu v0.10.2',
+  "upgrade.title": <String>[
+    "欢迎升级到旅语 Lvyu v0.11.0",
+    "Welcome to Lvyu v0.11.0",
+    "Selamat datang ke Lvyu v0.11.0",
   ],
-  'upgrade.lead': <String>[
-    '这一版把每次重进的启动体验收紧，也让官网的示范更贴近一线：已看过引导、已有学习档案的用户首帧直接进入首页，不再先闪过首次建档引导或转圈等待；随包课程内容、引导状态与学习档案都在首帧前准备，慢盘时也等真实的读取结果，不再按固定时间猜。下载页的示范音换成真实随包的工作服务短句「欢迎光临」，三语说明、真实首页实拍与下载说明同步更新，保留原来的视觉、免费三语与真实下载链接。',
-    'This release tightens every return visit and brings the demo closer to front-line work. Returning users with a saved profile now enter the home screen on the first frame, without a flash of onboarding or a waiting spinner. Bundled course content, onboarding state and the saved profile are prepared before the first frame; a slow disk is awaited instead of guessed from a fixed delay. The download page now demonstrates the real bundled workplace line “欢迎光临” (Welcome), with refreshed explanations, authentic homepage captures and release documentation. The original visual design, free trilingual access and real download links remain.',
-    'Keluaran ini merapatkan pengalaman setiap kali kembali membuka aplikasi dan membawa demo lebih dekat dengan kerja barisan hadapan. Pengguna yang sudah menyimpan profil kini terus memasuki halaman utama pada bingkai pertama, tanpa kilat panduan atau pemusing menunggu. Kandungan kursus terbina, status panduan dan profil disediakan sebelum bingkai pertama; cakera yang perlahan ditunggu dengan keputusan sebenar, bukan diagak daripada pemasa tetap. Halaman muat turun kini menunjukkan ayat kerja sebenar “欢迎光临” (Selamat datang). Susun atur asal, akses tiga bahasa percuma dan pautan muat turun sebenar dikekalkan.',
+  "upgrade.lead": <String>[
+    "这一版只重做五个一级入口的导航层。手机底部变成带圆角、纸影与主题色的悬浮托盘：未选中只露图标，选中项从图标宽度抽成一枚实色胶囊，连同图标与文字一起居中排开；切换时同一枚胶囊滑向新栏目，宽度按当前语言标签的真实字宽伸缩。桌面侧栏沿用同一种暖纸托盘，选中页签横向抽出、其余收回为图标。颜色完全跟随当前主题，不写死黑白；浅色与夜色、经典与南洋汽水都各有配对。页面、内容、学习进度和存档格式没有改动。",
+    "This release redesigns only the navigation layer for the five primary destinations. On phones, the bottom bar becomes a floating rounded paper tray with a subtle shadow and theme-aware colours: inactive items show only their icon, while the active item expands from an icon into a solid capsule that centres icon and label together. On a switch, the same capsule travels to the new destination and stretches to the real width of the current language’s label. The desktop sidebar uses the same warm-paper tray: the active page tab pulls out sideways while the others tuck back into icons. Colours come entirely from the active theme — nothing is hard-coded black or white — and light, night, classic and Nanyang Fizz palettes each have tested foreground pairs. Pages, content, learning progress and saved-data formats are untouched.",
+    "Keluaran ini mencipta semula lapisan navigasi lima destinasi utama sahaja. Di telefon, bar bawah menjadi dulang kertas terapung bersudut bulat dengan bayang halus dan warna mengikut tema: item tidak aktif hanya menunjukkan ikon, manakala item aktif berkembang daripada ikon menjadi kapsul pepejal yang memusatkan ikon dan label bersama. Apabila bertukar, kapsul yang sama bergerak ke destinasi baharu dan melentur mengikut lebar sebenar label bahasa semasa. Bar sisi desktop menggunakan dulang kertas hangat yang sama: tab halaman aktif menarik keluar ke sisi sementara yang lain masuk semula menjadi ikon. Warna datang sepenuhnya daripada tema aktif — tiada hitam atau putih yang ditetapkan — dan pasangan warna cerah, malam, klasik serta Nanyang Fizz masing-masing telah diuji. Halaman, kandungan, kemajuan pembelajaran dan format data tersimpan tidak berubah.",
   ],
   'upgrade.cta': <String>['开始体验', 'Start exploring', 'Mula terokai'],
-  'upgrade.viewNotes': <String>[
-    '查看 v0.10.2 完整更新说明',
-    'Read the full v0.10.2 release notes',
-    'Baca nota penuh v0.10.2',
+  "upgrade.viewNotes": <String>[
+    "查看 v0.11.0 完整更新说明",
+    "Read the full v0.11.0 release notes",
+    "Baca nota penuh v0.11.0",
   ],
-  'upgrade.card.geo.title': <String>[
-    '快启：已建档用户首帧直接进首页，不再闪引导、不再转圈',
-    'Quiet start: returning users enter home on the first frame, with no guide flash or spinner',
-    'Mula tenang: pengguna kembali terus ke utama pada bingkai pertama tanpa kilat panduan atau pemusing',
+  "upgrade.card.geo.title": <String>[
+    "手机：选中标签抽成主题色胶囊，名称在伸展时一起出现",
+    "Phone: the active tab stretches into a theme-coloured capsule and brings its label with it",
+    "Telefon: tab aktif melentur menjadi kapsul berwarna tema dan membawa labelnya bersama",
   ],
-  'upgrade.card.geo.body': <String>[
-    '生产入口在 runApp 前并行解析六份随包课程内容（约七百 KB，含千余条示范音索引），并读回引导状态与学习档案；三者已确定时首帧直接是主框架。旧版在等待时先放“正在准备课程内容”的转圈页，容易让每次重进都像在重新加载。现在即使测试仓库、极慢磁盘或读取失败需短暂等待，也只显示静态旅语品牌底色，不再转圈或预演首次引导。',
-    'Before runApp, the production entry resolves the six bundled content modules in parallel (about 700 KB, including over one thousand demo-audio references) and reads the onboarding state and saved profile. Once determined, the first frame is the main shell. The previous version showed a “preparing course content” spinner while waiting, making every return feel like a reload. If a test repository, very slow disk or fallback momentarily waits, only a static Lvyu brand surface is shown, with no spinner or preview of onboarding.',
-    'Sebelum runApp, pintu masuk produksi menyelesaikan enam modul kandungan terbina secara selari (kira-kira 700 KB, termasuk lebih seribu rujukan audio demo) serta membaca status panduan dan profil tersimpan. Setelah ditentukan, bingkai pertama terus memaparkan cangkerang utama. Versi dahulu memaparkan pemusing “menyediakan kandungan kursus” semasa menunggu, sehingga setiap pembukaan semula terasa seperti memuat semula. Jika repositori ujian, cakera amat perlahan atau cadangan menunggu sebentar, hanya latar jenama Lvyu yang statik dipaparkan, tanpa pemusing atau pratonton panduan.',
+  "upgrade.card.geo.body": <String>[
+    "底部导航现在是画布上的悬浮暖纸托盘，而不是贴底的全宽灰条。首页、课程、闯关、进度、我的固定原位；未选中只露圆润图标，选中项变成实色药丸并在其中显示图标与文字。点另一项时，同一枚高亮胶囊滑向新位置，旧的缩回图标；胶囊宽度用当前字体、字号、语言缩放后的真实标签宽度计算，中文「首页」约 92px，英文 Progress / Challenges 和马来文长词会自然更宽，不靠挤压文字。",
+    "The bottom navigation is now a floating warm-paper tray on the canvas, not an edge-to-edge grey strip. Home, Courses, Challenges, Progress and Me keep fixed positions; inactive items show only their rounded icon, while the active item becomes a solid pill containing its icon and label. On a tap, the same highlight capsule travels to its new home and the old item tucks back into its icon. Capsule width is computed from the real label width under the current font, text size and locale: Chinese 首页 is about 92px, while English Progress / Challenges and longer Malay labels grow naturally instead of squeezing the text.",
+    "Navigasi bawah kini dulang kertas hangat terapung di atas kanvas, bukan jalur kelabu penuh di tepi bawah. Utama, Kursus, Cabaran, Kemajuan dan Saya kekal di kedudukan tetap; item tidak aktif hanya menunjukkan ikon bulat, manakala item aktif menjadi pil pepejal dengan ikon dan labelnya. Apabila diketuk, kapsul sorotan yang sama bergerak ke kedudukan baharu dan item lama masuk semula menjadi ikon. Lebar kapsul dikira daripada lebar label sebenar mengikut fon, saiz teks dan bahasa semasa: 首页 dalam Cina kira-kira 92px, manakala Progress / Challenges Inggeris dan label Melayu yang lebih panjang melentur secara semula jadi tanpa memicit teks.",
   ],
-  'upgrade.card.anchor.title': <String>[
-    '建档判断等待真实读取结果，不再用 400 毫秒猜测',
-    'Profile detection awaits the real read instead of guessing after 400 ms',
-    'Pengesanan profil menunggu bacaan sebenar, bukan meneka selepas 400 ms',
+  "upgrade.card.anchor.title": <String>[
+    "桌面横屏：侧栏立起同款暖纸托盘，选中页签向正文侧抽出",
+    "Desktop landscape: the sidebar lifts into the same paper tray, with the active tab pulled toward the page",
+    "Desktop landskap: bar sisi menjadi dulang kertas yang sama, tab aktif ditarik ke arah halaman",
   ],
-  'upgrade.card.anchor.body': <String>[
-    '旧版在首帧后只等固定 400 ms 就判断是否已有学习档案；磁盘或共享偏好读取稍慢时，会把已建档的老用户误当成新用户，弹出不可点外部关闭的首次建档面板，也可能在等待时看见引导。现在根组件与首帧引导共用同一次读取任务，只有读取完成并确认没有档案的新用户才进入首次建档；已建档用户不弹此面板，直接进入自己的首页。',
-    'The previous version waited a fixed 400 ms after the first frame before checking for a saved profile. When disk or shared-preference reads took longer, an existing user could be mistaken for a newcomer, flashing the non-dismissible first-run profile panel or previewing onboarding. The root and first-frame guidance now share the same read operation. Only a completed read that confirms no saved profile starts first-run setup; existing users go straight to their home screen.',
-    'Versi dahulu menunggu tepat 400 ms selepas bingkai pertama sebelum menyemak profil tersimpan. Apabila bacaan cakera atau keutamaan dikongsi lebih perlahan, pengguna sedia ada boleh tersalah dianggap pengguna baharu, lalu memaparkan panel profil pembukaan yang tidak boleh ditutup di luar atau pratonton panduan. Sekarang akar aplikasi dan panduan bingkai pertama berkongsi operasi bacaan yang sama. Hanya bacaan lengkap yang mengesahkan tiada profil tersimpan memulakan persediaan kali pertama; pengguna sedia ada terus ke halaman utama mereka.',
+  "upgrade.card.anchor.body": <String>[
+    "桌面侧栏仍占约定的 232px（收起 76px），只是把底色还给纸面，在里面放一块 4px 内缩的圆角托盘。五个入口竖排、顺序固定，未选中是居中图标；当前栏目用实色主题胶囊横向抽开，图标和标签居中，宽度实测当前语言后从约 140px 随长标签自然伸展，极窄或大字号时上限为托盘内宽。切换时高亮沿纵轴滑到新行，旧行缩回图标；收起态仍是带主题色的小票。导航占用高度与原来几乎一致，阿游默认浮标继续留出 8px 呼吸，不遮挡最后一个入口或底部提醒。",
+    "The desktop sidebar keeps its agreed 232px width (76px when collapsed); only its background becomes paper canvas, with a rounded tray inset by 4px. The five destinations stay in a fixed vertical order: inactive rows show a centred icon, while the current row stretches into a solid theme-coloured capsule with icon and label centred. Width is measured from the current language, starting around 140px and growing for longer labels, capped at the tray interior under extreme text sizes. On a switch the highlight glides down the axis and the old row tucks back to its icon; the collapsed state keeps compact theme-coloured tickets. Navigation takes nearly the same height as before, and Ayou still keeps an 8px clearance above its default position without covering the last row or the bottom note.",
+    "Bar sisi desktop mengekalkan lebar 232px (76px apabila dituip) dan hanya menukar latarnya kepada kanvas kertas, dengan dulang bersudut bulat yang masuk 4px. Lima destinasi kekal dalam susunan menegak tetap: baris tidak aktif menunjukkan ikon di tengah, manakala baris semasa melentur menjadi kapsul warna tema pepejal dengan ikon dan label di tengah. Lebarnya diukur daripada bahasa semasa, bermula sekitar 140px dan melentur untuk label panjang, dihadkan kepada ruang dalam dulang pada saiz teks melampau. Apabila bertukar, sorotan meluncur menuruni paksi dan baris lama masuk semula menjadi ikon; keadaan dituip kekal sebagai tiket kecil berwarna tema. Navigasi menggunakan hampir ketinggian yang sama seperti dahulu, dan Ayou masih mengekalkan jarak 8px di atas kedudukan lalai tanpa menutup baris terakhir atau nota bawah.",
   ],
-  'upgrade.card.panel.title': <String>[
-    '首次引导只留给真正的新用户，跳过、岗位与进度照旧',
-    'Onboarding is reserved for real newcomers; skip, role setup and progress stay the same',
-    'Panduan kali pertama hanya untuk pengguna baharu sebenar; langkau, persediaan peranan dan kemajuan kekal sama',
+  "upgrade.card.panel.title": <String>[
+    "颜色由主题决定：经典用主色，南洋汽水每个栏目用自己的汽水色",
+    "Colours follow the theme: classics use the primary colour, while each Nanyang Fizz destination keeps its own soda colour",
+    "Warna mengikut tema: klasik guna warna utama, manakala setiap destinasi Nanyang Fizz mengekalkan warna sodanya sendiri",
   ],
-  'upgrade.card.panel.body': <String>[
-    '首次引导页只在“已看过引导”明确为否之后出现；明确为是时不再先闪价值说明和岗位设置画面。全新用户仍可看三页价值说明、选择岗位、水平和每日目标，也可跳过；本机学习记录、错题回炉、学习档案、升级公告与主题设置沿用原键与原格式，不需要迁移，也不改任何课程解锁规则。',
-    'The onboarding page appears only after the stored onboarding flag is confirmed false; when true, the value slides and role setup no longer flash. New users still see the three value pages, choose a role, level and daily goal, or skip. Existing learning records, due reviews, saved profiles, upgrade notices and themes keep their keys and formats, with no migration or change to course unlocking.',
-    'Halaman panduan muncul hanya selepas flag panduan tersimpan disahkan palsu; apabila benar, slaid nilai dan persediaan peranan tidak lagi berkelip. Pengguna baharu masih melihat tiga halaman nilai, memilih peranan, tahap dan matlamat harian, atau melangkau. Rekod pembelajaran sedia ada, ulang kaji tertunggak, profil tersimpan, notis peningkatan dan tema mengekalkan kunci serta format asal, tanpa migrasi atau perubahan kepada pembukaan kursus.',
+  "upgrade.card.panel.body": <String>[
+    "没有把参考图的黑白或粉彩硬搬进来。手帖经典的选中胶囊用当前品牌主色填充、配主题的 onPrimary 前景，亮色是深绿松石配奶白字，夜色是亮薄荷配深墨字。南洋汽水主题的选中胶囊取该栏目的 pop 色、配同组 onPop 前景，未选中图标保留各自的汽水色，首页紫、课程珊瑚、闯关青绿、进度莓红随主题不同。所有配对沿用项目已实测的色板角色，不为新导航新增写死色值。",
+    "The reference’s black, white or pastel values were not copied literally. In classic themes the active capsule uses the current brand primary with the theme’s paired onPrimary foreground: deep teal with cream text in light mode, bright mint with dark ink in night mode. In Nanyang Fizz themes the active capsule takes that destination’s own pop colour with its paired onPop foreground, while inactive icons keep their individual soda colours; the purple home, coral courses, teal challenges and berry progress vary by the selected preset. All pairs reuse the project’s already-validated palette roles, with no hard-coded new colour values for this navigation.",
+    "Nilai hitam, putih atau pastel rujukan tidak disalin secara literal. Dalam tema klasik, kapsul aktif menggunakan warna utama jenama semasa bersama foreground onPrimary berpasangan: teal gelap dengan teks krim dalam mod cerah, pudina terang dengan dakwat gelap dalam mod malam. Dalam tema Nanyang Fizz, kapsul aktif mengambil warna pop destinasi itu bersama foreground onPop berpasangan, manakala ikon tidak aktif mengekalkan warna soda masing-masing; ungu utama, koral kursus, teal cabaran dan beri kemajuan berbeza mengikut praset semasa. Semua pasangan menggunakan peranan palet projek yang telah diuji, tanpa nilai warna baharu yang ditetapkan untuk navigasi ini.",
   ],
-  'upgrade.card.status.title': <String>[
-    '下载页示范换成真实工作服务短句「欢迎光临」，首页实拍同步刷新',
-    'The download demo now uses the real workplace welcome, with refreshed homepage captures',
-    'Demo muat turun kini menggunakan sapaan kerja sebenar, dengan tangkapan halaman utama yang baharu',
+  "upgrade.card.status.title": <String>[
+    "动效有节制：约 0.31 秒交接，减弱动态效果时直接落位",
+    "Measured motion: a roughly 0.31-second handoff that snaps into place when reduced motion is enabled",
+    "Gerakan terukur: pertukaran kira-kira 0.31 saat yang terus menetap apabila gerakan dikurangkan",
   ],
-  'upgrade.card.status.body': <String>[
-    '主视觉纸签、第一站示范卡、收尾明信片、三语导语与音频无障碍标签统一使用 A1 工作服务短句「欢迎光临。」（Welcome! / Selamat datang.）。配音取自已随包的 exp.service.02 真实录音，时长为 1.800 秒；下载页的首页实拍、三语替代文本、弹窗与说明文档同步换成这版问候的真实 Web 画面，并避开旧图片缓存。Windows、Android 与 Web 仍从同一版本号 0.10.2+56 构建。',
-    'The hero paper sign, practice card, postcard, trilingual lead copy and accessible audio labels all use the A1 workplace-service line “欢迎光临。” (Welcome! / Selamat datang.). Its audio is the real bundled exp.service.02 recording, lasting 1.800 seconds. Homepage captures, alternative text, the enlarged view and documentation now use fresh real Web captures of this greeting and bypass the previous image cache. Windows, Android and Web still build from the same version 0.10.2+56.',
-    'Tanda kertas utama, kad latihan, poskad, teks pengenalan tiga bahasa dan label audio semua menggunakan ayat perkhidmatan kerja A1 “欢迎光临。” (Selamat datang.). Audionya ialah rakaman sebenar exp.service.02 yang terbina dalam, berdurasi 1.800 saat. Tangkapan halaman utama, teks alternatif, paparan besar dan dokumentasi kini menggunakan tangkapan Web sebenar sapaan ini dan mengelak cache imej lama. Windows, Android dan Web masih dibina daripada versi yang sama 0.10.2+56.',
+  "upgrade.card.status.body": <String>[
+    "选中胶囊的位置、宽度与图标文字交接使用同一条缓动曲线，约 0.31 秒完成；快速连点时下一段从当前真实几何继续，不会闪回旧位置。系统开启「减弱动态效果」时全部时长为零、立刻落位。五个入口位置与顺序不变，未选中文字虽收起，读屏仍有完整栏目名称，桌面未选中项悬停有提示与轻底色，键盘焦点、主题切换、滚动位置、导览目标和二级页返回路径都保持原行为。Windows、Android 与 Web 统一从 0.11.0+57 构建。",
+    "The capsule position, width and icon/label handoff share one easing curve and finish in about 0.31 seconds. If the learner taps again mid-flight, the next segment starts from the actual current geometry and never flashes back to the old position. When the system requests reduced motion every duration becomes zero and the capsule snaps into place. Destination order and locations remain fixed; hidden inactive labels are still complete names for screen readers; desktop inactive rows retain tooltips, hover tint and focus behaviour. Theme switching, scroll retention, tour anchors and secondary-page return paths behave as before. Windows, Android and Web all build from 0.11.0+57.",
+    "Kedudukan, lebar dan pertukaran ikon/label kapsul berkongsi satu lengkung kesantunan dan selesai dalam kira-kira 0.31 saat. Jika pelajar mengetik lagi semasa gerakan, segmen seterusnya bermula daripada geometri semasa yang sebenar dan tidak berkelip kembali ke kedudukan lama. Apabila sistem meminta gerakan dikurangkan, semua tempoh menjadi sifar dan kapsul terus menetap. Susunan dan lokasi destinasi kekal tetap; label tidak aktif yang tersembunyi masih merupakan nama lengkap untuk pembaca skrin; baris tidak aktif desktop mengekalkan tooltip, tint hover dan tingkah laku fokus. Penukaran tema, pengekalan tatal, sauh lawatan dan laluan kembali halaman sekunder berkelakuan seperti dahulu. Windows, Android dan Web semuanya dibina daripada 0.11.0+57.",
   ],
   'update.bg.title': <String>[
     '更新下载',

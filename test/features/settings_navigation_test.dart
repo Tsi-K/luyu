@@ -54,9 +54,8 @@ Future<void> _pumpApp(WidgetTester tester, Size size) async {
 }
 
 Future<void> _openProfile(WidgetTester tester, {required bool wide}) async {
-  final Finder nav =
-      wide ? find.byType(AppSideRail) : find.byType(AppBottomNav);
-  await tester.tap(find.descendant(of: nav, matching: find.text('我的')));
+  await tester.tap(find
+      .byKey(ValueKey<String>('${wide ? 'sideRail' : 'bottomNav'}.item.4')));
   await tester.pumpAndSettle();
 }
 
@@ -211,7 +210,8 @@ void main() {
       expect(find.byKey(Key('textScale.option.$name')), findsOneWidget,
           reason: '字号选项 $name 直接可见');
     }
-    expect(find.byKey(const Key('font.option.zh.noto-serif-sc')), findsOneWidget,
+    expect(
+        find.byKey(const Key('font.option.zh.noto-serif-sc')), findsOneWidget,
         reason: '字体选项直接可见');
     expect(_scaleValue(tester), AppTextScales.standard);
     bool optionSelected(Key key) => tester
@@ -252,8 +252,8 @@ void main() {
     expect(find.byType(SettingsPage), findsNothing);
     expect(_inTile(const Key('profile.textSizeTile'), '特大 · 系统默认'),
         findsOneWidget);
-    expect(_inTile(const Key('profile.textSizeTile'), '标准 · 系统默认'),
-        findsNothing);
+    expect(
+        _inTile(const Key('profile.textSizeTile'), '标准 · 系统默认'), findsNothing);
     expect(find.byKey(const Key('profile.settingsAction')), findsOneWidget);
 
     // 齿轮 → 设置首页 → 「学习与外观」子页：同一个分段控件已选中「特大」。

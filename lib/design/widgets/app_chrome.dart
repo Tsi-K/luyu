@@ -245,9 +245,13 @@ class AppNavItem {
   final String label;
 }
 
-/// 底部导航：选中高亮是一枚独立的浅色药丸，切换标签时沿横向滑到位；
-/// 鼠标悬停项有更轻的品牌色底和轻微放大，离开即恢复。
-class AppBottomNav extends StatelessWidget {
+/// 底部导航：主题色「伸缩标签」。
+///
+/// 五个入口永远固定顺序。未选中时只露圆润图标；选中项在圆角托盘内抽成一枚
+/// 实色药丸，并把图标和文字一起居中排开。切换时不是旧高亮淡出、新高亮淡入，
+/// 而是同一枚药丸沿托盘移向新栏目，宽度随新标签实际字宽伸缩；旧项缩回成图标。
+/// 颜色全由当前色板决定：经典主题用品牌主色，汽水主题用该栏目的汽水色。
+class AppBottomNav extends StatefulWidget {
   const AppBottomNav({
     super.key,
     required this.items,
@@ -260,85 +264,307 @@ class AppBottomNav extends StatelessWidget {
   final ValueChanged<int> onSelect;
 
   @override
+  State<AppBottomNav> createState() => _AppBottomNavState();
+}
+
+/// 手机伸缩标签的统一尺寸；桌面索引在自身文件里使用同源的纵向节奏。
+const double _navTrayHeight = 66;
+const double _navTrayMaxWidth = 520;
+const double _navCapsuleHeight = 52;
+const double _navCapsuleTop = (_navTrayHeight - _navCapsuleHeight) / 2;
+const double _navIconSize = 22;
+const double _navIconLabelGap = 7;
+const double _navActiveMinWidth = 92;
+const double _navInactiveMinWidth = 44;
+
+/// 文字实际宽度必须与最终 Text 使用同一字体、字号、字距与系统缩放。
+TextStyle _stretchNavLabelStyle(BuildContext context, {Color? color}) {
+  return (context.tt.labelLarge ?? const TextStyle()).copyWith(
+    color: color,
+    fontSize: 13,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0.3,
+    height: 1.1,
+  );
+}
+
+class _AppBottomNavState extends State<AppBottomNav>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: AppMotion.slow,
+    value: 1,
+  );
+
+  /// 上一次实际画出的几何（截断连点时从这里接着动，不会跳回或闪一下）。
+  List<double>? _renderedWidths;
+  Rect? _renderedRect;
+  List<double> _fromWidths = const <double>[];
+  Rect _fromRect = Rect.zero;
+  List<double>? _toWidths;
+  Rect? _toRect;
+  Duration _lastMotion = AppMotion.slow;
+  int? _lastIndex;
+
+  @override
+  void didUpdateWidget(covariant AppBottomNav oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final int oldIndex = oldWidget.items.isEmpty
+        ? 0
+        : oldWidget.currentIndex.clamp(0, oldWidget.items.length - 1);
+    final int newIndex = widget.items.isEmpty
+        ? 0
+        : widget.currentIndex.clamp(0, widget.items.length - 1);
+    if (_renderedWidths == null ||
+        oldIndex == newIndex ||
+        _renderedWidths!.length != widget.items.length) {
+      return;
+    }
+    // 新胶囊的终点几何会在紧接着的 build 里根据最新约束计算。先把当前
+    // 画面作为新一段动画的起点，旧胶囊就会从正在经过的位置继续伸过去。
+    _fromWidths = List<double>.of(_renderedWidths!);
+    _fromRect = _renderedRect!;
+    _controller.duration = _lastMotion;
+    _controller.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  double _measureLabel(BuildContext context, String label) {
+    if (label.isEmpty) {
+      return 0;
+    }
+    final TextPainter painter = TextPainter(
+      text: TextSpan(text: label, style: _stretchNavLabelStyle(context)),
+      maxLines: 1,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+    )..layout();
+    final double width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  List<double> _targetWidths(
+    BuildContext context,
+    double available,
+    int activeIndex,
+  ) {
+    final int count = widget.items.length;
+    if (count == 1) {
+      return <double>[available];
+    }
+    final double measured = _measureLabel(
+      context,
+      widget.items[activeIndex].label,
+    );
+    // 药丸的 34px 呼吸留白 + 图标与文字间真实间距。中文两字约 92px，
+    // 英文 Progress / Challenges 或马来文长词会自然更宽，而不是所有语言
+    // 被挤进同一个固定矩形再用 FittedBox 缩字。
+    final double desired = math.max(
+      _navActiveMinWidth,
+      _navIconSize + _navIconLabelGap + measured.ceilToDouble() + 34,
+    );
+    final double maxForMinSlots =
+        available - _navInactiveMinWidth * (count - 1);
+    final double cap = math.min(available, math.max(80, maxForMinSlots));
+    final double active = desired.clamp(math.min(80, cap), cap);
+    final double inactive = (available - active) / (count - 1);
+    final List<double> widths = List<double>.filled(count, inactive);
+    widths[activeIndex] = active;
+    // 让总和严格等于托盘内宽，避免浮点尾差让 Row 产生 0.01px 溢出。
+    final double sum = widths.fold(0, (double a, double b) => a + b);
+    widths[widths.length - 1] += available - sum;
+    return widths;
+  }
+
+  Rect _capsuleRect(List<double> widths, int activeIndex) {
+    double left = 0;
+    for (int i = 0; i < activeIndex; i++) {
+      left += widths[i];
+    }
+    return Rect.fromLTWH(
+      left,
+      _navCapsuleTop,
+      widths[activeIndex],
+      _navCapsuleHeight,
+    );
+  }
+
+  bool _sameWidths(List<double> a, List<double> b) {
+    if (a.length != b.length) {
+      return false;
+    }
+    for (int i = 0; i < a.length; i++) {
+      if ((a[i] - b[i]).abs() > 0.01) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     final Duration motion = AppMotion.resolve(context, AppMotion.slow);
-    const double pillWidth = 46;
-    const double pillHeight = 28;
-    const double pillTop = 9;
+    _lastMotion = motion;
     return Container(
-      decoration: BoxDecoration(
-        color: p.surfaceRaised,
-        border:
-            Border(top: BorderSide(color: p.lineSoft, width: AppStroke.hair)),
-      ),
+      width: double.infinity,
+      color: p.canvas,
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 62,
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) {
-              final double slot =
-                  items.isEmpty ? 0 : constraints.maxWidth / items.length;
-              final int safeIndex =
-                  currentIndex.clamp(0, items.isEmpty ? 0 : items.length - 1);
-              final double pillLeft = safeIndex * slot + (slot - pillWidth) / 2;
-              final AppFizzTheme? fizz = p.fizz;
-              final Color accent = fizz?.pop(safeIndex) ?? p.primary;
-              final Color pillBg = fizz?.wash(safeIndex) ?? p.primarySoft;
-              return Stack(
-                children: <Widget>[
-                  AnimatedPositioned(
-                    duration: motion,
-                    curve: AppMotion.emphasized,
-                    left: pillLeft,
-                    top: pillTop,
-                    width: pillWidth,
-                    height: pillHeight,
-                    child: DecoratedBox(
-                      key: const ValueKey<String>('bottomNav.highlight'),
-                      decoration: BoxDecoration(
-                        color: pillBg,
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                        border: Border.all(
-                          color: fade(
-                            fizz == null ? p.primary : accent,
-                            fizz == null
-                                ? (p.isDark ? 0.34 : 0.16)
-                                : (p.isDark ? 0.72 : 0.46),
-                          ),
-                          width: AppStroke.hair,
-                        ),
-                        boxShadow: <BoxShadow>[
-                          BoxShadow(
-                            color: fade(
-                              accent,
-                              fizz == null
-                                  ? (p.isDark ? 0.18 : 0.09)
-                                  : (p.isDark ? 0.32 : 0.20),
-                            ),
-                            blurRadius: 9,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 4, 14, 9),
+          // heightFactor: 1 让底部栏只取托盘这一行的高度；否则 Center 会
+          // 吃掉 Scaffold 给底栏的全部纵向余量，把导航拉到整屏中央。
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _navTrayMaxWidth),
+              child: SizedBox(
+                width: double.infinity,
+                height: _navTrayHeight,
+                child: DecoratedBox(
+                  key: const ValueKey<String>('bottomNav.tray'),
+                  decoration: BoxDecoration(
+                    color: p.surfaceRaised,
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(
+                      color: p.lineSoft,
+                      width: AppStroke.hair,
+                    ),
+                    boxShadow: AppShadow.of(context, level: 1),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(25),
+                    child: LayoutBuilder(
+                      builder:
+                          (BuildContext context, BoxConstraints constraints) {
+                        if (widget.items.isEmpty) {
+                          return const SizedBox.shrink();
+                        }
+                        final double available = constraints.maxWidth;
+                        final int activeIndex = widget.currentIndex
+                            .clamp(0, widget.items.length - 1);
+                        final List<double> target = _targetWidths(
+                          context,
+                          available,
+                          activeIndex,
+                        );
+                        final Rect targetRect = _capsuleRect(
+                          target,
+                          activeIndex,
+                        );
+
+                        if (_renderedWidths == null ||
+                            _renderedWidths!.length != target.length) {
+                          _fromWidths = target;
+                          _fromRect = targetRect;
+                          _toWidths = target;
+                          _toRect = targetRect;
+                        } else if (_controller.isAnimating) {
+                          _toWidths = target;
+                          _toRect = targetRect;
+                        } else if (_lastIndex != activeIndex ||
+                            !_sameWidths(_toWidths!, target) ||
+                            _toRect != targetRect) {
+                          // 首次排定、语言 / 字号 / 屏幕宽度改变时直接落位；
+                          // 栏目切换已由 didUpdateWidget 启动旧画面 → 新目标。
+                          _fromWidths = target;
+                          _fromRect = targetRect;
+                          _toWidths = target;
+                          _toRect = targetRect;
+                        }
+                        _lastIndex = activeIndex;
+
+                        final AppFizzTheme? fizz = p.fizz;
+                        final Color capsuleColor =
+                            fizz?.pop(activeIndex) ?? p.primary;
+                        final Color capsuleForeground =
+                            fizz?.onPop(activeIndex) ?? p.onPrimary;
+
+                        return AnimatedBuilder(
+                          animation: _controller,
+                          builder: (BuildContext context, Widget? _) {
+                            final double raw = _controller.value;
+                            final double t = motion == Duration.zero
+                                ? 1
+                                : AppMotion.emphasized.transform(raw);
+                            final List<double> current =
+                                List<double>.generate(target.length, (int i) {
+                              return _fromWidths[i] +
+                                  (_toWidths![i] - _fromWidths[i]) * t;
+                            });
+                            final Rect rect = Rect.lerp(
+                              _fromRect,
+                              _toRect!,
+                              t,
+                            )!;
+                            // 这是下一帧元素实际持有的几何，连点时从这里继续。
+                            _renderedWidths = current;
+                            _renderedRect = rect;
+                            return Stack(
+                              clipBehavior: Clip.none,
+                              children: <Widget>[
+                                Positioned(
+                                  left: rect.left,
+                                  top: rect.top,
+                                  width: rect.width,
+                                  height: rect.height,
+                                  child: DecoratedBox(
+                                    key: const ValueKey<String>(
+                                      'bottomNav.highlight',
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: capsuleColor,
+                                      borderRadius:
+                                          BorderRadius.circular(AppRadius.pill),
+                                      boxShadow: <BoxShadow>[
+                                        BoxShadow(
+                                          color: fade(
+                                            p.shadow,
+                                            p.isDark ? 0.32 : 0.18,
+                                          ),
+                                          blurRadius: 12,
+                                          offset: const Offset(0, 4),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: List<Widget>.generate(
+                                    widget.items.length,
+                                    (int i) => SizedBox(
+                                      width: current[i],
+                                      height: _navTrayHeight,
+                                      child: _BottomNavItem(
+                                        item: widget.items[i],
+                                        index: i,
+                                        active: i == activeIndex,
+                                        foreground: capsuleForeground,
+                                        onTap: () => widget.onSelect(i),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        );
+                      },
                     ),
                   ),
-                  Row(
-                    children: List<Widget>.generate(items.length, (int i) {
-                      return Expanded(
-                        child: _BottomNavItem(
-                          item: items[i],
-                          index: i,
-                          active: i == currentIndex,
-                          onTap: () => onSelect(i),
-                        ),
-                      );
-                    }),
-                  ),
-                ],
-              );
-            },
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -351,12 +577,14 @@ class _BottomNavItem extends StatefulWidget {
     required this.item,
     required this.index,
     required this.active,
+    required this.foreground,
     required this.onTap,
   });
 
   final AppNavItem item;
   final int index;
   final bool active;
+  final Color foreground;
   final VoidCallback onTap;
 
   @override
@@ -371,14 +599,52 @@ class _BottomNavItemState extends State<_BottomNavItem> {
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     final bool active = widget.active;
-    final bool highlightText = active || _hovered;
-    final Duration motion = AppMotion.resolve(context, AppMotion.fast);
+    final Duration scaleMotion = AppMotion.resolve(context, AppMotion.fast);
+    final Duration contentMotion = AppMotion.resolve(context, AppMotion.base);
     final AppFizzTheme? fizz = p.fizz;
     final Color accent = fizz?.pop(widget.index) ?? p.primary;
-    final Color iconColor = active
-        ? (fizz?.onWash(widget.index) ?? p.primary)
-        : (fizz != null ? accent : (highlightText ? p.primary : p.inkMuted));
-    final Color labelColor = active ? accent : (_hovered ? p.ink : p.inkMuted);
+    final Color inactiveColor =
+        fizz != null ? accent : (_hovered ? p.primary : p.inkSecondary);
+    final Color activeForeground = widget.foreground;
+
+    final Widget iconOff = Icon(
+      widget.item.icon,
+      key: ValueKey<String>('bottomNav.icon.${widget.index}.off'),
+      size: _navIconSize,
+      color: inactiveColor,
+    );
+    final Widget iconOn = Icon(
+      widget.item.activeIcon,
+      key: ValueKey<String>('bottomNav.icon.${widget.index}.on'),
+      size: _navIconSize,
+      color: activeForeground,
+    );
+    final Widget inactive = SizedBox(
+      key: ValueKey<String>('bottomNav.rest.${widget.index}'),
+      width: 44,
+      height: _navCapsuleHeight,
+      child: Center(child: iconOff),
+    );
+    final Widget activeContent = SizedBox(
+      key: ValueKey<String>('bottomNav.stretch.${widget.index}'),
+      height: _navCapsuleHeight,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          iconOn,
+          const SizedBox(width: _navIconLabelGap),
+          Text(
+            widget.item.label,
+            key: ValueKey<String>('bottomNav.label.${widget.index}'),
+            maxLines: 1,
+            softWrap: false,
+            style: _stretchNavLabelStyle(context, color: activeForeground),
+          ),
+        ],
+      ),
+    );
+
     return Semantics(
       button: true,
       selected: active,
@@ -390,88 +656,47 @@ class _BottomNavItemState extends State<_BottomNavItem> {
           _hovered = false;
           _pressed = false;
         }),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            key: ValueKey<String>('bottomNav.item.${widget.index}'),
-            onTap: widget.onTap,
-            onHighlightChanged: (bool value) =>
-                setState(() => _pressed = value),
-            focusColor: Colors.transparent,
-            splashColor: fade(p.primary, 0.10),
-            highlightColor: fade(p.primary, 0.05),
-            hoverColor: Colors.transparent,
-            child: AnimatedScale(
-              scale: _pressed ? 0.96 : (_hovered ? 1.04 : 1.0),
-              duration: motion,
-              curve: AppMotion.enter,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  AnimatedContainer(
-                    key: ValueKey<String>('bottomNav.surface.${widget.index}'),
-                    duration: motion,
-                    curve: AppMotion.enter,
-                    width: 46,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: active
-                          ? Colors.transparent
-                          : _hovered
-                              ? fade(accent, p.isDark ? 0.12 : 0.07)
-                              : Colors.transparent,
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                    ),
+        child: AnimatedContainer(
+          key: ValueKey<String>('bottomNav.surface.${widget.index}'),
+          duration: scaleMotion,
+          curve: AppMotion.enter,
+          decoration: BoxDecoration(
+            color: !active && _hovered
+                ? fade(accent, p.isDark ? 0.14 : 0.08)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              key: ValueKey<String>('bottomNav.item.${widget.index}'),
+              onTap: widget.onTap,
+              onHighlightChanged: (bool value) =>
+                  setState(() => _pressed = value),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              focusColor: Colors.transparent,
+              splashColor: fade(accent, 0.10),
+              highlightColor: fade(accent, 0.05),
+              hoverColor: Colors.transparent,
+              child: AnimatedScale(
+                scale: _pressed ? 0.96 : (_hovered && !active ? 1.035 : 1.0),
+                duration: scaleMotion,
+                curve: AppMotion.enter,
+                child: ClipRect(
+                  child: OverflowBox(
+                    alignment: Alignment.center,
+                    minWidth: 0,
+                    maxWidth: double.infinity,
+                    minHeight: 0,
+                    maxHeight: double.infinity,
                     child: AnimatedSwitcher(
-                      duration: motion,
+                      duration: contentMotion,
                       switchInCurve: AppMotion.enter,
-                      transitionBuilder: (Widget child, Animation<double> a) {
-                        return FadeTransition(
-                          opacity: a,
-                          child: ScaleTransition(
-                            scale:
-                                Tween<double>(begin: 0.88, end: 1).animate(a),
-                            child: child,
-                          ),
-                        );
-                      },
-                      child: Icon(
-                        active ? widget.item.activeIcon : widget.item.icon,
-                        key: ValueKey<String>(
-                          'bottomNav.icon.${widget.index}.${active ? 'on' : 'off'}',
-                        ),
-                        size: 20,
-                        color: iconColor,
-                      ),
+                      switchOutCurve: AppMotion.exit,
+                      child: active ? activeContent : inactive,
                     ),
                   ),
-                  const SizedBox(height: 3),
-                  AnimatedDefaultTextStyle(
-                    duration: motion,
-                    curve: AppMotion.enter,
-                    style: TextStyle(
-                      fontSize: 11,
-                      height: 1.2,
-                      letterSpacing: 0.4,
-                      fontWeight:
-                          highlightText ? FontWeight.w600 : FontWeight.w500,
-                      color: labelColor,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      // 大字号 / 窄屏下英文或马来文标签可能比单个导航槽更宽：
-                      // 只做等比缩小而不换行，避免底部导航条出现纵向溢出。
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          widget.item.label,
-                          maxLines: 1,
-                          softWrap: false,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

@@ -25,7 +25,7 @@ Future<void> _pumpDesktop(
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _account,
     'lvyu.onboarded.v1': true,
-      'lvyu.guide.home.v1.seen': true,
+    'lvyu.guide.home.v1.seen': true,
   });
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -64,8 +64,7 @@ void main() {
     expect(midExpand, greaterThan(AppLayout.sideRailCollapsedWidth));
     expect(midExpand, lessThan(AppLayout.sideRailWidth));
     await tester.pumpAndSettle();
-    expect(tester.getSize(rail).width,
-        closeTo(AppLayout.sideRailWidth, 0.01));
+    expect(tester.getSize(rail).width, closeTo(AppLayout.sideRailWidth, 0.01));
     expect(tester.takeException(), isNull);
   });
 
@@ -170,7 +169,7 @@ void main() {
   ) async {
     await _pumpDesktop(tester);
     final Finder rail = find.byType(AppSideRail);
-    await tester.tap(find.descendant(of: rail, matching: find.text('我的')));
+    await tester.tap(find.byKey(const ValueKey<String>('sideRail.item.4')));
     await tester.pumpAndSettle();
     expect(find.byType(ProfilePage), findsOneWidget);
     await tester.tap(find.byKey(const Key('profile.settingsAction')));
@@ -240,7 +239,7 @@ void main() {
     await tester.tap(find.byKey(const Key('profile.settingsAction')));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
-    await tester.tap(find.descendant(of: rail, matching: find.text('Home')));
+    await tester.tap(find.byKey(const ValueKey<String>('sideRail.item.0')));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsNothing);
     expect(rail, findsOneWidget);
@@ -284,7 +283,7 @@ void main() {
     expect(rail, findsOneWidget);
 
     // 侧栏点首页即可切回；头像入口与侧栏标签行为完全一致。
-    await tester.tap(find.descendant(of: rail, matching: find.text('首页')));
+    await tester.tap(find.byKey(const ValueKey<String>('sideRail.item.0')));
     await tester.pumpAndSettle();
     expect(tester.widget<IndexedStack>(stackFinder).index, 0);
     expect(avatar, findsOneWidget);
@@ -312,7 +311,7 @@ void main() {
     );
     final Finder bottomNav = find.byType(AppBottomNav);
     expect(bottomNav, findsOneWidget);
-    await tester.tap(find.descendant(of: bottomNav, matching: find.text('首页')));
+    await tester.tap(find.byKey(const ValueKey<String>('bottomNav.item.0')));
     await tester.pumpAndSettle();
     expect(tester.widget<IndexedStack>(stackFinder).index, 0);
     expect(avatar, findsOneWidget);

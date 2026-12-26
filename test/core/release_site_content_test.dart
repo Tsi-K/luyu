@@ -374,8 +374,8 @@ void main() {
     );
   });
 
-  test('v0.10.2 的「关于 / 升级公告」内置本版中文单语说明，原字节同步无乱码', () {
-    final File zh = File('docs/release-notes-v0.10.2.md');
+  test('v0.11.0 的「关于 / 升级公告」内置本版中文单语说明，原字节同步无乱码', () {
+    final File zh = File('docs/release-notes-v0.11.0.md');
     final File bundled = File('assets/release_notes/notes.md');
     expect(zh.existsSync(), isTrue, reason: zh.path);
     expect(bundled.existsSync(), isTrue, reason: bundled.path);
@@ -386,21 +386,20 @@ void main() {
     );
     final String text = zh.readAsStringSync();
     expect(text.length, greaterThan(2000));
-    expect(text.startsWith('# 旅语 Lvyu v0.10.2'), isTrue);
-    expect(text, contains('0.10.2+56'));
-    expect(text, contains('欢迎光临'));
-    expect(text, contains('exp_service_02.mp3'));
-    expect(text, contains('1.800 秒'));
-    expect(text, contains('400 毫秒'));
-    expect(text, contains('startup_surface_test.dart'));
-    expect(text, contains('三语替代文本'));
-    expect(text, contains('旧数据迁移'));
+    expect(text.startsWith('# 旅语 Lvyu v0.11.0'), isTrue);
+    expect(text, contains('0.11.0+57'));
+    expect(text, contains('伸缩标签'));
+    expect(text, contains('暖纸托盘'));
+    expect(text, contains('onPop'));
+    expect(text, contains('0.31 秒'));
+    expect(text, contains('stretch-tab-nav'));
+    expect(text, contains('减弱动态效果'));
     expect(text.contains('\uFFFD'), isFalse, reason: '发布说明不能含替换字符造成的乱码');
-    expect(File('docs/release-notes-v0.10.2.en.md').existsSync(), isFalse);
-    expect(File('docs/release-notes-v0.10.2.ms.md').existsSync(), isFalse);
-    expect(File('docs/release-notes-v0.10.1.md').existsSync(), isTrue,
+    expect(File('docs/release-notes-v0.11.0.en.md').existsSync(), isFalse);
+    expect(File('docs/release-notes-v0.11.0.ms.md').existsSync(), isFalse);
+    expect(File('docs/release-notes-v0.10.2.md').existsSync(), isTrue,
         reason: '上一版发布说明保留为历史记录');
-    expect(File('docs/release-notes-v0.10.0.md').existsSync(), isTrue);
+    expect(File('docs/release-notes-v0.10.1.md').existsSync(), isTrue);
   });
 
   test('发布工作流直接读取单语中文说明；README 与下载页继续保留三语', () {

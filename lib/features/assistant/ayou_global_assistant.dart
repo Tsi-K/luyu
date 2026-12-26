@@ -436,8 +436,8 @@ class _AyouGlobalAssistantState extends State<AyouGlobalAssistant> {
 
         // 安全边界：状态栏/刘海、底部安全区、主框架底部导航与键盘。
         final double topReserve = mq.viewPadding.top + _edge + 4;
-        // AppBottomNav = 1px 顶边线 + 62px 内容，共 63px。
-        final double bottomNav = narrowShell ? 63 : 0;
+        // 浮动伸缩标签托盘的总高；安全区另由 viewPadding.bottom 计入。
+        final double bottomNav = narrowShell ? AppLayout.bottomNavHeight : 0;
         // 关卡结算页有固定底部操作栏（再练 / 完成）；浮标浮在整棵
         // Navigator 之上，必须把这一条登记为底部障碍，不盖住主按钮。
         // 闯关地图不再为浮标预留地图面积：浮标的可移动范围是整页安全区域，

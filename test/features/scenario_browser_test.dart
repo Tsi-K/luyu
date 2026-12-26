@@ -9,7 +9,6 @@ import 'package:lvyu/content/content_schema.dart';
 import 'package:lvyu/content/content_scope.dart';
 import 'package:lvyu/content/content_taxonomy.dart';
 import 'package:lvyu/core/router.dart';
-import 'package:lvyu/design/widgets/app_side_rail.dart';
 import 'package:lvyu/design/widgets/app_tag.dart';
 import 'package:lvyu/design/widgets/content_audience_tag.dart';
 import 'package:lvyu/features/board/board_page.dart';
@@ -30,7 +29,7 @@ Future<BuildContext> _openBrowser(
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _account,
     'lvyu.onboarded.v1': true,
-      'lvyu.guide.home.v1.seen': true,
+    'lvyu.guide.home.v1.seen': true,
   });
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -44,12 +43,7 @@ Future<BuildContext> _openBrowser(
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(
-    find.descendant(
-      of: find.byType(AppSideRail),
-      matching: find.text('课程'),
-    ),
-  );
+  await tester.tap(find.byKey(const ValueKey<String>('sideRail.item.1')));
   await tester.pumpAndSettle();
   expect(find.byType(CoursesPage), findsOneWidget);
   await tester.tap(find.text('第三步 · 进场景'));

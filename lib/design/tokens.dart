@@ -350,6 +350,10 @@ class AppLayout {
   /// 左侧导航栏收起为仅图标时的宽度（逻辑像素）。
   static const double sideRailCollapsedWidth = 76;
 
+  /// 手机底部伸缩标签托盘的总高（含上下留白，不含系统手势安全区）。
+  /// 全局阿游浮标用同一常量避让导航，不在助手层另写一份易失配的数字。
+  static const double bottomNavHeight = 79;
+
   /// 正文最大宽度：宽屏内容居中在这个范围里，手机 / 平板则自然铺满。
   static const double contentMaxWidth = 1000;
 

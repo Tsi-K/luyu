@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
@@ -102,60 +103,60 @@ class _AppSideRailBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    final double topPadding = collapsed ? AppSpace.xl : AppSpace.xl + 4;
-    final double bottomPadding = collapsed ? AppSpace.lg : AppSpace.xl;
     final EdgeInsets padding = collapsed
-        ? EdgeInsets.fromLTRB(
-            AppSpace.md,
-            topPadding,
-            AppSpace.md,
-            bottomPadding,
-          )
-        : EdgeInsets.fromLTRB(
-            AppSpace.xl,
-            topPadding,
-            AppSpace.lg,
-            bottomPadding,
-          );
+        ? const EdgeInsets.fromLTRB(8, 16, 8, 12)
+        : const EdgeInsets.fromLTRB(18, AppSpace.xl, 14, AppSpace.lg);
+    final double radius = collapsed ? 26 : 30;
+    // 外层仍是侧栏约定的 232 / 76 总宽，只把底色让给纸面；内层珍贵程度更高：
+    // 一块真正带圆角、奶白描边与纸影的托盘，像手机底栏的长版，而非贴边灰条。
     return Container(
       width: collapsed
           ? AppLayout.sideRailCollapsedWidth
           : AppLayout.sideRailWidth,
-      decoration: BoxDecoration(
-        color: p.surface,
-        border: Border(
-          right: BorderSide(color: p.lineSoft, width: AppStroke.hair),
+      color: p.canvas,
+      padding: const EdgeInsets.all(4),
+      child: DecoratedBox(
+        key: const ValueKey<String>('sideRail.tray'),
+        decoration: BoxDecoration(
+          color: p.surfaceRaised,
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(color: p.lineSoft, width: AppStroke.hair),
+          boxShadow: AppShadow.of(context, level: 1),
         ),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: SafeArea(
-          right: false,
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) {
-              final double minContentHeight =
-                  constraints.maxHeight > topPadding + bottomPadding
-                      ? constraints.maxHeight - topPadding - bottomPadding
-                      : 0;
-              return ScrollConfiguration(
-                behavior: ScrollConfiguration.of(context).copyWith(
-                  scrollbars: false,
-                  overscroll: false,
-                ),
-                child: SingleChildScrollView(
-                  key: const Key('sideRail.scroll'),
-                  padding: padding,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: minContentHeight),
-                    child: IntrinsicHeight(
-                      child: collapsed
-                          ? _buildCollapsed(context)
-                          : _buildExpanded(context),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(radius - 1),
+          child: Material(
+            type: MaterialType.transparency,
+            child: SafeArea(
+              right: false,
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints constraints) {
+                  final double minContentHeight =
+                      constraints.maxHeight > padding.vertical
+                          ? constraints.maxHeight - padding.vertical
+                          : 0;
+                  return ScrollConfiguration(
+                    behavior: ScrollConfiguration.of(context).copyWith(
+                      scrollbars: false,
+                      overscroll: false,
                     ),
-                  ),
-                ),
-              );
-            },
+                    child: SingleChildScrollView(
+                      key: const Key('sideRail.scroll'),
+                      padding: padding,
+                      child: ConstrainedBox(
+                        constraints:
+                            BoxConstraints(minHeight: minContentHeight),
+                        child: IntrinsicHeight(
+                          child: collapsed
+                              ? _buildCollapsed(context)
+                              : _buildExpanded(context),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
           ),
         ),
       ),
@@ -218,6 +219,7 @@ class _AppSideRailBody extends StatelessWidget {
           currentIndex: currentIndex,
           onSelect: onSelect,
           collapsed: false,
+          availableWidth: AppLayout.sideRailWidth - 8 - 18 - 14,
         ),
         const Spacer(),
         _RailNote(compact: false),
@@ -253,6 +255,7 @@ class _AppSideRailBody extends StatelessWidget {
           currentIndex: currentIndex,
           onSelect: onSelect,
           collapsed: true,
+          availableWidth: AppLayout.sideRailCollapsedWidth - 8 - 8 - 8,
         ),
         const Spacer(),
         _RailNote(compact: true),
@@ -337,7 +340,12 @@ class _RailNote extends StatelessWidget {
     return Container(
       key: const ValueKey<String>('sideRail.note'),
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpace.md),
+      // 紧凑单行高度：桌面默认阿游浮标停在整块提醒上方，提醒变矮后与
+      // 浮标底边至少留出 8px 呼吸，而不是让托盘边缘擦到最后一格文字。
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.sm,
+        vertical: 7,
+      ),
       decoration: BoxDecoration(
         color: p.surfaceMuted,
         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -350,7 +358,7 @@ class _RailNote extends StatelessWidget {
             size: 15,
             color: p.primary,
           ),
-          const SizedBox(width: AppSpace.sm),
+          const SizedBox(width: AppSpace.xs),
           Expanded(
             child: Text(
               context.t('nav.railNote'),
@@ -366,39 +374,105 @@ class _RailNote extends StatelessWidget {
   }
 }
 
-/// 侧栏导航项 + 独立高亮层：切换标签时高亮块沿纵向平滑移动，而不是
-/// 每个项目各自淡入淡出。每项固定 48 高、4 间距，收起 / 展开共用同一
-/// 套坐标，折叠时只改变宽度。
+/// 桌面「伸缩标签」：手机把横向药丸抽长成字，桌面把每行从图标小票抽成横向药丸。
+const double _railRowHeight = 48;
+const double _railRowGap = 3;
+const double _railExpandedMinWidth = 140;
+const double _railInactiveWidth = 56;
+const double _railCompactActiveWidth = 56;
+const double _railCompactInactiveWidth = 44;
+const double _railCompactHeight = 48;
+const double _railCompactGap = 4;
+
+TextStyle _stretchRailLabelStyle(BuildContext context, {Color? color}) {
+  return (context.tt.labelLarge ?? const TextStyle()).copyWith(
+    color: color,
+    fontSize: 14.5,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0.3,
+    height: 1.15,
+  );
+}
+
+/// 侧栏导航项 + 独立高亮层。
+///
+/// 展开时行高 / 行距固定为 48 / 3，所以图标所在行不会上下跳动；选中行的实色
+/// 主题胶囊从 56px 图标宽向两侧抽到可容文字的实际宽度（约 140–192px）。切换
+/// 时同一枚胶囊沿纵轴滑到新行，旧行缩回图标，新行把文字带出来。收起状态沿用
+/// 同一材质，缩成 44 / 56px 的图标签。位置与宽度都只跟主题语义色走。
 class _RailItems extends StatelessWidget {
   const _RailItems({
     required this.items,
     required this.currentIndex,
     required this.onSelect,
     required this.collapsed,
+    required this.availableWidth,
   });
-
-  static const double _itemHeight = 48;
-  static const double _gap = AppSpace.xs;
 
   final List<AppNavItem> items;
   final int currentIndex;
   final ValueChanged<int> onSelect;
   final bool collapsed;
+  final double availableWidth;
+
+  double _measureLabel(BuildContext context, String label) {
+    if (label.isEmpty) {
+      return 0;
+    }
+    final TextPainter painter = TextPainter(
+      text: TextSpan(text: label, style: _stretchRailLabelStyle(context)),
+      maxLines: 1,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+    )..layout();
+    final double width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  double _expandedActiveWidth(
+    BuildContext context,
+    String label,
+    double available,
+  ) {
+    // 图标 22 + 间隔 8 + 文字实测宽 + 留白 92；中文两字约 140px，英文
+    // Challenges / 马来文 Kemajuan 会自然抽得更宽，极大字号时上限为托盘内宽。
+    final double measured = _measureLabel(context, label);
+    final double desired = math.max(
+      _railExpandedMinWidth,
+      measured.ceilToDouble() + 92,
+    );
+    return desired.clamp(math.min(_railExpandedMinWidth, available), available);
+  }
 
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
     final Duration motion = AppMotion.resolve(context, AppMotion.slow);
-    final int safeIndex =
-        currentIndex.clamp(0, items.isEmpty ? 0 : items.length - 1);
-    final double stride = _itemHeight + _gap;
-    final double height = items.isEmpty
-        ? 0
-        : items.length * _itemHeight + (items.length - 1) * _gap;
     final AppFizzTheme? fizz = p.fizz;
-    final Color accent = fizz?.pop(safeIndex) ?? p.primary;
-    final Color background = fizz?.wash(safeIndex) ?? p.primarySoft;
+    if (items.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final int safeIndex = currentIndex.clamp(0, items.length - 1);
+    final double available = availableWidth;
+    final double activeWidth = collapsed
+        ? math.min(_railCompactActiveWidth, available)
+        : _expandedActiveWidth(
+            context,
+            items[safeIndex].label,
+            available,
+          );
+    final double rowHeight = collapsed ? _railCompactHeight : _railRowHeight;
+    final double stride =
+        rowHeight + (collapsed ? _railCompactGap : _railRowGap);
+    final double height = items.length * rowHeight +
+        (items.length - 1) * (collapsed ? _railCompactGap : _railRowGap);
+    final AppFizzTheme? fizzTheme = fizz;
+    final Color capsuleColor = fizzTheme?.pop(safeIndex) ?? p.primary;
+    final double capsuleLeft = (available - activeWidth) / 2;
     return SizedBox(
+      width: available,
       height: height,
       child: Stack(
         clipBehavior: Clip.none,
@@ -406,34 +480,21 @@ class _RailItems extends StatelessWidget {
           AnimatedPositioned(
             duration: motion,
             curve: AppMotion.emphasized,
-            left: 0,
-            right: 0,
-            top: safeIndex * stride,
-            height: _itemHeight,
+            left: capsuleLeft,
+            top: safeIndex * stride +
+                (collapsed ? (rowHeight - _railCompactHeight) / 2 : 0),
+            width: activeWidth,
+            height: collapsed ? _railCompactHeight : _railRowHeight,
             child: DecoratedBox(
               key: const ValueKey<String>('sideRail.highlight'),
               decoration: BoxDecoration(
-                color: background,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                border: Border.all(
-                  color: fade(
-                    accent,
-                    fizz == null
-                        ? (p.isDark ? 0.32 : 0.14)
-                        : (p.isDark ? 0.72 : 0.46),
-                  ),
-                  width: AppStroke.hair,
-                ),
+                color: capsuleColor,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
                 boxShadow: <BoxShadow>[
                   BoxShadow(
-                    color: fade(
-                      accent,
-                      fizz == null
-                          ? (p.isDark ? 0.18 : 0.07)
-                          : (p.isDark ? 0.30 : 0.16),
-                    ),
-                    blurRadius: 10,
-                    offset: const Offset(0, 2),
+                    color: fade(p.shadow, p.isDark ? 0.32 : 0.16),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
@@ -444,13 +505,21 @@ class _RailItems extends StatelessWidget {
               left: 0,
               right: 0,
               top: i * stride,
-              height: _itemHeight,
-              child: _SideRailItem(
-                index: i,
-                item: items[i],
-                active: i == currentIndex,
-                onTap: () => onSelect(i),
-                collapsed: collapsed,
+              height: rowHeight,
+              child: Center(
+                child: _SideRailItem(
+                  index: i,
+                  item: items[i],
+                  active: i == safeIndex,
+                  width: i == safeIndex
+                      ? activeWidth
+                      : (collapsed
+                          ? math.min(_railCompactInactiveWidth, available)
+                          : math.min(_railInactiveWidth, available)),
+                  height: rowHeight,
+                  collapsed: collapsed,
+                  onTap: () => onSelect(i),
+                ),
               ),
             ),
         ],
@@ -464,6 +533,8 @@ class _SideRailItem extends StatefulWidget {
     required this.index,
     required this.item,
     required this.active,
+    required this.width,
+    required this.height,
     required this.onTap,
     this.collapsed = false,
   });
@@ -471,6 +542,8 @@ class _SideRailItem extends StatefulWidget {
   final int index;
   final AppNavItem item;
   final bool active;
+  final double width;
+  final double height;
   final VoidCallback onTap;
   final bool collapsed;
 
@@ -488,66 +561,67 @@ class _SideRailItemState extends State<_SideRailItem> {
     final bool active = widget.active;
     final bool collapsed = widget.collapsed;
     final bool emphasize = active || _hovered;
-    final Duration motion = AppMotion.resolve(context, AppMotion.fast);
+    final Duration widthMotion = AppMotion.resolve(context, AppMotion.slow);
+    final Duration contentMotion = AppMotion.resolve(context, AppMotion.base);
+    final Duration scaleMotion = AppMotion.resolve(context, AppMotion.fast);
     final AppFizzTheme? fizz = p.fizz;
     final Color accent = fizz?.pop(widget.index) ?? p.primary;
-    final Color strong = fizz?.onWash(widget.index) ?? p.primary;
-    final Widget icon = AnimatedSwitcher(
-      duration: motion,
-      switchInCurve: AppMotion.enter,
-      transitionBuilder: (Widget child, Animation<double> animation) {
-        return FadeTransition(
-          opacity: animation,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.88, end: 1).animate(animation),
-            child: child,
-          ),
-        );
-      },
-      child: Icon(
-        active ? widget.item.activeIcon : widget.item.icon,
-        key: ValueKey<String>(
-          'sideRail.icon.${widget.index}.${active ? 'on' : 'off'}',
-        ),
-        size: collapsed ? 22 : 20,
-        color: active
-            ? strong
-            : (fizz != null ? accent : (emphasize ? p.primary : p.inkMuted)),
+    final Color activeForeground = fizz?.onPop(widget.index) ?? p.onPrimary;
+    final Color inactiveColor =
+        fizz != null ? accent : (emphasize ? p.primary : p.inkSecondary);
+
+    final Widget iconOff = Icon(
+      widget.item.icon,
+      key: ValueKey<String>(
+        'sideRail.icon.${widget.index}.off',
       ),
+      size: 22,
+      color: inactiveColor,
     );
-    final Widget content = collapsed
-        ? Center(child: icon)
-        : Row(
-            children: <Widget>[
-              icon,
-              const SizedBox(width: AppSpace.md),
-              Expanded(
-                child: AnimatedDefaultTextStyle(
-                  duration: motion,
-                  curve: AppMotion.enter,
-                  style: (context.tt.labelLarge ?? const TextStyle()).copyWith(
-                    color:
-                        active ? strong : (_hovered ? p.ink : p.inkSecondary),
-                    fontWeight: emphasize ? FontWeight.w700 : FontWeight.w500,
+    final Widget iconOn = Icon(
+      widget.item.activeIcon,
+      key: ValueKey<String>(
+        'sideRail.icon.${widget.index}.on',
+      ),
+      size: 22,
+      color: activeForeground,
+    );
+    final Widget inactive = SizedBox(
+      key: ValueKey<String>('sideRail.rest.${widget.index}'),
+      width: collapsed ? 44 : 44,
+      height: widget.height,
+      child: Center(child: iconOff),
+    );
+    final Widget activeContent = collapsed
+        ? SizedBox(
+            key: ValueKey<String>('sideRail.stretch.${widget.index}'),
+            width: math.min(_railCompactActiveWidth, widget.width),
+            height: widget.height,
+            child: Center(child: iconOn),
+          )
+        : SizedBox(
+            key: ValueKey<String>('sideRail.stretch.${widget.index}'),
+            height: widget.height,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                iconOn,
+                const SizedBox(width: AppSpace.sm),
+                Text(
+                  widget.item.label,
+                  key: ValueKey<String>('sideRail.label.${widget.index}'),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: _stretchRailLabelStyle(
+                    context,
+                    color: activeForeground,
                   ),
-                  child: Text(widget.item.label),
                 ),
-              ),
-              AnimatedScale(
-                scale: active ? 1 : 0,
-                duration: motion,
-                curve: AppMotion.enter,
-                child: Container(
-                  width: 5,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: strong,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           );
+
     return Semantics(
       button: true,
       selected: active,
@@ -563,40 +637,49 @@ class _SideRailItemState extends State<_SideRailItem> {
             _hovered = false;
             _pressed = false;
           }),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              key: ValueKey<String>('sideRail.item.${widget.index}'),
-              onTap: widget.onTap,
-              onHighlightChanged: (bool value) =>
-                  setState(() => _pressed = value),
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              splashColor: fade(accent, 0.07),
-              highlightColor: fade(accent, 0.04),
-              focusColor: Colors.transparent,
-              hoverColor: Colors.transparent,
-              child: AnimatedContainer(
-                key: ValueKey<String>('sideRail.surface.${widget.index}'),
-                duration: motion,
-                curve: AppMotion.enter,
-                padding: collapsed
-                    ? EdgeInsets.zero
-                    : const EdgeInsets.symmetric(horizontal: AppSpace.md),
-                decoration: BoxDecoration(
-                  color: active
-                      ? Colors.transparent
-                      : _hovered
-                          ? fade(accent, p.isDark ? 0.11 : 0.06)
-                          : Colors.transparent,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
+          child: AnimatedContainer(
+            key: ValueKey<String>('sideRail.surface.${widget.index}'),
+            duration: widthMotion,
+            curve: AppMotion.emphasized,
+            width: widget.width,
+            height: widget.height,
+            decoration: BoxDecoration(
+              color: !active && _hovered
+                  ? fade(accent, p.isDark ? 0.11 : 0.06)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                key: ValueKey<String>('sideRail.item.${widget.index}'),
+                onTap: widget.onTap,
+                onHighlightChanged: (bool value) =>
+                    setState(() => _pressed = value),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                splashColor: fade(accent, 0.07),
+                highlightColor: fade(accent, 0.04),
+                focusColor: Colors.transparent,
+                hoverColor: Colors.transparent,
                 child: AnimatedScale(
-                  scale: _pressed ? 0.97 : (_hovered && !active ? 1.015 : 1.0),
-                  alignment:
-                      collapsed ? Alignment.center : Alignment.centerLeft,
-                  duration: motion,
+                  scale: _pressed ? 0.97 : (_hovered && !active ? 1.04 : 1.0),
+                  duration: scaleMotion,
                   curve: AppMotion.enter,
-                  child: content,
+                  child: ClipRect(
+                    child: OverflowBox(
+                      alignment: Alignment.center,
+                      minWidth: 0,
+                      maxWidth: double.infinity,
+                      minHeight: 0,
+                      maxHeight: double.infinity,
+                      child: AnimatedSwitcher(
+                        duration: contentMotion,
+                        switchInCurve: AppMotion.enter,
+                        switchOutCurve: AppMotion.exit,
+                        child: active ? activeContent : inactive,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),

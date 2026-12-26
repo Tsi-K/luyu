@@ -22,7 +22,7 @@ Future<void> _pumpApp(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _account,
     'lvyu.onboarded.v1': true,
-      'lvyu.guide.home.v1.seen': true,
+    'lvyu.guide.home.v1.seen': true,
   });
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(414, 896);
@@ -38,9 +38,16 @@ Future<void> _pumpApp(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Finder _navItem(String label) => find.descendant(
-      of: find.byType(AppBottomNav),
-      matching: find.text(label),
+int _navIndex(String label) => const <String, int>{
+      '首页': 0,
+      '课程': 1,
+      '闯关': 2,
+      '进度': 3,
+      '我的': 4,
+    }[label]!;
+
+Finder _navItem(String label) => find.byKey(
+      ValueKey<String>('bottomNav.item.${_navIndex(label)}'),
     );
 
 int _shellIndex(WidgetTester tester) =>
@@ -60,7 +67,12 @@ void main() {
   ) async {
     await _pumpApp(tester);
 
-    // 五个一级标签顺序固定。
+    // 五个一级标签顺序固定；未选中只露图标，但语义名称始终是完整的。
+    final AppBottomNav bottom = tester.widget(find.byType(AppBottomNav));
+    expect(
+      bottom.items.map((AppNavItem item) => item.label),
+      <String>['首页', '课程', '闯关', '进度', '我的'],
+    );
     for (final String label in <String>['首页', '课程', '闯关', '进度', '我的']) {
       expect(_navItem(label), findsOneWidget, reason: '缺少一级入口：$label');
     }
@@ -81,8 +93,10 @@ void main() {
 
     // 主线卡直达「课程」：四大板块 + 推荐情景 + 全部情景课。
     // v0.9.14 在首页主线下方新增学词入口，414 窄屏需先滚到主线卡再点。
-    expect(find.byKey(const ValueKey<String>('home.vocabStudy')), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const ValueKey<String>('home.module.courses')));
+    expect(
+        find.byKey(const ValueKey<String>('home.vocabStudy')), findsOneWidget);
+    await tester.ensureVisible(
+        find.byKey(const ValueKey<String>('home.module.courses')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('home.module.courses')));
     await tester.pumpAndSettle();

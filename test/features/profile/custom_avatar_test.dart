@@ -168,7 +168,7 @@ void main() {
     expect(avatar.imageBytes, jpeg, reason: '首页右上头像显示同一张自定义照片');
     expect(avatar.presetId, 'custom');
 
-    await tester.tap(find.text('我的'));
+    await tester.tap(find.byKey(const ValueKey<String>('sideRail.item.4')));
     await tester.pumpAndSettle();
     final Finder profileAvatar = find.byKey(const Key('profile.avatar'));
     avatar = tester.widget<ProfileAvatar>(profileAvatar);

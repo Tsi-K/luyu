@@ -45,7 +45,13 @@ Future<void> _pumpApp(
 }
 
 Future<void> _openMe(WidgetTester tester) async {
-  await tester.tap(find.text('我的'));
+  final String prefix = find
+          .byKey(const ValueKey<String>('bottomNav.item.4'))
+          .evaluate()
+          .isNotEmpty
+      ? 'bottomNav'
+      : 'sideRail';
+  await tester.tap(find.byKey(ValueKey<String>('$prefix.item.4')));
   await tester.pumpAndSettle();
   expect(find.byType(ProfilePage), findsOneWidget);
 }
@@ -97,7 +103,7 @@ void main() {
     expect(avatar.presetId, 'guide');
 
     // 首页右上头像使用同一份档案，不再固定为首字圆形。
-    await tester.tap(find.text('首页'));
+    await tester.tap(find.byKey(const ValueKey<String>('bottomNav.item.0')));
     await tester.pumpAndSettle();
     expect(find.byType(HomePage), findsOneWidget);
     final Finder homeAvatar = find.descendant(

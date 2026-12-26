@@ -48,7 +48,7 @@ Future<void> _pumpApp(
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': account,
     'lvyu.onboarded.v1': true,
-      'lvyu.guide.home.v1.seen': true,
+    'lvyu.guide.home.v1.seen': true,
     ...more,
   });
   tester.view.devicePixelRatio = 1;
@@ -60,9 +60,8 @@ Future<void> _pumpApp(
 
 Future<void> _openChallengeTab(WidgetTester tester) async {
   final Finder rail = find.byType(AppSideRail);
-  final Finder nav =
-      rail.evaluate().isNotEmpty ? rail : find.byType(AppBottomNav);
-  await tester.tap(find.descendant(of: nav, matching: find.text('闯关')));
+  await tester.tap(find.byKey(ValueKey<String>(
+      '${rail.evaluate().isNotEmpty ? 'sideRail' : 'bottomNav'}.item.2')));
   await tester.pumpAndSettle();
 }
 
@@ -80,10 +79,12 @@ Finder _taskScroll() => find
     )
     .first;
 
-Finder _deskScroll() => find.descendant(
-    of: find.byKey(const ValueKey<String>('desk.inspector.scroll')),
-    matching: find.byType(Scrollable),
-  ).first;
+Finder _deskScroll() => find
+    .descendant(
+      of: find.byKey(const ValueKey<String>('desk.inspector.scroll')),
+      matching: find.byType(Scrollable),
+    )
+    .first;
 
 Future<void> _reveal(
   WidgetTester tester,
@@ -264,19 +265,24 @@ void main() {
     expect(find.byKey(const ValueKey<String>('desk.geo.map')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey<String>('desk.view.toggle')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('desk.stationTable')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('desk.stationTable')),
+        findsOneWidget);
     for (final JourneyNode node in kJobNodes) {
-      expect(find.byKey(ValueKey<String>('desk.table.${node.id}')), findsOneWidget);
+      expect(find.byKey(ValueKey<String>('desk.table.${node.id}')),
+          findsOneWidget);
     }
     for (final JourneyNode node in kPlaceNodes) {
-      expect(find.byKey(ValueKey<String>('desk.table.${node.id}')), findsOneWidget);
+      expect(find.byKey(ValueKey<String>('desk.table.${node.id}')),
+          findsOneWidget);
     }
     await tester.tap(find.byKey(const ValueKey<String>('desk.view.toggle')));
     await tester.pumpAndSettle();
     // 宽屏下切回地图：雪隆入口拆为两个真实锚点，下钻吉隆坡可预览餐厅岗。
-    await tester.tap(find.byKey(const ValueKey<String>('desk.anchor.cluster.klang')));
+    await tester
+        .tap(find.byKey(const ValueKey<String>('desk.anchor.cluster.klang')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('desk.anchor.anchor.kl')));
+    await tester
+        .tap(find.byKey(const ValueKey<String>('desk.anchor.anchor.kl')));
     await tester.pumpAndSettle();
     final Finder dining = find.byKey(const ValueKey<String>('desk.job.dining'));
     expect(dining, findsOneWidget);
@@ -289,7 +295,8 @@ void main() {
     expect(find.textContaining('先通过「酒店入住」'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey<String>('desk.region.west')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('desk.anchor.anchor.penang')));
+    await tester
+        .tap(find.byKey(const ValueKey<String>('desk.anchor.anchor.penang')));
     await tester.pumpAndSettle();
     final Finder penang =
         find.byKey(const ValueKey<String>('desk.place.penang'));

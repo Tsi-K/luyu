@@ -55,7 +55,9 @@ void main() {
     final Finder nav = find.byType(AppSideRail).evaluate().isNotEmpty
         ? find.byType(AppSideRail)
         : find.byType(AppBottomNav);
-    await tester.tap(find.descendant(of: nav, matching: find.text('课程')));
+    final bool wide = nav.evaluate().single.widget is AppSideRail;
+    await tester.tap(find.byKey(
+        ValueKey<String>(wide ? 'sideRail.item.1' : 'bottomNav.item.1')));
     await tester.pumpAndSettle();
     final Finder step = find.text(stepLabel);
     await tester.scrollUntilVisible(

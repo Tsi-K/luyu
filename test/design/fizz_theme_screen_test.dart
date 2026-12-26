@@ -38,7 +38,7 @@ Future<void> _pumpFizz(
     'lvyu.onboarded.v1': true,
     'lvyu.guide.home.v1.seen': true,
     'lvyu.guide.coachmark.v1.seen': true,
-    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.10.2',
+    'lvyu.upgrade.lastAnnouncedVersion.v1': '0.11.0',
     'lvyu.settings.v1': jsonEncode(<String, Object>{
       'themeMode': mode,
       'themePreset': presetId,
@@ -119,7 +119,8 @@ void main() {
           expect(heroGradient.colors.toSet().length, greaterThanOrEqualTo(3),
               reason: '$tag 焦点卡应包含至少三个渐变色阶');
 
-          // 2) 底部 / 侧栏导航：每个栏目有自己的汽水色强调，切换后高亮换色。
+          // 2) 底部 / 侧栏导航：伸缩胶囊用该栏目的实色汽水色，切换后换色，
+          //    同屏未选中图标仍保留各自不同的汽水位。
           final Finder highlight = find.byKey(ValueKey<String>(
               '${narrow ? 'bottomNav' : 'sideRail'}.highlight'));
           for (int tab = 0; tab < 5; tab++) {
@@ -131,10 +132,10 @@ void main() {
                 reason: '$tag 第 ${tab + 1} 个一级页不应溢出');
             final DecoratedBox box = tester.widget<DecoratedBox>(highlight);
             final BoxDecoration decoration = box.decoration as BoxDecoration;
-            expect(decoration.color, fizz.wash(tab),
-                reason: '$tag 第 ${tab + 1} 项高亮应使用第 ${tab + 1} 枚汽水浅色');
+            expect(decoration.color, fizz.pop(tab),
+                reason: '$tag 第 ${tab + 1} 项实色胶囊应使用第 ${tab + 1} 枚汽水色');
             if (tab == 0) {
-              // 同一屏同时可见至少三种导航图标 / 高亮色，而非全部染成主色。
+              // 同一屏同时可见四种未选中汽水色与选中项配好的 onPop 前景。
               final Set<int> navColors = tester
                   .widgetList<Icon>(
                     find.descendant(
@@ -166,8 +167,7 @@ void main() {
           // v0.9.15：重型面板移到专属子页；进入「学习与外观」检查主题下拉。
           await tester.tap(find.byKey(const Key('settings.entry.learning')));
           await tester.pumpAndSettle();
-          expect(tester.takeException(), isNull,
-              reason: '$tag 学习与外观子页无溢出');
+          expect(tester.takeException(), isNull, reason: '$tag 学习与外观子页无溢出');
           // 主题配色是下拉菜单：收起时只显示当前值，不把八套主题铺成网格。
           expect(find.byKey(const Key('theme.preset.select')), findsOneWidget,
               reason: '$tag 学习与外观子页应显示当前汽水主题的下拉选择器');

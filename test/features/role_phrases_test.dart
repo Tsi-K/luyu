@@ -41,7 +41,7 @@ void main() {
 
   testWidgets('情景对话页分级筛选旁能打开分级标准和三档说明', (WidgetTester tester) async {
     await pumpApp(tester);
-    await tester.tap(find.text('课程'));
+    await tester.tap(find.byKey(const ValueKey<String>('sideRail.item.1')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('第三步 · 进场景'));
     await tester.pumpAndSettle();
@@ -77,7 +77,7 @@ void main() {
 
   testWidgets('个人页可改岗位，保存后档案与课程推荐同步更新', (WidgetTester tester) async {
     await pumpApp(tester);
-    await tester.tap(find.text('我的'));
+    await tester.tap(find.byKey(const ValueKey<String>('sideRail.item.4')));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('导游 / 领队'), findsWidgets);
@@ -87,7 +87,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('岗位'), findsOneWidget);
     // v0.9.14：岗位改为下拉选择，先展开再选「免税零售」。
-    final Finder roleSelect = find.byKey(const ValueKey<String>('account.roleSelect'));
+    final Finder roleSelect =
+        find.byKey(const ValueKey<String>('account.roleSelect'));
     expect(roleSelect, findsOneWidget);
     await tester.ensureVisible(roleSelect);
     await tester.tap(roleSelect);
@@ -101,11 +102,11 @@ void main() {
 
     expect(find.textContaining('免税零售'), findsWidgets);
 
-    await tester.tap(find.text('首页'));
+    await tester.tap(find.byKey(const ValueKey<String>('sideRail.item.0')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey<String>('home.module.courses')),
         findsOneWidget);
-    await tester.tap(find.text('课程'));
+    await tester.tap(find.byKey(const ValueKey<String>('sideRail.item.1')));
     await tester.pumpAndSettle();
     expect(find.byType(CoursesPage), findsOneWidget);
     expect(find.text('推荐情景课'), findsOneWidget);
@@ -113,7 +114,7 @@ void main() {
 
   testWidgets('岗位短句页按等级分组，点句子进入详情并可听示范', (WidgetTester tester) async {
     await pumpApp(tester);
-    await tester.tap(find.text('我的'));
+    await tester.tap(find.byKey(const ValueKey<String>('sideRail.item.4')));
     await tester.pumpAndSettle();
     expect(find.text('岗位短句'), findsOneWidget);
     await tester.tap(find.text('岗位短句'));

@@ -7,7 +7,6 @@ import 'package:lvyu/app.dart';
 import 'package:lvyu/content/content_repository.dart';
 import 'package:lvyu/design/widgets/app_hover_scale.dart';
 import 'package:lvyu/design/widgets/app_list_tile.dart';
-import 'package:lvyu/design/widgets/app_side_rail.dart';
 import 'package:lvyu/features/courses/courses_page.dart';
 import 'package:lvyu/features/detail/content_detail_page.dart';
 import 'package:lvyu/features/profile/profile_page.dart';
@@ -20,7 +19,7 @@ Future<void> _pumpHome(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'lvyu.account.v1': _account,
     'lvyu.onboarded.v1': true,
-      'lvyu.guide.home.v1.seen': true,
+    'lvyu.guide.home.v1.seen': true,
   });
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(1280, 1100);
@@ -111,19 +110,9 @@ void main() {
     await cardMouse.removePointer();
 
     // 回到首页，从侧栏进「我的」，检查列表行：不再有直角悬停块，只有轻微放大。
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppSideRail),
-        matching: find.text('首页'),
-      ),
-    );
+    await tester.tap(find.byKey(const ValueKey<String>('sideRail.item.0')));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppSideRail),
-        matching: find.text('我的'),
-      ),
-    );
+    await tester.tap(find.byKey(const ValueKey<String>('sideRail.item.4')));
     await tester.pumpAndSettle();
     final Finder listTile = find.widgetWithText(AppListTile, '岗位短句');
     await tester.scrollUntilVisible(

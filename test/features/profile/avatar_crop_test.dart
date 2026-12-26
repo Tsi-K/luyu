@@ -393,7 +393,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('我的'));
+    await tester.tap(find.byKey(const ValueKey<String>('bottomNav.item.4')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile.avatar')));
     await tester.pumpAndSettle();
