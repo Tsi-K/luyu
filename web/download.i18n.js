@@ -4,7 +4,7 @@
    Chinese sentences remain Chinese because that is what learners practise.
    Release tokens such as {version}, {releaseDate} and {webZipSize} are filled
    from the live GitHub Release by download.js; the HTML carries the current
-   verified v0.11.0 snapshot for no-JS visitors. */
+   verified v0.11.1 snapshot for no-JS visitors. */
 window.LVYU_DOWNLOAD_I18N = {
   zh: {
     meta: {

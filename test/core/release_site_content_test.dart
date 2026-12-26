@@ -203,23 +203,23 @@ void main() {
       expect(i18n, isNot(contains(retired)), reason: retired);
     }
 
-    // 无 JS／API 受阻时显示的是已发布的 v0.11.0 真实快照，不是旧版或虚构版本。
-    expect(downloadJs, contains('version: "0.11.0"'));
-    expect(downloadJs, contains('versionLabel: "v0.11.0"'));
+    // 无 JS／API 受阻时显示的是已发布的 v0.11.1 真实快照，不是旧版或虚构版本。
+    expect(downloadJs, contains('version: "0.11.1"'));
+    expect(downloadJs, contains('versionLabel: "v0.11.1"'));
     expect(downloadJs, contains('dateDisplay: "2026.12.26"'));
     for (final String snapshotFact in <String>[
-      'lvyu-windows-setup-0.11.0.exe", size: 63944004',
-      'lvyu-windows-0.11.0.zip", size: 81516156',
-      'lvyu-android-0.11.0.apk", size: 260873795',
-      'lvyu-web-0.11.0.zip", size: 78612258',
+      'lvyu-windows-setup-0.11.1.exe", size: 63943998',
+      'lvyu-windows-0.11.1.zip", size: 81513881',
+      'lvyu-android-0.11.1.apk", size: 260892619',
+      'lvyu-web-0.11.1.zip", size: 78613986',
     ]) {
       expect(downloadJs, contains(snapshotFact), reason: snapshotFact);
     }
-    expect(html, contains('官方下载 · v0.11.0'));
+    expect(html, contains('官方下载 · v0.11.1'));
     expect(html, contains('发布于 2026.12.26'));
     expect(html, contains('data-size="web">78.6 MB'));
-    expect(html, contains('lvyu-web-0.11.0.zip'));
-    expect(html, contains('releases/tag/v0.11.0'));
+    expect(html, contains('lvyu-web-0.11.1.zip'));
+    expect(html, contains('releases/tag/v0.11.1'));
 
     final String css = File('web/download.css').readAsStringSync();
     expect(css, contains('download-assets/fonts/NotoSerifSC-SemiBold.ttf'));
@@ -261,11 +261,11 @@ void main() {
       expect(i18n, contains(alt), reason: alt);
     }
     expect(
-      'src="download-assets/images/product-home.png?v=3"'
+      'src="download-assets/images/product-home.png?v=4"'
           .allMatches(html)
           .length,
       3,
-      reason: '两处首页实拍与弹窗默认图都应引用带新伸缩标签侧栏的实拍并避开旧缓存',
+      reason: '两处首页实拍与弹窗默认图都应引用带新版伸缩胶囊侧栏的实拍并避开旧缓存',
     );
     expect(
       html,
@@ -273,7 +273,7 @@ void main() {
     );
     expect(
       downloadJs,
-      contains('src: "download-assets/images/product-home.png?v=3"'),
+      contains('src: "download-assets/images/product-home.png?v=4"'),
     );
     expect(
       downloadJs,
