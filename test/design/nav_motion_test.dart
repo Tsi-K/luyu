@@ -120,7 +120,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('桌面伸缩标签纵向滑动，悬停项有强调底且不改变导航目标', (
+  testWidgets('桌面伸缩标签先横向收拢再纵向滑落，悬停小票有强调底且不改变导航目标', (
     WidgetTester tester,
   ) async {
     await _pump(tester, const Size(1280, 900));
@@ -129,22 +129,33 @@ void main() {
         find.byKey(const ValueKey<String>('sideRail.highlight'));
     expect(rail, findsOneWidget);
     expect(highlight, findsOneWidget);
-    final double startTop = tester.getTopLeft(highlight).dy;
+    final Rect startRect = tester.getRect(highlight);
+    final double startTop = startRect.top;
 
     await tester.tap(find.byKey(const ValueKey<String>('sideRail.item.3')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 70));
+    final Rect contracting = tester.getRect(highlight);
+    expect(contracting.top, closeTo(startTop, 0.8),
+        reason: '先留在原行横向收拢，不能直接换行');
+    expect(contracting.width, lessThan(startRect.width - 10),
+        reason: '宽胶囊必须先真的变窄');
+
+    await tester.pump(const Duration(milliseconds: 200));
     final double midTop = tester.getTopLeft(highlight).dy;
-    expect(midTop, greaterThan(startTop + 1), reason: '侧栏高亮应沿纵向滑向新标签');
+    expect(midTop, greaterThan(startTop + 8),
+        reason: '缩成图标核后沿侧栏纵向滑向新标签');
 
     await tester.pumpAndSettle();
     final double endTop = tester.getTopLeft(highlight).dy;
     expect(endTop, greaterThan(midTop + 1));
-    expect(endTop - startTop, closeTo(153, 0.5),
-        reason: '第 4 项与第 1 项相差三个固定行高（48 + 3 间距）');
+    expect(endTop - startTop, closeTo(162, 0.5),
+        reason: '新伸缩行距固定54px，第4项与第1项相差3行');
 
     const String surfaceKey = 'sideRail.surface.4';
-    expect(_surfaceColor(tester, surfaceKey)?.a ?? 0, 0);
+    final Color? restColor = _surfaceColor(tester, surfaceKey);
+    expect(restColor?.a ?? 0, greaterThan(0.9),
+        reason: '未选中项是看得见的暖纸小票，不再用透明底');
     final Offset target =
         tester.getCenter(find.byKey(const ValueKey<String>('sideRail.item.4')));
     final TestGesture mouse =
@@ -152,11 +163,11 @@ void main() {
     await mouse.addPointer(location: target);
     await mouse.moveTo(target);
     await tester.pumpAndSettle();
-    expect(_surfaceColor(tester, surfaceKey)?.a ?? 0, greaterThan(0.03),
-        reason: '侧栏悬停项应获得轻量强调底');
+    expect(_surfaceColor(tester, surfaceKey), isNot(restColor),
+        reason: '侧栏悬停小票应获得主题色轻量强调底');
     await mouse.moveTo(const Offset(700, 400));
     await tester.pumpAndSettle();
-    expect(_surfaceColor(tester, surfaceKey)?.a ?? 0, 0);
+    expect(_surfaceColor(tester, surfaceKey), restColor);
     await mouse.removePointer();
     expect(tester.takeException(), isNull);
   });

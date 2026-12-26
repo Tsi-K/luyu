@@ -1,0 +1,176 @@
+/* 横屏侧栏「伸缩胶囊」重设计 · 独立审阅样机
+   The real v0.11.0 desktop capture is the page underneath. We only replace the
+   strip that used to hold the five navigation controls. */
+
+:root {
+  --paper: #FFFDF8;
+  --ink: #1B2422;
+  --ink-soft: #455350;
+  --theme-primary: #0C6B64;
+  --theme-on-primary: #FFFCF6;
+  --chip-bg: #F3EDE1;
+  --chip-border: rgba(81, 66, 44, .11);
+  --chip-icon: #235F59;
+  --chip-hover: #D9EBE3;
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body {
+  margin: 0;
+  position: relative;
+  background-color: #F7F1E6;
+  background-image: url("../../docs/screenshots/stretch-tab-nav/stretch-desktop-santai.png");
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 1440px 900px;
+  font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+svg { display: block; }
+
+/* Same surfaceRaised colour sampled from the compiled app. Keeps the genuine
+   brand block, Ayou, handy note and tagline outside this strip untouched. */
+.mask {
+  position: absolute;
+  z-index: 1;
+  left: 4px;
+  top: 99px;
+  width: 224px;
+  height: 323px;
+  background: var(--paper);
+}
+
+.elastic-nav {
+  position: absolute;
+  z-index: 2;
+  left: 4px;
+  top: 108px;
+  width: 224px;
+  height: 292px;
+}
+
+/* Five small warm-paper pills at rest. They are not bare icons any more:
+   each has a small, visible capsule body that can genuinely grow and shrink. */
+.slot {
+  position: relative;
+  display: block;
+  width: 224px;
+  height: 56px;
+  margin: 0 0 3px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.slot:focus-visible { outline: none; }
+.slot:focus-visible .chip { outline: 2px solid var(--theme-primary); outline-offset: 3px; }
+.chip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 44px;
+  border: 1px solid var(--chip-border);
+  border-radius: 22px;
+  color: var(--chip-icon);
+  background: linear-gradient(180deg, #F8F4EA 0%, var(--chip-bg) 100%);
+  box-shadow: 0 2px 4px rgba(75, 54, 27, .055), inset 0 1px 0 rgba(255, 255, 255, .72), inset 0 -1px 0 rgba(74, 53, 30, .045);
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+  transition: width .23s cubic-bezier(.23, 1, .32, 1), background .2s ease, color .2s ease, transform .26s cubic-bezier(.23, 1, .32, 1), opacity .15s ease, box-shadow .2s ease;
+}
+.chip svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.slot:not(.is-active):not(.is-leaving):hover .chip {
+  width: 78px;
+  color: var(--theme-primary);
+  background: linear-gradient(180deg, #E2F1EC 0%, var(--chip-hover) 100%);
+  box-shadow: 0 5px 10px rgba(15, 88, 79, .12), inset 0 1px 0 rgba(255, 255, 255, .72);
+}
+.elastic-nav.is-busy .slot:hover .chip {
+  width: 64px;
+  color: var(--chip-icon);
+  background: linear-gradient(180deg, #F8F4EA 0%, var(--chip-bg) 100%);
+  box-shadow: 0 2px 4px rgba(75, 54, 27, .055), inset 0 1px 0 rgba(255, 255, 255, .72), inset 0 -1px 0 rgba(74, 53, 30, .045);
+}
+.slot.is-active .chip {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.84);
+  pointer-events: none;
+}
+.slot-label { display: none; }
+
+/* The one elastic capsule. At rest it is wide and solid. On a switch it first
+   contracts to an icon lozenge, glides on the vertical axis, then stretches
+   horizontally to the measured width of its destination label. */
+.runner {
+  --label-w: 30px;
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  width: 170px;
+  border-radius: 999px;
+  color: var(--theme-on-primary);
+  background: var(--theme-primary);
+  box-shadow: 0 9px 18px rgba(12, 107, 100, .25), 0 2px 4px rgba(12, 107, 100, .16), inset 0 1.5px 0 rgba(255, 255, 255, .25), inset 0 -1.5px 0 rgba(0, 43, 40, .09);
+  transform: translateX(-50%) translateY(0px);
+  will-change: width, transform;
+  pointer-events: none;
+}
+.runner-icons { position: relative; flex: none; width: 22px; height: 22px; }
+.icon-layer {
+  position: absolute;
+  inset: 0;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon-old { opacity: 1; }
+.icon-new { opacity: 0; }
+.runner-label {
+  display: block;
+  flex: none;
+  margin-left: 8px;
+  max-width: var(--label-w);
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .2px;
+  opacity: 1;
+  transition: max-width .28s cubic-bezier(.23, 1, .32, 1), margin-left .22s ease, opacity .18s ease;
+}
+.runner.is-compact .runner-label {
+  max-width: 0 !important;
+  margin-left: 0;
+  opacity: 0;
+  transition-duration: .11s, .11s, .09s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip, .runner-label { transition: none !important; }
+}

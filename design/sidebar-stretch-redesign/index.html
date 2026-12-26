@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>旅语 · 横屏侧栏「伸缩胶囊」重设计</title>
+  <link rel="icon" href="../../assets/images/travel/brand-mark.png">
+  <link rel="stylesheet" href="sidebar.css">
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.8 10.7 11.1 4.4a1.35 1.35 0 0 1 1.8 0l7.3 6.3M6 9.6v9.1c0 .9.7 1.6 1.6 1.6h8.8c.9 0 1.6-.7 1.6-1.6V9.6M10.1 20.3v-5.2c0-.8.6-1.4 1.4-1.4s1.4.6 1.4 1.4v5.2"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M3.7 5.4c2.8-.7 5.2-.2 8.3 1.2 3.1-1.4 5.5-1.9 8.3-1.2v13.1c-2.8-.7-5.2-.2-8.3 1.2-3.1-1.4-5.5-1.9-8.3-1.2V5.4ZM12 6.6v13.1"/></symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="m15.3 8.7-1.9 4.7-4.7 1.9 1.9-4.7 4.7-1.9Z"/></symbol>
+      <symbol id="i-progress" viewBox="0 0 24 24"><path d="M3.5 17.4 8.7 12l3.4 3.2 7.8-8.6M15.4 6.4h4.7v4.7"/></symbol>
+      <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8.1" r="3.6"/><path d="M5.1 20.1c.3-4 2.8-6.3 6.9-6.3s6.6 2.3 6.9 6.3"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5c.7 4.7 2.4 6.6 7 7.4-4.6.8-6.3 2.7-7 7.4-.7-4.7-2.4-6.6-7-7.4 4.6-.8 6.3-2.7 7-7.4Z"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- Authentic compiled v0.11.0 page sits underneath. Only the old nav strip is
+       isolated by a same-colour mask; brand, Ayou, note and tagline stay actual. -->
+  <div class="mask" aria-hidden="true"></div>
+
+  <nav class="elastic-nav" aria-label="主导航">
+    <button class="slot" type="button" data-tab="home" data-icon="i-home" aria-label="首页" title="首页">
+      <span class="chip"><svg><use href="#i-home"/></svg></span>
+      <span class="slot-label">首页</span>
+    </button>
+    <button class="slot" type="button" data-tab="course" data-icon="i-book" aria-label="课程" title="课程">
+      <span class="chip"><svg><use href="#i-book"/></svg></span>
+      <span class="slot-label">课程</span>
+    </button>
+    <button class="slot" type="button" data-tab="academy" data-icon="i-compass" aria-label="闯关" title="闯关">
+      <span class="chip"><svg><use href="#i-compass"/></svg></span>
+      <span class="slot-label">闯关</span>
+    </button>
+    <button class="slot" type="button" data-tab="progress" data-icon="i-progress" aria-label="进度" title="进度">
+      <span class="chip"><svg><use href="#i-progress"/></svg></span>
+      <span class="slot-label">进度</span>
+    </button>
+    <button class="slot" type="button" data-tab="profile" data-icon="i-person" aria-label="我的" title="我的">
+      <span class="chip"><svg><use href="#i-person"/></svg></span>
+      <span class="slot-label">我的</span>
+    </button>
+
+    <!-- One single capsule: wide when resting, squeezes to an icon lozenge,
+         travels down a row, then opens to the measured width of its new label. -->
+    <div class="runner at-rest" role="presentation" aria-hidden="true">
+      <span class="runner-icons">
+        <svg class="icon-layer icon-old"><use href="#i-home"/></svg>
+        <svg class="icon-layer icon-new"><use href="#i-home"/></svg>
+      </span>
+      <span class="runner-label">首页</span>
+    </div>
+  </nav>
+
+  <script src="sidebar.js"></script>
+</body>
+</html>

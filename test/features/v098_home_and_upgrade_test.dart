@@ -62,9 +62,9 @@ void main() {
       'lvyu.update.task.v1': jsonEncode(<String, Object>{
         'schema': 1,
         'phase': 'paused',
-        'version': '0.11.1',
-        'tag': 'v0.11.1',
-        'assetUrl': 'https://example.com/lvyu-android-0.11.1.apk',
+        'version': '0.11.2',
+        'tag': 'v0.11.2',
+        'assetUrl': 'https://example.com/lvyu-android-0.11.2.apk',
         'expectedSha256': '',
         'totalBytes': 100000,
         'receivedBytes': 38000,
@@ -122,11 +122,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(
         find.byKey(const ValueKey<String>('upgrade.dialog')), findsOneWidget);
-    expect(_allText(tester), contains('欢迎升级到旅语 Lvyu v0.11.0'));
-    expect(_allText(tester), contains('手机：选中标签抽成主题色胶囊，名称在伸展时一起出现'));
-    expect(_allText(tester), contains('桌面横屏：侧栏立起同款暖纸托盘，选中页签向正文侧抽出'));
-    expect(_allText(tester), contains('颜色由主题决定：经典用主色，南洋汽水每个栏目用自己的汽水色'));
-    expect(_allText(tester), contains('动效有节制：约 0.31 秒交接，减弱动态效果时直接落位'));
+    expect(_allText(tester), contains('欢迎升级到旅语 Lvyu v0.11.1'));
+    expect(_allText(tester), contains('先收拢：宽胶囊真的缩窄，旧行露出暖纸小票'));
+    expect(_allText(tester), contains('沿栏滑落：还是同一枚颜色，缩成图标核走向新一行'));
+    expect(_allText(tester), contains('到站舒展：从图标核向两边打开，宽度按新标签实测'));
+    expect(_allText(tester), contains('取色与边界：主题实色，约 0.64 秒，减弱动效时立即落位'));
     expect(_allText(tester), isNot(contains('v0.9.6 新增内容')));
     final SharedPreferences prefs = await SharedPreferences.getInstance();
 
@@ -140,7 +140,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey<String>('upgrade.dialog')), findsNothing);
     expect(find.text('HOME READY'), findsOneWidget);
-    expect(prefs.getString(UpgradeAnnouncementStore.key), '0.11.0');
+    expect(prefs.getString(UpgradeAnnouncementStore.key), '0.11.1');
     expect(await store.shouldAnnounce(), isFalse);
 
     // 再次启动同一个版本不再弹窗。
@@ -166,7 +166,7 @@ void main() {
     expect(find.byKey(const ValueKey<String>('upgrade.dialog')), findsNothing);
     expect(find.text('FRESH'), findsOneWidget);
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString(UpgradeAnnouncementStore.key), '0.11.0');
+    expect(prefs.getString(UpgradeAnnouncementStore.key), '0.11.1');
   });
 
   testWidgets('旧品牌键仍残留时，已公告过本版的存档不会重复弹窗', (
@@ -175,7 +175,7 @@ void main() {
     const String oldPrefix = 'lu' 'yu.';
     SharedPreferences.setMockInitialValues(<String, Object>{
       '${oldPrefix}onboarded.v1': true,
-      UpgradeAnnouncementStore.key: '0.11.0',
+      UpgradeAnnouncementStore.key: '0.11.1',
     });
     const UpgradeAnnouncementStore store = UpgradeAnnouncementStore();
     await tester.pumpWidget(_gateHost(const UpgradeAnnouncementGate(
@@ -200,7 +200,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
         find.byKey(const ValueKey<String>('upgrade.dialog')), findsOneWidget);
-    expect(_allText(tester), contains('手机：选中标签抽成主题色胶囊，名称在伸展时一起出现'));
+    expect(_allText(tester), contains('先收拢：宽胶囊真的缩窄，旧行露出暖纸小票'));
     final Finder cta = find.byKey(const ValueKey<String>('upgrade.cta'));
     await tester.scrollUntilVisible(
       cta,
@@ -210,7 +210,7 @@ void main() {
     await tester.tap(cta);
     await tester.pumpAndSettle();
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString(UpgradeAnnouncementStore.key), '0.11.0');
+    expect(prefs.getString(UpgradeAnnouncementStore.key), '0.11.1');
     expect(await store.shouldAnnounce(), isFalse);
   });
 
@@ -234,14 +234,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey<String>('update.whatsNewDialog')),
         findsOneWidget);
-    expect(_allText(tester), contains('旅语 Lvyu v0.11.0'));
+    expect(_allText(tester), contains('旅语 Lvyu v0.11.1'));
     expect(_allText(tester), contains('伸缩标签'));
     expect(_allText(tester), isNot(contains('\uFFFD')));
     await tester.tap(find.byKey(const ValueKey<String>('update.whatsNewDone')));
     await tester.pumpAndSettle();
     expect(find.text('HOME READY'), findsOneWidget);
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString(UpgradeAnnouncementStore.key), '0.11.0');
+    expect(prefs.getString(UpgradeAnnouncementStore.key), '0.11.1');
     expect(tester.takeException(), isNull);
   });
 
@@ -271,7 +271,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('profile.aboutOrigin')), findsOneWidget);
     expect(find.text('更新说明'), findsOneWidget);
-    expect(find.textContaining('v0.11.0 · 全新「伸缩标签」导航'), findsOneWidget);
+    expect(find.textContaining('v0.11.1 · 横屏侧栏「伸缩胶囊」重设计'), findsOneWidget);
     expect(find.textContaining('v0.9.6 新增内容'), findsNothing);
     expect(find.byKey(const Key('profile.whatsNewTile')), findsNothing,
         reason: '更新说明入口按用户要求移到关于区块，不在账号与更新里重复');
@@ -279,8 +279,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey<String>('update.whatsNewDialog')),
         findsOneWidget);
-    expect(_allText(tester), contains('v0.11.0 · 完整更新说明'));
-    expect(_allText(tester), contains('旅语 Lvyu v0.11.0'));
+    expect(_allText(tester), contains('v0.11.1 · 完整更新说明'));
+    expect(_allText(tester), contains('旅语 Lvyu v0.11.1'));
     await tester.tap(find.byKey(const ValueKey<String>('update.whatsNewDone')));
     await tester.pumpAndSettle();
 

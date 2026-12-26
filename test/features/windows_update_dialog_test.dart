@@ -17,9 +17,9 @@ import 'package:lvyu/features/profile/update_dialog.dart';
 /// Windows 更新弹窗：与 Android 同一套进度/取消/失败提示，不打开浏览器。
 
 const String _setupUrl =
-    'https://github.com/Tsi-K/lvyu/releases/download/v0.11.1/lvyu-windows-setup-0.11.1.exe';
+    'https://github.com/Tsi-K/lvyu/releases/download/v0.11.2/lvyu-windows-setup-0.11.2.exe';
 const String _zipUrl =
-    'https://github.com/Tsi-K/lvyu/releases/download/v0.11.1/lvyu-windows.zip';
+    'https://github.com/Tsi-K/lvyu/releases/download/v0.11.2/lvyu-windows.zip';
 
 class _FakeClient extends http.BaseClient {
   _FakeClient(this.onSend);
@@ -58,13 +58,13 @@ UpdateChecker _checker(String? digest, {bool includeSetup = true}) {
     client: MockClient((http.Request request) async {
       return http.Response(
         jsonEncode(<String, Object?>{
-          'tag_name': 'v0.11.1',
-          'html_url': 'https://github.com/Tsi-K/lvyu/releases/tag/v0.11.1',
+          'tag_name': 'v0.11.2',
+          'html_url': 'https://github.com/Tsi-K/lvyu/releases/tag/v0.11.2',
           'body': '应用内更新、语音与字体修复',
           'assets': <Object?>[
             if (includeSetup)
               <String, Object?>{
-                'name': 'lvyu-windows-setup-0.11.1.exe',
+                'name': 'lvyu-windows-setup-0.11.2.exe',
                 'browser_download_url': _setupUrl,
                 'digest': 'sha256:$digest',
               },
@@ -174,7 +174,7 @@ void main() {
         },
       ),
     );
-    expect(find.text('最新版本 v0.11.1'), findsOneWidget);
+    expect(find.text('最新版本 v0.11.2'), findsOneWidget);
     expect(find.text('下载并安装'), findsOneWidget);
     expect(find.byKey(const Key('update.progress')), findsNothing);
     expect(opened, isEmpty);
@@ -218,7 +218,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(bridge.calls, 1);
-    expect(bridge.requests.single.expectedVersion, '0.11.1');
+    expect(bridge.requests.single.expectedVersion, '0.11.2');
     expect(bridge.requests.single.expectedSha256, digest);
     expect(bridge.requests.single.sourceUrl, _setupUrl);
     expect(opened, isEmpty, reason: '整个应用内流程都不能跳浏览器');
@@ -228,7 +228,7 @@ void main() {
     expect(find.byKey(const Key('update.progress')), findsNothing);
     expect(
       File('${temp.path}${Platform.pathSeparator}updates'
-              '${Platform.pathSeparator}lvyu-windows-setup-0.11.1.exe')
+              '${Platform.pathSeparator}lvyu-windows-setup-0.11.2.exe')
           .readAsBytesSync(),
       bytes,
     );
